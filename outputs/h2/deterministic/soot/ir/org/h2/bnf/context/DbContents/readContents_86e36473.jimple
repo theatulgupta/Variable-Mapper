@@ -1,0 +1,255 @@
+    public synchronized void readContents(java.lang.String, java.sql.Connection) throws java.sql.SQLException
+    {
+        org.h2.engine.Session$StaticSettings settings;
+        java.sql.Connection conn;
+        org.h2.jdbc.JdbcConnection $stack90;
+        boolean $stack11, $stack12, $stack13, $stack14, $stack15, $stack16, $stack17, $stack18, $stack19, $stack20, $stack21, $stack28, $stack42, $stack45, $stack68, $stack74, $stack91, $stack92, $stack93, $stack94, $stack69, $stack69#38_2;
+        org.h2.bnf.context.DbSchema $stack25, $stack29, $stack39, tableTypes;
+        java.lang.String[] $stack41, $stack82;
+        java.sql.DatabaseMetaData $stack76;
+        org.h2.bnf.context.DbContents this;
+        int $stack37, $stack38, $stack22, i, $stack24, isDefault, schema;
+        java.lang.String url, $stack26, $stack27, $stack36, $stack79, schemaName, i#42;
+        org.h2.bnf.context.DbSchema[] $stack40, $stack23, schemaName#43;
+
+        this := @this: org.h2.bnf.context.DbContents;
+
+        url := @parameter0: java.lang.String;
+
+        conn := @parameter1: java.sql.Connection;
+
+        $stack11 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:h2:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isH2> = $stack11;
+
+        $stack12 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:db2:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isDB2> = $stack12;
+
+        $stack13 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:sqlite:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isSQLite> = $stack13;
+
+        $stack14 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:oracle:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isOracle> = $stack14;
+
+        $stack15 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:postgresql:");
+
+        if $stack15 != 0 goto label01;
+
+        $stack93 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:vertica:");
+
+        if $stack93 == false goto label02;
+
+     label01:
+        $stack94 = 1;
+
+        goto label03;
+
+     label02:
+        $stack94 = 0;
+
+     label03:
+        this.<org.h2.bnf.context.DbContents: boolean isPostgreSQL> = $stack94;
+
+        $stack16 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:mysql:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isMySQL> = $stack16;
+
+        $stack17 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:derby:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isDerby> = $stack17;
+
+        $stack18 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:firebirdsql:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isFirebird> = $stack18;
+
+        $stack19 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:sqlserver:");
+
+        this.<org.h2.bnf.context.DbContents: boolean isMSSQLServer> = $stack19;
+
+        $stack20 = this.<org.h2.bnf.context.DbContents: boolean isH2>;
+
+        if $stack20 == false goto label04;
+
+        $stack90 = (org.h2.jdbc.JdbcConnection) conn;
+
+        settings = virtualinvoke $stack90.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session$StaticSettings getStaticSettings()>();
+
+        $stack91 = settings.<org.h2.engine.Session$StaticSettings: boolean databaseToUpper>;
+
+        this.<org.h2.bnf.context.DbContents: boolean databaseToUpper> = $stack91;
+
+        $stack92 = settings.<org.h2.engine.Session$StaticSettings: boolean databaseToLower>;
+
+        this.<org.h2.bnf.context.DbContents: boolean databaseToLower> = $stack92;
+
+        goto label07;
+
+     label04:
+        $stack21 = this.<org.h2.bnf.context.DbContents: boolean isMySQL>;
+
+        if $stack21 != 0 goto label05;
+
+        $stack74 = this.<org.h2.bnf.context.DbContents: boolean isPostgreSQL>;
+
+        if $stack74 == false goto label06;
+
+     label05:
+        this.<org.h2.bnf.context.DbContents: boolean databaseToUpper> = 0;
+
+        this.<org.h2.bnf.context.DbContents: boolean databaseToLower> = 1;
+
+        goto label07;
+
+     label06:
+        this.<org.h2.bnf.context.DbContents: boolean databaseToUpper> = 1;
+
+        this.<org.h2.bnf.context.DbContents: boolean databaseToLower> = 0;
+
+     label07:
+        $stack76 = interfaceinvoke conn.<java.sql.Connection: java.sql.DatabaseMetaData getMetaData()>();
+
+        $stack79 = virtualinvoke this.<org.h2.bnf.context.DbContents: java.lang.String getDefaultSchemaName(java.sql.DatabaseMetaData)>($stack76);
+
+        $stack82 = virtualinvoke this.<org.h2.bnf.context.DbContents: java.lang.String[] getSchemaNames(java.sql.DatabaseMetaData)>($stack76);
+
+        $stack22 = lengthof $stack82;
+
+        $stack23 = newarray (org.h2.bnf.context.DbSchema)[$stack22];
+
+        this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema[] schemas> = $stack23;
+
+        i = 0;
+
+     label08:
+        $stack24 = lengthof $stack82;
+
+        if i >= $stack24 goto label14;
+
+        schemaName = $stack82[i];
+
+        if $stack79 == null goto label09;
+
+        $stack68 = virtualinvoke $stack79.<java.lang.String: boolean equals(java.lang.Object)>(schemaName);
+
+        if $stack68 == false goto label10;
+
+     label09:
+        $stack69#38_2 = 1;
+
+        $stack69 = 1;
+
+        goto label11;
+
+     label10:
+        $stack69#38_2 = 0;
+
+        $stack69 = 0;
+
+     label11:
+        $stack39 = new org.h2.bnf.context.DbSchema;
+
+        specialinvoke $stack39.<org.h2.bnf.context.DbSchema: void <init>(org.h2.bnf.context.DbContents,java.lang.String,boolean)>(this, schemaName, $stack69);
+
+        if $stack69#38_2 == false goto label12;
+
+        this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema defaultSchema> = $stack39;
+
+     label12:
+        $stack40 = this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema[] schemas>;
+
+        $stack40[i] = $stack39;
+
+        $stack41 = newarray (java.lang.String)[7];
+
+        $stack41[0] = "TABLE";
+
+        $stack41[1] = "SYSTEM TABLE";
+
+        $stack41[2] = "VIEW";
+
+        $stack41[3] = "SYSTEM VIEW";
+
+        $stack41[4] = "TABLE LINK";
+
+        $stack41[5] = "SYNONYM";
+
+        $stack41[6] = "EXTERNAL";
+
+        virtualinvoke $stack39.<org.h2.bnf.context.DbSchema: void readTables(java.sql.DatabaseMetaData,java.lang.String[])>($stack76, $stack41);
+
+        $stack42 = this.<org.h2.bnf.context.DbContents: boolean isPostgreSQL>;
+
+        if $stack42 != 0 goto label13;
+
+        $stack45 = this.<org.h2.bnf.context.DbContents: boolean isDB2>;
+
+        if $stack45 != 0 goto label13;
+
+        virtualinvoke $stack39.<org.h2.bnf.context.DbSchema: void readProcedures(java.sql.DatabaseMetaData)>($stack76);
+
+     label13:
+        i = i + 1;
+
+        goto label08;
+
+     label14:
+        $stack25 = this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema defaultSchema>;
+
+        if $stack25 != null goto label19;
+
+        i#42 = null;
+
+        schemaName#43 = this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema[] schemas>;
+
+        isDefault = lengthof schemaName#43;
+
+        schema = 0;
+
+     label15:
+        if schema >= isDefault goto label19;
+
+        tableTypes = schemaName#43[schema];
+
+        $stack27 = "dbo";
+
+        $stack26 = tableTypes.<org.h2.bnf.context.DbSchema: java.lang.String name>;
+
+        $stack28 = virtualinvoke $stack27.<java.lang.String: boolean equals(java.lang.Object)>($stack26);
+
+        if $stack28 == false goto label16;
+
+        this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema defaultSchema> = tableTypes;
+
+        goto label19;
+
+     label16:
+        $stack29 = this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema defaultSchema>;
+
+        if $stack29 == null goto label17;
+
+        if i#42 == null goto label17;
+
+        $stack36 = tableTypes.<org.h2.bnf.context.DbSchema: java.lang.String name>;
+
+        $stack38 = virtualinvoke $stack36.<java.lang.String: int length()>();
+
+        $stack37 = virtualinvoke i#42.<java.lang.String: int length()>();
+
+        if $stack38 >= $stack37 goto label18;
+
+     label17:
+        i#42 = tableTypes.<org.h2.bnf.context.DbSchema: java.lang.String name>;
+
+        this.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema defaultSchema> = tableTypes;
+
+     label18:
+        schema = schema + 1;
+
+        goto label15;
+
+     label19:
+        return;
+    }

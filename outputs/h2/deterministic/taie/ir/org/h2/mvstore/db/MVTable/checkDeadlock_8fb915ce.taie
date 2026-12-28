@@ -1,0 +1,49 @@
+%ci0 = 0
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[1@L889] %v10 = invokevirtual this.getClass()
+monitorenter %v10
+if (clash != $null) goto 9
+clash = session
+%v12 = new java.util.HashSet
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[6@L893] invokespecial %v12.<init>()
+visited = %v12
+goto 18
+if (clash != session) goto 14
+%v13 = new java.util.ArrayList
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[11@L896] invokespecial %v13.<init>(%ci0)
+monitorexit %v10
+return %v13
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[14@L897] %v15 = invokeinterface visited.contains(session)
+if (%v15 == %ci0) goto 18
+monitorexit %v10
+return $null
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[18@L903] invokeinterface visited.add(session)
+error = null
+%v16 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[21@L905] %v17 = invokevirtual %v16.keySet()
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[22@L905] %v18 = invokevirtual %v17.iterator()
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[23@L905] %v19 = invokeinterface %v18.hasNext()
+if (%v19 == %ci0) goto 36
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[25@L905] %v20 = invokeinterface %v18.next()
+s = (org.h2.engine.SessionLocal) %v20
+if (s != session) goto 29
+goto 23
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[29@L910] t = invokevirtual s.getWaitForLock()
+if (t == $null) goto 35
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[31@L912] error = invokevirtual t.checkDeadlock(s, clash, visited)
+if (error == $null) goto 35
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[33@L914] invokevirtual error.add(session)
+goto 36
+goto 23
+copyOfLockExclusiveSession = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>
+if (error != $null) goto 44
+if (copyOfLockExclusiveSession == $null) goto 44
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[39@L923] t#1 = invokevirtual copyOfLockExclusiveSession.getWaitForLock()
+if (t#1 == $null) goto 44
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[41@L925] error = invokevirtual t#1.checkDeadlock(copyOfLockExclusiveSession, clash, visited)
+if (error == $null) goto 44
+<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>[43@L927] invokevirtual error.add(session)
+monitorexit %v10
+return error
+catch %v25
+monitorexit %v10
+throw %v25

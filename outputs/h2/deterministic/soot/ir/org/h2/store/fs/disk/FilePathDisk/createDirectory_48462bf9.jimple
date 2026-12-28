@@ -1,0 +1,111 @@
+    public void createDirectory()
+    {
+        java.lang.String[] $stack6, $stack12;
+        org.h2.message.DbException $stack14, $stack23, $stack29;
+        java.nio.file.attribute.FileAttribute[] $stack8, $stack17;
+        int $stack11, i;
+        java.lang.String $stack7, $stack13, $stack21, $stack22, $stack27, $stack28;
+        java.nio.file.Path dir;
+        boolean $stack16;
+        org.h2.store.fs.disk.FilePathDisk this;
+        java.nio.file.LinkOption[] $stack15;
+        java.io.IOException $stack10, $stack24, cause;
+        java.nio.file.FileAlreadyExistsException $stack20, $stack26;
+
+        this := @this: org.h2.store.fs.disk.FilePathDisk;
+
+        $stack7 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack6 = newarray (java.lang.String)[0];
+
+        dir = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack7, $stack6);
+
+     label01:
+        $stack8 = newarray (java.nio.file.attribute.FileAttribute)[0];
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path createDirectory(java.nio.file.Path,java.nio.file.attribute.FileAttribute[])>(dir, $stack8);
+
+     label02:
+        goto label12;
+
+     label03:
+        $stack26 := @caughtexception;
+
+        $stack27 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack27) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 (a file with this name already exists)");
+
+        $stack29 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90062, $stack28);
+
+        throw $stack29;
+
+     label04:
+        $stack24 := @caughtexception;
+
+        cause = $stack24;
+
+        i = 0;
+
+     label05:
+        $stack11 = <org.h2.engine.SysProperties: int MAX_FILE_RETRY>;
+
+        if i >= $stack11 goto label11;
+
+        $stack15 = newarray (java.nio.file.LinkOption)[0];
+
+        $stack16 = staticinvoke <java.nio.file.Files: boolean isDirectory(java.nio.file.Path,java.nio.file.LinkOption[])>(dir, $stack15);
+
+        if $stack16 == false goto label06;
+
+        return;
+
+     label06:
+        $stack17 = newarray (java.nio.file.attribute.FileAttribute)[0];
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path createDirectory(java.nio.file.Path,java.nio.file.attribute.FileAttribute[])>(dir, $stack17);
+
+     label07:
+        goto label10;
+
+     label08:
+        $stack20 := @caughtexception;
+
+        $stack21 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack21) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 (a file with this name already exists)");
+
+        $stack23 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90062, $stack22);
+
+        throw $stack23;
+
+     label09:
+        $stack10 := @caughtexception;
+
+        cause = $stack10;
+
+     label10:
+        staticinvoke <org.h2.store.fs.disk.FilePathDisk: void wait(int)>(i);
+
+        i = i + 1;
+
+        goto label05;
+
+     label11:
+        $stack12 = newarray (java.lang.String)[1];
+
+        $stack13 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack12[0] = $stack13;
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90062, cause, $stack12);
+
+        throw $stack14;
+
+     label12:
+        return;
+
+        catch java.nio.file.FileAlreadyExistsException from label01 to label02 with label03;
+        catch java.io.IOException from label01 to label02 with label04;
+        catch java.nio.file.FileAlreadyExistsException from label06 to label07 with label08;
+        catch java.io.IOException from label06 to label07 with label09;
+    }

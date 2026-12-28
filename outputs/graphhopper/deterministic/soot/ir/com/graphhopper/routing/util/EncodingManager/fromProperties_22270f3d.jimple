@@ -1,0 +1,93 @@
+    public static com.graphhopper.routing.util.EncodingManager fromProperties(com.graphhopper.storage.StorableProperties)
+    {
+        java.lang.IllegalStateException $stack10, $stack24;
+        com.graphhopper.routing.util.EncodingManager $stack20;
+        java.util.LinkedHashMap $stack16, $stack18;
+        int $stack21, $stack22;
+        java.lang.String versionStr, $stack12, $stack14, encodedValueStr, turnEncodedValueStr, $stack13;
+        boolean $stack8, $stack9, $stack11, $stack15;
+        com.graphhopper.storage.StorableProperties properties;
+        com.fasterxml.jackson.databind.node.ArrayNode evList, tevList;
+        java.util.function.Consumer $stack17, $stack19;
+
+        properties := @parameter0: com.graphhopper.storage.StorableProperties;
+
+        $stack8 = virtualinvoke properties.<com.graphhopper.storage.StorableProperties: boolean containsVersion()>();
+
+        if $stack8 == false goto label1;
+
+        $stack24 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack24.<java.lang.IllegalStateException: void <init>(java.lang.String)>("The GraphHopper file format is not compatible with the data you are trying to load. You either need to use an older version of GraphHopper or run a new import");
+
+        throw $stack24;
+
+     label1:
+        versionStr = virtualinvoke properties.<com.graphhopper.storage.StorableProperties: java.lang.String get(java.lang.String)>("graph.em.version");
+
+        $stack9 = virtualinvoke versionStr.<java.lang.String: boolean isEmpty()>();
+
+        if $stack9 != 0 goto label2;
+
+        $stack14 = staticinvoke <java.lang.String: java.lang.String valueOf(int)>(4);
+
+        $stack15 = virtualinvoke $stack14.<java.lang.String: boolean equals(java.lang.Object)>(versionStr);
+
+        if $stack15 != 0 goto label5;
+
+     label2:
+        $stack10 = new java.lang.IllegalStateException;
+
+        $stack11 = virtualinvoke versionStr.<java.lang.String: boolean isEmpty()>();
+
+        if $stack11 == false goto label3;
+
+        $stack13 = "missing";
+
+        goto label4;
+
+     label3:
+        $stack13 = versionStr;
+
+     label4:
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack13) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Incompatible encoding version. You need to use the same GraphHopper version you used to import the graph, or run a new import.  Stored encoding version: \u0001, used encoding version: 4");
+
+        specialinvoke $stack10.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack12);
+
+        throw $stack10;
+
+     label5:
+        encodedValueStr = virtualinvoke properties.<com.graphhopper.storage.StorableProperties: java.lang.String get(java.lang.String)>("graph.encoded_values");
+
+        evList = staticinvoke <com.graphhopper.routing.util.EncodingManager: com.fasterxml.jackson.databind.node.ArrayNode deserializeEncodedValueList(java.lang.String)>(encodedValueStr);
+
+        $stack16 = new java.util.LinkedHashMap;
+
+        specialinvoke $stack16.<java.util.LinkedHashMap: void <init>()>();
+
+        $stack17 = staticinvoke <com.graphhopper.routing.util.EncodingManager$lambda_fromProperties_0__174: java.util.function.Consumer bootstrap$(java.util.LinkedHashMap,java.lang.String)>($stack16, encodedValueStr);
+
+        virtualinvoke evList.<com.fasterxml.jackson.databind.node.ArrayNode: void forEach(java.util.function.Consumer)>($stack17);
+
+        turnEncodedValueStr = virtualinvoke properties.<com.graphhopper.storage.StorableProperties: java.lang.String get(java.lang.String)>("graph.turn_encoded_values");
+
+        tevList = staticinvoke <com.graphhopper.routing.util.EncodingManager: com.fasterxml.jackson.databind.node.ArrayNode deserializeEncodedValueList(java.lang.String)>(turnEncodedValueStr);
+
+        $stack18 = new java.util.LinkedHashMap;
+
+        specialinvoke $stack18.<java.util.LinkedHashMap: void <init>()>();
+
+        $stack19 = staticinvoke <com.graphhopper.routing.util.EncodingManager$lambda_fromProperties_1__175: java.util.function.Consumer bootstrap$(java.util.LinkedHashMap,java.lang.String)>($stack18, turnEncodedValueStr);
+
+        virtualinvoke tevList.<com.fasterxml.jackson.databind.node.ArrayNode: void forEach(java.util.function.Consumer)>($stack19);
+
+        $stack20 = new com.graphhopper.routing.util.EncodingManager;
+
+        $stack22 = staticinvoke <com.graphhopper.routing.util.EncodingManager: int getIntegerProperty(com.graphhopper.storage.StorableProperties,java.lang.String)>(properties, "graph.em.bytes_for_flags");
+
+        $stack21 = staticinvoke <com.graphhopper.routing.util.EncodingManager: int getIntegerProperty(com.graphhopper.storage.StorableProperties,java.lang.String)>(properties, "graph.em.ints_for_turn_cost_flags");
+
+        specialinvoke $stack20.<com.graphhopper.routing.util.EncodingManager: void <init>(int,int,java.util.LinkedHashMap,java.util.LinkedHashMap)>($stack22, $stack21, $stack16, $stack18);
+
+        return $stack20;
+    }

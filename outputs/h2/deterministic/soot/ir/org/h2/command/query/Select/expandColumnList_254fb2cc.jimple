@@ -1,0 +1,285 @@
+    private void expandColumnList()
+    {
+        org.h2.message.DbException $stack49;
+        org.h2.engine.Database db#21;
+        boolean $stack19, hasExceptColumns, $stack24, $stack27, $stack51, $stack54, $stack58, $stack62, $stack67, $stack77, $stack82, $stack65, $stack82#10_2;
+        org.h2.table.TableFilter[] joinedTableFilters#30;
+        org.h2.command.query.Select this;
+        java.util.HashMap $stack34, $stack73, exceptTableColumns;
+        org.h2.table.TableFilter filter_1, filter_2, f_1, f_2;
+        java.util.ArrayList $stack17, $stack20, $stack22, $stack23, $stack50, $stack64, $stack76, $stack15;
+        int $stack32, $stack39, $stack71, i, $stack16, l12, l13, $i0;
+        java.lang.String tableAlias, $stack57, $stack61, $stack68, filter_1#22, $stack28;
+        java.util.Iterator $stack79, db, joinedTableFilters;
+        org.h2.expression.Wildcard w;
+        java.lang.Object $stack18, $stack53, $stack56, $stack66, $stack80;
+        org.h2.expression.Expression expr;
+
+        this := @this: org.h2.command.query.Select;
+
+        i = 0;
+
+     label01:
+        $stack15 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack16 = virtualinvoke $stack15.<java.util.ArrayList: int size()>();
+
+        if i >= $stack16 goto label30;
+
+        $stack17 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack18 = virtualinvoke $stack17.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        expr = (org.h2.expression.Expression) $stack18;
+
+        $stack19 = expr instanceof org.h2.expression.Wildcard;
+
+        if $stack19 != 0 goto label02;
+
+        i = i + 1;
+
+        goto label01;
+
+     label02:
+        $stack20 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        virtualinvoke $stack20.<java.util.ArrayList: java.lang.Object remove(int)>(i);
+
+        w = (org.h2.expression.Wildcard) expr;
+
+        tableAlias = virtualinvoke w.<org.h2.expression.Wildcard: java.lang.String getTableAlias()>();
+
+        $stack22 = virtualinvoke w.<org.h2.expression.Wildcard: java.util.ArrayList getExceptColumns()>();
+
+        if $stack22 == null goto label03;
+
+        $stack82#10_2 = 1;
+
+        $stack82 = 1;
+
+        goto label04;
+
+     label03:
+        $stack82#10_2 = 0;
+
+        $stack82 = 0;
+
+     label04:
+        hasExceptColumns = $stack82#10_2;
+
+        exceptTableColumns = null;
+
+        if tableAlias != null goto label12;
+
+        if $stack82 == false goto label07;
+
+        $stack76 = this.<org.h2.command.query.Select: java.util.ArrayList filters>;
+
+        db = virtualinvoke $stack76.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label05:
+        $stack77 = interfaceinvoke db.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack77 == false goto label06;
+
+        $stack80 = interfaceinvoke db.<java.util.Iterator: java.lang.Object next()>();
+
+        filter_1 = (org.h2.table.TableFilter) $stack80;
+
+        virtualinvoke w.<org.h2.expression.Wildcard: void mapColumns(org.h2.table.ColumnResolver,int,int)>(filter_1, 1, 0);
+
+        goto label05;
+
+     label06:
+        exceptTableColumns = virtualinvoke w.<org.h2.expression.Wildcard: java.util.HashMap mapExceptColumns()>();
+
+     label07:
+        $stack64 = this.<org.h2.command.query.Select: java.util.ArrayList filters>;
+
+        $stack79 = virtualinvoke $stack64.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label08:
+        $stack65 = interfaceinvoke $stack79.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack65 == false goto label11;
+
+        $stack66 = interfaceinvoke $stack79.<java.util.Iterator: java.lang.Object next()>();
+
+        filter_1 = (org.h2.table.TableFilter) $stack66;
+
+        $stack71 = i;
+
+        $stack73 = exceptTableColumns;
+
+        $stack67 = virtualinvoke filter_1.<org.h2.table.TableFilter: boolean hasDerivedColumnList()>();
+
+        if $stack67 == false goto label09;
+
+        $stack68 = null;
+
+        goto label10;
+
+     label09:
+        $stack68 = virtualinvoke filter_1.<org.h2.table.TableFilter: java.lang.String getSchemaName()>();
+
+     label10:
+        i = virtualinvoke this.<org.h2.command.query.Select: int expandColumnList(org.h2.table.TableFilter,int,boolean,java.util.HashMap,java.lang.String)>(filter_1, $stack71, 0, $stack73, $stack68);
+
+        goto label08;
+
+     label11:
+        goto label29;
+
+     label12:
+        db#21 = virtualinvoke this.<org.h2.command.query.Select: org.h2.engine.Database getDatabase()>();
+
+        filter_1#22 = virtualinvoke w.<org.h2.expression.Wildcard: java.lang.String getSchemaName()>();
+
+        filter_2 = null;
+
+        $stack23 = this.<org.h2.command.query.Select: java.util.ArrayList filters>;
+
+        joinedTableFilters = virtualinvoke $stack23.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label13:
+        $stack24 = interfaceinvoke joinedTableFilters.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label16;
+
+        $stack56 = interfaceinvoke joinedTableFilters.<java.util.Iterator: java.lang.Object next()>();
+
+        f_1 = (org.h2.table.TableFilter) $stack56;
+
+        $stack57 = virtualinvoke f_1.<org.h2.table.TableFilter: java.lang.String getTableAlias()>();
+
+        $stack58 = virtualinvoke db#21.<org.h2.engine.Database: boolean equalsIdentifiers(java.lang.String,java.lang.String)>(tableAlias, $stack57);
+
+        if $stack58 == false goto label15;
+
+        if filter_1#22 == null goto label14;
+
+        $stack61 = virtualinvoke f_1.<org.h2.table.TableFilter: java.lang.String getSchemaName()>();
+
+        $stack62 = virtualinvoke db#21.<org.h2.engine.Database: boolean equalsIdentifiers(java.lang.String,java.lang.String)>(filter_1#22, $stack61);
+
+        if $stack62 == false goto label15;
+
+     label14:
+        filter_2 = f_1;
+
+        goto label16;
+
+     label15:
+        goto label13;
+
+     label16:
+        if filter_2 != null goto label19;
+
+        $stack50 = this.<org.h2.command.query.Select: java.util.ArrayList filters>;
+
+        joinedTableFilters = virtualinvoke $stack50.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label17:
+        $stack51 = interfaceinvoke joinedTableFilters.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack51 == false goto label19;
+
+        $stack53 = interfaceinvoke joinedTableFilters.<java.util.Iterator: java.lang.Object next()>();
+
+        f_1 = (org.h2.table.TableFilter) $stack53;
+
+        $stack54 = virtualinvoke f_1.<org.h2.table.TableFilter: boolean isSynonymTarget(org.h2.engine.Database,java.lang.String,java.lang.String)>(db#21, filter_1#22, tableAlias);
+
+        if $stack54 == false goto label18;
+
+        filter_2 = f_1;
+
+        goto label19;
+
+     label18:
+        goto label17;
+
+     label19:
+        if filter_2 != null goto label20;
+
+        $i0 = (int) 42102;
+
+        $stack49 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, tableAlias);
+
+        throw $stack49;
+
+     label20:
+        joinedTableFilters#30 = virtualinvoke filter_2.<org.h2.table.TableFilter: org.h2.table.TableFilter[] getJoinedTableFilters()>();
+
+        if joinedTableFilters#30 != null goto label22;
+
+        if hasExceptColumns == false goto label21;
+
+        virtualinvoke w.<org.h2.expression.Wildcard: void mapColumns(org.h2.table.ColumnResolver,int,int)>(filter_2, 1, 0);
+
+        exceptTableColumns = virtualinvoke w.<org.h2.expression.Wildcard: java.util.HashMap mapExceptColumns()>();
+
+     label21:
+        i = virtualinvoke this.<org.h2.command.query.Select: int expandColumnList(org.h2.table.TableFilter,int,boolean,java.util.HashMap)>(filter_2, i, 1, exceptTableColumns);
+
+        goto label29;
+
+     label22:
+        if hasExceptColumns == false goto label25;
+
+        l12 = lengthof joinedTableFilters#30;
+
+        l13 = 0;
+
+     label23:
+        if l13 >= l12 goto label24;
+
+        f_2 = joinedTableFilters#30[l13];
+
+        virtualinvoke w.<org.h2.expression.Wildcard: void mapColumns(org.h2.table.ColumnResolver,int,int)>(f_2, 1, 0);
+
+        l13 = l13 + 1;
+
+        goto label23;
+
+     label24:
+        exceptTableColumns = virtualinvoke w.<org.h2.expression.Wildcard: java.util.HashMap mapExceptColumns()>();
+
+     label25:
+        $stack39 = lengthof joinedTableFilters#30;
+
+        l13 = 0;
+
+     label26:
+        if l13 >= $stack39 goto label29;
+
+        f_2 = joinedTableFilters#30[l13];
+
+        $stack32 = i;
+
+        $stack34 = exceptTableColumns;
+
+        $stack27 = virtualinvoke f_2.<org.h2.table.TableFilter: boolean hasDerivedColumnList()>();
+
+        if $stack27 == false goto label27;
+
+        $stack28 = null;
+
+        goto label28;
+
+     label27:
+        $stack28 = virtualinvoke f_2.<org.h2.table.TableFilter: java.lang.String getSchemaName()>();
+
+     label28:
+        i = virtualinvoke this.<org.h2.command.query.Select: int expandColumnList(org.h2.table.TableFilter,int,boolean,java.util.HashMap,java.lang.String)>(f_2, $stack32, 0, $stack34, $stack28);
+
+        l13 = l13 + 1;
+
+        goto label26;
+
+     label29:
+        goto label01;
+
+     label30:
+        return;
+    }

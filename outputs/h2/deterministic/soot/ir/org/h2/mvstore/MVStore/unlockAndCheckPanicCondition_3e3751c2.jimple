@@ -1,0 +1,35 @@
+    private void unlockAndCheckPanicCondition()
+    {
+        org.h2.mvstore.MVStore this;
+        org.h2.mvstore.MVStoreException exception;
+        java.util.concurrent.locks.ReentrantLock $stack2;
+        boolean $stack3, $stack4;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        $stack2 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack2.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        exception = virtualinvoke this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStoreException getPanicException()>();
+
+        if exception == null goto label2;
+
+        $stack3 = staticinvoke <org.h2.util.Utils: boolean isBackgroundThread()>();
+
+        if $stack3 != 0 goto label2;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void handleException(java.lang.Throwable)>(exception);
+
+        $stack4 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isOpen()>();
+
+        if $stack4 == false goto label1;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void closeImmediately()>();
+
+     label1:
+        throw exception;
+
+     label2:
+        return;
+    }

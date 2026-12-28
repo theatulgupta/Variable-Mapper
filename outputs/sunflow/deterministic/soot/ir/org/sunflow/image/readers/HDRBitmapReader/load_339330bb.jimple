@@ -1,0 +1,463 @@
+    public org.sunflow.image.Bitmap load(java.lang.String, boolean) throws java.io.IOException, org.sunflow.image.BitmapReader$BitmapFormatException
+    {
+        java.io.BufferedInputStream $u1;
+        java.lang.String filename;
+        org.sunflow.image.formats.BitmapRGBE $u6;
+        org.sunflow.image.BitmapReader$BitmapFormatException $u2, $u3, $u4, $u5;
+        int[] n, scanlineBuffer;
+        boolean $stack36, $stack39, isLinear, parseWidth, parseHeight, $stack27, $stack30, $stack38, $stack35;
+        org.sunflow.image.readers.HDRBitmapReader this;
+        int $stack31, $stack32, $stack33, $stack34, $stack45, $stack46, $stack53, $stack56, $stack90, $stack91, $stack92, $stack94, $stack95, $stack96, $stack97, $stack98, $stack99, $stack100, $stack101, $stack102, $stack103, $stack104, $stack107, $stack108, end, b0, b1, $stack112, $stack115, $stack116, $stack121, $stack122, width, height, last, $stack43, rasterPos, numScanlines, r, g, b, e, $stack65, $stack64, $stack67, $stack66, $stack68, $stack69, $stack72, $stack70, $stack71, p, i, count, x, $stack47, scanlineBuffer#108, $stack48, $i0, $i1, $i2;
+        java.io.FileInputStream $u0;
+
+        this := @this: org.sunflow.image.readers.HDRBitmapReader;
+
+        filename := @parameter0: java.lang.String;
+
+        isLinear := @parameter1: boolean;
+
+        $u1 = new java.io.BufferedInputStream;
+
+        $u0 = new java.io.FileInputStream;
+
+        specialinvoke $u0.<java.io.FileInputStream: void <init>(java.lang.String)>(filename);
+
+        specialinvoke $u1.<java.io.BufferedInputStream: void <init>(java.io.InputStream)>($u0);
+
+        parseWidth = 0;
+
+        parseHeight = 0;
+
+        width = 0;
+
+        height = 0;
+
+        last = 0;
+
+     label01:
+        if width == false goto label02;
+
+        if height == false goto label02;
+
+        if last == 10 goto label18;
+
+     label02:
+        $stack43 = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        lookupswitch($stack43)
+        {
+            case 32: goto label09;
+            case 48: goto label14;
+            case 49: goto label14;
+            case 50: goto label14;
+            case 51: goto label14;
+            case 52: goto label14;
+            case 53: goto label14;
+            case 54: goto label14;
+            case 55: goto label14;
+            case 56: goto label14;
+            case 57: goto label14;
+            case 88: goto label06;
+            case 89: goto label03;
+            default: goto label16;
+        };
+
+     label03:
+        if last != 45 goto label04;
+
+        $stack27 = 1;
+
+        goto label05;
+
+     label04:
+        $stack27 = 0;
+
+     label05:
+        parseHeight = $stack27;
+
+        parseWidth = 0;
+
+        goto label17;
+
+     label06:
+        parseHeight = 0;
+
+        if last != 43 goto label07;
+
+        $stack30 = 1;
+
+        goto label08;
+
+     label07:
+        $stack30 = 0;
+
+     label08:
+        parseWidth = $stack30;
+
+        goto label17;
+
+     label09:
+        $stack39 = parseWidth;
+
+        if width != 0 goto label10;
+
+        $stack38 = 1;
+
+        goto label11;
+
+     label10:
+        $stack38 = 0;
+
+     label11:
+        parseWidth = $stack39 & $stack38;
+
+        $stack36 = parseHeight;
+
+        if height != 0 goto label12;
+
+        $stack35 = 1;
+
+        goto label13;
+
+     label12:
+        $stack35 = 0;
+
+     label13:
+        parseHeight = $stack36 & $stack35;
+
+        goto label17;
+
+     label14:
+        if parseHeight == false goto label15;
+
+        $stack34 = 10 * height;
+
+        $stack33 = $stack43 - 48;
+
+        height = $stack34 + $stack33;
+
+        goto label17;
+
+     label15:
+        if parseWidth == false goto label17;
+
+        $stack32 = 10 * width;
+
+        $stack31 = $stack43 - 48;
+
+        width = $stack32 + $stack31;
+
+        goto label17;
+
+     label16:
+        parseHeight = 0;
+
+        parseWidth = 0;
+
+     label17:
+        last = $stack43;
+
+        goto label01;
+
+     label18:
+        $stack45 = width * height;
+
+        n = newarray (int)[$stack45];
+
+        if width < 8 goto label19;
+
+        if width <= 32767 goto label20;
+
+     label19:
+        $stack46 = width * height;
+
+        specialinvoke this.<org.sunflow.image.readers.HDRBitmapReader: void readFlatRGBE(java.io.InputStream,int,int,int[])>($u1, 0, $stack46, n);
+
+        goto label41;
+
+     label20:
+        rasterPos = 0;
+
+        numScanlines = height;
+
+        $stack56 = 4 * width;
+
+        scanlineBuffer = newarray (int)[$stack56];
+
+     label21:
+        if numScanlines <= 0 goto label41;
+
+        r = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        g = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        b = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        e = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        if r != 2 goto label22;
+
+        if g != 2 goto label22;
+
+        $stack90 = b & 128;
+
+        if $stack90 == false goto label23;
+
+     label22:
+        $stack65 = r << 24;
+
+        $stack64 = g << 16;
+
+        $stack67 = $stack65 | $stack64;
+
+        $stack66 = b << 8;
+
+        $stack68 = $stack67 | $stack66;
+
+        $stack69 = $stack68 | e;
+
+        n[rasterPos] = $stack69;
+
+        $stack72 = rasterPos + 1;
+
+        $stack70 = width * numScanlines;
+
+        $stack71 = $stack70 - 1;
+
+        specialinvoke this.<org.sunflow.image.readers.HDRBitmapReader: void readFlatRGBE(java.io.InputStream,int,int,int[])>($u1, $stack72, $stack71, n);
+
+        goto label41;
+
+     label23:
+        $stack91 = b << 8;
+
+        $stack92 = $stack91 | e;
+
+        if $stack92 == width goto label24;
+
+        $u2 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        specialinvoke $u2.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>("Invalid scanline width");
+
+        throw $u2;
+
+     label24:
+        p = 0;
+
+        i = 0;
+
+     label25:
+        if i >= 4 goto label38;
+
+        $stack107 = p % width;
+
+        if $stack107 == false goto label26;
+
+        $u3 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        specialinvoke $u3.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>("Unaligned access to scanline data");
+
+        throw $u3;
+
+     label26:
+        $stack108 = i + 1;
+
+        end = $stack108 * width;
+
+     label27:
+        if p >= end goto label37;
+
+        b0 = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        b1 = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        if b0 <= 128 goto label31;
+
+        count = b0 - 128;
+
+        if count == false goto label28;
+
+        $stack121 = end - p;
+
+        if count <= $stack121 goto label29;
+
+     label28:
+        $u4 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        specialinvoke $u4.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>("Bad scanline data - invalid RLE run");
+
+        throw $u4;
+
+     label29:
+        $stack122 = count;
+
+        $i0 = (int) -1;
+
+        count = count + $i0;
+
+        if $stack122 <= 0 goto label30;
+
+        scanlineBuffer[p] = b1;
+
+        p = p + 1;
+
+        goto label29;
+
+     label30:
+        goto label36;
+
+     label31:
+        if b0 == false goto label32;
+
+        $stack112 = end - p;
+
+        if b0 <= $stack112 goto label33;
+
+     label32:
+        $u5 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        specialinvoke $u5.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>("Bad scanline data - invalid count");
+
+        throw $u5;
+
+     label33:
+        scanlineBuffer[p] = b1;
+
+        p = p + 1;
+
+        $i1 = (int) -1;
+
+        count = b0 + $i1;
+
+        if count <= 0 goto label36;
+
+        x = 0;
+
+     label34:
+        if x >= count goto label35;
+
+        $stack116 = p + x;
+
+        $stack115 = virtualinvoke $u1.<java.io.InputStream: int read()>();
+
+        scanlineBuffer[$stack116] = $stack115;
+
+        x = x + 1;
+
+        goto label34;
+
+     label35:
+        p = p + count;
+
+     label36:
+        goto label27;
+
+     label37:
+        i = i + 1;
+
+        goto label25;
+
+     label38:
+        i = 0;
+
+     label39:
+        if i >= width goto label40;
+
+        r = scanlineBuffer[i];
+
+        $stack94 = i + width;
+
+        g = scanlineBuffer[$stack94];
+
+        $stack95 = 2 * width;
+
+        $stack96 = i + $stack95;
+
+        b = scanlineBuffer[$stack96];
+
+        $stack97 = 3 * width;
+
+        $stack98 = i + $stack97;
+
+        e = scanlineBuffer[$stack98];
+
+        $stack100 = r << 24;
+
+        $stack99 = g << 16;
+
+        $stack102 = $stack100 | $stack99;
+
+        $stack101 = b << 8;
+
+        $stack103 = $stack102 | $stack101;
+
+        $stack104 = $stack103 | e;
+
+        n[rasterPos] = $stack104;
+
+        rasterPos = rasterPos + 1;
+
+        i = i + 1;
+
+        goto label39;
+
+     label40:
+        $i2 = (int) -1;
+
+        numScanlines = numScanlines + $i2;
+
+        goto label21;
+
+     label41:
+        virtualinvoke $u1.<java.io.InputStream: void close()>();
+
+        rasterPos = 0;
+
+        numScanlines = 0;
+
+        $stack47 = height - 1;
+
+        scanlineBuffer#108 = $stack47 * width;
+
+     label42:
+        $stack48 = height / 2;
+
+        if rasterPos >= $stack48 goto label45;
+
+        r = 0;
+
+        g = scanlineBuffer#108;
+
+     label43:
+        if r >= width goto label44;
+
+        b = n[numScanlines];
+
+        $stack53 = n[g];
+
+        n[numScanlines] = $stack53;
+
+        n[g] = b;
+
+        r = r + 1;
+
+        numScanlines = numScanlines + 1;
+
+        g = g + 1;
+
+        goto label43;
+
+     label44:
+        rasterPos = rasterPos + 1;
+
+        scanlineBuffer#108 = scanlineBuffer#108 - width;
+
+        goto label42;
+
+     label45:
+        $u6 = new org.sunflow.image.formats.BitmapRGBE;
+
+        specialinvoke $u6.<org.sunflow.image.formats.BitmapRGBE: void <init>(int,int,int[])>(width, height, n);
+
+        return $u6;
+    }

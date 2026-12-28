@@ -1,0 +1,79 @@
+    private org.h2.command.ddl.DefineCommand parseAlterView()
+    {
+        org.h2.message.DbException $stack19;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema schema, $stack15;
+        java.lang.String viewName, $stack12, newName;
+        org.h2.table.Table tableView;
+        org.h2.table.TableView newName#3;
+        boolean ifExists, $stack8, $stack9;
+        org.h2.engine.SessionLocal $stack7, $stack11, $stack14;
+        org.h2.command.ddl.AlterTableRename $stack13;
+        org.h2.command.ddl.AlterView $stack10;
+
+        this := @this: org.h2.command.Parser;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        viewName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        schema = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        $stack7 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        tableView = virtualinvoke schema.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack7, viewName);
+
+        $stack8 = tableView instanceof org.h2.table.TableView;
+
+        if $stack8 != 0 goto label1;
+
+        if ifExists != 0 goto label1;
+
+        $stack19 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90037, viewName);
+
+        throw $stack19;
+
+     label1:
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String,int)>("RENAME", 76);
+
+        if $stack9 == false goto label2;
+
+        $stack12 = virtualinvoke schema.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        newName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema(java.lang.String)>($stack12);
+
+        virtualinvoke this.<org.h2.command.Parser: void checkSchema(org.h2.schema.Schema)>(schema);
+
+        $stack13 = new org.h2.command.ddl.AlterTableRename;
+
+        $stack14 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack13.<org.h2.command.ddl.AlterTableRename: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack14, $stack15);
+
+        virtualinvoke $stack13.<org.h2.command.ddl.AlterTableRename: void setTableName(java.lang.String)>(viewName);
+
+        virtualinvoke $stack13.<org.h2.command.ddl.AlterTableRename: void setNewTableName(java.lang.String)>(newName);
+
+        virtualinvoke $stack13.<org.h2.command.ddl.AlterTableRename: void setIfTableExists(boolean)>(ifExists);
+
+        return $stack13;
+
+     label2:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("RECOMPILE");
+
+        newName#3 = (org.h2.table.TableView) tableView;
+
+        $stack10 = new org.h2.command.ddl.AlterView;
+
+        $stack11 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack10.<org.h2.command.ddl.AlterView: void <init>(org.h2.engine.SessionLocal)>($stack11);
+
+        virtualinvoke $stack10.<org.h2.command.ddl.AlterView: void setIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack10.<org.h2.command.ddl.AlterView: void setView(org.h2.table.TableView)>(newName#3);
+
+        return $stack10;
+    }

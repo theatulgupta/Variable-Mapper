@@ -1,0 +1,268 @@
+    private void process(java.lang.String, java.lang.String, java.lang.String, boolean) throws java.sql.SQLException
+    {
+        org.h2.tools.Backup this;
+        org.h2.message.DbException $stack58;
+        java.util.zip.ZipEntry $stack27;
+        boolean allFiles, $stack18, quiet, $stack23, $stack24, $stack25, $stack37, $stack53, $stack54, $stack20, $stack21, $stack54#2_2;
+        java.io.FileNotFoundException $stack63;
+        java.util.List list;
+        java.util.zip.ZipOutputStream $stack19;
+        java.lang.Throwable $stack56, $stack59, $stack60, $stack62;
+        int $stack26;
+        java.lang.String db, directory, $stack31, $stack32, $stack42, zipFileName, base, fileName, f;
+        java.io.PrintStream $stack30;
+        java.io.OutputStream $stack47, fileOut;
+        java.util.Iterator $stack36, $stack51;
+        java.io.IOException $stack57;
+        java.lang.RuntimeException $stack33;
+        java.lang.Object $stack22, $stack34;
+        java.io.InputStream in;
+
+        this := @this: org.h2.tools.Backup;
+
+        zipFileName := @parameter0: java.lang.String;
+
+        directory := @parameter1: java.lang.String;
+
+        db := @parameter2: java.lang.String;
+
+        quiet := @parameter3: boolean;
+
+        if db == null goto label01;
+
+        $stack53 = virtualinvoke db.<java.lang.String: boolean isEmpty()>();
+
+        if $stack53 == false goto label01;
+
+        $stack54#2_2 = 1;
+
+        $stack54 = 1;
+
+        goto label02;
+
+     label01:
+        $stack54#2_2 = 0;
+
+        $stack54 = 0;
+
+     label02:
+        allFiles = $stack54;
+
+        if $stack54#2_2 == false goto label03;
+
+        list = staticinvoke <org.h2.store.fs.FileUtils: java.util.List newDirectoryStream(java.lang.String)>(directory);
+
+        goto label04;
+
+     label03:
+        list = staticinvoke <org.h2.store.FileLister: java.util.ArrayList getDatabaseFiles(java.lang.String,java.lang.String,boolean)>(directory, db, 1);
+
+     label04:
+        $stack18 = interfaceinvoke list.<java.util.List: boolean isEmpty()>();
+
+        if $stack18 == false goto label06;
+
+        if quiet != 0 goto label05;
+
+        virtualinvoke this.<org.h2.tools.Backup: void printNoDatabaseFilesFound(java.lang.String,java.lang.String)>(directory, db);
+
+     label05:
+        return;
+
+     label06:
+        if quiet != 0 goto label07;
+
+        staticinvoke <org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>(list, "backup");
+
+     label07:
+        $stack42 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String toRealPath(java.lang.String)>(zipFileName);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>($stack42);
+
+        fileOut = null;
+
+     label08:
+        $stack47 = staticinvoke <org.h2.store.fs.FileUtils: java.io.OutputStream newOutputStream(java.lang.String,boolean)>($stack42, 0);
+
+        fileOut = $stack47;
+
+        $stack19 = new java.util.zip.ZipOutputStream;
+
+        specialinvoke $stack19.<java.util.zip.ZipOutputStream: void <init>(java.io.OutputStream)>($stack47);
+
+     label09:
+        base = "";
+
+        $stack51 = interfaceinvoke list.<java.util.List: java.util.Iterator iterator()>();
+
+     label10:
+        $stack20 = interfaceinvoke $stack51.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack20 == false goto label13;
+
+        $stack34 = interfaceinvoke $stack51.<java.util.Iterator: java.lang.Object next()>();
+
+        fileName = (java.lang.String) $stack34;
+
+        if allFiles != 0 goto label11;
+
+        $stack37 = virtualinvoke fileName.<java.lang.String: boolean endsWith(java.lang.String)>(".mv.db");
+
+        if $stack37 == false goto label12;
+
+     label11:
+        base = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getParent(java.lang.String)>(fileName);
+
+        goto label13;
+
+     label12:
+        goto label10;
+
+     label13:
+        $stack36 = interfaceinvoke list.<java.util.List: java.util.Iterator iterator()>();
+
+     label14:
+        $stack21 = interfaceinvoke $stack36.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label26;
+
+        $stack22 = interfaceinvoke $stack36.<java.util.Iterator: java.lang.Object next()>();
+
+        fileName = (java.lang.String) $stack22;
+
+        f = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String toRealPath(java.lang.String)>(fileName);
+
+        $stack23 = virtualinvoke f.<java.lang.String: boolean startsWith(java.lang.String)>(base);
+
+        if $stack23 != 0 goto label15;
+
+        $stack32 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(f, base) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 does not start with \u0001");
+
+        $stack33 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack32);
+
+        throw $stack33;
+
+     label15:
+        $stack24 = virtualinvoke f.<java.lang.String: boolean endsWith(java.lang.String)>($stack42);
+
+        if $stack24 == false goto label16;
+
+        goto label14;
+
+     label16:
+        $stack25 = staticinvoke <org.h2.store.fs.FileUtils: boolean isDirectory(java.lang.String)>(fileName);
+
+        if $stack25 == false goto label17;
+
+        goto label14;
+
+     label17:
+        $stack26 = virtualinvoke base.<java.lang.String: int length()>();
+
+        f = virtualinvoke f.<java.lang.String: java.lang.String substring(int)>($stack26);
+
+        f = staticinvoke <org.h2.store.fs.FilePath: java.lang.String correctFileName(java.lang.String)>(f);
+
+        $stack27 = new java.util.zip.ZipEntry;
+
+        specialinvoke $stack27.<java.util.zip.ZipEntry: void <init>(java.lang.String)>(f);
+
+        virtualinvoke $stack19.<java.util.zip.ZipOutputStream: void putNextEntry(java.util.zip.ZipEntry)>($stack27);
+
+        in = null;
+
+     label18:
+        in = staticinvoke <org.h2.store.fs.FileUtils: java.io.InputStream newInputStream(java.lang.String)>(fileName);
+
+        staticinvoke <org.h2.util.IOUtils: long copyAndCloseInput(java.io.InputStream,java.io.OutputStream)>(in, $stack19);
+
+     label19:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(in);
+
+        goto label24;
+
+     label20:
+        $stack63 := @caughtexception;
+
+     label21:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(in);
+
+        goto label24;
+
+     label22:
+        $stack62 := @caughtexception;
+
+     label23:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(in);
+
+        throw $stack62;
+
+     label24:
+        virtualinvoke $stack19.<java.util.zip.ZipOutputStream: void closeEntry()>();
+
+        if quiet != 0 goto label25;
+
+        $stack30 = this.<org.h2.tools.Backup: java.io.PrintStream out>;
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Processed: \u0001");
+
+        virtualinvoke $stack30.<java.io.PrintStream: void println(java.lang.String)>($stack31);
+
+     label25:
+        goto label14;
+
+     label26:
+        virtualinvoke $stack19.<java.util.zip.ZipOutputStream: void close()>();
+
+        goto label32;
+
+     label27:
+        $stack60 := @caughtexception;
+
+     label28:
+        virtualinvoke $stack19.<java.util.zip.ZipOutputStream: void close()>();
+
+     label29:
+        goto label31;
+
+     label30:
+        $stack59 := @caughtexception;
+
+        virtualinvoke $stack60.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack59);
+
+     label31:
+        throw $stack60;
+
+     label32:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>($stack47);
+
+        goto label36;
+
+     label33:
+        $stack57 := @caughtexception;
+
+        $stack58 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack57, $stack42);
+
+        throw $stack58;
+
+     label34:
+        $stack56 := @caughtexception;
+
+     label35:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(fileOut);
+
+        throw $stack56;
+
+     label36:
+        return;
+
+        catch java.io.FileNotFoundException from label18 to label19 with label20;
+        catch java.lang.Throwable from label18 to label19 with label22;
+        catch java.lang.Throwable from label20 to label21 with label22;
+        catch java.lang.Throwable from label22 to label23 with label22;
+        catch java.lang.Throwable from label09 to label26 with label27;
+        catch java.lang.Throwable from label28 to label29 with label30;
+        catch java.io.IOException from label08 to label32 with label33;
+        catch java.lang.Throwable from label08 to label32 with label34;
+        catch java.lang.Throwable from label33 to label35 with label34;
+    }

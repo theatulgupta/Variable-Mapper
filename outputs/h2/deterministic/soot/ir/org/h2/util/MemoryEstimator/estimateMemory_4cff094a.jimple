@@ -1,0 +1,149 @@
+    public static int estimateMemory(java.util.concurrent.atomic.AtomicLong, org.h2.mvstore.type.DataType, java.lang.Object)
+    {
+        byte $stack18, $stack21, $stack22, cnt;
+        long statsData, $stack19, $stack20, $stack24, $stack25, $stack26, $stack31, $stack32, $stack33, $stack34, $stack55, $stack71, $stack72, $stack74, $stack75, $stack76, $stack77, $stack89, initialized, sum, $stack36, $stack69;
+        org.h2.mvstore.type.DataType dataType;
+        int $stack23, $stack27, $stack28, $stack29, $stack30, $stack39, $stack51, $stack73, $stack92, counter, skipSum, mem, $stack85, $stack35, $i0, $i1;
+        java.util.concurrent.atomic.AtomicLong stats;
+        java.lang.Object data;
+
+        stats := @parameter0: java.util.concurrent.atomic.AtomicLong;
+
+        dataType := @parameter1: org.h2.mvstore.type.DataType;
+
+        data := @parameter2: java.lang.Object;
+
+        statsData = virtualinvoke stats.<java.util.concurrent.atomic.AtomicLong: long get()>();
+
+        counter = staticinvoke <org.h2.util.MemoryEstimator: int getCounter(long)>(statsData);
+
+        skipSum = staticinvoke <org.h2.util.MemoryEstimator: int getSkipSum(long)>(statsData);
+
+        initialized = statsData & 16777216L;
+
+        sum = statsData >>> 32;
+
+        mem = 0;
+
+        cnt = 0;
+
+        $stack18 = initialized cmp 0L;
+
+        if $stack18 == false goto label1;
+
+        $stack92 = counter;
+
+        $i0 = (int) -1;
+
+        counter = counter + $i0;
+
+        if $stack92 != 0 goto label8;
+
+     label1:
+        cnt = 1;
+
+        if data != null goto label2;
+
+        $stack85 = 0;
+
+        goto label3;
+
+     label2:
+        $stack85 = interfaceinvoke dataType.<org.h2.mvstore.type.DataType: int getMemory(java.lang.Object)>(data);
+
+     label3:
+        mem = $stack85;
+
+        $stack19 = (long) $stack85;
+
+        $stack20 = $stack19 << 8;
+
+        $stack89 = $stack20 - sum;
+
+        $stack21 = initialized cmp 0L;
+
+        if $stack21 != 0 goto label5;
+
+        counter = counter + 1;
+
+        if counter != 256 goto label4;
+
+        initialized = 16777216L;
+
+     label4:
+        $stack71 = (long) counter;
+
+        $stack72 = sum * $stack71;
+
+        $stack75 = $stack72 + $stack89;
+
+        $stack73 = counter >> 1;
+
+        $stack74 = (long) $stack73;
+
+        $stack77 = $stack75 + $stack74;
+
+        $stack76 = (long) counter;
+
+        sum = $stack77 / $stack76;
+
+        goto label8;
+
+     label5:
+        $stack22 = $stack89 cmp 0L;
+
+        $i1 = (int) $stack22;
+
+        if $i1 < 0 goto label6;
+
+        $stack36 = $stack89;
+
+        goto label7;
+
+     label6:
+        $stack36 = neg $stack89;
+
+     label7:
+        $stack39 = staticinvoke <org.h2.util.MemoryEstimator: int calculateMagnitude(long,long)>(sum, $stack36);
+
+        $stack23 = 7 - $stack39;
+
+        $stack24 = $stack89 >> $stack23;
+
+        $stack25 = $stack24 + 1L;
+
+        $stack26 = $stack25 >> 1;
+
+        sum = sum + $stack26;
+
+        $stack27 = 1 << $stack39;
+
+        $stack28 = $stack27 - 1;
+
+        $stack51 = $stack28 & 255;
+
+        counter = $stack51;
+
+        $stack29 = $stack51 << 8;
+
+        $stack30 = $stack29 - skipSum;
+
+        $stack55 = (long) $stack30;
+
+        $stack33 = (long) skipSum;
+
+        $stack31 = $stack55 + 128L;
+
+        $stack32 = $stack31 >> 8;
+
+        $stack34 = $stack33 + $stack32;
+
+        skipSum = (int) $stack34;
+
+     label8:
+        $stack69 = staticinvoke <org.h2.util.MemoryEstimator: long updateStatsData(java.util.concurrent.atomic.AtomicLong,long,int,int,long,long,int,int)>(stats, statsData, counter, skipSum, initialized, sum, cnt, mem);
+
+        $stack35 = staticinvoke <org.h2.util.MemoryEstimator: int getAverage(long)>($stack69);
+
+        return $stack35;
+    }

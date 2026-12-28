@@ -1,0 +1,130 @@
+    private org.h2.command.CommandList prepareCommandList(org.h2.command.CommandContainer, org.h2.command.Prepared, java.lang.String, java.lang.String, java.util.ArrayList)
+    {
+        org.h2.message.DbException $stack22, $stack26;
+        java.util.ArrayList list, $stack17, $stack24, $stack29, remainingTokens;
+        org.h2.command.Parser this;
+        org.h2.command.CommandList $stack16, $stack23, $stack28;
+        int $stack10, $stack12, $stack21, $stack27, $stack11, ex;
+        java.lang.String $stack14, sql, remainingSql;
+        boolean $stack8;
+        org.h2.command.Token $stack13;
+        org.h2.engine.SessionLocal $stack18, $stack25, $stack30;
+        org.h2.command.Prepared p;
+        org.h2.command.CommandContainer command;
+
+        this := @this: org.h2.command.Parser;
+
+        command := @parameter0: org.h2.command.CommandContainer;
+
+        p := @parameter1: org.h2.command.Prepared;
+
+        sql := @parameter2: java.lang.String;
+
+        remainingSql := @parameter3: java.lang.String;
+
+        remainingTokens := @parameter4: java.util.ArrayList;
+
+        list = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label01:
+        $stack8 = p instanceof org.h2.command.ddl.DefineCommand;
+
+        if $stack8 == false goto label02;
+
+        $stack23 = new org.h2.command.CommandList;
+
+        $stack25 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack24 = this.<org.h2.command.Parser: java.util.ArrayList parameters>;
+
+        specialinvoke $stack23.<org.h2.command.CommandList: void <init>(org.h2.engine.SessionLocal,java.lang.String,org.h2.command.CommandContainer,java.util.ArrayList,java.util.ArrayList,java.lang.String)>($stack25, sql, command, list, $stack24, remainingSql);
+
+        return $stack23;
+
+     label02:
+        p = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Prepared parse(java.lang.String,java.util.ArrayList)>(remainingSql, remainingTokens);
+
+        virtualinvoke p.<org.h2.command.Prepared: void prepare()>();
+
+     label03:
+        goto label06;
+
+     label04:
+        $stack26 := @caughtexception;
+
+        $stack27 = virtualinvoke $stack26.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack27 != 90123 goto label05;
+
+        throw $stack26;
+
+     label05:
+        $stack28 = new org.h2.command.CommandList;
+
+        $stack30 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack29 = this.<org.h2.command.Parser: java.util.ArrayList parameters>;
+
+        specialinvoke $stack28.<org.h2.command.CommandList: void <init>(org.h2.engine.SessionLocal,java.lang.String,org.h2.command.CommandContainer,java.util.ArrayList,java.util.ArrayList,java.lang.String)>($stack30, sql, command, list, $stack29, remainingSql);
+
+        return $stack28;
+
+     label06:
+        virtualinvoke list.<java.util.ArrayList: boolean add(java.lang.Object)>(p);
+
+        $stack10 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack10 == 115 goto label07;
+
+        $stack21 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack21 == 93 goto label07;
+
+        virtualinvoke this.<org.h2.command.Parser: void addExpected(int)>(115);
+
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack22;
+
+     label07:
+        $stack11 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack11 != 115 goto label08;
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        goto label07;
+
+     label08:
+        $stack12 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack12 != 93 goto label09;
+
+        goto label10;
+
+     label09:
+        $stack13 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        ex = virtualinvoke $stack13.<org.h2.command.Token: int start()>();
+
+        $stack14 = this.<org.h2.command.Parser: java.lang.String sqlCommand>;
+
+        remainingSql = virtualinvoke $stack14.<java.lang.String: java.lang.String substring(int)>(ex);
+
+        remainingTokens = virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList getRemainingTokens(int)>(ex);
+
+        goto label01;
+
+     label10:
+        $stack16 = new org.h2.command.CommandList;
+
+        $stack18 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack17 = this.<org.h2.command.Parser: java.util.ArrayList parameters>;
+
+        specialinvoke $stack16.<org.h2.command.CommandList: void <init>(org.h2.engine.SessionLocal,java.lang.String,org.h2.command.CommandContainer,java.util.ArrayList,java.util.ArrayList,java.lang.String)>($stack18, sql, command, list, $stack17, null);
+
+        return $stack16;
+
+        catch org.h2.message.DbException from label02 to label03 with label04;
+    }

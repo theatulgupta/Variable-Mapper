@@ -1,0 +1,128 @@
+    public static java.lang.reflect.Constructor getConstructor(java.lang.Class, java.lang.Object[], java.lang.Object[][], org.apache.xalan.extensions.ExpressionContext) throws java.lang.NoSuchMethodException, java.lang.SecurityException, javax.xml.transform.TransformerException
+    {
+        java.lang.Object[] argsIn;
+        org.apache.xalan.extensions.ExpressionContext exprContext;
+        java.lang.NoSuchMethodException $u0;
+        java.lang.reflect.Constructor ctor, bestConstructor;
+        java.lang.reflect.Constructor[] constructors;
+        java.lang.Object[][] argsOut;
+        short scoreStart;
+        byte paramStart#6_2;
+        int nMethods, numberMethodParams, $stack20, $stack21, $stack22, $stack23, bestScore, i, javaClass#11, $i0;
+        java.lang.String $stack19;
+        boolean $stack27, paramStart;
+        java.lang.Class[] paramTypes, bestParamTypes;
+        java.lang.Class classObj, $stack26, javaClass;
+
+        classObj := @parameter0: java.lang.Class;
+
+        argsIn := @parameter1: java.lang.Object[];
+
+        argsOut := @parameter2: java.lang.Object[][];
+
+        exprContext := @parameter3: org.apache.xalan.extensions.ExpressionContext;
+
+        bestConstructor = null;
+
+        bestParamTypes = null;
+
+        constructors = virtualinvoke classObj.<java.lang.Class: java.lang.reflect.Constructor[] getConstructors()>();
+
+        nMethods = lengthof constructors;
+
+        bestScore = 2147483647;
+
+        i = 0;
+
+     label1:
+        if i >= nMethods goto label7;
+
+        ctor = constructors[i];
+
+        paramTypes = virtualinvoke ctor.<java.lang.reflect.Constructor: java.lang.Class[] getParameterTypes()>();
+
+        numberMethodParams = lengthof paramTypes;
+
+        paramStart = 0;
+
+        paramStart#6_2 = 0;
+
+        paramStart = 0;
+
+        $stack20 = lengthof argsIn;
+
+        $stack21 = $stack20 + 1;
+
+        if numberMethodParams != $stack21 goto label2;
+
+        javaClass = paramTypes[0];
+
+        $stack26 = class "Lorg/apache/xalan/extensions/ExpressionContext;";
+
+        $stack27 = virtualinvoke $stack26.<java.lang.Class: boolean isAssignableFrom(java.lang.Class)>(javaClass);
+
+        if $stack27 == false goto label6;
+
+        scoreStart = 0;
+
+        paramStart = 1;
+
+        paramStart#6_2 = 1;
+
+        paramStart = 1;
+
+        goto label3;
+
+     label2:
+        scoreStart = 1000;
+
+     label3:
+        $stack23 = lengthof argsIn;
+
+        $stack22 = numberMethodParams - paramStart;
+
+        if $stack23 != $stack22 goto label6;
+
+        javaClass#11 = staticinvoke <org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>(paramTypes, paramStart#6_2, argsIn, scoreStart);
+
+        $i0 = (int) -1;
+
+        if $i0 != javaClass#11 goto label4;
+
+        goto label6;
+
+     label4:
+        if javaClass#11 >= bestScore goto label5;
+
+        bestConstructor = ctor;
+
+        bestParamTypes = paramTypes;
+
+        bestScore = javaClass#11;
+
+        goto label6;
+
+     label5:
+        if javaClass#11 != bestScore goto label6;
+
+     label6:
+        i = i + 1;
+
+        goto label1;
+
+     label7:
+        if null != bestConstructor goto label8;
+
+        $u0 = new java.lang.NoSuchMethodException;
+
+        $stack19 = staticinvoke <org.apache.xalan.extensions.MethodResolver: java.lang.String errString(java.lang.String,java.lang.String,java.lang.Class,java.lang.String,int,java.lang.Object[])>("function", "constructor", classObj, "", 0, argsIn);
+
+        specialinvoke $u0.<java.lang.NoSuchMethodException: void <init>(java.lang.String)>($stack19);
+
+        throw $u0;
+
+     label8:
+        staticinvoke <org.apache.xalan.extensions.MethodResolver: void convertParams(java.lang.Object[],java.lang.Object[][],java.lang.Class[],org.apache.xalan.extensions.ExpressionContext)>(argsIn, argsOut, bestParamTypes, exprContext);
+
+        return bestConstructor;
+    }

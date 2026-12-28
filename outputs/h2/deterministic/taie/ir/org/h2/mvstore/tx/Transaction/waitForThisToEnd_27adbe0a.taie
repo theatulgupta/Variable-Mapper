@@ -1,0 +1,28 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.mvstore.tx.Transaction: boolean waitForThisToEnd(int,org.h2.mvstore.tx.Transaction,long)>[2@L823] time = invokestatic java.lang.System.nanoTime()
+this.<org.h2.mvstore.tx.Transaction: boolean notificationRequested> = %ci1
+<org.h2.mvstore.tx.Transaction: boolean waitForThisToEnd(int,org.h2.mvstore.tx.Transaction,long)>[4@L827] %v11 = invokevirtual this.getStatus()
+<org.h2.mvstore.tx.Transaction: boolean waitForThisToEnd(int,org.h2.mvstore.tx.Transaction,long)>[5@L827] %v12 = invokestatic org.h2.mvstore.tx.Transaction.isActive(%v11)
+if (%v12 == %ci0) goto 27
+%v14 = this.<org.h2.mvstore.tx.Transaction: long lastRollback>
+%v15 = %v14 cmp rollbackCount
+if (%v15 > %ci0) goto 27
+<org.h2.mvstore.tx.Transaction: boolean waitForThisToEnd(int,org.h2.mvstore.tx.Transaction,long)>[10@L828] %v16 = invokevirtual waiter.getStatus()
+if (%v16 == %ci1) goto 13
+<org.h2.mvstore.tx.Transaction: boolean waitForThisToEnd(int,org.h2.mvstore.tx.Transaction,long)>[12@L829] invokevirtual waiter.tryThrowDeadLockException(%ci1)
+<org.h2.mvstore.tx.Transaction: boolean waitForThisToEnd(int,org.h2.mvstore.tx.Transaction,long)>[13@L831] %v17 = invokestatic java.lang.System.nanoTime()
+%v19 = %v17 - time
+%c18 = 1000000L
+%v20 = %v19 / %c18
+%v21 = (int) %v20
+remaining = millis - %v21
+if (remaining > %ci0) goto 21
+return %ci0
+%v23 = (long) remaining
+<org.h2.mvstore.tx.Transaction: boolean waitForThisToEnd(int,org.h2.mvstore.tx.Transaction,long)>[22@L836] invokevirtual this.wait(%v23)
+goto 26
+catch %v24
+return %ci0
+goto 4
+return %ci1

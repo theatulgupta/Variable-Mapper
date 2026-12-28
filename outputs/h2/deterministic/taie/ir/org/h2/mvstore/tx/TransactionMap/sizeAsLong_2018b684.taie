@@ -1,0 +1,32 @@
+%ci0 = 0
+%v9 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[2@L130] isolationLevel = invokevirtual %v9.getIsolationLevel()
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[3@L131] %v11 = invokevirtual isolationLevel.allowNonRepeatableRead()
+if (%v11 != %ci0) goto 9
+%v13 = this.<org.h2.mvstore.tx.TransactionMap: boolean hasChanges>
+if (%v13 == %ci0) goto 9
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[7@L132] %v14 = invokevirtual this.sizeAsLongRepeatableReadWithChanges()
+return %v14
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[9@L140] snapshot = invokevirtual this.getSnapshot()
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[10@L141] %v16 = invokevirtual this.getTransaction()
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[11@L141] undoLogRootReferences = invokevirtual %v16.getUndoLogRootReferences()
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[12@L142] %v18 = invokevirtual this.getSnapshot()
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[13@L142] %v19 = invokevirtual snapshot.equals(%v18)
+if (%v19 == %ci0) goto 9
+mapRootReference = snapshot.<org.h2.mvstore.tx.Snapshot: org.h2.mvstore.RootReference root>
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[16@L145] size = invokevirtual mapRootReference.getTotalCount()
+if (undoLogRootReferences != $null) goto 20
+undoLogsTotalSize = size
+goto 21
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[20@L152] undoLogsTotalSize = invokestatic org.h2.mvstore.tx.TransactionStore.calculateUndoLogsTotalSize(undoLogRootReferences)
+%c24 = 0L
+%v25 = undoLogsTotalSize cmp %c24
+if (%v25 != %ci0) goto 25
+return size
+%v26 = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_UNCOMMITTED>
+if (isolationLevel != %v26) goto 29
+%v27 = null
+goto 30
+%v27 = snapshot.<org.h2.mvstore.tx.Snapshot: long[] committingTransactions>
+<org.h2.mvstore.tx.TransactionMap: long sizeAsLong()>[30@L152] %v28 = invokevirtual this.adjustSize(undoLogRootReferences, mapRootReference, %v27, size, undoLogsTotalSize)
+return %v28

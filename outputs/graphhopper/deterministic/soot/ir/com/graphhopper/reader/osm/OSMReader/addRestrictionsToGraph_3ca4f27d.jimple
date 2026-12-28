@@ -1,0 +1,252 @@
+    private void addRestrictionsToGraph()
+    {
+        com.graphhopper.reader.osm.RestrictionTopology $stack43, $stack55;
+        byte $stack40;
+        java.util.Map $stack52;
+        com.graphhopper.reader.osm.RestrictionTagParser restrictionTagParser;
+        com.graphhopper.reader.osm.OSMRestrictionException $stack73, $stack76, $u4;
+        com.graphhopper.reader.ReaderRelation $stack51, $stack75, restrictionRelation;
+        com.graphhopper.reader.osm.RestrictionTagParser$Result res;
+        long $stack26, $stack35, $stack39, $stack56;
+        com.graphhopper.reader.osm.RestrictionType $stack59, restrictionType;
+        java.util.ArrayList $u0, $u1, $u2;
+        com.graphhopper.reader.osm.Triple r, $stack70;
+        com.graphhopper.reader.osm.OSMReader this;
+        java.lang.String $stack28, $stack29, $stack54;
+        com.graphhopper.routing.util.parsers.RestrictionSetter $stack21;
+        com.graphhopper.reader.osm.WayToEdgesMap $stack66;
+        boolean $stack17, $stack20;
+        java.util.List $stack14, $stack16, $stack33, $stack37, $stack48, i#10;
+        com.graphhopper.storage.BaseGraph $stack22, $stack44, $stack67;
+        com.graphhopper.util.StopWatch sw, $stack27;
+        int $stack15, $stack25, $stack34, $stack38, i, $i0;
+        org.slf4j.Logger $stack23;
+        java.util.function.LongFunction $stack69;
+        java.util.Iterator restrictions, e;
+        java.util.function.Consumer $stack46;
+        com.carrotsearch.hppc.BitSet $u3;
+        com.graphhopper.storage.TurnCostStorage $stack12, $stack24;
+        java.lang.Object $stack30, $stack42, $stack49, $stack50, $stack53, $stack65, $stack74;
+        com.graphhopper.routing.util.OSMParsers $stack32, $stack36, $stack47;
+
+        this := @this: com.graphhopper.reader.osm.OSMReader;
+
+        $stack12 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.TurnCostStorage turnCostStorage>;
+
+        if $stack12 != null goto label01;
+
+        return;
+
+     label01:
+        sw = staticinvoke <com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch started()>();
+
+        $u0 = new java.util.ArrayList;
+
+        $stack14 = this.<com.graphhopper.reader.osm.OSMReader: java.util.List restrictionRelations>;
+
+        $stack15 = interfaceinvoke $stack14.<java.util.List: int size()>();
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>(int)>($stack15);
+
+        $stack16 = this.<com.graphhopper.reader.osm.OSMReader: java.util.List restrictionRelations>;
+
+        restrictions = interfaceinvoke $stack16.<java.util.List: java.util.Iterator iterator()>();
+
+     label02:
+        $stack17 = interfaceinvoke restrictions.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label07;
+
+        $stack65 = interfaceinvoke restrictions.<java.util.Iterator: java.lang.Object next()>();
+
+        restrictionRelation = (com.graphhopper.reader.ReaderRelation) $stack65;
+
+     label03:
+        $stack67 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack66 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.reader.osm.WayToEdgesMap restrictedWaysToEdgesMap>;
+
+        staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object)>($stack66);
+
+        $stack69 = staticinvoke <com.graphhopper.reader.osm.OSMReader$getEdges__36: java.util.function.LongFunction bootstrap$(com.graphhopper.reader.osm.WayToEdgesMap)>($stack66);
+
+        $stack70 = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: com.graphhopper.reader.osm.Triple buildRestrictionTopologyForGraph(com.graphhopper.storage.BaseGraph,com.graphhopper.reader.ReaderRelation,java.util.function.LongFunction)>($stack67, restrictionRelation, $stack69);
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack70);
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack76 := @caughtexception;
+
+        staticinvoke <com.graphhopper.reader.osm.OSMReader: void warnOfRestriction(com.graphhopper.reader.ReaderRelation,com.graphhopper.reader.osm.OSMRestrictionException)>(restrictionRelation, $stack76);
+
+     label06:
+        goto label02;
+
+     label07:
+        $u1 = new java.util.ArrayList;
+
+        specialinvoke $u1.<java.util.ArrayList: void <init>()>();
+
+        $u2 = new java.util.ArrayList;
+
+        specialinvoke $u2.<java.util.ArrayList: void <init>()>();
+
+        e = interfaceinvoke $u0.<java.util.List: java.util.Iterator iterator()>();
+
+     label08:
+        $stack20 = interfaceinvoke e.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack20 == false goto label18;
+
+        $stack30 = interfaceinvoke e.<java.util.Iterator: java.lang.Object next()>();
+
+        r = (com.graphhopper.reader.osm.Triple) $stack30;
+
+     label09:
+        $u3 = new com.carrotsearch.hppc.BitSet;
+
+        $stack32 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.OSMParsers osmParsers>;
+
+        $stack33 = virtualinvoke $stack32.<com.graphhopper.routing.util.OSMParsers: java.util.List getRestrictionTagParsers()>();
+
+        $stack34 = interfaceinvoke $stack33.<java.util.List: int size()>();
+
+        $stack35 = (long) $stack34;
+
+        specialinvoke $u3.<com.carrotsearch.hppc.BitSet: void <init>(long)>($stack35);
+
+        restrictionType = null;
+
+        i = 0;
+
+     label10:
+        $stack36 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.OSMParsers osmParsers>;
+
+        $stack37 = virtualinvoke $stack36.<com.graphhopper.routing.util.OSMParsers: java.util.List getRestrictionTagParsers()>();
+
+        $stack38 = interfaceinvoke $stack37.<java.util.List: int size()>();
+
+        if i >= $stack38 goto label14;
+
+        $stack47 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.OSMParsers osmParsers>;
+
+        $stack48 = virtualinvoke $stack47.<com.graphhopper.routing.util.OSMParsers: java.util.List getRestrictionTagParsers()>();
+
+        $stack49 = interfaceinvoke $stack48.<java.util.List: java.lang.Object get(int)>(i);
+
+        restrictionTagParser = (com.graphhopper.reader.osm.RestrictionTagParser) $stack49;
+
+        $stack50 = r.<com.graphhopper.reader.osm.Triple: java.lang.Object first>;
+
+        $stack51 = (com.graphhopper.reader.ReaderRelation) $stack50;
+
+        $stack52 = virtualinvoke $stack51.<com.graphhopper.reader.ReaderRelation: java.util.Map getTags()>();
+
+        res = virtualinvoke restrictionTagParser.<com.graphhopper.reader.osm.RestrictionTagParser: com.graphhopper.reader.osm.RestrictionTagParser$Result parseRestrictionTags(java.util.Map)>($stack52);
+
+        if res != null goto label11;
+
+        goto label13;
+
+     label11:
+        $stack53 = r.<com.graphhopper.reader.osm.Triple: java.lang.Object second>;
+
+        $stack55 = (com.graphhopper.reader.osm.RestrictionTopology) $stack53;
+
+        $stack54 = virtualinvoke res.<com.graphhopper.reader.osm.RestrictionTagParser$Result: java.lang.String getRestriction()>();
+
+        staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: void checkIfTopologyIsCompatibleWithRestriction(com.graphhopper.reader.osm.RestrictionTopology,java.lang.String)>($stack55, $stack54);
+
+        if restrictionType == null goto label12;
+
+        $stack59 = virtualinvoke res.<com.graphhopper.reader.osm.RestrictionTagParser$Result: com.graphhopper.reader.osm.RestrictionType getRestrictionType()>();
+
+        if $stack59 == restrictionType goto label12;
+
+        $u4 = new com.graphhopper.reader.osm.OSMRestrictionException;
+
+        specialinvoke $u4.<com.graphhopper.reader.osm.OSMRestrictionException: void <init>(java.lang.String)>("has different restriction type for different vehicles.");
+
+        throw $u4;
+
+     label12:
+        restrictionType = virtualinvoke res.<com.graphhopper.reader.osm.RestrictionTagParser$Result: com.graphhopper.reader.osm.RestrictionType getRestrictionType()>();
+
+        $stack56 = (long) i;
+
+        virtualinvoke $u3.<com.carrotsearch.hppc.BitSet: void set(long)>($stack56);
+
+     label13:
+        i = i + 1;
+
+        goto label10;
+
+     label14:
+        $stack39 = virtualinvoke $u3.<com.carrotsearch.hppc.BitSet: long cardinality()>();
+
+        $stack40 = $stack39 cmp 0L;
+
+        $i0 = (int) $stack40;
+
+        if $i0 <= 0 goto label15;
+
+        $stack44 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack42 = r.<com.graphhopper.reader.osm.Triple: java.lang.Object second>;
+
+        $stack43 = (com.graphhopper.reader.osm.RestrictionTopology) $stack42;
+
+        i#10 = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: java.util.List buildRestrictionsForOSMRestriction(com.graphhopper.storage.BaseGraph,com.graphhopper.reader.osm.RestrictionTopology,com.graphhopper.reader.osm.RestrictionType)>($stack44, $stack43, restrictionType);
+
+        interfaceinvoke $u1.<java.util.List: boolean addAll(java.util.Collection)>(i#10);
+
+        $stack46 = staticinvoke <com.graphhopper.reader.osm.OSMReader$lambda_addRestrictionsToGraph_0__35: java.util.function.Consumer bootstrap$(java.util.List,com.carrotsearch.hppc.BitSet)>($u2, $u3);
+
+        interfaceinvoke i#10.<java.util.List: void forEach(java.util.function.Consumer)>($stack46);
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack73 := @caughtexception;
+
+        $stack74 = r.<com.graphhopper.reader.osm.Triple: java.lang.Object first>;
+
+        $stack75 = (com.graphhopper.reader.ReaderRelation) $stack74;
+
+        staticinvoke <com.graphhopper.reader.osm.OSMReader: void warnOfRestriction(com.graphhopper.reader.ReaderRelation,com.graphhopper.reader.osm.OSMRestrictionException)>($stack75, $stack73);
+
+     label17:
+        goto label08;
+
+     label18:
+        $stack21 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.parsers.RestrictionSetter restrictionSetter>;
+
+        virtualinvoke $stack21.<com.graphhopper.routing.util.parsers.RestrictionSetter: void setRestrictions(java.util.List,java.util.List)>($u1, $u2);
+
+        $stack23 = <com.graphhopper.reader.osm.OSMReader: org.slf4j.Logger LOGGER>;
+
+        $stack22 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack24 = virtualinvoke $stack22.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.TurnCostStorage getTurnCostStorage()>();
+
+        $stack25 = virtualinvoke $stack24.<com.graphhopper.storage.TurnCostStorage: int getTurnCostsCount()>();
+
+        $stack26 = (long) $stack25;
+
+        $stack29 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack26);
+
+        $stack27 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack28 = virtualinvoke $stack27.<com.graphhopper.util.StopWatch: java.lang.String getTimeString()>();
+
+        interfaceinvoke $stack23.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object,java.lang.Object)>("Finished adding turn restrictions. total turn cost entries: {}, took: {}", $stack29, $stack28);
+
+        return;
+
+        catch com.graphhopper.reader.osm.OSMRestrictionException from label03 to label04 with label05;
+        catch com.graphhopper.reader.osm.OSMRestrictionException from label09 to label15 with label16;
+    }

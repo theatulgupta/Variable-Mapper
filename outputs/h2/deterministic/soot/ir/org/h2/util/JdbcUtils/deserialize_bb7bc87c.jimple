@@ -1,0 +1,106 @@
+    public static java.lang.Object deserialize(byte[], org.h2.api.JavaObjectSerializer)
+    {
+        java.lang.Throwable $stack15, $stack19, $stack20;
+        byte[] data;
+        java.io.ObjectInputStream is;
+        java.lang.String[] $stack16;
+        org.h2.message.DbException $stack18;
+        java.io.ByteArrayInputStream $stack6;
+        java.lang.String $stack7, $stack8, $stack9, $stack10, $stack17;
+        org.h2.api.JavaObjectSerializer javaObjectSerializer, $stack5, $stack12;
+        java.lang.Object $stack13, $stack14, l4;
+        java.io.ObjectInputFilter filter;
+
+        data := @parameter0: byte[];
+
+        javaObjectSerializer := @parameter1: org.h2.api.JavaObjectSerializer;
+
+     label01:
+        if javaObjectSerializer == null goto label03;
+
+        $stack14 = interfaceinvoke javaObjectSerializer.<org.h2.api.JavaObjectSerializer: java.lang.Object deserialize(byte[])>(data);
+
+     label02:
+        return $stack14;
+
+     label03:
+        $stack5 = <org.h2.util.JdbcUtils: org.h2.api.JavaObjectSerializer serializer>;
+
+        if $stack5 == null goto label05;
+
+        $stack12 = <org.h2.util.JdbcUtils: org.h2.api.JavaObjectSerializer serializer>;
+
+        $stack13 = interfaceinvoke $stack12.<org.h2.api.JavaObjectSerializer: java.lang.Object deserialize(byte[])>(data);
+
+     label04:
+        return $stack13;
+
+     label05:
+        $stack6 = new java.io.ByteArrayInputStream;
+
+        specialinvoke $stack6.<java.io.ByteArrayInputStream: void <init>(byte[])>(data);
+
+        is = staticinvoke <org.h2.util.JdbcUtils: java.io.ObjectInputStream createObjectInputStream(java.io.ByteArrayInputStream)>($stack6);
+
+     label06:
+        $stack7 = <org.h2.engine.SysProperties: java.lang.String ALLOWED_CLASSES>;
+
+        $stack8 = virtualinvoke $stack7.<java.lang.String: java.lang.String trim()>();
+
+        $stack9 = virtualinvoke $stack8.<java.lang.String: java.lang.String replaceAll(java.lang.String,java.lang.String)>("\\s*,\\s*", ";");
+
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack9) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;!*");
+
+        filter = staticinvoke <java.io.ObjectInputFilter$Config: java.io.ObjectInputFilter createFilter(java.lang.String)>($stack10);
+
+        virtualinvoke is.<java.io.ObjectInputStream: void setObjectInputFilter(java.io.ObjectInputFilter)>(filter);
+
+        l4 = virtualinvoke is.<java.io.ObjectInputStream: java.lang.Object readObject()>();
+
+     label07:
+        if is == null goto label08;
+
+        virtualinvoke is.<java.io.ObjectInputStream: void close()>();
+
+     label08:
+        return l4;
+
+     label09:
+        $stack20 := @caughtexception;
+
+        if is == null goto label13;
+
+     label10:
+        virtualinvoke is.<java.io.ObjectInputStream: void close()>();
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack19 := @caughtexception;
+
+        virtualinvoke $stack20.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack19);
+
+     label13:
+        throw $stack20;
+
+     label14:
+        $stack15 := @caughtexception;
+
+        $stack16 = newarray (java.lang.String)[1];
+
+        $stack17 = virtualinvoke $stack15.<java.lang.Throwable: java.lang.String toString()>();
+
+        $stack16[0] = $stack17;
+
+        $stack18 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90027, $stack15, $stack16);
+
+        throw $stack18;
+
+        catch java.lang.Throwable from label06 to label07 with label09;
+        catch java.lang.Throwable from label10 to label11 with label12;
+        catch java.lang.Throwable from label01 to label02 with label14;
+        catch java.lang.Throwable from label03 to label04 with label14;
+        catch java.lang.Throwable from label05 to label08 with label14;
+        catch java.lang.Throwable from label09 to label14 with label14;
+    }

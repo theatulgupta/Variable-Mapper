@@ -1,0 +1,83 @@
+    public long sizeAsLong()
+    {
+        org.h2.mvstore.tx.TransactionMap this;
+        long size, undoLogsTotalSize, $stack23, $stack33, $stack29;
+        org.h2.mvstore.tx.Transaction $stack9, $stack11;
+        long[] $stack22;
+        byte $stack20;
+        boolean $stack10, $stack32, $stack13;
+        org.h2.mvstore.tx.Snapshot $stack15, $stack12;
+        org.h2.mvstore.RootReference mapRootReference;
+        org.h2.engine.IsolationLevel isolationLevel, $stack21;
+        org.h2.mvstore.RootReference[] $stack17;
+
+        this := @this: org.h2.mvstore.tx.TransactionMap;
+
+        $stack9 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>;
+
+        isolationLevel = virtualinvoke $stack9.<org.h2.mvstore.tx.Transaction: org.h2.engine.IsolationLevel getIsolationLevel()>();
+
+        $stack10 = virtualinvoke isolationLevel.<org.h2.engine.IsolationLevel: boolean allowNonRepeatableRead()>();
+
+        if $stack10 != 0 goto label1;
+
+        $stack32 = this.<org.h2.mvstore.tx.TransactionMap: boolean hasChanges>;
+
+        if $stack32 == false goto label1;
+
+        $stack33 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap: long sizeAsLongRepeatableReadWithChanges()>();
+
+        return $stack33;
+
+     label1:
+        $stack15 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Snapshot getSnapshot()>();
+
+        $stack11 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction getTransaction()>();
+
+        $stack17 = virtualinvoke $stack11.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.RootReference[] getUndoLogRootReferences()>();
+
+        $stack12 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Snapshot getSnapshot()>();
+
+        $stack13 = virtualinvoke $stack15.<org.h2.mvstore.tx.Snapshot: boolean equals(java.lang.Object)>($stack12);
+
+        if $stack13 == false goto label1;
+
+        mapRootReference = $stack15.<org.h2.mvstore.tx.Snapshot: org.h2.mvstore.RootReference root>;
+
+        size = virtualinvoke mapRootReference.<org.h2.mvstore.RootReference: long getTotalCount()>();
+
+        if $stack17 != null goto label2;
+
+        $stack29 = size;
+
+        goto label3;
+
+     label2:
+        $stack29 = staticinvoke <org.h2.mvstore.tx.TransactionStore: long calculateUndoLogsTotalSize(org.h2.mvstore.RootReference[])>($stack17);
+
+     label3:
+        undoLogsTotalSize = $stack29;
+
+        $stack20 = $stack29 cmp 0L;
+
+        if $stack20 != 0 goto label4;
+
+        return size;
+
+     label4:
+        $stack21 = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_UNCOMMITTED>;
+
+        if isolationLevel != $stack21 goto label5;
+
+        $stack22 = null;
+
+        goto label6;
+
+     label5:
+        $stack22 = $stack15.<org.h2.mvstore.tx.Snapshot: long[] committingTransactions>;
+
+     label6:
+        $stack23 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap: long adjustSize(org.h2.mvstore.RootReference[],org.h2.mvstore.RootReference,long[],long,long)>($stack17, mapRootReference, $stack22, size, undoLogsTotalSize);
+
+        return $stack23;
+    }

@@ -1,0 +1,113 @@
+    private org.h2.command.query.Query parseQueryExpression()
+    {
+        java.lang.Throwable $stack25, $stack26;
+        org.h2.command.Parser this;
+        java.util.LinkedHashMap $stack16;
+        int start;
+        boolean $stack8, oldRecursive, isPotentiallyRecursive, $stack20, $stack21, $stack10, $stack21#1_2;
+        org.h2.command.QueryScope outerQueryScope, $stack15, $stack9;
+        org.h2.command.query.Query query;
+
+        this := @this: org.h2.command.Parser;
+
+        start = this.<org.h2.command.Parser: int tokenIndex>;
+
+        outerQueryScope = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(89);
+
+        if $stack8 == false goto label13;
+
+        oldRecursive = this.<org.h2.command.Parser: boolean parsingRecursiveWithList>;
+
+        if oldRecursive != 0 goto label01;
+
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("RECURSIVE");
+
+        if $stack20 == false goto label01;
+
+        $stack21#1_2 = 1;
+
+        $stack21 = 1;
+
+        goto label02;
+
+     label01:
+        $stack21#1_2 = 0;
+
+        $stack21 = 0;
+
+     label02:
+        isPotentiallyRecursive = $stack21;
+
+        $stack9 = new org.h2.command.QueryScope;
+
+        specialinvoke $stack9.<org.h2.command.QueryScope: void <init>(org.h2.command.QueryScope)>(outerQueryScope);
+
+        this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope> = $stack9;
+
+     label03:
+        if $stack21#1_2 == false goto label04;
+
+        this.<org.h2.command.Parser: boolean parsingRecursiveWithList> = 1;
+
+     label04:
+        virtualinvoke this.<org.h2.command.Parser: void parseSingleCommonTableExpression(boolean)>(isPotentiallyRecursive);
+
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack10 != 0 goto label04;
+
+     label05:
+        this.<org.h2.command.Parser: boolean parsingRecursiveWithList> = oldRecursive;
+
+        goto label08;
+
+     label06:
+        $stack26 := @caughtexception;
+
+     label07:
+        this.<org.h2.command.Parser: boolean parsingRecursiveWithList> = oldRecursive;
+
+        throw $stack26;
+
+     label08:
+        query = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpressionBodyAndEndOfQuery(int)>(start);
+
+        virtualinvoke query.<org.h2.command.query.Query: void setNeverLazy(boolean)>(1);
+
+        $stack15 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack16 = $stack15.<org.h2.command.QueryScope: java.util.LinkedHashMap tableSubqueries>;
+
+        virtualinvoke query.<org.h2.command.query.Query: void setWithClause(java.util.LinkedHashMap)>($stack16);
+
+     label09:
+        this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope> = outerQueryScope;
+
+        goto label12;
+
+     label10:
+        $stack25 := @caughtexception;
+
+     label11:
+        this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope> = outerQueryScope;
+
+        throw $stack25;
+
+     label12:
+        goto label14;
+
+     label13:
+        query = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpressionBodyAndEndOfQuery(int)>(start);
+
+     label14:
+        virtualinvoke query.<org.h2.command.query.Query: void setOuterQueryScope(org.h2.command.QueryScope)>(outerQueryScope);
+
+        return query;
+
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch java.lang.Throwable from label06 to label07 with label06;
+        catch java.lang.Throwable from label03 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+    }

@@ -1,0 +1,363 @@
+    public com.graphhopper.ResponsePath doWork(com.graphhopper.util.PointList, java.util.List, com.graphhopper.routing.ev.EncodedValueLookup, com.graphhopper.util.Translation)
+    {
+        java.lang.Integer $stack58, $stack93, $stack103;
+        com.graphhopper.util.Translation tr;
+        com.graphhopper.ResponsePath $stack29, $stack30, $stack31, $stack32, $stack33, $stack34, $u0;
+        byte $stack61, $stack65;
+        java.util.Map $stack70, $stack92;
+        com.graphhopper.util.RamerDouglasPeucker $stack40;
+        java.lang.Throwable $r2;
+        long $stack80, fullTimeInMillis;
+        java.util.ArrayList $u2, $u3;
+        com.graphhopper.storage.Graph $stack88, $stack134;
+        com.graphhopper.util.exceptions.ConnectionNotFoundException $u6;
+        java.lang.IllegalStateException $u7;
+        boolean $stack27, $stack36, $stack38, $stack39, $stack42, $stack46, $stack74, $stack77, $stack83, $stack85, $stack99, $stack124, $stack129, $stack135, allFound, $stack84, $stack100, $stack28;
+        com.graphhopper.util.ViaInstruction $u4;
+        com.graphhopper.util.details.PathDetailsBuilderFactory $stack89;
+        java.util.Collection $r0;
+        com.graphhopper.util.PointList waypoints, $stack131, fullPoints, $u5;
+        java.util.List paths, $stack78, $stack90;
+        com.graphhopper.util.Instruction $stack143, $r1;
+        com.graphhopper.util.InstructionList il, fullInstructions, $u1;
+        int $stack26, $stack56, $stack86, $stack87, $stack95, $stack96, $stack101, $stack102, $stack125, $stack138, $stack139, $stack141, $stack142, $stack144, $stack145, $stack146, origPoints, pathIndex, path#25;
+        double $stack59, $stack60, $stack63, $stack64, $stack81, $stack82, fullWeight, fullDistance;
+        com.graphhopper.util.PathMerger this;
+        com.graphhopper.routing.Path path;
+        com.graphhopper.routing.ev.EncodedValueLookup evLookup;
+        com.graphhopper.routing.weighting.Weighting $stack91, $stack133;
+        java.lang.Object $stack57, $stack76;
+
+        this := @this: com.graphhopper.util.PathMerger;
+
+        waypoints := @parameter0: com.graphhopper.util.PointList;
+
+        paths := @parameter1: java.util.List;
+
+        evLookup := @parameter2: com.graphhopper.routing.ev.EncodedValueLookup;
+
+        tr := @parameter3: com.graphhopper.util.Translation;
+
+        $u0 = new com.graphhopper.ResponsePath;
+
+        specialinvoke $u0.<com.graphhopper.ResponsePath: void <init>()>();
+
+        origPoints = 0;
+
+        fullTimeInMillis = 0L;
+
+        fullWeight = 0.0;
+
+        fullDistance = 0.0;
+
+        allFound = 1;
+
+        $u1 = new com.graphhopper.util.InstructionList;
+
+        specialinvoke $u1.<com.graphhopper.util.InstructionList: void <init>(com.graphhopper.util.Translation)>(tr);
+
+        fullPoints = <com.graphhopper.util.PointList: com.graphhopper.util.PointList EMPTY>;
+
+        $u2 = new java.util.ArrayList;
+
+        specialinvoke $u2.<java.util.ArrayList: void <init>()>();
+
+        $u3 = new java.util.ArrayList;
+
+        specialinvoke $u3.<java.util.ArrayList: void <init>()>();
+
+        pathIndex = 0;
+
+     label01:
+        $stack26 = interfaceinvoke paths.<java.util.List: int size()>();
+
+        if pathIndex >= $stack26 goto label12;
+
+        $stack76 = interfaceinvoke paths.<java.util.List: java.lang.Object get(int)>(pathIndex);
+
+        path = (com.graphhopper.routing.Path) $stack76;
+
+        $stack77 = virtualinvoke path.<com.graphhopper.routing.Path: boolean isFound()>();
+
+        if $stack77 != 0 goto label02;
+
+        allFound = 0;
+
+        goto label11;
+
+     label02:
+        $stack78 = virtualinvoke path.<com.graphhopper.routing.Path: java.util.List getDescription()>();
+
+        interfaceinvoke $u2.<java.util.List: boolean addAll(java.util.Collection)>($stack78);
+
+        $stack80 = virtualinvoke path.<com.graphhopper.routing.Path: long getTime()>();
+
+        fullTimeInMillis = fullTimeInMillis + $stack80;
+
+        $stack81 = virtualinvoke path.<com.graphhopper.routing.Path: double getDistance()>();
+
+        fullDistance = fullDistance + $stack81;
+
+        $stack82 = virtualinvoke path.<com.graphhopper.routing.Path: double getWeight()>();
+
+        fullWeight = fullWeight + $stack82;
+
+        $stack83 = this.<com.graphhopper.util.PathMerger: boolean enableInstructions>;
+
+        if $stack83 == false goto label03;
+
+        $stack134 = this.<com.graphhopper.util.PathMerger: com.graphhopper.storage.Graph graph>;
+
+        $stack133 = this.<com.graphhopper.util.PathMerger: com.graphhopper.routing.weighting.Weighting weighting>;
+
+        il = staticinvoke <com.graphhopper.routing.InstructionsFromEdges: com.graphhopper.util.InstructionList calcInstructions(com.graphhopper.routing.Path,com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting,com.graphhopper.routing.ev.EncodedValueLookup,com.graphhopper.util.Translation)>(path, $stack134, $stack133, evLookup, tr);
+
+        $stack135 = virtualinvoke il.<com.graphhopper.util.InstructionList: boolean isEmpty()>();
+
+        if $stack135 != 0 goto label03;
+
+        $r0 = (java.util.Collection) il;
+
+        virtualinvoke $u1.<com.graphhopper.util.InstructionList: boolean addAll(java.util.Collection)>($r0);
+
+        $stack139 = pathIndex + 1;
+
+        $stack138 = interfaceinvoke paths.<java.util.List: int size()>();
+
+        if $stack139 >= $stack138 goto label03;
+
+        $u4 = new com.graphhopper.util.ViaInstruction;
+
+        $stack141 = virtualinvoke $u1.<com.graphhopper.util.InstructionList: int size()>();
+
+        $stack142 = $stack141 - 1;
+
+        $stack143 = virtualinvoke $u1.<com.graphhopper.util.InstructionList: com.graphhopper.util.Instruction get(int)>($stack142);
+
+        specialinvoke $u4.<com.graphhopper.util.ViaInstruction: void <init>(com.graphhopper.util.Instruction)>($stack143);
+
+        $stack144 = pathIndex + 1;
+
+        virtualinvoke $u4.<com.graphhopper.util.ViaInstruction: void setViaCount(int)>($stack144);
+
+        $stack145 = virtualinvoke $u1.<com.graphhopper.util.InstructionList: int size()>();
+
+        $stack146 = $stack145 - 1;
+
+        $r1 = (com.graphhopper.util.Instruction) $u4;
+
+        virtualinvoke $u1.<com.graphhopper.util.InstructionList: com.graphhopper.util.Instruction set(int,com.graphhopper.util.Instruction)>($stack146, $r1);
+
+     label03:
+        $stack84 = this.<com.graphhopper.util.PathMerger: boolean calcPoints>;
+
+        if $stack84 != 0 goto label04;
+
+        $stack129 = this.<com.graphhopper.util.PathMerger: boolean enableInstructions>;
+
+        if $stack129 == false goto label08;
+
+     label04:
+        $stack131 = virtualinvoke path.<com.graphhopper.routing.Path: com.graphhopper.util.PointList calcPoints()>();
+
+        $stack85 = virtualinvoke fullPoints.<com.graphhopper.util.PointList: boolean isEmpty()>();
+
+        if $stack85 == false goto label05;
+
+        $u5 = new com.graphhopper.util.PointList;
+
+        $stack125 = virtualinvoke $stack131.<com.graphhopper.util.PointList: int size()>();
+
+        $stack124 = virtualinvoke $stack131.<com.graphhopper.util.PointList: boolean is3D()>();
+
+        specialinvoke $u5.<com.graphhopper.util.PointList: void <init>(int,boolean)>($stack125, $stack124);
+
+        fullPoints = $u5;
+
+     label05:
+        $stack87 = pathIndex + 1;
+
+        $stack86 = interfaceinvoke paths.<java.util.List: int size()>();
+
+        if $stack87 >= $stack86 goto label06;
+
+        virtualinvoke $stack131.<com.graphhopper.util.PointList: void removeLastPoint()>();
+
+     label06:
+        virtualinvoke fullPoints.<com.graphhopper.util.PointList: void add(com.graphhopper.util.PointList)>($stack131);
+
+        $stack91 = this.<com.graphhopper.util.PathMerger: com.graphhopper.routing.weighting.Weighting weighting>;
+
+        $stack90 = this.<com.graphhopper.util.PathMerger: java.util.List requestedPathDetails>;
+
+        $stack89 = this.<com.graphhopper.util.PathMerger: com.graphhopper.util.details.PathDetailsBuilderFactory pathBuilderFactory>;
+
+        $stack88 = this.<com.graphhopper.util.PathMerger: com.graphhopper.storage.Graph graph>;
+
+        $stack92 = staticinvoke <com.graphhopper.util.details.PathDetailsFromEdges: java.util.Map calcDetails(com.graphhopper.routing.Path,com.graphhopper.routing.ev.EncodedValueLookup,com.graphhopper.routing.weighting.Weighting,java.util.List,com.graphhopper.util.details.PathDetailsBuilderFactory,int,com.graphhopper.storage.Graph)>(path, evLookup, $stack91, $stack90, $stack89, origPoints, $stack88);
+
+        virtualinvoke $u0.<com.graphhopper.ResponsePath: void addPathDetails(java.util.Map)>($stack92);
+
+        $stack93 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(origPoints);
+
+        interfaceinvoke $u3.<java.util.List: boolean add(java.lang.Object)>($stack93);
+
+        $stack95 = interfaceinvoke paths.<java.util.List: int size()>();
+
+        $stack96 = $stack95 - 1;
+
+        if pathIndex != $stack96 goto label07;
+
+        $stack101 = virtualinvoke fullPoints.<com.graphhopper.util.PointList: int size()>();
+
+        $stack102 = $stack101 - 1;
+
+        $stack103 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack102);
+
+        interfaceinvoke $u3.<java.util.List: boolean add(java.lang.Object)>($stack103);
+
+     label07:
+        origPoints = virtualinvoke fullPoints.<com.graphhopper.util.PointList: int size()>();
+
+     label08:
+        if allFound == false goto label09;
+
+        $stack99 = virtualinvoke path.<com.graphhopper.routing.Path: boolean isFound()>();
+
+        if $stack99 == false goto label09;
+
+        $stack100 = 1;
+
+        goto label10;
+
+     label09:
+        $stack100 = 0;
+
+     label10:
+        allFound = $stack100;
+
+     label11:
+        pathIndex = pathIndex + 1;
+
+        goto label01;
+
+     label12:
+        $stack27 = virtualinvoke fullPoints.<com.graphhopper.util.PointList: boolean isEmpty()>();
+
+        if $stack27 != 0 goto label13;
+
+        $stack74 = fullPoints.<com.graphhopper.util.PointList: boolean is3D>;
+
+        if $stack74 == false goto label13;
+
+        virtualinvoke this.<com.graphhopper.util.PathMerger: void calcAscendDescend(com.graphhopper.ResponsePath,com.graphhopper.util.PointList)>($u0, fullPoints);
+
+     label13:
+        $stack28 = this.<com.graphhopper.util.PathMerger: boolean enableInstructions>;
+
+        if $stack28 == false goto label14;
+
+        fullInstructions = virtualinvoke this.<com.graphhopper.util.PathMerger: com.graphhopper.util.InstructionList updateInstructionsWithContext(com.graphhopper.util.InstructionList)>($u1);
+
+        virtualinvoke $u0.<com.graphhopper.ResponsePath: void setInstructions(com.graphhopper.util.InstructionList)>(fullInstructions);
+
+     label14:
+        if allFound != 0 goto label15;
+
+        $u6 = new com.graphhopper.util.exceptions.ConnectionNotFoundException;
+
+        $stack70 = staticinvoke <java.util.Collections: java.util.Map emptyMap()>();
+
+        specialinvoke $u6.<com.graphhopper.util.exceptions.ConnectionNotFoundException: void <init>(java.lang.String,java.util.Map)>("Connection between locations not found", $stack70);
+
+        $r2 = (java.lang.Throwable) $u6;
+
+        virtualinvoke $u0.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath addError(java.lang.Throwable)>($r2);
+
+     label15:
+        if allFound == false goto label19;
+
+        $stack46 = virtualinvoke waypoints.<com.graphhopper.util.PointList: boolean isEmpty()>();
+
+        if $stack46 != 0 goto label19;
+
+        pathIndex = 0;
+
+     label16:
+        $stack56 = interfaceinvoke $u3.<java.util.List: int size()>();
+
+        if pathIndex >= $stack56 goto label19;
+
+        $stack57 = interfaceinvoke $u3.<java.util.List: java.lang.Object get(int)>(pathIndex);
+
+        $stack58 = (java.lang.Integer) $stack57;
+
+        path#25 = virtualinvoke $stack58.<java.lang.Integer: int intValue()>();
+
+        $stack60 = virtualinvoke waypoints.<com.graphhopper.util.PointList: double getLat(int)>(pathIndex);
+
+        $stack59 = virtualinvoke fullPoints.<com.graphhopper.util.PointList: double getLat(int)>(path#25);
+
+        $stack61 = $stack60 cmpl $stack59;
+
+        if $stack61 != 0 goto label17;
+
+        $stack64 = virtualinvoke waypoints.<com.graphhopper.util.PointList: double getLon(int)>(pathIndex);
+
+        $stack63 = virtualinvoke fullPoints.<com.graphhopper.util.PointList: double getLon(int)>(path#25);
+
+        $stack65 = $stack64 cmpl $stack63;
+
+        if $stack65 == false goto label18;
+
+     label17:
+        $u7 = new java.lang.IllegalStateException;
+
+        specialinvoke $u7.<java.lang.IllegalStateException: void <init>(java.lang.String)>("waypoints are not included in points, or waypoint indices are wrong");
+
+        throw $u7;
+
+     label18:
+        pathIndex = pathIndex + 1;
+
+        goto label16;
+
+     label19:
+        $stack29 = virtualinvoke $u0.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath setDescription(java.util.List)>($u2);
+
+        $stack30 = virtualinvoke $stack29.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath setPoints(com.graphhopper.util.PointList)>(fullPoints);
+
+        $stack31 = virtualinvoke $stack30.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath setRouteWeight(double)>(fullWeight);
+
+        $stack32 = virtualinvoke $stack31.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath setDistance(double)>(fullDistance);
+
+        $stack33 = virtualinvoke $stack32.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath setTime(long)>(fullTimeInMillis);
+
+        $stack34 = virtualinvoke $stack33.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath setWaypoints(com.graphhopper.util.PointList)>(waypoints);
+
+        virtualinvoke $stack34.<com.graphhopper.ResponsePath: com.graphhopper.ResponsePath setWaypointIndices(java.util.List)>($u3);
+
+        if allFound == false goto label21;
+
+        $stack36 = this.<com.graphhopper.util.PathMerger: boolean simplifyResponse>;
+
+        if $stack36 == false goto label21;
+
+        $stack38 = this.<com.graphhopper.util.PathMerger: boolean calcPoints>;
+
+        if $stack38 != 0 goto label20;
+
+        $stack42 = this.<com.graphhopper.util.PathMerger: boolean enableInstructions>;
+
+        if $stack42 == false goto label21;
+
+     label20:
+        $stack40 = this.<com.graphhopper.util.PathMerger: com.graphhopper.util.RamerDouglasPeucker ramerDouglasPeucker>;
+
+        $stack39 = this.<com.graphhopper.util.PathMerger: boolean enableInstructions>;
+
+        staticinvoke <com.graphhopper.util.PathSimplification: com.graphhopper.util.PointList simplify(com.graphhopper.ResponsePath,com.graphhopper.util.RamerDouglasPeucker,boolean)>($u0, $stack40, $stack39);
+
+     label21:
+        return $u0;
+    }

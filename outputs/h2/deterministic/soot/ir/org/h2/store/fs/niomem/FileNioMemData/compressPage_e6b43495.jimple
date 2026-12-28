@@ -1,0 +1,82 @@
+    void compressPage(int)
+    {
+        java.lang.Throwable $stack24;
+        byte[] compressOutputBuffer;
+        org.h2.store.fs.niomem.FileNioMemData this;
+        java.util.concurrent.atomic.AtomicReference $stack9, $stack20;
+        java.nio.ByteBuffer d, out;
+        java.util.concurrent.atomic.AtomicReference[] $stack8, $stack19;
+        int page, $stack12, len;
+        java.lang.ThreadLocal $stack13, $stack15;
+        java.lang.Object $stack10, $stack14, $stack16;
+        org.h2.compress.CompressLZF $stack17;
+
+        this := @this: org.h2.store.fs.niomem.FileNioMemData;
+
+        page := @parameter0: int;
+
+        $stack8 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        $stack9 = $stack8[page];
+
+        $stack10 = virtualinvoke $stack9.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        d = (java.nio.ByteBuffer) $stack10;
+
+        entermonitor d;
+
+     label1:
+        $stack12 = virtualinvoke d.<java.nio.ByteBuffer: int capacity()>();
+
+        if $stack12 == 65536 goto label3;
+
+        exitmonitor d;
+
+     label2:
+        return;
+
+     label3:
+        $stack13 = <org.h2.store.fs.niomem.FileNioMemData: java.lang.ThreadLocal COMPRESS_OUT_BUF_THREAD_LOCAL>;
+
+        $stack14 = virtualinvoke $stack13.<java.lang.ThreadLocal: java.lang.Object get()>();
+
+        compressOutputBuffer = (byte[]) $stack14;
+
+        $stack15 = <org.h2.store.fs.niomem.FileNioMemData: java.lang.ThreadLocal LZF_THREAD_LOCAL>;
+
+        $stack16 = virtualinvoke $stack15.<java.lang.ThreadLocal: java.lang.Object get()>();
+
+        $stack17 = (org.h2.compress.CompressLZF) $stack16;
+
+        len = virtualinvoke $stack17.<org.h2.compress.CompressLZF: int compress(java.nio.ByteBuffer,int,byte[],int)>(d, 0, compressOutputBuffer, 0);
+
+        out = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocateDirect(int)>(len);
+
+        virtualinvoke out.<java.nio.ByteBuffer: java.nio.ByteBuffer put(byte[],int,int)>(compressOutputBuffer, 0, len);
+
+        $stack19 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        $stack20 = $stack19[page];
+
+        virtualinvoke $stack20.<java.util.concurrent.atomic.AtomicReference: boolean compareAndSet(java.lang.Object,java.lang.Object)>(d, out);
+
+        exitmonitor d;
+
+     label4:
+        goto label7;
+
+     label5:
+        $stack24 := @caughtexception;
+
+        exitmonitor d;
+
+     label6:
+        throw $stack24;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label2 with label5;
+        catch java.lang.Throwable from label3 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

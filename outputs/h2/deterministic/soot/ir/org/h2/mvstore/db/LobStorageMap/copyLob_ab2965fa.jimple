@@ -1,0 +1,165 @@
+    public org.h2.value.ValueLob copyLob(org.h2.value.ValueLob, int)
+    {
+        byte[] $stack44, streamStoreId;
+        org.h2.value.ValueClob $u4;
+        org.h2.value.lob.LobDataDatabase lobData, $u2;
+        java.lang.Long $stack23, $stack28, $stack61, $stack64;
+        org.h2.mvstore.MVMap $stack22, $stack27, $stack60, $stack63, $stack32;
+        org.h2.engine.Database $stack35;
+        boolean $stack21, $stack25;
+        org.h2.mvstore.db.LobStorageMap this;
+        org.h2.value.ValueBlob $u3;
+        org.h2.mvstore.db.LobStorageMap$BlobMeta value_1, $u0;
+        org.h2.value.ValueNull $stack31;
+        java.lang.Throwable $stack69;
+        org.h2.value.lob.LobData $stack19;
+        long oldLobId, octetLength, $stack37, $stack67, $stack46;
+        org.h2.mvstore.MVStore $stack18, $stack38, $stack70;
+        int type, $stack20, tableId;
+        org.h2.value.ValueLob old, $stack36;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+        org.h2.mvstore.db.LobStorageMap$BlobReference $u1;
+        java.lang.Object $stack24, $stack65;
+
+        this := @this: org.h2.mvstore.db.LobStorageMap;
+
+        old := @parameter0: org.h2.value.ValueLob;
+
+        tableId := @parameter1: int;
+
+        $stack18 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        txCounter = virtualinvoke $stack18.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter registerVersionUsage()>();
+
+     label01:
+        $stack19 = virtualinvoke old.<org.h2.value.ValueLob: org.h2.value.lob.LobData getLobData()>();
+
+        lobData = (org.h2.value.lob.LobDataDatabase) $stack19;
+
+        type = virtualinvoke old.<org.h2.value.ValueLob: int getValueType()>();
+
+        oldLobId = virtualinvoke lobData.<org.h2.value.lob.LobDataDatabase: long getLobId()>();
+
+        octetLength = virtualinvoke old.<org.h2.value.ValueLob: long octetLength()>();
+
+        $stack20 = virtualinvoke lobData.<org.h2.value.lob.LobDataDatabase: int getTableId()>();
+
+        $stack21 = staticinvoke <org.h2.mvstore.db.LobStorageMap: boolean isTemporaryLob(int)>($stack20);
+
+        if $stack21 == false goto label02;
+
+        $stack63 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>;
+
+        $stack64 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(oldLobId);
+
+        $stack65 = virtualinvoke $stack63.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>($stack64);
+
+        streamStoreId = (byte[]) $stack65;
+
+        goto label03;
+
+     label02:
+        $stack22 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap lobMap>;
+
+        $stack23 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(oldLobId);
+
+        $stack24 = virtualinvoke $stack22.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>($stack23);
+
+        value_1 = (org.h2.mvstore.db.LobStorageMap$BlobMeta) $stack24;
+
+        streamStoreId = value_1.<org.h2.mvstore.db.LobStorageMap$BlobMeta: byte[] streamStoreId>;
+
+     label03:
+        $stack67 = virtualinvoke this.<org.h2.mvstore.db.LobStorageMap: long generateLobId()>();
+
+        $stack25 = staticinvoke <org.h2.mvstore.db.LobStorageMap: boolean isTemporaryLob(int)>(tableId);
+
+        if $stack25 == false goto label04;
+
+        $stack60 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>;
+
+        $stack61 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack67);
+
+        virtualinvoke $stack60.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack61, streamStoreId);
+
+        goto label07;
+
+     label04:
+        $u0 = new org.h2.mvstore.db.LobStorageMap$BlobMeta;
+
+        $stack44 = streamStoreId;
+
+        if type != 3 goto label05;
+
+        $stack46 = virtualinvoke old.<org.h2.value.ValueLob: long charLength()>();
+
+        goto label06;
+
+     label05:
+        $stack46 = octetLength;
+
+     label06:
+        specialinvoke $u0.<org.h2.mvstore.db.LobStorageMap$BlobMeta: void <init>(byte[],int,long,long)>($stack44, tableId, $stack46, 0L);
+
+        $stack27 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap lobMap>;
+
+        $stack28 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack67);
+
+        virtualinvoke $stack27.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack28, $u0);
+
+     label07:
+        $u1 = new org.h2.mvstore.db.LobStorageMap$BlobReference;
+
+        specialinvoke $u1.<org.h2.mvstore.db.LobStorageMap$BlobReference: void <init>(byte[],long)>(streamStoreId, $stack67);
+
+        $stack32 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap refMap>;
+
+        $stack31 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        virtualinvoke $stack32.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($u1, $stack31);
+
+        $u2 = new org.h2.value.lob.LobDataDatabase;
+
+        $stack35 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.engine.Database database>;
+
+        specialinvoke $u2.<org.h2.value.lob.LobDataDatabase: void <init>(org.h2.store.DataHandler,int,long)>($stack35, tableId, $stack67);
+
+        if type != 7 goto label08;
+
+        $u3 = new org.h2.value.ValueBlob;
+
+        $stack36 = $u3;
+
+        specialinvoke $u3.<org.h2.value.ValueBlob: void <init>(org.h2.value.lob.LobData,long)>($u2, octetLength);
+
+        goto label09;
+
+     label08:
+        $u4 = new org.h2.value.ValueClob;
+
+        $stack36 = $u4;
+
+        $stack37 = virtualinvoke old.<org.h2.value.ValueLob: long charLength()>();
+
+        specialinvoke $u4.<org.h2.value.ValueClob: void <init>(org.h2.value.lob.LobData,long,long)>($u2, octetLength, $stack37);
+
+     label09:
+        $stack38 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack38.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        return $stack36;
+
+     label10:
+        $stack69 := @caughtexception;
+
+     label11:
+        $stack70 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack70.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        throw $stack69;
+
+        catch java.lang.Throwable from label01 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+    }

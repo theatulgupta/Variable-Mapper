@@ -1,0 +1,106 @@
+    org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap, long)
+    {
+        java.lang.Object[] $stack11, $stack18;
+        long pos, $stack20;
+        org.h2.mvstore.Chunk chunk;
+        java.nio.ByteBuffer buff;
+        org.h2.mvstore.MVStore $stack15;
+        org.h2.mvstore.MVMap map;
+        int pageOffset;
+        java.lang.String $stack19, $stack21;
+        boolean $stack9, $stack14;
+        org.h2.mvstore.FileStore this;
+        java.lang.Exception $stack17;
+        org.h2.mvstore.MVStoreException $stack12, $stack13, $stack22, $stack23;
+        org.h2.mvstore.Page $stack16, page;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        map := @parameter0: org.h2.mvstore.MVMap;
+
+        pos := @parameter1: long;
+
+     label01:
+        $stack9 = staticinvoke <org.h2.mvstore.DataUtils: boolean isPageSaved(long)>(pos);
+
+        if $stack9 != 0 goto label02;
+
+        $stack11 = newarray (java.lang.Object)[0];
+
+        $stack12 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Position 0", $stack11);
+
+        throw $stack12;
+
+     label02:
+        page = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPageFromCache(long)>(pos);
+
+        if page != null goto label08;
+
+        chunk = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk getChunk(long)>(pos);
+
+        pageOffset = staticinvoke <org.h2.mvstore.DataUtils: int getPageOffset(long)>(pos);
+
+        buff = virtualinvoke chunk.<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>(this, pageOffset, pos);
+
+     label03:
+        page = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page read(java.nio.ByteBuffer,long,org.h2.mvstore.MVMap)>(buff, pos, map);
+
+     label04:
+        goto label07;
+
+     label05:
+        $stack23 := @caughtexception;
+
+        throw $stack23;
+
+     label06:
+        $stack17 := @caughtexception;
+
+        $stack18 = newarray (java.lang.Object)[4];
+
+        $stack19 = staticinvoke <java.lang.Long: java.lang.String toHexString(long)>(pos);
+
+        $stack18[0] = $stack19;
+
+        $stack18[1] = chunk;
+
+        $stack20 = (long) pageOffset;
+
+        $stack21 = staticinvoke <java.lang.Long: java.lang.String toHexString(long)>($stack20);
+
+        $stack18[2] = $stack21;
+
+        $stack18[3] = $stack17;
+
+        $stack22 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Unable to read the page at position 0x{0}, chunk {1}, offset 0x{2}", $stack18);
+
+        throw $stack22;
+
+     label07:
+        virtualinvoke this.<org.h2.mvstore.FileStore: void cachePage(org.h2.mvstore.Page)>(page);
+
+     label08:
+        return page;
+
+     label09:
+        $stack13 := @caughtexception;
+
+        $stack14 = this.<org.h2.mvstore.FileStore: boolean recoveryMode>;
+
+        if $stack14 == false goto label10;
+
+        $stack15 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack15.<org.h2.mvstore.MVStore: void handleException(java.lang.Throwable)>($stack13);
+
+        $stack16 = virtualinvoke map.<org.h2.mvstore.MVMap: org.h2.mvstore.Page createEmptyLeaf()>();
+
+        return $stack16;
+
+     label10:
+        throw $stack13;
+
+        catch org.h2.mvstore.MVStoreException from label03 to label04 with label05;
+        catch java.lang.Exception from label03 to label04 with label06;
+        catch org.h2.mvstore.MVStoreException from label01 to label08 with label09;
+    }

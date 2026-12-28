@@ -1,0 +1,45 @@
+    private long getDiskSpaceUsedAccurate()
+    {
+        long pos, $stack14, r;
+        byte $stack10;
+        int $stack7, l, i;
+        org.h2.mvstore.Page this, $stack13;
+        boolean $stack8;
+
+        this := @this: org.h2.mvstore.Page;
+
+        $stack7 = this.<org.h2.mvstore.Page: int diskSpaceUsed>;
+
+        r = (long) $stack7;
+
+        $stack8 = virtualinvoke this.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack8 != 0 goto label3;
+
+        i = 0;
+
+        l = virtualinvoke this.<org.h2.mvstore.Page: int getRawChildPageCount()>();
+
+     label1:
+        if i >= l goto label3;
+
+        pos = virtualinvoke this.<org.h2.mvstore.Page: long getChildPagePos(int)>(i);
+
+        $stack10 = pos cmp 0L;
+
+        if $stack10 == false goto label2;
+
+        $stack13 = virtualinvoke this.<org.h2.mvstore.Page: org.h2.mvstore.Page getChildPage(int)>(i);
+
+        $stack14 = virtualinvoke $stack13.<org.h2.mvstore.Page: long getDiskSpaceUsedAccurate()>();
+
+        r = r + $stack14;
+
+     label2:
+        i = i + 1;
+
+        goto label1;
+
+     label3:
+        return r;
+    }

@@ -1,0 +1,141 @@
+    private boolean mapIt(long, long)
+    {
+        java.lang.IllegalStateException $u1, $u2;
+        byte $stack15, $stack17, $stack21;
+        java.util.List $stack24, $stack28, $stack30;
+        long byteCount, $stack16, longSegmentSize, $stack19, $stack20, offset, $stack22, $stack23, newFileLength, $stack26, $stack27, bufferStart;
+        int $stack18, $stack25, $stack29, newSegments, segmentsToMap, i, $i0, $i1;
+        java.lang.String $stack41, $stack42, $stack43;
+        java.io.IOException $stack39;
+        java.lang.RuntimeException $u3;
+        java.lang.IllegalArgumentException $u0;
+        com.graphhopper.storage.MMapDataAccess this;
+        java.nio.MappedByteBuffer $stack31;
+
+        this := @this: com.graphhopper.storage.MMapDataAccess;
+
+        offset := @parameter0: long;
+
+        byteCount := @parameter1: long;
+
+        $stack15 = byteCount cmp 0L;
+
+        $i0 = (int) $stack15;
+
+        if $i0 >= 0 goto label1;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("new capacity has to be strictly positive");
+
+        throw $u0;
+
+     label1:
+        $stack16 = virtualinvoke this.<com.graphhopper.storage.MMapDataAccess: long getCapacity()>();
+
+        $stack17 = byteCount cmp $stack16;
+
+        $i1 = (int) $stack17;
+
+        if $i1 > 0 goto label2;
+
+        return 0;
+
+     label2:
+        $stack18 = this.<com.graphhopper.storage.MMapDataAccess: int segmentSizeInBytes>;
+
+        longSegmentSize = (long) $stack18;
+
+        $stack19 = byteCount / longSegmentSize;
+
+        segmentsToMap = (int) $stack19;
+
+        if segmentsToMap >= 0 goto label3;
+
+        $u1 = new java.lang.IllegalStateException;
+
+        specialinvoke $u1.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Too many segments needs to be allocated. Increase segmentSize.");
+
+        throw $u1;
+
+     label3:
+        $stack20 = byteCount % longSegmentSize;
+
+        $stack21 = $stack20 cmp 0L;
+
+        if $stack21 == false goto label4;
+
+        segmentsToMap = segmentsToMap + 1;
+
+     label4:
+        if segmentsToMap != 0 goto label5;
+
+        $u2 = new java.lang.IllegalStateException;
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String)>("0 segments are not allowed.");
+
+        throw $u2;
+
+     label5:
+        bufferStart = offset;
+
+        i = 0;
+
+        $stack22 = (long) segmentsToMap;
+
+        $stack23 = $stack22 * longSegmentSize;
+
+        newFileLength = offset + $stack23;
+
+     label6:
+        $stack24 = this.<com.graphhopper.storage.MMapDataAccess: java.util.List segments>;
+
+        $stack25 = interfaceinvoke $stack24.<java.util.List: int size()>();
+
+        $stack26 = (long) $stack25;
+
+        $stack27 = $stack26 * longSegmentSize;
+
+        bufferStart = offset + $stack27;
+
+        $stack28 = this.<com.graphhopper.storage.MMapDataAccess: java.util.List segments>;
+
+        $stack29 = interfaceinvoke $stack28.<java.util.List: int size()>();
+
+        newSegments = segmentsToMap - $stack29;
+
+     label7:
+        if i >= newSegments goto label8;
+
+        $stack30 = this.<com.graphhopper.storage.MMapDataAccess: java.util.List segments>;
+
+        $stack31 = virtualinvoke this.<com.graphhopper.storage.MMapDataAccess: java.nio.MappedByteBuffer newByteBuffer(long,long)>(bufferStart, longSegmentSize);
+
+        interfaceinvoke $stack30.<java.util.List: boolean add(java.lang.Object)>($stack31);
+
+        bufferStart = bufferStart + longSegmentSize;
+
+        i = i + 1;
+
+        goto label7;
+
+     label8:
+        return 1;
+
+     label9:
+        $stack39 := @caughtexception;
+
+        $u3 = new java.lang.RuntimeException;
+
+        $stack41 = this.<com.graphhopper.storage.MMapDataAccess: java.lang.String name>;
+
+        $stack42 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack43 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,long,java.lang.String,long,long,long,long,java.lang.String)>(i, segmentsToMap, longSegmentSize, $stack41, bufferStart, byteCount, offset, newFileLength, $stack42) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Couldn\'t map buffer \u0001 of \u0001 with \u0001 for \u0001 at position \u0001 for \u0001 bytes with offset \u0001, new fileLength:\u0001, \u0001");
+
+        specialinvoke $u3.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack43, $stack39);
+
+        throw $u3;
+
+        catch java.io.IOException from label6 to label8 with label9;
+    }

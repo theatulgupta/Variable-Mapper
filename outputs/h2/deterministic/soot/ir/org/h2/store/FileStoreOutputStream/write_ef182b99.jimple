@@ -1,0 +1,105 @@
+    public void write(byte[], int, int)
+    {
+        byte[] $stack16, buff, $stack35;
+        org.h2.store.FileStore $stack13;
+        org.h2.store.FileStoreOutputStream this;
+        int $stack7, $stack15, $stack17, $stack30, off, len, $stack37, $stack20;
+        java.lang.String $stack18;
+        org.h2.tools.CompressTool $stack6, $stack19;
+        org.h2.store.Data $stack5, $stack8, $stack9, $stack10, $stack11, $stack12, $stack14, $stack21, $stack22, $stack23, $stack24;
+
+        this := @this: org.h2.store.FileStoreOutputStream;
+
+        buff := @parameter0: byte[];
+
+        off := @parameter1: int;
+
+        len := @parameter2: int;
+
+        if len <= 0 goto label5;
+
+        $stack5 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        virtualinvoke $stack5.<org.h2.store.Data: void reset()>();
+
+        $stack6 = this.<org.h2.store.FileStoreOutputStream: org.h2.tools.CompressTool compress>;
+
+        if $stack6 == null goto label3;
+
+        if off != 0 goto label1;
+
+        $stack30 = lengthof buff;
+
+        if len == $stack30 goto label2;
+
+     label1:
+        $stack17 = off + len;
+
+        buff = staticinvoke <java.util.Arrays: byte[] copyOfRange(byte[],int,int)>(buff, off, $stack17);
+
+        off = 0;
+
+     label2:
+        $stack19 = this.<org.h2.store.FileStoreOutputStream: org.h2.tools.CompressTool compress>;
+
+        $stack18 = this.<org.h2.store.FileStoreOutputStream: java.lang.String compressionAlgorithm>;
+
+        $stack35 = virtualinvoke $stack19.<org.h2.tools.CompressTool: byte[] compress(byte[],java.lang.String)>(buff, $stack18);
+
+        $stack37 = lengthof $stack35;
+
+        $stack21 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        $stack20 = 8 + $stack37;
+
+        virtualinvoke $stack21.<org.h2.store.Data: void checkCapacity(int)>($stack20);
+
+        $stack22 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        virtualinvoke $stack22.<org.h2.store.Data: void writeInt(int)>($stack37);
+
+        $stack23 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        virtualinvoke $stack23.<org.h2.store.Data: void writeInt(int)>(len);
+
+        $stack24 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        virtualinvoke $stack24.<org.h2.store.Data: void write(byte[],int,int)>($stack35, off, $stack37);
+
+        goto label4;
+
+     label3:
+        $stack8 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        $stack7 = 4 + len;
+
+        virtualinvoke $stack8.<org.h2.store.Data: void checkCapacity(int)>($stack7);
+
+        $stack9 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        virtualinvoke $stack9.<org.h2.store.Data: void writeInt(int)>(len);
+
+        $stack10 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        virtualinvoke $stack10.<org.h2.store.Data: void write(byte[],int,int)>(buff, off, len);
+
+     label4:
+        $stack11 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        virtualinvoke $stack11.<org.h2.store.Data: void fillAligned()>();
+
+        $stack13 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.FileStore store>;
+
+        $stack12 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        $stack16 = virtualinvoke $stack12.<org.h2.store.Data: byte[] getBytes()>();
+
+        $stack14 = this.<org.h2.store.FileStoreOutputStream: org.h2.store.Data page>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.store.Data: int length()>();
+
+        virtualinvoke $stack13.<org.h2.store.FileStore: void write(byte[],int,int)>($stack16, 0, $stack15);
+
+     label5:
+        return;
+    }

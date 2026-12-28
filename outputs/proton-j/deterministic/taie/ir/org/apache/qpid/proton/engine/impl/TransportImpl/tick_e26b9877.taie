@@ -1,0 +1,121 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+deadline = 0L
+%v7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _localIdleTimeout>
+if (%v7 <= %ci0) goto 68
+%v10 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>
+%c9 = 0L
+%v11 = %v10 cmp %c9
+if (%v11 == %ci0) goto 14
+%v12 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesInput>
+%v13 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesInput>
+%v14 = %v12 cmp %v13
+if (%v14 == %ci0) goto 21
+%v43 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _localIdleTimeout>
+%v44 = (long) %v43
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[16@L1693] %v45 = invokespecial this.computeDeadline(now, %v44)
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline> = %v45
+%v46 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesInput>
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesInput> = %v46
+goto 67
+%v15 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>
+%v17 = %v15 - now
+%c16 = 0L
+%v18 = %v17 cmp %c16
+if (%v18 > %ci0) goto 67
+%v19 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _localIdleTimeout>
+%v20 = (long) %v19
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[28@L1696] %v21 = invokespecial this.computeDeadline(now, %v20)
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline> = %v21
+%v22 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>
+if (%v22 == $null) goto 67
+%v24 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[33@L1698] %v25 = invokevirtual %v24.getLocalState()
+%v26 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>
+if (%v25 == %v26) goto 67
+condition = new org.apache.qpid.proton.amqp.transport.ErrorCondition
+%c28 = "amqp:resource-limit-exceeded"
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[38@L1700] %v30 = invokestatic org.apache.qpid.proton.amqp.Symbol.getSymbol(%c28)
+%c29 = "local-idle-timeout expired"
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[40@L1700] invokespecial condition.<init>(%v30, %c29)
+%v31 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[42@L1702] invokevirtual %v31.setCondition(condition)
+%v32 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>
+%v33 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[45@L1703] invokevirtual %v32.setLocalState(%v33)
+%v34 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent>
+if (%v34 != %ci0) goto 59
+%v35 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.SaslImpl _sasl>
+if (%v35 == $null) goto 55
+%v36 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.SaslImpl _sasl>
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[51@L1706] %v37 = invokevirtual %v36.isDone()
+if (%v37 != %ci0) goto 55
+%v38 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.SaslImpl _sasl>
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[54@L1707] invokevirtual %v38.fail()
+open = new org.apache.qpid.proton.amqp.transport.Open
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[56@L1709] invokespecial open.<init>()
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent> = %ci1
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[58@L1711] invokevirtual this.writeFrame(%ci0, open, $null, $null)
+%v41 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>
+if (%v41 != %ci0) goto 66
+close = new org.apache.qpid.proton.amqp.transport.Close
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[62@L1714] invokespecial close.<init>()
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[63@L1715] invokevirtual close.setError(condition)
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent> = %ci1
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[65@L1717] invokevirtual this.writeFrame(%ci0, close, $null, $null)
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[66@L1719] invokevirtual this.close_tail()
+deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>
+%v47 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteIdleTimeout>
+if (%v47 == %ci0) goto 120
+%v48 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>
+if (%v48 != %ci0) goto 120
+%v50 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>
+%c49 = 0L
+%v51 = %v50 cmp %c49
+if (%v51 == %ci0) goto 80
+%v52 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput>
+%v53 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesOutput>
+%v54 = %v52 cmp %v53
+if (%v54 == %ci0) goto 88
+%v69 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteIdleTimeout>
+%v70 = %v69 / %ci2
+%v71 = (long) %v70
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[83@L1727] %v72 = invokespecial this.computeDeadline(now, %v71)
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline> = %v72
+%v73 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesOutput>
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput> = %v73
+goto 106
+%v55 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>
+%v57 = %v55 - now
+%c56 = 0L
+%v58 = %v57 cmp %c56
+if (%v58 > %ci0) goto 106
+%v60 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteIdleTimeout>
+%v61 = %v60 / %ci2
+%v62 = (long) %v61
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[96@L1730] %v63 = invokespecial this.computeDeadline(now, %v62)
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline> = %v63
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[98@L1731] %v64 = invokevirtual this.pending()
+if (%v64 != %ci0) goto 106
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[100@L1732] invokevirtual this.writeFrame(%ci0, $null, $null, $null)
+%v65 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput>
+<org.apache.qpid.proton.engine.impl.TransportImpl: long tick(long)>[102@L1733] %v66 = invokevirtual this.pending()
+%v67 = (long) %v66
+%v68 = %v65 + %v67
+this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput> = %v68
+%c74 = 0L
+%v75 = deadline cmp %c74
+if (%v75 != %ci0) goto 111
+deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>
+goto 120
+%v76 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>
+%v77 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>
+%v79 = %v76 - %v77
+%c78 = 0L
+%v80 = %v79 cmp %c78
+if (%v80 > %ci0) goto 119
+deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>
+goto 120
+deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>
+return deadline

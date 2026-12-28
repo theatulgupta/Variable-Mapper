@@ -1,0 +1,221 @@
+    private void handleBound(org.apache.qpid.proton.reactor.Reactor, org.apache.qpid.proton.engine.Event)
+    {
+        java.lang.IllegalStateException $stack14;
+        java.nio.channels.SocketChannel $stack33, socketChannel;
+        boolean $stack15;
+        org.apache.qpid.proton.reactor.impl.IOHandler this;
+        java.net.InetSocketAddress $stack21;
+        java.lang.Exception $stack50;
+        org.apache.qpid.proton.engine.Transport $stack29;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $stack42;
+        org.apache.qpid.proton.reactor.impl.ReactorImpl $stack18;
+        java.lang.StringBuilder $stack64, $stack65, $stack66, $stack70, $stack71, $stack72;
+        java.net.Socket nfe;
+        org.apache.qpid.proton.reactor.impl.Address $stack26;
+        org.apache.qpid.proton.reactor.impl.IO $stack19;
+        org.apache.qpid.proton.amqp.Symbol $stack43;
+        int $stack24, port, address, $stack45, $stack46;
+        org.apache.qpid.proton.engine.Connection connection, $stack17;
+        java.lang.String url, $stack25, $stack27, $stack67, $stack73, hostname, $stack44;
+        java.io.IOException $stack41;
+        java.lang.NumberFormatException $stack62, $stack68;
+        java.lang.IllegalArgumentException $stack63, $stack69;
+        org.apache.qpid.proton.reactor.Reactor reactor;
+        org.apache.qpid.proton.engine.Event event;
+        java.lang.Object $stack13;
+        org.apache.qpid.proton.engine.Record conn_recs;
+
+        this := @this: org.apache.qpid.proton.reactor.impl.IOHandler;
+
+        reactor := @parameter0: org.apache.qpid.proton.reactor.Reactor;
+
+        event := @parameter1: org.apache.qpid.proton.engine.Event;
+
+        connection = interfaceinvoke event.<org.apache.qpid.proton.engine.Event: org.apache.qpid.proton.engine.Connection getConnection()>();
+
+        conn_recs = interfaceinvoke connection.<org.apache.qpid.proton.engine.Connection: org.apache.qpid.proton.engine.Record attachments()>();
+
+        $stack13 = interfaceinvoke conn_recs.<org.apache.qpid.proton.engine.Record: java.lang.Object get(java.lang.Object,java.lang.Class)>("pn_reactor_connection_acceptor", class "Lorg/apache/qpid/proton/reactor/Acceptor;");
+
+        if $stack13 == null goto label01;
+
+        return;
+
+     label01:
+        url = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: java.lang.String getConnectionAddress(org.apache.qpid.proton.engine.Connection)>(connection);
+
+        hostname = interfaceinvoke connection.<org.apache.qpid.proton.engine.Connection: java.lang.String getHostname()>();
+
+        port = 5672;
+
+        if url == null goto label06;
+
+        $stack26 = new org.apache.qpid.proton.reactor.impl.Address;
+
+        specialinvoke $stack26.<org.apache.qpid.proton.reactor.impl.Address: void <init>(java.lang.String)>(url);
+
+        hostname = virtualinvoke $stack26.<org.apache.qpid.proton.reactor.impl.Address: java.lang.String getHost()>();
+
+     label02:
+        $stack27 = virtualinvoke $stack26.<org.apache.qpid.proton.reactor.impl.Address: java.lang.String getImpliedPort()>();
+
+        port = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack27);
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack68 := @caughtexception;
+
+        $stack69 = new java.lang.IllegalArgumentException;
+
+        $stack70 = new java.lang.StringBuilder;
+
+        specialinvoke $stack70.<java.lang.StringBuilder: void <init>()>();
+
+        $stack71 = virtualinvoke $stack70.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Not a valid host: ");
+
+        $stack72 = virtualinvoke $stack71.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(url);
+
+        $stack73 = virtualinvoke $stack72.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $stack69.<java.lang.IllegalArgumentException: void <init>(java.lang.String,java.lang.Throwable)>($stack73, $stack68);
+
+        throw $stack69;
+
+     label05:
+        goto label13;
+
+     label06:
+        if hostname == null goto label12;
+
+        $stack15 = virtualinvoke hostname.<java.lang.String: boolean equals(java.lang.Object)>("");
+
+        if $stack15 != 0 goto label12;
+
+        address = virtualinvoke hostname.<java.lang.String: int indexOf(int)>(58);
+
+        if address < 0 goto label11;
+
+     label07:
+        $stack24 = address + 1;
+
+        $stack25 = virtualinvoke hostname.<java.lang.String: java.lang.String substring(int)>($stack24);
+
+        port = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack25);
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack62 := @caughtexception;
+
+        $stack63 = new java.lang.IllegalArgumentException;
+
+        $stack64 = new java.lang.StringBuilder;
+
+        specialinvoke $stack64.<java.lang.StringBuilder: void <init>()>();
+
+        $stack65 = virtualinvoke $stack64.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Not a valid host: ");
+
+        $stack66 = virtualinvoke $stack65.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(hostname);
+
+        $stack67 = virtualinvoke $stack66.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $stack63.<java.lang.IllegalArgumentException: void <init>(java.lang.String,java.lang.Throwable)>($stack67, $stack62);
+
+        throw $stack63;
+
+     label10:
+        hostname = virtualinvoke hostname.<java.lang.String: java.lang.String substring(int,int)>(0, address);
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack14 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack14.<java.lang.IllegalStateException: void <init>(java.lang.String)>("No address provided for Connection");
+
+        throw $stack14;
+
+     label13:
+        $stack17 = interfaceinvoke event.<org.apache.qpid.proton.engine.Event: org.apache.qpid.proton.engine.Connection getConnection()>();
+
+        $stack29 = interfaceinvoke $stack17.<org.apache.qpid.proton.engine.Connection: org.apache.qpid.proton.engine.Transport getTransport()>();
+
+        nfe = null;
+
+        socketChannel = null;
+
+     label14:
+        $stack18 = (org.apache.qpid.proton.reactor.impl.ReactorImpl) reactor;
+
+        $stack19 = virtualinvoke $stack18.<org.apache.qpid.proton.reactor.impl.ReactorImpl: org.apache.qpid.proton.reactor.impl.IO getIO()>();
+
+        $stack33 = interfaceinvoke $stack19.<org.apache.qpid.proton.reactor.impl.IO: java.nio.channels.SocketChannel socketChannel()>();
+
+        socketChannel = $stack33;
+
+        virtualinvoke $stack33.<java.nio.channels.SocketChannel: java.nio.channels.SelectableChannel configureBlocking(boolean)>(0);
+
+        $stack21 = new java.net.InetSocketAddress;
+
+        specialinvoke $stack21.<java.net.InetSocketAddress: void <init>(java.lang.String,int)>(hostname, port);
+
+        virtualinvoke $stack33.<java.nio.channels.SocketChannel: boolean connect(java.net.SocketAddress)>($stack21);
+
+        nfe = virtualinvoke $stack33.<java.nio.channels.SocketChannel: java.net.Socket socket()>();
+
+     label15:
+        goto label21;
+
+     label16:
+        $stack50 := @caughtexception;
+
+        if socketChannel == null goto label20;
+
+     label17:
+        virtualinvoke socketChannel.<java.nio.channels.SocketChannel: void close()>();
+
+     label18:
+        goto label20;
+
+     label19:
+        $stack41 := @caughtexception;
+
+     label20:
+        $stack42 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        specialinvoke $stack42.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>()>();
+
+        $stack43 = staticinvoke <org.apache.qpid.proton.amqp.Symbol: org.apache.qpid.proton.amqp.Symbol getSymbol(java.lang.String)>("proton:io");
+
+        virtualinvoke $stack42.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setCondition(org.apache.qpid.proton.amqp.Symbol)>($stack43);
+
+        $stack44 = virtualinvoke $stack50.<java.lang.Exception: java.lang.String getMessage()>();
+
+        virtualinvoke $stack42.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setDescription(java.lang.String)>($stack44);
+
+        interfaceinvoke $stack29.<org.apache.qpid.proton.engine.Transport: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($stack42);
+
+        interfaceinvoke $stack29.<org.apache.qpid.proton.engine.Transport: void close_tail()>();
+
+        interfaceinvoke $stack29.<org.apache.qpid.proton.engine.Transport: void close_head()>();
+
+        $stack45 = interfaceinvoke $stack29.<org.apache.qpid.proton.engine.Transport: int pending()>();
+
+        $stack46 = staticinvoke <java.lang.Math: int max(int,int)>(0, $stack45);
+
+        interfaceinvoke $stack29.<org.apache.qpid.proton.engine.Transport: void pop(int)>($stack46);
+
+     label21:
+        staticinvoke <org.apache.qpid.proton.reactor.impl.IOHandler: org.apache.qpid.proton.reactor.Selectable selectableTransport(org.apache.qpid.proton.reactor.Reactor,java.net.Socket,org.apache.qpid.proton.engine.Transport)>(reactor, nfe, $stack29);
+
+        return;
+
+        catch java.lang.NumberFormatException from label02 to label03 with label04;
+        catch java.lang.NumberFormatException from label07 to label08 with label09;
+        catch java.lang.Exception from label14 to label15 with label16;
+        catch java.io.IOException from label17 to label18 with label19;
+    }

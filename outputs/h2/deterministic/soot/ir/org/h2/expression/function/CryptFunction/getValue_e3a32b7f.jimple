@@ -1,0 +1,75 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal, org.h2.value.Value, org.h2.value.Value, org.h2.value.Value)
+    {
+        byte[] $stack9, $stack10, $stack11, newData;
+        org.h2.value.ValueVarbinary $stack14;
+        int $stack8, $stack12, $stack13, $stack15, $stack17;
+        java.lang.String $stack7, $stack18;
+        org.h2.value.Value v1, v2, v3;
+        org.h2.security.BlockCipher cipher;
+        java.lang.RuntimeException $stack19;
+        org.h2.engine.SessionLocal session;
+        org.h2.expression.function.CryptFunction this;
+
+        this := @this: org.h2.expression.function.CryptFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        v1 := @parameter1: org.h2.value.Value;
+
+        v2 := @parameter2: org.h2.value.Value;
+
+        v3 := @parameter3: org.h2.value.Value;
+
+        $stack7 = virtualinvoke v1.<org.h2.value.Value: java.lang.String getString()>();
+
+        cipher = staticinvoke <org.h2.security.CipherFactory: org.h2.security.BlockCipher getBlockCipher(java.lang.String)>($stack7);
+
+        $stack9 = virtualinvoke v2.<org.h2.value.Value: byte[] getBytesNoCopy()>();
+
+        $stack8 = interfaceinvoke cipher.<org.h2.security.BlockCipher: int getKeyLength()>();
+
+        $stack10 = staticinvoke <org.h2.expression.function.CryptFunction: byte[] getPaddedArrayCopy(byte[],int)>($stack9, $stack8);
+
+        interfaceinvoke cipher.<org.h2.security.BlockCipher: void setKey(byte[])>($stack10);
+
+        $stack11 = virtualinvoke v3.<org.h2.value.Value: byte[] getBytesNoCopy()>();
+
+        newData = staticinvoke <org.h2.expression.function.CryptFunction: byte[] getPaddedArrayCopy(byte[],int)>($stack11, 16);
+
+        $stack12 = this.<org.h2.expression.function.CryptFunction: int function>;
+
+        lookupswitch($stack12)
+        {
+            case 0: goto label1;
+            case 1: goto label2;
+            default: goto label3;
+        };
+
+     label1:
+        $stack15 = lengthof newData;
+
+        interfaceinvoke cipher.<org.h2.security.BlockCipher: void encrypt(byte[],int,int)>(newData, 0, $stack15);
+
+        goto label4;
+
+     label2:
+        $stack13 = lengthof newData;
+
+        interfaceinvoke cipher.<org.h2.security.BlockCipher: void decrypt(byte[],int,int)>(newData, 0, $stack13);
+
+        goto label4;
+
+     label3:
+        $stack17 = this.<org.h2.expression.function.CryptFunction: int function>;
+
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack17) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("function=\u0001");
+
+        $stack19 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack18);
+
+        throw $stack19;
+
+     label4:
+        $stack14 = staticinvoke <org.h2.value.ValueVarbinary: org.h2.value.ValueVarbinary getNoCopy(byte[])>(newData);
+
+        return $stack14;
+    }

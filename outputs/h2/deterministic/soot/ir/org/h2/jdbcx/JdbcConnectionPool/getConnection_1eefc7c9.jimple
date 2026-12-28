@@ -1,0 +1,99 @@
+    public java.sql.Connection getConnection() throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack25;
+        java.sql.Connection $stack22;
+        long $stack6, $stack7, $stack8, max, $stack14, $stack15;
+        java.sql.SQLException $u0;
+        byte $stack16;
+        java.util.concurrent.atomic.AtomicInteger $stack9, $stack12, $stack26;
+        java.lang.Thread $stack24;
+        int $stack5, $stack10, $stack11, spin, $i0, $i1;
+        java.lang.InterruptedException $stack23;
+        org.h2.jdbcx.JdbcConnectionPool this;
+
+        this := @this: org.h2.jdbcx.JdbcConnectionPool;
+
+        $stack8 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack5 = this.<org.h2.jdbcx.JdbcConnectionPool: int timeout>;
+
+        $stack6 = (long) $stack5;
+
+        $stack7 = $stack6 * 1000000000L;
+
+        max = $stack8 + $stack7;
+
+        spin = 0;
+
+     label1:
+        $stack9 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>;
+
+        $stack11 = virtualinvoke $stack9.<java.util.concurrent.atomic.AtomicInteger: int incrementAndGet()>();
+
+        $stack10 = this.<org.h2.jdbcx.JdbcConnectionPool: int maxConnections>;
+
+        if $stack11 > $stack10 goto label5;
+
+     label2:
+        $stack22 = virtualinvoke this.<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnectionNow()>();
+
+     label3:
+        return $stack22;
+
+     label4:
+        $stack25 := @caughtexception;
+
+        $stack26 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>;
+
+        virtualinvoke $stack26.<java.util.concurrent.atomic.AtomicInteger: int decrementAndGet()>();
+
+        throw $stack25;
+
+     label5:
+        $stack12 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>;
+
+        virtualinvoke $stack12.<java.util.concurrent.atomic.AtomicInteger: int decrementAndGet()>();
+
+        $i0 = (int) -1;
+
+        spin = spin + $i0;
+
+        if spin < 0 goto label6;
+
+        goto label9;
+
+     label6:
+        spin = 3;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>(1L);
+
+     label7:
+        goto label9;
+
+     label8:
+        $stack23 := @caughtexception;
+
+        $stack24 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        virtualinvoke $stack24.<java.lang.Thread: void interrupt()>();
+
+     label9:
+        $stack14 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack15 = $stack14 - max;
+
+        $stack16 = $stack15 cmp 0L;
+
+        $i1 = (int) $stack16;
+
+        if $i1 <= 0 goto label1;
+
+        $u0 = new java.sql.SQLException;
+
+        specialinvoke $u0.<java.sql.SQLException: void <init>(java.lang.String,java.lang.String,int)>("Login timeout", "08001", 8001);
+
+        throw $u0;
+
+        catch java.lang.Throwable from label2 to label3 with label4;
+        catch java.lang.InterruptedException from label6 to label7 with label8;
+    }

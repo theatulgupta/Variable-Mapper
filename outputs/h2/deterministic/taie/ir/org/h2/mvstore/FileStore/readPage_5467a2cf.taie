@@ -1,0 +1,43 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%ci6 = 6
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[6@L2080] %v9 = invokestatic org.h2.mvstore.DataUtils.isPageSaved(pos)
+if (%v9 != %ci0) goto 12
+%c13 = "Position 0"
+%v12 = newarray java.lang.Object[%ci0]
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[10@L2081] %v14 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c13, %v12)
+throw %v14
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[12@L2084] page = invokevirtual this.readPageFromCache(pos)
+if (page != $null) goto 34
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[14@L2086] chunk = invokevirtual this.getChunk(pos)
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[15@L2087] pageOffset = invokestatic org.h2.mvstore.DataUtils.getPageOffset(pos)
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[16@L2088] buff = invokevirtual chunk.readBufferForPage(this, pageOffset, pos)
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[17@L2090] page = invokestatic org.h2.mvstore.Page.read(buff, pos, map)
+goto 33
+catch e
+throw e
+catch e#1
+%c29 = "Unable to read the page at position 0x{0}, chunk {1}, offset 0x{2}"
+%v22 = newarray java.lang.Object[%ci4]
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[24@L2096] %v23 = invokestatic java.lang.Long.toHexString(pos)
+%v22[%ci0] = %v23
+%v22[%ci1] = chunk
+%v26 = (long) pageOffset
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[28@L2096] %v27 = invokestatic java.lang.Long.toHexString(%v26)
+%v22[%ci2] = %v27
+%v22[%ci3] = e#1
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[31@L2094] %v30 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c29, %v22)
+throw %v30
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[33@L2098] invokevirtual this.cachePage(page)
+return page
+catch e#2
+%v32 = this.<org.h2.mvstore.FileStore: boolean recoveryMode>
+if (%v32 == %ci0) goto 42
+%v33 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[39@L2104] invokevirtual %v33.handleException(e#2)
+<org.h2.mvstore.FileStore: org.h2.mvstore.Page readPage(org.h2.mvstore.MVMap,long)>[40@L2105] %v34 = invokevirtual map.createEmptyLeaf()
+return %v34
+throw e#2

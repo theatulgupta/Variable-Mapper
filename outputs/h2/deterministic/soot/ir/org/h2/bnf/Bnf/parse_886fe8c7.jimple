@@ -1,0 +1,193 @@
+    private void parse(java.io.Reader) throws java.sql.SQLException, java.io.IOException
+    {
+        org.h2.bnf.Bnf this;
+        org.h2.tools.Csv $stack9;
+        java.sql.ResultSet rs;
+        org.h2.bnf.RuleHead $stack14, $stack20, $stack30;
+        org.h2.bnf.RuleElement $stack32;
+        boolean $stack22, $stack27, $stack28, $stack10;
+        java.io.Reader reader;
+        org.h2.bnf.RuleRepeat $stack19;
+        java.util.HashMap $stack12, $stack15;
+        java.lang.String[] $stack25;
+        java.util.ArrayList $stack8, $stack34;
+        org.h2.bnf.RuleList $stack17, $stack31, $stack36;
+        java.lang.String $stack21, topic, $stack23, $stack24, $stack33, section;
+        org.h2.bnf.RuleOptional $stack18;
+        java.lang.Object $stack13, $stack16;
+        org.h2.bnf.Rule rule, functions, section#7;
+
+        this := @this: org.h2.bnf.Bnf;
+
+        reader := @parameter0: java.io.Reader;
+
+        functions = null;
+
+        $stack8 = new java.util.ArrayList;
+
+        specialinvoke $stack8.<java.util.ArrayList: void <init>()>();
+
+        this.<org.h2.bnf.Bnf: java.util.ArrayList statements> = $stack8;
+
+        $stack9 = new org.h2.tools.Csv;
+
+        specialinvoke $stack9.<org.h2.tools.Csv: void <init>()>();
+
+        virtualinvoke $stack9.<org.h2.tools.Csv: void setLineCommentCharacter(char)>(35);
+
+        rs = virtualinvoke $stack9.<org.h2.tools.Csv: java.sql.ResultSet read(java.io.Reader,java.lang.String[])>(reader, null);
+
+     label1:
+        $stack10 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack10 == false goto label6;
+
+        $stack21 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("SECTION");
+
+        section = virtualinvoke $stack21.<java.lang.String: java.lang.String trim()>();
+
+        $stack22 = virtualinvoke section.<java.lang.String: boolean startsWith(java.lang.String)>("System");
+
+        if $stack22 == false goto label2;
+
+        goto label1;
+
+     label2:
+        topic = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TOPIC");
+
+        $stack23 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("SYNTAX");
+
+        $stack24 = staticinvoke <org.h2.command.dml.Help: java.lang.String stripAnnotationsFromSyntax(java.lang.String)>($stack23);
+
+        this.<org.h2.bnf.Bnf: java.lang.String syntax> = $stack24;
+
+        this.<org.h2.bnf.Bnf: java.lang.String currentTopic> = section;
+
+        $stack25 = virtualinvoke this.<org.h2.bnf.Bnf: java.lang.String[] tokenize()>();
+
+        this.<org.h2.bnf.Bnf: java.lang.String[] tokens> = $stack25;
+
+        this.<org.h2.bnf.Bnf: int index> = 0;
+
+        rule = virtualinvoke this.<org.h2.bnf.Bnf: org.h2.bnf.Rule parseRule()>();
+
+        virtualinvoke this.<org.h2.bnf.Bnf: org.h2.bnf.RuleHead addRule(java.lang.String,java.lang.String,org.h2.bnf.Rule)>(topic, section, rule);
+
+        $stack27 = virtualinvoke section.<java.lang.String: boolean startsWith(java.lang.String)>("Function");
+
+        if $stack27 == false goto label4;
+
+        if functions != null goto label3;
+
+        functions = rule;
+
+        goto label5;
+
+     label3:
+        $stack36 = new org.h2.bnf.RuleList;
+
+        specialinvoke $stack36.<org.h2.bnf.RuleList: void <init>(org.h2.bnf.Rule,org.h2.bnf.Rule,boolean)>(rule, functions, 1);
+
+        functions = $stack36;
+
+        goto label5;
+
+     label4:
+        $stack28 = virtualinvoke section.<java.lang.String: boolean startsWith(java.lang.String)>("Commands");
+
+        if $stack28 == false goto label5;
+
+        $stack34 = this.<org.h2.bnf.Bnf: java.util.ArrayList statements>;
+
+        $stack30 = new org.h2.bnf.RuleHead;
+
+        $stack31 = new org.h2.bnf.RuleList;
+
+        $stack32 = new org.h2.bnf.RuleElement;
+
+        $stack33 = this.<org.h2.bnf.Bnf: java.lang.String currentTopic>;
+
+        specialinvoke $stack32.<org.h2.bnf.RuleElement: void <init>(java.lang.String,java.lang.String)>(";\n\n", $stack33);
+
+        specialinvoke $stack31.<org.h2.bnf.RuleList: void <init>(org.h2.bnf.Rule,org.h2.bnf.Rule,boolean)>(rule, $stack32, 0);
+
+        specialinvoke $stack30.<org.h2.bnf.RuleHead: void <init>(java.lang.String,java.lang.String,org.h2.bnf.Rule)>(section, topic, $stack31);
+
+        virtualinvoke $stack34.<java.util.ArrayList: boolean add(java.lang.Object)>($stack30);
+
+     label5:
+        goto label1;
+
+     label6:
+        virtualinvoke this.<org.h2.bnf.Bnf: org.h2.bnf.RuleHead addRule(java.lang.String,java.lang.String,org.h2.bnf.Rule)>("@func@", "Function", functions);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@ymd@", 0);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@hms@", 1);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@nanos@", 2);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("anything_except_single_quote", 3);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("single_character", 3);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("anything_except_double_quote", 4);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("anything_until_end_of_line", 5);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("anything_until_comment_start_or_end", 6);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("anything_except_two_dollar_signs", 8);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("anything", 7);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@hex_start@", 9);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@octal_start@", 10);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@binary_start@", 11);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@concat@", 12);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@az_@", 13);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@af@", 14);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@digit@", 15);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@open_bracket@", 16);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("@close_bracket@", 17);
+
+        virtualinvoke this.<org.h2.bnf.Bnf: void addFixedRule(java.lang.String,int)>("json_text", 18);
+
+        $stack12 = this.<org.h2.bnf.Bnf: java.util.HashMap ruleMap>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.HashMap: java.lang.Object get(java.lang.Object)>("digit");
+
+        $stack14 = (org.h2.bnf.RuleHead) $stack13;
+
+        section#7 = virtualinvoke $stack14.<org.h2.bnf.RuleHead: org.h2.bnf.Rule getRule()>();
+
+        $stack15 = this.<org.h2.bnf.Bnf: java.util.HashMap ruleMap>;
+
+        $stack16 = virtualinvoke $stack15.<java.util.HashMap: java.lang.Object get(java.lang.Object)>("number");
+
+        $stack20 = (org.h2.bnf.RuleHead) $stack16;
+
+        $stack17 = new org.h2.bnf.RuleList;
+
+        $stack18 = new org.h2.bnf.RuleOptional;
+
+        $stack19 = new org.h2.bnf.RuleRepeat;
+
+        specialinvoke $stack19.<org.h2.bnf.RuleRepeat: void <init>(org.h2.bnf.Rule,boolean)>(section#7, 0);
+
+        specialinvoke $stack18.<org.h2.bnf.RuleOptional: void <init>(org.h2.bnf.Rule)>($stack19);
+
+        specialinvoke $stack17.<org.h2.bnf.RuleList: void <init>(org.h2.bnf.Rule,org.h2.bnf.Rule,boolean)>(section#7, $stack18, 0);
+
+        virtualinvoke $stack20.<org.h2.bnf.RuleHead: void setRule(org.h2.bnf.Rule)>($stack17);
+
+        return;
+    }

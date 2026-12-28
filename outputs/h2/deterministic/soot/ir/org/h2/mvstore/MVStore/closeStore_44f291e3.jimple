@@ -1,0 +1,287 @@
+    private void closeStore(boolean, int)
+    {
+        byte $stack65;
+        org.h2.mvstore.MVMap $stack33, map, $stack14;
+        java.lang.Thread $stack12;
+        boolean $stack9, normalShutdown, $stack11, $stack23, $stack28, $stack39, $stack48, $stack53, $stack75, compactFully, $stack54, $stack42, $stack18;
+        org.h2.mvstore.FileStore $stack26, $stack27, $stack30, $stack36, $stack38, $stack44, $stack46, $stack50, $stack74, $stack77, $stack20;
+        java.util.Collection $stack17, $stack41;
+        java.util.concurrent.ConcurrentHashMap $stack16, $stack19, $stack40;
+        java.lang.Throwable $stack70, $stack72, $stack73;
+        long $stack13, $stack45;
+        java.lang.AssertionError $u0;
+        java.util.ArrayList $u1;
+        org.h2.mvstore.MVStore this;
+        int allowedCompactionTime, $stack51, $stack57, $stack64, $i0;
+        java.lang.String fileName;
+        java.util.concurrent.locks.ReentrantLock $stack10, $stack21, $stack71;
+        java.util.Iterator $stack35, $stack56;
+        java.lang.Object $stack31, $stack47;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        normalShutdown := @parameter0: boolean;
+
+        allowedCompactionTime := @parameter1: int;
+
+     label01:
+        $stack9 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isClosed()>();
+
+        if $stack9 != 0 goto label30;
+
+        if normalShutdown == false goto label02;
+
+        $stack65 = -1;
+
+        goto label03;
+
+     label02:
+        $stack65 = 0;
+
+     label03:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void setAutoCommitDelay(int)>($stack65);
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void setOldestVersionTracker(java.util.function.LongConsumer)>(null);
+
+        $stack10 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack10.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label04:
+        $stack11 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>;
+
+        if $stack11 != 0 goto label05;
+
+        $stack57 = this.<org.h2.mvstore.MVStore: int state>;
+
+        if $stack57 == false goto label05;
+
+        $u0 = new java.lang.AssertionError;
+
+        $stack64 = this.<org.h2.mvstore.MVStore: int state>;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>(int)>($stack64);
+
+        throw $u0;
+
+     label05:
+        this.<org.h2.mvstore.MVStore: int state> = 1;
+
+        $stack12 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        $stack13 = virtualinvoke $stack12.<java.lang.Thread: long getId()>();
+
+        this.<org.h2.mvstore.MVStore: long closingThreadId> = $stack13;
+
+     label06:
+        compactFully = 0;
+
+     label07:
+        if normalShutdown == false goto label15;
+
+        $stack36 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        if $stack36 == null goto label15;
+
+        $stack38 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        $stack39 = virtualinvoke $stack38.<org.h2.mvstore.FileStore: boolean isReadOnly()>();
+
+        if $stack39 != 0 goto label15;
+
+        $i0 = (int) -1;
+
+        if allowedCompactionTime != $i0 goto label08;
+
+        $stack53 = this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed>;
+
+        if $stack53 == false goto label08;
+
+        $stack54 = 1;
+
+        goto label09;
+
+     label08:
+        $stack54 = 0;
+
+     label09:
+        compactFully = $stack54;
+
+        $stack40 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>;
+
+        $stack41 = virtualinvoke $stack40.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        $stack56 = interfaceinvoke $stack41.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label10:
+        $stack42 = interfaceinvoke $stack56.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack42 == false goto label12;
+
+        $stack47 = interfaceinvoke $stack56.<java.util.Iterator: java.lang.Object next()>();
+
+        map = (org.h2.mvstore.MVMap) $stack47;
+
+        $stack48 = virtualinvoke map.<org.h2.mvstore.MVMap: boolean isClosed()>();
+
+        if $stack48 == false goto label11;
+
+        $stack50 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        $stack51 = virtualinvoke map.<org.h2.mvstore.MVMap: int getId()>();
+
+        virtualinvoke $stack50.<org.h2.mvstore.FileStore: boolean deregisterMapRoot(int)>($stack51);
+
+     label11:
+        goto label10;
+
+     label12:
+        virtualinvoke this.<org.h2.mvstore.MVStore: long commit()>();
+
+        $stack44 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        virtualinvoke $stack44.<org.h2.mvstore.FileStore: void stopRetainingUnusedChunks()>();
+
+        $stack46 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        if compactFully == false goto label13;
+
+        $stack45 = 0L;
+
+        goto label14;
+
+     label13:
+        $stack45 = (long) allowedCompactionTime;
+
+     label14:
+        virtualinvoke $stack46.<org.h2.mvstore.FileStore: void stop(long)>($stack45);
+
+     label15:
+        $stack14 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        if $stack14 == null goto label16;
+
+        $stack33 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        virtualinvoke $stack33.<org.h2.mvstore.MVMap: void close()>();
+
+     label16:
+        $u1 = new java.util.ArrayList;
+
+        $stack16 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>;
+
+        $stack17 = virtualinvoke $stack16.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        specialinvoke $u1.<java.util.ArrayList: void <init>(java.util.Collection)>($stack17);
+
+        $stack35 = virtualinvoke $u1.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label17:
+        $stack18 = interfaceinvoke $stack35.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack18 == false goto label18;
+
+        $stack31 = interfaceinvoke $stack35.<java.util.Iterator: java.lang.Object next()>();
+
+        map = (org.h2.mvstore.MVMap) $stack31;
+
+        virtualinvoke map.<org.h2.mvstore.MVMap: void close()>();
+
+        goto label17;
+
+     label18:
+        $stack19 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>;
+
+        virtualinvoke $stack19.<java.util.concurrent.ConcurrentHashMap: void clear()>();
+
+        if compactFully == false goto label19;
+
+        $stack27 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        fileName = virtualinvoke $stack27.<org.h2.mvstore.FileStore: java.lang.String getFileName()>();
+
+        $stack28 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(fileName);
+
+        if $stack28 == false goto label19;
+
+        $stack30 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        staticinvoke <org.h2.mvstore.MVStore: void compact(java.lang.String,boolean,org.h2.mvstore.FileStore)>(fileName, 1, $stack30);
+
+     label19:
+        $stack20 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        if $stack20 == null goto label23;
+
+        $stack23 = this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed>;
+
+        if $stack23 == false goto label23;
+
+        $stack26 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        virtualinvoke $stack26.<org.h2.mvstore.FileStore: void close()>();
+
+        goto label23;
+
+     label20:
+        $stack73 := @caughtexception;
+
+     label21:
+        $stack74 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        if $stack74 == null goto label22;
+
+        $stack75 = this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed>;
+
+        if $stack75 == false goto label22;
+
+        $stack77 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        virtualinvoke $stack77.<org.h2.mvstore.FileStore: void close()>();
+
+     label22:
+        throw $stack73;
+
+     label23:
+        this.<org.h2.mvstore.MVStore: int state> = 2;
+
+        goto label26;
+
+     label24:
+        $stack72 := @caughtexception;
+
+     label25:
+        this.<org.h2.mvstore.MVStore: int state> = 2;
+
+        throw $stack72;
+
+     label26:
+        $stack21 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack21.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label29;
+
+     label27:
+        $stack70 := @caughtexception;
+
+     label28:
+        $stack71 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack71.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack70;
+
+     label29:
+        goto label01;
+
+     label30:
+        return;
+
+        catch java.lang.Throwable from label07 to label19 with label20;
+        catch java.lang.Throwable from label20 to label21 with label20;
+        catch java.lang.Throwable from label06 to label23 with label24;
+        catch java.lang.Throwable from label24 to label25 with label24;
+        catch java.lang.Throwable from label04 to label26 with label27;
+        catch java.lang.Throwable from label27 to label28 with label27;
+    }

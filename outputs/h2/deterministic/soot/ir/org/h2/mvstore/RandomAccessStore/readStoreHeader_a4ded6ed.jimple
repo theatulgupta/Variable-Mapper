@@ -1,0 +1,531 @@
+    protected void readStoreHeader(boolean)
+    {
+        byte[] buff;
+        byte $stack68, $stack71, $stack79, $stack90, $stack132, $stack152;
+        java.lang.Long $stack57, $stack65, $stack85, $stack103;
+        org.h2.mvstore.SFChunk $stack52, $stack97, $stack147, newest, c, chunksToVerify, test#51;
+        java.lang.Exception $stack154;
+        java.lang.Throwable $stack153;
+        java.lang.Object[] $stack55, $stack124;
+        long $stack31, $stack39, $stack64, $stack67, $stack70, $stack75, $stack77, $stack78, $stack88, $stack89, $stack99, $stack102, $stack131, $stack143, $stack151, version, $stack115, $stack118, test#58, tailChunk;
+        java.lang.AssertionError $u3;
+        org.h2.mvstore.Chunk $stack21, $stack51, $stack76, $stack100, $stack128;
+        java.util.ArrayList $u2;
+        org.h2.mvstore.MVStoreException $stack56, $stack125;
+        org.h2.mvstore.RandomAccessStore this;
+        java.util.PriorityQueue $u1;
+        java.nio.ByteBuffer fileHeaderBlocks;
+        boolean $stack26, $stack27, $stack28, $stack33, $stack35, $stack41, $stack44, $stack47, recoveryMode, $stack53, $stack54, $stack61, $stack95, assumeCleanShutdown, validStoreHeader, $stack149, $stack122, $stack121, $stack105, $stack62, $stack25, $stack105#46_2, $stack122#15_4;
+        java.util.Collection $stack24;
+        java.util.HashMap $stack112, $stack127, m, $u0;
+        java.lang.Iterable $stack94;
+        java.util.concurrent.ConcurrentMap $stack23;
+        int $stack32, $stack40, $stack72, $stack73, $stack74, $stack98, $stack109, $stack113, $stack139, i, length, $i0, $i1, $i2, $i3;
+        java.util.Iterator test, $stack50;
+        java.lang.Object $stack30, $stack38, $stack96, $stack107;
+        java.util.Comparator $stack93, $stack119;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        recoveryMode := @parameter0: boolean;
+
+        newest = null;
+
+        assumeCleanShutdown = 1;
+
+        validStoreHeader = 0;
+
+        fileHeaderBlocks = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: java.nio.ByteBuffer readFully(org.h2.mvstore.Chunk,long,int)>(null, 0L, 8192);
+
+        buff = newarray (byte)[4096];
+
+        i = 0;
+
+     label01:
+        if i > 4096 goto label12;
+
+        virtualinvoke fileHeaderBlocks.<java.nio.ByteBuffer: java.nio.ByteBuffer get(byte[])>(buff);
+
+     label02:
+        m = staticinvoke <org.h2.mvstore.DataUtils: java.util.HashMap parseChecksummedMap(byte[])>(buff);
+
+        if m != null goto label04;
+
+        assumeCleanShutdown = 0;
+
+     label03:
+        goto label11;
+
+     label04:
+        version = staticinvoke <org.h2.mvstore.DataUtils: long readHexLong(java.util.Map,java.lang.String,long)>(m, "version", 0L);
+
+        if assumeCleanShutdown == false goto label06;
+
+        if newest == null goto label05;
+
+        $stack151 = newest.<org.h2.mvstore.SFChunk: long version>;
+
+        $stack152 = version cmp $stack151;
+
+        if $stack152 != 0 goto label06;
+
+     label05:
+        $stack149 = 1;
+
+        goto label07;
+
+     label06:
+        $stack149 = 0;
+
+     label07:
+        assumeCleanShutdown = $stack149;
+
+        if newest == null goto label08;
+
+        $stack131 = newest.<org.h2.mvstore.SFChunk: long version>;
+
+        $stack132 = version cmp $stack131;
+
+        $i0 = (int) $stack132;
+
+        if $i0 <= 0 goto label09;
+
+     label08:
+        validStoreHeader = 1;
+
+        $stack127 = this.<org.h2.mvstore.RandomAccessStore: java.util.HashMap storeHeader>;
+
+        virtualinvoke $stack127.<java.util.HashMap: void putAll(java.util.Map)>(m);
+
+        $stack139 = staticinvoke <org.h2.mvstore.DataUtils: int readHexInt(java.util.Map,java.lang.String,int)>(m, "chunk", 0);
+
+        $stack143 = staticinvoke <org.h2.mvstore.DataUtils: long readHexLong(java.util.Map,java.lang.String,long)>(m, "block", 2L);
+
+        $stack128 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: org.h2.mvstore.Chunk readChunkHeaderAndFooter(long,int)>($stack143, $stack139);
+
+        $stack147 = (org.h2.mvstore.SFChunk) $stack128;
+
+        if $stack147 == null goto label09;
+
+        newest = $stack147;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack154 := @caughtexception;
+
+        assumeCleanShutdown = 0;
+
+     label11:
+        i = i + 4096;
+
+        goto label01;
+
+     label12:
+        if validStoreHeader != 0 goto label13;
+
+        $stack124 = newarray (java.lang.Object)[1];
+
+        $stack124[0] = this;
+
+        $stack125 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Store header is corrupt: {0}", $stack124);
+
+        throw $stack125;
+
+     label13:
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void processCommonHeaderAttributes()>();
+
+        if assumeCleanShutdown == false goto label14;
+
+        if newest == null goto label14;
+
+        if recoveryMode != 0 goto label14;
+
+        $stack122#15_4 = 1;
+
+        $stack122 = 1;
+
+        goto label15;
+
+     label14:
+        $stack122#15_4 = 0;
+
+        $stack122 = 0;
+
+     label15:
+        assumeCleanShutdown = $stack122;
+
+        if $stack122#15_4 == false goto label18;
+
+        $stack112 = this.<org.h2.mvstore.RandomAccessStore: java.util.HashMap storeHeader>;
+
+        $stack113 = staticinvoke <org.h2.mvstore.DataUtils: int readHexInt(java.util.Map,java.lang.String,int)>($stack112, "clean", 0);
+
+        if $stack113 == false goto label16;
+
+        $stack121 = 1;
+
+        goto label17;
+
+     label16:
+        $stack121 = 0;
+
+     label17:
+        assumeCleanShutdown = $stack121;
+
+     label18:
+        $stack115 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long size()>();
+
+        $stack118 = $stack115 / 4096L;
+
+        version = $stack118;
+
+        $stack119 = staticinvoke <org.h2.mvstore.RandomAccessStore$lambda_readStoreHeader_0__600: java.util.Comparator bootstrap$()>();
+
+        $u0 = new java.util.HashMap;
+
+        specialinvoke $u0.<java.util.HashMap: void <init>()>();
+
+        if assumeCleanShutdown == false goto label29;
+
+        $u1 = new java.util.PriorityQueue;
+
+        $stack93 = staticinvoke <java.util.Collections: java.util.Comparator reverseOrder(java.util.Comparator)>($stack119);
+
+        specialinvoke $u1.<java.util.PriorityQueue: void <init>(int,java.util.Comparator)>(20, $stack93);
+
+     label19:
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void setLastChunk(org.h2.mvstore.Chunk)>(newest);
+
+        $stack94 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: java.lang.Iterable getChunksFromLayoutMap()>();
+
+        test = interfaceinvoke $stack94.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label20:
+        $stack95 = interfaceinvoke test.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack95 == false goto label22;
+
+        $stack107 = interfaceinvoke test.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.mvstore.SFChunk) $stack107;
+
+        interfaceinvoke $u1.<java.util.Queue: boolean offer(java.lang.Object)>(c);
+
+        $stack109 = interfaceinvoke $u1.<java.util.Queue: int size()>();
+
+        if $stack109 != 20 goto label21;
+
+        interfaceinvoke $u1.<java.util.Queue: java.lang.Object poll()>();
+
+     label21:
+        goto label20;
+
+     label22:
+        if assumeCleanShutdown == false goto label26;
+
+        $stack96 = interfaceinvoke $u1.<java.util.Queue: java.lang.Object poll()>();
+
+        $stack97 = (org.h2.mvstore.SFChunk) $stack96;
+
+        if $stack97 == null goto label26;
+
+        $stack99 = $stack97.<org.h2.mvstore.SFChunk: long block>;
+
+        $stack98 = $stack97.<org.h2.mvstore.SFChunk: int id>;
+
+        $stack100 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: org.h2.mvstore.Chunk readChunkHeaderAndFooter(long,int)>($stack99, $stack98);
+
+        c = (org.h2.mvstore.SFChunk) $stack100;
+
+        if c == null goto label23;
+
+        $stack105#46_2 = 1;
+
+        $stack105 = 1;
+
+        goto label24;
+
+     label23:
+        $stack105#46_2 = 0;
+
+        $stack105 = 0;
+
+     label24:
+        assumeCleanShutdown = $stack105#46_2;
+
+        if $stack105 == false goto label25;
+
+        $stack102 = c.<org.h2.mvstore.SFChunk: long block>;
+
+        $stack103 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack102);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack103, c);
+
+     label25:
+        goto label22;
+
+     label26:
+        goto label28;
+
+     label27:
+        $stack153 := @caughtexception;
+
+        assumeCleanShutdown = 0;
+
+     label28:
+        goto label35;
+
+     label29:
+        $stack21 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: org.h2.mvstore.Chunk discoverChunk(long)>($stack118);
+
+        chunksToVerify = (org.h2.mvstore.SFChunk) $stack21;
+
+        if chunksToVerify == null goto label31;
+
+        version = chunksToVerify.<org.h2.mvstore.SFChunk: long block>;
+
+        $stack85 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(version);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack85, chunksToVerify);
+
+        if newest == null goto label30;
+
+        $stack89 = chunksToVerify.<org.h2.mvstore.SFChunk: long version>;
+
+        $stack88 = newest.<org.h2.mvstore.SFChunk: long version>;
+
+        $stack90 = $stack89 cmp $stack88;
+
+        $i1 = (int) $stack90;
+
+        if $i1 <= 0 goto label31;
+
+     label30:
+        newest = chunksToVerify;
+
+     label31:
+        if newest == null goto label35;
+
+     label32:
+        $stack64 = newest.<org.h2.mvstore.SFChunk: long block>;
+
+        $stack65 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack64);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack65, newest);
+
+        $stack67 = newest.<org.h2.mvstore.SFChunk: long next>;
+
+        $stack68 = $stack67 cmp 0L;
+
+        if $stack68 == false goto label35;
+
+        $stack70 = newest.<org.h2.mvstore.SFChunk: long next>;
+
+        $stack71 = $stack70 cmp version;
+
+        $i2 = (int) $stack71;
+
+        if $i2 < 0 goto label33;
+
+        goto label35;
+
+     label33:
+        $stack75 = newest.<org.h2.mvstore.SFChunk: long next>;
+
+        $stack72 = newest.<org.h2.mvstore.SFChunk: int id>;
+
+        $stack73 = $stack72 + 1;
+
+        $stack74 = $stack73 & 67108863;
+
+        $stack76 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: org.h2.mvstore.Chunk readChunkHeaderAndFooter(long,int)>($stack75, $stack74);
+
+        test#51 = (org.h2.mvstore.SFChunk) $stack76;
+
+        if test#51 == null goto label35;
+
+        $stack78 = test#51.<org.h2.mvstore.SFChunk: long version>;
+
+        $stack77 = newest.<org.h2.mvstore.SFChunk: long version>;
+
+        $stack79 = $stack78 cmp $stack77;
+
+        $i3 = (int) $stack79;
+
+        if $i3 > 0 goto label34;
+
+        goto label35;
+
+     label34:
+        newest = test#51;
+
+        goto label32;
+
+     label35:
+        if assumeCleanShutdown != 0 goto label40;
+
+        if recoveryMode != 0 goto label36;
+
+        $stack61 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean findLastChunkWithCompleteValidChunkSet(java.util.Comparator,java.util.Map,boolean)>($stack119, $u0, 0);
+
+        if $stack61 == false goto label36;
+
+        $stack62 = 1;
+
+        goto label37;
+
+     label36:
+        $stack62 = 0;
+
+     label37:
+        if $stack62 != 0 goto label40;
+
+        test#58 = version;
+
+     label38:
+        $stack51 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: org.h2.mvstore.Chunk discoverChunk(long)>(test#58);
+
+        $stack52 = (org.h2.mvstore.SFChunk) $stack51;
+
+        if $stack52 == null goto label39;
+
+        test#58 = $stack52.<org.h2.mvstore.SFChunk: long block>;
+
+        $stack57 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(test#58);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack57, $stack52);
+
+        goto label38;
+
+     label39:
+        $stack53 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean findLastChunkWithCompleteValidChunkSet(java.util.Comparator,java.util.Map,boolean)>($stack119, $u0, 1);
+
+        if $stack53 != 0 goto label40;
+
+        $stack54 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean hasPersistentData()>();
+
+        if $stack54 == false goto label40;
+
+        $stack55 = newarray (java.lang.Object)[0];
+
+        $stack56 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "File is corrupted - unable to recover a valid set of chunks", $stack55);
+
+        throw $stack56;
+
+     label40:
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void clear()>();
+
+        $u2 = new java.util.ArrayList;
+
+        specialinvoke $u2.<java.util.ArrayList: void <init>()>();
+
+        $stack23 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: java.util.concurrent.ConcurrentMap getChunks()>();
+
+        $stack24 = interfaceinvoke $stack23.<java.util.concurrent.ConcurrentMap: java.util.Collection values()>();
+
+        $stack50 = interfaceinvoke $stack24.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label41:
+        $stack25 = interfaceinvoke $stack50.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label44;
+
+        $stack38 = interfaceinvoke $stack50.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.mvstore.SFChunk) $stack38;
+
+        $stack39 = c.<org.h2.mvstore.SFChunk: long block>;
+
+        tailChunk = $stack39 * 4096L;
+
+        $stack40 = c.<org.h2.mvstore.SFChunk: int len>;
+
+        length = $stack40 * 4096;
+
+        $stack41 = virtualinvoke c.<org.h2.mvstore.SFChunk: boolean isLive()>();
+
+        if $stack41 == false goto label42;
+
+        $stack44 = virtualinvoke c.<org.h2.mvstore.SFChunk: boolean isAllocated()>();
+
+        if $stack44 == false goto label42;
+
+        $stack47 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean isFree(long,int)>(tailChunk, length);
+
+        if $stack47 == false goto label42;
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void markUsed(long,int)>(tailChunk, length);
+
+        goto label43;
+
+     label42:
+        virtualinvoke $u2.<java.util.ArrayList: boolean add(java.lang.Object)>(c);
+
+     label43:
+        goto label41;
+
+     label44:
+        test = virtualinvoke $u2.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label45:
+        $stack26 = interfaceinvoke test.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack26 == false goto label48;
+
+        $stack30 = interfaceinvoke test.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.mvstore.SFChunk) $stack30;
+
+        $stack31 = c.<org.h2.mvstore.SFChunk: long block>;
+
+        tailChunk = $stack31 * 4096L;
+
+        $stack32 = c.<org.h2.mvstore.SFChunk: int len>;
+
+        length = $stack32 * 4096;
+
+        $stack33 = virtualinvoke c.<org.h2.mvstore.SFChunk: boolean isAllocated()>();
+
+        if $stack33 == false goto label46;
+
+        $stack35 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean isFree(long,int)>(tailChunk, length);
+
+        if $stack35 == false goto label46;
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void markUsed(long,int)>(tailChunk, length);
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void registerDeadChunk(org.h2.mvstore.Chunk)>(c);
+
+        goto label47;
+
+     label46:
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void dropDeadChunk(org.h2.mvstore.Chunk)>(c);
+
+     label47:
+        goto label45;
+
+     label48:
+        $stack27 = <org.h2.mvstore.RandomAccessStore: boolean $assertionsDisabled>;
+
+        if $stack27 != 0 goto label49;
+
+        $stack28 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean validateFileLength(java.lang.String)>("on open");
+
+        if $stack28 != 0 goto label49;
+
+        $u3 = new java.lang.AssertionError;
+
+        specialinvoke $u3.<java.lang.AssertionError: void <init>()>();
+
+        throw $u3;
+
+     label49:
+        return;
+
+        catch java.lang.Exception from label02 to label03 with label10;
+        catch java.lang.Exception from label04 to label09 with label10;
+        catch java.lang.IllegalStateException from label19 to label26 with label27;
+        catch java.lang.AssertionError from label19 to label26 with label27;
+    }

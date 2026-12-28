@@ -1,0 +1,133 @@
+    private int allocate(int, int, int, boolean)
+    {
+        boolean allocate, $stack14;
+        java.lang.AssertionError $u0;
+        int reservedHigh, blocks, reservedLow, $stack13, $stack15, $stack16, $stack17, $stack19, $stack20, $stack21, $stack24, $stack27, $stack28, freeBlocksTotal, i, $stack36, $stack11, $stack40, $stack43, $i0;
+        org.h2.mvstore.FreeSpaceBitSet this;
+        java.lang.String $stack30, $stack31, $stack32, $stack33;
+        java.util.BitSet $stack22, $stack23, $stack26, $stack10, $stack12;
+
+        this := @this: org.h2.mvstore.FreeSpaceBitSet;
+
+        blocks := @parameter0: int;
+
+        reservedLow := @parameter1: int;
+
+        reservedHigh := @parameter2: int;
+
+        allocate := @parameter3: boolean;
+
+        freeBlocksTotal = 0;
+
+        i = 0;
+
+     label1:
+        $stack10 = this.<org.h2.mvstore.FreeSpaceBitSet: java.util.BitSet set>;
+
+        $stack36 = virtualinvoke $stack10.<java.util.BitSet: int nextClearBit(int)>(i);
+
+        $stack12 = this.<org.h2.mvstore.FreeSpaceBitSet: java.util.BitSet set>;
+
+        $stack11 = $stack36 + 1;
+
+        $stack40 = virtualinvoke $stack12.<java.util.BitSet: int nextSetBit(int)>($stack11);
+
+        $stack43 = $stack40 - $stack36;
+
+        if $stack40 < 0 goto label2;
+
+        if $stack43 < blocks goto label8;
+
+     label2:
+        if reservedHigh < 0 goto label3;
+
+        if $stack36 >= reservedHigh goto label4;
+
+     label3:
+        $stack13 = $stack36 + blocks;
+
+        if $stack13 <= reservedLow goto label4;
+
+        if reservedHigh < 0 goto label4;
+
+        freeBlocksTotal = freeBlocksTotal + $stack43;
+
+        i = reservedHigh;
+
+        goto label1;
+
+     label4:
+        $stack14 = <org.h2.mvstore.FreeSpaceBitSet: boolean $assertionsDisabled>;
+
+        if $stack14 != 0 goto label5;
+
+        $stack23 = this.<org.h2.mvstore.FreeSpaceBitSet: java.util.BitSet set>;
+
+        $stack24 = virtualinvoke $stack23.<java.util.BitSet: int nextSetBit(int)>($stack36);
+
+        $i0 = (int) -1;
+
+        if $stack24 == $i0 goto label5;
+
+        $stack26 = this.<org.h2.mvstore.FreeSpaceBitSet: java.util.BitSet set>;
+
+        $stack28 = virtualinvoke $stack26.<java.util.BitSet: int nextSetBit(int)>($stack36);
+
+        $stack27 = $stack36 + blocks;
+
+        if $stack28 >= $stack27 goto label5;
+
+        $u0 = new java.lang.AssertionError;
+
+        $stack32 = staticinvoke <java.lang.Integer: java.lang.String toHexString(int)>($stack36);
+
+        $stack31 = staticinvoke <java.lang.Integer: java.lang.String toHexString(int)>(blocks);
+
+        $stack30 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(this);
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,java.lang.String)>($stack32, $stack31, $stack30) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Double alloc: \u0001/\u0001 \u0001");
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack33);
+
+        throw $u0;
+
+     label5:
+        if allocate == false goto label6;
+
+        $stack22 = this.<org.h2.mvstore.FreeSpaceBitSet: java.util.BitSet set>;
+
+        $stack21 = $stack36 + blocks;
+
+        virtualinvoke $stack22.<java.util.BitSet: void set(int,int)>($stack36, $stack21);
+
+        goto label7;
+
+     label6:
+        $stack15 = this.<org.h2.mvstore.FreeSpaceBitSet: int failureFlags>;
+
+        $stack16 = $stack15 << 1;
+
+        this.<org.h2.mvstore.FreeSpaceBitSet: int failureFlags> = $stack16;
+
+        if $stack40 >= 0 goto label7;
+
+        $stack17 = 4 * blocks;
+
+        if freeBlocksTotal <= $stack17 goto label7;
+
+        $stack19 = this.<org.h2.mvstore.FreeSpaceBitSet: int failureFlags>;
+
+        $stack20 = $stack19 | 1;
+
+        this.<org.h2.mvstore.FreeSpaceBitSet: int failureFlags> = $stack20;
+
+     label7:
+        return $stack36;
+
+     label8:
+        freeBlocksTotal = freeBlocksTotal + $stack43;
+
+        i = $stack40;
+
+        goto label1;
+    }

@@ -1,0 +1,136 @@
+    public long update(org.h2.table.Table)
+    {
+        org.h2.message.DbException $stack13, $stack38;
+        org.h2.constraint.ConstraintActionType $stack31, $stack32;
+        org.h2.schema.Schema $stack10;
+        org.h2.engine.Database $stack20;
+        boolean $stack18, $stack24, $stack11;
+        org.h2.engine.SessionLocal $stack9, $stack19, $stack33, $stack39;
+        org.h2.constraint.Constraint$Type $stack14, $stack15;
+        java.lang.String[] $stack35;
+        java.lang.Iterable $stack23;
+        java.lang.String $stack8, $stack12, $stack36, $stack37;
+        org.h2.table.Table table, $stack17, refTable, $stack22, t;
+        org.h2.command.ddl.AlterTableDropConstraint this;
+        java.util.Iterator l5;
+        org.h2.constraint.ConstraintUnique $stack29;
+        org.h2.engine.User $stack34, $stack40;
+        java.lang.Object $stack28;
+        org.h2.constraint.Constraint constraint, c;
+
+        this := @this: org.h2.command.ddl.AlterTableDropConstraint;
+
+        table := @parameter0: org.h2.table.Table;
+
+        $stack10 = virtualinvoke this.<org.h2.command.ddl.AlterTableDropConstraint: org.h2.schema.Schema getSchema()>();
+
+        $stack9 = this.<org.h2.command.ddl.AlterTableDropConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack8 = this.<org.h2.command.ddl.AlterTableDropConstraint: java.lang.String constraintName>;
+
+        constraint = virtualinvoke $stack10.<org.h2.schema.Schema: org.h2.constraint.Constraint findConstraint(org.h2.engine.SessionLocal,java.lang.String)>($stack9, $stack8);
+
+        if constraint == null goto label1;
+
+        $stack14 = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.constraint.Constraint$Type getConstraintType()>();
+
+        $stack15 = <org.h2.constraint.Constraint$Type: org.h2.constraint.Constraint$Type DOMAIN>;
+
+        if $stack14 == $stack15 goto label1;
+
+        $stack17 = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.table.Table getTable()>();
+
+        if $stack17 == table goto label2;
+
+     label1:
+        $stack11 = this.<org.h2.command.ddl.AlterTableDropConstraint: boolean ifExists>;
+
+        if $stack11 != 0 goto label8;
+
+        $stack12 = this.<org.h2.command.ddl.AlterTableDropConstraint: java.lang.String constraintName>;
+
+        $stack13 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90057, $stack12);
+
+        throw $stack13;
+
+     label2:
+        refTable = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.table.Table getRefTable()>();
+
+        if refTable == table goto label3;
+
+        $stack39 = this.<org.h2.command.ddl.AlterTableDropConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack40 = virtualinvoke $stack39.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack40.<org.h2.engine.User: void checkTableRight(org.h2.table.Table,int)>(refTable, 32);
+
+     label3:
+        $stack18 = virtualinvoke $stack14.<org.h2.constraint.Constraint$Type: boolean isUnique()>();
+
+        if $stack18 == false goto label7;
+
+        $stack22 = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.table.Table getTable()>();
+
+        $stack23 = virtualinvoke $stack22.<org.h2.table.Table: java.lang.Iterable getConstraints()>();
+
+        l5 = interfaceinvoke $stack23.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label4:
+        $stack24 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label7;
+
+        $stack28 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.constraint.Constraint) $stack28;
+
+        $stack29 = virtualinvoke c.<org.h2.constraint.Constraint: org.h2.constraint.ConstraintUnique getReferencedConstraint()>();
+
+        if $stack29 != constraint goto label6;
+
+        $stack32 = this.<org.h2.command.ddl.AlterTableDropConstraint: org.h2.constraint.ConstraintActionType dropAction>;
+
+        $stack31 = <org.h2.constraint.ConstraintActionType: org.h2.constraint.ConstraintActionType RESTRICT>;
+
+        if $stack32 != $stack31 goto label5;
+
+        $stack35 = newarray (java.lang.String)[2];
+
+        $stack36 = virtualinvoke constraint.<org.h2.constraint.Constraint: java.lang.String getTraceSQL()>();
+
+        $stack35[0] = $stack36;
+
+        $stack37 = virtualinvoke c.<org.h2.constraint.Constraint: java.lang.String getTraceSQL()>();
+
+        $stack35[1] = $stack37;
+
+        $stack38 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90152, $stack35);
+
+        throw $stack38;
+
+     label5:
+        t = virtualinvoke c.<org.h2.constraint.Constraint: org.h2.table.Table getTable()>();
+
+        if t == table goto label6;
+
+        if t == refTable goto label6;
+
+        $stack33 = this.<org.h2.command.ddl.AlterTableDropConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack34 = virtualinvoke $stack33.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack34.<org.h2.engine.User: void checkTableRight(org.h2.table.Table,int)>(t, 32);
+
+     label6:
+        goto label4;
+
+     label7:
+        $stack20 = virtualinvoke this.<org.h2.command.ddl.AlterTableDropConstraint: org.h2.engine.Database getDatabase()>();
+
+        $stack19 = this.<org.h2.command.ddl.AlterTableDropConstraint: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack20.<org.h2.engine.Database: void removeSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>($stack19, constraint);
+
+     label8:
+        return 0L;
+    }

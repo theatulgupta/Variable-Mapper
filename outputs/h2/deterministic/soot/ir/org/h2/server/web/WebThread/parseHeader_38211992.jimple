@@ -1,0 +1,317 @@
+    private boolean parseHeader() throws java.io.IOException
+    {
+        org.h2.server.web.WebSession $stack30, $stack31, $stack40, $stack41, $stack43, $stack45, $stack54, $stack55, $stack56;
+        java.util.Locale $stack52, conn#14, $u1, $u2;
+        org.h2.server.web.WebThread this;
+        boolean $stack19, $stack20, $stack21, $stack22, $stack23, $stack24, $stack25, $stack26, $stack27, $stack33, $stack34, $stack37, $stack57, $stack60, $stack62, keepAlive, multipart, badFraming, conn#10;
+        org.h2.server.web.WebServer $stack36, $stack46;
+        java.util.StringTokenizer $u0;
+        int colon, dash, $stack47, len, $i0, $i1;
+        java.lang.String $stack16, $stack18, lower, token, $stack39, $stack42, $stack44, language, country, $stack58, $stack61, $stack63, $stack64, $stack65, conn, e;
+        java.lang.NumberFormatException $stack68;
+
+        this := @this: org.h2.server.web.WebThread;
+
+        keepAlive = 0;
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void trace(java.lang.String)>("parseHeader");
+
+        $i0 = (int) -1;
+
+        len = $i0;
+
+        this.<org.h2.server.web.WebThread: java.lang.String host> = null;
+
+        this.<org.h2.server.web.WebThread: java.lang.String ifModifiedSince> = null;
+
+        multipart = 0;
+
+        badFraming = 0;
+
+     label01:
+        $stack16 = virtualinvoke this.<org.h2.server.web.WebThread: java.lang.String readHeaderLine()>();
+
+        if $stack16 == null goto label28;
+
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack16) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>(" \u0001");
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void trace(java.lang.String)>($stack18);
+
+        lower = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>($stack16);
+
+        colon = virtualinvoke lower.<java.lang.String: int indexOf(int)>(58);
+
+        if colon < 0 goto label02;
+
+        $stack65 = virtualinvoke lower.<java.lang.String: java.lang.String substring(int,int)>(0, colon);
+
+        goto label03;
+
+     label02:
+        $stack65 = "";
+
+     label03:
+        $stack19 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("host");
+
+        if $stack19 == false goto label04;
+
+        $stack64 = staticinvoke <org.h2.server.web.WebThread: java.lang.String getHeaderLineValue(java.lang.String)>($stack16);
+
+        this.<org.h2.server.web.WebThread: java.lang.String host> = $stack64;
+
+        goto label27;
+
+     label04:
+        $stack20 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("if-modified-since");
+
+        if $stack20 == false goto label05;
+
+        $stack63 = staticinvoke <org.h2.server.web.WebThread: java.lang.String getHeaderLineValue(java.lang.String)>($stack16);
+
+        this.<org.h2.server.web.WebThread: java.lang.String ifModifiedSince> = $stack63;
+
+        goto label27;
+
+     label05:
+        $stack21 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("connection");
+
+        if $stack21 == false goto label07;
+
+        conn = staticinvoke <org.h2.server.web.WebThread: java.lang.String getHeaderLineValue(java.lang.String)>($stack16);
+
+        $stack61 = "keep-alive";
+
+        $stack62 = virtualinvoke $stack61.<java.lang.String: boolean equals(java.lang.Object)>(conn);
+
+        if $stack62 == false goto label06;
+
+        keepAlive = 1;
+
+     label06:
+        goto label27;
+
+     label07:
+        $stack22 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("content-type");
+
+        if $stack22 == false goto label09;
+
+        conn = staticinvoke <org.h2.server.web.WebThread: java.lang.String getHeaderLineValue(java.lang.String)>($stack16);
+
+        $stack60 = virtualinvoke conn.<java.lang.String: boolean startsWith(java.lang.String)>("multipart/form-data");
+
+        if $stack60 == false goto label08;
+
+        multipart = 1;
+
+     label08:
+        goto label27;
+
+     label09:
+        $stack23 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("content-length");
+
+        if $stack23 == false goto label15;
+
+        conn = staticinvoke <org.h2.server.web.WebThread: java.lang.String getHeaderLineValue(java.lang.String)>($stack16);
+
+        if len >= 0 goto label10;
+
+        $stack57 = staticinvoke <org.h2.util.StringUtils: boolean isNumber(java.lang.String)>(conn);
+
+        if $stack57 != 0 goto label11;
+
+     label10:
+        badFraming = 1;
+
+        goto label14;
+
+     label11:
+        len = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(conn);
+
+        $stack58 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("len=\u0001");
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void trace(java.lang.String)>($stack58);
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack68 := @caughtexception;
+
+        badFraming = 1;
+
+     label14:
+        goto label27;
+
+     label15:
+        $stack24 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("transfer-encoding");
+
+        if $stack24 == false goto label16;
+
+        badFraming = 1;
+
+        goto label27;
+
+     label16:
+        $stack25 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("user-agent");
+
+        if $stack25 == false goto label18;
+
+        conn#10 = virtualinvoke lower.<java.lang.String: boolean contains(java.lang.CharSequence)>("webkit/");
+
+        if conn#10 == false goto label17;
+
+        $stack54 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        if $stack54 == null goto label17;
+
+        $stack55 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack55.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("frame-border", "1");
+
+        $stack56 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack56.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("frameset-border", "2");
+
+     label17:
+        goto label27;
+
+     label18:
+        $stack26 = virtualinvoke $stack65.<java.lang.String: boolean equals(java.lang.Object)>("accept-language");
+
+        if $stack26 == false goto label26;
+
+        $stack30 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        if $stack30 != null goto label19;
+
+        $stack52 = null;
+
+        goto label20;
+
+     label19:
+        $stack31 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        $stack52 = $stack31.<org.h2.server.web.WebSession: java.util.Locale locale>;
+
+     label20:
+        if $stack52 != null goto label25;
+
+        e = staticinvoke <org.h2.server.web.WebThread: java.lang.String getHeaderLineValue(java.lang.String)>($stack16);
+
+        $u0 = new java.util.StringTokenizer;
+
+        specialinvoke $u0.<java.util.StringTokenizer: void <init>(java.lang.String,java.lang.String)>(e, ",;");
+
+     label21:
+        $stack33 = virtualinvoke $u0.<java.util.StringTokenizer: boolean hasMoreTokens()>();
+
+        if $stack33 == false goto label25;
+
+        token = virtualinvoke $u0.<java.util.StringTokenizer: java.lang.String nextToken()>();
+
+        $stack34 = virtualinvoke token.<java.lang.String: boolean startsWith(java.lang.String)>("q=");
+
+        if $stack34 != 0 goto label24;
+
+        $stack36 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        $stack37 = virtualinvoke $stack36.<org.h2.server.web.WebServer: boolean supportsLanguage(java.lang.String)>(token);
+
+        if $stack37 == false goto label24;
+
+        dash = virtualinvoke token.<java.lang.String: int indexOf(int)>(45);
+
+        if dash < 0 goto label22;
+
+        language = virtualinvoke token.<java.lang.String: java.lang.String substring(int,int)>(0, dash);
+
+        $stack47 = dash + 1;
+
+        country = virtualinvoke token.<java.lang.String: java.lang.String substring(int)>($stack47);
+
+        $u1 = new java.util.Locale;
+
+        specialinvoke $u1.<java.util.Locale: void <init>(java.lang.String,java.lang.String)>(language, country);
+
+        conn#14 = $u1;
+
+        goto label23;
+
+     label22:
+        $u2 = new java.util.Locale;
+
+        specialinvoke $u2.<java.util.Locale: void <init>(java.lang.String,java.lang.String)>(token, "");
+
+        conn#14 = $u2;
+
+     label23:
+        $stack39 = virtualinvoke conn#14.<java.util.Locale: java.lang.String getLanguage()>();
+
+        this.<org.h2.server.web.WebThread: java.lang.String headerLanguage> = $stack39;
+
+        $stack40 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        if $stack40 == null goto label25;
+
+        $stack41 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        $stack41.<org.h2.server.web.WebSession: java.util.Locale locale> = conn#14;
+
+        $stack43 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        $stack42 = this.<org.h2.server.web.WebThread: java.lang.String headerLanguage>;
+
+        virtualinvoke $stack43.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("language", $stack42);
+
+        $stack46 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        $stack45 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        $stack44 = this.<org.h2.server.web.WebThread: java.lang.String headerLanguage>;
+
+        virtualinvoke $stack46.<org.h2.server.web.WebServer: void readTranslations(org.h2.server.web.WebSession,java.lang.String)>($stack45, $stack44);
+
+        goto label25;
+
+     label24:
+        goto label21;
+
+     label25:
+        goto label27;
+
+     label26:
+        $stack27 = staticinvoke <org.h2.util.StringUtils: boolean isWhitespaceOrEmpty(java.lang.String)>($stack16);
+
+        if $stack27 == false goto label27;
+
+        goto label28;
+
+     label27:
+        goto label01;
+
+     label28:
+        if badFraming == false goto label29;
+
+        $i1 = (int) -1;
+
+        this.<org.h2.server.web.WebThread: int dataLength> = $i1;
+
+        return 0;
+
+     label29:
+        this.<org.h2.server.web.WebThread: int dataLength> = 0;
+
+        if multipart == false goto label30;
+
+        goto label31;
+
+     label30:
+        if len <= 0 goto label31;
+
+        this.<org.h2.server.web.WebThread: int dataLength> = len;
+
+     label31:
+        return keepAlive;
+
+        catch java.lang.NumberFormatException from label11 to label12 with label13;
+    }

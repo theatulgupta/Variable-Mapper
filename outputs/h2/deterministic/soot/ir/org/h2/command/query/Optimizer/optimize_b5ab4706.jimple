@@ -1,0 +1,87 @@
+    void optimize(boolean, boolean)
+    {
+        org.h2.table.PlanItem item;
+        org.h2.table.TableFilter $stack11, f, $stack18, $stack19;
+        org.h2.table.Plan $stack9, $stack10, $stack14;
+        int l5, $stack17, i, $stack12, $stack13, l6;
+        boolean parse, isSelectCommand;
+        org.h2.command.query.Optimizer this;
+        org.h2.table.TableFilter[] $stack24;
+
+        this := @this: org.h2.command.query.Optimizer;
+
+        parse := @parameter0: boolean;
+
+        isSelectCommand := @parameter1: boolean;
+
+        if parse == false goto label1;
+
+        virtualinvoke this.<org.h2.command.query.Optimizer: void calculateFakePlan()>();
+
+        goto label2;
+
+     label1:
+        virtualinvoke this.<org.h2.command.query.Optimizer: void calculateBestPlan(boolean)>(isSelectCommand);
+
+        $stack9 = this.<org.h2.command.query.Optimizer: org.h2.table.Plan bestPlan>;
+
+        virtualinvoke $stack9.<org.h2.table.Plan: void removeUnusableIndexConditions()>();
+
+     label2:
+        $stack10 = this.<org.h2.command.query.Optimizer: org.h2.table.Plan bestPlan>;
+
+        $stack24 = virtualinvoke $stack10.<org.h2.table.Plan: org.h2.table.TableFilter[] getFilters()>();
+
+        $stack11 = $stack24[0];
+
+        this.<org.h2.command.query.Optimizer: org.h2.table.TableFilter topFilter> = $stack11;
+
+        i = 0;
+
+     label3:
+        $stack12 = lengthof $stack24;
+
+        $stack13 = $stack12 - 1;
+
+        if i >= $stack13 goto label4;
+
+        $stack19 = $stack24[i];
+
+        $stack17 = i + 1;
+
+        $stack18 = $stack24[$stack17];
+
+        virtualinvoke $stack19.<org.h2.table.TableFilter: void addJoin(org.h2.table.TableFilter,boolean,org.h2.expression.Expression)>($stack18, 0, null);
+
+        i = i + 1;
+
+        goto label3;
+
+     label4:
+        if parse == false goto label5;
+
+        return;
+
+     label5:
+        l5 = lengthof $stack24;
+
+        l6 = 0;
+
+     label6:
+        if l6 >= l5 goto label7;
+
+        f = $stack24[l6];
+
+        $stack14 = this.<org.h2.command.query.Optimizer: org.h2.table.Plan bestPlan>;
+
+        item = virtualinvoke $stack14.<org.h2.table.Plan: org.h2.table.PlanItem getItem(org.h2.table.TableFilter)>(f);
+
+        virtualinvoke f.<org.h2.table.TableFilter: void setPlanItem(org.h2.table.PlanItem)>(item);
+
+        l6 = l6 + 1;
+
+        goto label6;
+
+     label7:
+        return;
+    }

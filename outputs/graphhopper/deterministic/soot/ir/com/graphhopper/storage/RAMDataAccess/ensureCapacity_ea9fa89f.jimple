@@ -1,0 +1,127 @@
+    public boolean ensureCapacity(long)
+    {
+        byte[] $stack28;
+        byte $stack10, $stack11, $stack18;
+        byte[][] $stack19, $stack22, $stack24, $stack34, $stack40;
+        java.lang.Object[] $stack23;
+        com.graphhopper.storage.RAMDataAccess this;
+        long bytes, cap, newBytes, $stack13, $stack14, $stack16, $stack17;
+        int $stack12, $stack15, $stack20, $stack21, $stack26, $stack27, $stack41, $stack42, segmentsToCreate, i, $stack25, $i0, $i1;
+        java.lang.String $stack43, $stack44;
+        java.lang.IllegalArgumentException $u0;
+        java.lang.OutOfMemoryError $stack38, $u1;
+
+        this := @this: com.graphhopper.storage.RAMDataAccess;
+
+        bytes := @parameter0: long;
+
+        $stack10 = bytes cmp 0L;
+
+        $i0 = (int) $stack10;
+
+        if $i0 >= 0 goto label1;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("new capacity has to be strictly positive");
+
+        throw $u0;
+
+     label1:
+        cap = virtualinvoke this.<com.graphhopper.storage.RAMDataAccess: long getCapacity()>();
+
+        newBytes = bytes - cap;
+
+        $stack11 = newBytes cmp 0L;
+
+        $i1 = (int) $stack11;
+
+        if $i1 > 0 goto label2;
+
+        return 0;
+
+     label2:
+        $stack12 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizeInBytes>;
+
+        $stack13 = (long) $stack12;
+
+        $stack14 = newBytes / $stack13;
+
+        segmentsToCreate = (int) $stack14;
+
+        $stack15 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizeInBytes>;
+
+        $stack16 = (long) $stack15;
+
+        $stack17 = newBytes % $stack16;
+
+        $stack18 = $stack17 cmp 0L;
+
+        if $stack18 == false goto label3;
+
+        segmentsToCreate = segmentsToCreate + 1;
+
+     label3:
+        $stack22 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>;
+
+        $stack19 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>;
+
+        $stack20 = lengthof $stack19;
+
+        $stack21 = $stack20 + segmentsToCreate;
+
+        $stack23 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],int)>($stack22, $stack21);
+
+        $stack34 = (byte[][]) $stack23;
+
+        $stack24 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>;
+
+        i = lengthof $stack24;
+
+     label4:
+        $stack25 = lengthof $stack34;
+
+        if i >= $stack25 goto label5;
+
+        $stack26 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizePower>;
+
+        $stack27 = 1 << $stack26;
+
+        $stack28 = newarray (byte)[$stack27];
+
+        $stack34[i] = $stack28;
+
+        i = i + 1;
+
+        goto label4;
+
+     label5:
+        this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments> = $stack34;
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack38 := @caughtexception;
+
+        $u1 = new java.lang.OutOfMemoryError;
+
+        $stack43 = virtualinvoke $stack38.<java.lang.OutOfMemoryError: java.lang.String getMessage()>();
+
+        $stack42 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizePower>;
+
+        $stack40 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>;
+
+        $stack41 = lengthof $stack40;
+
+        $stack44 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,long,long,int,int,int)>($stack43, cap, newBytes, $stack42, segmentsToCreate, $stack41) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 - problem when allocating new memory. Old capacity: \u0001, new bytes:\u0001, segmentSizeIntsPower:\u0001, new segments:\u0001, existing:\u0001");
+
+        specialinvoke $u1.<java.lang.OutOfMemoryError: void <init>(java.lang.String)>($stack44);
+
+        throw $u1;
+
+     label8:
+        return 1;
+
+        catch java.lang.OutOfMemoryError from label3 to label6 with label7;
+    }

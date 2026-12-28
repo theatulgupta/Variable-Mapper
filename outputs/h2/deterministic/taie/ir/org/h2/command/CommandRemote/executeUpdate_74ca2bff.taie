@@ -1,0 +1,71 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci3 = 3
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[4@L205] invokevirtual this.checkParameters()
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[5@L206] generatedKeysMode = invokestatic org.h2.engine.GeneratedKeysMode.valueOf(generatedKeysRequest)
+if (generatedKeysMode == %ci0) goto 9
+readGeneratedKeys = %ci1
+goto 10
+readGeneratedKeys = %ci0
+if (readGeneratedKeys == %ci0) goto 14
+%v19 = this.<org.h2.command.CommandRemote: org.h2.engine.SessionRemote session>
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[12@L247] objectId = invokevirtual %v19.getNextId()
+goto 15
+objectId = %ci0
+session = this.<org.h2.command.CommandRemote: org.h2.engine.SessionRemote session>
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[16@L210] invokevirtual session.lock()
+updateCount = 0L
+generatedKeys = null
+autoCommit = %ci0
+i = %ci0
+count = %ci0
+%v22 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[23@L215] %v23 = invokevirtual %v22.size()
+if (i >= %v23) goto 57
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[25@L216] invokevirtual this.prepareIfRequired()
+%v24 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[27@L217] %v25 = invokevirtual %v24.get(i)
+transfer = (org.h2.value.Transfer) %v25
+%c28 = "COMMAND_EXECUTE_UPDATE"
+%v27 = this.<org.h2.command.CommandRemote: int id>
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[31@L219] invokevirtual session.traceOperation(%c28, %v27)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[32@L220] %v30 = invokevirtual transfer.writeInt(%ci3)
+%v31 = this.<org.h2.command.CommandRemote: int id>
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[34@L220] invokevirtual %v30.writeInt(%v31)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[35@L221] invokevirtual this.sendParameters(transfer)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[36@L222] invokestatic org.h2.command.CommandRemote.sendGeneratedKeysRequest(generatedKeysRequest, generatedKeysMode, transfer)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[37@L223] invokevirtual session.done(transfer)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[38@L224] updateCount = invokevirtual transfer.readRowCount()
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[39@L225] autoCommit = invokevirtual transfer.readBoolean()
+if (readGeneratedKeys == %ci0) goto 49
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[41@L227] columnCount = invokevirtual transfer.readInt()
+if (generatedKeys == $null) goto 45
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[43@L229] invokevirtual generatedKeys.close()
+generatedKeys = null
+%v34 = new org.h2.result.ResultRemote
+%c35 = 2147483647
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[47@L232] invokespecial %v34.<init>(session, transfer, objectId, columnCount, %c35)
+generatedKeys = %v34
+goto 55
+catch e
+%v38 = i
+i = i + %ci-1
+count = count + %ci1
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[54@L235] invokevirtual session.removeServer(e, %v38, count)
+i = i + %ci1
+goto 22
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[57@L238] invokevirtual session.setAutoCommitFromServer(autoCommit)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[58@L239] invokevirtual session.autoCommitIfCluster()
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[59@L240] invokevirtual session.readSessionState()
+if (generatedKeys == $null) goto 65
+%v39 = new org.h2.result.ResultWithGeneratedKeys$WithKeys
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[62@L242] invokespecial %v39.<init>(updateCount, generatedKeys)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[63@L246] invokevirtual session.unlock()
+return %v39
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[65@L244] %v40 = invokestatic org.h2.result.ResultWithGeneratedKeys.of(updateCount)
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[66@L246] invokevirtual session.unlock()
+return %v40
+catch %v41
+<org.h2.command.CommandRemote: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>[69@L246] invokevirtual session.unlock()
+throw %v41

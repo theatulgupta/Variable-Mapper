@@ -1,0 +1,52 @@
+    public org.h2.store.FileStore openFile(java.lang.String, java.lang.String, boolean)
+    {
+        byte[] $stack6;
+        org.h2.store.FileStore $stack14;
+        org.h2.message.DbException $stack16, $stack17;
+        org.h2.engine.Database this;
+        java.lang.String name, openMode, $stack7;
+        boolean mustExist, $stack8;
+
+        this := @this: org.h2.engine.Database;
+
+        name := @parameter0: java.lang.String;
+
+        openMode := @parameter1: java.lang.String;
+
+        mustExist := @parameter2: boolean;
+
+        if mustExist == false goto label1;
+
+        $stack8 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(name);
+
+        if $stack8 != 0 goto label1;
+
+        $stack16 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90124, name);
+
+        throw $stack16;
+
+     label1:
+        $stack7 = this.<org.h2.engine.Database: java.lang.String cipher>;
+
+        $stack6 = this.<org.h2.engine.Database: byte[] filePasswordHash>;
+
+        $stack14 = staticinvoke <org.h2.store.FileStore: org.h2.store.FileStore open(org.h2.store.DataHandler,java.lang.String,java.lang.String,java.lang.String,byte[])>(this, name, openMode, $stack7, $stack6);
+
+     label2:
+        virtualinvoke $stack14.<org.h2.store.FileStore: void init()>();
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack17 := @caughtexception;
+
+        virtualinvoke $stack14.<org.h2.store.FileStore: void closeSilently()>();
+
+        throw $stack17;
+
+     label5:
+        return $stack14;
+
+        catch org.h2.message.DbException from label2 to label3 with label4;
+    }

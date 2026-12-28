@@ -1,0 +1,116 @@
+    private org.h2.value.TypeInfo parseGeometryType()
+    {
+        org.h2.message.DbException $stack7, $stack35;
+        java.lang.Integer ex;
+        org.h2.command.Parser this;
+        int $stack6, $stack17, $stack23, $stack27, $stack31, $stack32, type, $i0;
+        java.lang.String $stack22, $stack30;
+        boolean $stack4, $stack9, $stack10, $stack11, $stack29;
+        org.h2.command.Token $stack8, $stack28;
+        org.h2.value.TypeInfo $stack5;
+        java.lang.IllegalArgumentException $stack34;
+        org.h2.value.ExtTypeInfoGeometry extTypeInfo, $u0;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack4 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack4 == false goto label8;
+
+        type = 0;
+
+        $stack6 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack6 != 2 goto label1;
+
+        $stack8 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.command.Token: boolean isQuoted()>();
+
+        if $stack9 == false goto label2;
+
+     label1:
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack7;
+
+     label2:
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("GEOMETRY");
+
+        if $stack10 != 0 goto label6;
+
+     label3:
+        $stack22 = this.<org.h2.command.Parser: java.lang.String currentToken>;
+
+        type = staticinvoke <org.h2.util.geometry.EWKTUtils: int parseGeometryType(java.lang.String)>($stack22);
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack23 = type / 1000;
+
+        if $stack23 != 0 goto label4;
+
+        $stack27 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack27 != 2 goto label4;
+
+        $stack28 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack29 = virtualinvoke $stack28.<org.h2.command.Token: boolean isQuoted()>();
+
+        if $stack29 != 0 goto label4;
+
+        $stack30 = this.<org.h2.command.Parser: java.lang.String currentToken>;
+
+        $stack31 = staticinvoke <org.h2.util.geometry.EWKTUtils: int parseDimensionSystem(java.lang.String)>($stack30);
+
+        $stack32 = $stack31 * 1000;
+
+        type = type + $stack32;
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack34 := @caughtexception;
+
+        $stack35 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack35;
+
+     label6:
+        ex = null;
+
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack11 == false goto label7;
+
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: int readInt()>();
+
+        ex = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack17);
+
+     label7:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        $u0 = new org.h2.value.ExtTypeInfoGeometry;
+
+        specialinvoke $u0.<org.h2.value.ExtTypeInfoGeometry: void <init>(int,java.lang.Integer)>(type, ex);
+
+        extTypeInfo = $u0;
+
+        goto label9;
+
+     label8:
+        extTypeInfo = null;
+
+     label9:
+        $i0 = (int) -1;
+
+        $stack5 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(37, -1L, $i0, extTypeInfo);
+
+        return $stack5;
+
+        catch java.lang.IllegalArgumentException from label3 to label4 with label5;
+    }

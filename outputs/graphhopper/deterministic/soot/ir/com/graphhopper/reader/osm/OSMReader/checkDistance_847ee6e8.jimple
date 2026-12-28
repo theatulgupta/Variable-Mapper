@@ -1,0 +1,82 @@
+    private void checkDistance(com.graphhopper.util.EdgeIteratorState)
+    {
+        java.lang.IllegalStateException $u0, $u1;
+        com.graphhopper.util.DistanceCalc $stack9;
+        byte $stack12, $stack15;
+        int $i0, $i1;
+        com.graphhopper.reader.osm.OSMReader this;
+        java.lang.String $stack18, $stack19, $stack21, $stack22;
+        double edgeDistance, geometryDistance, $stack13, $stack14, $stack17;
+        boolean $stack11;
+        org.slf4j.Logger $stack20;
+        com.graphhopper.util.EdgeIteratorState edge;
+        com.graphhopper.util.PointList $stack10;
+        com.graphhopper.util.FetchMode $stack8;
+
+        this := @this: com.graphhopper.reader.osm.OSMReader;
+
+        edge := @parameter0: com.graphhopper.util.EdgeIteratorState;
+
+        edgeDistance = interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: double getDistance()>();
+
+        $stack9 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.util.DistanceCalc distCalc>;
+
+        $stack8 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        $stack10 = interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.PointList fetchWayGeometry(com.graphhopper.util.FetchMode)>($stack8);
+
+        geometryDistance = interfaceinvoke $stack9.<com.graphhopper.util.DistanceCalc: double calcDistance(com.graphhopper.util.PointList)>($stack10);
+
+        $stack11 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(edgeDistance);
+
+        if $stack11 == false goto label1;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Infinite edge distance should never occur, as we are supposed to limit each distance to the maximum distance we can store, #435");
+
+        throw $u0;
+
+     label1:
+        $stack12 = edgeDistance cmpl 2000000.0;
+
+        $i0 = (int) $stack12;
+
+        if $i0 <= 0 goto label2;
+
+        $stack20 = <com.graphhopper.reader.osm.OSMReader: org.slf4j.Logger LOGGER>;
+
+        $stack21 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(edge);
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double)>($stack21, edgeDistance) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Very long edge detected: \u0001 dist: \u0001");
+
+        interfaceinvoke $stack20.<org.slf4j.Logger: void warn(java.lang.String)>($stack22);
+
+        goto label3;
+
+     label2:
+        $stack13 = edgeDistance - geometryDistance;
+
+        $stack14 = staticinvoke <java.lang.Math: double abs(double)>($stack13);
+
+        $stack15 = $stack14 cmpl 1.0;
+
+        $i1 = (int) $stack15;
+
+        if $i1 <= 0 goto label3;
+
+        $u1 = new java.lang.IllegalStateException;
+
+        $stack18 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(edge);
+
+        $stack17 = edgeDistance - geometryDistance;
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double,double,double)>($stack18, edgeDistance, geometryDistance, $stack17) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Suspicious distance for edge: \u0001 \u0001 vs. \u0001, difference: \u0001");
+
+        specialinvoke $u1.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack19);
+
+        throw $u1;
+
+     label3:
+        return;
+    }

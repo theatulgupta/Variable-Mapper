@@ -1,0 +1,84 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[4@L293] list#1 = invokestatic org.h2.mvstore.rtree.SpatialDataType.getNotNull(list)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[5@L294] %v15 = invokevirtual list#1.isEmpty()
+if (%v15 == %ci0) goto 8
+return $null
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[8@L297] %v18 = invokevirtual list#1.get(%ci0)
+%v19 = (org.h2.mvstore.rtree.Spatial) %v18
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[10@L297] bounds = invokevirtual this.createBoundingBox(%v19)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[11@L298] boundsInner = invokevirtual this.createBoundingBox(bounds)
+i = %ci0
+%v22 = this.<org.h2.mvstore.rtree.SpatialDataType: int dimensions>
+if (i >= %v22) goto 21
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[15@L300] t = invokeinterface boundsInner.min(i)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[16@L301] %v24 = invokeinterface boundsInner.max(i)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[17@L301] invokeinterface boundsInner.setMin(i, %v24)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[18@L302] invokeinterface boundsInner.setMax(i, t)
+i = i + %ci1
+goto 13
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[21@L304] %v26 = invokevirtual list#1.iterator()
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[22@L304] %v27 = invokeinterface %v26.hasNext()
+if (%v27 == %ci0) goto 29
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[24@L304] %v28 = invokeinterface %v26.next()
+o = (org.h2.mvstore.rtree.Spatial) %v28
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[26@L305] invokevirtual this.increaseBounds(bounds, o)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[27@L306] invokevirtual this.increaseMaxInnerBounds(boundsInner, o)
+goto 22
+best = 0.0
+bestDim = %ci0
+i#1 = %ci0
+%v30 = this.<org.h2.mvstore.rtree.SpatialDataType: int dimensions>
+if (i#1 >= %v30) goto 52
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[34@L311] %v31 = invokeinterface boundsInner.max(i#1)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[35@L311] %v32 = invokeinterface boundsInner.min(i#1)
+inner = %v31 - %v32
+%c34 = 0.0F
+%v35 = inner cmpg %c34
+if (%v35 >= %ci0) goto 41
+goto 50
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[41@L315] %v36 = invokeinterface bounds.max(i#1)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[42@L315] %v37 = invokeinterface bounds.min(i#1)
+outer = %v36 - %v37
+d = inner / outer
+%v40 = (double) d
+%v41 = %v40 cmpl best
+if (%v41 <= %ci0) goto 50
+best = (double) d
+bestDim = i#1
+i#1 = i#1 + %ci1
+goto 32
+%c42 = 0.0
+%v43 = best cmpg %c42
+if (%v43 > %ci0) goto 56
+return $null
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[56@L325] min = invokeinterface boundsInner.min(bestDim)
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[57@L326] max = invokeinterface boundsInner.max(bestDim)
+firstIndex = %ci-1
+lastIndex = %ci-1
+i#2 = %ci0
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[61@L328] %v47 = invokevirtual list#1.size()
+if (i#2 >= %v47) goto 80
+if (firstIndex < %ci0) goto 65
+if (lastIndex >= %ci0) goto 80
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[65@L330] %v48 = invokevirtual list#1.get(i#2)
+o#1 = (org.h2.mvstore.rtree.Spatial) %v48
+if (firstIndex >= %ci0) goto 73
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[68@L331] %v50 = invokeinterface o#1.max(bestDim)
+%v51 = %v50 cmpl min
+if (%v51 != %ci0) goto 73
+firstIndex = i#2
+goto 78
+if (lastIndex >= %ci0) goto 78
+<org.h2.mvstore.rtree.SpatialDataType: int[] getExtremes(java.util.ArrayList)>[74@L333] %v52 = invokeinterface o#1.min(bestDim)
+%v53 = %v52 cmpl max
+if (%v53 != %ci0) goto 78
+lastIndex = i#2
+i#2 = i#2 + %ci1
+goto 61
+%v55 = newarray int[%ci2]
+%v55[%ci0] = firstIndex
+%v55[%ci1] = lastIndex
+return %v55

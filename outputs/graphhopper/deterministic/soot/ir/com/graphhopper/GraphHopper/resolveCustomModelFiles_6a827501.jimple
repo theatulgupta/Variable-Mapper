@@ -1,0 +1,294 @@
+    public static java.util.List resolveCustomModelFiles(java.lang.String, java.util.List, com.graphhopper.util.JsonFeatureCollection)
+    {
+        byte[] $stack72;
+        java.nio.file.Path $stack40, customModelFile;
+        java.lang.Exception $stack82;
+        java.util.ArrayList $stack15;
+        com.graphhopper.config.Profile profile, $stack30, $stack59, $stack74;
+        java.lang.String $stack18, $stack19, $stack23, file, $stack34, $stack37, customModelFolder, $stack42, $stack55, $stack64, $stack65, $stack80, $stack81, $stack84, $stack85, $stack86, string;
+        java.nio.file.LinkOption[] $stack46;
+        java.io.IOException $stack78;
+        java.lang.RuntimeException $stack54, $stack79, $stack83;
+        java.io.InputStreamReader $stack48;
+        java.io.File $stack41;
+        boolean $stack20, $stack24, $stack27, $stack29, $stack35, $stack36, $stack47, $stack71, $stack16;
+        com.graphhopper.util.PMap $stack21, $stack22, $stack25, $stack68;
+        java.util.List profiles, $stack67, $stack70, ex;
+        java.lang.String[] $stack39;
+        java.util.Iterator l5, l10;
+        com.fasterxml.jackson.databind.ObjectMapper jsonOM;
+        com.graphhopper.util.CustomModel $stack28, $stack44, $stack58, customModel;
+        com.graphhopper.util.JsonFeatureCollection globalAreas;
+        java.lang.IllegalArgumentException $stack56, $stack57, $stack63, $stack66, $stack76;
+        java.lang.Object $stack17, cm, $stack26, $stack33, $stack43, $stack69, $stack73;
+        java.lang.Class $stack38;
+        java.io.InputStream is;
+
+        customModelFolder := @parameter0: java.lang.String;
+
+        profiles := @parameter1: java.util.List;
+
+        globalAreas := @parameter2: com.graphhopper.util.JsonFeatureCollection;
+
+        jsonOM = staticinvoke <com.graphhopper.jackson.Jackson: com.fasterxml.jackson.databind.ObjectMapper newObjectMapper()>();
+
+        $stack15 = new java.util.ArrayList;
+
+        specialinvoke $stack15.<java.util.ArrayList: void <init>()>();
+
+        l5 = interfaceinvoke profiles.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack16 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label21;
+
+        $stack17 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        profile = (com.graphhopper.config.Profile) $stack17;
+
+        $stack19 = "custom";
+
+        $stack18 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getWeighting()>();
+
+        $stack20 = virtualinvoke $stack19.<java.lang.String: boolean equals(java.lang.Object)>($stack18);
+
+        if $stack20 != 0 goto label02;
+
+        interfaceinvoke $stack15.<java.util.List: boolean add(java.lang.Object)>(profile);
+
+        goto label01;
+
+     label02:
+        $stack21 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.PMap getHints()>();
+
+        cm = virtualinvoke $stack21.<com.graphhopper.util.PMap: java.lang.Object getObject(java.lang.String,java.lang.Object)>("custom_model", null);
+
+        if cm == null goto label06;
+
+        $stack68 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.PMap getHints()>();
+
+        $stack67 = staticinvoke <java.util.Collections: java.util.List emptyList()>();
+
+        $stack69 = virtualinvoke $stack68.<com.graphhopper.util.PMap: java.lang.Object getObject(java.lang.String,java.lang.Object)>("custom_model_files", $stack67);
+
+        $stack70 = (java.util.List) $stack69;
+
+        $stack71 = interfaceinvoke $stack70.<java.util.List: boolean isEmpty()>();
+
+        if $stack71 != 0 goto label03;
+
+        $stack76 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack76.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Do not use custom_model_files and custom_model together");
+
+        throw $stack76;
+
+     label03:
+        $stack72 = virtualinvoke jsonOM.<com.fasterxml.jackson.databind.ObjectMapper: byte[] writeValueAsBytes(java.lang.Object)>(cm);
+
+        $stack73 = virtualinvoke jsonOM.<com.fasterxml.jackson.databind.ObjectMapper: java.lang.Object readValue(byte[],java.lang.Class)>($stack72, class "Lcom/graphhopper/util/CustomModel;");
+
+        customModel = (com.graphhopper.util.CustomModel) $stack73;
+
+        $stack74 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.config.Profile setCustomModel(com.graphhopper.util.CustomModel)>(customModel);
+
+        interfaceinvoke $stack15.<java.util.List: boolean add(java.lang.Object)>($stack74);
+
+     label04:
+        goto label20;
+
+     label05:
+        $stack82 := @caughtexception;
+
+        $stack83 = new java.lang.RuntimeException;
+
+        $stack85 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(cm);
+
+        $stack84 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack86 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack85, $stack84) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot load custom_model from \u0001 for profile \u0001. If you are trying to load from a file, use \'custom_model_files\' instead.");
+
+        specialinvoke $stack83.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack86, $stack82);
+
+        throw $stack83;
+
+     label06:
+        $stack22 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.PMap getHints()>();
+
+        $stack23 = virtualinvoke $stack22.<com.graphhopper.util.PMap: java.lang.String getString(java.lang.String,java.lang.String)>("custom_model_file", "");
+
+        $stack24 = virtualinvoke $stack23.<java.lang.String: boolean isEmpty()>();
+
+        if $stack24 != 0 goto label07;
+
+        $stack66 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack66.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Since 8.0 you must use a custom_model_files array instead of custom_model_file string");
+
+        throw $stack66;
+
+     label07:
+        $stack25 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.PMap getHints()>();
+
+        $stack26 = virtualinvoke $stack25.<com.graphhopper.util.PMap: java.lang.Object getObject(java.lang.String,java.lang.Object)>("custom_model_files", null);
+
+        ex = (java.util.List) $stack26;
+
+        if ex != null goto label08;
+
+        $stack63 = new java.lang.IllegalArgumentException;
+
+        $stack64 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack65 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack64) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Missing \'custom_model\' or \'custom_model_files\' field in profile \'\u0001\'. To use default specify custom_model_files: []");
+
+        specialinvoke $stack63.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack65);
+
+        throw $stack63;
+
+     label08:
+        $stack27 = interfaceinvoke ex.<java.util.List: boolean isEmpty()>();
+
+        if $stack27 == false goto label09;
+
+        $stack58 = new com.graphhopper.util.CustomModel;
+
+        specialinvoke $stack58.<com.graphhopper.util.CustomModel: void <init>()>();
+
+        customModel = $stack58;
+
+        $stack59 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.config.Profile setCustomModel(com.graphhopper.util.CustomModel)>($stack58);
+
+        interfaceinvoke $stack15.<java.util.List: boolean add(java.lang.Object)>($stack59);
+
+        goto label20;
+
+     label09:
+        $stack28 = new com.graphhopper.util.CustomModel;
+
+        specialinvoke $stack28.<com.graphhopper.util.CustomModel: void <init>()>();
+
+        customModel = $stack28;
+
+        l10 = interfaceinvoke ex.<java.util.List: java.util.Iterator iterator()>();
+
+     label10:
+        $stack29 = interfaceinvoke l10.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack29 == false goto label19;
+
+        $stack33 = interfaceinvoke l10.<java.util.Iterator: java.lang.Object next()>();
+
+        file = (java.lang.String) $stack33;
+
+        $stack34 = <java.io.File: java.lang.String separator>;
+
+        $stack35 = virtualinvoke file.<java.lang.String: boolean contains(java.lang.CharSequence)>($stack34);
+
+        if $stack35 == false goto label11;
+
+        $stack57 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack57.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Use custom_models.directory for the custom_model_files parent");
+
+        throw $stack57;
+
+     label11:
+        $stack36 = virtualinvoke file.<java.lang.String: boolean endsWith(java.lang.String)>(".json");
+
+        if $stack36 != 0 goto label12;
+
+        $stack56 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack56.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Yaml is no longer supported, see #2672. Use JSON with optional comments //");
+
+        throw $stack56;
+
+     label12:
+        $stack38 = class "Lcom/graphhopper/util/GHUtility;";
+
+        $stack37 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(file) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("/com/graphhopper/custom_models/\u0001");
+
+        is = virtualinvoke $stack38.<java.lang.Class: java.io.InputStream getResourceAsStream(java.lang.String)>($stack37);
+
+        $stack39 = newarray (java.lang.String)[0];
+
+        $stack40 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>(customModelFolder, $stack39);
+
+        customModelFile = interfaceinvoke $stack40.<java.nio.file.Path: java.nio.file.Path resolve(java.lang.String)>(file);
+
+        if is == null goto label14;
+
+        $stack46 = newarray (java.nio.file.LinkOption)[0];
+
+        $stack47 = staticinvoke <java.nio.file.Files: boolean exists(java.nio.file.Path,java.nio.file.LinkOption[])>(customModelFile, $stack46);
+
+        if $stack47 == false goto label13;
+
+        $stack54 = new java.lang.RuntimeException;
+
+        $stack55 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(file) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Custom model file name \'\u0001\' is already used for built-in profiles. Use another name");
+
+        specialinvoke $stack54.<java.lang.RuntimeException: void <init>(java.lang.String)>($stack55);
+
+        throw $stack54;
+
+     label13:
+        $stack48 = new java.io.InputStreamReader;
+
+        specialinvoke $stack48.<java.io.InputStreamReader: void <init>(java.io.InputStream)>(is);
+
+        string = staticinvoke <com.graphhopper.util.Helper: java.lang.String readJSONFileWithoutComments(java.io.InputStreamReader)>($stack48);
+
+        goto label15;
+
+     label14:
+        $stack41 = interfaceinvoke customModelFile.<java.nio.file.Path: java.io.File toFile()>();
+
+        $stack42 = virtualinvoke $stack41.<java.io.File: java.lang.String getAbsolutePath()>();
+
+        string = staticinvoke <com.graphhopper.util.Helper: java.lang.String readJSONFileWithoutComments(java.lang.String)>($stack42);
+
+     label15:
+        $stack43 = virtualinvoke jsonOM.<com.fasterxml.jackson.databind.ObjectMapper: java.lang.Object readValue(java.lang.String,java.lang.Class)>(string, class "Lcom/graphhopper/util/CustomModel;");
+
+        $stack44 = (com.graphhopper.util.CustomModel) $stack43;
+
+        customModel = staticinvoke <com.graphhopper.util.CustomModel: com.graphhopper.util.CustomModel merge(com.graphhopper.util.CustomModel,com.graphhopper.util.CustomModel)>(customModel, $stack44);
+
+     label16:
+        goto label18;
+
+     label17:
+        $stack78 := @caughtexception;
+
+        $stack79 = new java.lang.RuntimeException;
+
+        $stack80 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack81 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(file, $stack80) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot load custom_model from location \u0001, profile:\u0001");
+
+        specialinvoke $stack79.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack81, $stack78);
+
+        throw $stack79;
+
+     label18:
+        goto label10;
+
+     label19:
+        $stack30 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.config.Profile setCustomModel(com.graphhopper.util.CustomModel)>(customModel);
+
+        interfaceinvoke $stack15.<java.util.List: boolean add(java.lang.Object)>($stack30);
+
+     label20:
+        virtualinvoke customModel.<com.graphhopper.util.CustomModel: void addAreas(com.graphhopper.util.JsonFeatureCollection)>(globalAreas);
+
+        goto label01;
+
+     label21:
+        return $stack15;
+
+        catch java.lang.Exception from label03 to label04 with label05;
+        catch java.io.IOException from label12 to label16 with label17;
+    }

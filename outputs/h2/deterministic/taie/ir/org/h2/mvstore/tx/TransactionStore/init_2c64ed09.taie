@@ -1,0 +1,165 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%v18 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicInteger state>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[5@L212] %v19 = invokevirtual %v18.compareAndSet(%ci0, %ci1)
+if (%v19 == %ci0) goto 164
+leftoverTransactions = new java.util.ArrayList
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[8@L213] invokespecial leftoverTransactions.<init>()
+%v21 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[10@L214] %v22 = invokevirtual %v21.getMapNames()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[11@L214] %v23 = invokeinterface %v22.iterator()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[12@L214] %v24 = invokeinterface %v23.hasNext()
+if (%v24 == %ci0) goto 146
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[14@L214] %v25 = invokeinterface %v23.next()
+mapName = (java.lang.String) %v25
+%c27 = "undoLog"
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[17@L215] %v28 = invokevirtual mapName.startsWith(%c27)
+if (%v28 == %ci0) goto 145
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[19@L218] %v30 = invokevirtual mapName.length()
+%c29 = "undoLog"
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[21@L218] %v31 = invokevirtual %c29.length()
+if (%v30 <= %v31) goto 140
+%c32 = "undoLog"
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[24@L221] %v33 = invokevirtual %c32.length()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[25@L221] %v35 = invokevirtual mapName.charAt(%v33)
+%c34 = 45
+if (%v35 != %c34) goto 30
+%v36 = %ci1
+goto 31
+%v36 = %ci0
+committed = %v36
+%v37 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[33@L222] %v38 = invokevirtual %v37.hasData(mapName)
+if (%v38 == %ci0) goto 140
+%c39 = "undoLog"
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[36@L223] %v40 = invokevirtual %c39.length()
+%v41 = %v40 + %ci1
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[38@L223] %v42 = invokevirtual mapName.length()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[39@L223] transactionId = invokestatic org.h2.util.StringUtils.parseUInt31(mapName, %v41, %v42)
+%v44 = this.<org.h2.mvstore.tx.TransactionStore: int maxTransactionId>
+if (transactionId > %v44) goto 140
+%v45 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap preparedTransactions>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[43@L226] %v46 = invokestatic java.lang.Integer.valueOf(transactionId)
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[44@L226] %v47 = invokevirtual %v45.get(%v46)
+data = (java.lang.Object[]) %v47
+if (data != $null) goto 50
+status = %ci1
+name = null
+goto 55
+%v50 = data[%ci0]
+%v51 = (java.lang.Integer) %v50
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[52@L233] status = invokevirtual %v51.intValue()
+%v52 = data[%ci1]
+name = (java.lang.String) %v52
+%v53 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+%v54 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap$Builder undoLogBuilder>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[57@L237] undoLog = invokevirtual %v53.openMap(mapName, %v54)
+%v56 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>
+%v56[transactionId] = undoLog
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[60@L239] %v57 = invokevirtual undoLog.lastKey()
+lastUndoKey = (java.lang.Long) %v57
+%v59 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>
+if (%v59 != %ci0) goto 68
+if (lastUndoKey != $null) goto 68
+%v60 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[66@L240] invokespecial %v60.<init>()
+throw %v60
+%v61 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>
+if (%v61 != %ci0) goto 76
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[70@L241] %v62 = invokevirtual lastUndoKey.longValue()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[71@L241] %v63 = invokestatic org.h2.mvstore.tx.TransactionStore.getTransactionId(%v62)
+if (%v63 == transactionId) goto 76
+%v64 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[74@L241] invokespecial %v64.<init>()
+throw %v64
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[76@L242] %v65 = invokevirtual lastUndoKey.longValue()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[77@L242] %v67 = invokestatic org.h2.mvstore.tx.TransactionStore.getLogId(%v65)
+%c66 = 1L
+logId = %v67 + %c66
+commitOrder = %ci1
+if (committed == %ci0) goto 89
+%v68 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[83@L246] %v69 = invokestatic org.h2.mvstore.tx.TransactionStore.getUndoLogName(transactionId)
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[84@L246] invokevirtual %v68.renameMap(undoLog, %v69)
+%v70 = -commitOrder
+%v71 = (long) %v70
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[87@L247] invokevirtual this.markUndoLogAsCommitted(transactionId, %v71)
+goto 96
+%c72 = 1099511627775L
+%v73 = logId cmp %c72
+if (%v73 <= %ci0) goto 94
+%v74 = %ci1
+goto 95
+%v74 = %ci0
+committed = %v74
+if (committed == %ci0) goto 134
+status = %ci3
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[98@L254] %v76 = invokevirtual undoLog.get(lastUndoKey)
+record = (org.h2.mvstore.tx.Record) %v76
+%v78 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>
+if (%v78 != %ci0) goto 106
+if (record != $null) goto 106
+%v79 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[104@L255] invokespecial %v79.<init>()
+throw %v79
+%v80 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>
+if (%v80 != %ci0) goto 113
+%v81 = record.<org.h2.mvstore.tx.Record: int mapId>
+if (%v81 < %ci0) goto 113
+%v82 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[111@L256] invokespecial %v82.<init>()
+throw %v82
+%v83 = record.<org.h2.mvstore.tx.Record: int mapId>
+commitOrder = -%v83
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[115@L258] %v84 = invokevirtual undoLog.lowerKey(lastUndoKey)
+lastUndoKey#1 = (java.lang.Long) %v84
+%v86 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>
+if (%v86 != %ci0) goto 126
+if (lastUndoKey#1 == $null) goto 126
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[120@L259] %v87 = invokevirtual lastUndoKey#1.longValue()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[121@L259] %v88 = invokestatic org.h2.mvstore.tx.TransactionStore.getTransactionId(%v87)
+if (%v88 == transactionId) goto 126
+%v89 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[124@L259] invokespecial %v89.<init>()
+throw %v89
+if (lastUndoKey#1 != $null) goto 129
+%v93 = 0L
+goto 133
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[129@L260] %v90 = invokevirtual lastUndoKey#1.longValue()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[130@L260] %v92 = invokestatic org.h2.mvstore.tx.TransactionStore.getLogId(%v90)
+%c91 = 1L
+%v93 = %v92 + %c91
+logId = %v93
+transaction = new org.h2.mvstore.tx.Transaction
+%v95 = (long) commitOrder
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[136@L262] invokespecial transaction.<init>($null, transactionId, %v95, status, name, logId, %ci1, %ci0, $null, $null, $null)
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[137@L265] invokeinterface leftoverTransactions.add(transaction)
+goto 12
+catch %v96
+%v97 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[141@L276] %v98 = invokevirtual %v97.isReadOnly()
+if (%v98 != %ci0) goto 145
+%v99 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[144@L277] invokevirtual %v99.removeMap(mapName)
+goto 12
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[146@L281] %v100 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "applyAsLong" <MethodType: java.util.function.ToLongFunction ()>[MethodType: long (java.lang.Object),MethodHandle[REF_invokeVirtual]: <org.h2.mvstore.tx.Transaction: long getSequenceNum()>,MethodType: long (org.h2.mvstore.tx.Transaction)]()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[147@L281] %v101 = invokestatic java.util.Comparator.comparingLong(%v100)
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[148@L281] invokeinterface leftoverTransactions.sort(%v101)
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[149@L282] %v102 = invokeinterface leftoverTransactions.iterator()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[150@L282] %v103 = invokeinterface %v102.hasNext()
+if (%v103 == %ci0) goto 162
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[152@L282] %v104 = invokeinterface %v102.next()
+tx = (org.h2.mvstore.tx.Transaction) %v104
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[154@L283] %v106 = invokevirtual tx.getId()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[155@L283] %v107 = invokevirtual tx.getStatus()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[156@L283] %v108 = invokevirtual tx.getName()
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[157@L283] %v109 = invokevirtual tx.getLogId()
+%v110 = this.<org.h2.mvstore.tx.TransactionStore: int timeoutMillis>
+%v111 = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_COMMITTED>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[160@L283] invokevirtual this.registerTransaction(%v106, %v107, %v108, %v109, %v110, %ci0, %v111, listener)
+goto 150
+%v113 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicInteger state>
+<org.h2.mvstore.tx.TransactionStore: void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)>[163@L286] invokevirtual %v113.set(%ci2)
+return

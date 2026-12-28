@@ -1,0 +1,123 @@
+    public void stop()
+    {
+        java.util.HashMap $stack7;
+        java.util.ArrayList $stack10, $stack6;
+        java.net.ServerSocket $stack4, $stack20;
+        org.h2.server.web.WebSession session;
+        java.lang.Thread $stack17, $stack5;
+        org.h2.server.web.WebThread session#24;
+        boolean $stack12, $stack9;
+        org.h2.server.web.WebServer this;
+        java.util.Iterator $stack19, e_1;
+        java.util.Collection $stack8;
+        java.util.Set $stack11;
+        java.io.IOException $stack24;
+        java.lang.Exception $stack22;
+        java.lang.InterruptedException $stack23;
+        java.lang.Object $stack13, $stack15;
+
+        this := @this: org.h2.server.web.WebServer;
+
+        $stack4 = this.<org.h2.server.web.WebServer: java.net.ServerSocket serverSocket>;
+
+        if $stack4 == null goto label05;
+
+     label01:
+        $stack20 = this.<org.h2.server.web.WebServer: java.net.ServerSocket serverSocket>;
+
+        virtualinvoke $stack20.<java.net.ServerSocket: void close()>();
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack24 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.web.WebServer: void traceError(java.lang.Throwable)>($stack24);
+
+     label04:
+        this.<org.h2.server.web.WebServer: java.net.ServerSocket serverSocket> = null;
+
+     label05:
+        $stack5 = this.<org.h2.server.web.WebServer: java.lang.Thread listenerThread>;
+
+        if $stack5 == null goto label09;
+
+     label06:
+        $stack17 = this.<org.h2.server.web.WebServer: java.lang.Thread listenerThread>;
+
+        virtualinvoke $stack17.<java.lang.Thread: void join(long)>(1000L);
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack23 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack23);
+
+     label09:
+        $stack6 = new java.util.ArrayList;
+
+        $stack7 = this.<org.h2.server.web.WebServer: java.util.HashMap sessions>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.HashMap: java.util.Collection values()>();
+
+        specialinvoke $stack6.<java.util.ArrayList: void <init>(java.util.Collection)>($stack8);
+
+        $stack19 = virtualinvoke $stack6.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label10:
+        $stack9 = interfaceinvoke $stack19.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label11;
+
+        $stack15 = interfaceinvoke $stack19.<java.util.Iterator: java.lang.Object next()>();
+
+        session = (org.h2.server.web.WebSession) $stack15;
+
+        virtualinvoke session.<org.h2.server.web.WebSession: void close()>();
+
+        goto label10;
+
+     label11:
+        $stack10 = new java.util.ArrayList;
+
+        $stack11 = this.<org.h2.server.web.WebServer: java.util.Set running>;
+
+        specialinvoke $stack10.<java.util.ArrayList: void <init>(java.util.Collection)>($stack11);
+
+        e_1 = virtualinvoke $stack10.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label12:
+        $stack12 = interfaceinvoke e_1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label17;
+
+        $stack13 = interfaceinvoke e_1.<java.util.Iterator: java.lang.Object next()>();
+
+        session#24 = (org.h2.server.web.WebThread) $stack13;
+
+     label13:
+        virtualinvoke session#24.<org.h2.server.web.WebThread: void stopNow()>();
+
+        virtualinvoke session#24.<org.h2.server.web.WebThread: void join(int)>(100);
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack22 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.web.WebServer: void traceError(java.lang.Throwable)>($stack22);
+
+     label16:
+        goto label12;
+
+     label17:
+        return;
+
+        catch java.io.IOException from label01 to label02 with label03;
+        catch java.lang.InterruptedException from label06 to label07 with label08;
+        catch java.lang.Exception from label13 to label14 with label15;
+    }

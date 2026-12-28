@@ -1,0 +1,311 @@
+    public void handleWayTags(int, com.graphhopper.routing.ev.EdgeIntAccess, com.graphhopper.reader.ReaderWay)
+    {
+        java.lang.Integer $stack50, $stack79, $stack13, $stack15, $stack98, $stack100, $stack90;
+        java.util.Map $stack35, $stack48, $stack77, $stack12, $stack96, $stack95, $stack27, $stack39;
+        java.util.Set $stack109, $stack20;
+        java.util.stream.Stream $stack111, $stack23;
+        java.lang.Double $stack41;
+        com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser this;
+        java.lang.String highwayValue, $stack33, $stack72, $stack126, $stack129, $stack18, $stack24;
+        com.graphhopper.routing.ev.EdgeIntAccess edgeIntAccess;
+        com.graphhopper.routing.ev.EnumEncodedValue $stack37;
+        java.lang.Enum $stack38;
+        com.graphhopper.routing.ev.DecimalEncodedValue $stack138, $stack139, $stack141, $stack45;
+        boolean $stack26, $stack32, $stack34, $stack36, $stack73, $stack84, $stack87, $stack94, $stack102, $stack108, $stack112, $stack113, $stack115, $stack118, $stack137, $stack142, $stack119, $stack135, $stack25, $stack30, $stack46;
+        java.util.function.Predicate $stack110, $stack22;
+        java.util.Collection $stack114;
+        com.graphhopper.routing.ev.Smoothness $stack56;
+        com.graphhopper.reader.ReaderWay way;
+        java.lang.String[] $stack31, $stack19, $stack29;
+        java.util.HashSet $stack86;
+        int edgeId, $stack51, $stack71, $stack74, $stack80, $stack16, $stack101;
+        double $stack47, $stack75, $stack140, ferrySpeed, $stack42, $stack43, $stack61, $stack44;
+        java.lang.Object $stack49, $stack78, $stack14, $stack17, $stack97, $stack99, $stack28, $stack40;
+
+        this := @this: com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser;
+
+        edgeId := @parameter0: int;
+
+        edgeIntAccess := @parameter1: com.graphhopper.routing.ev.EdgeIntAccess;
+
+        way := @parameter2: com.graphhopper.reader.ReaderWay;
+
+        highwayValue = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.String getTag(java.lang.String)>("highway");
+
+        if highwayValue != null goto label02;
+
+        $stack118 = staticinvoke <com.graphhopper.routing.util.FerrySpeedCalculator: boolean isFerry(com.graphhopper.reader.ReaderWay)>(way);
+
+        if $stack118 == false goto label01;
+
+        $stack138 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue ferrySpeedEnc>;
+
+        $stack140 = interfaceinvoke $stack138.<com.graphhopper.routing.ev.DecimalEncodedValue: double getDecimal(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess)>(0, edgeId, edgeIntAccess);
+
+        $stack139 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue avgSpeedEnc>;
+
+        ferrySpeed = staticinvoke <com.graphhopper.routing.util.FerrySpeedCalculator: double minmax(double,com.graphhopper.routing.ev.DecimalEncodedValue)>($stack140, $stack139);
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(0, edgeId, edgeIntAccess, ferrySpeed);
+
+        $stack141 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue avgSpeedEnc>;
+
+        $stack142 = interfaceinvoke $stack141.<com.graphhopper.routing.ev.DecimalEncodedValue: boolean isStoreTwoDirections()>();
+
+        if $stack142 == false goto label01;
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(1, edgeId, edgeIntAccess, ferrySpeed);
+
+     label01:
+        $stack119 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("railway", "platform");
+
+        if $stack119 != 0 goto label02;
+
+        $stack137 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("man_made", "pier");
+
+        if $stack137 != 0 goto label02;
+
+        return;
+
+     label02:
+        $stack12 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map highwaySpeeds>;
+
+        $stack13 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(4);
+
+        $stack14 = interfaceinvoke $stack12.<java.util.Map: java.lang.Object getOrDefault(java.lang.Object,java.lang.Object)>(highwayValue, $stack13);
+
+        $stack15 = (java.lang.Integer) $stack14;
+
+        $stack16 = virtualinvoke $stack15.<java.lang.Integer: int intValue()>();
+
+        ferrySpeed = (double) $stack16;
+
+        $stack126 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.String getTag(java.lang.String)>("surface");
+
+        $stack129 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.String getTag(java.lang.String)>("tracktype");
+
+        $stack17 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.Object getTag(java.lang.String,java.lang.Object)>("vehicle", "");
+
+        $stack18 = (java.lang.String) $stack17;
+
+        $stack19 = virtualinvoke $stack18.<java.lang.String: java.lang.String[] split(java.lang.String)>(";");
+
+        $stack23 = staticinvoke <java.util.Arrays: java.util.stream.Stream stream(java.lang.Object[])>($stack19);
+
+        $stack20 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Set restrictedValues>;
+
+        staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object)>($stack20);
+
+        $stack22 = staticinvoke <com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser$contains__157: java.util.function.Predicate bootstrap$(java.util.Set)>($stack20);
+
+        $stack135 = interfaceinvoke $stack23.<java.util.stream.Stream: boolean anyMatch(java.util.function.Predicate)>($stack22);
+
+        $stack24 = "steps";
+
+        $stack25 = virtualinvoke $stack24.<java.lang.String: boolean equals(java.lang.Object)>(highwayValue);
+
+        if $stack25 == false goto label03;
+
+        goto label08;
+
+     label03:
+        $stack26 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("bicycle", "dismount");
+
+        if $stack26 != 0 goto label04;
+
+        $stack84 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("railway", "platform");
+
+        if $stack84 != 0 goto label04;
+
+        if $stack135 == false goto label05;
+
+        $stack114 = <com.graphhopper.routing.util.parsers.AbstractAccessParser: java.util.Collection INTENDED>;
+
+        $stack115 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.util.Collection)>("bicycle", $stack114);
+
+        if $stack115 != 0 goto label05;
+
+     label04:
+        ferrySpeed = 4.0;
+
+        goto label08;
+
+     label05:
+        $stack86 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.HashSet pushingSectionsHighways>;
+
+        $stack87 = virtualinvoke $stack86.<java.util.HashSet: boolean contains(java.lang.Object)>(highwayValue);
+
+        if $stack87 == false goto label08;
+
+        $stack94 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("bicycle", "designated");
+
+        if $stack94 != 0 goto label06;
+
+        $stack102 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("bicycle", "official");
+
+        if $stack102 != 0 goto label06;
+
+        $stack108 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("segregated", "yes");
+
+        if $stack108 != 0 goto label06;
+
+        $stack109 = <com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Set CYCLEWAY_KEYS>;
+
+        $stack111 = interfaceinvoke $stack109.<java.util.Set: java.util.stream.Stream stream()>();
+
+        $stack110 = staticinvoke <com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser$lambda_handleWayTags_0__158: java.util.function.Predicate bootstrap$(com.graphhopper.reader.ReaderWay)>(way);
+
+        $stack112 = interfaceinvoke $stack111.<java.util.stream.Stream: boolean anyMatch(java.util.function.Predicate)>($stack110);
+
+        if $stack112 == false goto label07;
+
+     label06:
+        $stack96 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map trackTypeSpeeds>;
+
+        $stack95 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map highwaySpeeds>;
+
+        $stack97 = interfaceinvoke $stack95.<java.util.Map: java.lang.Object get(java.lang.Object)>("cycleway");
+
+        $stack98 = (java.lang.Integer) $stack97;
+
+        $stack99 = interfaceinvoke $stack96.<java.util.Map: java.lang.Object getOrDefault(java.lang.Object,java.lang.Object)>($stack129, $stack98);
+
+        $stack100 = (java.lang.Integer) $stack99;
+
+        $stack101 = virtualinvoke $stack100.<java.lang.Integer: int intValue()>();
+
+        ferrySpeed = (double) $stack101;
+
+        goto label08;
+
+     label07:
+        $stack113 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.Object)>("bicycle", "yes");
+
+        if $stack113 == false goto label08;
+
+        ferrySpeed = 12.0;
+
+     label08:
+        $stack27 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map surfaceSpeeds>;
+
+        $stack28 = interfaceinvoke $stack27.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack126);
+
+        $stack90 = (java.lang.Integer) $stack28;
+
+        $stack29 = newarray (java.lang.String)[0];
+
+        $stack30 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.String[])>("surface", $stack29);
+
+        if $stack30 == false goto label09;
+
+        if $stack90 != null goto label09;
+
+        ferrySpeed = 4.0;
+
+        goto label14;
+
+     label09:
+        $stack31 = newarray (java.lang.String)[0];
+
+        $stack32 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.String[])>("service", $stack31);
+
+        if $stack32 == false goto label10;
+
+        $stack77 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map highwaySpeeds>;
+
+        $stack78 = interfaceinvoke $stack77.<java.util.Map: java.lang.Object get(java.lang.Object)>("living_street");
+
+        $stack79 = (java.lang.Integer) $stack78;
+
+        $stack80 = virtualinvoke $stack79.<java.lang.Integer: int intValue()>();
+
+        ferrySpeed = (double) $stack80;
+
+        goto label14;
+
+     label10:
+        $stack33 = "track";
+
+        $stack34 = virtualinvoke $stack33.<java.lang.String: boolean equals(java.lang.Object)>(highwayValue);
+
+        if $stack34 != 0 goto label11;
+
+        $stack72 = "bridleway";
+
+        $stack73 = virtualinvoke $stack72.<java.lang.String: boolean equals(java.lang.Object)>(highwayValue);
+
+        if $stack73 == false goto label13;
+
+     label11:
+        if $stack90 == null goto label12;
+
+        $stack71 = virtualinvoke $stack90.<java.lang.Integer: int intValue()>();
+
+        ferrySpeed = (double) $stack71;
+
+        goto label14;
+
+     label12:
+        $stack35 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map trackTypeSpeeds>;
+
+        $stack36 = interfaceinvoke $stack35.<java.util.Map: boolean containsKey(java.lang.Object)>($stack129);
+
+        if $stack36 == false goto label14;
+
+        $stack48 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map trackTypeSpeeds>;
+
+        $stack49 = interfaceinvoke $stack48.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack129);
+
+        $stack50 = (java.lang.Integer) $stack49;
+
+        $stack51 = virtualinvoke $stack50.<java.lang.Integer: int intValue()>();
+
+        ferrySpeed = (double) $stack51;
+
+        goto label14;
+
+     label13:
+        if $stack90 == null goto label14;
+
+        $stack74 = virtualinvoke $stack90.<java.lang.Integer: int intValue()>();
+
+        $stack75 = (double) $stack74;
+
+        ferrySpeed = staticinvoke <java.lang.Math: double min(double,double)>($stack75, ferrySpeed);
+
+     label14:
+        $stack37 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: com.graphhopper.routing.ev.EnumEncodedValue smoothnessEnc>;
+
+        $stack38 = virtualinvoke $stack37.<com.graphhopper.routing.ev.EnumEncodedValue: java.lang.Enum getEnum(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess)>(0, edgeId, edgeIntAccess);
+
+        $stack56 = (com.graphhopper.routing.ev.Smoothness) $stack38;
+
+        $stack39 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: java.util.Map smoothnessFactor>;
+
+        $stack40 = interfaceinvoke $stack39.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack56);
+
+        $stack41 = (java.lang.Double) $stack40;
+
+        $stack42 = virtualinvoke $stack41.<java.lang.Double: double doubleValue()>();
+
+        $stack43 = $stack42 * ferrySpeed;
+
+        $stack61 = staticinvoke <java.lang.Math: double max(double,double)>(2.0, $stack43);
+
+        $stack44 = virtualinvoke this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: double applyMaxSpeed(com.graphhopper.reader.ReaderWay,double,boolean)>(way, $stack61, 0);
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(0, edgeId, edgeIntAccess, $stack44);
+
+        $stack45 = this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue avgSpeedEnc>;
+
+        $stack46 = interfaceinvoke $stack45.<com.graphhopper.routing.ev.DecimalEncodedValue: boolean isStoreTwoDirections()>();
+
+        if $stack46 == false goto label15;
+
+        $stack47 = virtualinvoke this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: double applyMaxSpeed(com.graphhopper.reader.ReaderWay,double,boolean)>(way, $stack61, 1);
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.BikeCommonAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(1, edgeId, edgeIntAccess, $stack47);
+
+     label15:
+        return;
+    }

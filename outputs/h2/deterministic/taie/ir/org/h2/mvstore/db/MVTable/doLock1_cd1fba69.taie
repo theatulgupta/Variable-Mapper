@@ -1,0 +1,68 @@
+%ci0 = 0
+%ci1 = 1
+%v11 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_REQUESTING_FOR>
+%c10 = ""
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[4@L211] invokevirtual this.traceLock(session, lockType, %v11, %c10)
+max = 0L
+checkDeadlock = %ci0
+%v13 = this.<org.h2.mvstore.db.MVTable: boolean dropped>
+if (%v13 == %ci0) goto 13
+%c15 = 42102
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[10@L219] %v14 = invokevirtual this.getName()
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[11@L219] %v16 = invokestatic org.h2.message.DbException.get(%c15, %v14)
+throw %v16
+%v17 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[14@L222] %v18 = invokevirtual %v17.isEmpty()
+if (%v18 != %ci0) goto 24
+%v19 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[17@L222] %v20 = invokevirtual %v19.getFirst()
+if (%v20 != session) goto 24
+%v21 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>
+if (%v21 != $null) goto 24
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[21@L224] %v23 = invokevirtual this.doLock2(session, lockType)
+if (%v23 == %ci0) goto 24
+return
+if (checkDeadlock == %ci0) goto 32
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[25@L229] sessions = invokevirtual this.checkDeadlock(session, $null, $null)
+if (sessions == $null) goto 31
+%c26 = 40001
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[28@L231] %v25 = invokestatic org.h2.mvstore.db.MVTable.getDeadlockDetails(sessions, lockType)
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[29@L231] %v27 = invokestatic org.h2.message.DbException.get(%c26, %v25)
+throw %v27
+goto 33
+checkDeadlock = %ci1
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[33@L238] now = invokestatic java.lang.System.nanoTime()
+%c30 = 0L
+%v31 = max cmp %c30
+if (%v31 != %ci0) goto 40
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[37@L241] %v32 = invokevirtual session.getLockTimeout()
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[38@L241] max = invokestatic org.h2.util.Utils.nanoTimePlusMillis(now, %v32)
+goto 52
+%v34 = now - max
+%c33 = 0L
+%v35 = %v34 cmp %c33
+if (%v35 < %ci0) goto 52
+%v36 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_TIMEOUT_AFTER>
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[45@L244] %v37 = invokevirtual session.getLockTimeout()
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[46@L243] %v38 = invokestatic java.lang.Integer.toString(%v37)
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[47@L243] invokevirtual this.traceLock(session, lockType, %v36, %v38)
+%c40 = 50200
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[49@L245] %v39 = invokevirtual this.getName()
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[50@L245] %v41 = invokestatic org.h2.message.DbException.get(%c40, %v39)
+throw %v41
+%v43 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_WAITING_FOR>
+%c42 = ""
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[54@L248] invokevirtual this.traceLock(session, lockType, %v43, %c42)
+%c47 = 100L
+%v45 = max - now
+%c44 = 1000000L
+%v46 = %v45 / %c44
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[59@L250] sleep = invokestatic java.lang.Math.min(%c47, %v46)
+%c48 = 0L
+%v49 = sleep cmp %c48
+if (%v49 != %ci0) goto 64
+sleep = 1L
+<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>[64@L254] invokevirtual this.wait(sleep)
+goto 67
+catch %v50
+goto 7

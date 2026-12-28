@@ -1,0 +1,123 @@
+    private java.util.Vector findConstructors()
+    {
+        java.lang.reflect.Constructor $stack12, $stack16, $stack19;
+        java.lang.reflect.Constructor[] $stack29;
+        org.apache.xalan.xsltc.compiler.FunctionCall this;
+        java.util.Vector $stack8, $stack20, result;
+        org.apache.xalan.xsltc.compiler.Parser $stack33, $stack37;
+        int nArgs, mods, $stack18, i, $stack11;
+        java.lang.String $stack24, $stack32, $stack36;
+        boolean $stack13;
+        java.lang.Class[] $stack17;
+        org.apache.xalan.xsltc.compiler.QName $stack7;
+        java.lang.Class $stack9, $stack26, $stack27, $stack10;
+        org.apache.xalan.xsltc.compiler.util.ErrorMsg $stack31, $stack35;
+        java.lang.ClassNotFoundException $stack34;
+        java.lang.ClassLoader $stack25;
+
+        this := @this: org.apache.xalan.xsltc.compiler.FunctionCall;
+
+        result = null;
+
+        $stack7 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.QName _fname>;
+
+        virtualinvoke $stack7.<org.apache.xalan.xsltc.compiler.QName: java.lang.String getNamespace()>();
+
+        $stack8 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.util.Vector _arguments>;
+
+        nArgs = virtualinvoke $stack8.<java.util.Vector: int size()>();
+
+     label1:
+        $stack9 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.Class _clazz>;
+
+        if $stack9 != null goto label2;
+
+        $stack24 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.String _className>;
+
+        $stack25 = staticinvoke <org.apache.xalan.xsltc.compiler.ObjectFactory: java.lang.ClassLoader findClassLoader()>();
+
+        $stack26 = staticinvoke <org.apache.xalan.xsltc.compiler.ObjectFactory: java.lang.Class findProviderClass(java.lang.String,java.lang.ClassLoader,boolean)>($stack24, $stack25, 1);
+
+        this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.Class _clazz> = $stack26;
+
+        $stack27 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.Class _clazz>;
+
+        if $stack27 != null goto label2;
+
+        $stack31 = new org.apache.xalan.xsltc.compiler.util.ErrorMsg;
+
+        $stack32 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.String _className>;
+
+        specialinvoke $stack31.<org.apache.xalan.xsltc.compiler.util.ErrorMsg: void <init>(java.lang.String,java.lang.Object)>("CLASS_NOT_FOUND_ERR", $stack32);
+
+        $stack33 = virtualinvoke this.<org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.Parser getParser()>();
+
+        virtualinvoke $stack33.<org.apache.xalan.xsltc.compiler.Parser: void reportError(int,org.apache.xalan.xsltc.compiler.util.ErrorMsg)>(3, $stack31);
+
+     label2:
+        $stack10 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.Class _clazz>;
+
+        $stack29 = virtualinvoke $stack10.<java.lang.Class: java.lang.reflect.Constructor[] getConstructors()>();
+
+        i = 0;
+
+     label3:
+        $stack11 = lengthof $stack29;
+
+        if i >= $stack11 goto label6;
+
+        $stack12 = $stack29[i];
+
+        mods = virtualinvoke $stack12.<java.lang.reflect.Constructor: int getModifiers()>();
+
+        $stack13 = staticinvoke <java.lang.reflect.Modifier: boolean isPublic(int)>(mods);
+
+        if $stack13 == false goto label5;
+
+        $stack16 = $stack29[i];
+
+        $stack17 = virtualinvoke $stack16.<java.lang.reflect.Constructor: java.lang.Class[] getParameterTypes()>();
+
+        $stack18 = lengthof $stack17;
+
+        if $stack18 != nArgs goto label5;
+
+        if result != null goto label4;
+
+        $stack20 = new java.util.Vector;
+
+        specialinvoke $stack20.<java.util.Vector: void <init>()>();
+
+        result = $stack20;
+
+     label4:
+        $stack19 = $stack29[i];
+
+        virtualinvoke result.<java.util.Vector: void addElement(java.lang.Object)>($stack19);
+
+     label5:
+        i = i + 1;
+
+        goto label3;
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack34 := @caughtexception;
+
+        $stack35 = new org.apache.xalan.xsltc.compiler.util.ErrorMsg;
+
+        $stack36 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.String _className>;
+
+        specialinvoke $stack35.<org.apache.xalan.xsltc.compiler.util.ErrorMsg: void <init>(java.lang.String,java.lang.Object)>("CLASS_NOT_FOUND_ERR", $stack36);
+
+        $stack37 = virtualinvoke this.<org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.Parser getParser()>();
+
+        virtualinvoke $stack37.<org.apache.xalan.xsltc.compiler.Parser: void reportError(int,org.apache.xalan.xsltc.compiler.util.ErrorMsg)>(3, $stack35);
+
+     label8:
+        return result;
+
+        catch java.lang.ClassNotFoundException from label1 to label6 with label7;
+    }

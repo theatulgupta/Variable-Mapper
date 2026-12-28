@@ -1,0 +1,90 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%c16 = 0L
+%v17 = entryPointer cmp %c16
+if (%v17 >= %ci0) goto 10
+%v19 = new java.lang.IllegalStateException
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[7@L261] %v20 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (long)>["Pointer to access KVStorage cannot be negative:"](entryPointer)
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[8@L261] invokespecial %v19.<init>(%v20)
+throw %v19
+%c21 = 0L
+%v22 = entryPointer cmp %c21
+if (%v22 != %ci0) goto 15
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[13@L263] %v23 = invokestatic java.util.Collections.emptyMap()
+return %v23
+%v24 = this.<com.graphhopper.search.KVStorage: com.graphhopper.storage.DataAccess vals>
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[16@L265] %v26 = invokeinterface %v24.getByte(entryPointer)
+%c25 = 255
+keyCount = %v26 & %c25
+if (keyCount != %ci0) goto 22
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[20@L266] %v28 = invokestatic java.util.Collections.emptyMap()
+return %v28
+map = new java.util.LinkedHashMap
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[23@L268] invokespecial map.<init>()
+%c30 = 1L
+tmpPointer = entryPointer + %c30
+sizeOfObject = new java.util.concurrent.atomic.AtomicInteger
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[27@L270] invokespecial sizeOfObject.<init>()
+i = %ci0
+if (i >= keyCount) goto 89
+%v32 = this.<com.graphhopper.search.KVStorage: com.graphhopper.storage.DataAccess vals>
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[31@L272] currentKeyIndexRaw = invokeinterface %v32.getShort(tmpPointer)
+%v35 = currentKeyIndexRaw & %ci1
+if (%v35 != %ci1) goto 36
+bwd = %ci1
+goto 37
+bwd = %ci0
+%v38 = currentKeyIndexRaw & %ci2
+if (%v38 != %ci2) goto 41
+fwd = %ci1
+goto 42
+fwd = %ci0
+currentKeyIndex = currentKeyIndexRaw >>> %ci2
+%c41 = 2L
+tmpPointer#1 = tmpPointer + %c41
+%v43 = this.<com.graphhopper.search.KVStorage: java.util.List indexToClass>
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[46@L278] %v44 = invokeinterface %v43.get(currentKeyIndex)
+%v45 = (java.lang.Class) %v44
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[48@L278] object = invokevirtual this.deserializeObj(sizeOfObject, tmpPointer#1, %v45)
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[49@L279] %v47 = invokevirtual sizeOfObject.get()
+%v48 = (long) %v47
+tmpPointer = tmpPointer#1 + %v48
+%v49 = this.<com.graphhopper.search.KVStorage: java.util.List indexToKey>
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[53@L280] %v50 = invokeinterface %v49.get(currentKeyIndex)
+key = (java.lang.String) %v50
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[55@L281] %v52 = invokeinterface map.get(key)
+oldValue = (com.graphhopper.search.KVStorage$KValue) %v52
+if (oldValue == $null) goto 70
+%v55 = new com.graphhopper.search.KVStorage$KValue
+if (fwd == %ci0) goto 62
+%v56 = object
+goto 63
+%v56 = oldValue.<com.graphhopper.search.KVStorage$KValue: java.lang.Object fwdValue>
+if (bwd == %ci0) goto 66
+%v57 = object
+goto 67
+%v57 = oldValue.<com.graphhopper.search.KVStorage$KValue: java.lang.Object bwdValue>
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[67@L283] invokespecial %v55.<init>(%v56, %v57)
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[68@L283] invokeinterface map.put(key, %v55)
+goto 87
+if (fwd == %ci0) goto 76
+if (bwd == %ci0) goto 76
+%v58 = new com.graphhopper.search.KVStorage$KValue
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[73@L285] invokespecial %v58.<init>(object)
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[74@L285] invokeinterface map.put(key, %v58)
+goto 87
+%v59 = new com.graphhopper.search.KVStorage$KValue
+if (fwd == %ci0) goto 80
+%v60 = object
+goto 81
+%v60 = null
+if (bwd == %ci0) goto 84
+%v61 = object
+goto 85
+%v61 = null
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[85@L287] invokespecial %v59.<init>(%v60, %v61)
+<com.graphhopper.search.KVStorage: java.util.Map getAll(long)>[86@L287] invokeinterface map.put(key, %v59)
+i = i + %ci1
+goto 29
+return map

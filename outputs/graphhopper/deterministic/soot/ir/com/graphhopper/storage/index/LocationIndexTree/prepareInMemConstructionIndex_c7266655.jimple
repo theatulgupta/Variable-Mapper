@@ -1,0 +1,128 @@
+    com.graphhopper.storage.index.InMemConstructionIndex prepareInMemConstructionIndex(com.graphhopper.util.shapes.BBox, com.graphhopper.routing.util.EdgeFilter)
+    {
+        boolean $stack25, $stack24;
+        com.graphhopper.util.shapes.BBox bounds;
+        com.graphhopper.util.PointList points;
+        java.lang.Exception $stack34;
+        com.graphhopper.routing.util.AllEdgesIterator allIter;
+        com.graphhopper.routing.util.EdgeFilter edgeFilter;
+        com.graphhopper.storage.index.LocationIndexTree this;
+        int $stack19, nodeA, nodeB, len, $stack36, $stack37, $stack38, edge, i;
+        com.graphhopper.storage.Graph $stack23;
+        java.lang.String $stack39;
+        com.graphhopper.storage.index.InMemConstructionIndex $stack21;
+        double lat1, lon1, lat2, lon2;
+        com.graphhopper.storage.index.IndexStructureInfo $stack20, $stack22;
+        org.slf4j.Logger $stack35;
+        com.graphhopper.storage.NodeAccess $stack26, $stack27, $stack29, $stack30;
+        com.graphhopper.util.FetchMode $stack28;
+
+        this := @this: com.graphhopper.storage.index.LocationIndexTree;
+
+        bounds := @parameter0: com.graphhopper.util.shapes.BBox;
+
+        edgeFilter := @parameter1: com.graphhopper.routing.util.EdgeFilter;
+
+        $stack19 = this.<com.graphhopper.storage.index.LocationIndexTree: int minResolutionInMeter>;
+
+        $stack20 = staticinvoke <com.graphhopper.storage.index.IndexStructureInfo: com.graphhopper.storage.index.IndexStructureInfo create(com.graphhopper.util.shapes.BBox,int)>(bounds, $stack19);
+
+        this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.index.IndexStructureInfo indexStructureInfo> = $stack20;
+
+        $stack21 = new com.graphhopper.storage.index.InMemConstructionIndex;
+
+        $stack22 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.index.IndexStructureInfo indexStructureInfo>;
+
+        specialinvoke $stack21.<com.graphhopper.storage.index.InMemConstructionIndex: void <init>(com.graphhopper.storage.index.IndexStructureInfo)>($stack22);
+
+        $stack23 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.Graph graph>;
+
+        allIter = interfaceinvoke $stack23.<com.graphhopper.storage.Graph: com.graphhopper.routing.util.AllEdgesIterator getAllEdges()>();
+
+     label1:
+        $stack24 = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: boolean next()>();
+
+        if $stack24 == false goto label5;
+
+        $stack25 = interfaceinvoke edgeFilter.<com.graphhopper.routing.util.EdgeFilter: boolean accept(com.graphhopper.util.EdgeIteratorState)>(allIter);
+
+        if $stack25 != 0 goto label2;
+
+        goto label1;
+
+     label2:
+        edge = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: int getEdge()>();
+
+        nodeA = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: int getBaseNode()>();
+
+        nodeB = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: int getAdjNode()>();
+
+        $stack26 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        lat1 = interfaceinvoke $stack26.<com.graphhopper.storage.NodeAccess: double getLat(int)>(nodeA);
+
+        $stack27 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        lon1 = interfaceinvoke $stack27.<com.graphhopper.storage.NodeAccess: double getLon(int)>(nodeA);
+
+        $stack28 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode PILLAR_ONLY>;
+
+        points = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: com.graphhopper.util.PointList fetchWayGeometry(com.graphhopper.util.FetchMode)>($stack28);
+
+        len = virtualinvoke points.<com.graphhopper.util.PointList: int size()>();
+
+        i = 0;
+
+     label3:
+        if i >= len goto label4;
+
+        lat2 = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        lon2 = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        virtualinvoke $stack21.<com.graphhopper.storage.index.InMemConstructionIndex: void addToAllTilesOnLine(int,double,double,double,double)>(edge, lat1, lon1, lat2, lon2);
+
+        lat1 = lat2;
+
+        lon1 = lon2;
+
+        i = i + 1;
+
+        goto label3;
+
+     label4:
+        $stack29 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        lat2 = interfaceinvoke $stack29.<com.graphhopper.storage.NodeAccess: double getLat(int)>(nodeB);
+
+        $stack30 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        lon2 = interfaceinvoke $stack30.<com.graphhopper.storage.NodeAccess: double getLon(int)>(nodeB);
+
+        virtualinvoke $stack21.<com.graphhopper.storage.index.InMemConstructionIndex: void addToAllTilesOnLine(int,double,double,double,double)>(edge, lat1, lon1, lat2, lon2);
+
+        goto label1;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack34 := @caughtexception;
+
+        $stack35 = this.<com.graphhopper.storage.index.LocationIndexTree: org.slf4j.Logger logger>;
+
+        $stack38 = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: int getBaseNode()>();
+
+        $stack37 = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: int getAdjNode()>();
+
+        $stack36 = interfaceinvoke allIter.<com.graphhopper.routing.util.AllEdgesIterator: int getEdge()>();
+
+        $stack39 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,int)>($stack38, $stack37, $stack36) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Problem! base:\u0001, adj:\u0001, edge:\u0001");
+
+        interfaceinvoke $stack35.<org.slf4j.Logger: void error(java.lang.String,java.lang.Throwable)>($stack39, $stack34);
+
+     label7:
+        return $stack21;
+
+        catch java.lang.Exception from label1 to label5 with label6;
+    }

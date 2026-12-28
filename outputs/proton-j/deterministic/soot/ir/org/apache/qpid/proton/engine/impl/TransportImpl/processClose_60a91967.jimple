@@ -1,0 +1,89 @@
+    private void processClose()
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.amqp.transport.Close $stack6;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack7, $stack9, $stack10, $stack19, $stack26, $stack29, $stack30;
+        boolean $stack3, $stack4, $stack5, $stack21, $stack27, $stack8;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $stack20, localError;
+        org.apache.qpid.proton.engine.EndpointState $stack31, $stack32;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        $stack3 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _conditionSet>;
+
+        if $stack3 != 0 goto label1;
+
+        $stack29 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack29 == null goto label6;
+
+        $stack30 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        $stack32 = virtualinvoke $stack30.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.EndpointState getLocalState()>();
+
+        $stack31 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>;
+
+        if $stack32 != $stack31 goto label6;
+
+     label1:
+        $stack4 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>;
+
+        if $stack4 != 0 goto label6;
+
+        $stack5 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean hasSendableMessages(org.apache.qpid.proton.engine.impl.SessionImpl)>(null);
+
+        if $stack5 == false goto label2;
+
+        $stack27 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _conditionSet>;
+
+        if $stack27 == false goto label6;
+
+     label2:
+        $stack6 = new org.apache.qpid.proton.amqp.transport.Close;
+
+        specialinvoke $stack6.<org.apache.qpid.proton.amqp.transport.Close: void <init>()>();
+
+        $stack7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack7 == null goto label3;
+
+        $stack19 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        $stack20 = virtualinvoke $stack19.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.amqp.transport.ErrorCondition getCondition()>();
+
+        $stack21 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean isConditionPopulated(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($stack20);
+
+        if $stack21 == false goto label3;
+
+        $stack26 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        localError = virtualinvoke $stack26.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.amqp.transport.ErrorCondition getCondition()>();
+
+        goto label4;
+
+     label3:
+        localError = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.amqp.transport.ErrorCondition getCondition()>();
+
+     label4:
+        $stack8 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean isConditionPopulated(org.apache.qpid.proton.amqp.transport.ErrorCondition)>(localError);
+
+        if $stack8 == false goto label5;
+
+        virtualinvoke $stack6.<org.apache.qpid.proton.amqp.transport.Close: void setError(org.apache.qpid.proton.amqp.transport.ErrorCondition)>(localError);
+
+     label5:
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent> = 1;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFrame(int,org.apache.qpid.proton.amqp.transport.FrameBody,org.apache.qpid.proton.codec.ReadableBuffer,java.lang.Runnable)>(0, $stack6, null, null);
+
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack9 == null goto label6;
+
+        $stack10 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        virtualinvoke $stack10.<org.apache.qpid.proton.engine.impl.ConnectionImpl: void clearModified()>();
+
+     label6:
+        return;
+    }

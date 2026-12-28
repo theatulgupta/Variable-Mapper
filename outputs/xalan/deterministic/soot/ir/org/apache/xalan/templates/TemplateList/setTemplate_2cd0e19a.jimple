@@ -1,0 +1,130 @@
+    public void setTemplate(org.apache.xalan.templates.ElemTemplate)
+    {
+        java.lang.Object[] $stack23, $stack33;
+        org.apache.xalan.templates.StylesheetComposed $stack19, $stack20;
+        org.apache.xpath.patterns.StepPattern $stack12, $stack15;
+        org.apache.xalan.templates.ElemTemplate template, existingTemplate;
+        int n, existingPrecedence, newPrecedence, i;
+        java.util.Hashtable $stack16, $stack25, $stack28;
+        boolean $stack10, $stack11;
+        org.apache.xpath.Expression existingTemplate#14;
+        org.apache.xml.utils.QName $stack8, $stack17, $stack24, $stack26, $stack29, $stack9;
+        org.apache.xpath.XPath matchXPath;
+        org.apache.xpath.patterns.UnionPattern existingPrecedence#15;
+        org.apache.xalan.templates.TemplateList this;
+        java.lang.Object $stack18;
+        org.apache.xpath.patterns.StepPattern[] newPrecedence#16;
+
+        this := @this: org.apache.xalan.templates.TemplateList;
+
+        template := @parameter0: org.apache.xalan.templates.ElemTemplate;
+
+        matchXPath = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xpath.XPath getMatch()>();
+
+        $stack8 = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xml.utils.QName getName()>();
+
+        if null != $stack8 goto label1;
+
+        if null != matchXPath goto label1;
+
+        $stack33 = newarray (java.lang.Object)[1];
+
+        $stack33[0] = "xsl:template";
+
+        virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: void error(java.lang.String,java.lang.Object[])>("ER_NEED_NAME_OR_MATCH_ATTRIB", $stack33);
+
+     label1:
+        $stack9 = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xml.utils.QName getName()>();
+
+        if null == $stack9 goto label4;
+
+        $stack16 = this.<org.apache.xalan.templates.TemplateList: java.util.Hashtable m_namedTemplates>;
+
+        $stack17 = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xml.utils.QName getName()>();
+
+        $stack18 = virtualinvoke $stack16.<java.util.Hashtable: java.lang.Object get(java.lang.Object)>($stack17);
+
+        existingTemplate = (org.apache.xalan.templates.ElemTemplate) $stack18;
+
+        if null != existingTemplate goto label2;
+
+        $stack28 = this.<org.apache.xalan.templates.TemplateList: java.util.Hashtable m_namedTemplates>;
+
+        $stack29 = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xml.utils.QName getName()>();
+
+        virtualinvoke $stack28.<java.util.Hashtable: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack29, template);
+
+        goto label4;
+
+     label2:
+        $stack19 = virtualinvoke existingTemplate.<org.apache.xalan.templates.ElemTemplate: org.apache.xalan.templates.StylesheetComposed getStylesheetComposed()>();
+
+        existingPrecedence = virtualinvoke $stack19.<org.apache.xalan.templates.StylesheetComposed: int getImportCountComposed()>();
+
+        $stack20 = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xalan.templates.StylesheetComposed getStylesheetComposed()>();
+
+        newPrecedence = virtualinvoke $stack20.<org.apache.xalan.templates.StylesheetComposed: int getImportCountComposed()>();
+
+        if newPrecedence <= existingPrecedence goto label3;
+
+        $stack25 = this.<org.apache.xalan.templates.TemplateList: java.util.Hashtable m_namedTemplates>;
+
+        $stack26 = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xml.utils.QName getName()>();
+
+        virtualinvoke $stack25.<java.util.Hashtable: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack26, template);
+
+        goto label4;
+
+     label3:
+        if newPrecedence != existingPrecedence goto label4;
+
+        $stack23 = newarray (java.lang.Object)[1];
+
+        $stack24 = virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: org.apache.xml.utils.QName getName()>();
+
+        $stack23[0] = $stack24;
+
+        virtualinvoke template.<org.apache.xalan.templates.ElemTemplate: void error(java.lang.String,java.lang.Object[])>("ER_DUPLICATE_NAMED_TEMPLATE", $stack23);
+
+     label4:
+        if null == matchXPath goto label7;
+
+        existingTemplate#14 = virtualinvoke matchXPath.<org.apache.xpath.XPath: org.apache.xpath.Expression getExpression()>();
+
+        $stack10 = existingTemplate#14 instanceof org.apache.xpath.patterns.StepPattern;
+
+        if $stack10 == false goto label5;
+
+        $stack15 = (org.apache.xpath.patterns.StepPattern) existingTemplate#14;
+
+        specialinvoke this.<org.apache.xalan.templates.TemplateList: void insertPatternInTable(org.apache.xpath.patterns.StepPattern,org.apache.xalan.templates.ElemTemplate)>($stack15, template);
+
+        goto label7;
+
+     label5:
+        $stack11 = existingTemplate#14 instanceof org.apache.xpath.patterns.UnionPattern;
+
+        if $stack11 == false goto label7;
+
+        existingPrecedence#15 = (org.apache.xpath.patterns.UnionPattern) existingTemplate#14;
+
+        newPrecedence#16 = virtualinvoke existingPrecedence#15.<org.apache.xpath.patterns.UnionPattern: org.apache.xpath.patterns.StepPattern[] getPatterns()>();
+
+        n = lengthof newPrecedence#16;
+
+        i = 0;
+
+     label6:
+        if i >= n goto label7;
+
+        $stack12 = newPrecedence#16[i];
+
+        specialinvoke this.<org.apache.xalan.templates.TemplateList: void insertPatternInTable(org.apache.xpath.patterns.StepPattern,org.apache.xalan.templates.ElemTemplate)>($stack12, template);
+
+        i = i + 1;
+
+        goto label6;
+
+     label7:
+        return;
+    }

@@ -1,0 +1,188 @@
+    public transient void runTool(java.lang.String[]) throws java.sql.SQLException
+    {
+        java.sql.Connection $stack14, $stack15, $stack16, $stack17;
+        java.lang.String[] args;
+        org.h2.util.ScriptReader $stack9;
+        org.h2.tools.Shell this;
+        int $stack20, i;
+        java.lang.String $stack12, $stack34, driver, url, user, password, sql, arg;
+        boolean $stack22, $stack23, $stack24, $stack25, $stack26, $stack27, $stack28, $stack29, $stack30;
+        java.io.StringReader $stack10;
+        java.sql.Statement $stack18;
+
+        this := @this: org.h2.tools.Shell;
+
+        args := @parameter0: java.lang.String[];
+
+        driver = null;
+
+        url = null;
+
+        user = "";
+
+        password = "";
+
+        sql = null;
+
+        i = 0;
+
+     label01:
+        if args == null goto label12;
+
+        $stack20 = lengthof args;
+
+        if i >= $stack20 goto label12;
+
+        arg = args[i];
+
+        $stack22 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-url");
+
+        if $stack22 == false goto label02;
+
+        i = i + 1;
+
+        url = args[i];
+
+        goto label11;
+
+     label02:
+        $stack23 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-user");
+
+        if $stack23 == false goto label03;
+
+        i = i + 1;
+
+        user = args[i];
+
+        goto label11;
+
+     label03:
+        $stack24 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-password");
+
+        if $stack24 == false goto label04;
+
+        i = i + 1;
+
+        password = args[i];
+
+        goto label11;
+
+     label04:
+        $stack25 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-driver");
+
+        if $stack25 == false goto label05;
+
+        i = i + 1;
+
+        driver = args[i];
+
+        goto label11;
+
+     label05:
+        $stack26 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-sql");
+
+        if $stack26 == false goto label06;
+
+        i = i + 1;
+
+        sql = args[i];
+
+        goto label11;
+
+     label06:
+        $stack27 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-properties");
+
+        if $stack27 == false goto label07;
+
+        i = i + 1;
+
+        $stack34 = args[i];
+
+        this.<org.h2.tools.Shell: java.lang.String serverPropertiesDir> = $stack34;
+
+        goto label11;
+
+     label07:
+        $stack28 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-help");
+
+        if $stack28 != 0 goto label08;
+
+        $stack29 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-?");
+
+        if $stack29 == false goto label09;
+
+     label08:
+        virtualinvoke this.<org.h2.tools.Shell: void showUsage()>();
+
+        return;
+
+     label09:
+        $stack30 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-list");
+
+        if $stack30 == false goto label10;
+
+        this.<org.h2.tools.Shell: boolean listMode> = 1;
+
+        goto label11;
+
+     label10:
+        virtualinvoke this.<org.h2.tools.Shell: java.sql.SQLException showUsageAndThrowUnsupportedOption(java.lang.String)>(arg);
+
+     label11:
+        i = i + 1;
+
+        goto label01;
+
+     label12:
+        if url == null goto label13;
+
+        $stack16 = staticinvoke <org.h2.util.JdbcUtils: java.sql.Connection getConnection(java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(driver, url, user, password);
+
+        this.<org.h2.tools.Shell: java.sql.Connection conn> = $stack16;
+
+        $stack17 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        $stack18 = interfaceinvoke $stack17.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+        this.<org.h2.tools.Shell: java.sql.Statement stat> = $stack18;
+
+     label13:
+        if sql != null goto label14;
+
+        virtualinvoke this.<org.h2.tools.Shell: void promptLoop()>();
+
+        goto label18;
+
+     label14:
+        $stack9 = new org.h2.util.ScriptReader;
+
+        $stack10 = new java.io.StringReader;
+
+        specialinvoke $stack10.<java.io.StringReader: void <init>(java.lang.String)>(sql);
+
+        specialinvoke $stack9.<org.h2.util.ScriptReader: void <init>(java.io.Reader)>($stack10);
+
+     label15:
+        $stack12 = virtualinvoke $stack9.<org.h2.util.ScriptReader: java.lang.String readStatement()>();
+
+        if $stack12 != null goto label16;
+
+        goto label17;
+
+     label16:
+        virtualinvoke this.<org.h2.tools.Shell: void execute(java.lang.String)>($stack12);
+
+        goto label15;
+
+     label17:
+        $stack14 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        if $stack14 == null goto label18;
+
+        $stack15 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        interfaceinvoke $stack15.<java.sql.Connection: void close()>();
+
+     label18:
+        return;
+    }

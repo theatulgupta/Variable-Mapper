@@ -1,0 +1,112 @@
+    public java.util.Map prepare(com.graphhopper.storage.BaseGraph, com.graphhopper.storage.StorableProperties, java.util.List, boolean)
+    {
+        com.graphhopper.storage.BaseGraph baseGraph;
+        java.lang.Runnable $stack29;
+        java.util.ArrayList $stack13;
+        java.util.LinkedHashMap $stack12;
+        com.graphhopper.routing.ch.CHPreparationHandler this;
+        java.util.Map results, $stack34;
+        int $stack14, $stack15, $stack16, $stack26, $stack27, i;
+        com.graphhopper.routing.util.TraversalMode $stack22;
+        java.lang.String $stack11, $stack19, $stack23, $stack24, $stack25, $stack28;
+        boolean $stack9, closeEarly;
+        org.slf4j.Logger $stack10, $stack18, $stack21, $stack33;
+        com.graphhopper.storage.CHConfig chConfig;
+        com.graphhopper.storage.StorableProperties properties;
+        java.util.List chConfigs;
+        java.util.stream.Stream $stack17;
+        java.lang.Object $stack20;
+
+        this := @this: com.graphhopper.routing.ch.CHPreparationHandler;
+
+        baseGraph := @parameter0: com.graphhopper.storage.BaseGraph;
+
+        properties := @parameter1: com.graphhopper.storage.StorableProperties;
+
+        chConfigs := @parameter2: java.util.List;
+
+        closeEarly := @parameter3: boolean;
+
+        $stack9 = interfaceinvoke chConfigs.<java.util.List: boolean isEmpty()>();
+
+        if $stack9 == false goto label1;
+
+        $stack33 = <com.graphhopper.routing.ch.CHPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        interfaceinvoke $stack33.<org.slf4j.Logger: void info(java.lang.String)>("There are no CHs to prepare");
+
+        $stack34 = staticinvoke <java.util.Collections: java.util.Map emptyMap()>();
+
+        return $stack34;
+
+     label1:
+        $stack10 = <com.graphhopper.routing.ch.CHPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        $stack11 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack10.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Creating CH preparations, {}", $stack11);
+
+        $stack12 = new java.util.LinkedHashMap;
+
+        specialinvoke $stack12.<java.util.LinkedHashMap: void <init>()>();
+
+        results = staticinvoke <java.util.Collections: java.util.Map synchronizedMap(java.util.Map)>($stack12);
+
+        $stack13 = new java.util.ArrayList;
+
+        $stack14 = interfaceinvoke chConfigs.<java.util.List: int size()>();
+
+        specialinvoke $stack13.<java.util.ArrayList: void <init>(int)>($stack14);
+
+        i = 0;
+
+     label2:
+        $stack15 = interfaceinvoke chConfigs.<java.util.List: int size()>();
+
+        if i >= $stack15 goto label3;
+
+        $stack20 = interfaceinvoke chConfigs.<java.util.List: java.lang.Object get(int)>(i);
+
+        chConfig = (com.graphhopper.storage.CHConfig) $stack20;
+
+        $stack21 = <com.graphhopper.routing.ch.CHPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        $stack27 = i + 1;
+
+        $stack26 = interfaceinvoke chConfigs.<java.util.List: int size()>();
+
+        $stack25 = virtualinvoke chConfig.<com.graphhopper.storage.CHConfig: java.lang.String getName()>();
+
+        $stack22 = virtualinvoke chConfig.<com.graphhopper.storage.CHConfig: com.graphhopper.routing.util.TraversalMode getTraversalMode()>();
+
+        $stack24 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack22);
+
+        $stack23 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,java.lang.String,java.lang.String,java.lang.String)>($stack27, $stack26, $stack25, $stack24, $stack23) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001/\u0001 Setting up CH preparation for profile \'\u0001\' \u0001 ... (\u0001)");
+
+        interfaceinvoke $stack21.<org.slf4j.Logger: void info(java.lang.String)>($stack28);
+
+        $stack29 = staticinvoke <com.graphhopper.routing.ch.CHPreparationHandler$lambda_prepare_2__199: java.lang.Runnable bootstrap$(com.graphhopper.routing.ch.CHPreparationHandler,com.graphhopper.storage.CHConfig,com.graphhopper.storage.BaseGraph,java.util.Map,boolean,com.graphhopper.storage.StorableProperties)>(this, chConfig, baseGraph, results, closeEarly, properties);
+
+        interfaceinvoke $stack13.<java.util.List: boolean add(java.lang.Object)>($stack29);
+
+        i = i + 1;
+
+        goto label2;
+
+     label3:
+        $stack17 = interfaceinvoke $stack13.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack16 = this.<com.graphhopper.routing.ch.CHPreparationHandler: int preparationThreads>;
+
+        staticinvoke <com.graphhopper.util.GHUtility: void runConcurrently(java.util.stream.Stream,int)>($stack17, $stack16);
+
+        $stack18 = <com.graphhopper.routing.ch.CHPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        $stack19 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack18.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Finished CH preparation, {}", $stack19);
+
+        return results;
+    }

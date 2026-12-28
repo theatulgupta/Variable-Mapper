@@ -1,0 +1,294 @@
+    boolean prepareUpdate(org.h2.table.Table, org.h2.engine.SessionLocal, org.h2.result.ResultTarget, org.h2.table.DataChangeDeltaTable$ResultOption, org.h2.result.LocalResult, org.h2.result.Row, boolean)
+    {
+        org.h2.message.DbException $stack69;
+        org.h2.result.Row newRow, oldRow;
+        boolean $stack16, updateToCurrentValuesReturnsZero, $stack25, $stack38, $stack43, $stack48, $stack55, $stack62, $stack70, $stack72, $stack74, i#13, $stack21;
+        org.h2.result.ResultTarget deltaChangeCollector;
+        org.h2.engine.SessionLocal session;
+        org.h2.command.dml.SetClauseList this;
+        org.h2.table.DataChangeDeltaTable$ResultOption deltaChangeCollectionMode, $stack19, $stack20, $stack22;
+        org.h2.value.ValueNull $stack61;
+        java.lang.StringBuilder $stack67, $u0;
+        org.h2.command.dml.SetClauseList$UpdateAction $stack45, $stack46, $stack59, $stack60, action;
+        long $stack18;
+        org.h2.table.Column $stack47, $stack51, column;
+        org.h2.command.dml.SetClauseList$UpdateAction[] $stack44, $stack54;
+        int columnCount, i, action#14, $stack40, $i0;
+        java.lang.String $stack68;
+        org.h2.table.Table table;
+        org.h2.value.Value $stack17, $stack53, oldValue, $stack58, newValue, $stack75, $stack73;
+        org.h2.value.Value[] $stack23, $stack31, $stack33, $stack35;
+        org.h2.result.LocalResult rows;
+        java.lang.Object $stack32;
+        org.h2.expression.Expression $stack52;
+        org.h2.table.Column[] columns;
+
+        this := @this: org.h2.command.dml.SetClauseList;
+
+        table := @parameter0: org.h2.table.Table;
+
+        session := @parameter1: org.h2.engine.SessionLocal;
+
+        deltaChangeCollector := @parameter2: org.h2.result.ResultTarget;
+
+        deltaChangeCollectionMode := @parameter3: org.h2.table.DataChangeDeltaTable$ResultOption;
+
+        rows := @parameter4: org.h2.result.LocalResult;
+
+        oldRow := @parameter5: org.h2.result.Row;
+
+        updateToCurrentValuesReturnsZero := @parameter6: boolean;
+
+        columns = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        columnCount = lengthof columns;
+
+        newRow = virtualinvoke table.<org.h2.table.Table: org.h2.result.Row getTemplateRow()>();
+
+        i = 0;
+
+     label01:
+        if i >= columnCount goto label13;
+
+        $stack54 = this.<org.h2.command.dml.SetClauseList: org.h2.command.dml.SetClauseList$UpdateAction[] actions>;
+
+        action = $stack54[i];
+
+        column = columns[i];
+
+        oldValue = virtualinvoke oldRow.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i);
+
+        if action == null goto label02;
+
+        $stack59 = <org.h2.command.dml.SetClauseList$UpdateAction: org.h2.command.dml.SetClauseList$UpdateAction ON_UPDATE>;
+
+        if action != $stack59 goto label05;
+
+     label02:
+        $stack55 = virtualinvoke column.<org.h2.table.Column: boolean isGenerated()>();
+
+        if $stack55 == false goto label03;
+
+        $stack58 = null;
+
+        goto label04;
+
+     label03:
+        $stack58 = oldValue;
+
+     label04:
+        newValue = $stack58;
+
+        goto label12;
+
+     label05:
+        $stack60 = <org.h2.command.dml.SetClauseList$UpdateAction: org.h2.command.dml.SetClauseList$UpdateAction SET_DEFAULT>;
+
+        if action != $stack60 goto label08;
+
+        $stack74 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack74 != 0 goto label06;
+
+        $stack75 = null;
+
+        goto label07;
+
+     label06:
+        $stack75 = oldValue;
+
+     label07:
+        newValue = $stack75;
+
+        goto label12;
+
+     label08:
+        newValue = virtualinvoke action.<org.h2.command.dml.SetClauseList$UpdateAction: org.h2.value.Value update(org.h2.engine.SessionLocal,org.h2.value.Value)>(session, oldValue);
+
+        $stack61 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if newValue != $stack61 goto label11;
+
+        $stack70 = virtualinvoke column.<org.h2.table.Column: boolean isDefaultOnNull()>();
+
+        if $stack70 == false goto label11;
+
+        $stack72 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack72 != 0 goto label09;
+
+        $stack73 = null;
+
+        goto label10;
+
+     label09:
+        $stack73 = oldValue;
+
+     label10:
+        newValue = $stack73;
+
+        goto label12;
+
+     label11:
+        $stack62 = virtualinvoke column.<org.h2.table.Column: boolean isGeneratedAlways()>();
+
+        if $stack62 == false goto label12;
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        $stack67 = virtualinvoke column.<org.h2.table.Column: java.lang.StringBuilder getSQLWithTable(java.lang.StringBuilder,int)>($u0, 3);
+
+        $stack68 = virtualinvoke $stack67.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack69 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90154, $stack68);
+
+        throw $stack69;
+
+     label12:
+        virtualinvoke newRow.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(i, newValue);
+
+        i = i + 1;
+
+        goto label01;
+
+     label13:
+        virtualinvoke table.<org.h2.table.Table: void convertUpdateRow(org.h2.engine.SessionLocal,org.h2.result.Row,boolean)>(session, newRow, 0);
+
+        i#13 = 1;
+
+        $stack16 = this.<org.h2.command.dml.SetClauseList: boolean onUpdate>;
+
+        if $stack16 == false goto label19;
+
+        $stack43 = virtualinvoke oldRow.<org.h2.result.Row: boolean hasSameValues(org.h2.result.Row)>(newRow);
+
+        if $stack43 != 0 goto label18;
+
+        action#14 = 0;
+
+     label14:
+        if action#14 >= columnCount goto label17;
+
+        $stack44 = this.<org.h2.command.dml.SetClauseList: org.h2.command.dml.SetClauseList$UpdateAction[] actions>;
+
+        $stack46 = $stack44[action#14];
+
+        $stack45 = <org.h2.command.dml.SetClauseList$UpdateAction: org.h2.command.dml.SetClauseList$UpdateAction ON_UPDATE>;
+
+        if $stack46 != $stack45 goto label15;
+
+        $stack51 = columns[action#14];
+
+        $stack52 = virtualinvoke $stack51.<org.h2.table.Column: org.h2.expression.Expression getEffectiveOnUpdateExpression()>();
+
+        $stack53 = virtualinvoke $stack52.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        virtualinvoke newRow.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(action#14, $stack53);
+
+        goto label16;
+
+     label15:
+        $stack47 = columns[action#14];
+
+        $stack48 = virtualinvoke $stack47.<org.h2.table.Column: boolean isGenerated()>();
+
+        if $stack48 == false goto label16;
+
+        virtualinvoke newRow.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(action#14, null);
+
+     label16:
+        action#14 = action#14 + 1;
+
+        goto label14;
+
+     label17:
+        virtualinvoke table.<org.h2.table.Table: void convertUpdateRow(org.h2.engine.SessionLocal,org.h2.result.Row,boolean)>(session, newRow, 0);
+
+        goto label20;
+
+     label18:
+        if updateToCurrentValuesReturnsZero == false goto label20;
+
+        i#13 = 0;
+
+        goto label20;
+
+     label19:
+        if updateToCurrentValuesReturnsZero == false goto label20;
+
+        $stack38 = virtualinvoke oldRow.<org.h2.result.Row: boolean hasSameValues(org.h2.result.Row)>(newRow);
+
+        if $stack38 == false goto label20;
+
+        i#13 = 0;
+
+     label20:
+        $stack40 = virtualinvoke table.<org.h2.table.Table: int getMainIndexColumn()>();
+
+        $i0 = (int) -1;
+
+        if $stack40 != $i0 goto label21;
+
+        $stack18 = virtualinvoke oldRow.<org.h2.result.Row: long getKey()>();
+
+        goto label22;
+
+     label21:
+        $stack17 = virtualinvoke newRow.<org.h2.result.Row: org.h2.value.Value getValue(int)>($stack40);
+
+        $stack18 = virtualinvoke $stack17.<org.h2.value.Value: long getLong()>();
+
+     label22:
+        virtualinvoke newRow.<org.h2.result.Row: void setKey(long)>($stack18);
+
+        $stack19 = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption OLD>;
+
+        if deltaChangeCollectionMode != $stack19 goto label23;
+
+        $stack35 = virtualinvoke oldRow.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        interfaceinvoke deltaChangeCollector.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack35);
+
+        goto label24;
+
+     label23:
+        $stack20 = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption NEW>;
+
+        if deltaChangeCollectionMode != $stack20 goto label24;
+
+        $stack31 = virtualinvoke newRow.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        $stack32 = virtualinvoke $stack31.<java.lang.Object: java.lang.Object clone()>();
+
+        $stack33 = (org.h2.value.Value[]) $stack32;
+
+        interfaceinvoke deltaChangeCollector.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack33);
+
+     label24:
+        $stack21 = virtualinvoke table.<org.h2.table.Table: boolean fireRow()>();
+
+        if $stack21 == false goto label25;
+
+        $stack25 = virtualinvoke table.<org.h2.table.Table: boolean fireBeforeRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row)>(session, oldRow, newRow);
+
+        if $stack25 != 0 goto label26;
+
+     label25:
+        virtualinvoke rows.<org.h2.result.LocalResult: void addRowForTable(org.h2.result.Row)>(oldRow);
+
+        virtualinvoke rows.<org.h2.result.LocalResult: void addRowForTable(org.h2.result.Row)>(newRow);
+
+     label26:
+        $stack22 = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption FINAL>;
+
+        if deltaChangeCollectionMode != $stack22 goto label27;
+
+        $stack23 = virtualinvoke newRow.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        interfaceinvoke deltaChangeCollector.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack23);
+
+     label27:
+        return i#13;
+    }

@@ -1,0 +1,121 @@
+    public static java.lang.String toQuotedString(org.apache.qpid.proton.amqp.Binary, int, boolean)
+    {
+        byte[] binData;
+        java.lang.Object[] $stack22;
+        byte c;
+        int binLength, offset, $stack17, stringLength, $stack31, size, i, $stack18, $i0, $i1, $i2;
+        org.apache.qpid.proton.amqp.Binary bin;
+        java.lang.String $stack24, $stack14;
+        java.lang.Byte $stack23;
+        boolean appendIfTruncated, truncated;
+        char $stack32;
+        java.lang.StringBuilder $u0;
+
+        bin := @parameter0: org.apache.qpid.proton.amqp.Binary;
+
+        stringLength := @parameter1: int;
+
+        appendIfTruncated := @parameter2: boolean;
+
+        if bin != null goto label1;
+
+        return "\"\"";
+
+     label1:
+        binData = virtualinvoke bin.<org.apache.qpid.proton.amqp.Binary: byte[] getArray()>();
+
+        binLength = virtualinvoke bin.<org.apache.qpid.proton.amqp.Binary: int getLength()>();
+
+        offset = virtualinvoke bin.<org.apache.qpid.proton.amqp.Binary: int getArrayOffset()>();
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\"");
+
+        size = 0;
+
+        truncated = 0;
+
+        i = 0;
+
+     label2:
+        if i >= binLength goto label7;
+
+        $stack17 = offset + i;
+
+        c = binData[$stack17];
+
+        $i0 = (int) c;
+
+        if $i0 <= 31 goto label4;
+
+        $i1 = (int) c;
+
+        if $i1 >= 127 goto label4;
+
+        $i2 = (int) c;
+
+        if $i2 == 92 goto label4;
+
+        $stack31 = size + 1;
+
+        if $stack31 > stringLength goto label3;
+
+        size = size + 1;
+
+        $stack32 = (char) c;
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>($stack32);
+
+        goto label6;
+
+     label3:
+        truncated = 1;
+
+        goto label7;
+
+     label4:
+        $stack18 = size + 4;
+
+        if $stack18 > stringLength goto label5;
+
+        size = size + 4;
+
+        $stack22 = newarray (java.lang.Object)[1];
+
+        $stack23 = staticinvoke <java.lang.Byte: java.lang.Byte valueOf(byte)>(c);
+
+        $stack22[0] = $stack23;
+
+        $stack24 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("\\x%02x", $stack22);
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack24);
+
+        goto label6;
+
+     label5:
+        truncated = 1;
+
+        goto label7;
+
+     label6:
+        i = i + 1;
+
+        goto label2;
+
+     label7:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\"");
+
+        if truncated == false goto label8;
+
+        if appendIfTruncated == false goto label8;
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("...(truncated)");
+
+     label8:
+        $stack14 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $stack14;
+    }

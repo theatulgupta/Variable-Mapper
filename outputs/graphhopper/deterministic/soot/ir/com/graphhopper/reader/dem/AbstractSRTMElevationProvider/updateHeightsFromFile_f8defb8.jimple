@@ -1,0 +1,134 @@
+    private void updateHeightsFromFile(double, double, com.graphhopper.storage.DataAccess) throws java.io.FileNotFoundException
+    {
+        byte[] $stack33;
+        boolean $stack17;
+        java.lang.Exception $stack37;
+        java.io.FileNotFoundException $stack41;
+        com.graphhopper.reader.dem.AbstractSRTMElevationProvider this;
+        long $stack19, $stack24;
+        short val;
+        int $stack18, $stack22, $stack23, bytePos, $stack21, $i0, $i1, $i2;
+        java.lang.String $stack11, $stack12, $stack16, $stack39, $stack40, $stack43, $stack44, zippedURL;
+        double lat, lon;
+        org.slf4j.Logger $stack42;
+        java.lang.RuntimeException $u2;
+        java.io.File $stack15, $u0, $u1;
+        com.graphhopper.storage.DataAccess heights;
+
+        this := @this: com.graphhopper.reader.dem.AbstractSRTMElevationProvider;
+
+        lat := @parameter0: double;
+
+        lon := @parameter1: double;
+
+        heights := @parameter2: com.graphhopper.storage.DataAccess;
+
+     label01:
+        $stack11 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: java.lang.String baseUrl>;
+
+        $stack12 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: java.lang.String getDownloadURL(double,double)>(lat, lon);
+
+        zippedURL = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack11, $stack12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\u0001");
+
+        $u1 = new java.io.File;
+
+        $stack15 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: java.io.File cacheDir>;
+
+        $u0 = new java.io.File;
+
+        specialinvoke $u0.<java.io.File: void <init>(java.lang.String)>(zippedURL);
+
+        $stack16 = virtualinvoke $u0.<java.io.File: java.lang.String getName()>();
+
+        specialinvoke $u1.<java.io.File: void <init>(java.io.File,java.lang.String)>($stack15, $stack16);
+
+        $stack17 = virtualinvoke $u1.<java.io.File: boolean exists()>();
+
+        if $stack17 != 0 goto label02;
+
+        virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: void downloadToFile(java.io.File,java.lang.String)>($u1, zippedURL);
+
+     label02:
+        $stack33 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: byte[] readFile(java.io.File)>($u1);
+
+        $stack18 = lengthof $stack33;
+
+        $stack19 = (long) $stack18;
+
+        interfaceinvoke heights.<com.graphhopper.storage.DataAccess: com.graphhopper.storage.DataAccess create(long)>($stack19);
+
+        bytePos = 0;
+
+     label03:
+        $stack21 = lengthof $stack33;
+
+        if bytePos >= $stack21 goto label06;
+
+        val = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: short toShort(byte[],int)>($stack33, bytePos);
+
+        $i0 = (int) val;
+
+        $i1 = (int) -1000;
+
+        if $i0 < $i1 goto label04;
+
+        $i2 = (int) val;
+
+        if $i2 <= 12000 goto label05;
+
+     label04:
+        val = -32768;
+
+     label05:
+        $stack24 = (long) bytePos;
+
+        interfaceinvoke heights.<com.graphhopper.storage.DataAccess: void setShort(long,short)>($stack24, val);
+
+        bytePos = bytePos + 2;
+
+        goto label03;
+
+     label06:
+        $stack22 = lengthof $stack33;
+
+        $stack23 = $stack22 / 2;
+
+        interfaceinvoke heights.<com.graphhopper.storage.DataAccess: void setHeader(int,int)>(0, $stack23);
+
+        interfaceinvoke heights.<com.graphhopper.storage.DataAccess: void flush()>();
+
+     label07:
+        goto label10;
+
+     label08:
+        $stack41 := @caughtexception;
+
+        $stack42 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: org.slf4j.Logger logger>;
+
+        $stack43 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(heights);
+
+        $stack44 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double,double)>($stack43, lat, lon) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("File not found \u0001 for the coordinates \u0001,\u0001");
+
+        interfaceinvoke $stack42.<org.slf4j.Logger: void warn(java.lang.String)>($stack44);
+
+        throw $stack41;
+
+     label09:
+        $stack37 := @caughtexception;
+
+        $u2 = new java.lang.RuntimeException;
+
+        $stack39 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(heights);
+
+        $stack40 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double,double)>($stack39, lat, lon) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("There was an issue with \u0001 looking up the coordinates \u0001,\u0001");
+
+        specialinvoke $u2.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack40, $stack37);
+
+        throw $u2;
+
+     label10:
+        return;
+
+        catch java.io.FileNotFoundException from label01 to label07 with label08;
+        catch java.lang.Exception from label01 to label07 with label09;
+    }

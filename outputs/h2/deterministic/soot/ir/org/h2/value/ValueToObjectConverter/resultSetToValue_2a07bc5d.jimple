@@ -1,0 +1,101 @@
+    static org.h2.value.Value resultSetToValue(org.h2.engine.Session, java.sql.ResultSet)
+    {
+        org.h2.message.DbException $stack13, $stack24, $stack26;
+        java.util.LinkedHashMap columns;
+        org.h2.engine.Session session;
+        java.sql.SQLException $stack25;
+        java.sql.ResultSet rs;
+        int columnCount, $stack14, $stack19, j;
+        org.h2.value.Value $stack21;
+        boolean $stack8, $stack10;
+        java.util.Map$Entry $stack16;
+        java.util.Iterator iterator;
+        org.h2.value.TypeInfo $stack18;
+        org.h2.value.Value[] list;
+        java.util.Set $stack9;
+        org.h2.value.ExtTypeInfoRow $stack11;
+        java.lang.Object $stack15, $stack17, $stack20;
+        org.h2.value.ValueRow $stack12;
+        java.sql.ResultSetMetaData meta;
+
+        session := @parameter0: org.h2.engine.Session;
+
+        rs := @parameter1: java.sql.ResultSet;
+
+     label1:
+        meta = interfaceinvoke rs.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        columnCount = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getColumnCount()>();
+
+        columns = staticinvoke <org.h2.value.ValueToObjectConverter: java.util.LinkedHashMap readResultSetMeta(org.h2.engine.Session,java.sql.ResultSetMetaData,int)>(session, meta, columnCount);
+
+        $stack8 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack8 != 0 goto label2;
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(22018, "Empty ResultSet to ROW value");
+
+        throw $stack24;
+
+     label2:
+        list = newarray (org.h2.value.Value)[columnCount];
+
+        $stack9 = virtualinvoke columns.<java.util.LinkedHashMap: java.util.Set entrySet()>();
+
+        iterator = interfaceinvoke $stack9.<java.util.Set: java.util.Iterator iterator()>();
+
+        j = 0;
+
+     label3:
+        if j >= columnCount goto label4;
+
+        $stack14 = j + 1;
+
+        $stack20 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.Object getObject(int)>($stack14);
+
+        $stack15 = interfaceinvoke iterator.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack16 = (java.util.Map$Entry) $stack15;
+
+        $stack17 = interfaceinvoke $stack16.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack18 = (org.h2.value.TypeInfo) $stack17;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack21 = staticinvoke <org.h2.value.ValueToObjectConverter: org.h2.value.Value objectToValue(org.h2.engine.Session,java.lang.Object,int)>(session, $stack20, $stack19);
+
+        list[j] = $stack21;
+
+        j = j + 1;
+
+        goto label3;
+
+     label4:
+        $stack10 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack10 == false goto label5;
+
+        $stack13 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(22018, "Multi-row ResultSet to ROW value");
+
+        throw $stack13;
+
+     label5:
+        $stack11 = new org.h2.value.ExtTypeInfoRow;
+
+        specialinvoke $stack11.<org.h2.value.ExtTypeInfoRow: void <init>(java.util.LinkedHashMap)>(columns);
+
+        $stack12 = staticinvoke <org.h2.value.ValueRow: org.h2.value.ValueRow get(org.h2.value.ExtTypeInfoRow,org.h2.value.Value[])>($stack11, list);
+
+     label6:
+        return $stack12;
+
+     label7:
+        $stack25 := @caughtexception;
+
+        $stack26 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack25);
+
+        throw $stack26;
+
+        catch java.sql.SQLException from label1 to label6 with label7;
+    }

@@ -1,0 +1,167 @@
+    private org.apache.qpid.proton.codec.TypeConstructor readConstructor(boolean, boolean)
+    {
+        org.apache.qpid.proton.codec.DecodeException $u0, $u2;
+        org.apache.qpid.proton.codec.DynamicTypeConstructor $u3;
+        byte $stack9, encoding;
+        java.util.Map $stack15, $stack20;
+        boolean decodingDescribedTypePrimitiveNestedEncoding, excludeFastPathConstructors, $stack33, cachable;
+        org.apache.qpid.proton.codec.DescribedTypeConstructor $stack28, dtc;
+        org.apache.qpid.proton.codec.PrimitiveTypeEncoding $stack11;
+        java.lang.StringBuilder $stack37, $stack38, $u1;
+        org.apache.qpid.proton.codec.DecoderImpl this;
+        org.apache.qpid.proton.codec.PrimitiveTypeEncoding[] $stack10;
+        org.apache.qpid.proton.codec.TypeConstructor $stack25, sym;
+        short code, $s0;
+        org.apache.qpid.proton.codec.ReadableBuffer $stack12, $stack13;
+        org.apache.qpid.proton.amqp.Symbol $stack42;
+        int $stack14, $stack30, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7;
+        java.lang.String $stack36, $stack39;
+        java.lang.Object $stack16, $stack21, descriptor;
+
+        this := @this: org.apache.qpid.proton.codec.DecoderImpl;
+
+        excludeFastPathConstructors := @parameter0: boolean;
+
+        decodingDescribedTypePrimitiveNestedEncoding := @parameter1: boolean;
+
+        $stack9 = virtualinvoke this.<org.apache.qpid.proton.codec.DecoderImpl: byte readRawByte()>();
+
+        $s0 = (short) $stack9;
+
+        code = $s0 & 255;
+
+        if code != 0 goto label11;
+
+        if decodingDescribedTypePrimitiveNestedEncoding == false goto label01;
+
+        $u0 = new org.apache.qpid.proton.codec.DecodeException;
+
+        specialinvoke $u0.<org.apache.qpid.proton.codec.DecodeException: void <init>(java.lang.String)>("DescribedType value encoding cannot be another DescribedType, must be a primitive type");
+
+        throw $u0;
+
+     label01:
+        $stack13 = this.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.ReadableBuffer _buffer>;
+
+        $stack12 = this.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.ReadableBuffer _buffer>;
+
+        $stack14 = interfaceinvoke $stack12.<org.apache.qpid.proton.codec.ReadableBuffer: int position()>();
+
+        encoding = interfaceinvoke $stack13.<org.apache.qpid.proton.codec.ReadableBuffer: byte get(int)>($stack14);
+
+        cachable = 1;
+
+        $i0 = (int) encoding;
+
+        if 83 == $i0 goto label02;
+
+        $i1 = (int) -128;
+
+        $i2 = (int) encoding;
+
+        if $i1 != $i2 goto label03;
+
+     label02:
+        descriptor = virtualinvoke this.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.amqp.UnsignedLong readUnsignedLong(org.apache.qpid.proton.amqp.UnsignedLong)>(null);
+
+        goto label08;
+
+     label03:
+        $i3 = (int) -93;
+
+        $i4 = (int) encoding;
+
+        if $i3 == $i4 goto label04;
+
+        $i5 = (int) -77;
+
+        $i6 = (int) encoding;
+
+        if $i5 != $i6 goto label06;
+
+     label04:
+        $stack42 = virtualinvoke this.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.amqp.Symbol readSymbol(org.apache.qpid.proton.amqp.Symbol)>(null);
+
+        $stack30 = virtualinvoke $stack42.<org.apache.qpid.proton.amqp.Symbol: int length()>();
+
+        if $stack30 <= 64 goto label05;
+
+        cachable = 0;
+
+     label05:
+        descriptor = $stack42;
+
+        goto label08;
+
+     label06:
+        $stack33 = this.<org.apache.qpid.proton.codec.DecoderImpl: boolean _sasl>;
+
+        if $stack33 == false goto label07;
+
+        $u2 = new org.apache.qpid.proton.codec.DecodeException;
+
+        $u1 = new java.lang.StringBuilder;
+
+        specialinvoke $u1.<java.lang.StringBuilder: void <init>()>();
+
+        $stack37 = virtualinvoke $u1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Unexpected described type descriptor encoding during SASL: ");
+
+        $stack36 = staticinvoke <org.apache.qpid.proton.codec.EncodingCodes: java.lang.String toString(byte)>(encoding);
+
+        $stack38 = virtualinvoke $stack37.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack36);
+
+        $stack39 = virtualinvoke $stack38.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $u2.<org.apache.qpid.proton.codec.DecodeException: void <init>(java.lang.String)>($stack39);
+
+        throw $u2;
+
+     label07:
+        descriptor = virtualinvoke this.<org.apache.qpid.proton.codec.DecoderImpl: java.lang.Object readReservedDescriptor()>();
+
+        cachable = 0;
+
+     label08:
+        if excludeFastPathConstructors != 0 goto label09;
+
+        $stack20 = this.<org.apache.qpid.proton.codec.DecoderImpl: java.util.Map _fastPathTypeConstructors>;
+
+        $stack21 = interfaceinvoke $stack20.<java.util.Map: java.lang.Object get(java.lang.Object)>(descriptor);
+
+        sym = (org.apache.qpid.proton.codec.TypeConstructor) $stack21;
+
+        if sym == null goto label09;
+
+        return sym;
+
+     label09:
+        $stack25 = specialinvoke this.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.TypeConstructor readConstructor(boolean,boolean)>(0, 1);
+
+        $stack15 = this.<org.apache.qpid.proton.codec.DecoderImpl: java.util.Map _dynamicTypeConstructors>;
+
+        $stack16 = interfaceinvoke $stack15.<java.util.Map: java.lang.Object get(java.lang.Object)>(descriptor);
+
+        $stack28 = (org.apache.qpid.proton.codec.DescribedTypeConstructor) $stack16;
+
+        dtc = $stack28;
+
+        if $stack28 != null goto label10;
+
+        dtc = specialinvoke this.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.DecoderImpl$UnknownDescribedTypeConstructor handleUnknownDescribedType(java.lang.Object,boolean)>(descriptor, cachable);
+
+     label10:
+        $u3 = new org.apache.qpid.proton.codec.DynamicTypeConstructor;
+
+        specialinvoke $u3.<org.apache.qpid.proton.codec.DynamicTypeConstructor: void <init>(org.apache.qpid.proton.codec.DescribedTypeConstructor,org.apache.qpid.proton.codec.TypeConstructor)>(dtc, $stack25);
+
+        return $u3;
+
+     label11:
+        $stack10 = this.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.PrimitiveTypeEncoding[] _constructors>;
+
+        $i7 = (int) code;
+
+        $stack11 = $stack10[$i7];
+
+        return $stack11;
+    }

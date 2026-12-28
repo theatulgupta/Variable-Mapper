@@ -1,0 +1,116 @@
+    public void updateRows(org.h2.engine.SessionLocal, org.h2.result.LocalResult, java.lang.Runnable)
+    {
+        org.h2.message.DbException $stack28, $stack31;
+        java.lang.Runnable cancellationCheck;
+        int $stack10, $stack19, $stack29, $stack32, $stack33, rowScanCount;
+        org.h2.result.Row $stack15, $stack23;
+        org.h2.table.Table this;
+        boolean $stack8, $stack9;
+        org.h2.engine.SessionLocal$Savepoint rollback;
+        org.h2.result.LocalResult rows;
+        org.h2.engine.SessionLocal session;
+
+        this := @this: org.h2.table.Table;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        rows := @parameter1: org.h2.result.LocalResult;
+
+        cancellationCheck := @parameter2: java.lang.Runnable;
+
+        rollback = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$Savepoint setSavepoint()>();
+
+        rowScanCount = 0;
+
+     label01:
+        $stack8 = virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+        if $stack8 == false goto label09;
+
+        rowScanCount = rowScanCount + 1;
+
+        $stack19 = rowScanCount & 127;
+
+        if $stack19 != 0 goto label02;
+
+        interfaceinvoke cancellationCheck.<java.lang.Runnable: void run()>();
+
+     label02:
+        $stack23 = virtualinvoke rows.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+        virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+     label03:
+        virtualinvoke this.<org.h2.table.Table: void removeRow(org.h2.engine.SessionLocal,org.h2.result.Row)>(session, $stack23);
+
+     label04:
+        goto label08;
+
+     label05:
+        $stack31 := @caughtexception;
+
+        $stack32 = virtualinvoke $stack31.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack32 == 90131 goto label06;
+
+        $stack33 = virtualinvoke $stack31.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack33 != 90112 goto label07;
+
+     label06:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void rollbackTo(org.h2.engine.SessionLocal$Savepoint)>(rollback);
+
+     label07:
+        throw $stack31;
+
+     label08:
+        goto label01;
+
+     label09:
+        virtualinvoke rows.<org.h2.result.LocalResult: void reset()>();
+
+     label10:
+        $stack9 = virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+        if $stack9 == false goto label17;
+
+        rowScanCount = rowScanCount + 1;
+
+        $stack10 = rowScanCount & 127;
+
+        if $stack10 != 0 goto label11;
+
+        interfaceinvoke cancellationCheck.<java.lang.Runnable: void run()>();
+
+     label11:
+        virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+        $stack15 = virtualinvoke rows.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+     label12:
+        virtualinvoke this.<org.h2.table.Table: void addRow(org.h2.engine.SessionLocal,org.h2.result.Row)>(session, $stack15);
+
+     label13:
+        goto label16;
+
+     label14:
+        $stack28 := @caughtexception;
+
+        $stack29 = virtualinvoke $stack28.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack29 != 90131 goto label15;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void rollbackTo(org.h2.engine.SessionLocal$Savepoint)>(rollback);
+
+     label15:
+        throw $stack28;
+
+     label16:
+        goto label10;
+
+     label17:
+        return;
+
+        catch org.h2.message.DbException from label03 to label04 with label05;
+        catch org.h2.message.DbException from label12 to label13 with label14;
+    }

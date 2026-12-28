@@ -1,0 +1,907 @@
+    private org.h2.value.TypeInfo readIfDataType1()
+    {
+        java.lang.Integer $stack60;
+        org.h2.command.Parser this;
+        byte $stack96, $stack98, type;
+        org.h2.engine.SessionLocal $stack14, $stack118, $stack123, $stack139;
+        java.lang.Object[] $stack59;
+        long $stack95, $stack97, precision;
+        org.h2.schema.Schema $stack142;
+        org.h2.command.Token $stack19;
+        org.h2.schema.Domain type#22;
+        int $stack10, $stack21, $stack22, $stack41, $stack42, $stack62, $stack70, $stack76, $stack79, $stack81, $stack84, $stack101, $stack104, $stack106, $stack109, $stack120, $stack135, $stack193, $stack197, scale, t, $i0, $i1, $i2, $i3, $i4, $i5;
+        org.h2.message.DbException $stack13, $stack16, $stack35, $stack43, $stack83, $stack108, $stack122, $stack128, $stack195;
+        org.h2.engine.Database $stack27, $stack47, $stack140, $stack164, $stack38;
+        org.h2.value.TypeInfo $stack11, $stack12, $stack17, $stack18, $stack24, $stack25, $stack26, $stack34, $stack158, $stack159, $stack160, $stack162, $stack163, typeInfo, $stack167, type#20, $stack53;
+        java.util.Set $stack29, $stack44;
+        org.h2.value.DataType $stack145, type#23;
+        org.h2.engine.Mode $stack28, $stack165, $stack151;
+        java.lang.String $stack78, $stack80, $stack82, $stack103, $stack105, $stack107, $stack141, $stack199, original;
+        boolean $stack15, $stack20, $stack23, $stack30, $stack31, $stack36, $stack37, $stack40, $stack45, $stack46, $stack48, $stack50, $stack54, $stack61, $stack63, $stack64, $stack73, $stack75, $stack99, $stack100, $stack119, $stack124, $stack129, $stack133, $stack153, $stack154, $stack155, $stack156, $stack157, $stack161, $stack166, $stack168, $stack169, $stack170, $stack171, $stack172, $stack173, $stack174, $stack176, $stack177, $stack178, $stack179, $stack180, $stack181, $stack182, $stack183, $stack184, $stack185, $stack186, $stack187, $stack188, $stack189, $stack190, $stack191, $stack192, $stack194, $stack39, $stack49, $stack51, $stack52;
+        java.lang.String[] $stack77, $stack102;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack10 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        lookupswitch($stack10)
+        {
+            case 2: goto label01;
+            case 6: goto label06;
+            case 44: goto label02;
+            case 58: goto label04;
+            case 66: goto label05;
+            default: goto label08;
+        };
+
+     label01:
+        $stack19 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.command.Token: boolean isQuoted()>();
+
+        if $stack20 == false goto label10;
+
+        return null;
+
+     label02:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        typeInfo = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo readIntervalQualifier()>();
+
+        if typeInfo != null goto label03;
+
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException intervalQualifierError()>();
+
+        throw $stack13;
+
+     label03:
+        return typeInfo;
+
+     label04:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack12 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_NULL>;
+
+        return $stack12;
+
+     label05:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseRowType()>();
+
+        return $stack11;
+
+     label06:
+        $stack14 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.engine.SessionLocal: boolean isQuirksMode()>();
+
+        if $stack15 == false goto label07;
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack17 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseArrayType(org.h2.value.TypeInfo)>($stack17);
+
+        return $stack18;
+
+     label07:
+        virtualinvoke this.<org.h2.command.Parser: void addExpected(java.lang.String)>("data type");
+
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack16;
+
+     label08:
+        $stack193 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        $stack194 = staticinvoke <org.h2.command.Parser: boolean isKeyword(int)>($stack193);
+
+        if $stack194 == false goto label09;
+
+        goto label10;
+
+     label09:
+        virtualinvoke this.<org.h2.command.Parser: void addExpected(java.lang.String)>("data type");
+
+        $stack195 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack195;
+
+     label10:
+        $stack197 = this.<org.h2.command.Parser: int tokenIndex>;
+
+        $stack199 = this.<org.h2.command.Parser: java.lang.String currentToken>;
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack21 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack21 != 110 goto label11;
+
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>($stack197);
+
+        return null;
+
+     label11:
+        original = virtualinvoke this.<org.h2.command.Parser: java.lang.String upperName(java.lang.String)>($stack199);
+
+        type = -1;
+
+        $stack22 = virtualinvoke original.<java.lang.String: int hashCode()>();
+
+        lookupswitch($stack22)
+        {
+            case -2034720975: goto label17;
+            case -1981034679: goto label26;
+            case -1666320270: goto label22;
+            case -1466853966: goto label24;
+            case -1453246218: goto label29;
+            case -1282431251: goto label27;
+            case 67554: goto label16;
+            case 2067286: goto label13;
+            case 2090926: goto label15;
+            case 2133249: goto label20;
+            case 2342524: goto label23;
+            case 2575053: goto label28;
+            case 55823113: goto label14;
+            case 66988604: goto label21;
+            case 74101924: goto label25;
+            case 1345372058: goto label18;
+            case 1959329793: goto label12;
+            case 2022338513: goto label19;
+            default: goto label30;
+        };
+
+     label12:
+        $stack176 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("BINARY");
+
+        if $stack176 == false goto label30;
+
+        type = 0;
+
+        goto label30;
+
+     label13:
+        $stack185 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("CHAR");
+
+        if $stack185 == false goto label30;
+
+        type = 1;
+
+        goto label30;
+
+     label14:
+        $stack180 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("CHARACTER");
+
+        if $stack180 == false goto label30;
+
+        type = 2;
+
+        goto label30;
+
+     label15:
+        $stack184 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("DATE");
+
+        if $stack184 == false goto label30;
+
+        type = 3;
+
+        goto label30;
+
+     label16:
+        $stack186 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("DEC");
+
+        if $stack186 == false goto label30;
+
+        type = 4;
+
+        goto label30;
+
+     label17:
+        $stack192 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("DECIMAL");
+
+        if $stack192 == false goto label30;
+
+        type = 5;
+
+        goto label30;
+
+     label18:
+        $stack177 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("DECFLOAT");
+
+        if $stack177 == false goto label30;
+
+        type = 6;
+
+        goto label30;
+
+     label19:
+        $stack23 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("DOUBLE");
+
+        if $stack23 == false goto label30;
+
+        type = 7;
+
+        goto label30;
+
+     label20:
+        $stack183 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("ENUM");
+
+        if $stack183 == false goto label30;
+
+        type = 8;
+
+        goto label30;
+
+     label21:
+        $stack179 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("FLOAT");
+
+        if $stack179 == false goto label30;
+
+        type = 9;
+
+        goto label30;
+
+     label22:
+        $stack190 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("GEOMETRY");
+
+        if $stack190 == false goto label30;
+
+        type = 10;
+
+        goto label30;
+
+     label23:
+        $stack182 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("LONG");
+
+        if $stack182 == false goto label30;
+
+        type = 11;
+
+        goto label30;
+
+     label24:
+        $stack189 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("NATIONAL");
+
+        if $stack189 == false goto label30;
+
+        type = 12;
+
+        goto label30;
+
+     label25:
+        $stack178 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("NCHAR");
+
+        if $stack178 == false goto label30;
+
+        type = 13;
+
+        goto label30;
+
+     label26:
+        $stack191 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("NUMBER");
+
+        if $stack191 == false goto label30;
+
+        type = 14;
+
+        goto label30;
+
+     label27:
+        $stack187 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("NUMERIC");
+
+        if $stack187 == false goto label30;
+
+        type = 15;
+
+        goto label30;
+
+     label28:
+        $stack181 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("TIME");
+
+        if $stack181 == false goto label30;
+
+        type = 16;
+
+        goto label30;
+
+     label29:
+        $stack188 = virtualinvoke original.<java.lang.String: boolean equals(java.lang.Object)>("TIMESTAMP");
+
+        if $stack188 == false goto label30;
+
+        type = 17;
+
+     label30:
+        tableswitch(type)
+        {
+            case 0: goto label31;
+            case 1: goto label34;
+            case 2: goto label36;
+            case 3: goto label38;
+            case 4: goto label41;
+            case 5: goto label41;
+            case 6: goto label42;
+            case 7: goto label43;
+            case 8: goto label44;
+            case 9: goto label45;
+            case 10: goto label46;
+            case 11: goto label47;
+            case 12: goto label48;
+            case 13: goto label53;
+            case 14: goto label55;
+            case 15: goto label57;
+            case 16: goto label58;
+            case 17: goto label59;
+            default: goto label60;
+        };
+
+     label31:
+        $stack172 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VARYING");
+
+        if $stack172 == false goto label32;
+
+        original = "BINARY VARYING";
+
+        goto label60;
+
+     label32:
+        $stack173 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("LARGE");
+
+        if $stack173 == false goto label33;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("OBJECT");
+
+        original = "BINARY LARGE OBJECT";
+
+        goto label60;
+
+     label33:
+        $stack174 = this.<org.h2.command.Parser: boolean variableBinary>;
+
+        if $stack174 == false goto label60;
+
+        original = "VARBINARY";
+
+        goto label60;
+
+     label34:
+        $stack170 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VARYING");
+
+        if $stack170 == false goto label35;
+
+        original = "CHAR VARYING";
+
+        goto label60;
+
+     label35:
+        $stack171 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("LARGE");
+
+        if $stack171 == false goto label60;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("OBJECT");
+
+        original = "CHAR LARGE OBJECT";
+
+        goto label60;
+
+     label36:
+        $stack168 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VARYING");
+
+        if $stack168 == false goto label37;
+
+        original = "CHARACTER VARYING";
+
+        goto label60;
+
+     label37:
+        $stack169 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("LARGE");
+
+        if $stack169 == false goto label60;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("OBJECT");
+
+        original = "CHARACTER LARGE OBJECT";
+
+        goto label60;
+
+     label38:
+        $stack164 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack165 = virtualinvoke $stack164.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack166 = $stack165.<org.h2.engine.Mode: boolean dateIsTimestamp0>;
+
+        if $stack166 == false goto label39;
+
+        $stack167 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(20, -1L, 0, null);
+
+        goto label40;
+
+     label39:
+        $stack167 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_DATE>;
+
+     label40:
+        return $stack167;
+
+     label41:
+        $stack163 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseNumericType(boolean)>(1);
+
+        return $stack163;
+
+     label42:
+        $stack162 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseDecfloatType()>();
+
+        return $stack162;
+
+     label43:
+        $stack161 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("PRECISION");
+
+        if $stack161 == false goto label60;
+
+        original = "DOUBLE PRECISION";
+
+        goto label60;
+
+     label44:
+        $stack160 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseEnumType()>();
+
+        return $stack160;
+
+     label45:
+        $stack159 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseFloatType()>();
+
+        return $stack159;
+
+     label46:
+        $stack158 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseGeometryType()>();
+
+        return $stack158;
+
+     label47:
+        $stack157 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("RAW");
+
+        if $stack157 == false goto label60;
+
+        original = "LONG RAW";
+
+        goto label60;
+
+     label48:
+        $stack153 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CHARACTER");
+
+        if $stack153 == false goto label51;
+
+        $stack155 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VARYING");
+
+        if $stack155 == false goto label49;
+
+        original = "NATIONAL CHARACTER VARYING";
+
+        goto label60;
+
+     label49:
+        $stack156 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("LARGE");
+
+        if $stack156 == false goto label50;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("OBJECT");
+
+        original = "NATIONAL CHARACTER LARGE OBJECT";
+
+        goto label60;
+
+     label50:
+        original = "NATIONAL CHARACTER";
+
+        goto label60;
+
+     label51:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("CHAR");
+
+        $stack154 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VARYING");
+
+        if $stack154 == false goto label52;
+
+        original = "NATIONAL CHAR VARYING";
+
+        goto label60;
+
+     label52:
+        original = "NATIONAL CHAR";
+
+        goto label60;
+
+     label53:
+        $stack36 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VARYING");
+
+        if $stack36 == false goto label54;
+
+        original = "NCHAR VARYING";
+
+        goto label60;
+
+     label54:
+        $stack37 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("LARGE");
+
+        if $stack37 == false goto label60;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("OBJECT");
+
+        original = "NCHAR LARGE OBJECT";
+
+        goto label60;
+
+     label55:
+        $stack27 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack28 = virtualinvoke $stack27.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack29 = $stack28.<org.h2.engine.Mode: java.util.Set disallowedTypes>;
+
+        $stack30 = interfaceinvoke $stack29.<java.util.Set: boolean contains(java.lang.Object)>("NUMBER");
+
+        if $stack30 == false goto label56;
+
+        $i0 = (int) 50004;
+
+        $stack35 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, "NUMBER");
+
+        throw $stack35;
+
+     label56:
+        $stack31 = virtualinvoke this.<org.h2.command.Parser: boolean isToken(int)>(105);
+
+        if $stack31 != 0 goto label57;
+
+        $i1 = (int) -1;
+
+        $stack34 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(16, 40L, $i1, null);
+
+        return $stack34;
+
+     label57:
+        $stack26 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseNumericType(boolean)>(0);
+
+        return $stack26;
+
+     label58:
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseTimeType()>();
+
+        return $stack25;
+
+     label59:
+        $stack24 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseTimestampType()>();
+
+        return $stack24;
+
+     label60:
+        $stack38 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack151 = virtualinvoke $stack38.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack39 = $stack151.<org.h2.engine.Mode: boolean datetimeAndYearType>;
+
+        if $stack39 == false goto label61;
+
+        type#20 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseDateTimeOrYearType(java.lang.String)>(original);
+
+        if type#20 == null goto label61;
+
+        return type#20;
+
+     label61:
+        $stack40 = $stack151.<org.h2.engine.Mode: boolean datetimeTypes>;
+
+        if $stack40 == false goto label62;
+
+        type#20 = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseDateTimeType(java.lang.String)>(original);
+
+        if type#20 == null goto label62;
+
+        return type#20;
+
+     label62:
+        $stack42 = virtualinvoke $stack199.<java.lang.String: int length()>();
+
+        $stack41 = virtualinvoke original.<java.lang.String: int length()>();
+
+        if $stack42 != $stack41 goto label63;
+
+        $stack140 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack139 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack141 = virtualinvoke $stack139.<org.h2.engine.SessionLocal: java.lang.String getCurrentSchemaName()>();
+
+        $stack142 = virtualinvoke $stack140.<org.h2.engine.Database: org.h2.schema.Schema getSchema(java.lang.String)>($stack141);
+
+        type#22 = virtualinvoke $stack142.<org.h2.schema.Schema: org.h2.schema.Domain findDomain(java.lang.String)>($stack199);
+
+        if type#22 == null goto label63;
+
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>($stack197);
+
+        return null;
+
+     label63:
+        $stack145 = staticinvoke <org.h2.value.DataType: org.h2.value.DataType getTypeByName(java.lang.String,org.h2.engine.Mode)>(original, $stack151);
+
+        type#23 = $stack145;
+
+        if $stack145 == null goto label64;
+
+        $stack44 = $stack151.<org.h2.engine.Mode: java.util.Set disallowedTypes>;
+
+        $stack45 = interfaceinvoke $stack44.<java.util.Set: boolean contains(java.lang.Object)>(original);
+
+        if $stack45 == false goto label65;
+
+     label64:
+        $i2 = (int) 50004;
+
+        $stack43 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i2, original);
+
+        throw $stack43;
+
+     label65:
+        $stack46 = $stack145.<org.h2.value.DataType: boolean specialPrecisionScale>;
+
+        if $stack46 == false goto label66;
+
+        precision = $stack145.<org.h2.value.DataType: long defaultPrecision>;
+
+        scale = $stack145.<org.h2.value.DataType: int defaultScale>;
+
+        goto label67;
+
+     label66:
+        precision = -1L;
+
+        $i3 = (int) -1;
+
+        scale = $i3;
+
+     label67:
+        $stack135 = $stack145.<org.h2.value.DataType: int type>;
+
+        t = $stack135;
+
+        $stack47 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack48 = virtualinvoke $stack47.<org.h2.engine.Database: boolean getIgnoreCase()>();
+
+        if $stack48 == false goto label68;
+
+        if $stack135 != 2 goto label68;
+
+        $stack133 = virtualinvoke this.<org.h2.command.Parser: boolean equalsToken(java.lang.String,java.lang.String)>("VARCHAR_CASESENSITIVE", original);
+
+        if $stack133 != 0 goto label68;
+
+        t = 4;
+
+        type#23 = staticinvoke <org.h2.value.DataType: org.h2.value.DataType getDataType(int)>(4);
+
+     label68:
+        $stack49 = type#23.<org.h2.value.DataType: boolean supportsPrecision>;
+
+        if $stack49 != 0 goto label69;
+
+        $stack129 = type#23.<org.h2.value.DataType: boolean supportsScale>;
+
+        if $stack129 == false goto label79;
+
+     label69:
+        $stack50 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack50 == false goto label79;
+
+        $stack73 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("MAX");
+
+        if $stack73 != 0 goto label78;
+
+        $stack75 = type#23.<org.h2.value.DataType: boolean supportsPrecision>;
+
+        if $stack75 == false goto label76;
+
+        precision = virtualinvoke this.<org.h2.command.Parser: long readPrecision(int)>(t);
+
+        $stack95 = type#23.<org.h2.value.DataType: long minPrecision>;
+
+        $stack96 = precision cmp $stack95;
+
+        $i4 = (int) $stack96;
+
+        if $i4 >= 0 goto label70;
+
+        $stack128 = staticinvoke <org.h2.command.Parser: org.h2.message.DbException getInvalidPrecisionException(org.h2.value.DataType,long)>(type#23, precision);
+
+        throw $stack128;
+
+     label70:
+        $stack97 = type#23.<org.h2.value.DataType: long maxPrecision>;
+
+        $stack98 = precision cmp $stack97;
+
+        $i5 = (int) $stack98;
+
+        if $i5 <= 0 goto label74;
+
+        $stack118 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack119 = virtualinvoke $stack118.<org.h2.engine.SessionLocal: boolean isQuirksMode()>();
+
+        if $stack119 != 0 goto label71;
+
+        $stack123 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack124 = virtualinvoke $stack123.<org.h2.engine.SessionLocal: boolean isTruncateLargeLength()>();
+
+        if $stack124 == false goto label73;
+
+     label71:
+        $stack120 = type#23.<org.h2.value.DataType: int type>;
+
+        lookupswitch($stack120)
+        {
+            case 1: goto label72;
+            case 2: goto label72;
+            case 4: goto label72;
+            case 5: goto label72;
+            case 6: goto label72;
+            case 35: goto label72;
+            case 38: goto label72;
+            default: goto label73;
+        };
+
+     label72:
+        precision = type#23.<org.h2.value.DataType: long maxPrecision>;
+
+        goto label74;
+
+     label73:
+        $stack122 = staticinvoke <org.h2.command.Parser: org.h2.message.DbException getInvalidPrecisionException(org.h2.value.DataType,long)>(type#23, precision);
+
+        throw $stack122;
+
+     label74:
+        $stack99 = type#23.<org.h2.value.DataType: boolean supportsScale>;
+
+        if $stack99 == false goto label78;
+
+        $stack100 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack100 == false goto label78;
+
+        scale = virtualinvoke this.<org.h2.command.Parser: int readInt()>();
+
+        $stack101 = type#23.<org.h2.value.DataType: int minScale>;
+
+        if scale < $stack101 goto label75;
+
+        $stack109 = type#23.<org.h2.value.DataType: int maxScale>;
+
+        if scale <= $stack109 goto label78;
+
+     label75:
+        $stack102 = newarray (java.lang.String)[3];
+
+        $stack103 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>(scale);
+
+        $stack102[0] = $stack103;
+
+        $stack104 = type#23.<org.h2.value.DataType: int minScale>;
+
+        $stack105 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack104);
+
+        $stack102[1] = $stack105;
+
+        $stack106 = type#23.<org.h2.value.DataType: int maxScale>;
+
+        $stack107 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack106);
+
+        $stack102[2] = $stack107;
+
+        $stack108 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90151, $stack102);
+
+        throw $stack108;
+
+     label76:
+        scale = virtualinvoke this.<org.h2.command.Parser: int readInt()>();
+
+        $stack76 = type#23.<org.h2.value.DataType: int minScale>;
+
+        if scale < $stack76 goto label77;
+
+        $stack84 = type#23.<org.h2.value.DataType: int maxScale>;
+
+        if scale <= $stack84 goto label78;
+
+     label77:
+        $stack77 = newarray (java.lang.String)[3];
+
+        $stack78 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>(scale);
+
+        $stack77[0] = $stack78;
+
+        $stack79 = type#23.<org.h2.value.DataType: int minScale>;
+
+        $stack80 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack79);
+
+        $stack77[1] = $stack80;
+
+        $stack81 = type#23.<org.h2.value.DataType: int maxScale>;
+
+        $stack82 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack81);
+
+        $stack77[2] = $stack82;
+
+        $stack83 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90151, $stack77);
+
+        throw $stack83;
+
+     label78:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+     label79:
+        $stack51 = $stack151.<org.h2.engine.Mode: boolean allNumericTypesHavePrecision>;
+
+        if $stack51 == false goto label82;
+
+        $stack62 = type#23.<org.h2.value.DataType: int type>;
+
+        $stack63 = staticinvoke <org.h2.value.DataType: boolean isNumericType(int)>($stack62);
+
+        if $stack63 != 0 goto label80;
+
+        $stack70 = type#23.<org.h2.value.DataType: int type>;
+
+        if $stack70 != 8 goto label82;
+
+     label80:
+        $stack64 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(105);
+
+        if $stack64 == false goto label81;
+
+        virtualinvoke this.<org.h2.command.Parser: int readNonNegativeInt()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+     label81:
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("UNSIGNED");
+
+     label82:
+        $stack52 = $stack151.<org.h2.engine.Mode: boolean forBitData>;
+
+        if $stack52 == false goto label83;
+
+        $stack54 = staticinvoke <org.h2.value.DataType: boolean isStringType(int)>(t);
+
+        if $stack54 == false goto label83;
+
+        $stack59 = newarray (java.lang.Object)[3];
+
+        $stack60 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(33);
+
+        $stack59[0] = $stack60;
+
+        $stack59[1] = "BIT";
+
+        $stack59[2] = "DATA";
+
+        $stack61 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.Object[])>($stack59);
+
+        if $stack61 == false goto label83;
+
+        t = 6;
+
+        staticinvoke <org.h2.value.DataType: org.h2.value.DataType getDataType(int)>(6);
+
+     label83:
+        $stack53 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(t, precision, scale, null);
+
+        return $stack53;
+    }

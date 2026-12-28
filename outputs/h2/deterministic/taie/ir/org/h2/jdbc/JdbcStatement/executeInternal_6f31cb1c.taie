@@ -1,0 +1,69 @@
+%ci0 = 0
+%ci1 = 1
+%ci4 = 4
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[3@L238] %v14 = invokevirtual this.getClass()
+%c13 = org.h2.jdbc.JdbcStatement.class
+if (%v14 == %c13) goto 9
+%c15 = 90130
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[7@L239] %v16 = invokestatic org.h2.message.DbException.get(%c15)
+throw %v16
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[9@L241] id = invokestatic org.h2.jdbc.JdbcStatement.getNextId(%ci4)
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[10@L242] invokevirtual this.checkClosed()
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[11@L243] invokevirtual this.closeOldResultSet()
+%v19 = this.<org.h2.jdbc.JdbcStatement: boolean escapeProcessing>
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[13@L244] sql#1 = invokestatic org.h2.jdbc.JdbcConnection.translateSQL(sql, %v19)
+%v21 = this.<org.h2.jdbc.JdbcStatement: org.h2.jdbc.JdbcConnection conn>
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[15@L245] command = invokevirtual %v21.prepareCommand(sql#1)
+lazy = %ci0
+session = this.<org.h2.jdbc.JdbcStatement: org.h2.engine.Session session>
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[18@L249] invokevirtual session.lock()
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[19@L251] invokevirtual this.setExecutingStatement(command)
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[20@L253] %v25 = invokeinterface command.isQuery()
+if (%v25 == %ci0) goto 44
+returnsResultSet = %ci1
+%v28 = this.<org.h2.jdbc.JdbcStatement: int resultSetType>
+%c27 = 1003
+if (%v28 == %c27) goto 28
+scrollable = %ci1
+goto 29
+scrollable = %ci0
+%v31 = this.<org.h2.jdbc.JdbcStatement: int resultSetConcurrency>
+%c30 = 1008
+if (%v31 != %c30) goto 34
+updatable = %ci1
+goto 35
+updatable = %ci0
+%v33 = this.<org.h2.jdbc.JdbcStatement: long maxRows>
+%v34 = this.<org.h2.jdbc.JdbcStatement: int fetchSize>
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[37@L257] result = invokeinterface command.executeQuery(%v33, %v34, scrollable)
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[38@L258] lazy = invokeinterface result.isLazy()
+%v36 = new org.h2.jdbc.JdbcResultSet
+%v37 = this.<org.h2.jdbc.JdbcStatement: org.h2.jdbc.JdbcConnection conn>
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[41@L259] invokespecial %v36.<init>(%v37, this, command, result, id, scrollable, updatable, %ci0)
+this.<org.h2.jdbc.JdbcStatement: org.h2.jdbc.JdbcResultSet resultSet> = %v36
+goto 54
+returnsResultSet = %ci0
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[45@L262] result#1 = invokeinterface command.executeUpdate(generatedKeysRequest)
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[46@L263] %v39 = invokevirtual result#1.getUpdateCount()
+this.<org.h2.jdbc.JdbcStatement: long updateCount> = %v39
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[48@L264] gk = invokevirtual result#1.getGeneratedKeys()
+if (gk == $null) goto 54
+%v42 = new org.h2.jdbc.JdbcResultSet
+%v43 = this.<org.h2.jdbc.JdbcStatement: org.h2.jdbc.JdbcConnection conn>
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[52@L266] invokespecial %v42.<init>(%v43, this, command, gk, id, %ci1, %ci0, %ci0)
+this.<org.h2.jdbc.JdbcStatement: org.h2.jdbc.JdbcResultSet generatedKeys> = %v42
+if (lazy != %ci0) goto 61
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[55@L271] invokevirtual this.setExecutingStatement($null)
+goto 61
+catch %v44
+if (lazy != %ci0) goto 60
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[59@L271] invokevirtual this.setExecutingStatement($null)
+throw %v44
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[61@L275] invokevirtual session.unlock()
+goto 66
+catch %v45
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[64@L275] invokevirtual session.unlock()
+throw %v45
+if (lazy != %ci0) goto 68
+<org.h2.jdbc.JdbcStatement: boolean executeInternal(java.lang.String,java.lang.Object)>[67@L278] invokeinterface command.close()
+return returnsResultSet

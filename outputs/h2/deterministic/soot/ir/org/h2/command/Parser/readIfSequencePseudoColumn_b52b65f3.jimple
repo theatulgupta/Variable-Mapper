@@ -1,0 +1,64 @@
+    private org.h2.expression.SequenceValue readIfSequencePseudoColumn(java.lang.String, java.lang.String)
+    {
+        org.h2.engine.SessionLocal $stack10;
+        org.h2.command.Prepared $stack9;
+        org.h2.command.Parser this;
+        org.h2.schema.Sequence sequence;
+        org.h2.expression.SequenceValue $stack7, $stack8;
+        java.lang.String objectName, schema;
+        boolean $stack4, $stack5;
+
+        this := @this: org.h2.command.Parser;
+
+        schema := @parameter0: java.lang.String;
+
+        objectName := @parameter1: java.lang.String;
+
+        if schema != null goto label1;
+
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        schema = virtualinvoke $stack10.<org.h2.engine.SessionLocal: java.lang.String getCurrentSchemaName()>();
+
+     label1:
+        $stack4 = virtualinvoke this.<org.h2.command.Parser: boolean isTokenCompat(java.lang.String)>("NEXTVAL");
+
+        if $stack4 == false goto label3;
+
+        sequence = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Sequence findSequence(java.lang.String,java.lang.String)>(schema, objectName);
+
+        if sequence == null goto label2;
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack8 = new org.h2.expression.SequenceValue;
+
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Prepared getCurrentPreparedOrSelect()>();
+
+        specialinvoke $stack8.<org.h2.expression.SequenceValue: void <init>(org.h2.schema.Sequence,org.h2.command.Prepared)>(sequence, $stack9);
+
+        return $stack8;
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack5 = virtualinvoke this.<org.h2.command.Parser: boolean isTokenCompat(java.lang.String)>("CURRVAL");
+
+        if $stack5 == false goto label4;
+
+        sequence = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Sequence findSequence(java.lang.String,java.lang.String)>(schema, objectName);
+
+        if sequence == null goto label4;
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack7 = new org.h2.expression.SequenceValue;
+
+        specialinvoke $stack7.<org.h2.expression.SequenceValue: void <init>(org.h2.schema.Sequence)>(sequence);
+
+        return $stack7;
+
+     label4:
+        return null;
+    }

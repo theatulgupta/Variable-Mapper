@@ -1,0 +1,72 @@
+    private void processTransportWork()
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.engine.impl.ReceiverImpl $stack8;
+        org.apache.qpid.proton.engine.impl.SenderImpl $stack11;
+        org.apache.qpid.proton.engine.impl.DeliveryImpl delivery;
+        org.apache.qpid.proton.engine.impl.LinkImpl link;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack3, $stack6;
+        boolean $stack4, $stack5, $stack7, $stack9, $stack12;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        $stack3 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack3 == null goto label6;
+
+        $stack4 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent>;
+
+        if $stack4 == false goto label6;
+
+        $stack5 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>;
+
+        if $stack5 != 0 goto label6;
+
+        $stack6 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        delivery = virtualinvoke $stack6.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl getTransportWorkHead()>();
+
+     label1:
+        if delivery == null goto label6;
+
+        link = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.LinkImpl getLink()>();
+
+        $stack7 = link instanceof org.apache.qpid.proton.engine.impl.SenderImpl;
+
+        if $stack7 == false goto label3;
+
+        $stack11 = (org.apache.qpid.proton.engine.impl.SenderImpl) link;
+
+        $stack12 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean processTransportWorkSender(org.apache.qpid.proton.engine.impl.DeliveryImpl,org.apache.qpid.proton.engine.impl.SenderImpl)>(delivery, $stack11);
+
+        if $stack12 == false goto label2;
+
+        delivery = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl clearTransportWork()>();
+
+        goto label5;
+
+     label2:
+        delivery = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl getTransportWorkNext()>();
+
+        goto label5;
+
+     label3:
+        $stack8 = (org.apache.qpid.proton.engine.impl.ReceiverImpl) link;
+
+        $stack9 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean processTransportWorkReceiver(org.apache.qpid.proton.engine.impl.DeliveryImpl,org.apache.qpid.proton.engine.impl.ReceiverImpl)>(delivery, $stack8);
+
+        if $stack9 == false goto label4;
+
+        delivery = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl clearTransportWork()>();
+
+        goto label5;
+
+     label4:
+        delivery = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl getTransportWorkNext()>();
+
+     label5:
+        goto label1;
+
+     label6:
+        return;
+    }

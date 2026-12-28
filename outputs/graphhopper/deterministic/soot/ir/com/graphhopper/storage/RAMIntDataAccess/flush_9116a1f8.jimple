@@ -1,0 +1,140 @@
+    public void flush()
+    {
+        java.lang.Throwable $stack30, $stack31;
+        java.io.RandomAccessFile $stack11;
+        byte[] byteArea;
+        java.lang.IllegalStateException $stack25;
+        int[][] $stack14, $stack16;
+        long len;
+        com.graphhopper.util.BitUtil $stack22;
+        int[] area;
+        int $stack13, $stack15, intLen, $stack17, $stack20, $stack21, s, i;
+        java.lang.String $stack12, $stack28, $stack29;
+        boolean $stack9, $stack10;
+        com.graphhopper.storage.RAMIntDataAccess this;
+        java.lang.RuntimeException $stack27;
+        java.lang.Exception $stack26;
+
+        this := @this: com.graphhopper.storage.RAMIntDataAccess;
+
+        $stack9 = this.<com.graphhopper.storage.RAMIntDataAccess: boolean closed>;
+
+        if $stack9 == false goto label01;
+
+        $stack25 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack25.<java.lang.IllegalStateException: void <init>(java.lang.String)>("already closed");
+
+        throw $stack25;
+
+     label01:
+        $stack10 = this.<com.graphhopper.storage.RAMIntDataAccess: boolean store>;
+
+        if $stack10 != 0 goto label02;
+
+        return;
+
+     label02:
+        $stack11 = new java.io.RandomAccessFile;
+
+        $stack12 = virtualinvoke this.<com.graphhopper.storage.RAMIntDataAccess: java.lang.String getFullName()>();
+
+        specialinvoke $stack11.<java.io.RandomAccessFile: void <init>(java.lang.String,java.lang.String)>($stack12, "rw");
+
+     label03:
+        len = virtualinvoke this.<com.graphhopper.storage.RAMIntDataAccess: long getCapacity()>();
+
+        $stack13 = this.<com.graphhopper.storage.RAMIntDataAccess: int segmentSizeInBytes>;
+
+        virtualinvoke this.<com.graphhopper.storage.RAMIntDataAccess: void writeHeader(java.io.RandomAccessFile,long,int)>($stack11, len, $stack13);
+
+        virtualinvoke $stack11.<java.io.RandomAccessFile: void seek(long)>(100L);
+
+        s = 0;
+
+     label04:
+        $stack14 = this.<com.graphhopper.storage.RAMIntDataAccess: int[][] segments>;
+
+        $stack15 = lengthof $stack14;
+
+        if s >= $stack15 goto label07;
+
+        $stack16 = this.<com.graphhopper.storage.RAMIntDataAccess: int[][] segments>;
+
+        area = $stack16[s];
+
+        intLen = lengthof area;
+
+        $stack17 = intLen * 4;
+
+        byteArea = newarray (byte)[$stack17];
+
+        i = 0;
+
+     label05:
+        if i >= intLen goto label06;
+
+        $stack22 = this.<com.graphhopper.storage.RAMIntDataAccess: com.graphhopper.util.BitUtil bitUtil>;
+
+        $stack21 = area[i];
+
+        $stack20 = i * 4;
+
+        virtualinvoke $stack22.<com.graphhopper.util.BitUtil: void fromInt(byte[],int,int)>(byteArea, $stack21, $stack20);
+
+        i = i + 1;
+
+        goto label05;
+
+     label06:
+        virtualinvoke $stack11.<java.io.RandomAccessFile: void write(byte[])>(byteArea);
+
+        s = s + 1;
+
+        goto label04;
+
+     label07:
+        virtualinvoke $stack11.<java.io.RandomAccessFile: void close()>();
+
+        goto label13;
+
+     label08:
+        $stack31 := @caughtexception;
+
+     label09:
+        virtualinvoke $stack11.<java.io.RandomAccessFile: void close()>();
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack30 := @caughtexception;
+
+        virtualinvoke $stack31.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack30);
+
+     label12:
+        throw $stack31;
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack26 := @caughtexception;
+
+        $stack27 = new java.lang.RuntimeException;
+
+        $stack28 = virtualinvoke this.<com.graphhopper.storage.RAMIntDataAccess: java.lang.String toString()>();
+
+        $stack29 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack28) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Couldn\'t store integers to \u0001");
+
+        specialinvoke $stack27.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack29, $stack26);
+
+        throw $stack27;
+
+     label15:
+        return;
+
+        catch java.lang.Throwable from label03 to label07 with label08;
+        catch java.lang.Throwable from label09 to label10 with label11;
+        catch java.lang.Exception from label02 to label13 with label14;
+    }

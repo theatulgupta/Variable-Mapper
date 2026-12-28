@@ -1,0 +1,92 @@
+    public static java.sql.Timestamp toTimestamp(org.h2.engine.CastDataProvider, java.util.TimeZone, org.h2.value.Value)
+    {
+        long $stack9, $stack10, $stack11, $stack12, $stack15, $stack16, $stack17, $stack18, $stack21, $stack22, $stack23, $stack29, timeNanos;
+        int $stack7, $stack13, $stack14, $stack19, $stack24;
+        org.h2.value.ValueTimestampTimeZone v;
+        org.h2.value.Value value;
+        java.util.TimeZone timeZone;
+        java.sql.Timestamp $stack8, $stack20;
+        org.h2.value.TypeInfo $stack25;
+        org.h2.engine.CastDataProvider provider;
+        org.h2.value.ValueTimestamp $stack27;
+
+        provider := @parameter0: org.h2.engine.CastDataProvider;
+
+        timeZone := @parameter1: java.util.TimeZone;
+
+        value := @parameter2: org.h2.value.Value;
+
+        $stack7 = virtualinvoke value.<org.h2.value.Value: int getValueType()>();
+
+        lookupswitch($stack7)
+        {
+            case 0: goto label1;
+            case 20: goto label3;
+            case 21: goto label4;
+            default: goto label2;
+        };
+
+     label1:
+        return null;
+
+     label2:
+        $stack25 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_TIMESTAMP>;
+
+        value = virtualinvoke value.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack25, provider);
+
+     label3:
+        $stack27 = (org.h2.value.ValueTimestamp) value;
+
+        $stack29 = virtualinvoke $stack27.<org.h2.value.ValueTimestamp: long getTimeNanos()>();
+
+        $stack20 = new java.sql.Timestamp;
+
+        $stack21 = virtualinvoke $stack27.<org.h2.value.ValueTimestamp: long getDateValue()>();
+
+        $stack22 = staticinvoke <org.h2.util.LegacyDateTimeUtils: long getMillis(org.h2.engine.CastDataProvider,java.util.TimeZone,long,long)>(provider, timeZone, $stack21, $stack29);
+
+        specialinvoke $stack20.<java.sql.Timestamp: void <init>(long)>($stack22);
+
+        $stack23 = $stack29 % 1000000000L;
+
+        $stack24 = (int) $stack23;
+
+        virtualinvoke $stack20.<java.sql.Timestamp: void setNanos(int)>($stack24);
+
+        return $stack20;
+
+     label4:
+        v = (org.h2.value.ValueTimestampTimeZone) value;
+
+        timeNanos = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        $stack8 = new java.sql.Timestamp;
+
+        $stack9 = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        $stack10 = staticinvoke <org.h2.util.DateTimeUtils: long absoluteDayFromDateValue(long)>($stack9);
+
+        $stack12 = $stack10 * 86400000L;
+
+        $stack11 = timeNanos / 1000000L;
+
+        $stack16 = $stack12 + $stack11;
+
+        $stack13 = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack14 = $stack13 * 1000;
+
+        $stack15 = (long) $stack14;
+
+        $stack17 = $stack16 - $stack15;
+
+        specialinvoke $stack8.<java.sql.Timestamp: void <init>(long)>($stack17);
+
+        $stack18 = timeNanos % 1000000000L;
+
+        $stack19 = (int) $stack18;
+
+        virtualinvoke $stack8.<java.sql.Timestamp: void setNanos(int)>($stack19);
+
+        return $stack8;
+    }

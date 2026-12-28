@@ -1,0 +1,46 @@
+    private boolean isUndoEmpty()
+    {
+        org.h2.mvstore.tx.VersionedBitSet openTrans;
+        org.h2.mvstore.MVMap[] $stack6;
+        java.util.concurrent.atomic.AtomicReference $stack4;
+        org.h2.mvstore.MVMap undoLog;
+        int $stack7, i;
+        org.h2.mvstore.tx.TransactionStore this;
+        java.lang.Object $stack5;
+        boolean $stack9;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        $stack4 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>;
+
+        $stack5 = virtualinvoke $stack4.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        openTrans = (org.h2.mvstore.tx.VersionedBitSet) $stack5;
+
+        i = virtualinvoke openTrans.<org.h2.mvstore.tx.VersionedBitSet: int nextSetBit(int)>(0);
+
+     label1:
+        if i < 0 goto label3;
+
+        $stack6 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        undoLog = $stack6[i];
+
+        if undoLog == null goto label2;
+
+        $stack9 = virtualinvoke undoLog.<org.h2.mvstore.MVMap: boolean isEmpty()>();
+
+        if $stack9 != 0 goto label2;
+
+        return 0;
+
+     label2:
+        $stack7 = i + 1;
+
+        i = virtualinvoke openTrans.<org.h2.mvstore.tx.VersionedBitSet: int nextSetBit(int)>($stack7);
+
+        goto label1;
+
+     label3:
+        return 1;
+    }

@@ -1,0 +1,241 @@
+    public static java.lang.Class loadUserClass(java.lang.String)
+    {
+        org.h2.message.DbException $stack20, $stack41, $stack44, $stack47, $stack54;
+        java.lang.Thread $stack49;
+        boolean $stack10, $stack15, $stack18, $stack21, $stack30, $stack31, allowAll, s_1#7, $stack12;
+        java.lang.Exception $stack45, $stack52;
+        java.lang.ClassLoader $stack50;
+        java.lang.Object[] $stack28;
+        java.lang.Error $stack39;
+        java.lang.String[] $stack27, $stack29, $stack40, $stack43, $stack46, $stack53, s_2, prefixes;
+        java.util.ArrayList $stack11, $u0;
+        java.util.HashSet $stack9, $stack17, $u1;
+        int l6, $stack35, $stack36, l7, allowAll#9, classNames, $i0;
+        java.lang.String className, p, $stack37, s_1, s_2#11;
+        java.lang.NoClassDefFoundError $stack42;
+        org.h2.util.Utils$ClassFactory prefixes#21;
+        java.util.Iterator $stack19;
+        java.lang.Class $stack13, $stack51, allowAll#22;
+        java.lang.Object $stack14;
+        java.lang.ClassNotFoundException $stack48;
+
+        className := @parameter0: java.lang.String;
+
+        $stack9 = <org.h2.util.JdbcUtils: java.util.HashSet allowedClassNames>;
+
+        if $stack9 != null goto label06;
+
+        s_1 = <org.h2.engine.SysProperties: java.lang.String ALLOWED_CLASSES>;
+
+        $u0 = new java.util.ArrayList;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>()>();
+
+        allowAll = 0;
+
+        $u1 = new java.util.HashSet;
+
+        specialinvoke $u1.<java.util.HashSet: void <init>()>();
+
+        s_2 = staticinvoke <org.h2.util.StringUtils: java.lang.String[] arraySplit(java.lang.String,char,boolean)>(s_1, 44, 1);
+
+        l6 = lengthof s_2;
+
+        l7 = 0;
+
+     label01:
+        if l7 >= l6 goto label05;
+
+        p = s_2[l7];
+
+        $stack30 = virtualinvoke p.<java.lang.String: boolean equals(java.lang.Object)>("*");
+
+        if $stack30 == false goto label02;
+
+        allowAll = 1;
+
+        goto label04;
+
+     label02:
+        $stack31 = virtualinvoke p.<java.lang.String: boolean endsWith(java.lang.String)>("*");
+
+        if $stack31 == false goto label03;
+
+        $stack35 = virtualinvoke p.<java.lang.String: int length()>();
+
+        $stack36 = $stack35 - 1;
+
+        $stack37 = virtualinvoke p.<java.lang.String: java.lang.String substring(int,int)>(0, $stack36);
+
+        virtualinvoke $u0.<java.util.ArrayList: boolean add(java.lang.Object)>($stack37);
+
+        goto label04;
+
+     label03:
+        virtualinvoke $u1.<java.util.HashSet: boolean add(java.lang.Object)>(p);
+
+     label04:
+        l7 = l7 + 1;
+
+        goto label01;
+
+     label05:
+        $stack27 = newarray (java.lang.String)[0];
+
+        $stack28 = virtualinvoke $u0.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack27);
+
+        $stack29 = (java.lang.String[]) $stack28;
+
+        <org.h2.util.JdbcUtils: java.lang.String[] allowedClassNamePrefixes> = $stack29;
+
+        <org.h2.util.JdbcUtils: boolean allowAllClasses> = allowAll;
+
+        <org.h2.util.JdbcUtils: java.util.HashSet allowedClassNames> = $u1;
+
+     label06:
+        $stack10 = <org.h2.util.JdbcUtils: boolean allowAllClasses>;
+
+        if $stack10 != 0 goto label10;
+
+        $stack17 = <org.h2.util.JdbcUtils: java.util.HashSet allowedClassNames>;
+
+        $stack18 = virtualinvoke $stack17.<java.util.HashSet: boolean contains(java.lang.Object)>(className);
+
+        if $stack18 != 0 goto label10;
+
+        s_1#7 = 0;
+
+        prefixes = <org.h2.util.JdbcUtils: java.lang.String[] allowedClassNamePrefixes>;
+
+        allowAll#9 = lengthof prefixes;
+
+        classNames = 0;
+
+     label07:
+        if classNames >= allowAll#9 goto label09;
+
+        s_2#11 = prefixes[classNames];
+
+        $stack21 = virtualinvoke className.<java.lang.String: boolean startsWith(java.lang.String)>(s_2#11);
+
+        if $stack21 == false goto label08;
+
+        s_1#7 = 1;
+
+        goto label09;
+
+     label08:
+        classNames = classNames + 1;
+
+        goto label07;
+
+     label09:
+        if s_1#7 != 0 goto label10;
+
+        $stack20 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90134, className);
+
+        throw $stack20;
+
+     label10:
+        $stack11 = <org.h2.util.JdbcUtils: java.util.ArrayList userClassFactories>;
+
+        $stack19 = virtualinvoke $stack11.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label11:
+        $stack12 = interfaceinvoke $stack19.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label17;
+
+        $stack14 = interfaceinvoke $stack19.<java.util.Iterator: java.lang.Object next()>();
+
+        prefixes#21 = (org.h2.util.Utils$ClassFactory) $stack14;
+
+        $stack15 = interfaceinvoke prefixes#21.<org.h2.util.Utils$ClassFactory: boolean match(java.lang.String)>(className);
+
+        if $stack15 == false goto label16;
+
+     label12:
+        allowAll#22 = interfaceinvoke prefixes#21.<org.h2.util.Utils$ClassFactory: java.lang.Class loadClass(java.lang.String)>(className);
+
+        if allowAll#22 == null goto label14;
+
+     label13:
+        return allowAll#22;
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack52 := @caughtexception;
+
+        $stack53 = newarray (java.lang.String)[1];
+
+        $stack53[0] = className;
+
+        $stack54 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90086, $stack52, $stack53);
+
+        throw $stack54;
+
+     label16:
+        goto label11;
+
+     label17:
+        $stack13 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>(className);
+
+     label18:
+        return $stack13;
+
+     label19:
+        $stack48 := @caughtexception;
+
+     label20:
+        $stack49 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        $stack50 = virtualinvoke $stack49.<java.lang.Thread: java.lang.ClassLoader getContextClassLoader()>();
+
+        $stack51 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String,boolean,java.lang.ClassLoader)>(className, 1, $stack50);
+
+     label21:
+        return $stack51;
+
+     label22:
+        $stack45 := @caughtexception;
+
+        $stack46 = newarray (java.lang.String)[1];
+
+        $stack46[0] = className;
+
+        $stack47 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90086, $stack48, $stack46);
+
+        throw $stack47;
+
+     label23:
+        $stack42 := @caughtexception;
+
+        $stack43 = newarray (java.lang.String)[1];
+
+        $stack43[0] = className;
+
+        $stack44 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90086, $stack42, $stack43);
+
+        throw $stack44;
+
+     label24:
+        $stack39 := @caughtexception;
+
+        $stack40 = newarray (java.lang.String)[1];
+
+        $stack40[0] = className;
+
+        $i0 = (int) 50000;
+
+        $stack41 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>($i0, $stack39, $stack40);
+
+        throw $stack41;
+
+        catch java.lang.Exception from label12 to label13 with label15;
+        catch java.lang.ClassNotFoundException from label17 to label18 with label19;
+        catch java.lang.Exception from label20 to label21 with label22;
+        catch java.lang.NoClassDefFoundError from label17 to label18 with label23;
+        catch java.lang.Error from label17 to label18 with label24;
+    }

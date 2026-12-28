@@ -1,0 +1,29 @@
+%ci0 = 0
+%ci1 = 1
+%v8 = this.<org.h2.command.query.Select: java.util.ArrayList topFilters>
+%v9 = newarray org.h2.table.TableFilter[%ci0]
+<org.h2.command.query.Select: double preparePlan(boolean)>[4@L1435] %v10 = invokevirtual %v8.toArray(%v9)
+topArray = (org.h2.table.TableFilter[]) %v10
+%v12 = topArray.length
+$5 = %ci0
+if ($5 >= %v12) goto 15
+t = topArray[$5]
+<org.h2.command.query.Select: double preparePlan(boolean)>[10@L1437] invokevirtual t.createIndexConditions()
+%v14 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>
+<org.h2.command.query.Select: double preparePlan(boolean)>[12@L1438] invokevirtual t.setFullCondition(%v14)
+$5 = $5 + %ci1
+goto 8
+optimizer = new org.h2.command.query.Optimizer
+%v17 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>
+%v18 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>
+<org.h2.command.query.Select: double preparePlan(boolean)>[18@L1441] invokespecial optimizer.<init>(topArray, %v17, %v18)
+<org.h2.command.query.Select: double preparePlan(boolean)>[19@L1442] invokevirtual optimizer.optimize(parse, %ci1)
+<org.h2.command.query.Select: double preparePlan(boolean)>[20@L1443] %v19 = invokevirtual optimizer.getTopFilter()
+this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter> = %v19
+<org.h2.command.query.Select: double preparePlan(boolean)>[22@L1444] planCost = invokevirtual optimizer.getCost()
+%v21 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>
+<org.h2.command.query.Select: double preparePlan(boolean)>[24@L1446] invokevirtual this.setEvaluatableRecursive(%v21)
+if (parse != %ci0) goto 28
+%v22 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>
+<org.h2.command.query.Select: double preparePlan(boolean)>[27@L1449] invokevirtual %v22.prepare()
+return planCost

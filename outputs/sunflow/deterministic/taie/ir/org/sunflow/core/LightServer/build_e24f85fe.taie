@@ -1,0 +1,143 @@
+%ci0 = 0
+%ci1 = 1
+%c8 = "depths.diffuse"
+%v7 = this.<org.sunflow.core.LightServer: int maxDiffuseDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[4@L64] %v9 = invokevirtual options.getInt(%c8, %v7)
+this.<org.sunflow.core.LightServer: int maxDiffuseDepth> = %v9
+%c11 = "depths.reflection"
+%v10 = this.<org.sunflow.core.LightServer: int maxReflectionDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[8@L65] %v12 = invokevirtual options.getInt(%c11, %v10)
+this.<org.sunflow.core.LightServer: int maxReflectionDepth> = %v12
+%c14 = "depths.refraction"
+%v13 = this.<org.sunflow.core.LightServer: int maxRefractionDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[12@L66] %v15 = invokevirtual options.getInt(%c14, %v13)
+this.<org.sunflow.core.LightServer: int maxRefractionDepth> = %v15
+%c17 = "gi.engine"
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[15@L67] giEngineType = invokevirtual options.getString(%c17, $null)
+%v19 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins giEnginePlugins>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[17@L68] %v20 = invokevirtual %v19.createObject(giEngineType)
+%v21 = (org.sunflow.core.GIEngine) %v20
+this.<org.sunflow.core.LightServer: org.sunflow.core.GIEngine giEngine> = %v21
+%c22 = "caustics"
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[21@L69] caustics = invokevirtual options.getString(%c22, $null)
+%v24 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins causticPhotonMapPlugins>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[23@L70] %v25 = invokevirtual %v24.createObject(caustics)
+%v26 = (org.sunflow.core.CausticPhotonMapInterface) %v25
+this.<org.sunflow.core.LightServer: org.sunflow.core.CausticPhotonMapInterface causticPhotonMap> = %v26
+%v28 = this.<org.sunflow.core.LightServer: int maxDiffuseDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[27@L73] %v29 = invokestatic java.lang.Math.max(%ci0, %v28)
+this.<org.sunflow.core.LightServer: int maxDiffuseDepth> = %v29
+%v30 = this.<org.sunflow.core.LightServer: int maxReflectionDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[30@L74] %v31 = invokestatic java.lang.Math.max(%ci0, %v30)
+this.<org.sunflow.core.LightServer: int maxReflectionDepth> = %v31
+%v32 = this.<org.sunflow.core.LightServer: int maxRefractionDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[33@L75] %v33 = invokestatic java.lang.Math.max(%ci0, %v32)
+this.<org.sunflow.core.LightServer: int maxRefractionDepth> = %v33
+t = new org.sunflow.system.Timer
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[36@L77] invokespecial t.<init>()
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[37@L78] invokevirtual t.start()
+numLightSamples = %ci0
+i = %ci0
+%v35 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v36 = %v35.length
+if (i >= %v36) goto 49
+%v37 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v38 = %v37[i]
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[45@L82] %v39 = invokeinterface %v38.getNumSamples()
+numLightSamples = numLightSamples + %v39
+i = i + %ci1
+goto 40
+%v41 = this.<org.sunflow.core.LightServer: org.sunflow.core.GIEngine giEngine>
+if (%v41 == $null) goto 56
+%v42 = this.<org.sunflow.core.LightServer: org.sunflow.core.GIEngine giEngine>
+%v43 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[53@L85] %v44 = invokeinterface %v42.init(options, %v43)
+if (%v44 != %ci0) goto 56
+return %ci0
+%v46 = this.<org.sunflow.core.LightServer: org.sunflow.core.CausticPhotonMapInterface causticPhotonMap>
+%c45 = "caustic"
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[58@L89] %v47 = invokevirtual this.calculatePhotons(%v46, %c45, %ci0, options)
+if (%v47 != %ci0) goto 61
+return %ci0
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[61@L91] invokevirtual t.end()
+%v48 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c50 = "Light Server stats:"
+%v49 = newarray java.lang.Object[%ci0]
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[65@L92] invokestatic org.sunflow.system.UI.printInfo(%v48, %c50, %v49)
+%v51 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c56 = "  * Light sources found: %d"
+%v52 = newarray java.lang.Object[%ci1]
+%v53 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v54 = %v53.length
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[71@L93] %v55 = invokestatic java.lang.Integer.valueOf(%v54)
+%v52[%ci0] = %v55
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[73@L93] invokestatic org.sunflow.system.UI.printInfo(%v51, %c56, %v52)
+%v57 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c60 = "  * Light samples:       %d"
+%v58 = newarray java.lang.Object[%ci1]
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[77@L94] %v59 = invokestatic java.lang.Integer.valueOf(numLightSamples)
+%v58[%ci0] = %v59
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[79@L94] invokestatic org.sunflow.system.UI.printInfo(%v57, %c60, %v58)
+%v61 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c63 = "  * Max raytrace depth:"
+%v62 = newarray java.lang.Object[%ci0]
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[83@L95] invokestatic org.sunflow.system.UI.printInfo(%v61, %c63, %v62)
+%v64 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c68 = "      - Diffuse          %d"
+%v65 = newarray java.lang.Object[%ci1]
+%v66 = this.<org.sunflow.core.LightServer: int maxDiffuseDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[88@L96] %v67 = invokestatic java.lang.Integer.valueOf(%v66)
+%v65[%ci0] = %v67
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[90@L96] invokestatic org.sunflow.system.UI.printInfo(%v64, %c68, %v65)
+%v69 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c73 = "      - Reflection       %d"
+%v70 = newarray java.lang.Object[%ci1]
+%v71 = this.<org.sunflow.core.LightServer: int maxReflectionDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[95@L97] %v72 = invokestatic java.lang.Integer.valueOf(%v71)
+%v70[%ci0] = %v72
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[97@L97] invokestatic org.sunflow.system.UI.printInfo(%v69, %c73, %v70)
+%v74 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c78 = "      - Refraction       %d"
+%v75 = newarray java.lang.Object[%ci1]
+%v76 = this.<org.sunflow.core.LightServer: int maxRefractionDepth>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[102@L98] %v77 = invokestatic java.lang.Integer.valueOf(%v76)
+%v75[%ci0] = %v77
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[104@L98] invokestatic org.sunflow.system.UI.printInfo(%v74, %c78, %v75)
+%v79 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c82 = "  * GI engine            %s"
+%v80 = newarray java.lang.Object[%ci1]
+if (giEngineType != $null) goto 111
+%v81 = "none"
+goto 112
+%v81 = giEngineType
+%v80[%ci0] = %v81
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[113@L99] invokestatic org.sunflow.system.UI.printInfo(%v79, %c82, %v80)
+%v83 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c86 = "  * Caustics:            %s"
+%v84 = newarray java.lang.Object[%ci1]
+if (caustics != $null) goto 120
+%v85 = "none"
+goto 121
+%v85 = caustics
+%v84[%ci0] = %v85
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[122@L100] invokestatic org.sunflow.system.UI.printInfo(%v83, %c86, %v84)
+%v87 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c90 = "  * Shader override:     %b"
+%v88 = newarray java.lang.Object[%ci1]
+%v89 = this.<org.sunflow.core.LightServer: org.sunflow.core.Shader shaderOverride>
+%v88[%ci0] = %v89
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[128@L101] invokestatic org.sunflow.system.UI.printInfo(%v87, %c90, %v88)
+%v91 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c95 = "  * Photon override:     %b"
+%v92 = newarray java.lang.Object[%ci1]
+%v93 = this.<org.sunflow.core.LightServer: boolean shaderOverridePhotons>
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[133@L102] %v94 = invokestatic java.lang.Boolean.valueOf(%v93)
+%v92[%ci0] = %v94
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[135@L102] invokestatic org.sunflow.system.UI.printInfo(%v91, %c95, %v92)
+%v96 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c99 = "  * Build time:          %s"
+%v97 = newarray java.lang.Object[%ci1]
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[139@L103] %v98 = invokevirtual t.toString()
+%v97[%ci0] = %v98
+<org.sunflow.core.LightServer: boolean build(org.sunflow.core.Options)>[141@L103] invokestatic org.sunflow.system.UI.printInfo(%v96, %c99, %v97)
+return %ci1

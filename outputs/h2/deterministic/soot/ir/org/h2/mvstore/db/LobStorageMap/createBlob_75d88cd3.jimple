@@ -1,0 +1,76 @@
+    private org.h2.value.ValueBlob createBlob(java.io.InputStream) throws java.io.IOException
+    {
+        byte[] streamStoreId;
+        long length, e;
+        org.h2.value.lob.LobDataDatabase $u1;
+        java.lang.Long $stack13;
+        org.h2.mvstore.MVMap $stack12, $stack17;
+        org.h2.engine.Database $stack21;
+        int $i0;
+        org.h2.mvstore.db.LobStorageMap this;
+        org.h2.mvstore.db.LobStorageMap$BlobReference $u0;
+        org.h2.value.ValueBlob $u2;
+        java.io.IOException $stack23;
+        java.lang.Exception $stack22;
+        org.h2.value.ValueNull $stack16;
+        org.h2.mvstore.StreamStore $stack10, $stack11;
+        java.io.InputStream in;
+
+        this := @this: org.h2.mvstore.db.LobStorageMap;
+
+        in := @parameter0: java.io.InputStream;
+
+     label1:
+        $stack10 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.StreamStore streamStore>;
+
+        streamStoreId = virtualinvoke $stack10.<org.h2.mvstore.StreamStore: byte[] put(java.io.InputStream)>(in);
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack22 := @caughtexception;
+
+        $stack23 = staticinvoke <org.h2.mvstore.DataUtils: java.io.IOException convertToIOException(java.lang.Throwable)>($stack22);
+
+        throw $stack23;
+
+     label4:
+        e = virtualinvoke this.<org.h2.mvstore.db.LobStorageMap: long generateLobId()>();
+
+        $stack11 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.StreamStore streamStore>;
+
+        length = virtualinvoke $stack11.<org.h2.mvstore.StreamStore: long length(byte[])>(streamStoreId);
+
+        $stack12 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>;
+
+        $stack13 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(e);
+
+        virtualinvoke $stack12.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack13, streamStoreId);
+
+        $u0 = new org.h2.mvstore.db.LobStorageMap$BlobReference;
+
+        specialinvoke $u0.<org.h2.mvstore.db.LobStorageMap$BlobReference: void <init>(byte[],long)>(streamStoreId, e);
+
+        $stack17 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap refMap>;
+
+        $stack16 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        virtualinvoke $stack17.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($u0, $stack16);
+
+        $u2 = new org.h2.value.ValueBlob;
+
+        $u1 = new org.h2.value.lob.LobDataDatabase;
+
+        $stack21 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.engine.Database database>;
+
+        $i0 = (int) -2;
+
+        specialinvoke $u1.<org.h2.value.lob.LobDataDatabase: void <init>(org.h2.store.DataHandler,int,long)>($stack21, $i0, e);
+
+        specialinvoke $u2.<org.h2.value.ValueBlob: void <init>(org.h2.value.lob.LobData,long)>($u1, length);
+
+        return $u2;
+
+        catch java.lang.Exception from label1 to label2 with label3;
+    }

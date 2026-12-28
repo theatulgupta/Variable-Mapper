@@ -1,0 +1,51 @@
+    org.h2.value.Value getValueWithFirstNullImpl(org.h2.value.Value)
+    {
+        org.h2.value.Value[] leftArray, rightArray;
+        org.h2.value.ValueCollectionBase r, this;
+        int leftLength, rightLength, len, i;
+        org.h2.value.Value v, v1, v2, c;
+
+        this := @this: org.h2.value.ValueCollectionBase;
+
+        v := @parameter0: org.h2.value.Value;
+
+        r = (org.h2.value.ValueCollectionBase) v;
+
+        leftArray = this.<org.h2.value.ValueCollectionBase: org.h2.value.Value[] values>;
+
+        rightArray = r.<org.h2.value.ValueCollectionBase: org.h2.value.Value[] values>;
+
+        leftLength = lengthof leftArray;
+
+        rightLength = lengthof rightArray;
+
+        len = staticinvoke <java.lang.Math: int min(int,int)>(leftLength, rightLength);
+
+        i = 0;
+
+     label1:
+        if i >= len goto label4;
+
+        v1 = leftArray[i];
+
+        v2 = rightArray[i];
+
+        c = virtualinvoke v1.<org.h2.value.Value: org.h2.value.Value getValueWithFirstNull(org.h2.value.Value)>(v2);
+
+        if c != v1 goto label2;
+
+        return this;
+
+     label2:
+        if c != v2 goto label3;
+
+        return v;
+
+     label3:
+        i = i + 1;
+
+        goto label1;
+
+     label4:
+        return null;
+    }

@@ -1,0 +1,94 @@
+    public edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[]) throws java.lang.Exception
+    {
+        java.io.RandomAccessFile $stack7;
+        java.lang.String[] args;
+        edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser this;
+        int $stack5, $stack6;
+        edu.ucla.cs.compilers.avrora.avrora.arch.AbstractArchitecture $stack9;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable $stack15, $stack16;
+        edu.ucla.cs.compilers.avrora.cck.util.Option$Bool $stack12;
+        edu.ucla.cs.compilers.avrora.avrora.core.Program $stack20;
+        java.lang.String $stack27;
+        boolean $stack13;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable $stack11;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable $stack17;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader$FormatError $stack35;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader $stack8, $stack10, $stack14;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser;
+
+        args := @parameter0: java.lang.String[];
+
+        $stack5 = lengthof args;
+
+        if $stack5 != 0 goto label1;
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: void userError(java.lang.String)>("no input files");
+
+     label1:
+        $stack6 = lengthof args;
+
+        if $stack6 == 1 goto label2;
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: void userError(java.lang.String)>("input type \"elf\" accepts only one file at a time.");
+
+     label2:
+        $stack27 = args[0];
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.avrora.Main: void checkFileExists(java.lang.String)>($stack27);
+
+        $stack7 = new java.io.RandomAccessFile;
+
+        specialinvoke $stack7.<java.io.RandomAccessFile: void <init>(java.lang.String,java.lang.String)>($stack27, "r");
+
+     label3:
+        $stack8 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.elf.ELFLoader: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader readELFHeader(java.io.RandomAccessFile)>($stack7);
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header> = $stack8;
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack35 := @caughtexception;
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: void userError(java.lang.String,java.lang.String)>($stack27, "invalid ELF header");
+
+     label6:
+        $stack9 = virtualinvoke this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.arch.AbstractArchitecture getArchitecture()>();
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.arch.AbstractArchitecture arch> = $stack9;
+
+        $stack10 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header>;
+
+        $stack11 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.elf.ELFLoader: edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable readPHT(java.io.RandomAccessFile,edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader)>($stack7, $stack10);
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable pht> = $stack11;
+
+        $stack12 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.util.Option$Bool SYMBOLS>;
+
+        $stack13 = virtualinvoke $stack12.<edu.ucla.cs.compilers.avrora.cck.util.Option$Bool: boolean get()>();
+
+        if $stack13 == false goto label7;
+
+        $stack14 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header>;
+
+        $stack15 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.elf.ELFLoader: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable readSHT(java.io.RandomAccessFile,edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader)>($stack7, $stack14);
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable sht> = $stack15;
+
+        $stack16 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable sht>;
+
+        $stack17 = virtualinvoke $stack16.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable: edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable getStringTable()>();
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable shstrtab> = $stack17;
+
+     label7:
+        $stack20 = specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program loadSections(java.io.RandomAccessFile)>($stack7);
+
+        specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: void loadSymbolTables(edu.ucla.cs.compilers.avrora.avrora.core.Program,java.io.RandomAccessFile)>($stack20, $stack7);
+
+        return $stack20;
+
+        catch edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader$FormatError from label3 to label4 with label5;
+    }

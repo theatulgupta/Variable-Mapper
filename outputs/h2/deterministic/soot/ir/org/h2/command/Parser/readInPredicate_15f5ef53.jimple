@@ -1,0 +1,88 @@
+    private org.h2.expression.Expression readInPredicate(org.h2.expression.Expression, boolean, boolean)
+    {
+        java.util.ArrayList v;
+        org.h2.command.Parser this;
+        org.h2.expression.condition.ConditionInList $stack13;
+        org.h2.engine.Mode $stack19;
+        org.h2.engine.Database $stack18;
+        boolean whenOperand, not, $stack14, $stack20, $stack22, $stack6, $stack9;
+        org.h2.expression.Subquery $stack15;
+        org.h2.command.query.Query query;
+        org.h2.expression.condition.ConditionInQuery $stack17;
+        org.h2.expression.ValueExpression $stack23;
+        org.h2.expression.Expression left, $stack7;
+
+        this := @this: org.h2.command.Parser;
+
+        left := @parameter0: org.h2.expression.Expression;
+
+        not := @parameter1: boolean;
+
+        whenOperand := @parameter2: boolean;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        if whenOperand != 0 goto label1;
+
+        $stack18 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack20 = $stack19.<org.h2.engine.Mode: boolean allowEmptyInPredicate>;
+
+        if $stack20 == false goto label1;
+
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(106);
+
+        if $stack22 == false goto label1;
+
+        $stack23 = staticinvoke <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression getBoolean(boolean)>(not);
+
+        return $stack23;
+
+     label1:
+        $stack6 = virtualinvoke this.<org.h2.command.Parser: boolean isQuery()>();
+
+        if $stack6 == false goto label3;
+
+        query = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQuery()>();
+
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIfMore()>();
+
+        if $stack14 != 0 goto label2;
+
+        $stack17 = new org.h2.expression.condition.ConditionInQuery;
+
+        specialinvoke $stack17.<org.h2.expression.condition.ConditionInQuery: void <init>(org.h2.expression.Expression,boolean,boolean,org.h2.command.query.Query,boolean,int)>(left, not, whenOperand, query, 0, 0);
+
+        return $stack17;
+
+     label2:
+        v = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack15 = new org.h2.expression.Subquery;
+
+        specialinvoke $stack15.<org.h2.expression.Subquery: void <init>(org.h2.command.query.Query)>(query);
+
+        virtualinvoke v.<java.util.ArrayList: boolean add(java.lang.Object)>($stack15);
+
+        goto label4;
+
+     label3:
+        v = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label4:
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke v.<java.util.ArrayList: boolean add(java.lang.Object)>($stack7);
+
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIfMore()>();
+
+        if $stack9 != 0 goto label4;
+
+        $stack13 = new org.h2.expression.condition.ConditionInList;
+
+        specialinvoke $stack13.<org.h2.expression.condition.ConditionInList: void <init>(org.h2.expression.Expression,boolean,boolean,java.util.ArrayList)>(left, not, whenOperand, v);
+
+        return $stack13;
+    }

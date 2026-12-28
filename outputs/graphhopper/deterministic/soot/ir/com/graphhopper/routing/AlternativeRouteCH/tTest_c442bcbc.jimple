@@ -1,0 +1,67 @@
+    private boolean tTest(com.graphhopper.routing.Path, int)
+    {
+        com.graphhopper.storage.RoutingCHGraph $stack17;
+        java.util.function.Supplier $stack18;
+        int $stack13, vIndex, fromNode, toNode, $stack19, $stack20, $stack21, v;
+        double detourDistance, $stack14, $stack15, T;
+        boolean $stack23;
+        com.carrotsearch.hppc.IntIndexedContainer tNodes, $stack22;
+        com.graphhopper.routing.Path path, tPath;
+        com.graphhopper.routing.AlternativeRouteCH this;
+        com.graphhopper.routing.DijkstraBidirectionCH $stack16;
+
+        this := @this: com.graphhopper.routing.AlternativeRouteCH;
+
+        path := @parameter0: com.graphhopper.routing.Path;
+
+        vIndex := @parameter1: int;
+
+        $stack13 = virtualinvoke path.<com.graphhopper.routing.Path: int getEdgeCount()>();
+
+        if $stack13 != 0 goto label1;
+
+        return 1;
+
+     label1:
+        detourDistance = virtualinvoke this.<com.graphhopper.routing.AlternativeRouteCH: double detourDistance(com.graphhopper.routing.Path)>(path);
+
+        $stack14 = this.<com.graphhopper.routing.AlternativeRouteCH: double localOptimalityFactor>;
+
+        $stack15 = 0.5 * $stack14;
+
+        T = $stack15 * detourDistance;
+
+        fromNode = virtualinvoke this.<com.graphhopper.routing.AlternativeRouteCH: int getPreviousNodeTMetersAway(com.graphhopper.routing.Path,int,double)>(path, vIndex, T);
+
+        toNode = virtualinvoke this.<com.graphhopper.routing.AlternativeRouteCH: int getNextNodeTMetersAway(com.graphhopper.routing.Path,int,double)>(path, vIndex, T);
+
+        $stack16 = new com.graphhopper.routing.DijkstraBidirectionCH;
+
+        $stack17 = this.<com.graphhopper.routing.AlternativeRouteCH: com.graphhopper.storage.RoutingCHGraph graph>;
+
+        specialinvoke $stack16.<com.graphhopper.routing.DijkstraBidirectionCH: void <init>(com.graphhopper.storage.RoutingCHGraph)>($stack17);
+
+        $stack18 = staticinvoke <com.graphhopper.routing.AlternativeRouteCH$createPathExtractor__339: java.util.function.Supplier bootstrap$(com.graphhopper.routing.AlternativeRouteCH)>(this);
+
+        virtualinvoke $stack16.<com.graphhopper.routing.DijkstraBidirectionCH: void setPathExtractorSupplier(java.util.function.Supplier)>($stack18);
+
+        tPath = virtualinvoke $stack16.<com.graphhopper.routing.DijkstraBidirectionCH: com.graphhopper.routing.Path calcPath(int,int)>(fromNode, toNode);
+
+        $stack19 = this.<com.graphhopper.routing.AlternativeRouteCH: int extraVisitedNodes>;
+
+        $stack20 = virtualinvoke $stack16.<com.graphhopper.routing.DijkstraBidirectionCH: int getVisitedNodes()>();
+
+        $stack21 = $stack19 + $stack20;
+
+        this.<com.graphhopper.routing.AlternativeRouteCH: int extraVisitedNodes> = $stack21;
+
+        tNodes = virtualinvoke tPath.<com.graphhopper.routing.Path: com.carrotsearch.hppc.IntIndexedContainer calcNodes()>();
+
+        $stack22 = virtualinvoke path.<com.graphhopper.routing.Path: com.carrotsearch.hppc.IntIndexedContainer calcNodes()>();
+
+        v = interfaceinvoke $stack22.<com.carrotsearch.hppc.IntIndexedContainer: int get(int)>(vIndex);
+
+        $stack23 = interfaceinvoke tNodes.<com.carrotsearch.hppc.IntIndexedContainer: boolean contains(int)>(v);
+
+        return $stack23;
+    }

@@ -1,0 +1,81 @@
+    private void runAndTrapExceptions()
+    {
+        byte[] $stack14, $stack15;
+        java.util.ArrayList $stack2;
+        java.lang.String $stack3, $stack4, $stack6, $stack7, $stack11, $stack13;
+        boolean $stack5, $stack8, $stack10;
+        org.slf4j.Logger $stack9, $stack12;
+        com.graphhopper.reader.osm.pbf.PbfBlobDecoder this;
+        java.io.IOException $stack16;
+        java.lang.RuntimeException $stack17;
+
+        this := @this: com.graphhopper.reader.osm.pbf.PbfBlobDecoder;
+
+     label1:
+        $stack2 = new java.util.ArrayList;
+
+        specialinvoke $stack2.<java.util.ArrayList: void <init>()>();
+
+        this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: java.util.List decodedEntities> = $stack2;
+
+        $stack4 = "OSMHeader";
+
+        $stack3 = this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: java.lang.String blobType>;
+
+        $stack5 = virtualinvoke $stack4.<java.lang.String: boolean equals(java.lang.Object)>($stack3);
+
+        if $stack5 == false goto label2;
+
+        $stack15 = virtualinvoke this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>();
+
+        virtualinvoke this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: void processOsmHeader(byte[])>($stack15);
+
+        goto label4;
+
+     label2:
+        $stack7 = "OSMData";
+
+        $stack6 = this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: java.lang.String blobType>;
+
+        $stack8 = virtualinvoke $stack7.<java.lang.String: boolean equals(java.lang.Object)>($stack6);
+
+        if $stack8 == false goto label3;
+
+        $stack14 = virtualinvoke this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>();
+
+        virtualinvoke this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: void processOsmPrimitives(byte[])>($stack14);
+
+        goto label4;
+
+     label3:
+        $stack9 = <com.graphhopper.reader.osm.pbf.PbfBlobDecoder: org.slf4j.Logger log>;
+
+        $stack10 = interfaceinvoke $stack9.<org.slf4j.Logger: boolean isDebugEnabled()>();
+
+        if $stack10 == false goto label4;
+
+        $stack12 = <com.graphhopper.reader.osm.pbf.PbfBlobDecoder: org.slf4j.Logger log>;
+
+        $stack11 = this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: java.lang.String blobType>;
+
+        $stack13 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack11) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Skipping unrecognised blob type \u0001");
+
+        interfaceinvoke $stack12.<org.slf4j.Logger: void debug(java.lang.String)>($stack13);
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack16 := @caughtexception;
+
+        $stack17 = new java.lang.RuntimeException;
+
+        specialinvoke $stack17.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>("Unable to process PBF blob", $stack16);
+
+        throw $stack17;
+
+     label6:
+        return;
+
+        catch java.io.IOException from label1 to label4 with label5;
+    }

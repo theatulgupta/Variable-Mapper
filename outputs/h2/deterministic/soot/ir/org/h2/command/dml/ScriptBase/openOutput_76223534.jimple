@@ -1,0 +1,106 @@
+    void openOutput()
+    {
+        org.h2.store.FileStore $stack24;
+        org.h2.message.DbException $stack28;
+        org.h2.store.FileStoreOutputStream $stack22;
+        java.io.BufferedOutputStream $stack5, $stack25;
+        int $stack20;
+        java.lang.String file, $stack6, $stack7, $stack23, $stack10;
+        java.util.concurrent.ExecutorService $stack13, $stack21, $stack9;
+        boolean $stack4, $stack8;
+        java.io.OutputStream o, $stack26, $stack11, $stack12;
+        java.lang.Runtime $stack19;
+        java.io.IOException $stack27;
+        org.h2.command.dml.ScriptBase this;
+
+        this := @this: org.h2.command.dml.ScriptBase;
+
+        file = virtualinvoke this.<org.h2.command.dml.ScriptBase: java.lang.String getFileName()>();
+
+        if file != null goto label1;
+
+        return;
+
+     label1:
+        $stack4 = virtualinvoke this.<org.h2.command.dml.ScriptBase: boolean isEncrypted()>();
+
+        if $stack4 == false goto label2;
+
+        virtualinvoke this.<org.h2.command.dml.ScriptBase: void initStore()>();
+
+        $stack22 = new org.h2.store.FileStoreOutputStream;
+
+        $stack24 = this.<org.h2.command.dml.ScriptBase: org.h2.store.FileStore store>;
+
+        $stack23 = this.<org.h2.command.dml.ScriptBase: java.lang.String compressionAlgorithm>;
+
+        specialinvoke $stack22.<org.h2.store.FileStoreOutputStream: void <init>(org.h2.store.FileStore,java.lang.String)>($stack24, $stack23);
+
+        this.<org.h2.command.dml.ScriptBase: java.io.OutputStream out> = $stack22;
+
+        $stack25 = new java.io.BufferedOutputStream;
+
+        $stack26 = this.<org.h2.command.dml.ScriptBase: java.io.OutputStream out>;
+
+        specialinvoke $stack25.<java.io.BufferedOutputStream: void <init>(java.io.OutputStream,int)>($stack26, 131072);
+
+        this.<org.h2.command.dml.ScriptBase: java.io.OutputStream out> = $stack25;
+
+        goto label7;
+
+     label2:
+        o = staticinvoke <org.h2.store.fs.FileUtils: java.io.OutputStream newOutputStream(java.lang.String,boolean)>(file, 0);
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack27 := @caughtexception;
+
+        $stack28 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack27, null);
+
+        throw $stack28;
+
+     label5:
+        $stack5 = new java.io.BufferedOutputStream;
+
+        specialinvoke $stack5.<java.io.BufferedOutputStream: void <init>(java.io.OutputStream,int)>(o, 4096);
+
+        this.<org.h2.command.dml.ScriptBase: java.io.OutputStream out> = $stack5;
+
+        $stack7 = "kanzi";
+
+        $stack6 = this.<org.h2.command.dml.ScriptBase: java.lang.String compressionAlgorithm>;
+
+        $stack8 = virtualinvoke $stack7.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack6);
+
+        if $stack8 == false goto label6;
+
+        $stack13 = this.<org.h2.command.dml.ScriptBase: java.util.concurrent.ExecutorService executor>;
+
+        if $stack13 != null goto label6;
+
+        $stack19 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        $stack20 = virtualinvoke $stack19.<java.lang.Runtime: int availableProcessors()>();
+
+        $stack21 = staticinvoke <java.util.concurrent.Executors: java.util.concurrent.ExecutorService newFixedThreadPool(int)>($stack20);
+
+        this.<org.h2.command.dml.ScriptBase: java.util.concurrent.ExecutorService executor> = $stack21;
+
+     label6:
+        $stack11 = this.<org.h2.command.dml.ScriptBase: java.io.OutputStream out>;
+
+        $stack10 = this.<org.h2.command.dml.ScriptBase: java.lang.String compressionAlgorithm>;
+
+        $stack9 = this.<org.h2.command.dml.ScriptBase: java.util.concurrent.ExecutorService executor>;
+
+        $stack12 = staticinvoke <org.h2.tools.CompressTool: java.io.OutputStream wrapOutputStream(java.io.OutputStream,java.lang.String,java.lang.String,java.util.concurrent.ExecutorService)>($stack11, $stack10, "script.sql", $stack9);
+
+        this.<org.h2.command.dml.ScriptBase: java.io.OutputStream out> = $stack12;
+
+     label7:
+        return;
+
+        catch java.io.IOException from label2 to label3 with label4;
+    }

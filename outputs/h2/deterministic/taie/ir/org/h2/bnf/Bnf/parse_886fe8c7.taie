@@ -1,0 +1,133 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%ci5 = 5
+%ci6 = 6
+%ci7 = 7
+functions = null
+%v8 = new java.util.ArrayList
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[10@L89] invokespecial %v8.<init>()
+this.<org.h2.bnf.Bnf: java.util.ArrayList statements> = %v8
+csv = new org.h2.tools.Csv
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[13@L90] invokespecial csv.<init>()
+%c10 = 35
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[15@L91] invokevirtual csv.setLineCommentCharacter(%c10)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[16@L92] rs = invokevirtual csv.read(reader, $null)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[17@L93] %v13 = invokeinterface rs.next()
+if (%v13 == %ci0) goto 62
+%c15 = "SECTION"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[20@L94] %v16 = invokeinterface rs.getString(%c15)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[21@L94] section = invokevirtual %v16.trim()
+%c18 = "System"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[23@L95] %v19 = invokevirtual section.startsWith(%c18)
+if (%v19 == %ci0) goto 26
+goto 17
+%c20 = "TOPIC"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[27@L98] topic = invokeinterface rs.getString(%c20)
+%c22 = "SYNTAX"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[29@L99] %v23 = invokeinterface rs.getString(%c22)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[30@L99] %v24 = invokestatic org.h2.command.dml.Help.stripAnnotationsFromSyntax(%v23)
+this.<org.h2.bnf.Bnf: java.lang.String syntax> = %v24
+this.<org.h2.bnf.Bnf: java.lang.String currentTopic> = section
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[33@L101] %v25 = invokevirtual this.tokenize()
+this.<org.h2.bnf.Bnf: java.lang.String[] tokens> = %v25
+this.<org.h2.bnf.Bnf: int index> = %ci0
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[36@L103] rule = invokevirtual this.parseRule()
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[37@L109] invokevirtual this.addRule(topic, section, rule)
+%c27 = "Function"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[39@L110] %v28 = invokevirtual section.startsWith(%c27)
+if (%v28 == %ci0) goto 48
+if (functions != $null) goto 44
+functions = rule
+goto 61
+%v29 = new org.h2.bnf.RuleList
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[45@L114] invokespecial %v29.<init>(rule, functions, %ci1)
+functions = %v29
+goto 61
+%c31 = "Commands"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[49@L116] %v32 = invokevirtual section.startsWith(%c31)
+if (%v32 == %ci0) goto 61
+%v33 = this.<org.h2.bnf.Bnf: java.util.ArrayList statements>
+%v34 = new org.h2.bnf.RuleHead
+%v35 = new org.h2.bnf.RuleList
+%v36 = new org.h2.bnf.RuleElement
+%c38 = ";\n\n"
+%v37 = this.<org.h2.bnf.Bnf: java.lang.String currentTopic>
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[57@L117] invokespecial %v36.<init>(%c38, %v37)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[58@L117] invokespecial %v35.<init>(rule, %v36, %ci0)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[59@L117] invokespecial %v34.<init>(section, topic, %v35)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[60@L117] invokevirtual %v33.add(%v34)
+goto 17
+%c40 = "@func@"
+%c39 = "Function"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[64@L121] invokevirtual this.addRule(%c40, %c39, functions)
+%c41 = "@ymd@"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[66@L122] invokevirtual this.addFixedRule(%c41, %ci0)
+%c42 = "@hms@"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[68@L123] invokevirtual this.addFixedRule(%c42, %ci1)
+%c44 = "@nanos@"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[70@L124] invokevirtual this.addFixedRule(%c44, %ci2)
+%c46 = "anything_except_single_quote"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[72@L125] invokevirtual this.addFixedRule(%c46, %ci3)
+%c47 = "single_character"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[74@L126] invokevirtual this.addFixedRule(%c47, %ci3)
+%c49 = "anything_except_double_quote"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[76@L127] invokevirtual this.addFixedRule(%c49, %ci4)
+%c51 = "anything_until_end_of_line"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[78@L128] invokevirtual this.addFixedRule(%c51, %ci5)
+%c53 = "anything_until_comment_start_or_end"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[80@L129] invokevirtual this.addFixedRule(%c53, %ci6)
+%c55 = "anything_except_two_dollar_signs"
+%c54 = 8
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[83@L130] invokevirtual this.addFixedRule(%c55, %c54)
+%c57 = "anything"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[85@L131] invokevirtual this.addFixedRule(%c57, %ci7)
+%c59 = "@hex_start@"
+%c58 = 9
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[88@L132] invokevirtual this.addFixedRule(%c59, %c58)
+%c61 = "@octal_start@"
+%c60 = 10
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[91@L133] invokevirtual this.addFixedRule(%c61, %c60)
+%c63 = "@binary_start@"
+%c62 = 11
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[94@L134] invokevirtual this.addFixedRule(%c63, %c62)
+%c65 = "@concat@"
+%c64 = 12
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[97@L135] invokevirtual this.addFixedRule(%c65, %c64)
+%c67 = "@az_@"
+%c66 = 13
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[100@L136] invokevirtual this.addFixedRule(%c67, %c66)
+%c69 = "@af@"
+%c68 = 14
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[103@L137] invokevirtual this.addFixedRule(%c69, %c68)
+%c71 = "@digit@"
+%c70 = 15
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[106@L138] invokevirtual this.addFixedRule(%c71, %c70)
+%c73 = "@open_bracket@"
+%c72 = 16
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[109@L139] invokevirtual this.addFixedRule(%c73, %c72)
+%c75 = "@close_bracket@"
+%c74 = 17
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[112@L140] invokevirtual this.addFixedRule(%c75, %c74)
+%c77 = "json_text"
+%c76 = 18
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[115@L141] invokevirtual this.addFixedRule(%c77, %c76)
+%v79 = this.<org.h2.bnf.Bnf: java.util.HashMap ruleMap>
+%c78 = "digit"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[118@L142] %v80 = invokevirtual %v79.get(%c78)
+%v81 = (org.h2.bnf.RuleHead) %v80
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[120@L142] digit = invokevirtual %v81.getRule()
+%v84 = this.<org.h2.bnf.Bnf: java.util.HashMap ruleMap>
+%c83 = "number"
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[123@L143] %v85 = invokevirtual %v84.get(%c83)
+%v86 = (org.h2.bnf.RuleHead) %v85
+%v87 = new org.h2.bnf.RuleList
+%v88 = new org.h2.bnf.RuleOptional
+%v89 = new org.h2.bnf.RuleRepeat
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[128@L143] invokespecial %v89.<init>(digit, %ci0)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[129@L143] invokespecial %v88.<init>(%v89)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[130@L143] invokespecial %v87.<init>(digit, %v88, %ci0)
+<org.h2.bnf.Bnf: void parse(java.io.Reader)>[131@L143] invokevirtual %v86.setRule(%v87)
+return

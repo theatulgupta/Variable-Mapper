@@ -1,0 +1,231 @@
+    public org.h2.result.ResultInterface getBestRowIdentifier(java.lang.String, java.lang.String, java.lang.String, int, boolean)
+    {
+        org.h2.message.DbException $stack64;
+        org.h2.schema.Schema s;
+        boolean $stack29, $stack54, nullable, $stack31, $stack35;
+        org.h2.table.IndexColumn[] columns;
+        java.util.Collection $stack30;
+        org.h2.value.TypeInfo $stack21, $stack22, $stack23, $stack24, $stack25, $stack26, $stack27, $stack28, type;
+        org.h2.engine.SessionLocal $stack33;
+        org.h2.constraint.Constraint$Type $stack38, $stack39;
+        org.h2.table.IndexColumn ic;
+        org.h2.jdbc.meta.DatabaseMetaLocal this;
+        org.h2.value.DataType dt;
+        org.h2.value.ValueNull $stack53;
+        long $stack50;
+        java.lang.Iterable $stack34;
+        org.h2.table.Column c;
+        org.h2.result.SimpleResult $stack20;
+        short $stack60;
+        org.h2.value.ValueSmallint $stack44, $stack56;
+        int l14, $stack42, $stack47, $stack51, $stack59, scope, l15;
+        java.lang.String table, catalog, schema, $stack45;
+        org.h2.table.Table t;
+        org.h2.value.Value $stack46, $stack49, $stack55;
+        java.util.Iterator l7, l10;
+        org.h2.value.Value[] $stack43;
+        org.h2.constraint.ConstraintUnique $stack40;
+        org.h2.value.ValueInteger $stack48, $stack52;
+        java.lang.Object $stack32, $stack37;
+        org.h2.constraint.Constraint constraint;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLocal;
+
+        catalog := @parameter0: java.lang.String;
+
+        schema := @parameter1: java.lang.String;
+
+        table := @parameter2: java.lang.String;
+
+        scope := @parameter3: int;
+
+        nullable := @parameter4: boolean;
+
+        if table != null goto label01;
+
+        $stack64 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("table", null);
+
+        throw $stack64;
+
+     label01:
+        virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: void checkClosed()>();
+
+        $stack20 = new org.h2.result.SimpleResult;
+
+        specialinvoke $stack20.<org.h2.result.SimpleResult: void <init>()>();
+
+        $stack21 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_SMALLINT>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("SCOPE", $stack21);
+
+        $stack22 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("COLUMN_NAME", $stack22);
+
+        $stack23 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTEGER>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("DATA_TYPE", $stack23);
+
+        $stack24 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("TYPE_NAME", $stack24);
+
+        $stack25 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTEGER>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("COLUMN_SIZE", $stack25);
+
+        $stack26 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTEGER>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("BUFFER_LENGTH", $stack26);
+
+        $stack27 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_SMALLINT>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("DECIMAL_DIGITS", $stack27);
+
+        $stack28 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_SMALLINT>;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("PSEUDO_COLUMN", $stack28);
+
+        $stack29 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: boolean checkCatalogName(java.lang.String)>(catalog);
+
+        if $stack29 != 0 goto label02;
+
+        return $stack20;
+
+     label02:
+        $stack30 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: java.util.Collection getSchemas(java.lang.String)>(schema);
+
+        l7 = interfaceinvoke $stack30.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label03:
+        $stack31 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack31 == false goto label12;
+
+        $stack32 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (org.h2.schema.Schema) $stack32;
+
+        $stack33 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        t = virtualinvoke s.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack33, table);
+
+        if t != null goto label04;
+
+        goto label03;
+
+     label04:
+        $stack34 = virtualinvoke t.<org.h2.table.Table: java.lang.Iterable getConstraints()>();
+
+        l10 = interfaceinvoke $stack34.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label05:
+        $stack35 = interfaceinvoke l10.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack35 == false goto label11;
+
+        $stack37 = interfaceinvoke l10.<java.util.Iterator: java.lang.Object next()>();
+
+        constraint = (org.h2.constraint.Constraint) $stack37;
+
+        $stack39 = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.constraint.Constraint$Type getConstraintType()>();
+
+        $stack38 = <org.h2.constraint.Constraint$Type: org.h2.constraint.Constraint$Type PRIMARY_KEY>;
+
+        if $stack39 == $stack38 goto label06;
+
+        goto label05;
+
+     label06:
+        $stack40 = (org.h2.constraint.ConstraintUnique) constraint;
+
+        columns = virtualinvoke $stack40.<org.h2.constraint.ConstraintUnique: org.h2.table.IndexColumn[] getColumns()>();
+
+        l14 = lengthof columns;
+
+        l15 = 0;
+
+     label07:
+        if l15 >= l14 goto label10;
+
+        ic = columns[l15];
+
+        c = ic.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        type = virtualinvoke c.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        $stack42 = virtualinvoke type.<org.h2.value.TypeInfo: int getValueType()>();
+
+        dt = staticinvoke <org.h2.value.DataType: org.h2.value.DataType getDataType(int)>($stack42);
+
+        $stack43 = newarray (org.h2.value.Value)[8];
+
+        $stack44 = <org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.ValueSmallint BEST_ROW_SESSION>;
+
+        $stack43[0] = $stack44;
+
+        $stack45 = virtualinvoke c.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack46 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack45);
+
+        $stack43[1] = $stack46;
+
+        $stack47 = staticinvoke <org.h2.value.DataType: int convertTypeToSQLType(org.h2.value.TypeInfo)>(type);
+
+        $stack48 = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>($stack47);
+
+        $stack43[2] = $stack48;
+
+        $stack49 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getDataTypeName(org.h2.value.TypeInfo)>(type);
+
+        $stack43[3] = $stack49;
+
+        $stack50 = virtualinvoke type.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack51 = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>($stack50);
+
+        $stack52 = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>($stack51);
+
+        $stack43[4] = $stack52;
+
+        $stack53 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        $stack43[5] = $stack53;
+
+        $stack54 = dt.<org.h2.value.DataType: boolean supportsScale>;
+
+        if $stack54 == false goto label08;
+
+        $stack59 = virtualinvoke type.<org.h2.value.TypeInfo: int getScale()>();
+
+        $stack60 = staticinvoke <org.h2.util.MathUtils: short convertIntToShort(int)>($stack59);
+
+        $stack55 = staticinvoke <org.h2.value.ValueSmallint: org.h2.value.ValueSmallint get(short)>($stack60);
+
+        goto label09;
+
+     label08:
+        $stack55 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+     label09:
+        $stack43[6] = $stack55;
+
+        $stack56 = <org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.ValueSmallint BEST_ROW_NOT_PSEUDO>;
+
+        $stack43[7] = $stack56;
+
+        virtualinvoke $stack20.<org.h2.result.SimpleResult: void addRow(org.h2.value.Value[])>($stack43);
+
+        l15 = l15 + 1;
+
+        goto label07;
+
+     label10:
+        goto label05;
+
+     label11:
+        goto label03;
+
+     label12:
+        return $stack20;
+    }

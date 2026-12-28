@@ -1,0 +1,323 @@
+    static org.h2.value.Value getFromIndex(org.h2.engine.SessionLocal, org.h2.expression.Expression, int, java.util.ArrayList, java.math.BigDecimal, boolean)
+    {
+        java.math.BigDecimal percentile, $stack37, $stack38, $stack60, $stack67, $stack72;
+        byte $stack26, $stack81, $stack82, $stack89, $stack41;
+        org.h2.engine.Database db;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNull $stack42, $stack44, $stack53, $stack87, $stack90, $stack92, $stack93, $stack100, $stack101;
+        long $stack36, skip, $stack57, $stack69, count, tableFilter#13, rowIdx2, $stack58, $stack40;
+        org.h2.table.TableFilter tableFilter;
+        java.util.ArrayList orderByList;
+        org.h2.table.Column $stack29, $stack30;
+        org.h2.value.Value $stack46, t, $stack94, v, v2;
+        org.h2.mode.DefaultNullOrdering $stack84;
+        org.h2.expression.ExpressionColumn expr;
+        org.h2.expression.Expression expression;
+        org.h2.value.CompareMode $stack45;
+        org.h2.index.Index index;
+        org.h2.command.query.QueryOrderBy $stack75;
+        boolean $stack31, $stack85, $stack88, interpolate, hasNulls, $stack63;
+        org.h2.table.IndexColumn[] $stack32;
+        org.h2.index.Cursor cursor, nullsCursor;
+        org.h2.table.IndexColumn $stack33;
+        int columnId, $stack34, $stack35, $stack39, dataType, $stack61, $stack76, $stack80, i, $i0, $i1, $i2;
+        org.h2.table.Table $stack86;
+        org.h2.result.SearchRow check, row, i#28;
+        java.lang.Object $stack74;
+        org.h2.table.Column[] $stack28;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        expression := @parameter1: org.h2.expression.Expression;
+
+        dataType := @parameter2: int;
+
+        orderByList := @parameter3: java.util.ArrayList;
+
+        percentile := @parameter4: java.math.BigDecimal;
+
+        interpolate := @parameter5: boolean;
+
+        db = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        index = staticinvoke <org.h2.expression.aggregate.Percentile: org.h2.index.Index getColumnIndex(org.h2.engine.Database,org.h2.expression.Expression)>(db, expression);
+
+        count = virtualinvoke index.<org.h2.index.Index: long getRowCount(org.h2.engine.SessionLocal)>(session);
+
+        $stack26 = count cmp 0L;
+
+        if $stack26 != 0 goto label01;
+
+        $stack101 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack101;
+
+     label01:
+        cursor = virtualinvoke index.<org.h2.index.Index: org.h2.index.Cursor find(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>(session, null, null, 0);
+
+        interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        $stack28 = virtualinvoke index.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+        $stack29 = $stack28[0];
+
+        columnId = virtualinvoke $stack29.<org.h2.table.Column: int getColumnId()>();
+
+        expr = (org.h2.expression.ExpressionColumn) expression;
+
+        $stack30 = virtualinvoke expr.<org.h2.expression.ExpressionColumn: org.h2.table.Column getColumn()>();
+
+        $stack31 = virtualinvoke $stack30.<org.h2.table.Column: boolean isNullable()>();
+
+        if $stack31 == false goto label08;
+
+        hasNulls = 0;
+
+     label02:
+        $stack81 = count cmp 0L;
+
+        $i0 = (int) $stack81;
+
+        if $i0 <= 0 goto label04;
+
+        row = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.SearchRow getSearchRow()>();
+
+        if row != null goto label03;
+
+        $stack100 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack100;
+
+     label03:
+        $stack94 = virtualinvoke row.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(columnId);
+
+        $stack93 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if $stack94 != $stack93 goto label04;
+
+        count = count - 1L;
+
+        interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        hasNulls = 1;
+
+        goto label02;
+
+     label04:
+        $stack82 = count cmp 0L;
+
+        if $stack82 != 0 goto label05;
+
+        $stack92 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack92;
+
+     label05:
+        if hasNulls != 0 goto label08;
+
+        $stack84 = virtualinvoke db.<org.h2.engine.Database: org.h2.mode.DefaultNullOrdering getDefaultNullOrdering()>();
+
+        $stack85 = staticinvoke <org.h2.expression.aggregate.Percentile: boolean isNullsLast(org.h2.mode.DefaultNullOrdering,org.h2.index.Index)>($stack84, index);
+
+        if $stack85 == false goto label08;
+
+        tableFilter = virtualinvoke expr.<org.h2.expression.ExpressionColumn: org.h2.table.TableFilter getTableFilter()>();
+
+        $stack86 = virtualinvoke tableFilter.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        check = virtualinvoke $stack86.<org.h2.table.Table: org.h2.result.SearchRow getTemplateSimpleRow(boolean)>(1);
+
+        $stack87 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        virtualinvoke check.<org.h2.result.SearchRow: void setValue(int,org.h2.value.Value)>(columnId, $stack87);
+
+        nullsCursor = virtualinvoke index.<org.h2.index.Index: org.h2.index.Cursor find(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>(session, check, check, 0);
+
+     label06:
+        $stack88 = interfaceinvoke nullsCursor.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack88 == false goto label07;
+
+        count = count - 1L;
+
+        goto label06;
+
+     label07:
+        $stack89 = count cmp 0L;
+
+        $i1 = (int) $stack89;
+
+        if $i1 > 0 goto label08;
+
+        $stack90 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack90;
+
+     label08:
+        if orderByList == null goto label09;
+
+        $stack74 = virtualinvoke orderByList.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        $stack75 = (org.h2.command.query.QueryOrderBy) $stack74;
+
+        $stack76 = $stack75.<org.h2.command.query.QueryOrderBy: int sortType>;
+
+        $stack80 = $stack76 & 1;
+
+        goto label10;
+
+     label09:
+        $stack80 = 0;
+
+     label10:
+        $stack32 = virtualinvoke index.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        $stack33 = $stack32[0];
+
+        $stack34 = $stack33.<org.h2.table.IndexColumn: int sortType>;
+
+        $stack35 = $stack34 & 1;
+
+        if $stack80 == $stack35 goto label11;
+
+        $stack63 = 1;
+
+        goto label12;
+
+     label11:
+        $stack63 = 0;
+
+     label12:
+        hasNulls = $stack63;
+
+        $stack36 = count - 1L;
+
+        $stack37 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>($stack36);
+
+        $stack67 = virtualinvoke $stack37.<java.math.BigDecimal: java.math.BigDecimal multiply(java.math.BigDecimal)>(percentile);
+
+        $stack69 = virtualinvoke $stack67.<java.math.BigDecimal: long longValue()>();
+
+        tableFilter#13 = $stack69;
+
+        $stack38 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>($stack69);
+
+        $stack72 = virtualinvoke $stack67.<java.math.BigDecimal: java.math.BigDecimal subtract(java.math.BigDecimal)>($stack38);
+
+        $stack39 = virtualinvoke $stack72.<java.math.BigDecimal: int signum()>();
+
+        if $stack39 != 0 goto label13;
+
+        interpolate = 0;
+
+        rowIdx2 = $stack69;
+
+        goto label15;
+
+     label13:
+        rowIdx2 = $stack69 + 1L;
+
+        if interpolate != 0 goto label15;
+
+        $stack60 = <org.h2.expression.aggregate.Percentile: java.math.BigDecimal HALF>;
+
+        $stack61 = virtualinvoke $stack72.<java.math.BigDecimal: int compareTo(java.math.BigDecimal)>($stack60);
+
+        if $stack61 <= 0 goto label14;
+
+        tableFilter#13 = rowIdx2;
+
+        goto label15;
+
+     label14:
+        rowIdx2 = $stack69;
+
+     label15:
+        if hasNulls == false goto label16;
+
+        $stack57 = count - 1L;
+
+        $stack58 = $stack57 - rowIdx2;
+
+        goto label17;
+
+     label16:
+        $stack58 = tableFilter#13;
+
+     label17:
+        skip = $stack58;
+
+        i = 0;
+
+     label18:
+        $stack40 = (long) i;
+
+        $stack41 = $stack40 cmp skip;
+
+        $i2 = (int) $stack41;
+
+        if $i2 >= 0 goto label19;
+
+        interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        i = i + 1;
+
+        goto label18;
+
+     label19:
+        i#28 = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.SearchRow getSearchRow()>();
+
+        if i#28 != null goto label20;
+
+        $stack53 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack53;
+
+     label20:
+        v = virtualinvoke i#28.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(columnId);
+
+        $stack42 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v != $stack42 goto label21;
+
+        return v;
+
+     label21:
+        if interpolate == false goto label25;
+
+        interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        i#28 = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.SearchRow getSearchRow()>();
+
+        if i#28 != null goto label22;
+
+        return v;
+
+     label22:
+        v2 = virtualinvoke i#28.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(columnId);
+
+        $stack44 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v2 != $stack44 goto label23;
+
+        return v;
+
+     label23:
+        if hasNulls == false goto label24;
+
+        t = v;
+
+        v = v2;
+
+        v2 = t;
+
+     label24:
+        $stack45 = virtualinvoke db.<org.h2.engine.Database: org.h2.value.CompareMode getCompareMode()>();
+
+        $stack46 = staticinvoke <org.h2.expression.aggregate.Percentile: org.h2.value.Value interpolate(org.h2.value.Value,org.h2.value.Value,java.math.BigDecimal,int,org.h2.engine.SessionLocal,org.h2.value.CompareMode)>(v, v2, $stack72, dataType, session, $stack45);
+
+        return $stack46;
+
+     label25:
+        return v;
+    }

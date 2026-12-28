@@ -1,0 +1,109 @@
+    public static org.h2.value.TypeInfo getHigherType(org.h2.value.Typed[])
+    {
+        org.h2.value.Typed $stack7, $stack14;
+        org.h2.value.TypeInfo t, type;
+        org.h2.message.DbException $stack11;
+        org.h2.value.Typed[] values;
+        int cardinality, $stack8, $stack9, $stack15, i, $i0;
+        java.lang.String $stack13;
+        boolean hasUnknown, hasNull;
+
+        values := @parameter0: org.h2.value.Typed[];
+
+        cardinality = lengthof values;
+
+        if cardinality != 0 goto label01;
+
+        type = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_NULL>;
+
+        goto label13;
+
+     label01:
+        $stack7 = values[0];
+
+        type = interfaceinvoke $stack7.<org.h2.value.Typed: org.h2.value.TypeInfo getType()>();
+
+        hasUnknown = 0;
+
+        hasNull = 0;
+
+        $stack8 = virtualinvoke type.<org.h2.value.TypeInfo: int getValueType()>();
+
+        lookupswitch($stack8)
+        {
+            case -1: goto label02;
+            case 0: goto label03;
+            default: goto label04;
+        };
+
+     label02:
+        hasUnknown = 1;
+
+        goto label04;
+
+     label03:
+        hasNull = 1;
+
+     label04:
+        i = 1;
+
+     label05:
+        if i >= cardinality goto label10;
+
+        $stack14 = values[i];
+
+        t = interfaceinvoke $stack14.<org.h2.value.Typed: org.h2.value.TypeInfo getType()>();
+
+        $stack15 = virtualinvoke t.<org.h2.value.TypeInfo: int getValueType()>();
+
+        lookupswitch($stack15)
+        {
+            case -1: goto label06;
+            case 0: goto label07;
+            default: goto label08;
+        };
+
+     label06:
+        hasUnknown = 1;
+
+        goto label09;
+
+     label07:
+        hasNull = 1;
+
+        goto label09;
+
+     label08:
+        type = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getHigherType(org.h2.value.TypeInfo,org.h2.value.TypeInfo)>(type, t);
+
+     label09:
+        i = i + 1;
+
+        goto label05;
+
+     label10:
+        $stack9 = virtualinvoke type.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if $stack9 > 0 goto label13;
+
+        if hasUnknown == false goto label13;
+
+        if hasNull == false goto label11;
+
+        $stack13 = "NULL, ?";
+
+        goto label12;
+
+     label11:
+        $stack13 = "?";
+
+     label12:
+        $i0 = (int) 50004;
+
+        $stack11 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, $stack13);
+
+        throw $stack11;
+
+     label13:
+        return type;
+    }

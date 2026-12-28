@@ -1,0 +1,71 @@
+%ci0 = 0
+%ci1 = 1
+<com.graphhopper.GraphHopper: void process(boolean)>[2@L799] invokevirtual this.prepareImport()
+%v5 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.EncodingManager encodingManager>
+if (%v5 != $null) goto 9
+%v7 = new java.lang.IllegalStateException
+%c8 = "The EncodingManager must be created in `prepareImport()`"
+<com.graphhopper.GraphHopper: void process(boolean)>[7@L801] invokespecial %v7.<init>(%c8)
+throw %v7
+directory = new com.graphhopper.storage.GHDirectory
+%v10 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>
+%v11 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.DAType dataAccessDefaultType>
+<com.graphhopper.GraphHopper: void process(boolean)>[12@L802] invokespecial directory.<init>(%v10, %v11)
+%v12 = this.<com.graphhopper.GraphHopper: java.util.LinkedHashMap dataAccessConfig>
+<com.graphhopper.GraphHopper: void process(boolean)>[14@L803] invokevirtual directory.configure(%v12)
+%v13 = new com.graphhopper.storage.BaseGraph$Builder
+<com.graphhopper.GraphHopper: void process(boolean)>[16@L804] %v14 = invokevirtual this.getEncodingManager()
+<com.graphhopper.GraphHopper: void process(boolean)>[17@L804] invokespecial %v13.<init>(%v14)
+<com.graphhopper.GraphHopper: void process(boolean)>[18@L806] %v15 = invokevirtual %v13.setDir(directory)
+<com.graphhopper.GraphHopper: void process(boolean)>[19@L806] %v16 = invokevirtual this.hasElevation()
+<com.graphhopper.GraphHopper: void process(boolean)>[20@L806] %v17 = invokevirtual %v15.set3D(%v16)
+%v18 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.EncodingManager encodingManager>
+<com.graphhopper.GraphHopper: void process(boolean)>[22@L807] %v19 = invokevirtual %v18.needsTurnCostsSupport()
+<com.graphhopper.GraphHopper: void process(boolean)>[23@L807] %v20 = invokevirtual %v17.withTurnCosts(%v19)
+%v21 = this.<com.graphhopper.GraphHopper: int defaultSegmentSize>
+<com.graphhopper.GraphHopper: void process(boolean)>[25@L809] %v22 = invokevirtual %v20.setSegmentSize(%v21)
+<com.graphhopper.GraphHopper: void process(boolean)>[26@L809] %v23 = invokevirtual %v22.build()
+this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph> = %v23
+%v24 = new com.graphhopper.storage.StorableProperties
+<com.graphhopper.GraphHopper: void process(boolean)>[29@L810] invokespecial %v24.<init>(directory)
+this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties> = %v24
+<com.graphhopper.GraphHopper: void process(boolean)>[31@L811] invokevirtual this.checkProfilesConsistency()
+lock = null
+<com.graphhopper.GraphHopper: void process(boolean)>[33@L815] %v25 = invokevirtual directory.getDefaultType()
+<com.graphhopper.GraphHopper: void process(boolean)>[34@L815] %v26 = invokevirtual %v25.isStoring()
+if (%v26 == %ci0) goto 52
+%v28 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.LockFactory lockFactory>
+%v29 = new java.io.File
+%v30 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>
+<com.graphhopper.GraphHopper: void process(boolean)>[39@L816] invokespecial %v29.<init>(%v30)
+<com.graphhopper.GraphHopper: void process(boolean)>[40@L816] invokeinterface %v28.setLockDir(%v29)
+%v33 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.LockFactory lockFactory>
+%c32 = "gh.lock"
+<com.graphhopper.GraphHopper: void process(boolean)>[43@L817] lock = invokeinterface %v33.create(%c32, %ci1)
+<com.graphhopper.GraphHopper: void process(boolean)>[44@L818] %v34 = invokeinterface lock.tryLock()
+if (%v34 != %ci0) goto 52
+%v35 = new java.lang.RuntimeException
+%v36 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>
+<com.graphhopper.GraphHopper: void process(boolean)>[48@L819] %v37 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["To avoid multiple writers we need to obtain a write lock but it failed. In "](%v36)
+<com.graphhopper.GraphHopper: void process(boolean)>[49@L819] %v38 = invokeinterface lock.getObtainFailedReason()
+<com.graphhopper.GraphHopper: void process(boolean)>[50@L819] invokespecial %v35.<init>(%v37, %v38)
+throw %v35
+<com.graphhopper.GraphHopper: void process(boolean)>[52@L821] invokevirtual this.ensureWriteAccess()
+<com.graphhopper.GraphHopper: void process(boolean)>[53@L823] invokevirtual this.importOSM()
+<com.graphhopper.GraphHopper: void process(boolean)>[54@L824] invokevirtual this.postImportOSM()
+<com.graphhopper.GraphHopper: void process(boolean)>[55@L825] invokevirtual this.cleanUp()
+%v39 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties>
+%c41 = "profiles"
+<com.graphhopper.GraphHopper: void process(boolean)>[58@L827] %v40 = invokevirtual this.getProfilesString()
+<com.graphhopper.GraphHopper: void process(boolean)>[59@L827] invokevirtual %v39.put(%c41, %v40)
+<com.graphhopper.GraphHopper: void process(boolean)>[60@L828] invokevirtual this.writeEncodingManagerToProperties()
+<com.graphhopper.GraphHopper: void process(boolean)>[61@L830] invokevirtual this.postProcessing(closeEarly)
+<com.graphhopper.GraphHopper: void process(boolean)>[62@L831] invokevirtual this.flush()
+if (lock == $null) goto 70
+<com.graphhopper.GraphHopper: void process(boolean)>[64@L834] invokeinterface lock.release()
+goto 70
+catch %v42
+if (lock == $null) goto 69
+<com.graphhopper.GraphHopper: void process(boolean)>[68@L834] invokeinterface lock.release()
+throw %v42
+return

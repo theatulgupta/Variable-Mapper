@@ -1,0 +1,163 @@
+    public void addBufferedRows(java.util.List)
+    {
+        org.h2.mvstore.db.MVSecondaryIndex this;
+        org.h2.mvstore.tx.TransactionMap $stack25, $stack30;
+        java.util.PriorityQueue $stack11;
+        org.h2.mvstore.MVMap $stack35;
+        org.h2.engine.Database $stack17, $stack41;
+        boolean $stack15, $stack16, $stack19, $stack23, $stack27, $stack36, $stack43;
+        java.util.List bufferNames;
+        org.h2.value.ValueNull $stack24;
+        java.lang.Throwable $stack40;
+        org.h2.mvstore.db.MVSecondaryIndex$Source $stack38, s#4;
+        org.h2.result.RowFactory $stack13;
+        org.h2.mvstore.db.RowDataType $stack14;
+        org.h2.mvstore.MVStore mvStore, s#6;
+        int buffersCount;
+        java.lang.String tempMapName, bufferName, iter#8;
+        org.h2.result.SearchRow bufferName#5;
+        org.h2.mvstore.db.MVSecondaryIndex$Source$Comparator $stack12;
+        java.util.Iterator l9, s, iter, bufferName#7;
+        org.h2.mvstore.db.Store $stack18, $stack42;
+        java.lang.Object $stack20, $stack22, $stack34, $stack44;
+
+        this := @this: org.h2.mvstore.db.MVSecondaryIndex;
+
+        bufferNames := @parameter0: java.util.List;
+
+        buffersCount = interfaceinvoke bufferNames.<java.util.List: int size()>();
+
+        $stack11 = new java.util.PriorityQueue;
+
+        $stack12 = new org.h2.mvstore.db.MVSecondaryIndex$Source$Comparator;
+
+        $stack13 = virtualinvoke this.<org.h2.mvstore.db.MVSecondaryIndex: org.h2.result.RowFactory getRowFactory()>();
+
+        $stack14 = virtualinvoke $stack13.<org.h2.result.RowFactory: org.h2.mvstore.db.RowDataType getRowDataType()>();
+
+        specialinvoke $stack12.<org.h2.mvstore.db.MVSecondaryIndex$Source$Comparator: void <init>(org.h2.mvstore.type.DataType)>($stack14);
+
+        specialinvoke $stack11.<java.util.PriorityQueue: void <init>(int,java.util.Comparator)>(buffersCount, $stack12);
+
+        s = interfaceinvoke bufferNames.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack15 = interfaceinvoke s.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label03;
+
+        $stack34 = interfaceinvoke s.<java.util.Iterator: java.lang.Object next()>();
+
+        bufferName = (java.lang.String) $stack34;
+
+        $stack35 = virtualinvoke this.<org.h2.mvstore.db.MVSecondaryIndex: org.h2.mvstore.MVMap openMap(java.lang.String)>(bufferName);
+
+        iter = virtualinvoke $stack35.<org.h2.mvstore.MVMap: java.util.Iterator keyIterator(java.lang.Object)>(null);
+
+        $stack36 = interfaceinvoke iter.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack36 == false goto label02;
+
+        $stack38 = new org.h2.mvstore.db.MVSecondaryIndex$Source;
+
+        specialinvoke $stack38.<org.h2.mvstore.db.MVSecondaryIndex$Source: void <init>(java.util.Iterator)>(iter);
+
+        interfaceinvoke $stack11.<java.util.Queue: boolean offer(java.lang.Object)>($stack38);
+
+     label02:
+        goto label01;
+
+     label03:
+        $stack16 = interfaceinvoke $stack11.<java.util.Queue: boolean isEmpty()>();
+
+        if $stack16 != 0 goto label06;
+
+        $stack22 = interfaceinvoke $stack11.<java.util.Queue: java.lang.Object poll()>();
+
+        s#4 = (org.h2.mvstore.db.MVSecondaryIndex$Source) $stack22;
+
+        bufferName#5 = virtualinvoke s#4.<org.h2.mvstore.db.MVSecondaryIndex$Source: org.h2.result.SearchRow next()>();
+
+        $stack23 = virtualinvoke this.<org.h2.mvstore.db.MVSecondaryIndex: boolean needsUniqueCheck(org.h2.result.SearchRow)>(bufferName#5);
+
+        if $stack23 == false goto label04;
+
+        $stack30 = this.<org.h2.mvstore.db.MVSecondaryIndex: org.h2.mvstore.tx.TransactionMap dataMap>;
+
+        virtualinvoke this.<org.h2.mvstore.db.MVSecondaryIndex: void checkUnique(boolean,org.h2.mvstore.tx.TransactionMap,org.h2.result.SearchRow,long)>(0, $stack30, bufferName#5, -9223372036854775808L);
+
+     label04:
+        $stack25 = this.<org.h2.mvstore.db.MVSecondaryIndex: org.h2.mvstore.tx.TransactionMap dataMap>;
+
+        $stack24 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        virtualinvoke $stack25.<org.h2.mvstore.tx.TransactionMap: java.lang.Object putCommitted(java.lang.Object,java.lang.Object)>(bufferName#5, $stack24);
+
+        $stack27 = virtualinvoke s#4.<org.h2.mvstore.db.MVSecondaryIndex$Source: boolean hasNext()>();
+
+        if $stack27 == false goto label05;
+
+        interfaceinvoke $stack11.<java.util.Queue: boolean offer(java.lang.Object)>(s#4);
+
+     label05:
+        goto label03;
+
+     label06:
+        $stack17 = this.<org.h2.mvstore.db.MVSecondaryIndex: org.h2.engine.Database database>;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.engine.Database: org.h2.mvstore.db.Store getStore()>();
+
+        s#6 = virtualinvoke $stack18.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore getMvStore()>();
+
+        bufferName#7 = interfaceinvoke bufferNames.<java.util.List: java.util.Iterator iterator()>();
+
+     label07:
+        $stack19 = interfaceinvoke bufferName#7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack19 == false goto label08;
+
+        $stack20 = interfaceinvoke bufferName#7.<java.util.Iterator: java.lang.Object next()>();
+
+        iter#8 = (java.lang.String) $stack20;
+
+        virtualinvoke s#6.<org.h2.mvstore.MVStore: void removeMap(java.lang.String)>(iter#8);
+
+        goto label07;
+
+     label08:
+        goto label13;
+
+     label09:
+        $stack40 := @caughtexception;
+
+     label10:
+        $stack41 = this.<org.h2.mvstore.db.MVSecondaryIndex: org.h2.engine.Database database>;
+
+        $stack42 = virtualinvoke $stack41.<org.h2.engine.Database: org.h2.mvstore.db.Store getStore()>();
+
+        mvStore = virtualinvoke $stack42.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore getMvStore()>();
+
+        l9 = interfaceinvoke bufferNames.<java.util.List: java.util.Iterator iterator()>();
+
+     label11:
+        $stack43 = interfaceinvoke l9.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack43 == false goto label12;
+
+        $stack44 = interfaceinvoke l9.<java.util.Iterator: java.lang.Object next()>();
+
+        tempMapName = (java.lang.String) $stack44;
+
+        virtualinvoke mvStore.<org.h2.mvstore.MVStore: void removeMap(java.lang.String)>(tempMapName);
+
+        goto label11;
+
+     label12:
+        throw $stack40;
+
+     label13:
+        return;
+
+        catch java.lang.Throwable from label03 to label06 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }

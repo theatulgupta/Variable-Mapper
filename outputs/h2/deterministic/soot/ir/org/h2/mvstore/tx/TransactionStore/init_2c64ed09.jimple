@@ -1,0 +1,377 @@
+    public void init(org.h2.mvstore.tx.TransactionStore$RollbackListener)
+    {
+        java.lang.Integer $stack56, $stack59;
+        org.h2.mvstore.tx.Transaction mapName#62, $u6;
+        byte $stack69;
+        java.lang.Long $stack104, $stack130;
+        java.util.Set $stack20;
+        org.h2.mvstore.MVMap$Builder $stack61;
+        java.lang.Throwable $stack134;
+        java.lang.Object[] data;
+        long $stack29, $stack67, $stack68, $stack79, $stack80, $stack96, $stack112, $stack113, $stack117, logId, $stack94, $stack71;
+        java.lang.AssertionError $u1, $u2, $u3, $u4, $u5;
+        java.util.ArrayList $u0;
+        org.h2.mvstore.MVStore $stack19, $stack43, $stack47, $stack62, $stack109, $stack41;
+        java.lang.String $stack30, $stack38, $stack44, $stack50, $stack110, mapName, name;
+        org.h2.engine.IsolationLevel $stack27;
+        org.h2.mvstore.tx.TransactionStore this;
+        org.h2.mvstore.MVMap[] $stack63;
+        java.util.concurrent.atomic.AtomicInteger $stack16, $stack25;
+        org.h2.mvstore.MVMap $stack55, $stack125;
+        java.util.function.ToLongFunction $stack22;
+        boolean $stack17, $stack24, $stack36, $stack48, $stack65, $stack66, $stack74, $stack75, $stack78, $stack21, $stack131, committed, $stack107, $stack42;
+        int $stack28, $stack31, $stack32, $stack39, $stack40, $stack45, $stack51, $stack52, $stack53, transactionId, $stack54, $stack76, $stack97, $stack99, $stack114, status, commitOrder, $i0, $i1;
+        java.util.Iterator l3;
+        org.h2.mvstore.tx.TransactionStore$RollbackListener listener;
+        char $stack46;
+        org.h2.mvstore.tx.Record record;
+        java.lang.Object $stack26, $stack35, $stack57, $stack58, $stack60, $stack64, $stack73, $stack77;
+        java.util.Comparator $stack23;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        listener := @parameter0: org.h2.mvstore.tx.TransactionStore$RollbackListener;
+
+        $stack16 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicInteger state>;
+
+        $stack17 = virtualinvoke $stack16.<java.util.concurrent.atomic.AtomicInteger: boolean compareAndSet(int,int)>(0, 1);
+
+        if $stack17 == false goto label25;
+
+        $u0 = new java.util.ArrayList;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>()>();
+
+        $stack19 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.mvstore.MVStore: java.util.Set getMapNames()>();
+
+        l3 = interfaceinvoke $stack20.<java.util.Set: java.util.Iterator iterator()>();
+
+     label01:
+        $stack21 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label22;
+
+        $stack35 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        mapName = (java.lang.String) $stack35;
+
+        $stack36 = virtualinvoke mapName.<java.lang.String: boolean startsWith(java.lang.String)>("undoLog");
+
+        if $stack36 == false goto label21;
+
+        $stack40 = virtualinvoke mapName.<java.lang.String: int length()>();
+
+        $stack38 = "undoLog";
+
+        $stack39 = virtualinvoke $stack38.<java.lang.String: int length()>();
+
+        if $stack40 <= $stack39 goto label20;
+
+        $stack44 = "undoLog";
+
+        $stack45 = virtualinvoke $stack44.<java.lang.String: int length()>();
+
+        $stack46 = virtualinvoke mapName.<java.lang.String: char charAt(int)>($stack45);
+
+        $i0 = (int) $stack46;
+
+        if $i0 != 45 goto label02;
+
+        $stack131 = 1;
+
+        goto label03;
+
+     label02:
+        $stack131 = 0;
+
+     label03:
+        committed = $stack131;
+
+        $stack47 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack48 = virtualinvoke $stack47.<org.h2.mvstore.MVStore: boolean hasData(java.lang.String)>(mapName);
+
+        if $stack48 == false goto label20;
+
+        $stack50 = "undoLog";
+
+        $stack51 = virtualinvoke $stack50.<java.lang.String: int length()>();
+
+        $stack53 = $stack51 + 1;
+
+        $stack52 = virtualinvoke mapName.<java.lang.String: int length()>();
+
+        transactionId = staticinvoke <org.h2.util.StringUtils: int parseUInt31(java.lang.String,int,int)>(mapName, $stack53, $stack52);
+
+        $stack54 = this.<org.h2.mvstore.tx.TransactionStore: int maxTransactionId>;
+
+        if transactionId > $stack54 goto label20;
+
+        $stack55 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap preparedTransactions>;
+
+        $stack56 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(transactionId);
+
+        $stack57 = virtualinvoke $stack55.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>($stack56);
+
+        data = (java.lang.Object[]) $stack57;
+
+        if data != null goto label04;
+
+        status = 1;
+
+        name = null;
+
+        goto label05;
+
+     label04:
+        $stack58 = data[0];
+
+        $stack59 = (java.lang.Integer) $stack58;
+
+        status = virtualinvoke $stack59.<java.lang.Integer: int intValue()>();
+
+        $stack60 = data[1];
+
+        name = (java.lang.String) $stack60;
+
+     label05:
+        $stack62 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack61 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap$Builder undoLogBuilder>;
+
+        $stack125 = virtualinvoke $stack62.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap openMap(java.lang.String,org.h2.mvstore.MVMap$MapBuilder)>(mapName, $stack61);
+
+        $stack63 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        $stack63[transactionId] = $stack125;
+
+        $stack64 = virtualinvoke $stack125.<org.h2.mvstore.MVMap: java.lang.Object lastKey()>();
+
+        $stack130 = (java.lang.Long) $stack64;
+
+        $stack65 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack65 != 0 goto label06;
+
+        if $stack130 != null goto label06;
+
+        $u1 = new java.lang.AssertionError;
+
+        specialinvoke $u1.<java.lang.AssertionError: void <init>()>();
+
+        throw $u1;
+
+     label06:
+        $stack66 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack66 != 0 goto label07;
+
+        $stack113 = virtualinvoke $stack130.<java.lang.Long: long longValue()>();
+
+        $stack114 = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>($stack113);
+
+        if $stack114 == transactionId goto label07;
+
+        $u2 = new java.lang.AssertionError;
+
+        specialinvoke $u2.<java.lang.AssertionError: void <init>()>();
+
+        throw $u2;
+
+     label07:
+        $stack67 = virtualinvoke $stack130.<java.lang.Long: long longValue()>();
+
+        $stack68 = staticinvoke <org.h2.mvstore.tx.TransactionStore: long getLogId(long)>($stack67);
+
+        $stack117 = $stack68 + 1L;
+
+        logId = $stack117;
+
+        commitOrder = 1;
+
+        if committed == false goto label08;
+
+        $stack109 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack110 = staticinvoke <org.h2.mvstore.tx.TransactionStore: java.lang.String getUndoLogName(int)>(transactionId);
+
+        virtualinvoke $stack109.<org.h2.mvstore.MVStore: void renameMap(org.h2.mvstore.MVMap,java.lang.String)>($stack125, $stack110);
+
+        $stack112 = (long) -1;
+
+        virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: void markUndoLogAsCommitted(int,long)>(transactionId, $stack112);
+
+        goto label11;
+
+     label08:
+        $stack69 = $stack117 cmp 1099511627775L;
+
+        $i1 = (int) $stack69;
+
+        if $i1 <= 0 goto label09;
+
+        $stack107 = 1;
+
+        goto label10;
+
+     label09:
+        $stack107 = 0;
+
+     label10:
+        committed = $stack107;
+
+     label11:
+        if committed == false goto label17;
+
+        status = 3;
+
+        $stack73 = virtualinvoke $stack125.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>($stack130);
+
+        record = (org.h2.mvstore.tx.Record) $stack73;
+
+        $stack74 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack74 != 0 goto label12;
+
+        if record != null goto label12;
+
+        $u3 = new java.lang.AssertionError;
+
+        specialinvoke $u3.<java.lang.AssertionError: void <init>()>();
+
+        throw $u3;
+
+     label12:
+        $stack75 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack75 != 0 goto label13;
+
+        $stack99 = record.<org.h2.mvstore.tx.Record: int mapId>;
+
+        if $stack99 < 0 goto label13;
+
+        $u4 = new java.lang.AssertionError;
+
+        specialinvoke $u4.<java.lang.AssertionError: void <init>()>();
+
+        throw $u4;
+
+     label13:
+        $stack76 = record.<org.h2.mvstore.tx.Record: int mapId>;
+
+        commitOrder = neg $stack76;
+
+        $stack77 = virtualinvoke $stack125.<org.h2.mvstore.MVMap: java.lang.Object lowerKey(java.lang.Object)>($stack130);
+
+        $stack104 = (java.lang.Long) $stack77;
+
+        $stack78 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack78 != 0 goto label14;
+
+        if $stack104 == null goto label14;
+
+        $stack96 = virtualinvoke $stack104.<java.lang.Long: long longValue()>();
+
+        $stack97 = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>($stack96);
+
+        if $stack97 == transactionId goto label14;
+
+        $u5 = new java.lang.AssertionError;
+
+        specialinvoke $u5.<java.lang.AssertionError: void <init>()>();
+
+        throw $u5;
+
+     label14:
+        if $stack104 != null goto label15;
+
+        $stack94 = 0L;
+
+        goto label16;
+
+     label15:
+        $stack79 = virtualinvoke $stack104.<java.lang.Long: long longValue()>();
+
+        $stack80 = staticinvoke <org.h2.mvstore.tx.TransactionStore: long getLogId(long)>($stack79);
+
+        $stack94 = $stack80 + 1L;
+
+     label16:
+        logId = $stack94;
+
+     label17:
+        $u6 = new org.h2.mvstore.tx.Transaction;
+
+        $stack71 = (long) commitOrder;
+
+        specialinvoke $u6.<org.h2.mvstore.tx.Transaction: void <init>(org.h2.mvstore.tx.TransactionStore,int,long,int,java.lang.String,long,int,int,org.h2.engine.IsolationLevel,org.h2.mvstore.tx.TransactionStore$RollbackListener,org.h2.mvstore.MVStore$TxCounter)>(null, transactionId, $stack71, status, name, logId, 1, 0, null, null, null);
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($u6);
+
+     label18:
+        goto label01;
+
+     label19:
+        $stack134 := @caughtexception;
+
+     label20:
+        $stack41 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack42 = virtualinvoke $stack41.<org.h2.mvstore.MVStore: boolean isReadOnly()>();
+
+        if $stack42 != 0 goto label21;
+
+        $stack43 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        virtualinvoke $stack43.<org.h2.mvstore.MVStore: void removeMap(java.lang.String)>(mapName);
+
+     label21:
+        goto label01;
+
+     label22:
+        $stack22 = staticinvoke <org.h2.mvstore.tx.TransactionStore$getSequenceNum__222: java.util.function.ToLongFunction bootstrap$()>();
+
+        $stack23 = staticinvoke <java.util.Comparator: java.util.Comparator comparingLong(java.util.function.ToLongFunction)>($stack22);
+
+        interfaceinvoke $u0.<java.util.List: void sort(java.util.Comparator)>($stack23);
+
+        l3 = interfaceinvoke $u0.<java.util.List: java.util.Iterator iterator()>();
+
+     label23:
+        $stack24 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label24;
+
+        $stack26 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        mapName#62 = (org.h2.mvstore.tx.Transaction) $stack26;
+
+        $stack32 = virtualinvoke mapName#62.<org.h2.mvstore.tx.Transaction: int getId()>();
+
+        $stack31 = virtualinvoke mapName#62.<org.h2.mvstore.tx.Transaction: int getStatus()>();
+
+        $stack30 = virtualinvoke mapName#62.<org.h2.mvstore.tx.Transaction: java.lang.String getName()>();
+
+        $stack29 = virtualinvoke mapName#62.<org.h2.mvstore.tx.Transaction: long getLogId()>();
+
+        $stack28 = this.<org.h2.mvstore.tx.TransactionStore: int timeoutMillis>;
+
+        $stack27 = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_COMMITTED>;
+
+        virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.Transaction registerTransaction(int,int,java.lang.String,long,int,int,org.h2.engine.IsolationLevel,org.h2.mvstore.tx.TransactionStore$RollbackListener)>($stack32, $stack31, $stack30, $stack29, $stack28, 0, $stack27, listener);
+
+        goto label23;
+
+     label24:
+        $stack25 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicInteger state>;
+
+        virtualinvoke $stack25.<java.util.concurrent.atomic.AtomicInteger: void set(int)>(2);
+
+     label25:
+        return;
+
+        catch java.lang.Throwable from label05 to label18 with label19;
+    }

@@ -1,0 +1,26 @@
+%ci0 = 0
+%v5 = this.<org.h2.mvstore.FileStore: java.util.concurrent.atomic.AtomicReference backgroundWriterThread>
+<org.h2.mvstore.FileStore: void stopBackgroundThread(boolean)>[2@L1866] %v6 = invokevirtual %v5.get()
+t = (org.h2.mvstore.FileStore$BackgroundWriterThread) %v6
+if (t == $null) goto 25
+%v9 = this.<org.h2.mvstore.FileStore: java.util.concurrent.atomic.AtomicReference backgroundWriterThread>
+<org.h2.mvstore.FileStore: void stopBackgroundThread(boolean)>[6@L1867] %v10 = invokevirtual %v9.compareAndSet(t, $null)
+if (%v10 == %ci0) goto 1
+<org.h2.mvstore.FileStore: void stopBackgroundThread(boolean)>[8@L1869] %v12 = invokestatic java.lang.Thread.currentThread()
+if (t == %v12) goto 23
+%v13 = t.<org.h2.mvstore.FileStore$BackgroundWriterThread: java.lang.Object sync>
+monitorenter %v13
+%v14 = t.<org.h2.mvstore.FileStore$BackgroundWriterThread: java.lang.Object sync>
+<org.h2.mvstore.FileStore: void stopBackgroundThread(boolean)>[13@L1871] invokevirtual %v14.notifyAll()
+monitorexit %v13
+goto 19
+catch %v16
+monitorexit %v13
+throw %v16
+if (waitForIt == %ci0) goto 23
+<org.h2.mvstore.FileStore: void stopBackgroundThread(boolean)>[20@L1876] invokevirtual t.join()
+goto 23
+catch %v15
+<org.h2.mvstore.FileStore: void stopBackgroundThread(boolean)>[23@L1882] invokevirtual this.shutdownExecutors()
+goto 25
+return

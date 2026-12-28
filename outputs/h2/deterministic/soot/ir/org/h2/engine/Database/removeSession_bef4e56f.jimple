@@ -1,0 +1,96 @@
+    public synchronized void removeSession(org.h2.engine.SessionLocal)
+    {
+        java.lang.Object[] $stack5, $stack21;
+        java.lang.Integer $stack8, $stack24;
+        java.util.concurrent.atomic.AtomicReference $stack15;
+        org.h2.engine.DelayedDatabaseCloser $stack11;
+        org.h2.engine.Database this;
+        int $stack7, $stack9, $stack10, $stack12, $stack13, $stack23;
+        boolean $stack4, $stack18, $stack2;
+        org.h2.message.Trace $stack6, $stack22;
+        java.util.Set $stack3, $stack17;
+        org.h2.engine.SessionLocal session;
+
+        this := @this: org.h2.engine.Database;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        if session == null goto label1;
+
+        $stack15 = this.<org.h2.engine.Database: java.util.concurrent.atomic.AtomicReference exclusiveSession>;
+
+        virtualinvoke $stack15.<java.util.concurrent.atomic.AtomicReference: boolean compareAndSet(java.lang.Object,java.lang.Object)>(session, null);
+
+        $stack17 = this.<org.h2.engine.Database: java.util.Set userSessions>;
+
+        $stack18 = interfaceinvoke $stack17.<java.util.Set: boolean remove(java.lang.Object)>(session);
+
+        if $stack18 == false goto label1;
+
+        $stack22 = this.<org.h2.engine.Database: org.h2.message.Trace trace>;
+
+        $stack21 = newarray (java.lang.Object)[1];
+
+        $stack23 = virtualinvoke session.<org.h2.engine.SessionLocal: int getId()>();
+
+        $stack24 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack23);
+
+        $stack21[0] = $stack24;
+
+        virtualinvoke $stack22.<org.h2.message.Trace: void info(java.lang.String,java.lang.Object[])>("disconnecting session #{0}", $stack21);
+
+     label1:
+        $stack2 = virtualinvoke this.<org.h2.engine.Database: boolean isUserSession(org.h2.engine.SessionLocal)>(session);
+
+        if $stack2 == false goto label5;
+
+        $stack3 = this.<org.h2.engine.Database: java.util.Set userSessions>;
+
+        $stack4 = interfaceinvoke $stack3.<java.util.Set: boolean isEmpty()>();
+
+        if $stack4 == false goto label4;
+
+        $stack9 = this.<org.h2.engine.Database: int closeDelay>;
+
+        if $stack9 != 0 goto label2;
+
+        virtualinvoke this.<org.h2.engine.Database: void close()>();
+
+        goto label4;
+
+     label2:
+        $stack10 = this.<org.h2.engine.Database: int closeDelay>;
+
+        if $stack10 >= 0 goto label3;
+
+        return;
+
+     label3:
+        $stack11 = new org.h2.engine.DelayedDatabaseCloser;
+
+        $stack12 = this.<org.h2.engine.Database: int closeDelay>;
+
+        $stack13 = $stack12 * 1000;
+
+        specialinvoke $stack11.<org.h2.engine.DelayedDatabaseCloser: void <init>(org.h2.engine.Database,int)>(this, $stack13);
+
+        this.<org.h2.engine.Database: org.h2.engine.DelayedDatabaseCloser delayedCloser> = $stack11;
+
+     label4:
+        if session == null goto label5;
+
+        $stack6 = this.<org.h2.engine.Database: org.h2.message.Trace trace>;
+
+        $stack5 = newarray (java.lang.Object)[1];
+
+        $stack7 = virtualinvoke session.<org.h2.engine.SessionLocal: int getId()>();
+
+        $stack8 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack7);
+
+        $stack5[0] = $stack8;
+
+        virtualinvoke $stack6.<org.h2.message.Trace: void info(java.lang.String,java.lang.Object[])>("disconnected session #{0}", $stack5);
+
+     label5:
+        return;
+    }

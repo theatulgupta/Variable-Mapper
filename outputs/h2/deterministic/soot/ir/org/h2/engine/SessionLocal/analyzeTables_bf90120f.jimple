@@ -1,0 +1,95 @@
+    private void analyzeTables()
+    {
+        java.lang.Throwable $stack15, $stack17;
+        java.util.HashSet $stack6, tablesToAnalyzeLocal;
+        org.h2.engine.Database $stack8, $stack12, $stack16, $stack19;
+        int $stack10, rowCount;
+        org.h2.table.Table table;
+        boolean $stack7, $stack11;
+        org.h2.message.Trace $stack18;
+        java.util.Iterator t;
+        org.h2.engine.SessionLocal this;
+        java.lang.Object $stack13;
+        org.h2.engine.DbSettings $stack9;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        $stack6 = this.<org.h2.engine.SessionLocal: java.util.HashSet tablesToAnalyze>;
+
+        if $stack6 == null goto label9;
+
+        $stack7 = virtualinvoke this.<org.h2.engine.SessionLocal: boolean isLockedByCurrentThread()>();
+
+        if $stack7 == false goto label9;
+
+        tablesToAnalyzeLocal = this.<org.h2.engine.SessionLocal: java.util.HashSet tablesToAnalyze>;
+
+        this.<org.h2.engine.SessionLocal: java.util.HashSet tablesToAnalyze> = null;
+
+        $stack8 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack9 = virtualinvoke $stack8.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack10 = $stack9.<org.h2.engine.DbSettings: int analyzeSample>;
+
+        rowCount = $stack10 / 10;
+
+     label1:
+        t = virtualinvoke tablesToAnalyzeLocal.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label2:
+        $stack11 = interfaceinvoke t.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label3;
+
+        $stack13 = interfaceinvoke t.<java.util.Iterator: java.lang.Object next()>();
+
+        table = (org.h2.table.Table) $stack13;
+
+        staticinvoke <org.h2.command.ddl.Analyze: void analyzeTable(org.h2.engine.SessionLocal,org.h2.table.Table,int,boolean)>(this, table, rowCount, 0);
+
+        goto label2;
+
+     label3:
+        virtualinvoke this.<org.h2.engine.SessionLocal: void commit(boolean)>(1);
+
+     label4:
+        $stack12 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        virtualinvoke $stack12.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>(this);
+
+        goto label9;
+
+     label5:
+        $stack17 := @caughtexception;
+
+        $stack18 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.message.Trace getTrace()>();
+
+        virtualinvoke $stack18.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack17, "Error analyzing tables");
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void rollback()>();
+
+     label6:
+        $stack19 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        virtualinvoke $stack19.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>(this);
+
+        goto label9;
+
+     label7:
+        $stack15 := @caughtexception;
+
+     label8:
+        $stack16 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        virtualinvoke $stack16.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>(this);
+
+        throw $stack15;
+
+     label9:
+        return;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label7;
+        catch java.lang.Throwable from label7 to label8 with label7;
+    }

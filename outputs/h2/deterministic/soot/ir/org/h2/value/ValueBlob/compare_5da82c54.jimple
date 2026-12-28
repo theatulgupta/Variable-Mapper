@@ -1,0 +1,224 @@
+    private static int compare(org.h2.value.ValueBlob, org.h2.value.ValueBlob)
+    {
+        java.lang.Throwable $stack42, $stack43, $stack45, $stack46;
+        byte[] buf1, buf2;
+        long $stack11, $stack12, minPrec;
+        org.h2.message.DbException $stack32, $stack41;
+        byte $stack13, $stack29, l10, $stack23;
+        int $stack15, $stack17, $stack19, $stack20, $stack31, $stack33, $stack34, 'cmp', $i0;
+        org.h2.value.ValueBlob v1, v2;
+        java.io.IOException $stack40;
+        java.io.InputStream is1, is2;
+
+        v1 := @parameter0: org.h2.value.ValueBlob;
+
+        v2 := @parameter1: org.h2.value.ValueBlob;
+
+        $stack12 = v1.<org.h2.value.ValueBlob: long octetLength>;
+
+        $stack11 = v2.<org.h2.value.ValueBlob: long octetLength>;
+
+        minPrec = staticinvoke <java.lang.Math: long min(long,long)>($stack12, $stack11);
+
+     label01:
+        is1 = virtualinvoke v1.<org.h2.value.ValueBlob: java.io.InputStream getInputStream()>();
+
+     label02:
+        is2 = virtualinvoke v2.<org.h2.value.ValueBlob: java.io.InputStream getInputStream()>();
+
+     label03:
+        buf1 = newarray (byte)[512];
+
+        buf2 = newarray (byte)[512];
+
+     label04:
+        $stack13 = minPrec cmp 512L;
+
+        $i0 = (int) $stack13;
+
+        if $i0 < 0 goto label11;
+
+        $stack31 = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.InputStream,byte[],int)>(is1, buf1, 512);
+
+        if $stack31 != 512 goto label05;
+
+        $stack33 = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.InputStream,byte[],int)>(is2, buf2, 512);
+
+        if $stack33 == 512 goto label06;
+
+     label05:
+        $stack32 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>("Invalid LOB");
+
+        throw $stack32;
+
+     label06:
+        $stack34 = staticinvoke <java.util.Arrays: int compareUnsigned(byte[],byte[])>(buf1, buf2);
+
+        'cmp' = staticinvoke <java.lang.Integer: int signum(int)>($stack34);
+
+        if 'cmp' == false goto label10;
+
+     label07:
+        if is2 == null goto label08;
+
+        virtualinvoke is2.<java.io.InputStream: void close()>();
+
+     label08:
+        if is1 == null goto label09;
+
+        virtualinvoke is1.<java.io.InputStream: void close()>();
+
+     label09:
+        return 'cmp';
+
+     label10:
+        minPrec = minPrec - 512L;
+
+        goto label04;
+
+     label11:
+        $stack15 = virtualinvoke is1.<java.io.InputStream: int read()>();
+
+        $stack17 = virtualinvoke is2.<java.io.InputStream: int read()>();
+
+        if $stack15 >= 0 goto label17;
+
+        if $stack17 >= 0 goto label12;
+
+        $stack29 = 0;
+
+        goto label13;
+
+     label12:
+        $stack29 = -1;
+
+     label13:
+        l10 = $stack29;
+
+     label14:
+        if is2 == null goto label15;
+
+        virtualinvoke is2.<java.io.InputStream: void close()>();
+
+     label15:
+        if is1 == null goto label16;
+
+        virtualinvoke is1.<java.io.InputStream: void close()>();
+
+     label16:
+        return l10;
+
+     label17:
+        if $stack17 >= 0 goto label21;
+
+     label18:
+        if is2 == null goto label19;
+
+        virtualinvoke is2.<java.io.InputStream: void close()>();
+
+     label19:
+        if is1 == null goto label20;
+
+        virtualinvoke is1.<java.io.InputStream: void close()>();
+
+     label20:
+        return 1;
+
+     label21:
+        if $stack15 == $stack17 goto label27;
+
+        $stack20 = $stack15 & 255;
+
+        $stack19 = $stack17 & 255;
+
+        if $stack20 >= $stack19 goto label22;
+
+        $stack23 = -1;
+
+        goto label23;
+
+     label22:
+        $stack23 = 1;
+
+     label23:
+        l10 = $stack23;
+
+     label24:
+        if is2 == null goto label25;
+
+        virtualinvoke is2.<java.io.InputStream: void close()>();
+
+     label25:
+        if is1 == null goto label26;
+
+        virtualinvoke is1.<java.io.InputStream: void close()>();
+
+     label26:
+        return l10;
+
+     label27:
+        goto label11;
+
+     label28:
+        $stack46 := @caughtexception;
+
+        if is2 == null goto label32;
+
+     label29:
+        virtualinvoke is2.<java.io.InputStream: void close()>();
+
+     label30:
+        goto label32;
+
+     label31:
+        $stack45 := @caughtexception;
+
+        virtualinvoke $stack46.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack45);
+
+     label32:
+        throw $stack46;
+
+     label33:
+        $stack43 := @caughtexception;
+
+        if is1 == null goto label37;
+
+     label34:
+        virtualinvoke is1.<java.io.InputStream: void close()>();
+
+     label35:
+        goto label37;
+
+     label36:
+        $stack42 := @caughtexception;
+
+        virtualinvoke $stack43.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack42);
+
+     label37:
+        throw $stack43;
+
+     label38:
+        $stack40 := @caughtexception;
+
+        $stack41 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack40);
+
+        throw $stack41;
+
+        catch java.lang.Throwable from label03 to label07 with label28;
+        catch java.lang.Throwable from label10 to label14 with label28;
+        catch java.lang.Throwable from label17 to label18 with label28;
+        catch java.lang.Throwable from label21 to label24 with label28;
+        catch java.lang.Throwable from label27 to label28 with label28;
+        catch java.lang.Throwable from label29 to label30 with label31;
+        catch java.lang.Throwable from label02 to label08 with label33;
+        catch java.lang.Throwable from label10 to label15 with label33;
+        catch java.lang.Throwable from label17 to label19 with label33;
+        catch java.lang.Throwable from label21 to label25 with label33;
+        catch java.lang.Throwable from label27 to label33 with label33;
+        catch java.lang.Throwable from label34 to label35 with label36;
+        catch java.io.IOException from label01 to label09 with label38;
+        catch java.io.IOException from label10 to label16 with label38;
+        catch java.io.IOException from label17 to label20 with label38;
+        catch java.io.IOException from label21 to label26 with label38;
+        catch java.io.IOException from label27 to label38 with label38;
+    }

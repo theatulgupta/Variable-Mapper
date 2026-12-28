@@ -1,0 +1,58 @@
+    public synchronized void releaseConnection(java.sql.Connection) throws java.sql.SQLException
+    {
+        java.sql.Connection con, $stack8;
+        java.util.Vector $stack4, $stack6, $stack12;
+        int $stack5, x;
+        java.lang.Object $stack7;
+        org.apache.xalan.lib.sql.PooledConnection pcon;
+        org.apache.xalan.lib.sql.DefaultConnectionPool this;
+        boolean $stack11;
+
+        this := @this: org.apache.xalan.lib.sql.DefaultConnectionPool;
+
+        con := @parameter0: java.sql.Connection;
+
+        x = 0;
+
+     label1:
+        $stack4 = this.<org.apache.xalan.lib.sql.DefaultConnectionPool: java.util.Vector m_pool>;
+
+        $stack5 = virtualinvoke $stack4.<java.util.Vector: int size()>();
+
+        if x >= $stack5 goto label4;
+
+        $stack6 = this.<org.apache.xalan.lib.sql.DefaultConnectionPool: java.util.Vector m_pool>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.Vector: java.lang.Object elementAt(int)>(x);
+
+        pcon = (org.apache.xalan.lib.sql.PooledConnection) $stack7;
+
+        $stack8 = virtualinvoke pcon.<org.apache.xalan.lib.sql.PooledConnection: java.sql.Connection getConnection()>();
+
+        if $stack8 != con goto label3;
+
+        $stack11 = virtualinvoke this.<org.apache.xalan.lib.sql.DefaultConnectionPool: boolean isEnabled()>();
+
+        if $stack11 != 0 goto label2;
+
+        interfaceinvoke con.<java.sql.Connection: void close()>();
+
+        $stack12 = this.<org.apache.xalan.lib.sql.DefaultConnectionPool: java.util.Vector m_pool>;
+
+        virtualinvoke $stack12.<java.util.Vector: void removeElementAt(int)>(x);
+
+        goto label4;
+
+     label2:
+        virtualinvoke pcon.<org.apache.xalan.lib.sql.PooledConnection: void setInUse(boolean)>(0);
+
+        goto label4;
+
+     label3:
+        x = x + 1;
+
+        goto label1;
+
+     label4:
+        return;
+    }

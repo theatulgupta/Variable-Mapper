@@ -1,0 +1,76 @@
+    public void downloadFile(java.lang.String, java.lang.String) throws java.io.IOException
+    {
+        java.net.HttpURLConnection conn;
+        java.lang.Throwable $stack18;
+        byte[] buffer;
+        java.io.BufferedInputStream $u2;
+        java.io.FileOutputStream $u0;
+        java.io.BufferedOutputStream $u1;
+        int $stack14, $i0;
+        com.graphhopper.util.Downloader this;
+        java.lang.String url, toFile;
+        java.io.InputStream iStream;
+
+        this := @this: com.graphhopper.util.Downloader;
+
+        url := @parameter0: java.lang.String;
+
+        toFile := @parameter1: java.lang.String;
+
+        conn = virtualinvoke this.<com.graphhopper.util.Downloader: java.net.HttpURLConnection createConnection(java.lang.String)>(url);
+
+        iStream = virtualinvoke this.<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>(conn, 0);
+
+        $u1 = new java.io.BufferedOutputStream;
+
+        $u0 = new java.io.FileOutputStream;
+
+        specialinvoke $u0.<java.io.FileOutputStream: void <init>(java.lang.String)>(toFile);
+
+        specialinvoke $u1.<java.io.BufferedOutputStream: void <init>(java.io.OutputStream,int)>($u0, 8192);
+
+        $u2 = new java.io.BufferedInputStream;
+
+        specialinvoke $u2.<java.io.BufferedInputStream: void <init>(java.io.InputStream,int)>(iStream, 8192);
+
+     label1:
+        buffer = newarray (byte)[8192];
+
+     label2:
+        $stack14 = virtualinvoke $u2.<java.io.InputStream: int read(byte[])>(buffer);
+
+        $i0 = (int) -1;
+
+        if $stack14 == $i0 goto label3;
+
+        virtualinvoke $u1.<java.io.BufferedOutputStream: void write(byte[],int,int)>(buffer, 0, $stack14);
+
+        goto label2;
+
+     label3:
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>(iStream);
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($u1);
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($u2);
+
+        goto label6;
+
+     label4:
+        $stack18 := @caughtexception;
+
+     label5:
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>(iStream);
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($u1);
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($u2);
+
+        throw $stack18;
+
+     label6:
+        return;
+
+        catch java.lang.Throwable from label1 to label3 with label4;
+        catch java.lang.Throwable from label4 to label5 with label4;
+    }

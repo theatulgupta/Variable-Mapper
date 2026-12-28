@@ -1,0 +1,176 @@
+    private double estimateMaxWeight(java.util.List, com.graphhopper.routing.util.EdgeFilter)
+    {
+        java.lang.IllegalStateException $u2;
+        java.util.Random $u0;
+        com.graphhopper.routing.SPTEntry $stack41;
+        com.graphhopper.routing.lm.LandmarkStorage this;
+        byte $stack19;
+        int[] tmpLandmarkNodeIds;
+        com.carrotsearch.hppc.IntArrayList subnetworkIds;
+        boolean $stack18;
+        java.util.List graphComponents;
+        com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer explorer, $u1;
+        com.graphhopper.routing.util.EdgeFilter accessFilter;
+        com.graphhopper.storage.BaseGraph $stack40, $stack45;
+        int $stack24, $stack25, $stack28, $stack29, $stack30, maxRetries, $stack32, index, nextStartNode, $stack34, $stack35, $stack36, lmNodeId, $stack48, $stack49, searchedSubnetworks, retry, lmIdx, $i0;
+        com.graphhopper.routing.util.TraversalMode $stack38;
+        java.lang.String $stack26, $stack33, $stack50, $stack51;
+        double $stack20, $stack42, maxWeight;
+        org.slf4j.Logger $stack46;
+        java.util.Iterator l8;
+        com.graphhopper.routing.weighting.Weighting $stack39;
+        java.lang.Object $stack27;
+        com.graphhopper.util.shapes.GHPoint $stack47;
+
+        this := @this: com.graphhopper.routing.lm.LandmarkStorage;
+
+        graphComponents := @parameter0: java.util.List;
+
+        accessFilter := @parameter1: com.graphhopper.routing.util.EdgeFilter;
+
+        maxWeight = 0.0;
+
+        searchedSubnetworks = 0;
+
+        $u0 = new java.util.Random;
+
+        specialinvoke $u0.<java.util.Random: void <init>(long)>(0L);
+
+        tmpLandmarkNodeIds = newarray (int)[3];
+
+        l8 = interfaceinvoke graphComponents.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack18 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack18 == false goto label09;
+
+        $stack27 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        subnetworkIds = (com.carrotsearch.hppc.IntArrayList) $stack27;
+
+        $stack29 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack28 = this.<com.graphhopper.routing.lm.LandmarkStorage: int minimumNodes>;
+
+        if $stack29 >= $stack28 goto label02;
+
+        goto label01;
+
+     label02:
+        searchedSubnetworks = searchedSubnetworks + 1;
+
+        $stack30 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        maxRetries = staticinvoke <java.lang.Math: int max(int,int)>($stack30, 100);
+
+        retry = 0;
+
+     label03:
+        if retry >= maxRetries goto label08;
+
+        $stack32 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        index = virtualinvoke $u0.<java.util.Random: int nextInt(int)>($stack32);
+
+        nextStartNode = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int get(int)>(index);
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(index) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("estimate \u0001");
+
+        explorer = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer findLandmarks(int[],int,com.graphhopper.routing.util.EdgeFilter,java.lang.String)>(tmpLandmarkNodeIds, nextStartNode, accessFilter, $stack33);
+
+        $stack35 = virtualinvoke explorer.<com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer: int getFromCount()>();
+
+        $stack34 = this.<com.graphhopper.routing.lm.LandmarkStorage: int minimumNodes>;
+
+        if $stack35 >= $stack34 goto label04;
+
+        $stack46 = <com.graphhopper.routing.lm.LandmarkStorage: org.slf4j.Logger LOGGER>;
+
+        $stack45 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack47 = staticinvoke <com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.util.shapes.GHPoint createPoint(com.graphhopper.storage.Graph,int)>($stack45, nextStartNode);
+
+        $stack50 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack47);
+
+        $stack49 = virtualinvoke explorer.<com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer: int getFromCount()>();
+
+        $stack48 = this.<com.graphhopper.routing.lm.LandmarkStorage: int minimumNodes>;
+
+        $stack51 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int,int,int)>($stack50, nextStartNode, $stack49, $stack48) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("method findLandmarks for \u0001 (\u0001) resulted in too few visited nodes: \u0001 vs expected minimum \u0001, see #2256");
+
+        interfaceinvoke $stack46.<org.slf4j.Logger: void error(java.lang.String)>($stack51);
+
+        goto label07;
+
+     label04:
+        lmIdx = 0;
+
+     label05:
+        $stack36 = lengthof tmpLandmarkNodeIds;
+
+        if lmIdx >= $stack36 goto label06;
+
+        lmNodeId = tmpLandmarkNodeIds[lmIdx];
+
+        $u1 = new com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer;
+
+        $stack40 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack39 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.weighting.Weighting weighting>;
+
+        $stack38 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.util.TraversalMode traversalMode>;
+
+        specialinvoke $u1.<com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer: void <init>(com.graphhopper.storage.Graph,com.graphhopper.routing.lm.LandmarkStorage,com.graphhopper.routing.weighting.Weighting,com.graphhopper.routing.util.TraversalMode,com.graphhopper.routing.util.EdgeFilter,boolean)>($stack40, this, $stack39, $stack38, accessFilter, 0);
+
+        virtualinvoke $u1.<com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer: void setStartNode(int)>(lmNodeId);
+
+        virtualinvoke $u1.<com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer: void runAlgo()>();
+
+        $stack41 = virtualinvoke $u1.<com.graphhopper.routing.lm.LandmarkStorage$LandmarkExplorer: com.graphhopper.routing.SPTEntry getLastEntry()>();
+
+        $stack42 = $stack41.<com.graphhopper.routing.SPTEntry: double weight>;
+
+        maxWeight = staticinvoke <java.lang.Math: double max(double,double)>(maxWeight, $stack42);
+
+        lmIdx = lmIdx + 1;
+
+        goto label05;
+
+     label06:
+        goto label08;
+
+     label07:
+        retry = retry + 1;
+
+        goto label03;
+
+     label08:
+        goto label01;
+
+     label09:
+        $stack19 = maxWeight cmpg 0.0;
+
+        $i0 = (int) $stack19;
+
+        if $i0 > 0 goto label10;
+
+        if searchedSubnetworks <= 0 goto label10;
+
+        $u2 = new java.lang.IllegalStateException;
+
+        $stack25 = interfaceinvoke graphComponents.<java.util.List: int size()>();
+
+        $stack24 = this.<com.graphhopper.routing.lm.LandmarkStorage: int minimumNodes>;
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,int)>(searchedSubnetworks, $stack25, $stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("max weight wasn\'t set although \u0001 subnetworks were searched (total \u0001), minimumNodes:\u0001");
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack26);
+
+        throw $u2;
+
+     label10:
+        $stack20 = maxWeight * 1.008;
+
+        return $stack20;
+    }

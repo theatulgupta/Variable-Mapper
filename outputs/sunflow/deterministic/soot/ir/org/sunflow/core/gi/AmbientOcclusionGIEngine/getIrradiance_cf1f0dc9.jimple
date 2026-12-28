@@ -1,0 +1,125 @@
+    public org.sunflow.image.Color getIrradiance(org.sunflow.core.ShadingState, org.sunflow.image.Color)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.math.Point3 $stack40;
+        org.sunflow.image.Color result, $stack20, $stack42, $stack43, $stack44, $stack45, diffuseReflectance;
+        float $stack18, $stack19, xi, xj, phi, cosPhi, sinPhi, sinTheta, $stack33, cosTheta, $stack36, $stack37, $stack41;
+        org.sunflow.core.Ray $stack39;
+        org.sunflow.math.OrthoNormalBasis onb;
+        int $stack16, $stack17, $stack21, $stack23, i;
+        double $stack22, $stack24, $stack25, $stack26, $stack27, $stack28, $stack29, $stack30, $stack31, $stack32, $stack34, $stack35;
+        org.sunflow.math.Vector3 $stack15;
+        org.sunflow.core.gi.AmbientOcclusionGIEngine this;
+
+        this := @this: org.sunflow.core.gi.AmbientOcclusionGIEngine;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        diffuseReflectance := @parameter1: org.sunflow.image.Color;
+
+        onb = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.OrthoNormalBasis getBasis()>();
+
+        $stack15 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack15.<org.sunflow.math.Vector3: void <init>()>();
+
+        result = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color black()>();
+
+        i = 0;
+
+     label1:
+        $stack16 = this.<org.sunflow.core.gi.AmbientOcclusionGIEngine: int samples>;
+
+        if i >= $stack16 goto label2;
+
+        $stack21 = this.<org.sunflow.core.gi.AmbientOcclusionGIEngine: int samples>;
+
+        $stack22 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 0, $stack21);
+
+        xi = (float) $stack22;
+
+        $stack23 = this.<org.sunflow.core.gi.AmbientOcclusionGIEngine: int samples>;
+
+        $stack24 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 1, $stack23);
+
+        xj = (float) $stack24;
+
+        $stack25 = (double) xi;
+
+        $stack26 = 6.283185307179586 * $stack25;
+
+        phi = (float) $stack26;
+
+        $stack27 = (double) phi;
+
+        $stack28 = staticinvoke <java.lang.Math: double cos(double)>($stack27);
+
+        cosPhi = (float) $stack28;
+
+        $stack29 = (double) phi;
+
+        $stack30 = staticinvoke <java.lang.Math: double sin(double)>($stack29);
+
+        sinPhi = (float) $stack30;
+
+        $stack31 = (double) xj;
+
+        $stack32 = staticinvoke <java.lang.Math: double sqrt(double)>($stack31);
+
+        sinTheta = (float) $stack32;
+
+        $stack33 = 1.0F - xj;
+
+        $stack34 = (double) $stack33;
+
+        $stack35 = staticinvoke <java.lang.Math: double sqrt(double)>($stack34);
+
+        cosTheta = (float) $stack35;
+
+        $stack36 = cosPhi * sinTheta;
+
+        $stack15.<org.sunflow.math.Vector3: float x> = $stack36;
+
+        $stack37 = sinPhi * sinTheta;
+
+        $stack15.<org.sunflow.math.Vector3: float y> = $stack37;
+
+        $stack15.<org.sunflow.math.Vector3: float z> = cosTheta;
+
+        virtualinvoke onb.<org.sunflow.math.OrthoNormalBasis: org.sunflow.math.Vector3 transform(org.sunflow.math.Vector3)>($stack15);
+
+        $stack39 = new org.sunflow.core.Ray;
+
+        $stack40 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        specialinvoke $stack39.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack40, $stack15);
+
+        $stack41 = this.<org.sunflow.core.gi.AmbientOcclusionGIEngine: float maxDist>;
+
+        virtualinvoke $stack39.<org.sunflow.core.Ray: void setMax(float)>($stack41);
+
+        $stack42 = this.<org.sunflow.core.gi.AmbientOcclusionGIEngine: org.sunflow.image.Color bright>;
+
+        $stack43 = this.<org.sunflow.core.gi.AmbientOcclusionGIEngine: org.sunflow.image.Color dark>;
+
+        $stack44 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color traceShadow(org.sunflow.core.Ray)>($stack39);
+
+        $stack45 = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color blend(org.sunflow.image.Color,org.sunflow.image.Color,org.sunflow.image.Color)>($stack42, $stack43, $stack44);
+
+        virtualinvoke result.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>($stack45);
+
+        i = i + 1;
+
+        goto label1;
+
+     label2:
+        $stack17 = this.<org.sunflow.core.gi.AmbientOcclusionGIEngine: int samples>;
+
+        $stack18 = (float) $stack17;
+
+        $stack19 = 3.1415927F / $stack18;
+
+        $stack20 = virtualinvoke result.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack19);
+
+        return $stack20;
+    }

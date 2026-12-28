@@ -1,0 +1,136 @@
+    public void createIndexConditions(org.h2.engine.SessionLocal, org.h2.table.TableFilter)
+    {
+        org.h2.expression.ExpressionVisitor visitor;
+        org.h2.engine.Database $stack13;
+        boolean $stack9, $stack10, $stack11, $stack15, $stack19, $stack25, $stack26, $stack30;
+        org.h2.value.TypeInfo colType, queryType, higherType;
+        org.h2.engine.SessionLocal session;
+        org.h2.expression.condition.ConditionInQuery this;
+        org.h2.index.IndexCondition $stack32;
+        org.h2.table.TableFilter filter, $stack28;
+        java.util.ArrayList $stack22;
+        int $stack12, $stack17, leftType, $stack33;
+        org.h2.expression.ExpressionColumn $stack35;
+        org.h2.command.query.Query $stack16, $stack21, $stack29, $stack31;
+        java.lang.Object $stack23;
+        org.h2.engine.DbSettings $stack14;
+        org.h2.expression.Expression $stack18, $stack20, $stack24, $stack27;
+
+        this := @this: org.h2.expression.condition.ConditionInQuery;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        filter := @parameter1: org.h2.table.TableFilter;
+
+        $stack9 = this.<org.h2.expression.condition.ConditionInQuery: boolean not>;
+
+        if $stack9 != 0 goto label1;
+
+        $stack10 = this.<org.h2.expression.condition.ConditionInQuery: boolean whenOperand>;
+
+        if $stack10 != 0 goto label1;
+
+        $stack11 = this.<org.h2.expression.condition.ConditionInQuery: boolean all>;
+
+        if $stack11 != 0 goto label1;
+
+        $stack12 = this.<org.h2.expression.condition.ConditionInQuery: int compareType>;
+
+        if $stack12 != 0 goto label1;
+
+        $stack13 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack14 = virtualinvoke $stack13.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack15 = $stack14.<org.h2.engine.DbSettings: boolean optimizeInList>;
+
+        if $stack15 != 0 goto label2;
+
+     label1:
+        return;
+
+     label2:
+        $stack16 = this.<org.h2.expression.condition.ConditionInQuery: org.h2.command.query.Query query>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.command.query.Query: int getColumnCount()>();
+
+        if $stack17 == 1 goto label3;
+
+        return;
+
+     label3:
+        $stack18 = this.<org.h2.expression.condition.ConditionInQuery: org.h2.expression.Expression left>;
+
+        $stack19 = $stack18 instanceof org.h2.expression.ExpressionColumn;
+
+        if $stack19 != 0 goto label4;
+
+        return;
+
+     label4:
+        $stack20 = this.<org.h2.expression.condition.ConditionInQuery: org.h2.expression.Expression left>;
+
+        colType = virtualinvoke $stack20.<org.h2.expression.Expression: org.h2.value.TypeInfo getType()>();
+
+        $stack21 = this.<org.h2.expression.condition.ConditionInQuery: org.h2.command.query.Query query>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.command.query.Query: java.util.ArrayList getExpressions()>();
+
+        $stack23 = virtualinvoke $stack22.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        $stack24 = (org.h2.expression.Expression) $stack23;
+
+        queryType = virtualinvoke $stack24.<org.h2.expression.Expression: org.h2.value.TypeInfo getType()>();
+
+        higherType = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getHigherType(org.h2.value.TypeInfo,org.h2.value.TypeInfo)>(colType, queryType);
+
+        $stack25 = staticinvoke <org.h2.expression.condition.Comparison: boolean isSafeIndexCondition(org.h2.value.TypeInfo,org.h2.value.TypeInfo)>(colType, higherType);
+
+        if $stack25 != 0 goto label5;
+
+        return;
+
+     label5:
+        leftType = virtualinvoke colType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack26 = staticinvoke <org.h2.value.DataType: boolean hasTotalOrdering(int)>(leftType);
+
+        if $stack26 != 0 goto label6;
+
+        $stack33 = virtualinvoke queryType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if leftType == $stack33 goto label6;
+
+        return;
+
+     label6:
+        $stack27 = this.<org.h2.expression.condition.ConditionInQuery: org.h2.expression.Expression left>;
+
+        $stack35 = (org.h2.expression.ExpressionColumn) $stack27;
+
+        $stack28 = virtualinvoke $stack35.<org.h2.expression.ExpressionColumn: org.h2.table.TableFilter getTableFilter()>();
+
+        if filter == $stack28 goto label7;
+
+        return;
+
+     label7:
+        visitor = staticinvoke <org.h2.expression.ExpressionVisitor: org.h2.expression.ExpressionVisitor getNotFromResolverVisitor(org.h2.table.ColumnResolver)>(filter);
+
+        $stack29 = this.<org.h2.expression.condition.ConditionInQuery: org.h2.command.query.Query query>;
+
+        $stack30 = virtualinvoke $stack29.<org.h2.command.query.Query: boolean isEverything(org.h2.expression.ExpressionVisitor)>(visitor);
+
+        if $stack30 != 0 goto label8;
+
+        return;
+
+     label8:
+        $stack31 = this.<org.h2.expression.condition.ConditionInQuery: org.h2.command.query.Query query>;
+
+        $stack32 = staticinvoke <org.h2.index.IndexCondition: org.h2.index.IndexCondition getInQuery(org.h2.expression.ExpressionColumn,org.h2.command.query.Query)>($stack35, $stack31);
+
+        virtualinvoke filter.<org.h2.table.TableFilter: void addIndexCondition(org.h2.index.IndexCondition)>($stack32);
+
+        return;
+    }

@@ -1,0 +1,81 @@
+    private void closeSession()
+    {
+        org.h2.server.TcpServer $stack7, $stack10, $stack13;
+        java.lang.Throwable $stack8;
+        org.h2.server.TcpServerThread this;
+        org.h2.engine.SessionLocal $stack4, $stack5;
+        java.lang.RuntimeException $stack12, closeError;
+        java.lang.Exception $stack9;
+        int $stack6;
+
+        this := @this: org.h2.server.TcpServerThread;
+
+        $stack4 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>;
+
+        if $stack4 == null goto label9;
+
+        closeError = null;
+
+     label1:
+        $stack5 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack5.<org.h2.engine.SessionLocal: void close()>();
+
+        $stack7 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        $stack6 = this.<org.h2.server.TcpServerThread: int threadId>;
+
+        virtualinvoke $stack7.<org.h2.server.TcpServer: void removeConnection(int)>($stack6);
+
+     label2:
+        this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session> = null;
+
+        goto label8;
+
+     label3:
+        $stack12 := @caughtexception;
+
+        closeError = $stack12;
+
+        $stack13 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        virtualinvoke $stack13.<org.h2.server.TcpServer: void traceError(java.lang.Throwable)>($stack12);
+
+     label4:
+        this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session> = null;
+
+        goto label8;
+
+     label5:
+        $stack9 := @caughtexception;
+
+        $stack10 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        virtualinvoke $stack10.<org.h2.server.TcpServer: void traceError(java.lang.Throwable)>($stack9);
+
+     label6:
+        this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session> = null;
+
+        goto label8;
+
+     label7:
+        $stack8 := @caughtexception;
+
+        this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session> = null;
+
+        throw $stack8;
+
+     label8:
+        if closeError == null goto label9;
+
+        throw closeError;
+
+     label9:
+        return;
+
+        catch java.lang.RuntimeException from label1 to label2 with label3;
+        catch java.lang.Exception from label1 to label2 with label5;
+        catch java.lang.Throwable from label1 to label2 with label7;
+        catch java.lang.Throwable from label3 to label4 with label7;
+        catch java.lang.Throwable from label5 to label6 with label7;
+    }

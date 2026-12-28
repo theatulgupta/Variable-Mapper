@@ -1,0 +1,73 @@
+    public static long copy(java.io.InputStream, java.io.OutputStream, long) throws java.io.IOException
+    {
+        java.io.OutputStream out;
+        byte[] buffer;
+        long $stack8, $stack10, $stack11, $stack12, $stack20, length, copied;
+        java.io.IOException $stack26;
+        java.lang.Exception $stack25;
+        byte $stack9;
+        int len, $i0;
+        java.io.InputStream in;
+
+        in := @parameter0: java.io.InputStream;
+
+        out := @parameter1: java.io.OutputStream;
+
+        length := @parameter2: long;
+
+     label1:
+        copied = 0L;
+
+        $stack8 = staticinvoke <java.lang.Math: long min(long,long)>(length, 4096L);
+
+        len = (int) $stack8;
+
+        buffer = newarray (byte)[len];
+
+     label2:
+        $stack9 = length cmp 0L;
+
+        $i0 = (int) $stack9;
+
+        if $i0 <= 0 goto label5;
+
+        len = virtualinvoke in.<java.io.InputStream: int read(byte[],int,int)>(buffer, 0, len);
+
+        if len >= 0 goto label3;
+
+        goto label5;
+
+     label3:
+        if out == null goto label4;
+
+        virtualinvoke out.<java.io.OutputStream: void write(byte[],int,int)>(buffer, 0, len);
+
+     label4:
+        $stack10 = (long) len;
+
+        copied = copied + $stack10;
+
+        $stack11 = (long) len;
+
+        $stack20 = length - $stack11;
+
+        length = $stack20;
+
+        $stack12 = staticinvoke <java.lang.Math: long min(long,long)>($stack20, 4096L);
+
+        len = (int) $stack12;
+
+        goto label2;
+
+     label5:
+        return copied;
+
+     label6:
+        $stack25 := @caughtexception;
+
+        $stack26 = staticinvoke <org.h2.mvstore.DataUtils: java.io.IOException convertToIOException(java.lang.Throwable)>($stack25);
+
+        throw $stack26;
+
+        catch java.lang.Exception from label1 to label5 with label6;
+    }

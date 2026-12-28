@@ -1,0 +1,66 @@
+    void beforeWrite(org.h2.mvstore.MVMap)
+    {
+        org.h2.mvstore.FileStore $stack5;
+        java.util.function.Predicate $stack9, $stack13;
+        org.h2.mvstore.RootReference $stack15;
+        org.h2.mvstore.MVStore this;
+        org.h2.mvstore.MVMap map;
+        boolean $stack2, $stack3, $stack4, $stack6, $stack7, $stack8, $stack11, $stack16;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        map := @parameter0: org.h2.mvstore.MVMap;
+
+        $stack2 = this.<org.h2.mvstore.MVStore: boolean saveNeeded>;
+
+        if $stack2 == false goto label3;
+
+        $stack3 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isOpenOrStopping()>();
+
+        if $stack3 == false goto label3;
+
+        $stack4 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isLockedByCurrentThread()>();
+
+        if $stack4 != 0 goto label1;
+
+        $stack15 = virtualinvoke map.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference getRoot()>();
+
+        $stack16 = virtualinvoke $stack15.<org.h2.mvstore.RootReference: boolean isLockedByCurrentThread()>();
+
+        if $stack16 != 0 goto label3;
+
+     label1:
+        $stack5 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        $stack6 = virtualinvoke $stack5.<org.h2.mvstore.FileStore: boolean isRegularMap(org.h2.mvstore.MVMap)>(map);
+
+        if $stack6 == false goto label3;
+
+        this.<org.h2.mvstore.MVStore: boolean saveNeeded> = 0;
+
+        $stack7 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean needStore()>();
+
+        if $stack7 == false goto label3;
+
+        $stack8 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean requireStore()>();
+
+        if $stack8 == false goto label2;
+
+        $stack11 = virtualinvoke map.<org.h2.mvstore.MVMap: boolean isSingleWriter()>();
+
+        if $stack11 != 0 goto label2;
+
+        $stack13 = staticinvoke <org.h2.mvstore.MVStore$requireStore__549: java.util.function.Predicate bootstrap$()>();
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: long commit(java.util.function.Predicate)>($stack13);
+
+        goto label3;
+
+     label2:
+        $stack9 = staticinvoke <org.h2.mvstore.MVStore$needStore__548: java.util.function.Predicate bootstrap$()>();
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: long tryCommit(java.util.function.Predicate)>($stack9);
+
+     label3:
+        return;
+    }

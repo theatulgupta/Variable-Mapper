@@ -1,0 +1,116 @@
+    private void addOrUpdateSetting(org.h2.engine.SessionLocal, java.lang.String, java.lang.String, int)
+    {
+        java.lang.AssertionError $stack23;
+        org.h2.command.dml.Set this;
+        org.h2.engine.Database database;
+        int v, $stack11, id;
+        org.h2.engine.Setting $stack19, setting;
+        java.lang.String name, s, $stack15;
+        boolean $stack9, $stack10, $stack16, $stack21, addNew, addNew#2_2, addNew#2_3;
+        org.h2.engine.SessionLocal session;
+
+        this := @this: org.h2.command.dml.Set;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        name := @parameter1: java.lang.String;
+
+        s := @parameter2: java.lang.String;
+
+        v := @parameter3: int;
+
+        database = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack9 = <org.h2.command.dml.Set: boolean $assertionsDisabled>;
+
+        if $stack9 != 0 goto label1;
+
+        $stack21 = staticinvoke <java.lang.Thread: boolean holdsLock(java.lang.Object)>(database);
+
+        if $stack21 != 0 goto label1;
+
+        $stack23 = new java.lang.AssertionError;
+
+        specialinvoke $stack23.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack23;
+
+     label1:
+        $stack10 = virtualinvoke database.<org.h2.engine.Database: boolean isReadOnly()>();
+
+        if $stack10 == false goto label2;
+
+        return;
+
+     label2:
+        setting = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.Setting findSetting(java.lang.String)>(name);
+
+        addNew = 0;
+
+        addNew#2_3 = 0;
+
+        addNew#2_2 = 0;
+
+        addNew = 0;
+
+        if setting != null goto label3;
+
+        addNew = 1;
+
+        addNew#2_3 = 1;
+
+        addNew#2_2 = 1;
+
+        addNew = 1;
+
+        id = virtualinvoke this.<org.h2.command.dml.Set: int getObjectId()>();
+
+        $stack19 = new org.h2.engine.Setting;
+
+        specialinvoke $stack19.<org.h2.engine.Setting: void <init>(org.h2.engine.Database,int,java.lang.String)>(database, id, name);
+
+        setting = $stack19;
+
+     label3:
+        if s == null goto label5;
+
+        if addNew != 0 goto label4;
+
+        $stack15 = virtualinvoke setting.<org.h2.engine.Setting: java.lang.String getStringValue()>();
+
+        $stack16 = virtualinvoke $stack15.<java.lang.String: boolean equals(java.lang.Object)>(s);
+
+        if $stack16 == false goto label4;
+
+        return;
+
+     label4:
+        virtualinvoke setting.<org.h2.engine.Setting: void setStringValue(java.lang.String)>(s);
+
+        goto label7;
+
+     label5:
+        if addNew#2_2 != 0 goto label6;
+
+        $stack11 = virtualinvoke setting.<org.h2.engine.Setting: int getIntValue()>();
+
+        if $stack11 != v goto label6;
+
+        return;
+
+     label6:
+        virtualinvoke setting.<org.h2.engine.Setting: void setIntValue(int)>(v);
+
+     label7:
+        if addNew#2_3 == false goto label8;
+
+        virtualinvoke database.<org.h2.engine.Database: void addDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, setting);
+
+        goto label9;
+
+     label8:
+        virtualinvoke database.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, setting);
+
+     label9:
+        return;
+    }

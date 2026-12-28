@@ -1,0 +1,91 @@
+    public int read(byte[], int, int) throws java.io.IOException
+    {
+        byte[] b;
+        java.lang.Thread $stack14;
+        int $stack7, off, len, result, $stack9, $stack10, $i0, $i1, $i2, $i3;
+        boolean $stack6;
+        org.h2.tools.ZeroBytesEOFInputStream this;
+        java.io.IOException $u0;
+        java.lang.InterruptedException $stack13;
+        java.io.InputStream $stack8;
+
+        this := @this: org.h2.tools.ZeroBytesEOFInputStream;
+
+        b := @parameter0: byte[];
+
+        off := @parameter1: int;
+
+        len := @parameter2: int;
+
+        $stack6 = this.<org.h2.tools.ZeroBytesEOFInputStream: boolean eofReached>;
+
+        if $stack6 == false goto label1;
+
+        $i0 = (int) -1;
+
+        return $i0;
+
+     label1:
+        $stack7 = this.<org.h2.tools.ZeroBytesEOFInputStream: int consecutiveZeroReads>;
+
+        if $stack7 >= 10 goto label8;
+
+        $stack8 = this.<org.h2.tools.ZeroBytesEOFInputStream: java.io.InputStream wrapped>;
+
+        result = virtualinvoke $stack8.<java.io.InputStream: int read(byte[],int,int)>(b, off, len);
+
+        $i1 = (int) -1;
+
+        if result != $i1 goto label2;
+
+        this.<org.h2.tools.ZeroBytesEOFInputStream: boolean eofReached> = 1;
+
+        $i2 = (int) -1;
+
+        return $i2;
+
+     label2:
+        if result <= 0 goto label3;
+
+        this.<org.h2.tools.ZeroBytesEOFInputStream: int consecutiveZeroReads> = 0;
+
+        return result;
+
+     label3:
+        $stack9 = this.<org.h2.tools.ZeroBytesEOFInputStream: int consecutiveZeroReads>;
+
+        $stack10 = $stack9 + 1;
+
+        this.<org.h2.tools.ZeroBytesEOFInputStream: int consecutiveZeroReads> = $stack10;
+
+     label4:
+        staticinvoke <java.lang.Thread: void sleep(long)>(10L);
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack13 := @caughtexception;
+
+        $stack14 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        virtualinvoke $stack14.<java.lang.Thread: void interrupt()>();
+
+        $u0 = new java.io.IOException;
+
+        specialinvoke $u0.<java.io.IOException: void <init>(java.lang.String,java.lang.Throwable)>("Interrupted while reading compressed stream", $stack13);
+
+        throw $u0;
+
+     label7:
+        goto label1;
+
+     label8:
+        this.<org.h2.tools.ZeroBytesEOFInputStream: boolean eofReached> = 1;
+
+        $i3 = (int) -1;
+
+        return $i3;
+
+        catch java.lang.InterruptedException from label4 to label5 with label6;
+    }

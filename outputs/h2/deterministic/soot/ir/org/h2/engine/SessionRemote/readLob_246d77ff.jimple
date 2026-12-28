@@ -1,0 +1,117 @@
+    public int readLob(long, byte[], long, byte[], int, int)
+    {
+        java.lang.Throwable $stack24;
+        byte[] hmac, buff;
+        long lobId, offset;
+        org.h2.engine.SessionRemote this;
+        java.util.ArrayList $stack14, $stack16;
+        int $stack15, $stack18, off, length, i, count, i#7, $i0;
+        org.h2.value.Transfer transfer;
+        java.io.IOException $stack25;
+        java.lang.Object $stack17;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        lobId := @parameter0: long;
+
+        hmac := @parameter1: byte[];
+
+        offset := @parameter2: long;
+
+        buff := @parameter3: byte[];
+
+        off := @parameter4: int;
+
+        length := @parameter5: int;
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void lock()>();
+
+     label01:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void checkClosed()>();
+
+        i = 0;
+
+        count = 0;
+
+     label02:
+        $stack14 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>;
+
+        $stack15 = virtualinvoke $stack14.<java.util.ArrayList: int size()>();
+
+        if i >= $stack15 goto label08;
+
+        $stack16 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>;
+
+        $stack17 = virtualinvoke $stack16.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        transfer = (org.h2.value.Transfer) $stack17;
+
+     label03:
+        $stack18 = (int) lobId;
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("LOB_READ", $stack18);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(17);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeLong(long)>(lobId);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeBytes(byte[])>(hmac);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeLong(long)>(offset);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(length);
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void done(org.h2.value.Transfer)>(transfer);
+
+        length = virtualinvoke transfer.<org.h2.value.Transfer: int readInt()>();
+
+        if length > 0 goto label05;
+
+     label04:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return length;
+
+     label05:
+        virtualinvoke transfer.<org.h2.value.Transfer: void readBytes(byte[],int,int)>(buff, off, length);
+
+     label06:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return length;
+
+     label07:
+        $stack25 := @caughtexception;
+
+        $i0 = (int) -1;
+
+        i#7 = i + $i0;
+
+        count = count + 1;
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void removeServer(java.io.IOException,int,int)>($stack25, i, count);
+
+        i = i#7 + 1;
+
+        goto label02;
+
+     label08:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return 1;
+
+     label09:
+        $stack24 := @caughtexception;
+
+     label10:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void unlock()>();
+
+        throw $stack24;
+
+        catch java.io.IOException from label03 to label04 with label07;
+        catch java.io.IOException from label05 to label06 with label07;
+        catch java.lang.Throwable from label01 to label04 with label09;
+        catch java.lang.Throwable from label05 to label06 with label09;
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }

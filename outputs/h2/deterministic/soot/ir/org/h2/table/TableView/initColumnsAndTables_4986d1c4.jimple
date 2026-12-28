@@ -1,0 +1,84 @@
+    private void initColumnsAndTables(org.h2.engine.SessionLocal)
+    {
+        org.h2.message.DbException $stack10;
+        org.h2.engine.SessionLocal session;
+        java.util.ArrayList $stack6, $stack14;
+        java.util.HashSet $stack7;
+        org.h2.command.query.Query compiledQuery;
+        int $stack9, $stack11;
+        java.lang.String $stack4, $stack5, $stack12;
+        org.h2.table.TableView this;
+        org.h2.table.Column[] $stack8, cols;
+
+        this := @this: org.h2.table.TableView;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        virtualinvoke this.<org.h2.table.TableView: void removeCurrentViewFromOtherTables()>();
+
+     label1:
+        $stack4 = this.<org.h2.table.TableView: java.lang.String querySQL>;
+
+        compiledQuery = virtualinvoke this.<org.h2.table.TableView: org.h2.command.query.Query compileViewQuery(org.h2.engine.SessionLocal,java.lang.String)>(session, $stack4);
+
+        $stack5 = virtualinvoke compiledQuery.<org.h2.command.query.Query: java.lang.String getPlanSQL(int)>(0);
+
+        this.<org.h2.table.TableView: java.lang.String querySQL> = $stack5;
+
+        $stack6 = new java.util.ArrayList;
+
+        $stack7 = virtualinvoke compiledQuery.<org.h2.command.query.Query: java.util.HashSet getTables()>();
+
+        specialinvoke $stack6.<java.util.ArrayList: void <init>(java.util.Collection)>($stack7);
+
+        this.<org.h2.table.TableView: java.util.ArrayList tables> = $stack6;
+
+        virtualinvoke this.<org.h2.table.TableView: void checkOwnerRights()>();
+
+        $stack8 = this.<org.h2.table.TableView: org.h2.table.Column[] columnTemplates>;
+
+        cols = virtualinvoke this.<org.h2.table.TableView: org.h2.table.Column[] initColumns(org.h2.engine.SessionLocal,org.h2.table.Column[],org.h2.command.query.Query,boolean,boolean)>(session, $stack8, compiledQuery, 0, 0);
+
+        this.<org.h2.table.TableView: org.h2.message.DbException createException> = null;
+
+        this.<org.h2.table.TableView: org.h2.command.query.Query viewQuery> = compiledQuery;
+
+     label2:
+        goto label5;
+
+     label3:
+        $stack10 := @caughtexception;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack11 != 90156 goto label4;
+
+        throw $stack10;
+
+     label4:
+        $stack12 = virtualinvoke this.<org.h2.table.TableView: java.lang.String getCreateSQL()>();
+
+        virtualinvoke $stack10.<org.h2.message.DbException: org.h2.message.DbException addSQL(java.lang.String)>($stack12);
+
+        this.<org.h2.table.TableView: org.h2.message.DbException createException> = $stack10;
+
+        $stack14 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        this.<org.h2.table.TableView: java.util.ArrayList tables> = $stack14;
+
+        cols = newarray (org.h2.table.Column)[0];
+
+     label5:
+        virtualinvoke this.<org.h2.table.TableView: void setColumns(org.h2.table.Column[])>(cols);
+
+        $stack9 = virtualinvoke this.<org.h2.table.TableView: int getId()>();
+
+        if $stack9 == false goto label6;
+
+        virtualinvoke this.<org.h2.table.TableView: void addDependentViewToTables()>();
+
+     label6:
+        return;
+
+        catch org.h2.message.DbException from label1 to label2 with label3;
+    }

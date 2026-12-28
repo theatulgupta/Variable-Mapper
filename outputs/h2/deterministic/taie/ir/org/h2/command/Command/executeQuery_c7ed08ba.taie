@@ -1,0 +1,86 @@
+%ci0 = 0
+%ci1 = 1
+%c14 = 0L
+this.<org.h2.command.Command: long startTimeNanos> = %c14
+start = 0L
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[5@L188] database = invokevirtual this.getDatabase()
+%v16 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[7@L189] invokevirtual %v16.waitIfExclusiveModeEnabled()
+callStop = %ci1
+%v18 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[10@L191] invokevirtual %v18.lock()
+%v19 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[12@L193] invokevirtual %v19.startStatementWithinTransaction(this)
+%v20 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[14@L194] oldSession = invokevirtual %v20.setThreadLocalSession()
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[15@L197] invokevirtual database.checkPowerOff()
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[16@L199] result = invokevirtual this.query(maxrows)
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[17@L200] %v23 = invokeinterface result.isLazy()
+if (%v23 != %ci0) goto 21
+%v25 = %ci1
+goto 22
+%v25 = %ci0
+callStop = %v25
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[23@L201] %v26 = invokevirtual database.getMode()
+%v27 = %v26.<org.h2.engine.Mode: org.h2.engine.Mode$CharPadding charPadding>
+%v28 = <org.h2.engine.Mode$CharPadding: org.h2.engine.Mode$CharPadding IN_RESULT_SETS>
+if (%v27 != %v28) goto 37
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[27@L202] %v29 = invokestatic org.h2.result.ResultWithPaddedStrings.get(result)
+%v30 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[29@L235] invokevirtual %v30.resetThreadLocalSession(oldSession)
+%v31 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[31@L236] invokevirtual %v31.endStatement()
+if (callStop == %ci0) goto 34
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[33@L238] invokevirtual this.stop(%ci1)
+%v32 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[35@L242] invokevirtual %v32.unlock()
+return %v29
+%v33 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[38@L235] invokevirtual %v33.resetThreadLocalSession(oldSession)
+%v34 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[40@L236] invokevirtual %v34.endStatement()
+if (callStop == %ci0) goto 43
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[42@L238] invokevirtual this.stop(%ci1)
+%v35 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[44@L242] invokevirtual %v35.unlock()
+return result
+catch e
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[47@L207] %v37 = invokevirtual this.isRetryable()
+if (%v37 != %ci0) goto 50
+throw e
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[50@L210] start = invokevirtual this.filterConcurrentUpdate(e, start)
+goto 15
+catch e#1
+callStop = %ci0
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[54@L217] invokevirtual database.shutdownImmediately()
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[55@L218] %v39 = invokestatic org.h2.message.DbException.convert(e#1)
+throw %v39
+catch e#2
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[58@L220] %v41 = invokestatic org.h2.message.DbException.convert(e#2)
+throw %v41
+catch e#3
+%v43 = this.<org.h2.command.Command: java.lang.String sql>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[62@L224] e#4 = invokevirtual e#3.addSQL(%v43)
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[63@L225] s = invokevirtual e#4.getSQLException()
+%v46 = this.<org.h2.command.Command: java.lang.String sql>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[65@L226] invokevirtual database.exceptionThrown(s, %v46)
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[66@L227] %v48 = invokevirtual s.getErrorCode()
+%c47 = 90108
+if (%v48 != %c47) goto 72
+callStop = %ci0
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[70@L229] invokevirtual database.shutdownImmediately()
+throw e#4
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[72@L232] invokevirtual database.checkPowerOff()
+throw e#4
+catch %v49
+%v50 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[76@L235] invokevirtual %v50.resetThreadLocalSession(oldSession)
+%v51 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[78@L236] invokevirtual %v51.endStatement()
+if (callStop == %ci0) goto 81
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[80@L238] invokevirtual this.stop(%ci1)
+throw %v49
+catch %v52
+%v53 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>
+<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[84@L242] invokevirtual %v53.unlock()
+throw %v52

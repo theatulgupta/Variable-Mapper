@@ -1,0 +1,114 @@
+    public void closed(org.apache.qpid.proton.engine.TransportException)
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.engine.TransportException error;
+        org.apache.qpid.proton.amqp.Symbol $stack15, $stack26, condition;
+        java.lang.String $stack24, $stack27, $stack19;
+        boolean $stack4, $stack5, $stack9, $stack12, $stack13, $stack6, $stack7;
+        org.apache.qpid.proton.engine.TransportConditionException $stack22;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $stack14, $stack23, $stack25;
+        org.apache.qpid.proton.engine.Event$Type $stack8, $stack11;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        error := @parameter0: org.apache.qpid.proton.engine.TransportException;
+
+        $stack4 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _closeReceived>;
+
+        if $stack4 == false goto label1;
+
+        if error == null goto label7;
+
+     label1:
+        $stack5 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _conditionSet>;
+
+        if $stack5 != 0 goto label6;
+
+        $stack12 = error instanceof org.apache.qpid.proton.engine.TransportDecodeException;
+
+        if $stack12 == false goto label2;
+
+        $stack25 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        $stack26 = <org.apache.qpid.proton.amqp.transport.AmqpError: org.apache.qpid.proton.amqp.Symbol DECODE_ERROR>;
+
+        $stack27 = virtualinvoke error.<org.apache.qpid.proton.engine.TransportException: java.lang.String getMessage()>();
+
+        specialinvoke $stack25.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>(org.apache.qpid.proton.amqp.Symbol,java.lang.String)>($stack26, $stack27);
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($stack25);
+
+        goto label6;
+
+     label2:
+        $stack13 = error instanceof org.apache.qpid.proton.engine.TransportConditionException;
+
+        if $stack13 == false goto label3;
+
+        $stack22 = (org.apache.qpid.proton.engine.TransportConditionException) error;
+
+        condition = virtualinvoke $stack22.<org.apache.qpid.proton.engine.TransportConditionException: org.apache.qpid.proton.amqp.Symbol getCondition()>();
+
+        $stack23 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        $stack24 = virtualinvoke error.<org.apache.qpid.proton.engine.TransportException: java.lang.String getMessage()>();
+
+        specialinvoke $stack23.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>(org.apache.qpid.proton.amqp.Symbol,java.lang.String)>(condition, $stack24);
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($stack23);
+
+        goto label6;
+
+     label3:
+        if error != null goto label4;
+
+        $stack19 = "connection aborted";
+
+        goto label5;
+
+     label4:
+        $stack19 = virtualinvoke error.<org.apache.qpid.proton.engine.TransportException: java.lang.String toString()>();
+
+     label5:
+        $stack14 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        $stack15 = <org.apache.qpid.proton.amqp.transport.ConnectionError: org.apache.qpid.proton.amqp.Symbol FRAMING_ERROR>;
+
+        specialinvoke $stack14.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>(org.apache.qpid.proton.amqp.Symbol,java.lang.String)>($stack15, $stack19);
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($stack14);
+
+     label6:
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _head_closed> = 1;
+
+     label7:
+        $stack6 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _conditionSet>;
+
+        if $stack6 == false goto label8;
+
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean postedTransportError>;
+
+        if $stack9 != 0 goto label8;
+
+        $stack11 = <org.apache.qpid.proton.engine.Event$Type: org.apache.qpid.proton.engine.Event$Type TRANSPORT_ERROR>;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void put(org.apache.qpid.proton.engine.Event$Type,java.lang.Object)>($stack11, this);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean postedTransportError> = 1;
+
+     label8:
+        $stack7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean postedTailClosed>;
+
+        if $stack7 != 0 goto label9;
+
+        $stack8 = <org.apache.qpid.proton.engine.Event$Type: org.apache.qpid.proton.engine.Event$Type TRANSPORT_TAIL_CLOSED>;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void put(org.apache.qpid.proton.engine.Event$Type,java.lang.Object)>($stack8, this);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean postedTailClosed> = 1;
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void maybePostClosed()>();
+
+     label9:
+        return;
+    }

@@ -1,0 +1,78 @@
+    private org.h2.command.Prepared parsePrepareProcedure()
+    {
+        org.h2.message.DbException $stack32;
+        java.util.ArrayList list;
+        org.h2.command.Parser this;
+        org.h2.table.Column $stack18;
+        org.h2.engine.Mode $stack6;
+        org.h2.engine.Database $stack5;
+        int i;
+        java.lang.String procedureName, $stack12;
+        boolean $stack9, $stack14;
+        org.h2.engine.SessionLocal $stack11;
+        org.h2.command.Prepared $stack25;
+        org.h2.engine.Mode$ModeEnum $stack7, $stack8;
+        org.h2.command.ddl.PrepareProcedure $stack10;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack5 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack6 = virtualinvoke $stack5.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack8 = virtualinvoke $stack6.<org.h2.engine.Mode: org.h2.engine.Mode$ModeEnum getEnum()>();
+
+        $stack7 = <org.h2.engine.Mode$ModeEnum: org.h2.engine.Mode$ModeEnum MSSQLServer>;
+
+        if $stack8 != $stack7 goto label1;
+
+        $stack32 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack32;
+
+     label1:
+        procedureName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack9 == false goto label4;
+
+        list = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        i = 0;
+
+     label2:
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(i) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("C\u0001");
+
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Column parseColumnForTable(java.lang.String,boolean)>($stack12, 1);
+
+        virtualinvoke list.<java.util.ArrayList: boolean add(java.lang.Object)>($stack18);
+
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIfMore()>();
+
+        if $stack14 != 0 goto label3;
+
+        goto label4;
+
+     label3:
+        i = i + 1;
+
+        goto label2;
+
+     label4:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(7);
+
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Prepared parsePrepared()>();
+
+        $stack10 = new org.h2.command.ddl.PrepareProcedure;
+
+        $stack11 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack10.<org.h2.command.ddl.PrepareProcedure: void <init>(org.h2.engine.SessionLocal)>($stack11);
+
+        virtualinvoke $stack10.<org.h2.command.ddl.PrepareProcedure: void setProcedureName(java.lang.String)>(procedureName);
+
+        virtualinvoke $stack10.<org.h2.command.ddl.PrepareProcedure: void setPrepared(org.h2.command.Prepared)>($stack25);
+
+        return $stack10;
+    }

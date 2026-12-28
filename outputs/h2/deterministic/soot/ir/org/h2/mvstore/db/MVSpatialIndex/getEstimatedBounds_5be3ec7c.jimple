@@ -1,0 +1,125 @@
+    public org.h2.value.Value getEstimatedBounds(org.h2.engine.SessionLocal)
+    {
+        byte $stack24, $stack25, $stack26, $stack27;
+        org.h2.mvstore.rtree.Spatial key;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNull $stack15;
+        float minxf, maxxf, minyf, maxyf, bminxf, bmaxxf, bminyf, bmaxyf;
+        org.h2.mvstore.Page p;
+        double[] $stack17;
+        org.h2.mvstore.rtree.MVRTreeMap $stack14;
+        org.h2.mvstore.db.MVSpatialIndex this;
+        int count, i, $i0, $i1, $i2, $i3;
+        org.h2.value.Value $stack22;
+        double $stack18, $stack19, $stack20, $stack21;
+        java.lang.Object $stack16, $stack23;
+
+        this := @this: org.h2.mvstore.db.MVSpatialIndex;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack14 = this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.mvstore.rtree.MVRTreeMap spatialMap>;
+
+        p = virtualinvoke $stack14.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.Page getRootPage()>();
+
+        count = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if count <= 0 goto label7;
+
+        $stack16 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(0);
+
+        key = (org.h2.mvstore.rtree.Spatial) $stack16;
+
+        bminxf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float min(int)>(0);
+
+        bmaxxf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float max(int)>(0);
+
+        bminyf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float min(int)>(1);
+
+        bmaxyf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float max(int)>(1);
+
+        i = 1;
+
+     label1:
+        if i >= count goto label6;
+
+        $stack23 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(i);
+
+        key = (org.h2.mvstore.rtree.Spatial) $stack23;
+
+        minxf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float min(int)>(0);
+
+        maxxf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float max(int)>(0);
+
+        minyf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float min(int)>(1);
+
+        maxyf = interfaceinvoke key.<org.h2.mvstore.rtree.Spatial: float max(int)>(1);
+
+        $stack24 = minxf cmpg bminxf;
+
+        $i0 = (int) $stack24;
+
+        if $i0 >= 0 goto label2;
+
+        bminxf = minxf;
+
+     label2:
+        $stack25 = maxxf cmpl bmaxxf;
+
+        $i1 = (int) $stack25;
+
+        if $i1 <= 0 goto label3;
+
+        bmaxxf = maxxf;
+
+     label3:
+        $stack26 = minyf cmpg bminyf;
+
+        $i2 = (int) $stack26;
+
+        if $i2 >= 0 goto label4;
+
+        bminyf = minyf;
+
+     label4:
+        $stack27 = maxyf cmpl bmaxyf;
+
+        $i3 = (int) $stack27;
+
+        if $i3 <= 0 goto label5;
+
+        bmaxyf = maxyf;
+
+     label5:
+        i = i + 1;
+
+        goto label1;
+
+     label6:
+        $stack17 = newarray (double)[4];
+
+        $stack18 = (double) bminxf;
+
+        $stack17[0] = $stack18;
+
+        $stack19 = (double) bmaxxf;
+
+        $stack17[1] = $stack19;
+
+        $stack20 = (double) bminyf;
+
+        $stack17[2] = $stack20;
+
+        $stack21 = (double) bmaxyf;
+
+        $stack17[3] = $stack21;
+
+        $stack22 = staticinvoke <org.h2.value.ValueGeometry: org.h2.value.Value fromEnvelope(double[])>($stack17);
+
+        return $stack22;
+
+     label7:
+        $stack15 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack15;
+    }

@@ -1,0 +1,184 @@
+    public void executeWithStatementSnapshot(java.util.HashSet, java.lang.Runnable)
+    {
+        org.h2.mvstore.tx.TransactionMap $stack34, $stack42, $stack44;
+        org.h2.mvstore.tx.VersionedBitSet $stack24;
+        java.lang.Runnable action;
+        org.h2.mvstore.tx.Transaction this;
+        org.h2.mvstore.MVMap map_1, map_2;
+        boolean $stack14, $stack19, $stack28, $stack30, $stack50, $stack18;
+        org.h2.mvstore.RootReference[] $stack37, savedUndoLogRootReferences#3;
+        java.lang.Throwable $stack48;
+        java.util.concurrent.atomic.AtomicReference $stack16, $stack21;
+        java.util.ArrayList $stack12;
+        java.util.HashSet maps;
+        long[] $stack41;
+        int $stack13, $stack29, $stack49, map_1#4;
+        java.util.Iterator $stack26, l10, savedUndoLogRootReferences, snapshot_1, committingTransactions;
+        org.h2.mvstore.tx.TransactionStore $stack15, $stack20, $stack36;
+        java.lang.Object $stack17, $stack22, $stack31, $stack33, $stack40, $stack43, $stack52;
+        org.h2.mvstore.tx.TransactionMap$StatementSnapshot $stack45, snapshot_2, snapshot_1#15;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        maps := @parameter0: java.util.HashSet;
+
+        action := @parameter1: java.lang.Runnable;
+
+        $stack12 = new java.util.ArrayList;
+
+        $stack13 = virtualinvoke maps.<java.util.HashSet: int size()>();
+
+        specialinvoke $stack12.<java.util.ArrayList: void <init>(int)>($stack13);
+
+        savedUndoLogRootReferences = virtualinvoke maps.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label01:
+        $stack14 = interfaceinvoke savedUndoLogRootReferences.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label02;
+
+        $stack43 = interfaceinvoke savedUndoLogRootReferences.<java.util.Iterator: java.lang.Object next()>();
+
+        map_1 = (org.h2.mvstore.MVMap) $stack43;
+
+        $stack44 = virtualinvoke this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionMap openMapX(org.h2.mvstore.MVMap)>(map_1);
+
+        $stack45 = virtualinvoke $stack44.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.TransactionMap$StatementSnapshot saveStatementSnapshot()>();
+
+        virtualinvoke $stack12.<java.util.ArrayList: boolean add(java.lang.Object)>($stack45);
+
+        goto label01;
+
+     label02:
+        savedUndoLogRootReferences#3 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.RootReference[] undoLogRootReferences>;
+
+        map_1#4 = this.<org.h2.mvstore.tx.Transaction: int statementId>;
+
+     label03:
+        $stack15 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack16 = $stack15.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>;
+
+        $stack17 = virtualinvoke $stack16.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        $stack24 = (org.h2.mvstore.tx.VersionedBitSet) $stack17;
+
+        $stack26 = virtualinvoke maps.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label04:
+        $stack18 = interfaceinvoke $stack26.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack18 == false goto label05;
+
+        $stack40 = interfaceinvoke $stack26.<java.util.Iterator: java.lang.Object next()>();
+
+        map_2 = (org.h2.mvstore.MVMap) $stack40;
+
+        $stack42 = virtualinvoke this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionMap openMapX(org.h2.mvstore.MVMap)>(map_2);
+
+        $stack41 = $stack24.<org.h2.mvstore.tx.VersionedBitSet: long[] bits>;
+
+        virtualinvoke $stack42.<org.h2.mvstore.tx.TransactionMap: void refreshStatementSnapshot(long[])>($stack41);
+
+        goto label04;
+
+     label05:
+        $stack19 = virtualinvoke this.<org.h2.mvstore.tx.Transaction: boolean isReadCommitted()>();
+
+        if $stack19 == false goto label06;
+
+        $stack36 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack37 = virtualinvoke $stack36.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.RootReference[] collectUndoLogRootReferences()>();
+
+        this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.RootReference[] undoLogRootReferences> = $stack37;
+
+     label06:
+        $stack20 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack21 = $stack20.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>;
+
+        $stack22 = virtualinvoke $stack21.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        if $stack24 != $stack22 goto label03;
+
+        snapshot_1 = virtualinvoke maps.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label07:
+        $stack28 = interfaceinvoke snapshot_1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack28 == false goto label08;
+
+        $stack33 = interfaceinvoke snapshot_1.<java.util.Iterator: java.lang.Object next()>();
+
+        map_2 = (org.h2.mvstore.MVMap) $stack33;
+
+        $stack34 = virtualinvoke this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionMap openMapX(org.h2.mvstore.MVMap)>(map_2);
+
+        virtualinvoke $stack34.<org.h2.mvstore.tx.TransactionMap: void promoteSnapshot()>();
+
+        goto label07;
+
+     label08:
+        interfaceinvoke action.<java.lang.Runnable: void run()>();
+
+     label09:
+        $stack29 = this.<org.h2.mvstore.tx.Transaction: int statementId>;
+
+        if $stack29 != map_1#4 goto label17;
+
+        committingTransactions = virtualinvoke $stack12.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label10:
+        $stack30 = interfaceinvoke committingTransactions.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack30 == false goto label11;
+
+        $stack31 = interfaceinvoke committingTransactions.<java.util.Iterator: java.lang.Object next()>();
+
+        snapshot_1#15 = (org.h2.mvstore.tx.TransactionMap$StatementSnapshot) $stack31;
+
+        virtualinvoke snapshot_1#15.<org.h2.mvstore.tx.TransactionMap$StatementSnapshot: void restore()>();
+
+        goto label10;
+
+     label11:
+        this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.RootReference[] undoLogRootReferences> = savedUndoLogRootReferences#3;
+
+        goto label17;
+
+     label12:
+        $stack48 := @caughtexception;
+
+     label13:
+        $stack49 = this.<org.h2.mvstore.tx.Transaction: int statementId>;
+
+        if $stack49 != map_1#4 goto label16;
+
+        l10 = virtualinvoke $stack12.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label14:
+        $stack50 = interfaceinvoke l10.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack50 == false goto label15;
+
+        $stack52 = interfaceinvoke l10.<java.util.Iterator: java.lang.Object next()>();
+
+        snapshot_2 = (org.h2.mvstore.tx.TransactionMap$StatementSnapshot) $stack52;
+
+        virtualinvoke snapshot_2.<org.h2.mvstore.tx.TransactionMap$StatementSnapshot: void restore()>();
+
+        goto label14;
+
+     label15:
+        this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.RootReference[] undoLogRootReferences> = savedUndoLogRootReferences#3;
+
+     label16:
+        throw $stack48;
+
+     label17:
+        return;
+
+        catch java.lang.Throwable from label03 to label09 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+    }

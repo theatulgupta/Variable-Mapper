@@ -1,0 +1,958 @@
+    public static void dump(java.lang.String, java.io.Writer, boolean)
+    {
+        byte[] $stack111, $stack205, $stack217, $stack309;
+        java.lang.Integer mapId_1, $stack82, $stack107, $stack119, $stack124, $stack136, $stack137, $stack139, $stack145, $stack153, $stack155, $stack175, $stack177, $stack191, $stack193, $stack264, $stack267, $stack268, $stack271, $stack325, $stack329, $stack266, $stack132, $stack279, mapSize, e_3#101;
+        byte type, $stack130, $stack131, $stack201, $stack59, e_1;
+        java.lang.Long $stack51, $stack54, $stack61, $stack67, $stack68, $stack70, $stack76, $stack95, $stack144, $stack151, $stack171, $stack188, $stack261, $stack311, $stack341, total;
+        org.h2.mvstore.SFChunk $u3;
+        java.lang.Object[] $stack50, $stack60, $stack64, $stack66, $stack80, $stack94, $stack106, $stack122, $stack149, $stack169, $stack186, $stack310, $stack324, $stack328, $stack340, $stack263;
+        long size, $stack52, $stack53, $stack69, $stack77, $stack78, $stack79, $stack90, $stack91, $stack98, $stack100, $stack141, $stack142, $stack143, $stack147, $stack150, $stack170, $stack187, $stack239, $stack269, $stack303, $stack304, $stack314, $stack337, $stack339, pageSizeTotal, fileSize, pageCount, pos, s, compressor#86, fast#87;
+        org.h2.store.fs.FilePath $stack48, $stack57;
+        java.io.IOException $stack316;
+        java.util.TreeMap $u1, $u4;
+        org.h2.mvstore.type.StringDataType $stack166, $stack198;
+        long[] children, counts;
+        java.nio.charset.Charset $stack109, $stack308;
+        int len, $stack92, $stack93, $stack99, $stack104, $stack110, $stack120, $stack121, entries, $stack134, $stack135, $stack152, $stack154, $stack172, $stack174, $stack176, $stack190, $stack192, $stack202, $stack203, $stack211, $stack215, $stack222, $stack232, $stack233, $stack270, $stack333, readFileHeaderCount, e_2, p, remaining, pageSizeSum, start, e_3, mapId_2, $stack281, i, fast, compressor#90, s#93, e_1#108, $i0, $i1, $i2, $i3, $i4;
+        java.lang.Object $stack74, $stack75, $stack81, $stack117, $stack118, $stack123, $stack140, $stack133;
+        java.nio.channels.FileChannel file;
+        java.io.PrintWriter $u0;
+        java.util.Set $stack72, $stack102;
+        java.lang.Throwable $stack320, $stack321;
+        java.lang.String fileName, $stack58, $stack62, $stack89, $stack96, $stack112, $stack113, $stack156, $stack161, $stack162, $stack163, $stack178, $stack189, $stack194, $stack272, $stack312, $stack315, $stack317, $stack318, header, $stack291, $stack292, $stack265, compressor, $stack173, lenAdd, $u2, $u5;
+        org.h2.mvstore.MVStoreException $stack336, $stack338;
+        org.h2.compress.Compressor $stack209;
+        java.nio.ByteBuffer buffer, chunk, $stack224, s#78;
+        boolean $stack49, $stack73, compressed, node, details, $stack300, $stack298, $stack207, $stack103, $stack298#27_2;
+        java.io.Writer writer;
+        java.lang.String[] $stack235, fast#89;
+        java.util.Iterator $stack335, pos#107;
+        java.lang.IllegalArgumentException $stack323, $stack327;
+
+        fileName := @parameter0: java.lang.String;
+
+        writer := @parameter1: java.io.Writer;
+
+        details := @parameter2: boolean;
+
+        $u0 = new java.io.PrintWriter;
+
+        specialinvoke $u0.<java.io.PrintWriter: void <init>(java.io.Writer,boolean)>(writer, 1);
+
+        $stack48 = staticinvoke <org.h2.store.fs.FilePath: org.h2.store.fs.FilePath get(java.lang.String)>(fileName);
+
+        $stack49 = virtualinvoke $stack48.<org.h2.store.fs.FilePath: boolean exists()>();
+
+        if $stack49 != 0 goto label01;
+
+        $stack315 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("File not found: \u0001");
+
+        virtualinvoke $u0.<java.io.PrintWriter: void println(java.lang.String)>($stack315);
+
+        return;
+
+     label01:
+        size = staticinvoke <org.h2.store.fs.FileUtils: long size(java.lang.String)>(fileName);
+
+        $stack50 = newarray (java.lang.Object)[3];
+
+        $stack50[0] = fileName;
+
+        $stack51 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(size);
+
+        $stack50[1] = $stack51;
+
+        $stack52 = size / 1024L;
+
+        $stack53 = $stack52 / 1024L;
+
+        $stack54 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack53);
+
+        $stack50[2] = $stack54;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("File %s, %d bytes, %d MB\n", $stack50);
+
+        $u1 = new java.util.TreeMap;
+
+        specialinvoke $u1.<java.util.TreeMap: void <init>()>();
+
+        pageSizeTotal = 0L;
+
+     label02:
+        $stack57 = staticinvoke <org.h2.store.fs.FilePath: org.h2.store.fs.FilePath get(java.lang.String)>(fileName);
+
+        file = virtualinvoke $stack57.<org.h2.store.fs.FilePath: java.nio.channels.FileChannel open(java.lang.String)>("r");
+
+     label03:
+        fileSize = virtualinvoke file.<java.nio.channels.FileChannel: long size()>();
+
+        $stack58 = staticinvoke <java.lang.Long: java.lang.String toHexString(long)>(fileSize);
+
+        len = virtualinvoke $stack58.<java.lang.String: int length()>();
+
+        buffer = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>(4096);
+
+        pageCount = 0L;
+
+        readFileHeaderCount = 0;
+
+        pos = 0L;
+
+     label04:
+        $stack59 = pos cmp fileSize;
+
+        $i0 = (int) $stack59;
+
+        if $i0 >= 0 goto label63;
+
+        virtualinvoke buffer.<java.nio.ByteBuffer: java.nio.ByteBuffer rewind()>();
+
+     label05:
+        staticinvoke <org.h2.mvstore.DataUtils: void readFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>(file, pos, buffer);
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack338 := @caughtexception;
+
+        $stack339 = (long) 4096;
+
+        pos = pos + $stack339;
+
+        $stack340 = newarray (java.lang.Object)[1];
+
+        $stack341 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack340[0] = $stack341;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("ERROR illegal position %d%n", $stack340);
+
+        goto label04;
+
+     label08:
+        virtualinvoke buffer.<java.nio.ByteBuffer: java.nio.ByteBuffer rewind()>();
+
+        e_1 = virtualinvoke buffer.<java.nio.ByteBuffer: byte get()>();
+
+        $i1 = (int) e_1;
+
+        if $i1 != 72 goto label09;
+
+        if readFileHeaderCount >= 2 goto label09;
+
+        $u2 = new java.lang.String;
+
+        $stack309 = virtualinvoke buffer.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack308 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        specialinvoke $u2.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>($stack309, $stack308);
+
+        header = virtualinvoke $u2.<java.lang.String: java.lang.String trim()>();
+
+        $stack312 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("%0\u0001x fileHeader %s%n");
+
+        $stack310 = newarray (java.lang.Object)[2];
+
+        $stack311 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack310[0] = $stack311;
+
+        $stack310[1] = header;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack312, $stack310);
+
+        $stack314 = (long) 4096;
+
+        pos = pos + $stack314;
+
+        readFileHeaderCount = readFileHeaderCount + 1;
+
+        goto label04;
+
+     label09:
+        $i2 = (int) e_1;
+
+        if $i2 == 99 goto label10;
+
+        $stack304 = (long) 4096;
+
+        pos = pos + $stack304;
+
+        goto label04;
+
+     label10:
+        virtualinvoke buffer.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(0);
+
+     label11:
+        $u3 = new org.h2.mvstore.SFChunk;
+
+        $stack89 = staticinvoke <org.h2.mvstore.Chunk: java.lang.String readChunkHeader(java.nio.ByteBuffer)>(buffer);
+
+        specialinvoke $u3.<org.h2.mvstore.SFChunk: void <init>(java.lang.String)>($stack89);
+
+        $stack90 = (long) 4096;
+
+        $stack91 = pos / $stack90;
+
+        $u3.<org.h2.mvstore.Chunk: long block> = $stack91;
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack336 := @caughtexception;
+
+        $stack337 = (long) 4096;
+
+        pos = pos + $stack337;
+
+        goto label04;
+
+     label14:
+        $stack92 = $u3.<org.h2.mvstore.Chunk: int len>;
+
+        if $stack92 > 0 goto label15;
+
+        $stack303 = (long) 4096;
+
+        pos = pos + $stack303;
+
+        goto label04;
+
+     label15:
+        $stack93 = $u3.<org.h2.mvstore.Chunk: int len>;
+
+        e_2 = $stack93 * 4096;
+
+        $stack96 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("%n%0\u0001x chunkHeader %s%n");
+
+        $stack94 = newarray (java.lang.Object)[2];
+
+        $stack95 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack94[0] = $stack95;
+
+        $stack94[1] = $u3;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack96, $stack94);
+
+        chunk = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>(e_2);
+
+        staticinvoke <org.h2.mvstore.DataUtils: void readFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>(file, pos, chunk);
+
+        p = virtualinvoke buffer.<java.nio.ByteBuffer: int position()>();
+
+        $stack98 = (long) e_2;
+
+        pos = pos + $stack98;
+
+        remaining = $u3.<org.h2.mvstore.Chunk: int pageCount>;
+
+        $stack99 = $u3.<org.h2.mvstore.Chunk: int pageCount>;
+
+        $stack100 = (long) $stack99;
+
+        pageCount = pageCount + $stack100;
+
+        $u4 = new java.util.TreeMap;
+
+        specialinvoke $u4.<java.util.TreeMap: void <init>()>();
+
+        pageSizeSum = 0;
+
+     label16:
+        if remaining <= 0 goto label56;
+
+        start = p;
+
+     label17:
+        virtualinvoke chunk.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(p);
+
+     label18:
+        goto label20;
+
+     label19:
+        $stack327 := @caughtexception;
+
+        $stack328 = newarray (java.lang.Object)[1];
+
+        $stack329 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(p);
+
+        $stack328[0] = $stack329;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("ERROR illegal position %d%n", $stack328);
+
+        goto label56;
+
+     label20:
+        e_3 = virtualinvoke chunk.<java.nio.ByteBuffer: int getInt()>();
+
+        virtualinvoke chunk.<java.nio.ByteBuffer: short getShort()>();
+
+        staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(chunk);
+
+        mapId_2 = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(chunk);
+
+        entries = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(chunk);
+
+        type = virtualinvoke chunk.<java.nio.ByteBuffer: byte get()>();
+
+        $stack130 = type & 2;
+
+        if $stack130 == false goto label21;
+
+        $stack300 = 1;
+
+        goto label22;
+
+     label21:
+        $stack300 = 0;
+
+     label22:
+        compressed = $stack300;
+
+        $stack131 = type & 1;
+
+        if $stack131 == false goto label23;
+
+        $stack298#27_2 = 1;
+
+        $stack298 = 1;
+
+        goto label24;
+
+     label23:
+        $stack298#27_2 = 0;
+
+        $stack298 = 0;
+
+     label24:
+        node = $stack298;
+
+        if details == false goto label31;
+
+        $stack272 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("+%0\u0001x %s, map %x, %d entries, %d bytes, maxLen %x%n");
+
+        $stack263 = newarray (java.lang.Object)[6];
+
+        $stack264 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(p);
+
+        $stack263[0] = $stack264;
+
+        if $stack298#27_2 == false goto label25;
+
+        $stack291 = "node";
+
+        goto label26;
+
+     label25:
+        $stack291 = "leaf";
+
+     label26:
+        if compressed == false goto label27;
+
+        $stack292 = " compressed";
+
+        goto label28;
+
+     label27:
+        $stack292 = "";
+
+     label28:
+        $stack265 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack291, $stack292) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\u0001");
+
+        $stack263[1] = $stack265;
+
+        $stack266 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(mapId_2);
+
+        $stack263[2] = $stack266;
+
+        if node == false goto label29;
+
+        $stack281 = entries + 1;
+
+        goto label30;
+
+     label29:
+        $stack281 = entries;
+
+     label30:
+        $stack267 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack281);
+
+        $stack263[3] = $stack267;
+
+        $stack268 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(e_3);
+
+        $stack263[4] = $stack268;
+
+        $stack269 = staticinvoke <org.h2.mvstore.DataUtils: long composePagePos(int,int,int,int)>(0, 0, e_3, 0);
+
+        $stack270 = staticinvoke <org.h2.mvstore.DataUtils: int getPageMaxLength(long)>($stack269);
+
+        $stack271 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack270);
+
+        $stack263[5] = $stack271;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack272, $stack263);
+
+     label31:
+        p = p + e_3;
+
+        $stack132 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(mapId_2);
+
+        $stack133 = virtualinvoke $u4.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>($stack132);
+
+        $stack279 = (java.lang.Integer) $stack133;
+
+        mapSize = $stack279;
+
+        if $stack279 != null goto label32;
+
+        mapSize = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(0);
+
+     label32:
+        $stack137 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(mapId_2);
+
+        $stack134 = virtualinvoke mapSize.<java.lang.Integer: int intValue()>();
+
+        $stack135 = $stack134 + e_3;
+
+        $stack136 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack135);
+
+        virtualinvoke $u4.<java.util.TreeMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack137, $stack136);
+
+        $stack139 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(mapId_2);
+
+        $stack140 = virtualinvoke $u1.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>($stack139);
+
+        $stack261 = (java.lang.Long) $stack140;
+
+        total = $stack261;
+
+        if $stack261 != null goto label33;
+
+        total = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(0L);
+
+     label33:
+        $stack145 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(mapId_2);
+
+        $stack142 = virtualinvoke total.<java.lang.Long: long longValue()>();
+
+        $stack141 = (long) e_3;
+
+        $stack143 = $stack142 + $stack141;
+
+        $stack144 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack143);
+
+        virtualinvoke $u1.<java.util.TreeMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack145, $stack144);
+
+        pageSizeSum = pageSizeSum + e_3;
+
+        $stack147 = (long) e_3;
+
+        pageSizeTotal = pageSizeTotal + $stack147;
+
+        $i3 = (int) -1;
+
+        remaining = remaining + $i3;
+
+        children = null;
+
+        counts = null;
+
+        if node == false goto label37;
+
+        $stack232 = entries + 1;
+
+        children = newarray (long)[$stack232];
+
+        i = 0;
+
+     label34:
+        if i > entries goto label35;
+
+        $stack239 = virtualinvoke chunk.<java.nio.ByteBuffer: long getLong()>();
+
+        children[i] = $stack239;
+
+        i = i + 1;
+
+        goto label34;
+
+     label35:
+        $stack233 = entries + 1;
+
+        counts = newarray (long)[$stack233];
+
+        i = 0;
+
+     label36:
+        if i > entries goto label37;
+
+        s = staticinvoke <org.h2.mvstore.DataUtils: long readVarLong(java.nio.ByteBuffer)>(chunk);
+
+        counts[i] = s;
+
+        i = i + 1;
+
+        goto label36;
+
+     label37:
+        $stack235 = newarray (java.lang.String)[entries];
+
+        if mapId_2 != 0 goto label53;
+
+        if details == false goto label53;
+
+        if compressed == false goto label40;
+
+        $stack201 = type & 6;
+
+        $i4 = (int) $stack201;
+
+        if $i4 == 6 goto label38;
+
+        $stack207 = 1;
+
+        goto label39;
+
+     label38:
+        $stack207 = 0;
+
+     label39:
+        $stack209 = staticinvoke <org.h2.mvstore.MVStoreTool: org.h2.compress.Compressor getCompressor(boolean)>($stack207);
+
+        $stack211 = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(chunk);
+
+        $stack203 = e_3 + start;
+
+        $stack202 = virtualinvoke chunk.<java.nio.ByteBuffer: int position()>();
+
+        $stack215 = $stack203 - $stack202;
+
+        $stack217 = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack215);
+
+        virtualinvoke chunk.<java.nio.ByteBuffer: java.nio.ByteBuffer get(byte[])>($stack217);
+
+        $stack222 = $stack215 + $stack211;
+
+        $stack224 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>($stack222);
+
+        s#78 = $stack224;
+
+        $stack205 = virtualinvoke $stack224.<java.nio.ByteBuffer: byte[] array()>();
+
+        interfaceinvoke $stack209.<org.h2.compress.Compressor: void expand(byte[],int,int,byte[],int,int)>($stack217, 0, $stack215, $stack205, 0, $stack222);
+
+        goto label41;
+
+     label40:
+        s#78 = chunk;
+
+     label41:
+        fast = 0;
+
+     label42:
+        if fast >= entries goto label43;
+
+        $stack198 = <org.h2.mvstore.type.StringDataType: org.h2.mvstore.type.StringDataType INSTANCE>;
+
+        compressor = virtualinvoke $stack198.<org.h2.mvstore.type.StringDataType: java.lang.String read(java.nio.ByteBuffer)>(s#78);
+
+        $stack235[fast] = compressor;
+
+        fast = fast + 1;
+
+        goto label42;
+
+     label43:
+        if node == false goto label48;
+
+        fast = 0;
+
+     label44:
+        if fast >= entries goto label45;
+
+        compressor#86 = children[fast];
+
+        $stack194 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("    %d children < %s @ chunk %x +%0\u0001x%n");
+
+        $stack186 = newarray (java.lang.Object)[4];
+
+        $stack187 = counts[fast];
+
+        $stack188 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack187);
+
+        $stack186[0] = $stack188;
+
+        $stack189 = $stack235[fast];
+
+        $stack186[1] = $stack189;
+
+        $stack190 = staticinvoke <org.h2.mvstore.DataUtils: int getPageChunkId(long)>(compressor#86);
+
+        $stack191 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack190);
+
+        $stack186[2] = $stack191;
+
+        $stack192 = staticinvoke <org.h2.mvstore.DataUtils: int getPageOffset(long)>(compressor#86);
+
+        $stack193 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack192);
+
+        $stack186[3] = $stack193;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack194, $stack186);
+
+        fast = fast + 1;
+
+        goto label44;
+
+     label45:
+        fast#87 = children[entries];
+
+        $stack178 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("    %d children >= %s @ chunk %x +%0\u0001x%n");
+
+        $stack169 = newarray (java.lang.Object)[4];
+
+        $stack170 = counts[entries];
+
+        $stack171 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack170);
+
+        $stack169[0] = $stack171;
+
+        $stack172 = lengthof $stack235;
+
+        if entries > $stack172 goto label46;
+
+        $stack173 = null;
+
+        goto label47;
+
+     label46:
+        $stack173 = $stack235[entries];
+
+     label47:
+        $stack169[1] = $stack173;
+
+        $stack174 = staticinvoke <org.h2.mvstore.DataUtils: int getPageChunkId(long)>(fast#87);
+
+        $stack175 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack174);
+
+        $stack169[2] = $stack175;
+
+        $stack176 = staticinvoke <org.h2.mvstore.DataUtils: int getPageOffset(long)>(fast#87);
+
+        $stack177 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack176);
+
+        $stack169[3] = $stack177;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack178, $stack169);
+
+        goto label52;
+
+     label48:
+        fast#89 = newarray (java.lang.String)[entries];
+
+        compressor#90 = 0;
+
+     label49:
+        if compressor#90 >= entries goto label50;
+
+        $stack166 = <org.h2.mvstore.type.StringDataType: org.h2.mvstore.type.StringDataType INSTANCE>;
+
+        lenAdd = virtualinvoke $stack166.<org.h2.mvstore.type.StringDataType: java.lang.String read(java.nio.ByteBuffer)>(s#78);
+
+        fast#89[compressor#90] = lenAdd;
+
+        compressor#90 = compressor#90 + 1;
+
+        goto label49;
+
+     label50:
+        compressor#90 = 0;
+
+     label51:
+        if compressor#90 >= entries goto label52;
+
+        $stack162 = $stack235[compressor#90];
+
+        $stack161 = fast#89[compressor#90];
+
+        $stack163 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack162, $stack161) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("    \u0001 = \u0001");
+
+        virtualinvoke $u0.<java.io.PrintWriter: void println(java.lang.String)>($stack163);
+
+        compressor#90 = compressor#90 + 1;
+
+        goto label51;
+
+     label52:
+        goto label55;
+
+     label53:
+        if node == false goto label55;
+
+        if details == false goto label55;
+
+        s#93 = 0;
+
+     label54:
+        if s#93 > entries goto label55;
+
+        fast#87 = children[s#93];
+
+        $stack156 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("    %d children @ chunk %x +%0\u0001x%n");
+
+        $stack149 = newarray (java.lang.Object)[3];
+
+        $stack150 = counts[s#93];
+
+        $stack151 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack150);
+
+        $stack149[0] = $stack151;
+
+        $stack152 = staticinvoke <org.h2.mvstore.DataUtils: int getPageChunkId(long)>(fast#87);
+
+        $stack153 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack152);
+
+        $stack149[1] = $stack153;
+
+        $stack154 = staticinvoke <org.h2.mvstore.DataUtils: int getPageOffset(long)>(fast#87);
+
+        $stack155 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack154);
+
+        $stack149[2] = $stack155;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack156, $stack149);
+
+        s#93 = s#93 + 1;
+
+        goto label54;
+
+     label55:
+        goto label16;
+
+     label56:
+        $stack333 = staticinvoke <java.lang.Math: int max(int,int)>(1, pageSizeSum);
+
+        $stack102 = virtualinvoke $u4.<java.util.TreeMap: java.util.Set keySet()>();
+
+        $stack335 = interfaceinvoke $stack102.<java.util.Set: java.util.Iterator iterator()>();
+
+     label57:
+        $stack103 = interfaceinvoke $stack335.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack103 == false goto label58;
+
+        $stack117 = interfaceinvoke $stack335.<java.util.Iterator: java.lang.Object next()>();
+
+        e_3#101 = (java.lang.Integer) $stack117;
+
+        $stack118 = virtualinvoke $u4.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>(e_3#101);
+
+        $stack119 = (java.lang.Integer) $stack118;
+
+        $stack120 = virtualinvoke $stack119.<java.lang.Integer: int intValue()>();
+
+        $stack121 = 100 * $stack120;
+
+        mapId_2 = $stack121 / $stack333;
+
+        $stack122 = newarray (java.lang.Object)[3];
+
+        $stack122[0] = e_3#101;
+
+        $stack123 = virtualinvoke $u4.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>(e_3#101);
+
+        $stack122[1] = $stack123;
+
+        $stack124 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(mapId_2);
+
+        $stack122[2] = $stack124;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("map %x: %d bytes, %d%%%n", $stack122);
+
+        goto label57;
+
+     label58:
+        $stack104 = virtualinvoke chunk.<java.nio.ByteBuffer: int limit()>();
+
+        start = $stack104 - 128;
+
+     label59:
+        virtualinvoke chunk.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(start);
+
+        $stack113 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("+%0\u0001x chunkFooter %s%n");
+
+        $stack106 = newarray (java.lang.Object)[2];
+
+        $stack107 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(start);
+
+        $stack106[0] = $stack107;
+
+        $u5 = new java.lang.String;
+
+        $stack111 = virtualinvoke chunk.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack110 = virtualinvoke chunk.<java.nio.ByteBuffer: int position()>();
+
+        $stack109 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        specialinvoke $u5.<java.lang.String: void <init>(byte[],int,int,java.nio.charset.Charset)>($stack111, $stack110, 128, $stack109);
+
+        $stack112 = virtualinvoke $u5.<java.lang.String: java.lang.String trim()>();
+
+        $stack106[1] = $stack112;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack113, $stack106);
+
+     label60:
+        goto label62;
+
+     label61:
+        $stack323 := @caughtexception;
+
+        $stack324 = newarray (java.lang.Object)[1];
+
+        $stack325 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(start);
+
+        $stack324[0] = $stack325;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("ERROR illegal footer position %d%n", $stack324);
+
+     label62:
+        goto label04;
+
+     label63:
+        $stack62 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("%n%0\u0001x eof%n");
+
+        $stack60 = newarray (java.lang.Object)[1];
+
+        $stack61 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(fileSize);
+
+        $stack60[0] = $stack61;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>($stack62, $stack60);
+
+        $stack64 = newarray (java.lang.Object)[0];
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("\n", $stack64);
+
+        pageCount = staticinvoke <java.lang.Math: long max(long,long)>(1L, pageCount);
+
+        $stack66 = newarray (java.lang.Object)[3];
+
+        $stack67 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pageSizeTotal);
+
+        $stack66[0] = $stack67;
+
+        $stack68 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pageCount);
+
+        $stack66[1] = $stack68;
+
+        $stack69 = pageSizeTotal / pageCount;
+
+        $stack70 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack69);
+
+        $stack66[2] = $stack70;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("page size total: %d bytes, page count: %d, average page size: %d bytes\n", $stack66);
+
+        pageSizeTotal = staticinvoke <java.lang.Math: long max(long,long)>(1L, pageSizeTotal);
+
+        $stack72 = virtualinvoke $u1.<java.util.TreeMap: java.util.Set keySet()>();
+
+        pos#107 = interfaceinvoke $stack72.<java.util.Set: java.util.Iterator iterator()>();
+
+     label64:
+        $stack73 = interfaceinvoke pos#107.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack73 == false goto label65;
+
+        $stack74 = interfaceinvoke pos#107.<java.util.Iterator: java.lang.Object next()>();
+
+        mapId_1 = (java.lang.Integer) $stack74;
+
+        $stack75 = virtualinvoke $u1.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>(mapId_1);
+
+        $stack76 = (java.lang.Long) $stack75;
+
+        $stack77 = virtualinvoke $stack76.<java.lang.Long: long longValue()>();
+
+        $stack78 = 100L * $stack77;
+
+        $stack79 = $stack78 / pageSizeTotal;
+
+        e_1#108 = (int) $stack79;
+
+        $stack80 = newarray (java.lang.Object)[3];
+
+        $stack80[0] = mapId_1;
+
+        $stack81 = virtualinvoke $u1.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>(mapId_1);
+
+        $stack80[1] = $stack81;
+
+        $stack82 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(e_1#108);
+
+        $stack80[2] = $stack82;
+
+        virtualinvoke $u0.<java.io.PrintWriter: java.io.PrintWriter printf(java.lang.String,java.lang.Object[])>("map %x: %d bytes, %d%%%n", $stack80);
+
+        goto label64;
+
+     label65:
+        if file == null goto label71;
+
+        virtualinvoke file.<java.nio.channels.FileChannel: void close()>();
+
+        goto label71;
+
+     label66:
+        $stack321 := @caughtexception;
+
+        if file == null goto label70;
+
+     label67:
+        virtualinvoke file.<java.nio.channels.FileChannel: void close()>();
+
+     label68:
+        goto label70;
+
+     label69:
+        $stack320 := @caughtexception;
+
+        virtualinvoke $stack321.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack320);
+
+     label70:
+        throw $stack321;
+
+     label71:
+        goto label73;
+
+     label72:
+        $stack316 := @caughtexception;
+
+        $stack317 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack316);
+
+        $stack318 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack317) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("ERROR: \u0001");
+
+        virtualinvoke $u0.<java.io.PrintWriter: void println(java.lang.String)>($stack318);
+
+        virtualinvoke $stack316.<java.io.IOException: void printStackTrace(java.io.PrintWriter)>($u0);
+
+     label73:
+        virtualinvoke $u0.<java.io.PrintWriter: void flush()>();
+
+        return;
+
+        catch org.h2.mvstore.MVStoreException from label05 to label06 with label07;
+        catch org.h2.mvstore.MVStoreException from label11 to label12 with label13;
+        catch java.lang.IllegalArgumentException from label17 to label18 with label19;
+        catch java.lang.IllegalArgumentException from label59 to label60 with label61;
+        catch java.lang.Throwable from label03 to label65 with label66;
+        catch java.lang.Throwable from label67 to label68 with label69;
+        catch java.io.IOException from label02 to label71 with label72;
+    }

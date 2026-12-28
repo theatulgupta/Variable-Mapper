@@ -1,0 +1,41 @@
+    final boolean isCommitted(int)
+    {
+        org.h2.mvstore.tx.VersionedBitSet $stack8;
+        java.util.concurrent.atomic.AtomicReference $stack6;
+        org.h2.mvstore.tx.Transaction $stack5, $stack9, $stack12;
+        org.h2.mvstore.tx.TxDecisionMaker this;
+        int transactionId;
+        org.h2.mvstore.tx.TransactionStore store;
+        java.lang.Object $stack7;
+        boolean $stack15;
+
+        this := @this: org.h2.mvstore.tx.TxDecisionMaker;
+
+        transactionId := @parameter0: int;
+
+        $stack5 = this.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.tx.Transaction transaction>;
+
+        store = $stack5.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+     label1:
+        $stack12 = virtualinvoke store.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.Transaction getTransaction(int)>(transactionId);
+
+        $stack6 = store.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        $stack8 = (org.h2.mvstore.tx.VersionedBitSet) $stack7;
+
+        $stack15 = virtualinvoke $stack8.<org.h2.mvstore.tx.VersionedBitSet: boolean get(int)>(transactionId);
+
+        $stack9 = virtualinvoke store.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.Transaction getTransaction(int)>(transactionId);
+
+        if $stack12 != $stack9 goto label1;
+
+        if $stack15 != 0 goto label2;
+
+        this.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.tx.Transaction blockingTransaction> = $stack12;
+
+     label2:
+        return $stack15;
+    }

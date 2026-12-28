@@ -1,0 +1,64 @@
+    public static java.time.Period valueToPeriod(org.h2.value.Value)
+    {
+        org.h2.value.ValueInterval v;
+        long leading, remaining, $stack13, $stack14;
+        java.lang.String[] $stack16;
+        org.h2.message.DbException $stack19;
+        org.h2.api.IntervalQualifier qualifier;
+        int $stack11, y, m;
+        java.lang.String $stack17;
+        org.h2.value.Value value;
+        boolean $stack10, $stack12, negative;
+        java.time.Period $stack15;
+        org.h2.value.TypeInfo $stack20;
+
+        value := @parameter0: org.h2.value.Value;
+
+        $stack10 = value instanceof org.h2.value.ValueInterval;
+
+        if $stack10 != 0 goto label1;
+
+        $stack20 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTERVAL_YEAR_TO_MONTH>;
+
+        value = virtualinvoke value.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo)>($stack20);
+
+     label1:
+        $stack11 = virtualinvoke value.<org.h2.value.Value: int getValueType()>();
+
+        $stack12 = staticinvoke <org.h2.value.DataType: boolean isYearMonthIntervalType(int)>($stack11);
+
+        if $stack12 != 0 goto label2;
+
+        $stack16 = newarray (java.lang.String)[1];
+
+        $stack17 = virtualinvoke value.<org.h2.value.Value: java.lang.String getString()>();
+
+        $stack16[0] = $stack17;
+
+        $stack19 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(22018, null, $stack16);
+
+        throw $stack19;
+
+     label2:
+        v = (org.h2.value.ValueInterval) value;
+
+        qualifier = virtualinvoke v.<org.h2.value.ValueInterval: org.h2.api.IntervalQualifier getQualifier()>();
+
+        negative = virtualinvoke v.<org.h2.value.ValueInterval: boolean isNegative()>();
+
+        leading = virtualinvoke v.<org.h2.value.ValueInterval: long getLeading()>();
+
+        remaining = virtualinvoke v.<org.h2.value.ValueInterval: long getRemaining()>();
+
+        $stack13 = staticinvoke <org.h2.util.IntervalUtils: long yearsFromInterval(org.h2.api.IntervalQualifier,boolean,long,long)>(qualifier, negative, leading, remaining);
+
+        y = staticinvoke <org.h2.value.Value: int convertToInt(long,java.lang.Object)>($stack13, null);
+
+        $stack14 = staticinvoke <org.h2.util.IntervalUtils: long monthsFromInterval(org.h2.api.IntervalQualifier,boolean,long,long)>(qualifier, negative, leading, remaining);
+
+        m = staticinvoke <org.h2.value.Value: int convertToInt(long,java.lang.Object)>($stack14, null);
+
+        $stack15 = staticinvoke <java.time.Period: java.time.Period of(int,int,int)>(y, m, 0);
+
+        return $stack15;
+    }

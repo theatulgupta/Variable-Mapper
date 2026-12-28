@@ -1,0 +1,54 @@
+%ci0 = 0
+%ci1 = 1
+%c10 = 0L
+%v11 = bytes cmp %c10
+if (%v11 >= %ci0) goto 9
+%v13 = new java.lang.IllegalArgumentException
+%c14 = "new capacity has to be strictly positive"
+<com.graphhopper.storage.RAMDataAccess: boolean ensureCapacity(long)>[7@L72] invokespecial %v13.<init>(%c14)
+throw %v13
+<com.graphhopper.storage.RAMDataAccess: boolean ensureCapacity(long)>[9@L74] cap = invokevirtual this.getCapacity()
+newBytes = bytes - cap
+%c17 = 0L
+%v18 = newBytes cmp %c17
+if (%v18 > %ci0) goto 15
+return %ci0
+%v19 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizeInBytes>
+%v20 = (long) %v19
+%v21 = newBytes / %v20
+segmentsToCreate = (int) %v21
+%v22 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizeInBytes>
+%v23 = (long) %v22
+%v25 = newBytes % %v23
+%c24 = 0L
+%v26 = %v25 cmp %c24
+if (%v26 == %ci0) goto 26
+segmentsToCreate = segmentsToCreate + %ci1
+%v28 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>
+%v29 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>
+%v30 = %v29.length
+%v31 = %v30 + segmentsToCreate
+<com.graphhopper.storage.RAMDataAccess: boolean ensureCapacity(long)>[30@L84] %v32 = invokestatic java.util.Arrays.copyOf(%v28, %v31)
+newSegs = (byte[][]) %v32
+%v34 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>
+i = %v34.length
+%v35 = newSegs.length
+if (i >= %v35) goto 42
+%v36 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizePower>
+%v37 = %ci1 << %v36
+%v38 = newarray byte[%v37]
+newSegs[i] = %v38
+i = i + %ci1
+goto 34
+this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments> = newSegs
+goto 53
+catch err
+%v40 = new java.lang.OutOfMemoryError
+<com.graphhopper.storage.RAMDataAccess: boolean ensureCapacity(long)>[46@L90] %v41 = invokevirtual err.getMessage()
+%v42 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizePower>
+%v43 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>
+%v44 = %v43.length
+<com.graphhopper.storage.RAMDataAccess: boolean ensureCapacity(long)>[50@L90] %v45 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,long,long,int,int,int)>[" - problem when allocating new memory. Old capacity: , new bytes:, segmentSizeIntsPower:, new segments:, existing:"](%v41, cap, newBytes, %v42, segmentsToCreate, %v44)
+<com.graphhopper.storage.RAMDataAccess: boolean ensureCapacity(long)>[51@L90] invokespecial %v40.<init>(%v45)
+throw %v40
+return %ci1

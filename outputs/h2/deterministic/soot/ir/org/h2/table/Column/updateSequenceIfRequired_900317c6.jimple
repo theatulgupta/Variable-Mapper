@@ -1,0 +1,131 @@
+    private void updateSequenceIfRequired(org.h2.engine.SessionLocal, long)
+    {
+        java.lang.Throwable $stack37;
+        long current, inc, value, $stack19;
+        org.h2.message.DbException $stack39;
+        org.h2.table.Column this;
+        byte $stack17, $stack18, $stack25;
+        java.lang.Long $stack21;
+        org.h2.schema.Sequence $stack11, $stack12, $stack15, $stack16, $stack20, $stack23;
+        int $stack40, $i0, $i1, $i2;
+        org.h2.schema.Sequence$Cycle $stack13, $stack14;
+        org.h2.engine.SessionLocal session;
+
+        this := @this: org.h2.table.Column;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        value := @parameter1: long;
+
+        $stack11 = this.<org.h2.table.Column: org.h2.schema.Sequence sequence>;
+
+        entermonitor $stack11;
+
+     label01:
+        $stack12 = this.<org.h2.table.Column: org.h2.schema.Sequence sequence>;
+
+        $stack14 = virtualinvoke $stack12.<org.h2.schema.Sequence: org.h2.schema.Sequence$Cycle getCycle()>();
+
+        $stack13 = <org.h2.schema.Sequence$Cycle: org.h2.schema.Sequence$Cycle EXHAUSTED>;
+
+        if $stack14 != $stack13 goto label03;
+
+        exitmonitor $stack11;
+
+     label02:
+        return;
+
+     label03:
+        $stack15 = this.<org.h2.table.Column: org.h2.schema.Sequence sequence>;
+
+        current = virtualinvoke $stack15.<org.h2.schema.Sequence: long getCurrentValue()>();
+
+        $stack16 = this.<org.h2.table.Column: org.h2.schema.Sequence sequence>;
+
+        inc = virtualinvoke $stack16.<org.h2.schema.Sequence: long getIncrement()>();
+
+        $stack17 = inc cmp 0L;
+
+        $i0 = (int) $stack17;
+
+        if $i0 <= 0 goto label05;
+
+        $stack25 = value cmp current;
+
+        $i1 = (int) $stack25;
+
+        if $i1 > 0 goto label07;
+
+        exitmonitor $stack11;
+
+     label04:
+        return;
+
+     label05:
+        $stack18 = value cmp current;
+
+        $i2 = (int) $stack18;
+
+        if $i2 < 0 goto label07;
+
+        exitmonitor $stack11;
+
+     label06:
+        return;
+
+     label07:
+        $stack20 = this.<org.h2.table.Column: org.h2.schema.Sequence sequence>;
+
+        $stack19 = value + inc;
+
+        $stack21 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack19);
+
+        virtualinvoke $stack20.<org.h2.schema.Sequence: void modify(java.lang.Long,java.lang.Long,java.lang.Long,java.lang.Long,java.lang.Long,org.h2.schema.Sequence$Cycle,java.lang.Long)>($stack21, null, null, null, null, null, null);
+
+     label08:
+        goto label12;
+
+     label09:
+        $stack39 := @caughtexception;
+
+        $stack40 = virtualinvoke $stack39.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack40 != 90009 goto label11;
+
+        exitmonitor $stack11;
+
+     label10:
+        return;
+
+     label11:
+        throw $stack39;
+
+     label12:
+        exitmonitor $stack11;
+
+     label13:
+        goto label16;
+
+     label14:
+        $stack37 := @caughtexception;
+
+        exitmonitor $stack11;
+
+     label15:
+        throw $stack37;
+
+     label16:
+        $stack23 = this.<org.h2.table.Column: org.h2.schema.Sequence sequence>;
+
+        virtualinvoke $stack23.<org.h2.schema.Sequence: void flush(org.h2.engine.SessionLocal)>(session);
+
+        return;
+
+        catch org.h2.message.DbException from label07 to label08 with label09;
+        catch java.lang.Throwable from label01 to label02 with label14;
+        catch java.lang.Throwable from label03 to label04 with label14;
+        catch java.lang.Throwable from label05 to label06 with label14;
+        catch java.lang.Throwable from label07 to label10 with label14;
+        catch java.lang.Throwable from label11 to label13 with label14;
+        catch java.lang.Throwable from label14 to label15 with label14;
+    }

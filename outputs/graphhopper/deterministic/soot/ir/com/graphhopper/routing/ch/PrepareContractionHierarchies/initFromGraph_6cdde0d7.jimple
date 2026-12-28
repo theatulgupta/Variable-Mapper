@@ -1,0 +1,156 @@
+    private void initFromGraph()
+    {
+        java.lang.Float $stack29;
+        com.graphhopper.coll.MinHeapWithUpdate $stack17;
+        com.graphhopper.routing.ch.NodeContractor $stack30;
+        com.graphhopper.routing.ch.EdgeBasedNodeContractor $stack39;
+        boolean $stack8;
+        com.graphhopper.util.PMap $stack14, $stack40;
+        com.graphhopper.routing.ch.NodeBasedNodeContractor $stack13;
+        com.graphhopper.routing.ch.CHPreparationGraph$TurnCostFunction turnCostFunction;
+        com.graphhopper.storage.CHStorageBuilder $stack15, $stack41;
+        float $stack27;
+        com.graphhopper.storage.BaseGraph $stack9, $stack10, $stack23, $stack31, $stack33, $stack35, $stack36;
+        com.graphhopper.routing.ch.CHPreparationGraph prepareGraph;
+        com.graphhopper.util.StopWatch $stack21, $stack26, $stack48;
+        com.graphhopper.routing.util.TraversalMode $stack7;
+        int $stack11, $stack12, $stack16, $stack18, $stack37, $stack38;
+        java.lang.String $stack5, $stack20, $stack28;
+        org.slf4j.Logger $stack4, $stack19, $stack25;
+        com.graphhopper.storage.CHConfig $stack6, $stack22, $stack32;
+        java.lang.IllegalArgumentException $stack56;
+        com.graphhopper.storage.TurnCostStorage turnCostStorage;
+        com.graphhopper.routing.weighting.Weighting $stack24, $stack34;
+        com.graphhopper.routing.ch.PrepareContractionHierarchies this;
+
+        this := @this: com.graphhopper.routing.ch.PrepareContractionHierarchies;
+
+        $stack4 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: org.slf4j.Logger logger>;
+
+        $stack5 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack4.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Creating CH prepare graph, {}", $stack5);
+
+        $stack6 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.CHConfig chConfig>;
+
+        $stack7 = virtualinvoke $stack6.<com.graphhopper.storage.CHConfig: com.graphhopper.routing.util.TraversalMode getTraversalMode()>();
+
+        $stack8 = virtualinvoke $stack7.<com.graphhopper.routing.util.TraversalMode: boolean isEdgeBased()>();
+
+        if $stack8 == false goto label2;
+
+        $stack31 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.BaseGraph graph>;
+
+        turnCostStorage = virtualinvoke $stack31.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.TurnCostStorage getTurnCostStorage()>();
+
+        if turnCostStorage != null goto label1;
+
+        $stack56 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack56.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("For edge-based CH you need a turn cost storage");
+
+        throw $stack56;
+
+     label1:
+        $stack33 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack32 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.CHConfig chConfig>;
+
+        $stack34 = virtualinvoke $stack32.<com.graphhopper.storage.CHConfig: com.graphhopper.routing.weighting.Weighting getWeighting()>();
+
+        turnCostFunction = staticinvoke <com.graphhopper.routing.ch.CHPreparationGraph: com.graphhopper.routing.ch.CHPreparationGraph$TurnCostFunction buildTurnCostFunctionFromTurnCostStorage(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting)>($stack33, $stack34);
+
+        $stack35 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack38 = virtualinvoke $stack35.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        $stack36 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack37 = virtualinvoke $stack36.<com.graphhopper.storage.BaseGraph: int getEdges()>();
+
+        prepareGraph = staticinvoke <com.graphhopper.routing.ch.CHPreparationGraph: com.graphhopper.routing.ch.CHPreparationGraph edgeBased(int,int,com.graphhopper.routing.ch.CHPreparationGraph$TurnCostFunction)>($stack38, $stack37, turnCostFunction);
+
+        $stack39 = new com.graphhopper.routing.ch.EdgeBasedNodeContractor;
+
+        $stack41 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.CHStorageBuilder chBuilder>;
+
+        $stack40 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.util.PMap pMap>;
+
+        specialinvoke $stack39.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: void <init>(com.graphhopper.routing.ch.CHPreparationGraph,com.graphhopper.storage.CHStorageBuilder,com.graphhopper.util.PMap)>(prepareGraph, $stack41, $stack40);
+
+        this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.NodeContractor nodeContractor> = $stack39;
+
+        goto label3;
+
+     label2:
+        $stack9 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack12 = virtualinvoke $stack9.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        $stack10 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack11 = virtualinvoke $stack10.<com.graphhopper.storage.BaseGraph: int getEdges()>();
+
+        prepareGraph = staticinvoke <com.graphhopper.routing.ch.CHPreparationGraph: com.graphhopper.routing.ch.CHPreparationGraph nodeBased(int,int)>($stack12, $stack11);
+
+        $stack13 = new com.graphhopper.routing.ch.NodeBasedNodeContractor;
+
+        $stack15 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.CHStorageBuilder chBuilder>;
+
+        $stack14 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.util.PMap pMap>;
+
+        specialinvoke $stack13.<com.graphhopper.routing.ch.NodeBasedNodeContractor: void <init>(com.graphhopper.routing.ch.CHPreparationGraph,com.graphhopper.storage.CHStorageBuilder,com.graphhopper.util.PMap)>(prepareGraph, $stack15, $stack14);
+
+        this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.NodeContractor nodeContractor> = $stack13;
+
+     label3:
+        $stack16 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int nodes>;
+
+        this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int maxLevel> = $stack16;
+
+        $stack17 = new com.graphhopper.coll.MinHeapWithUpdate;
+
+        $stack18 = virtualinvoke prepareGraph.<com.graphhopper.routing.ch.CHPreparationGraph: int getNodes()>();
+
+        specialinvoke $stack17.<com.graphhopper.coll.MinHeapWithUpdate: void <init>(int)>($stack18);
+
+        this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes> = $stack17;
+
+        $stack19 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: org.slf4j.Logger logger>;
+
+        $stack20 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack19.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Building CH prepare graph, {}", $stack20);
+
+        $stack21 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $stack21.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        $stack48 = virtualinvoke $stack21.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack23 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack22 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.CHConfig chConfig>;
+
+        $stack24 = virtualinvoke $stack22.<com.graphhopper.storage.CHConfig: com.graphhopper.routing.weighting.Weighting getWeighting()>();
+
+        staticinvoke <com.graphhopper.routing.ch.CHPreparationGraph: void buildFromGraph(com.graphhopper.routing.ch.CHPreparationGraph,com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting)>(prepareGraph, $stack23, $stack24);
+
+        $stack25 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: org.slf4j.Logger logger>;
+
+        $stack26 = virtualinvoke $stack48.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack27 = virtualinvoke $stack26.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack29 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack27);
+
+        $stack28 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack25.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object,java.lang.Object)>("Finished building CH prepare graph, took: {}s, {}", $stack29, $stack28);
+
+        $stack30 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.NodeContractor nodeContractor>;
+
+        interfaceinvoke $stack30.<com.graphhopper.routing.ch.NodeContractor: void initFromGraph()>();
+
+        return;
+    }

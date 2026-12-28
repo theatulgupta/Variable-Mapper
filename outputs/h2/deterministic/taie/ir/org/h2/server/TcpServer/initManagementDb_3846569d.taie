@@ -1,0 +1,44 @@
+%ci0 = 0
+%v5 = this.<org.h2.server.TcpServer: java.lang.String managementPassword>
+<org.h2.server.TcpServer: void initManagementDb()>[2@L88] %v6 = invokevirtual %v5.isEmpty()
+if (%v6 == %ci0) goto 8
+%c8 = 32
+<org.h2.server.TcpServer: void initManagementDb()>[5@L89] %v9 = invokestatic org.h2.util.MathUtils.secureRandomBytes(%c8)
+<org.h2.server.TcpServer: void initManagementDb()>[6@L89] %v10 = invokestatic org.h2.util.StringUtils.convertBytesToHex(%v9)
+this.<org.h2.server.TcpServer: java.lang.String managementPassword> = %v10
+conn = new org.h2.jdbc.JdbcConnection
+%v12 = this.<org.h2.server.TcpServer: int port>
+<org.h2.server.TcpServer: void initManagementDb()>[10@L92] %v13 = invokestatic org.h2.server.TcpServer.getManagementDbName(%v12)
+<org.h2.server.TcpServer: void initManagementDb()>[11@L92] %v14 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["jdbc:h2:"](%v13)
+%c16 = ""
+%v15 = this.<org.h2.server.TcpServer: java.lang.String managementPassword>
+<org.h2.server.TcpServer: void initManagementDb()>[14@L92] invokespecial conn.<init>(%v14, $null, %c16, %v15, %ci0)
+this.<org.h2.server.TcpServer: org.h2.jdbc.JdbcConnection managementDb> = conn
+<org.h2.server.TcpServer: void initManagementDb()>[16@L96] stat = invokevirtual conn.createStatement()
+%c19 = org.h2.server.TcpServer.class
+<org.h2.server.TcpServer: void initManagementDb()>[18@L97] %v20 = invokevirtual %c19.getName()
+<org.h2.server.TcpServer: void initManagementDb()>[19@L97] %v21 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["CREATE ALIAS IF NOT EXISTS STOP_SERVER FOR '.stopServer'"](%v20)
+<org.h2.server.TcpServer: void initManagementDb()>[20@L97] invokeinterface stat.execute(%v21)
+%c22 = "CREATE TABLE IF NOT EXISTS SESSIONS(ID INT PRIMARY KEY, URL VARCHAR, `USER` VARCHAR, CONNECTED TIMESTAMP(9) WITH TIME ZONE)"
+<org.h2.server.TcpServer: void initManagementDb()>[22@L98] invokeinterface stat.execute(%c22)
+%c23 = "INSERT INTO SESSIONS VALUES(?, ?, ?, CURRENT_TIMESTAMP(9))"
+<org.h2.server.TcpServer: void initManagementDb()>[24@L101] %v24 = invokevirtual conn.prepareStatement(%c23)
+this.<org.h2.server.TcpServer: java.sql.PreparedStatement managementDbAdd> = %v24
+%c25 = "DELETE FROM SESSIONS WHERE ID=?"
+<org.h2.server.TcpServer: void initManagementDb()>[27@L103] %v26 = invokevirtual conn.prepareStatement(%c25)
+this.<org.h2.server.TcpServer: java.sql.PreparedStatement managementDbRemove> = %v26
+if (stat == $null) goto 39
+<org.h2.server.TcpServer: void initManagementDb()>[30@L105] invokeinterface stat.close()
+goto 39
+catch %v30
+if (stat == $null) goto 38
+<org.h2.server.TcpServer: void initManagementDb()>[34@L96] invokeinterface stat.close()
+goto 38
+catch %v31
+<org.h2.server.TcpServer: void initManagementDb()>[37@L96] invokevirtual %v30.addSuppressed(%v31)
+throw %v30
+%v27 = <org.h2.server.TcpServer: java.util.concurrent.ConcurrentHashMap SERVERS>
+%v28 = this.<org.h2.server.TcpServer: int port>
+<org.h2.server.TcpServer: void initManagementDb()>[41@L106] %v29 = invokestatic java.lang.Integer.valueOf(%v28)
+<org.h2.server.TcpServer: void initManagementDb()>[42@L106] invokevirtual %v27.put(%v29, this)
+return

@@ -1,0 +1,134 @@
+    private com.graphhopper.util.JsonFeatureCollection loadLandmarkSplittingFeatureCollection(java.lang.String)
+    {
+        java.lang.Throwable $stack32, $stack33;
+        com.fasterxml.jackson.databind.Module $r0;
+        java.net.URL builtinSplittingFile;
+        java.nio.charset.Charset $stack14, $stack23;
+        com.bedatadriven.jackson.datatype.jts.JtsModule $u1;
+        java.lang.String splitAreaLocation;
+        boolean $stack11, $stack16;
+        org.slf4j.Logger $stack17, $stack19, $stack31;
+        com.fasterxml.jackson.databind.ObjectMapper $u0;
+        java.io.IOException $stack30;
+        com.graphhopper.util.JsonFeatureCollection $stack28;
+        java.io.FileInputStream $u3;
+        java.io.InputStreamReader $stack12, reader, $u2, $u4;
+        com.graphhopper.routing.lm.LMPreparationHandler this;
+        java.lang.Class $stack10;
+        java.lang.Object $stack15;
+        java.io.InputStream $stack24;
+
+        this := @this: com.graphhopper.routing.lm.LMPreparationHandler;
+
+        splitAreaLocation := @parameter0: java.lang.String;
+
+        $u0 = new com.fasterxml.jackson.databind.ObjectMapper;
+
+        specialinvoke $u0.<com.fasterxml.jackson.databind.ObjectMapper: void <init>()>();
+
+        $u1 = new com.bedatadriven.jackson.datatype.jts.JtsModule;
+
+        specialinvoke $u1.<com.bedatadriven.jackson.datatype.jts.JtsModule: void <init>()>();
+
+        $r0 = (com.fasterxml.jackson.databind.Module) $u1;
+
+        virtualinvoke $u0.<com.fasterxml.jackson.databind.ObjectMapper: com.fasterxml.jackson.databind.ObjectMapper registerModule(com.fasterxml.jackson.databind.Module)>($r0);
+
+        $stack10 = class "Lcom/graphhopper/routing/lm/LandmarkStorage;";
+
+        builtinSplittingFile = virtualinvoke $stack10.<java.lang.Class: java.net.URL getResource(java.lang.String)>("map.geo.json");
+
+     label01:
+        $stack11 = virtualinvoke splitAreaLocation.<java.lang.String: boolean isEmpty()>();
+
+        if $stack11 == false goto label02;
+
+        $u2 = new java.io.InputStreamReader;
+
+        $stack12 = $u2;
+
+        $stack24 = virtualinvoke builtinSplittingFile.<java.net.URL: java.io.InputStream openStream()>();
+
+        $stack23 = <com.graphhopper.util.Helper: java.nio.charset.Charset UTF_CS>;
+
+        specialinvoke $u2.<java.io.InputStreamReader: void <init>(java.io.InputStream,java.nio.charset.Charset)>($stack24, $stack23);
+
+        goto label03;
+
+     label02:
+        $u4 = new java.io.InputStreamReader;
+
+        $stack12 = $u4;
+
+        $u3 = new java.io.FileInputStream;
+
+        specialinvoke $u3.<java.io.FileInputStream: void <init>(java.lang.String)>(splitAreaLocation);
+
+        $stack14 = <com.graphhopper.util.Helper: java.nio.charset.Charset UTF_CS>;
+
+        specialinvoke $u4.<java.io.InputStreamReader: void <init>(java.io.InputStream,java.nio.charset.Charset)>($u3, $stack14);
+
+     label03:
+        reader = $stack12;
+
+     label04:
+        $stack15 = virtualinvoke $u0.<com.fasterxml.jackson.databind.ObjectMapper: java.lang.Object readValue(java.io.Reader,java.lang.Class)>($stack12, class "Lcom/graphhopper/util/JsonFeatureCollection;");
+
+        $stack28 = (com.graphhopper.util.JsonFeatureCollection) $stack15;
+
+        $stack16 = virtualinvoke splitAreaLocation.<java.lang.String: boolean isEmpty()>();
+
+        if $stack16 == false goto label05;
+
+        $stack19 = <com.graphhopper.routing.lm.LMPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        interfaceinvoke $stack19.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Loaded built-in landmark splitting collection from {}", builtinSplittingFile);
+
+        goto label06;
+
+     label05:
+        $stack17 = <com.graphhopper.routing.lm.LMPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        interfaceinvoke $stack17.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Loaded landmark splitting collection from {}", splitAreaLocation);
+
+     label06:
+        if reader == null goto label07;
+
+        virtualinvoke reader.<java.io.Reader: void close()>();
+
+     label07:
+        return $stack28;
+
+     label08:
+        $stack33 := @caughtexception;
+
+        if reader == null goto label12;
+
+     label09:
+        virtualinvoke reader.<java.io.Reader: void close()>();
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack32 := @caughtexception;
+
+        virtualinvoke $stack33.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack32);
+
+     label12:
+        throw $stack33;
+
+     label13:
+        $stack30 := @caughtexception;
+
+        $stack31 = <com.graphhopper.routing.lm.LMPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        interfaceinvoke $stack31.<org.slf4j.Logger: void error(java.lang.String,java.lang.Throwable)>("Problem while reading border map GeoJSON. Skipping this.", $stack30);
+
+        return null;
+
+        catch java.lang.Throwable from label04 to label06 with label08;
+        catch java.lang.Throwable from label09 to label10 with label11;
+        catch java.io.IOException from label01 to label07 with label13;
+        catch java.io.IOException from label08 to label13 with label13;
+    }

@@ -1,0 +1,77 @@
+    private void sendClose()
+    {
+        java.lang.Throwable $stack9;
+        org.h2.message.Trace $stack11;
+        org.h2.result.ResultRemote this;
+        org.h2.value.Transfer $stack5, $stack7;
+        java.io.IOException $stack10;
+        org.h2.engine.SessionRemote session;
+        int $stack4, $stack6;
+
+        this := @this: org.h2.result.ResultRemote;
+
+        session = this.<org.h2.result.ResultRemote: org.h2.engine.SessionRemote session>;
+
+        if session != null goto label1;
+
+        return;
+
+     label1:
+        virtualinvoke session.<org.h2.engine.SessionRemote: void lock()>();
+
+     label2:
+        $stack4 = this.<org.h2.result.ResultRemote: int id>;
+
+        virtualinvoke session.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("RESULT_CLOSE", $stack4);
+
+        $stack5 = this.<org.h2.result.ResultRemote: org.h2.value.Transfer transfer>;
+
+        $stack7 = virtualinvoke $stack5.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(7);
+
+        $stack6 = this.<org.h2.result.ResultRemote: int id>;
+
+        virtualinvoke $stack7.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack6);
+
+     label3:
+        virtualinvoke session.<org.h2.engine.SessionRemote: void unlock()>();
+
+        this.<org.h2.result.ResultRemote: org.h2.value.Transfer transfer> = null;
+
+        this.<org.h2.result.ResultRemote: org.h2.engine.SessionRemote session> = null;
+
+        goto label7;
+
+     label4:
+        $stack10 := @caughtexception;
+
+        $stack11 = this.<org.h2.result.ResultRemote: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack11.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack10, "close");
+
+     label5:
+        virtualinvoke session.<org.h2.engine.SessionRemote: void unlock()>();
+
+        this.<org.h2.result.ResultRemote: org.h2.value.Transfer transfer> = null;
+
+        this.<org.h2.result.ResultRemote: org.h2.engine.SessionRemote session> = null;
+
+        goto label7;
+
+     label6:
+        $stack9 := @caughtexception;
+
+        virtualinvoke session.<org.h2.engine.SessionRemote: void unlock()>();
+
+        this.<org.h2.result.ResultRemote: org.h2.value.Transfer transfer> = null;
+
+        this.<org.h2.result.ResultRemote: org.h2.engine.SessionRemote session> = null;
+
+        throw $stack9;
+
+     label7:
+        return;
+
+        catch java.io.IOException from label2 to label3 with label4;
+        catch java.lang.Throwable from label2 to label3 with label6;
+        catch java.lang.Throwable from label4 to label5 with label6;
+    }

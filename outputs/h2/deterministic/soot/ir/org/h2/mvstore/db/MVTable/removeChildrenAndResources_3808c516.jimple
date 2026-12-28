@@ -1,0 +1,121 @@
+    public void removeChildrenAndResources(org.h2.engine.SessionLocal)
+    {
+        java.lang.Throwable $stack34;
+        org.h2.mvstore.db.MVPrimaryIndex $stack12;
+        org.h2.index.Index index;
+        org.h2.mvstore.db.MVTable this;
+        org.h2.engine.Database $stack8, $stack21, $stack25, $stack28;
+        int $stack26, $stack11;
+        java.lang.String $stack16;
+        boolean $stack7;
+        org.h2.mvstore.db.Store $stack9;
+        org.h2.engine.SessionLocal session;
+        java.util.List $stack13, $stack14, $stack17, $stack10;
+        org.h2.store.LobStorageInterface $stack27;
+        java.lang.Object $stack15;
+        java.util.ArrayDeque $stack5;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        entermonitor this;
+
+     label1:
+        this.<org.h2.mvstore.db.MVTable: boolean dropped> = 1;
+
+        $stack5 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>;
+
+        virtualinvoke $stack5.<java.util.ArrayDeque: void clear()>();
+
+        virtualinvoke this.<java.lang.Object: void notifyAll()>();
+
+        exitmonitor this;
+
+     label2:
+        goto label5;
+
+     label3:
+        $stack34 := @caughtexception;
+
+        exitmonitor this;
+
+     label4:
+        throw $stack34;
+
+     label5:
+        $stack7 = this.<org.h2.mvstore.db.MVTable: boolean containsLargeObject>;
+
+        if $stack7 == false goto label6;
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: long truncate(org.h2.engine.SessionLocal)>(session);
+
+        $stack25 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        $stack27 = virtualinvoke $stack25.<org.h2.engine.Database: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack26 = virtualinvoke this.<org.h2.mvstore.db.MVTable: int getId()>();
+
+        interfaceinvoke $stack27.<org.h2.store.LobStorageInterface: void removeAllForTable(int)>($stack26);
+
+        $stack28 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        virtualinvoke $stack28.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>(session);
+
+     label6:
+        $stack8 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.engine.Database: org.h2.mvstore.db.Store getStore()>();
+
+        virtualinvoke $stack9.<org.h2.mvstore.db.Store: void removeTable(org.h2.mvstore.db.MVTable)>(this);
+
+        specialinvoke this.<org.h2.table.TableBase: void removeChildrenAndResources(org.h2.engine.SessionLocal)>(session);
+
+     label7:
+        $stack10 = this.<org.h2.mvstore.db.MVTable: java.util.List indexes>;
+
+        $stack11 = interfaceinvoke $stack10.<java.util.List: int size()>();
+
+        if $stack11 <= 1 goto label9;
+
+        $stack14 = this.<org.h2.mvstore.db.MVTable: java.util.List indexes>;
+
+        $stack15 = interfaceinvoke $stack14.<java.util.List: java.lang.Object get(int)>(1);
+
+        index = (org.h2.index.Index) $stack15;
+
+        virtualinvoke index.<org.h2.index.Index: void remove(org.h2.engine.SessionLocal)>(session);
+
+        $stack16 = virtualinvoke index.<org.h2.index.Index: java.lang.String getName()>();
+
+        if $stack16 == null goto label8;
+
+        $stack21 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        virtualinvoke $stack21.<org.h2.engine.Database: void removeSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>(session, index);
+
+     label8:
+        $stack17 = this.<org.h2.mvstore.db.MVTable: java.util.List indexes>;
+
+        interfaceinvoke $stack17.<java.util.List: boolean remove(java.lang.Object)>(index);
+
+        goto label7;
+
+     label9:
+        $stack12 = this.<org.h2.mvstore.db.MVTable: org.h2.mvstore.db.MVPrimaryIndex primaryIndex>;
+
+        virtualinvoke $stack12.<org.h2.mvstore.db.MVPrimaryIndex: void remove(org.h2.engine.SessionLocal)>(session);
+
+        $stack13 = this.<org.h2.mvstore.db.MVTable: java.util.List indexes>;
+
+        interfaceinvoke $stack13.<java.util.List: void clear()>();
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void close(org.h2.engine.SessionLocal)>(session);
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void invalidate()>();
+
+        return;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+        catch java.lang.Throwable from label3 to label4 with label3;
+    }

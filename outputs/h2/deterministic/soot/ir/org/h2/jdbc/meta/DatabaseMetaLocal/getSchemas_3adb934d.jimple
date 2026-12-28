@@ -1,0 +1,140 @@
+    public org.h2.result.ResultInterface getSchemas(java.lang.String, java.lang.String)
+    {
+        org.h2.schema.Schema s;
+        int[] $stack21;
+        org.h2.engine.Database $stack15, $stack17;
+        boolean $stack13, $stack19, $stack24, $stack29;
+        java.util.Collection allSchemas;
+        org.h2.value.TypeInfo $stack11, $stack12;
+        org.h2.result.SortOrder $stack20;
+        org.h2.engine.SessionLocal $stack14, $stack16, $stack22;
+        org.h2.jdbc.meta.DatabaseMetaLocal this;
+        org.h2.result.SimpleResult $stack10;
+        org.h2.expression.condition.CompareLike schemaLike;
+        java.lang.String catalog, schemaPattern, $stack18, name, $stack27, $stack38;
+        org.h2.value.Value catalogValue, $stack28, $stack39;
+        java.util.Iterator l7;
+        org.h2.value.Value[] $stack26, $stack37;
+        java.lang.Object $stack23, $stack36;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLocal;
+
+        catalog := @parameter0: java.lang.String;
+
+        schemaPattern := @parameter1: java.lang.String;
+
+        virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: void checkClosed()>();
+
+        $stack10 = new org.h2.result.SimpleResult;
+
+        specialinvoke $stack10.<org.h2.result.SimpleResult: void <init>()>();
+
+        $stack11 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack10.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("TABLE_SCHEM", $stack11);
+
+        $stack12 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack10.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("TABLE_CATALOG", $stack12);
+
+        $stack13 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: boolean checkCatalogName(java.lang.String)>(catalog);
+
+        if $stack13 != 0 goto label1;
+
+        return $stack10;
+
+     label1:
+        schemaLike = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.expression.condition.CompareLike getLike(java.lang.String)>(schemaPattern);
+
+        $stack14 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        allSchemas = virtualinvoke $stack15.<org.h2.engine.Database: java.util.Collection getAllSchemas()>();
+
+        $stack16 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack18 = virtualinvoke $stack17.<org.h2.engine.Database: java.lang.String getShortName()>();
+
+        catalogValue = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack18);
+
+        if schemaLike != null goto label4;
+
+        l7 = interfaceinvoke allSchemas.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label2:
+        $stack29 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack29 == false goto label3;
+
+        $stack36 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (org.h2.schema.Schema) $stack36;
+
+        $stack37 = newarray (org.h2.value.Value)[2];
+
+        $stack38 = virtualinvoke s.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack39 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack38);
+
+        $stack37[0] = $stack39;
+
+        $stack37[1] = catalogValue;
+
+        virtualinvoke $stack10.<org.h2.result.SimpleResult: void addRow(org.h2.value.Value[])>($stack37);
+
+        goto label2;
+
+     label3:
+        goto label7;
+
+     label4:
+        l7 = interfaceinvoke allSchemas.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label5:
+        $stack19 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack19 == false goto label7;
+
+        $stack23 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (org.h2.schema.Schema) $stack23;
+
+        name = virtualinvoke s.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack24 = virtualinvoke schemaLike.<org.h2.expression.condition.CompareLike: boolean test(java.lang.String)>(name);
+
+        if $stack24 == false goto label6;
+
+        $stack26 = newarray (org.h2.value.Value)[2];
+
+        $stack27 = virtualinvoke s.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack28 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack27);
+
+        $stack26[0] = $stack28;
+
+        $stack26[1] = catalogValue;
+
+        virtualinvoke $stack10.<org.h2.result.SimpleResult: void addRow(org.h2.value.Value[])>($stack26);
+
+     label6:
+        goto label5;
+
+     label7:
+        $stack20 = new org.h2.result.SortOrder;
+
+        $stack22 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        $stack21 = newarray (int)[1];
+
+        $stack21[0] = 0;
+
+        specialinvoke $stack20.<org.h2.result.SortOrder: void <init>(org.h2.engine.SessionLocal,int[])>($stack22, $stack21);
+
+        virtualinvoke $stack10.<org.h2.result.SimpleResult: void sortRows(java.util.Comparator)>($stack20);
+
+        return $stack10;
+    }

@@ -1,0 +1,54 @@
+    void merge(org.h2.engine.SessionLocal, org.h2.result.ResultTarget, org.h2.table.DataChangeDeltaTable$ResultOption)
+    {
+        org.h2.command.dml.MergeUsing $stack7;
+        org.h2.result.ResultTarget deltaChangeCollector;
+        org.h2.value.Value[] $stack19;
+        org.h2.table.TableFilter targetTableFilter;
+        org.h2.engine.SessionLocal session;
+        org.h2.table.DataChangeDeltaTable$ResultOption deltaChangeCollectionMode, $stack8;
+        org.h2.result.Row row;
+        org.h2.table.Table table;
+        org.h2.command.dml.MergeUsing$WhenMatchedThenDelete this;
+        boolean $stack9, $stack10;
+
+        this := @this: org.h2.command.dml.MergeUsing$WhenMatchedThenDelete;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        deltaChangeCollector := @parameter1: org.h2.result.ResultTarget;
+
+        deltaChangeCollectionMode := @parameter2: org.h2.table.DataChangeDeltaTable$ResultOption;
+
+        $stack7 = this.<org.h2.command.dml.MergeUsing$WhenMatchedThenDelete: org.h2.command.dml.MergeUsing this$0>;
+
+        targetTableFilter = $stack7.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        table = virtualinvoke targetTableFilter.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        row = virtualinvoke targetTableFilter.<org.h2.table.TableFilter: org.h2.result.Row get()>();
+
+        $stack8 = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption OLD>;
+
+        if deltaChangeCollectionMode != $stack8 goto label1;
+
+        $stack19 = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        interfaceinvoke deltaChangeCollector.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack19);
+
+     label1:
+        $stack9 = virtualinvoke table.<org.h2.table.Table: boolean fireRow()>();
+
+        if $stack9 == false goto label2;
+
+        $stack10 = virtualinvoke table.<org.h2.table.Table: boolean fireBeforeRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row)>(session, row, null);
+
+        if $stack10 != 0 goto label3;
+
+     label2:
+        virtualinvoke table.<org.h2.table.Table: void removeRow(org.h2.engine.SessionLocal,org.h2.result.Row)>(session, row);
+
+        virtualinvoke table.<org.h2.table.Table: void fireAfterRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row,boolean)>(session, row, null, 0);
+
+     label3:
+        return;
+    }

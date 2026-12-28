@@ -1,0 +1,169 @@
+    private void add(java.lang.String, boolean) throws java.io.IOException
+    {
+        byte[] $stack7, buff, $stack15, $stack19, $stack20, $stack21, $stack24, $stack28, $stack30, $stack35, $stack37, $stack40, $stack44, $stack52, $stack25;
+        byte $stack36, $stack53;
+        boolean insert;
+        org.h2.command.dml.ScriptCommand this;
+        java.nio.charset.Charset $stack14;
+        int $stack8, $stack16, $stack17, $stack18, len, $stack22, $stack23, $stack29, i_1, $stack26, $stack27, i_2, $i0;
+        java.lang.String $stack9, s, $stack55;
+        org.h2.value.Value $stack13, $stack34;
+        java.io.OutputStream $stack31, $stack10;
+        org.h2.value.Value[] $stack11, $stack32;
+        org.h2.result.LocalResult $stack12, $stack33;
+
+        this := @this: org.h2.command.dml.ScriptCommand;
+
+        s := @parameter0: java.lang.String;
+
+        insert := @parameter1: boolean;
+
+        if s != null goto label01;
+
+        return;
+
+     label01:
+        $stack7 = this.<org.h2.command.dml.ScriptCommand: byte[] lineSeparator>;
+
+        $stack8 = lengthof $stack7;
+
+        if $stack8 > 1 goto label02;
+
+        $stack52 = this.<org.h2.command.dml.ScriptCommand: byte[] lineSeparator>;
+
+        $stack53 = $stack52[0];
+
+        $i0 = (int) $stack53;
+
+        if $i0 == 10 goto label03;
+
+     label02:
+        $stack9 = this.<org.h2.command.dml.ScriptCommand: java.lang.String lineSeparatorString>;
+
+        s = staticinvoke <org.h2.util.StringUtils: java.lang.String replaceAll(java.lang.String,java.lang.String,java.lang.String)>(s, "\n", $stack9);
+
+     label03:
+        $stack55 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(s) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;");
+
+        $stack10 = this.<org.h2.command.dml.ScriptCommand: java.io.OutputStream out>;
+
+        if $stack10 == null goto label10;
+
+        $stack14 = this.<org.h2.command.dml.ScriptCommand: java.nio.charset.Charset charset>;
+
+        buff = virtualinvoke $stack55.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack14);
+
+        $stack17 = lengthof buff;
+
+        $stack15 = this.<org.h2.command.dml.ScriptCommand: byte[] lineSeparator>;
+
+        $stack16 = lengthof $stack15;
+
+        $stack18 = $stack17 + $stack16;
+
+        len = staticinvoke <org.h2.util.MathUtils: int roundUpInt(int,int)>($stack18, 16);
+
+        $stack19 = this.<org.h2.command.dml.ScriptCommand: byte[] buffer>;
+
+        $stack20 = staticinvoke <org.h2.util.Utils: byte[] copy(byte[],byte[])>(buff, $stack19);
+
+        this.<org.h2.command.dml.ScriptCommand: byte[] buffer> = $stack20;
+
+        $stack21 = this.<org.h2.command.dml.ScriptCommand: byte[] buffer>;
+
+        $stack22 = lengthof $stack21;
+
+        if len <= $stack22 goto label04;
+
+        $stack44 = newarray (byte)[len];
+
+        this.<org.h2.command.dml.ScriptCommand: byte[] buffer> = $stack44;
+
+     label04:
+        $stack24 = this.<org.h2.command.dml.ScriptCommand: byte[] buffer>;
+
+        $stack23 = lengthof buff;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(buff, 0, $stack24, 0, $stack23);
+
+        i_1 = lengthof buff;
+
+     label05:
+        $stack25 = this.<org.h2.command.dml.ScriptCommand: byte[] lineSeparator>;
+
+        $stack26 = lengthof $stack25;
+
+        $stack27 = len - $stack26;
+
+        if i_1 >= $stack27 goto label06;
+
+        $stack40 = this.<org.h2.command.dml.ScriptCommand: byte[] buffer>;
+
+        $stack40[i_1] = 32;
+
+        i_1 = i_1 + 1;
+
+        goto label05;
+
+     label06:
+        i_1 = 0;
+
+        $stack28 = this.<org.h2.command.dml.ScriptCommand: byte[] lineSeparator>;
+
+        $stack29 = lengthof $stack28;
+
+        i_2 = len - $stack29;
+
+     label07:
+        if i_2 >= len goto label08;
+
+        $stack37 = this.<org.h2.command.dml.ScriptCommand: byte[] buffer>;
+
+        $stack35 = this.<org.h2.command.dml.ScriptCommand: byte[] lineSeparator>;
+
+        $stack36 = $stack35[i_1];
+
+        $stack37[i_2] = $stack36;
+
+        i_2 = i_2 + 1;
+
+        i_1 = i_1 + 1;
+
+        goto label07;
+
+     label08:
+        $stack31 = this.<org.h2.command.dml.ScriptCommand: java.io.OutputStream out>;
+
+        $stack30 = this.<org.h2.command.dml.ScriptCommand: byte[] buffer>;
+
+        virtualinvoke $stack31.<java.io.OutputStream: void write(byte[],int,int)>($stack30, 0, len);
+
+        if insert != 0 goto label09;
+
+        $stack33 = this.<org.h2.command.dml.ScriptCommand: org.h2.result.LocalResult result>;
+
+        $stack32 = newarray (org.h2.value.Value)[1];
+
+        $stack34 = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String)>($stack55);
+
+        $stack32[0] = $stack34;
+
+        virtualinvoke $stack33.<org.h2.result.LocalResult: void addRow(org.h2.value.Value[])>($stack32);
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack12 = this.<org.h2.command.dml.ScriptCommand: org.h2.result.LocalResult result>;
+
+        $stack11 = newarray (org.h2.value.Value)[1];
+
+        $stack13 = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String)>($stack55);
+
+        $stack11[0] = $stack13;
+
+        virtualinvoke $stack12.<org.h2.result.LocalResult: void addRow(org.h2.value.Value[])>($stack11);
+
+     label11:
+        return;
+    }

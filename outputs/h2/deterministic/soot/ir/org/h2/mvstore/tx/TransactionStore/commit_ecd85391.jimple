@@ -1,0 +1,163 @@
+    void commit(org.h2.mvstore.tx.Transaction, boolean)
+    {
+        java.lang.Throwable $stack42, $stack44, $stack46;
+        org.h2.mvstore.tx.VersionedBitSet committingTx;
+        org.h2.mvstore.MVMap[] $stack21;
+        long undoKey, entryId, $stack36;
+        org.h2.mvstore.tx.Transaction t;
+        org.h2.mvstore.MVStore $stack19, $stack23;
+        java.lang.Long $stack28;
+        org.h2.mvstore.MVMap undoLog, map;
+        org.h2.mvstore.tx.CommitDecisionMaker $stack22;
+        int transactionId, $stack24, mapId, $stack31;
+        boolean $stack20, recovery, $stack32, $stack34, $stack25;
+        org.h2.mvstore.tx.Record record;
+        org.h2.mvstore.tx.TransactionStore this;
+        java.lang.Object $stack27, $stack29, key;
+        org.h2.value.VersionedValue $stack30;
+        org.h2.mvstore.Cursor $stack39;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        t := @parameter0: org.h2.mvstore.tx.Transaction;
+
+        recovery := @parameter1: boolean;
+
+        $stack19 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.mvstore.MVStore: boolean isClosed()>();
+
+        if $stack20 != 0 goto label17;
+
+        transactionId = t.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        committingTx = virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.VersionedBitSet flipCommittingTransactionsBit(int,boolean)>(transactionId, 1);
+
+        virtualinvoke t.<org.h2.mvstore.tx.Transaction: void notifyAllWaitingTransactions()>();
+
+        virtualinvoke t.<org.h2.mvstore.tx.Transaction: void markStatementStart(java.util.HashSet)>(null);
+
+        $stack21 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        undoLog = $stack21[transactionId];
+
+        if recovery != 0 goto label01;
+
+        $stack36 = virtualinvoke committingTx.<org.h2.mvstore.tx.VersionedBitSet: long getVersion()>();
+
+        virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: void markUndoLogAsCommitted(int,long)>(transactionId, $stack36);
+
+     label01:
+        $stack39 = virtualinvoke undoLog.<org.h2.mvstore.MVMap: org.h2.mvstore.Cursor cursor(java.lang.Object)>(null);
+
+        $stack22 = new org.h2.mvstore.tx.CommitDecisionMaker;
+
+        $stack23 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack24 = virtualinvoke $stack23.<org.h2.mvstore.MVStore: int getKeysPerPage()>();
+
+        specialinvoke $stack22.<org.h2.mvstore.tx.CommitDecisionMaker: void <init>(org.h2.mvstore.tx.Transaction,int)>(t, $stack24);
+
+     label02:
+        $stack25 = virtualinvoke $stack39.<org.h2.mvstore.Cursor: boolean hasNext()>();
+
+        if $stack25 == false goto label05;
+
+        $stack27 = virtualinvoke $stack39.<org.h2.mvstore.Cursor: java.lang.Object next()>();
+
+        $stack28 = (java.lang.Long) $stack27;
+
+        undoKey = virtualinvoke $stack28.<java.lang.Long: long longValue()>();
+
+        $stack29 = virtualinvoke $stack39.<org.h2.mvstore.Cursor: java.lang.Object getValue()>();
+
+        record = (org.h2.mvstore.tx.Record) $stack29;
+
+        mapId = record.<org.h2.mvstore.tx.Record: int mapId>;
+
+        if mapId >= 0 goto label03;
+
+        goto label02;
+
+     label03:
+        $stack30 = record.<org.h2.mvstore.tx.Record: org.h2.value.VersionedValue oldValue>;
+
+        entryId = staticinvoke <org.h2.mvstore.tx.TransactionStore: long getEntryId(org.h2.value.VersionedValue,long)>($stack30, undoKey);
+
+        $stack31 = (int) entryId;
+
+        $stack32 = virtualinvoke $stack22.<org.h2.mvstore.tx.CommitDecisionMaker: boolean haveSeenEntry(int)>($stack31);
+
+        if $stack32 != 0 goto label04;
+
+        map = virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap openMap(int)>(mapId);
+
+        if map == null goto label04;
+
+        $stack34 = virtualinvoke map.<org.h2.mvstore.MVMap: boolean isClosed()>();
+
+        if $stack34 != 0 goto label04;
+
+        key = record.<org.h2.mvstore.tx.Record: java.lang.Object key>;
+
+        virtualinvoke $stack22.<org.h2.mvstore.tx.CommitDecisionMaker: void setUndoKey(long)>(undoKey);
+
+        virtualinvoke map.<org.h2.mvstore.MVMap: java.lang.Object operate(java.lang.Object,java.lang.Object,org.h2.mvstore.MVMap$DecisionMaker)>(key, null, $stack22);
+
+     label04:
+        goto label02;
+
+     label05:
+        virtualinvoke t.<org.h2.mvstore.tx.Transaction: void markStatementEnd()>();
+
+     label06:
+        virtualinvoke undoLog.<org.h2.mvstore.MVMap: void clear()>();
+
+     label07:
+        virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.VersionedBitSet flipCommittingTransactionsBit(int,boolean)>(transactionId, 0);
+
+        goto label10;
+
+     label08:
+        $stack46 := @caughtexception;
+
+     label09:
+        virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.VersionedBitSet flipCommittingTransactionsBit(int,boolean)>(transactionId, 0);
+
+        throw $stack46;
+
+     label10:
+        goto label17;
+
+     label11:
+        $stack44 := @caughtexception;
+
+     label12:
+        virtualinvoke undoLog.<org.h2.mvstore.MVMap: void clear()>();
+
+     label13:
+        virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.VersionedBitSet flipCommittingTransactionsBit(int,boolean)>(transactionId, 0);
+
+        goto label16;
+
+     label14:
+        $stack42 := @caughtexception;
+
+     label15:
+        virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.VersionedBitSet flipCommittingTransactionsBit(int,boolean)>(transactionId, 0);
+
+        throw $stack42;
+
+     label16:
+        throw $stack44;
+
+     label17:
+        return;
+
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+        catch java.lang.Throwable from label02 to label06 with label11;
+        catch java.lang.Throwable from label12 to label13 with label14;
+        catch java.lang.Throwable from label14 to label15 with label14;
+        catch java.lang.Throwable from label11 to label12 with label11;
+    }

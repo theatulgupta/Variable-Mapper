@@ -1,0 +1,243 @@
+    protected void setArtificialWayTags(com.graphhopper.util.PointList, com.graphhopper.reader.ReaderWay, double, java.util.List)
+    {
+        java.lang.IllegalStateException $u0, $u1;
+        byte $stack41, $stack49;
+        java.util.Map $stack28, $stack29;
+        boolean $stack21;
+        com.graphhopper.routing.util.AreaIndex $stack20, $stack63;
+        com.graphhopper.util.PointList pointList;
+        com.graphhopper.routing.util.CustomArea customArea;
+        java.util.List nodeTags, customAreas;
+        com.graphhopper.routing.ev.State $stack39, $stack42, state;
+        com.graphhopper.routing.util.countryrules.CountryRule firstLat#27;
+        java.lang.Double $stack19;
+        com.graphhopper.reader.ReaderWay way;
+        com.graphhopper.routing.util.countryrules.CountryRuleFactory $stack22, $stack23;
+        com.graphhopper.routing.ev.Country middleLat#7, lastLat#16;
+        java.lang.String[] strs;
+        int $stack31, $stack34, $stack36, $stack37, $stack56, $stack57, $stack58, $stack59, $stack60, $stack69, $stack70, $stack71, $stack72, $i0, $i1;
+        com.graphhopper.reader.osm.OSMReader this;
+        java.lang.String $stack33, $stack35, $stack53, $stack54, firstLon#15;
+        double distance, $stack40, $stack48, lastLon, $stack61, $stack62, middleLat, middleLon, firstLat, firstLon, lastLat;
+        java.util.Iterator $stack68;
+        java.lang.Object $stack27, $stack30;
+
+        this := @this: com.graphhopper.reader.osm.OSMReader;
+
+        pointList := @parameter0: com.graphhopper.util.PointList;
+
+        way := @parameter1: com.graphhopper.reader.ReaderWay;
+
+        distance := @parameter2: double;
+
+        nodeTags := @parameter3: java.util.List;
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("node_tags", nodeTags);
+
+        $stack19 = staticinvoke <java.lang.Double: java.lang.Double valueOf(double)>(distance);
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("edge_distance", $stack19);
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("point_list", pointList);
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void removeTag(java.lang.String)>("country");
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void removeTag(java.lang.String)>("country_rule");
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void removeTag(java.lang.String)>("custom_areas");
+
+        $stack20 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        if $stack20 == null goto label03;
+
+        $stack56 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        if $stack56 <= 2 goto label01;
+
+        $stack69 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack70 = $stack69 / 2;
+
+        middleLat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>($stack70);
+
+        $stack71 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack72 = $stack71 / 2;
+
+        middleLon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>($stack72);
+
+        goto label02;
+
+     label01:
+        firstLat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(0);
+
+        firstLon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(0);
+
+        $stack57 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack58 = $stack57 - 1;
+
+        lastLat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>($stack58);
+
+        $stack59 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack60 = $stack59 - 1;
+
+        lastLon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>($stack60);
+
+        $stack61 = firstLat + lastLat;
+
+        middleLat = $stack61 / 2.0;
+
+        $stack62 = firstLon + lastLon;
+
+        middleLon = $stack62 / 2.0;
+
+     label02:
+        $stack63 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        customAreas = virtualinvoke $stack63.<com.graphhopper.routing.util.AreaIndex: java.util.List query(double,double)>(middleLat, middleLon);
+
+        goto label04;
+
+     label03:
+        customAreas = staticinvoke <java.util.Collections: java.util.List emptyList()>();
+
+     label04:
+        middleLat#7 = <com.graphhopper.routing.ev.Country: com.graphhopper.routing.ev.Country MISSING>;
+
+        state = <com.graphhopper.routing.ev.State: com.graphhopper.routing.ev.State MISSING>;
+
+        middleLon = #Infinity;
+
+        $stack68 = interfaceinvoke customAreas.<java.util.List: java.util.Iterator iterator()>();
+
+     label05:
+        $stack21 = interfaceinvoke $stack68.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label14;
+
+        $stack27 = interfaceinvoke $stack68.<java.util.Iterator: java.lang.Object next()>();
+
+        customArea = (com.graphhopper.routing.util.CustomArea) $stack27;
+
+        $stack28 = virtualinvoke customArea.<com.graphhopper.routing.util.CustomArea: java.util.Map getProperties()>();
+
+        if $stack28 != null goto label06;
+
+        goto label05;
+
+     label06:
+        $stack29 = virtualinvoke customArea.<com.graphhopper.routing.util.CustomArea: java.util.Map getProperties()>();
+
+        $stack30 = interfaceinvoke $stack29.<java.util.Map: java.lang.Object get(java.lang.Object)>("ISO3166-2");
+
+        firstLon#15 = (java.lang.String) $stack30;
+
+        if firstLon#15 != null goto label07;
+
+        goto label05;
+
+     label07:
+        strs = virtualinvoke firstLon#15.<java.lang.String: java.lang.String[] split(java.lang.String)>("-");
+
+        $stack31 = lengthof strs;
+
+        if $stack31 == false goto label08;
+
+        $stack34 = lengthof strs;
+
+        if $stack34 <= 2 goto label09;
+
+     label08:
+        $u0 = new java.lang.IllegalStateException;
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(firstLon#15) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Invalid alpha2: \u0001");
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack33);
+
+        throw $u0;
+
+     label09:
+        $stack35 = strs[0];
+
+        lastLat#16 = staticinvoke <com.graphhopper.routing.ev.Country: com.graphhopper.routing.ev.Country find(java.lang.String)>($stack35);
+
+        if lastLat#16 != null goto label10;
+
+        $u1 = new java.lang.IllegalStateException;
+
+        $stack53 = strs[0];
+
+        $stack54 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack53) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unknown country: \u0001");
+
+        specialinvoke $u1.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack54);
+
+        throw $u1;
+
+     label10:
+        $stack36 = lengthof strs;
+
+        if $stack36 != 2 goto label11;
+
+        $stack42 = <com.graphhopper.routing.ev.State: com.graphhopper.routing.ev.State MISSING>;
+
+        if state == $stack42 goto label12;
+
+        $stack48 = virtualinvoke customArea.<com.graphhopper.routing.util.CustomArea: double getArea()>();
+
+        $stack49 = $stack48 cmpg middleLon;
+
+        $i0 = (int) $stack49;
+
+        if $i0 < 0 goto label12;
+
+     label11:
+        $stack37 = lengthof strs;
+
+        if $stack37 != 1 goto label13;
+
+        $stack39 = <com.graphhopper.routing.ev.State: com.graphhopper.routing.ev.State MISSING>;
+
+        if state != $stack39 goto label13;
+
+        $stack40 = virtualinvoke customArea.<com.graphhopper.routing.util.CustomArea: double getArea()>();
+
+        $stack41 = $stack40 cmpg middleLon;
+
+        $i1 = (int) $stack41;
+
+        if $i1 >= 0 goto label13;
+
+     label12:
+        middleLat#7 = lastLat#16;
+
+        state = staticinvoke <com.graphhopper.routing.ev.State: com.graphhopper.routing.ev.State find(java.lang.String)>(firstLon#15);
+
+        middleLon = virtualinvoke customArea.<com.graphhopper.routing.util.CustomArea: double getArea()>();
+
+     label13:
+        goto label05;
+
+     label14:
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("country", middleLat#7);
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("country_state", state);
+
+        $stack22 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.countryrules.CountryRuleFactory countryRuleFactory>;
+
+        if $stack22 == null goto label15;
+
+        $stack23 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.countryrules.CountryRuleFactory countryRuleFactory>;
+
+        firstLat#27 = virtualinvoke $stack23.<com.graphhopper.routing.util.countryrules.CountryRuleFactory: com.graphhopper.routing.util.countryrules.CountryRule getCountryRule(com.graphhopper.routing.ev.Country)>(middleLat#7);
+
+        if firstLat#27 == null goto label15;
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("country_rule", firstLat#27);
+
+     label15:
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("custom_areas", customAreas);
+
+        return;
+    }

@@ -1,0 +1,113 @@
+    private void readIndexes(java.sql.ResultSet, java.util.HashMap, java.lang.String) throws java.sql.SQLException
+    {
+        java.util.HashMap columnMap;
+        java.util.ArrayList list;
+        org.h2.table.Column $stack24;
+        org.h2.table.TableLink this;
+        short $stack12;
+        java.sql.ResultSet rs;
+        org.h2.index.IndexType indexType, $stack18;
+        int uniqueColumnCount;
+        java.lang.String newIndex, pkName, $stack21, indexName;
+        boolean $stack13, $stack30, $stack32, $stack11;
+        java.lang.Object $stack14;
+        org.h2.engine.NullsDistinct $stack17;
+
+        this := @this: org.h2.table.TableLink;
+
+        rs := @parameter0: java.sql.ResultSet;
+
+        columnMap := @parameter1: java.util.HashMap;
+
+        pkName := @parameter2: java.lang.String;
+
+        indexName = null;
+
+        list = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        uniqueColumnCount = 0;
+
+        indexType = null;
+
+     label01:
+        $stack11 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack11 == false goto label09;
+
+        $stack12 = interfaceinvoke rs.<java.sql.ResultSet: short getShort(java.lang.String)>("TYPE");
+
+        if $stack12 != 0 goto label02;
+
+        goto label01;
+
+     label02:
+        newIndex = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("INDEX_NAME");
+
+        if pkName == null goto label03;
+
+        $stack32 = virtualinvoke pkName.<java.lang.String: boolean equals(java.lang.Object)>(newIndex);
+
+        if $stack32 == false goto label03;
+
+        goto label01;
+
+     label03:
+        if indexName == null goto label04;
+
+        $stack30 = virtualinvoke indexName.<java.lang.String: boolean equals(java.lang.Object)>(newIndex);
+
+        if $stack30 != 0 goto label04;
+
+        virtualinvoke this.<org.h2.table.TableLink: void addIndex(java.util.List,int,org.h2.index.IndexType)>(list, uniqueColumnCount, indexType);
+
+        uniqueColumnCount = 0;
+
+        indexName = null;
+
+     label04:
+        if indexName != null goto label05;
+
+        indexName = newIndex;
+
+        virtualinvoke list.<java.util.ArrayList: void clear()>();
+
+     label05:
+        $stack13 = interfaceinvoke rs.<java.sql.ResultSet: boolean getBoolean(java.lang.String)>("NON_UNIQUE");
+
+        if $stack13 != 0 goto label06;
+
+        uniqueColumnCount = uniqueColumnCount + 1;
+
+     label06:
+        if uniqueColumnCount <= 0 goto label07;
+
+        $stack17 = <org.h2.engine.NullsDistinct: org.h2.engine.NullsDistinct NOT_DISTINCT>;
+
+        $stack18 = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createUnique(boolean,boolean,int,org.h2.engine.NullsDistinct)>(0, 0, uniqueColumnCount, $stack17);
+
+        goto label08;
+
+     label07:
+        $stack18 = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createNonUnique(boolean)>(0);
+
+     label08:
+        indexType = $stack18;
+
+        $stack21 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        $stack14 = virtualinvoke columnMap.<java.util.HashMap: java.lang.Object get(java.lang.Object)>($stack21);
+
+        $stack24 = (org.h2.table.Column) $stack14;
+
+        virtualinvoke list.<java.util.ArrayList: boolean add(java.lang.Object)>($stack24);
+
+        goto label01;
+
+     label09:
+        if indexName == null goto label10;
+
+        virtualinvoke this.<org.h2.table.TableLink: void addIndex(java.util.List,int,org.h2.index.IndexType)>(list, uniqueColumnCount, indexType);
+
+     label10:
+        return;
+    }

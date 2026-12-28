@@ -1,0 +1,143 @@
+    public org.sunflow.image.Bitmap load(java.lang.String, boolean) throws java.io.IOException, org.sunflow.image.BitmapReader$BitmapFormatException
+    {
+        byte[] pixels;
+        org.sunflow.image.RGBSpace $stack21, $stack26, $stack31;
+        byte $stack20, $stack22, $stack25, $stack27, $stack30, $stack32, $stack41, $stack44, $stack46;
+        org.sunflow.image.formats.BitmapRGB8 $stack14;
+        boolean isLinear;
+        java.awt.image.BufferedImage bi;
+        int width, height, $stack12, $stack13, $stack15, $stack19, $stack23, $stack24, $stack28, $stack29, $stack33, $stack38, $stack39, argb, $stack40, $stack42, $stack43, $stack45, $stack47, y, index, x;
+        org.sunflow.image.readers.BMPBitmapReader this;
+        java.lang.String filename;
+        java.io.File $stack11;
+
+        this := @this: org.sunflow.image.readers.BMPBitmapReader;
+
+        filename := @parameter0: java.lang.String;
+
+        isLinear := @parameter1: boolean;
+
+        $stack11 = new java.io.File;
+
+        specialinvoke $stack11.<java.io.File: void <init>(java.lang.String)>(filename);
+
+        bi = staticinvoke <javax.imageio.ImageIO: java.awt.image.BufferedImage read(java.io.File)>($stack11);
+
+        width = virtualinvoke bi.<java.awt.image.BufferedImage: int getWidth()>();
+
+        height = virtualinvoke bi.<java.awt.image.BufferedImage: int getHeight()>();
+
+        $stack12 = 3 * width;
+
+        $stack13 = $stack12 * height;
+
+        pixels = newarray (byte)[$stack13];
+
+        y = 0;
+
+        index = 0;
+
+     label1:
+        if y >= height goto label4;
+
+        x = 0;
+
+     label2:
+        if x >= width goto label3;
+
+        $stack38 = height - 1;
+
+        $stack39 = $stack38 - y;
+
+        argb = virtualinvoke bi.<java.awt.image.BufferedImage: int getRGB(int,int)>(x, $stack39);
+
+        $stack42 = index + 0;
+
+        $stack40 = argb >> 16;
+
+        $stack41 = (byte) $stack40;
+
+        pixels[$stack42] = $stack41;
+
+        $stack45 = index + 1;
+
+        $stack43 = argb >> 8;
+
+        $stack44 = (byte) $stack43;
+
+        pixels[$stack45] = $stack44;
+
+        $stack47 = index + 2;
+
+        $stack46 = (byte) argb;
+
+        pixels[$stack47] = $stack46;
+
+        x = x + 1;
+
+        index = index + 3;
+
+        goto label2;
+
+     label3:
+        y = y + 1;
+
+        goto label1;
+
+     label4:
+        if isLinear != 0 goto label6;
+
+        y = 0;
+
+     label5:
+        $stack15 = lengthof pixels;
+
+        if y >= $stack15 goto label6;
+
+        $stack23 = y + 0;
+
+        $stack21 = <org.sunflow.image.Color: org.sunflow.image.RGBSpace NATIVE_SPACE>;
+
+        $stack19 = y + 0;
+
+        $stack20 = pixels[$stack19];
+
+        $stack22 = virtualinvoke $stack21.<org.sunflow.image.RGBSpace: byte rgbToLinear(byte)>($stack20);
+
+        pixels[$stack23] = $stack22;
+
+        $stack28 = y + 1;
+
+        $stack26 = <org.sunflow.image.Color: org.sunflow.image.RGBSpace NATIVE_SPACE>;
+
+        $stack24 = y + 1;
+
+        $stack25 = pixels[$stack24];
+
+        $stack27 = virtualinvoke $stack26.<org.sunflow.image.RGBSpace: byte rgbToLinear(byte)>($stack25);
+
+        pixels[$stack28] = $stack27;
+
+        $stack33 = y + 2;
+
+        $stack31 = <org.sunflow.image.Color: org.sunflow.image.RGBSpace NATIVE_SPACE>;
+
+        $stack29 = y + 2;
+
+        $stack30 = pixels[$stack29];
+
+        $stack32 = virtualinvoke $stack31.<org.sunflow.image.RGBSpace: byte rgbToLinear(byte)>($stack30);
+
+        pixels[$stack33] = $stack32;
+
+        y = y + 3;
+
+        goto label5;
+
+     label6:
+        $stack14 = new org.sunflow.image.formats.BitmapRGB8;
+
+        specialinvoke $stack14.<org.sunflow.image.formats.BitmapRGB8: void <init>(int,int,byte[])>(width, height, pixels);
+
+        return $stack14;
+    }

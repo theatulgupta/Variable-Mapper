@@ -1,0 +1,78 @@
+    public java.nio.ByteBuffer readFully(org.h2.mvstore.SFChunk, long, int)
+    {
+        java.lang.Object[] $stack25;
+        long pos, $stack13, $stack19, $stack20;
+        java.nio.ByteBuffer buff, read, $stack24;
+        java.lang.Long $stack10, $stack18, $stack26;
+        int len, offset, $stack22;
+        org.h2.mvstore.SFChunk chunk;
+        java.util.Map$Entry memEntry;
+        java.util.concurrent.atomic.AtomicLong $stack11, $stack14;
+        org.h2.mvstore.MVStoreException $stack27;
+        org.h2.mvstore.OffHeapStore this;
+        java.util.TreeMap $stack9;
+        java.lang.Object $stack16, $stack17;
+
+        this := @this: org.h2.mvstore.OffHeapStore;
+
+        chunk := @parameter0: org.h2.mvstore.SFChunk;
+
+        pos := @parameter1: long;
+
+        len := @parameter2: int;
+
+        $stack9 = this.<org.h2.mvstore.OffHeapStore: java.util.TreeMap memory>;
+
+        $stack10 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        memEntry = virtualinvoke $stack9.<java.util.TreeMap: java.util.Map$Entry floorEntry(java.lang.Object)>($stack10);
+
+        if memEntry != null goto label1;
+
+        $stack25 = newarray (java.lang.Object)[1];
+
+        $stack26 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack25[0] = $stack26;
+
+        $stack27 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(1, "Could not read from position {0}", $stack25);
+
+        throw $stack27;
+
+     label1:
+        $stack11 = this.<org.h2.mvstore.OffHeapStore: java.util.concurrent.atomic.AtomicLong readCount>;
+
+        virtualinvoke $stack11.<java.util.concurrent.atomic.AtomicLong: long incrementAndGet()>();
+
+        $stack14 = this.<org.h2.mvstore.OffHeapStore: java.util.concurrent.atomic.AtomicLong readBytes>;
+
+        $stack13 = (long) len;
+
+        virtualinvoke $stack14.<java.util.concurrent.atomic.AtomicLong: long addAndGet(long)>($stack13);
+
+        $stack16 = interfaceinvoke memEntry.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        buff = (java.nio.ByteBuffer) $stack16;
+
+        read = virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer duplicate()>();
+
+        $stack17 = interfaceinvoke memEntry.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack18 = (java.lang.Long) $stack17;
+
+        $stack19 = virtualinvoke $stack18.<java.lang.Long: long longValue()>();
+
+        $stack20 = pos - $stack19;
+
+        offset = (int) $stack20;
+
+        virtualinvoke read.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(offset);
+
+        $stack22 = len + offset;
+
+        virtualinvoke read.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack22);
+
+        $stack24 = virtualinvoke read.<java.nio.ByteBuffer: java.nio.ByteBuffer slice()>();
+
+        return $stack24;
+    }

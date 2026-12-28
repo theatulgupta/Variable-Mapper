@@ -1,0 +1,54 @@
+    private long tryCommit(java.util.function.Predicate)
+    {
+        java.lang.Throwable $stack10;
+        java.util.concurrent.locks.ReentrantLock $stack6;
+        java.util.function.Predicate check;
+        long l2;
+        org.h2.mvstore.MVStore this;
+        boolean $stack5, $stack7, $stack9;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        check := @parameter0: java.util.function.Predicate;
+
+        $stack5 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean canStartStoreOperation()>();
+
+        if $stack5 == false goto label6;
+
+        $stack6 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.concurrent.locks.ReentrantLock: boolean tryLock()>();
+
+        if $stack7 == false goto label6;
+
+     label1:
+        $stack9 = interfaceinvoke check.<java.util.function.Predicate: boolean test(java.lang.Object)>(this);
+
+        if $stack9 == false goto label3;
+
+        l2 = virtualinvoke this.<org.h2.mvstore.MVStore: long store(boolean)>(0);
+
+     label2:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        return l2;
+
+     label3:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        goto label6;
+
+     label4:
+        $stack10 := @caughtexception;
+
+     label5:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        throw $stack10;
+
+     label6:
+        return -1L;
+
+        catch java.lang.Throwable from label1 to label2 with label4;
+        catch java.lang.Throwable from label4 to label5 with label4;
+    }

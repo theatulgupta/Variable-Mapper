@@ -1,0 +1,79 @@
+    public java.util.List prepare(java.util.List, com.graphhopper.storage.BaseGraph, com.graphhopper.routing.util.EncodingManager, com.graphhopper.storage.StorableProperties, com.graphhopper.storage.index.LocationIndex, boolean)
+    {
+        com.graphhopper.storage.BaseGraph baseGraph;
+        java.lang.Runnable $stack21;
+        com.graphhopper.routing.util.EncodingManager encodingManager;
+        java.util.ArrayList $stack13;
+        com.graphhopper.routing.lm.LMConfig $stack20;
+        int $stack14, $stack15, count, i;
+        java.lang.String $stack18, name;
+        boolean closeEarly;
+        org.slf4j.Logger $stack17;
+        com.graphhopper.storage.index.LocationIndex locationIndex;
+        com.graphhopper.storage.StorableProperties properties;
+        java.util.List lmConfigs, preparations;
+        com.graphhopper.routing.lm.LMPreparationHandler this;
+        java.util.stream.Stream $stack16;
+        com.graphhopper.routing.lm.PrepareLandmarks prepare;
+        java.lang.Object $stack19;
+
+        this := @this: com.graphhopper.routing.lm.LMPreparationHandler;
+
+        lmConfigs := @parameter0: java.util.List;
+
+        baseGraph := @parameter1: com.graphhopper.storage.BaseGraph;
+
+        encodingManager := @parameter2: com.graphhopper.routing.util.EncodingManager;
+
+        properties := @parameter3: com.graphhopper.storage.StorableProperties;
+
+        locationIndex := @parameter4: com.graphhopper.storage.index.LocationIndex;
+
+        closeEarly := @parameter5: boolean;
+
+        preparations = virtualinvoke this.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List createPreparations(java.util.List,com.graphhopper.storage.BaseGraph,com.graphhopper.routing.ev.EncodedValueLookup,com.graphhopper.storage.index.LocationIndex)>(lmConfigs, baseGraph, encodingManager, locationIndex);
+
+        $stack13 = new java.util.ArrayList;
+
+        specialinvoke $stack13.<java.util.ArrayList: void <init>()>();
+
+        i = 0;
+
+     label1:
+        $stack14 = interfaceinvoke preparations.<java.util.List: int size()>();
+
+        if i >= $stack14 goto label2;
+
+        $stack19 = interfaceinvoke preparations.<java.util.List: java.lang.Object get(int)>(i);
+
+        prepare = (com.graphhopper.routing.lm.PrepareLandmarks) $stack19;
+
+        count = i + 1;
+
+        $stack20 = virtualinvoke prepare.<com.graphhopper.routing.lm.PrepareLandmarks: com.graphhopper.routing.lm.LMConfig getLMConfig()>();
+
+        name = virtualinvoke $stack20.<com.graphhopper.routing.lm.LMConfig: java.lang.String getName()>();
+
+        $stack21 = staticinvoke <com.graphhopper.routing.lm.LMPreparationHandler$lambda_prepare_2__186: java.lang.Runnable bootstrap$(int,java.util.List,com.graphhopper.routing.lm.PrepareLandmarks,java.lang.String,boolean,com.graphhopper.storage.StorableProperties)>(count, lmConfigs, prepare, name, closeEarly, properties);
+
+        interfaceinvoke $stack13.<java.util.List: boolean add(java.lang.Object)>($stack21);
+
+        i = i + 1;
+
+        goto label1;
+
+     label2:
+        $stack16 = interfaceinvoke $stack13.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack15 = this.<com.graphhopper.routing.lm.LMPreparationHandler: int preparationThreads>;
+
+        staticinvoke <com.graphhopper.util.GHUtility: void runConcurrently(java.util.stream.Stream,int)>($stack16, $stack15);
+
+        $stack17 = <com.graphhopper.routing.lm.LMPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        $stack18 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack17.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Finished LM preparation, {}", $stack18);
+
+        return preparations;
+    }

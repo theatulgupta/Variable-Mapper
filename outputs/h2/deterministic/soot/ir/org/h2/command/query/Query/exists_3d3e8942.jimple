@@ -1,0 +1,134 @@
+    public final boolean exists()
+    {
+        long $stack28, $stack39, $stack41;
+        org.h2.mvstore.tx.Transaction $stack14;
+        byte $stack19, $stack29;
+        org.h2.engine.Database $stack11;
+        int $i0, $i1;
+        java.lang.Boolean $stack24, $stack32, $stack18;
+        boolean $stack8, $stack9, $stack10, $stack12, isStable, $stack31, $stack33, $stack34, $stack44, $stack35, $stack26, $stack35#1_2;
+        org.h2.value.Value[] $stack30, $stack37;
+        org.h2.engine.SessionLocal $stack13, $stack17;
+        org.h2.engine.IsolationLevel $stack15, $stack16;
+        org.h2.command.query.Query this;
+
+        this := @this: org.h2.command.query.Query;
+
+        $stack8 = virtualinvoke this.<org.h2.command.query.Query: boolean isUnion()>();
+
+        if $stack8 == false goto label1;
+
+        $stack44 = virtualinvoke this.<org.h2.command.query.Query: boolean executeExists()>();
+
+        return $stack44;
+
+     label1:
+        virtualinvoke this.<org.h2.command.query.Query: void fireBeforeSelectTriggers()>();
+
+        $stack9 = virtualinvoke this.<org.h2.command.query.Query: boolean getNoCache()>();
+
+        if $stack9 != 0 goto label2;
+
+        $stack11 = virtualinvoke this.<org.h2.command.query.Query: org.h2.engine.Database getDatabase()>();
+
+        $stack12 = virtualinvoke $stack11.<org.h2.engine.Database: boolean getOptimizeReuseResults()>();
+
+        if $stack12 != 0 goto label3;
+
+     label2:
+        $stack10 = virtualinvoke this.<org.h2.command.query.Query: boolean executeExists()>();
+
+        return $stack10;
+
+     label3:
+        $stack13 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.engine.SessionLocal: org.h2.mvstore.tx.Transaction getTransaction()>();
+
+        $stack16 = virtualinvoke $stack14.<org.h2.mvstore.tx.Transaction: org.h2.engine.IsolationLevel getIsolationLevel()>();
+
+        $stack15 = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_UNCOMMITTED>;
+
+        if $stack16 == $stack15 goto label4;
+
+        $stack34 = virtualinvoke this.<org.h2.command.query.Query: boolean isUpdatedInCurrentTransaction()>();
+
+        if $stack34 != 0 goto label4;
+
+        $stack35#1_2 = 1;
+
+        $stack35 = 1;
+
+        goto label5;
+
+     label4:
+        $stack35#1_2 = 0;
+
+        $stack35 = 0;
+
+     label5:
+        isStable = $stack35;
+
+        $stack37 = virtualinvoke this.<org.h2.command.query.Query: org.h2.value.Value[] getParameterValues()>();
+
+        $stack17 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>;
+
+        $stack39 = virtualinvoke $stack17.<org.h2.engine.SessionLocal: long getStatementModificationDataId()>();
+
+        $stack41 = virtualinvoke this.<org.h2.command.query.Query: long getMaxDataModificationId()>();
+
+        $stack18 = this.<org.h2.command.query.Query: java.lang.Boolean lastExists>;
+
+        if $stack18 == null goto label6;
+
+        if $stack35#1_2 == false goto label6;
+
+        $stack28 = this.<org.h2.command.query.Query: long lastEvaluated>;
+
+        $stack29 = $stack41 cmp $stack28;
+
+        $i0 = (int) $stack29;
+
+        if $i0 > 0 goto label6;
+
+        $stack30 = this.<org.h2.command.query.Query: org.h2.value.Value[] lastParameters>;
+
+        $stack31 = staticinvoke <org.h2.command.query.Query: boolean sameParameters(org.h2.value.Value[],org.h2.value.Value[])>($stack37, $stack30);
+
+        if $stack31 == false goto label6;
+
+        $stack32 = this.<org.h2.command.query.Query: java.lang.Boolean lastExists>;
+
+        $stack33 = virtualinvoke $stack32.<java.lang.Boolean: boolean booleanValue()>();
+
+        return $stack33;
+
+     label6:
+        $stack26 = virtualinvoke this.<org.h2.command.query.Query: boolean executeExists()>();
+
+        if isStable == false goto label7;
+
+        $stack19 = $stack41 cmp $stack39;
+
+        $i1 = (int) $stack19;
+
+        if $i1 > 0 goto label7;
+
+        this.<org.h2.command.query.Query: org.h2.value.Value[] lastParameters> = $stack37;
+
+        $stack24 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>($stack26);
+
+        this.<org.h2.command.query.Query: java.lang.Boolean lastExists> = $stack24;
+
+        this.<org.h2.command.query.Query: long lastEvaluated> = $stack39;
+
+        goto label8;
+
+     label7:
+        virtualinvoke this.<org.h2.command.query.Query: void resetLastResult()>();
+
+     label8:
+        this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult> = null;
+
+        return $stack26;
+    }

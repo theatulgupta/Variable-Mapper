@@ -1,0 +1,67 @@
+    public void readSessionState()
+    {
+        org.h2.value.Value[] $stack9;
+        org.h2.command.CommandInterface $stack16;
+        org.h2.engine.SessionRemote this;
+        org.h2.result.ResultInterface $stack21;
+        java.util.ArrayList $stack5, $stack8;
+        java.lang.String $stack11, $stack14;
+        org.h2.value.Value $stack10;
+        boolean $stack3, $stack4, $stack6, $stack7;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        $stack3 = this.<org.h2.engine.SessionRemote: boolean sessionStateChanged>;
+
+        if $stack3 == false goto label1;
+
+        $stack4 = this.<org.h2.engine.SessionRemote: boolean sessionStateUpdating>;
+
+        if $stack4 == false goto label2;
+
+     label1:
+        return;
+
+     label2:
+        this.<org.h2.engine.SessionRemote: boolean sessionStateChanged> = 0;
+
+        $stack5 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        this.<org.h2.engine.SessionRemote: java.util.ArrayList sessionState> = $stack5;
+
+        $stack6 = virtualinvoke this.<org.h2.engine.SessionRemote: boolean isOldInformationSchema()>();
+
+        if $stack6 != 0 goto label3;
+
+        $stack14 = "SELECT STATE_COMMAND FROM INFORMATION_SCHEMA.SESSION_STATE";
+
+        goto label4;
+
+     label3:
+        $stack14 = "SELECT SQL FROM INFORMATION_SCHEMA.SESSION_STATE";
+
+     label4:
+        $stack16 = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.command.CommandInterface prepareCommand(java.lang.String)>($stack14);
+
+        $stack21 = interfaceinvoke $stack16.<org.h2.command.CommandInterface: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(0L, 2147483647, 0);
+
+     label5:
+        $stack7 = interfaceinvoke $stack21.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack7 == false goto label6;
+
+        $stack8 = this.<org.h2.engine.SessionRemote: java.util.ArrayList sessionState>;
+
+        $stack9 = interfaceinvoke $stack21.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        $stack10 = $stack9[0];
+
+        $stack11 = virtualinvoke $stack10.<org.h2.value.Value: java.lang.String getString()>();
+
+        virtualinvoke $stack8.<java.util.ArrayList: boolean add(java.lang.Object)>($stack11);
+
+        goto label5;
+
+     label6:
+        return;
+    }

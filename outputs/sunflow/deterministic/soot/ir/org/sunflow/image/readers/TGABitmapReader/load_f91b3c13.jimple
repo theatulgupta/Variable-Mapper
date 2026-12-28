@@ -1,0 +1,448 @@
+    public org.sunflow.image.Bitmap load(java.lang.String, boolean) throws java.io.IOException, org.sunflow.image.BitmapReader$BitmapFormatException
+    {
+        byte[] read, $stack131;
+        java.io.BufferedInputStream $stack20;
+        java.lang.Integer $stack89, $stack93, $stack122, $stack136;
+        org.sunflow.image.readers.TGABitmapReader this;
+        org.sunflow.image.RGBSpace $stack72;
+        byte t, $stack56, $stack71, $stack73, $stack82, $stack106, $stack115;
+        org.sunflow.image.formats.BitmapG8 $stack41;
+        java.lang.Object[] $stack88, $stack92, $stack121, $stack135;
+        long $stack126;
+        java.lang.String filename, $stack90, $stack94, $stack123, $stack137;
+        org.sunflow.image.BitmapReader$BitmapFormatException $stack42, $stack87, $stack91, $stack120, $stack134;
+        org.sunflow.image.formats.BitmapRGBA8 $stack39;
+        int[] $stack80, $stack104, $stack113;
+        org.sunflow.image.formats.BitmapRGB8 $stack40;
+        boolean isLinear;
+        int idsize, cmaptype, datatype, $stack31, $stack32, $stack33, $stack34, bits, bpp, imgdscr, $stack35, $stack36, $stack38, $stack43, $stack46, $stack47, $stack48, $stack54, $stack55, $stack57, $stack58, $stack61, $stack70, $stack74, $stack81, $stack83, $stack97, $stack98, $stack105, $stack107, $stack114, $stack116, width, height, ptr, $stack37, i_1, $stack95, num, j, i_2;
+        java.io.FileInputStream $stack21;
+
+        this := @this: org.sunflow.image.readers.TGABitmapReader;
+
+        filename := @parameter0: java.lang.String;
+
+        isLinear := @parameter1: boolean;
+
+        $stack20 = new java.io.BufferedInputStream;
+
+        $stack21 = new java.io.FileInputStream;
+
+        specialinvoke $stack21.<java.io.FileInputStream: void <init>(java.lang.String)>(filename);
+
+        specialinvoke $stack20.<java.io.BufferedInputStream: void <init>(java.io.InputStream)>($stack21);
+
+        read = newarray (byte)[4];
+
+        idsize = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        cmaptype = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        if cmaptype == false goto label01;
+
+        $stack134 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        $stack135 = newarray (java.lang.Object)[1];
+
+        $stack136 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(cmaptype);
+
+        $stack135[0] = $stack136;
+
+        $stack137 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Colormapping (type: %d) is unsupported", $stack135);
+
+        specialinvoke $stack134.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>($stack137);
+
+        throw $stack134;
+
+     label01:
+        datatype = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        width = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        $stack31 = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        $stack32 = $stack31 << 8;
+
+        width = width | $stack32;
+
+        height = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        $stack33 = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        $stack34 = $stack33 << 8;
+
+        height = height | $stack34;
+
+        bits = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        bpp = bits / 8;
+
+        imgdscr = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        if idsize == false goto label02;
+
+        $stack126 = (long) idsize;
+
+        virtualinvoke $stack20.<java.io.InputStream: long skip(long)>($stack126);
+
+     label02:
+        $stack35 = width * height;
+
+        $stack36 = $stack35 * bpp;
+
+        $stack131 = newarray (byte)[$stack36];
+
+        if datatype == 2 goto label03;
+
+        if datatype != 3 goto label09;
+
+     label03:
+        if bpp == 1 goto label04;
+
+        if bpp == 3 goto label04;
+
+        if bpp == 4 goto label04;
+
+        $stack87 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        $stack88 = newarray (java.lang.Object)[1];
+
+        $stack89 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(bits);
+
+        $stack88[0] = $stack89;
+
+        $stack90 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Invalid bit depth in uncompressed TGA: %d", $stack88);
+
+        specialinvoke $stack87.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>($stack90);
+
+        throw $stack87;
+
+     label04:
+        ptr = 0;
+
+     label05:
+        $stack37 = lengthof $stack131;
+
+        if ptr >= $stack37 goto label08;
+
+        virtualinvoke $stack20.<java.io.InputStream: int read(byte[],int,int)>(read, 0, bpp);
+
+        i_1 = 0;
+
+     label06:
+        if i_1 >= bpp goto label07;
+
+        $stack80 = <org.sunflow.image.readers.TGABitmapReader: int[] CHANNEL_INDEX>;
+
+        $stack81 = $stack80[i_1];
+
+        $stack83 = ptr + $stack81;
+
+        $stack82 = read[i_1];
+
+        $stack131[$stack83] = $stack82;
+
+        i_1 = i_1 + 1;
+
+        goto label06;
+
+     label07:
+        ptr = ptr + bpp;
+
+        goto label05;
+
+     label08:
+        goto label23;
+
+     label09:
+        if datatype != 10 goto label22;
+
+        if bpp == 3 goto label10;
+
+        if bpp == 4 goto label10;
+
+        $stack120 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        $stack121 = newarray (java.lang.Object)[1];
+
+        $stack122 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(bits);
+
+        $stack121[0] = $stack122;
+
+        $stack123 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Invalid bit depth in run-length encoded TGA: %d", $stack121);
+
+        specialinvoke $stack120.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>($stack123);
+
+        throw $stack120;
+
+     label10:
+        ptr = 0;
+
+     label11:
+        $stack95 = lengthof $stack131;
+
+        if ptr >= $stack95 goto label21;
+
+        i_1 = virtualinvoke $stack20.<java.io.InputStream: int read()>();
+
+        $stack97 = i_1 & 127;
+
+        num = 1 + $stack97;
+
+        $stack98 = i_1 & 128;
+
+        if $stack98 == false goto label16;
+
+        virtualinvoke $stack20.<java.io.InputStream: int read(byte[],int,int)>(read, 0, bpp);
+
+        j = 0;
+
+     label12:
+        if j >= num goto label15;
+
+        i_2 = 0;
+
+     label13:
+        if i_2 >= bpp goto label14;
+
+        $stack113 = <org.sunflow.image.readers.TGABitmapReader: int[] CHANNEL_INDEX>;
+
+        $stack114 = $stack113[i_2];
+
+        $stack116 = ptr + $stack114;
+
+        $stack115 = read[i_2];
+
+        $stack131[$stack116] = $stack115;
+
+        i_2 = i_2 + 1;
+
+        goto label13;
+
+     label14:
+        ptr = ptr + bpp;
+
+        j = j + 1;
+
+        goto label12;
+
+     label15:
+        goto label20;
+
+     label16:
+        j = 0;
+
+     label17:
+        if j >= num goto label20;
+
+        virtualinvoke $stack20.<java.io.InputStream: int read(byte[],int,int)>(read, 0, bpp);
+
+        i_2 = 0;
+
+     label18:
+        if i_2 >= bpp goto label19;
+
+        $stack104 = <org.sunflow.image.readers.TGABitmapReader: int[] CHANNEL_INDEX>;
+
+        $stack105 = $stack104[i_2];
+
+        $stack107 = ptr + $stack105;
+
+        $stack106 = read[i_2];
+
+        $stack131[$stack107] = $stack106;
+
+        i_2 = i_2 + 1;
+
+        goto label18;
+
+     label19:
+        ptr = ptr + bpp;
+
+        j = j + 1;
+
+        goto label17;
+
+     label20:
+        goto label11;
+
+     label21:
+        goto label23;
+
+     label22:
+        $stack91 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        $stack92 = newarray (java.lang.Object)[1];
+
+        $stack93 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(datatype);
+
+        $stack92[0] = $stack93;
+
+        $stack94 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Unsupported TGA image type: %d", $stack92);
+
+        specialinvoke $stack91.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>($stack94);
+
+        throw $stack91;
+
+     label23:
+        if isLinear != 0 goto label27;
+
+        ptr = 0;
+
+     label24:
+        $stack61 = lengthof $stack131;
+
+        if ptr >= $stack61 goto label27;
+
+        i_1 = 0;
+
+     label25:
+        if i_1 >= 3 goto label26;
+
+        if i_1 >= bpp goto label26;
+
+        $stack74 = ptr + i_1;
+
+        $stack72 = <org.sunflow.image.Color: org.sunflow.image.RGBSpace NATIVE_SPACE>;
+
+        $stack70 = ptr + i_1;
+
+        $stack71 = $stack131[$stack70];
+
+        $stack73 = virtualinvoke $stack72.<org.sunflow.image.RGBSpace: byte rgbToLinear(byte)>($stack71);
+
+        $stack131[$stack74] = $stack73;
+
+        i_1 = i_1 + 1;
+
+        goto label25;
+
+     label26:
+        ptr = ptr + bpp;
+
+        goto label24;
+
+     label27:
+        $stack38 = imgdscr & 32;
+
+        if $stack38 != 32 goto label33;
+
+        ptr = 0;
+
+        i_1 = 0;
+
+     label28:
+        $stack43 = height / 2;
+
+        if ptr >= $stack43 goto label33;
+
+        $stack46 = height - ptr;
+
+        $stack47 = $stack46 - 1;
+
+        $stack48 = bpp * $stack47;
+
+        num = $stack48 * width;
+
+        j = 0;
+
+     label29:
+        if j >= width goto label32;
+
+        i_2 = 0;
+
+     label30:
+        if i_2 >= bpp goto label31;
+
+        $stack54 = i_1 + i_2;
+
+        t = $stack131[$stack54];
+
+        $stack57 = i_1 + i_2;
+
+        $stack55 = num + i_2;
+
+        $stack56 = $stack131[$stack55];
+
+        $stack131[$stack57] = $stack56;
+
+        $stack58 = num + i_2;
+
+        $stack131[$stack58] = t;
+
+        i_2 = i_2 + 1;
+
+        goto label30;
+
+     label31:
+        i_1 = i_1 + bpp;
+
+        num = num + bpp;
+
+        j = j + 1;
+
+        goto label29;
+
+     label32:
+        ptr = ptr + 1;
+
+        goto label28;
+
+     label33:
+        virtualinvoke $stack20.<java.io.InputStream: void close()>();
+
+        tableswitch(bpp)
+        {
+            case 1: goto label34;
+            case 2: goto label37;
+            case 3: goto label35;
+            case 4: goto label36;
+            default: goto label37;
+        };
+
+     label34:
+        $stack41 = new org.sunflow.image.formats.BitmapG8;
+
+        specialinvoke $stack41.<org.sunflow.image.formats.BitmapG8: void <init>(int,int,byte[])>(width, height, $stack131);
+
+        return $stack41;
+
+     label35:
+        $stack40 = new org.sunflow.image.formats.BitmapRGB8;
+
+        specialinvoke $stack40.<org.sunflow.image.formats.BitmapRGB8: void <init>(int,int,byte[])>(width, height, $stack131);
+
+        return $stack40;
+
+     label36:
+        $stack39 = new org.sunflow.image.formats.BitmapRGBA8;
+
+        specialinvoke $stack39.<org.sunflow.image.formats.BitmapRGBA8: void <init>(int,int,byte[])>(width, height, $stack131);
+
+        return $stack39;
+
+     label37:
+        $stack42 = new org.sunflow.image.BitmapReader$BitmapFormatException;
+
+        specialinvoke $stack42.<org.sunflow.image.BitmapReader$BitmapFormatException: void <init>(java.lang.String)>("Inconsistent code in TGA reader");
+
+        throw $stack42;
+    }

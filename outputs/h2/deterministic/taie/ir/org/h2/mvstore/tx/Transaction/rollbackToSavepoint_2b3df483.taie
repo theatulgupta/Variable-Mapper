@@ -1,0 +1,40 @@
+%ci0 = 0
+%ci1 = 1
+%ci4 = 4
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[3@L590] lastState = invokevirtual this.setStatus(%ci4)
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[4@L591] logId = invokestatic org.h2.mvstore.tx.Transaction.getLogId(lastState)
+%v20 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[6@L594] invokevirtual %v20.rollbackTo(this, logId, savepointId)
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[7@L596] %v21 = invokestatic org.h2.mvstore.tx.Transaction.hasRollback(lastState)
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[8@L596] expectedState = invokestatic org.h2.mvstore.tx.Transaction.composeState(%ci4, logId, %v21)
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[9@L597] newState = invokestatic org.h2.mvstore.tx.Transaction.composeState(%ci1, savepointId, %ci1)
+%v25 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[11@L599] success = invokevirtual %v25.compareAndSet(expectedState, newState)
+if (success != %ci0) goto 17
+%v28 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[14@L600] %v29 = invokevirtual %v28.get()
+%v30 = %v29 cmp expectedState
+if (%v30 == %ci0) goto 10
+goto 30
+catch %v37
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[19@L596] %v38 = invokestatic org.h2.mvstore.tx.Transaction.hasRollback(lastState)
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[20@L596] expectedState#1 = invokestatic org.h2.mvstore.tx.Transaction.composeState(%ci4, logId, %v38)
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[21@L597] newState#1 = invokestatic org.h2.mvstore.tx.Transaction.composeState(%ci1, savepointId, %ci1)
+%v41 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[23@L599] success#1 = invokevirtual %v41.compareAndSet(expectedState#1, newState#1)
+if (success#1 != %ci0) goto 29
+%v43 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[26@L600] %v44 = invokevirtual %v43.get()
+%v45 = %v44 cmp expectedState#1
+if (%v45 == %ci0) goto 22
+throw %v37
+if (success != %ci0) goto 39
+%c35 = 103
+%c34 = "Transaction {0} concurrently modified while rollback to savepoint was in progress"
+%v31 = newarray java.lang.Object[%ci1]
+%v32 = this.<org.h2.mvstore.tx.Transaction: int transactionId>
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[35@L607] %v33 = invokestatic java.lang.Integer.valueOf(%v32)
+%v31[%ci0] = %v33
+<org.h2.mvstore.tx.Transaction: void rollbackToSavepoint(long)>[37@L604] %v36 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%c35, %c34, %v31)
+throw %v36
+return

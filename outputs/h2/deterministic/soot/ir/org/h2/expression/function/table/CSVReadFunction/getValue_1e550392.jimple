@@ -1,0 +1,80 @@
+    public org.h2.result.ResultInterface getValue(org.h2.engine.SessionLocal)
+    {
+        org.h2.message.DbException $stack52;
+        java.lang.String[] $stack44;
+        org.h2.tools.Csv $stack12;
+        java.sql.SQLException $stack51;
+        java.sql.ResultSet $stack13;
+        int $stack15;
+        java.lang.String fileName, columnList, options, $stack20, $stack24, $stack28, $stack32, charset;
+        char $stack40;
+        org.h2.engine.SessionLocal session;
+        org.h2.result.ResultInterface $stack14;
+        org.h2.expression.function.table.CSVReadFunction this;
+        org.h2.engine.User $stack11;
+
+        this := @this: org.h2.expression.function.table.CSVReadFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack11 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack11.<org.h2.engine.User: void checkAdmin()>();
+
+        fileName = virtualinvoke this.<org.h2.expression.function.table.CSVReadFunction: java.lang.String getValue(org.h2.engine.SessionLocal,int)>(session, 0);
+
+        columnList = virtualinvoke this.<org.h2.expression.function.table.CSVReadFunction: java.lang.String getValue(org.h2.engine.SessionLocal,int)>(session, 1);
+
+        $stack12 = new org.h2.tools.Csv;
+
+        specialinvoke $stack12.<org.h2.tools.Csv: void <init>()>();
+
+        options = virtualinvoke this.<org.h2.expression.function.table.CSVReadFunction: java.lang.String getValue(org.h2.engine.SessionLocal,int)>(session, 2);
+
+        if options == null goto label1;
+
+        $stack15 = virtualinvoke options.<java.lang.String: int indexOf(int)>(61);
+
+        if $stack15 < 0 goto label1;
+
+        charset = virtualinvoke $stack12.<org.h2.tools.Csv: java.lang.String setOptions(java.lang.String)>(options);
+
+        goto label2;
+
+     label1:
+        charset = options;
+
+        $stack20 = virtualinvoke this.<org.h2.expression.function.table.CSVReadFunction: java.lang.String getValue(org.h2.engine.SessionLocal,int)>(session, 3);
+
+        $stack24 = virtualinvoke this.<org.h2.expression.function.table.CSVReadFunction: java.lang.String getValue(org.h2.engine.SessionLocal,int)>(session, 4);
+
+        $stack28 = virtualinvoke this.<org.h2.expression.function.table.CSVReadFunction: java.lang.String getValue(org.h2.engine.SessionLocal,int)>(session, 5);
+
+        $stack32 = virtualinvoke this.<org.h2.expression.function.table.CSVReadFunction: java.lang.String getValue(org.h2.engine.SessionLocal,int)>(session, 6);
+
+        staticinvoke <org.h2.expression.function.CSVWriteFunction: void setCsvDelimiterEscape(org.h2.tools.Csv,java.lang.String,java.lang.String,java.lang.String)>($stack12, $stack20, $stack24, $stack28);
+
+        virtualinvoke $stack12.<org.h2.tools.Csv: void setNullString(java.lang.String)>($stack32);
+
+     label2:
+        $stack40 = virtualinvoke $stack12.<org.h2.tools.Csv: char getFieldSeparatorRead()>();
+
+        $stack44 = staticinvoke <org.h2.util.StringUtils: java.lang.String[] arraySplit(java.lang.String,char,boolean)>(columnList, $stack40, 1);
+
+     label3:
+        $stack13 = virtualinvoke $stack12.<org.h2.tools.Csv: java.sql.ResultSet read(java.lang.String,java.lang.String[],java.lang.String)>(fileName, $stack44, charset);
+
+        $stack14 = staticinvoke <org.h2.schema.FunctionAlias$JavaMethod: org.h2.result.ResultInterface resultSetToResult(org.h2.engine.SessionLocal,java.sql.ResultSet,int)>(session, $stack13, 2147483647);
+
+     label4:
+        return $stack14;
+
+     label5:
+        $stack51 := @caughtexception;
+
+        $stack52 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack51);
+
+        throw $stack52;
+
+        catch java.sql.SQLException from label3 to label4 with label5;
+    }

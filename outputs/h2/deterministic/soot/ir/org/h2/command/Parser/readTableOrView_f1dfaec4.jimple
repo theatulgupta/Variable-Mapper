@@ -1,0 +1,108 @@
+    private org.h2.table.Table readTableOrView(java.lang.String, boolean)
+    {
+        java.lang.String[] schemaNames;
+        org.h2.message.DbException $stack16;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema $stack13, $stack22, $stack25;
+        org.h2.engine.Database $stack11, $stack18, $stack21;
+        int l6, l7;
+        java.lang.String $stack9, $stack12, tableName, name;
+        org.h2.table.Table table;
+        boolean resolveMaterializedView, $stack15;
+        org.h2.engine.SessionLocal $stack10, $stack14;
+        org.h2.table.DualTable $stack17;
+
+        this := @this: org.h2.command.Parser;
+
+        tableName := @parameter0: java.lang.String;
+
+        resolveMaterializedView := @parameter1: boolean;
+
+        this.<org.h2.command.Parser: org.h2.table.TableSynonym lastTableSynonym> = null;
+
+        $stack9 = this.<org.h2.command.Parser: java.lang.String schemaName>;
+
+        if $stack9 == null goto label2;
+
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        table = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table resolveTableOrView(org.h2.schema.Schema,java.lang.String,boolean)>($stack25, tableName, resolveMaterializedView);
+
+        if table == null goto label1;
+
+        return table;
+
+     label1:
+        goto label7;
+
+     label2:
+        $stack11 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack12 = virtualinvoke $stack10.<org.h2.engine.SessionLocal: java.lang.String getCurrentSchemaName()>();
+
+        $stack13 = virtualinvoke $stack11.<org.h2.engine.Database: org.h2.schema.Schema getSchema(java.lang.String)>($stack12);
+
+        table = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table resolveTableOrView(org.h2.schema.Schema,java.lang.String,boolean)>($stack13, tableName, resolveMaterializedView);
+
+        if table == null goto label3;
+
+        return table;
+
+     label3:
+        table = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table getWithSubquery(java.lang.String)>(tableName);
+
+        if table == null goto label4;
+
+        return table;
+
+     label4:
+        $stack14 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        schemaNames = virtualinvoke $stack14.<org.h2.engine.SessionLocal: java.lang.String[] getSchemaSearchPath()>();
+
+        if schemaNames == null goto label7;
+
+        l6 = lengthof schemaNames;
+
+        l7 = 0;
+
+     label5:
+        if l7 >= l6 goto label7;
+
+        name = schemaNames[l7];
+
+        $stack21 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.engine.Database: org.h2.schema.Schema getSchema(java.lang.String)>(name);
+
+        table = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table resolveTableOrView(org.h2.schema.Schema,java.lang.String,boolean)>($stack22, tableName, resolveMaterializedView);
+
+        if table == null goto label6;
+
+        return table;
+
+     label6:
+        l7 = l7 + 1;
+
+        goto label5;
+
+     label7:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean isDualTable(java.lang.String)>(tableName);
+
+        if $stack15 == false goto label8;
+
+        $stack17 = new org.h2.table.DualTable;
+
+        $stack18 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        specialinvoke $stack17.<org.h2.table.DualTable: void <init>(org.h2.engine.Database)>($stack18);
+
+        return $stack17;
+
+     label8:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getTableOrViewNotFoundDbException(java.lang.String)>(tableName);
+
+        throw $stack16;
+    }

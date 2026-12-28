@@ -1,0 +1,116 @@
+    private void delete(java.sql.Connection, java.lang.Object[]) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack28;
+        java.lang.Object[] row;
+        java.sql.Connection conn;
+        org.h2.fulltext.IndexInfo $stack16, $stack19;
+        int[] wordIds;
+        java.sql.ResultSet rs;
+        int hash, $stack17, rowId, l12, $stack20, id, l13;
+        java.lang.String key;
+        boolean $stack18;
+        org.h2.fulltext.FullText$FullTextTrigger this;
+        java.sql.PreparedStatement prepSelectRow, prepDeleteMap, prepDeleteRow;
+
+        this := @this: org.h2.fulltext.FullText$FullTextTrigger;
+
+        conn := @parameter0: java.sql.Connection;
+
+        row := @parameter1: java.lang.Object[];
+
+        prepSelectRow = null;
+
+        prepDeleteMap = null;
+
+        prepDeleteRow = null;
+
+     label1:
+        key = virtualinvoke this.<org.h2.fulltext.FullText$FullTextTrigger: java.lang.String getKey(java.lang.Object[])>(row);
+
+        hash = virtualinvoke key.<java.lang.String: int hashCode()>();
+
+        prepSelectRow = staticinvoke <org.h2.fulltext.FullText$FullTextTrigger: java.sql.PreparedStatement getStatement(java.sql.Connection,int)>(conn, 5);
+
+        interfaceinvoke prepSelectRow.<java.sql.PreparedStatement: void setInt(int,int)>(1, hash);
+
+        $stack16 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.IndexInfo index>;
+
+        $stack17 = $stack16.<org.h2.fulltext.IndexInfo: int id>;
+
+        interfaceinvoke prepSelectRow.<java.sql.PreparedStatement: void setInt(int,int)>(2, $stack17);
+
+        interfaceinvoke prepSelectRow.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(3, key);
+
+        rs = interfaceinvoke prepSelectRow.<java.sql.PreparedStatement: java.sql.ResultSet executeQuery()>();
+
+        prepDeleteMap = staticinvoke <org.h2.fulltext.FullText$FullTextTrigger: java.sql.PreparedStatement getStatement(java.sql.Connection,int)>(conn, 4);
+
+        prepDeleteRow = staticinvoke <org.h2.fulltext.FullText$FullTextTrigger: java.sql.PreparedStatement getStatement(java.sql.Connection,int)>(conn, 3);
+
+        $stack18 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack18 == false goto label4;
+
+        rowId = interfaceinvoke rs.<java.sql.ResultSet: int getInt(int)>(1);
+
+        interfaceinvoke prepDeleteMap.<java.sql.PreparedStatement: void setInt(int,int)>(1, rowId);
+
+        wordIds = virtualinvoke this.<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>(conn, row);
+
+        l12 = lengthof wordIds;
+
+        l13 = 0;
+
+     label2:
+        if l13 >= l12 goto label3;
+
+        id = wordIds[l13];
+
+        interfaceinvoke prepDeleteMap.<java.sql.PreparedStatement: void setInt(int,int)>(2, id);
+
+        interfaceinvoke prepDeleteMap.<java.sql.PreparedStatement: int executeUpdate()>();
+
+        l13 = l13 + 1;
+
+        goto label2;
+
+     label3:
+        interfaceinvoke prepDeleteRow.<java.sql.PreparedStatement: void setInt(int,int)>(1, hash);
+
+        $stack19 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.IndexInfo index>;
+
+        $stack20 = $stack19.<org.h2.fulltext.IndexInfo: int id>;
+
+        interfaceinvoke prepDeleteRow.<java.sql.PreparedStatement: void setInt(int,int)>(2, $stack20);
+
+        interfaceinvoke prepDeleteRow.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(3, key);
+
+        interfaceinvoke prepDeleteRow.<java.sql.PreparedStatement: int executeUpdate()>();
+
+     label4:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepSelectRow);
+
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepDeleteMap);
+
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepDeleteRow);
+
+        goto label7;
+
+     label5:
+        $stack28 := @caughtexception;
+
+     label6:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepSelectRow);
+
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepDeleteMap);
+
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepDeleteRow);
+
+        throw $stack28;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

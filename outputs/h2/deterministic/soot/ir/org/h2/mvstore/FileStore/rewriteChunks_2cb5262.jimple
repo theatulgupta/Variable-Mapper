@@ -1,0 +1,110 @@
+    protected boolean rewriteChunks(int, int)
+    {
+        java.lang.Throwable $stack25, $stack27;
+        long $stack12, $stack13;
+        java.lang.Iterable old;
+        java.util.HashSet idSet;
+        org.h2.mvstore.MVStore $stack10, $stack11, $stack14, $stack28, $stack17;
+        int writeLimit, targetFillRate, $stack19;
+        boolean $stack16, $stack20;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.locks.ReentrantLock $stack9, $stack15, $stack26, $stack18;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        writeLimit := @parameter0: int;
+
+        targetFillRate := @parameter1: int;
+
+        $stack9 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack9.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label01:
+        $stack10 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        txCounter = virtualinvoke $stack10.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter registerVersionUsage()>();
+
+     label02:
+        $stack13 = virtualinvoke this.<org.h2.mvstore.FileStore: long getTimeSinceCreation()>();
+
+        $stack11 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack12 = virtualinvoke $stack11.<org.h2.mvstore.MVStore: long getCurrentVersion()>();
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void acceptChunkOccupancyChanges(long,long)>($stack13, $stack12);
+
+        old = virtualinvoke this.<org.h2.mvstore.FileStore: java.lang.Iterable findOldChunks(int,int)>(writeLimit, targetFillRate);
+
+        if old == null goto label06;
+
+        idSet = staticinvoke <org.h2.mvstore.FileStore: java.util.HashSet createIdSet(java.lang.Iterable)>(old);
+
+        $stack16 = virtualinvoke idSet.<java.util.HashSet: boolean isEmpty()>();
+
+        if $stack16 != 0 goto label03;
+
+        $stack19 = virtualinvoke this.<org.h2.mvstore.FileStore: int compactRewrite(java.util.Set)>(idSet);
+
+        if $stack19 <= 0 goto label03;
+
+        $stack20 = 1;
+
+        goto label04;
+
+     label03:
+        $stack20 = 0;
+
+     label04:
+        $stack17 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack17.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+     label05:
+        $stack18 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack18.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        return $stack20;
+
+     label06:
+        $stack14 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack14.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        goto label09;
+
+     label07:
+        $stack27 := @caughtexception;
+
+     label08:
+        $stack28 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack28.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        throw $stack27;
+
+     label09:
+        $stack15 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack15.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        return 0;
+
+     label10:
+        $stack25 := @caughtexception;
+
+     label11:
+        $stack26 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack26.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack25;
+
+        catch java.lang.Throwable from label02 to label04 with label07;
+        catch java.lang.Throwable from label07 to label08 with label07;
+        catch java.lang.Throwable from label01 to label05 with label10;
+        catch java.lang.Throwable from label06 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+    }

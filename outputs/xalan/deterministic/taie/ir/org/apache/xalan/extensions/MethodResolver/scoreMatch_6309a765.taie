@@ -1,0 +1,66 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+if (xsltArgs == $null) goto 5
+if (javaParamTypes != $null) goto 6
+return score
+nParams = xsltArgs.length
+%v17 = javaParamTypes.length
+%v18 = nParams - %v17
+i = %v18 + javaParamsStart
+javaParamTypesIndex = javaParamsStart
+if (i >= nParams) goto 65
+xsltObj = xsltArgs[i]
+%v20 = xsltObj instanceof org.apache.xpath.objects.XObject
+if (%v20 == %ci0) goto 18
+%v22 = (org.apache.xpath.objects.XObject) xsltObj
+<org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>[16@L555] xsltClassType = invokevirtual %v22.getType()
+goto 19
+xsltClassType = %ci0
+javaClass = javaParamTypes[javaParamTypesIndex]
+if (xsltClassType != %ci-1) goto 27
+<org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>[21@L574] %v26 = invokevirtual javaClass.isPrimitive()
+if (%v26 != %ci0) goto 26
+%c27 = 10
+score = score + %c27
+goto 62
+return %ci-1
+%v28 = <org.apache.xalan.extensions.MethodResolver: org.apache.xalan.extensions.MethodResolver$ConversionInfo[][] m_conversions>
+convInfo = %v28[xsltClassType]
+nConversions = convInfo.length
+k = %ci0
+if (k >= nConversions) goto 41
+cinfo = convInfo[k]
+%v32 = cinfo.<org.apache.xalan.extensions.MethodResolver$ConversionInfo: java.lang.Class m_class>
+<org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>[34@L590] %v33 = invokevirtual javaClass.isAssignableFrom(%v32)
+if (%v33 == %ci0) goto 39
+%v34 = cinfo.<org.apache.xalan.extensions.MethodResolver$ConversionInfo: int m_score>
+score = score + %v34
+goto 41
+k = k + %ci1
+goto 31
+if (k != nConversions) goto 62
+if (%ci0 != xsltClassType) goto 61
+%v36 = xsltObj instanceof org.apache.xpath.objects.XObject
+if (%v36 == %ci0) goto 54
+%v37 = (org.apache.xpath.objects.XObject) xsltObj
+<org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>[46@L631] realObj = invokevirtual %v37.object()
+if ($null == realObj) goto 50
+<org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>[48@L634] realClass = invokevirtual realObj.getClass()
+goto 53
+%c39 = 10
+score = score + %c39
+goto 62
+goto 55
+<org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>[54@L645] realClass = invokevirtual xsltObj.getClass()
+<org.apache.xalan.extensions.MethodResolver: int scoreMatch(java.lang.Class[],int,java.lang.Object[],int)>[55@L648] %v40 = invokevirtual javaClass.isAssignableFrom(realClass)
+if (%v40 == %ci0) goto 59
+score = score + %ci0
+goto 60
+return %ci-1
+goto 62
+return %ci-1
+i = i + %ci1
+javaParamTypesIndex = javaParamTypesIndex + %ci1
+goto 11
+return score

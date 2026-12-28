@@ -1,0 +1,502 @@
+    protected org.h2.result.ResultInterface queryWithoutCache(long, org.h2.result.ResultTarget)
+    {
+        byte $stack31, $stack34, $stack84, $stack99, $stack106, $stack149, $stack151;
+        org.h2.engine.Database $stack136;
+        org.h2.command.query.Query$OffsetFetch offsetFetch;
+        org.h2.command.query.ForUpdate $stack147;
+        org.h2.engine.SessionLocal $stack19, $stack26, $stack29;
+        org.h2.result.LazyResult lazyResult;
+        long maxRows, fetch, $stack52, $stack53, $stack60, $stack66, $stack74, $stack80, offset, $stack89;
+        org.h2.table.TableFilter $stack18, $stack27, $stack28, $stack30;
+        java.lang.AssertionError $u0;
+        java.util.ArrayList $stack21;
+        org.h2.command.query.Select$QuickOffset $stack48, $stack57, $stack63, $stack71, $stack77, $stack83, $stack133, quickOffset, $stack124, $stack47;
+        org.h2.engine.DbSettings $stack137;
+        org.h2.expression.Expression[] $stack24;
+        int[] $stack35, $stack116;
+        boolean fetchPercent, $stack20, $stack42, $stack43, $stack44, $stack45, $stack46, $stack49, $stack56, $stack70, $stack93, $stack110, $stack112, $stack118, $stack125, $stack138, $stack148, $stack150, $stack152, $stack142, lazy, $stack23, $stack25, $stack91, $stack87, $stack81, $stack75, $stack67, $stack61, $stack54, $stack32, $stack40, $stack142#2_2;
+        org.h2.result.SortOrder $stack22, $stack120;
+        org.h2.result.ResultTarget target, 'to', $stack97;
+        org.h2.command.query.Select this;
+        int $stack119, $stack121, $stack123, $stack144, $i0, $i1, $i2, $i3;
+        org.h2.result.LocalResult $stack33, $stack36, $stack59, $stack73, $stack79, $stack128, result;
+
+        this := @this: org.h2.command.query.Select;
+
+        maxRows := @parameter0: long;
+
+        target := @parameter1: org.h2.result.ResultTarget;
+
+        $stack18 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke this.<org.h2.command.query.Select: void disableLazyForJoinSubqueries(org.h2.table.TableFilter)>($stack18);
+
+        offsetFetch = virtualinvoke this.<org.h2.command.query.Select: org.h2.command.query.Query$OffsetFetch getOffsetFetch(long)>(maxRows);
+
+        offset = offsetFetch.<org.h2.command.query.Query$OffsetFetch: long offset>;
+
+        fetch = offsetFetch.<org.h2.command.query.Query$OffsetFetch: long fetch>;
+
+        fetchPercent = offsetFetch.<org.h2.command.query.Query$OffsetFetch: boolean fetchPercent>;
+
+        $stack19 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.engine.SessionLocal: boolean isLazyQueryExecution()>();
+
+        if $stack20 == false goto label01;
+
+        if target != null goto label01;
+
+        $stack147 = this.<org.h2.command.query.Select: org.h2.command.query.ForUpdate forUpdate>;
+
+        if $stack147 != null goto label01;
+
+        $stack148 = this.<org.h2.command.query.Select: boolean isQuickAggregateQuery>;
+
+        if $stack148 != 0 goto label01;
+
+        $stack149 = fetch cmp 0L;
+
+        if $stack149 == false goto label01;
+
+        if fetchPercent != 0 goto label01;
+
+        $stack150 = this.<org.h2.command.query.Select: boolean withTies>;
+
+        if $stack150 != 0 goto label01;
+
+        $stack151 = offset cmp 0L;
+
+        if $stack151 != 0 goto label01;
+
+        $stack152 = virtualinvoke this.<org.h2.command.query.Select: boolean isReadOnly()>();
+
+        if $stack152 == false goto label01;
+
+        $stack142#2_2 = 1;
+
+        $stack142 = 1;
+
+        goto label02;
+
+     label01:
+        $stack142#2_2 = 0;
+
+        $stack142 = 0;
+
+     label02:
+        lazy = $stack142;
+
+        $stack21 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack144 = virtualinvoke $stack21.<java.util.ArrayList: int size()>();
+
+        result = null;
+
+        if $stack142#2_2 != 0 goto label04;
+
+        if target == null goto label03;
+
+        $stack136 = virtualinvoke this.<org.h2.command.query.Select: org.h2.engine.Database getDatabase()>();
+
+        $stack137 = virtualinvoke $stack136.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack138 = $stack137.<org.h2.engine.DbSettings: boolean optimizeInsertFromSelect>;
+
+        if $stack138 != 0 goto label04;
+
+     label03:
+        result = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult createLocalResult(org.h2.result.LocalResult)>(null);
+
+     label04:
+        if fetchPercent == false goto label05;
+
+        $stack133 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset NO>;
+
+        goto label06;
+
+     label05:
+        $stack133 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+     label06:
+        quickOffset = $stack133;
+
+        $stack22 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        if $stack22 == null goto label10;
+
+        $stack119 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack119 != 2147483647 goto label07;
+
+        $stack125 = virtualinvoke this.<org.h2.command.query.Select: boolean isAnyDistinct()>();
+
+        if $stack125 == false goto label10;
+
+     label07:
+        $stack128 = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult createLocalResult(org.h2.result.LocalResult)>(result);
+
+        result = $stack128;
+
+        $stack120 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        virtualinvoke $stack128.<org.h2.result.LocalResult: void setSortOrder(org.h2.result.SortOrder)>($stack120);
+
+        $stack121 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack121 == 2147483647 goto label10;
+
+        $stack123 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack123 <= 0 goto label08;
+
+        $stack124 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset PARTIAL>;
+
+        goto label09;
+
+     label08:
+        $stack124 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset NO>;
+
+     label09:
+        quickOffset = $stack124;
+
+     label10:
+        $stack23 = this.<org.h2.command.query.Select: boolean distinct>;
+
+        if $stack23 == false goto label11;
+
+        result = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult createLocalResult(org.h2.result.LocalResult)>(result);
+
+        $stack118 = this.<org.h2.command.query.Select: boolean isDistinctQuery>;
+
+        if $stack118 != 0 goto label12;
+
+        quickOffset = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset NO>;
+
+        virtualinvoke result.<org.h2.result.LocalResult: void setDistinct()>();
+
+        goto label12;
+
+     label11:
+        $stack24 = this.<org.h2.command.query.Select: org.h2.expression.Expression[] distinctExpressions>;
+
+        if $stack24 == null goto label12;
+
+        quickOffset = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset NO>;
+
+        result = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult createLocalResult(org.h2.result.LocalResult)>(result);
+
+        $stack116 = this.<org.h2.command.query.Select: int[] distinctIndexes>;
+
+        virtualinvoke result.<org.h2.result.LocalResult: void setDistinct(int[])>($stack116);
+
+     label12:
+        $stack25 = this.<org.h2.command.query.Select: boolean isWindowQuery>;
+
+        if $stack25 != 0 goto label13;
+
+        $stack110 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack110 == false goto label14;
+
+        $stack112 = this.<org.h2.command.query.Select: boolean isGroupSortedQuery>;
+
+        if $stack112 != 0 goto label14;
+
+     label13:
+        result = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult createLocalResult(org.h2.result.LocalResult)>(result);
+
+     label14:
+        if lazy != 0 goto label16;
+
+        $stack99 = fetch cmp 0L;
+
+        $i0 = (int) $stack99;
+
+        if $i0 >= 0 goto label15;
+
+        $stack106 = offset cmp 0L;
+
+        $i1 = (int) $stack106;
+
+        if $i1 <= 0 goto label16;
+
+     label15:
+        result = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult createLocalResult(org.h2.result.LocalResult)>(result);
+
+     label16:
+        $stack27 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack26 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack27.<org.h2.table.TableFilter: void startQuery(org.h2.engine.SessionLocal)>($stack26);
+
+        $stack28 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke $stack28.<org.h2.table.TableFilter: void reset()>();
+
+        $stack30 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack29 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack30.<org.h2.table.TableFilter: void lock(org.h2.engine.SessionLocal)>($stack29);
+
+        if result == null goto label17;
+
+        $stack97 = result;
+
+        goto label18;
+
+     label17:
+        $stack97 = target;
+
+     label18:
+        'to' = $stack97;
+
+        if $stack97 != null goto label19;
+
+        $stack91 = 1;
+
+        goto label20;
+
+     label19:
+        $stack91 = 0;
+
+     label20:
+        $stack93 = lazy & $stack91;
+
+        lazyResult = null;
+
+        $stack31 = fetch cmp 0L;
+
+        if $stack31 == false goto label42;
+
+        if fetchPercent == false goto label21;
+
+        $stack89 = -1L;
+
+        goto label22;
+
+     label21:
+        $stack89 = fetch;
+
+     label22:
+        $stack42 = this.<org.h2.command.query.Select: boolean isQuickAggregateQuery>;
+
+        if $stack42 == false goto label25;
+
+        $stack83 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+        if quickOffset != $stack83 goto label23;
+
+        $stack84 = offset cmp 0L;
+
+        $i2 = (int) $stack84;
+
+        if $i2 <= 0 goto label23;
+
+        $stack87 = 1;
+
+        goto label24;
+
+     label23:
+        $stack87 = 0;
+
+     label24:
+        virtualinvoke this.<org.h2.command.query.Select: void queryQuick(int,org.h2.result.ResultTarget,boolean)>($stack144, 'to', $stack87);
+
+        goto label41;
+
+     label25:
+        $stack43 = this.<org.h2.command.query.Select: boolean isWindowQuery>;
+
+        if $stack43 == false goto label31;
+
+        $stack70 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack70 == false goto label28;
+
+        $stack79 = result;
+
+        $stack80 = offset;
+
+        $stack77 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+        if quickOffset != $stack77 goto label26;
+
+        $stack81 = 1;
+
+        goto label27;
+
+     label26:
+        $stack81 = 0;
+
+     label27:
+        virtualinvoke this.<org.h2.command.query.Select: void queryGroupWindow(int,org.h2.result.LocalResult,long,boolean)>($stack144, $stack79, $stack80, $stack81);
+
+        goto label41;
+
+     label28:
+        $stack73 = result;
+
+        $stack74 = offset;
+
+        $stack71 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+        if quickOffset != $stack71 goto label29;
+
+        $stack75 = 1;
+
+        goto label30;
+
+     label29:
+        $stack75 = 0;
+
+     label30:
+        virtualinvoke this.<org.h2.command.query.Select: void queryWindow(int,org.h2.result.LocalResult,long,boolean)>($stack144, $stack73, $stack74, $stack75);
+
+        goto label41;
+
+     label31:
+        $stack44 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack44 == false goto label37;
+
+        $stack56 = this.<org.h2.command.query.Select: boolean isGroupSortedQuery>;
+
+        if $stack56 == false goto label34;
+
+        $stack66 = offset;
+
+        $stack63 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+        if quickOffset != $stack63 goto label32;
+
+        $stack67 = 1;
+
+        goto label33;
+
+     label32:
+        $stack67 = 0;
+
+     label33:
+        lazyResult = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LazyResult queryGroupSorted(int,org.h2.result.ResultTarget,long,boolean)>($stack144, 'to', $stack66, $stack67);
+
+        goto label41;
+
+     label34:
+        $stack59 = result;
+
+        $stack60 = offset;
+
+        $stack57 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+        if quickOffset != $stack57 goto label35;
+
+        $stack61 = 1;
+
+        goto label36;
+
+     label35:
+        $stack61 = 0;
+
+     label36:
+        virtualinvoke this.<org.h2.command.query.Select: void queryGroup(int,org.h2.result.LocalResult,long,boolean)>($stack144, $stack59, $stack60, $stack61);
+
+        goto label41;
+
+     label37:
+        $stack45 = this.<org.h2.command.query.Select: boolean isDistinctQuery>;
+
+        if $stack45 == false goto label40;
+
+        $stack52 = offset;
+
+        $stack53 = $stack89;
+
+        $stack49 = this.<org.h2.command.query.Select: boolean withTies>;
+
+        $stack48 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+        if quickOffset != $stack48 goto label38;
+
+        $stack54 = 1;
+
+        goto label39;
+
+     label38:
+        $stack54 = 0;
+
+     label39:
+        virtualinvoke this.<org.h2.command.query.Select: void queryDistinct(org.h2.result.ResultTarget,long,long,boolean,boolean)>('to', $stack52, $stack53, $stack49, $stack54);
+
+        goto label41;
+
+     label40:
+        $stack46 = this.<org.h2.command.query.Select: boolean withTies>;
+
+        lazyResult = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LazyResult queryFlat(int,org.h2.result.ResultTarget,long,long,boolean,org.h2.command.query.Select$QuickOffset)>($stack144, 'to', offset, $stack89, $stack46, quickOffset);
+
+     label41:
+        $stack47 = <org.h2.command.query.Select$QuickOffset: org.h2.command.query.Select$QuickOffset YES>;
+
+        if quickOffset != $stack47 goto label42;
+
+        offset = 0L;
+
+     label42:
+        $stack32 = <org.h2.command.query.Select: boolean $assertionsDisabled>;
+
+        if $stack32 != 0 goto label45;
+
+        if lazyResult == null goto label43;
+
+        $stack40 = 1;
+
+        goto label44;
+
+     label43:
+        $stack40 = 0;
+
+     label44:
+        if $stack93 == $stack40 goto label45;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>(boolean)>($stack93);
+
+        throw $u0;
+
+     label45:
+        if lazyResult == null goto label48;
+
+        $stack34 = fetch cmp 0L;
+
+        $i3 = (int) $stack34;
+
+        if $i3 <= 0 goto label46;
+
+        virtualinvoke lazyResult.<org.h2.result.LazyResult: void setLimit(long)>(fetch);
+
+     label46:
+        $stack35 = this.<org.h2.command.query.Select: int[] inPredicateSortTypes>;
+
+        if $stack35 == null goto label47;
+
+        $stack36 = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult convertToInPredicateValueList(org.h2.result.ResultInterface)>(lazyResult);
+
+        return $stack36;
+
+     label47:
+        return lazyResult;
+
+     label48:
+        if result == null goto label49;
+
+        $stack33 = virtualinvoke this.<org.h2.command.query.Select: org.h2.result.LocalResult finishResult(org.h2.result.LocalResult,long,long,boolean,org.h2.result.ResultTarget)>(result, offset, fetch, fetchPercent, target);
+
+        return $stack33;
+
+     label49:
+        return null;
+    }

@@ -1,0 +1,57 @@
+    org.h2.mvstore.RootReference[] collectUndoLogRootReferences()
+    {
+        org.h2.mvstore.tx.VersionedBitSet opentransactions;
+        org.h2.mvstore.MVMap[] $stack9;
+        org.h2.mvstore.RootReference rootReference;
+        java.util.concurrent.atomic.AtomicReference $stack6;
+        org.h2.mvstore.MVMap undoLog;
+        int $stack8, $stack10, i;
+        org.h2.mvstore.RootReference[] undoLogRootReferences;
+        org.h2.mvstore.tx.TransactionStore this;
+        java.lang.Object $stack7;
+        boolean $stack12;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        $stack6 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        opentransactions = (org.h2.mvstore.tx.VersionedBitSet) $stack7;
+
+        $stack8 = virtualinvoke opentransactions.<org.h2.mvstore.tx.VersionedBitSet: int length()>();
+
+        undoLogRootReferences = newarray (org.h2.mvstore.RootReference)[$stack8];
+
+        i = virtualinvoke opentransactions.<org.h2.mvstore.tx.VersionedBitSet: int nextSetBit(int)>(0);
+
+     label1:
+        if i < 0 goto label4;
+
+        $stack9 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        undoLog = $stack9[i];
+
+        if undoLog == null goto label3;
+
+        rootReference = virtualinvoke undoLog.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference getRoot()>();
+
+        $stack12 = virtualinvoke rootReference.<org.h2.mvstore.RootReference: boolean needFlush()>();
+
+        if $stack12 == false goto label2;
+
+        return null;
+
+     label2:
+        undoLogRootReferences[i] = rootReference;
+
+     label3:
+        $stack10 = i + 1;
+
+        i = virtualinvoke opentransactions.<org.h2.mvstore.tx.VersionedBitSet: int nextSetBit(int)>($stack10);
+
+        goto label1;
+
+     label4:
+        return undoLogRootReferences;
+    }

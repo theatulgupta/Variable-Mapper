@@ -1,0 +1,151 @@
+    public static com.graphhopper.util.PointList sample(com.graphhopper.util.PointList, double, com.graphhopper.util.DistanceCalc, com.graphhopper.reader.dem.ElevationProvider)
+    {
+        com.graphhopper.util.DistanceCalc distCalc;
+        byte $stack42;
+        com.graphhopper.reader.dem.ElevationProvider elevation;
+        boolean $stack35, $stack37, exact, $stack56, $stack64, $stack65;
+        com.graphhopper.util.PointList input, $u0;
+        long $stack41;
+        int $stack34, $stack36, nodes, segments, i, segment, $i0;
+        double thisLat, thisLon, thisEle, segmentLength, maxDistance, $stack40, $stack50, $stack51, ratio, $stack52, $stack53, $stack54, $stack55, $stack62, lastLat, lastLon, lastEle, lat, lon;
+        com.graphhopper.util.shapes.GHPoint point;
+
+        input := @parameter0: com.graphhopper.util.PointList;
+
+        maxDistance := @parameter1: double;
+
+        distCalc := @parameter2: com.graphhopper.util.DistanceCalc;
+
+        elevation := @parameter3: com.graphhopper.reader.dem.ElevationProvider;
+
+        $u0 = new com.graphhopper.util.PointList;
+
+        $stack34 = virtualinvoke input.<com.graphhopper.util.PointList: int size()>();
+
+        $stack36 = $stack34 * 2;
+
+        $stack35 = virtualinvoke input.<com.graphhopper.util.PointList: boolean is3D()>();
+
+        specialinvoke $u0.<com.graphhopper.util.PointList: void <init>(int,boolean)>($stack36, $stack35);
+
+        $stack37 = virtualinvoke input.<com.graphhopper.util.PointList: boolean isEmpty()>();
+
+        if $stack37 == false goto label01;
+
+        return $u0;
+
+     label01:
+        nodes = virtualinvoke input.<com.graphhopper.util.PointList: int size()>();
+
+        lastLat = virtualinvoke input.<com.graphhopper.util.PointList: double getLat(int)>(0);
+
+        lastLon = virtualinvoke input.<com.graphhopper.util.PointList: double getLon(int)>(0);
+
+        lastEle = virtualinvoke input.<com.graphhopper.util.PointList: double getEle(int)>(0);
+
+        i = 0;
+
+     label02:
+        if i >= nodes goto label11;
+
+        thisLat = virtualinvoke input.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        thisLon = virtualinvoke input.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        thisEle = virtualinvoke input.<com.graphhopper.util.PointList: double getEle(int)>(i);
+
+        if i <= 0 goto label10;
+
+        segmentLength = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: double calcDist3D(double,double,double,double,double,double)>(lastLat, lastLon, lastEle, thisLat, thisLon, thisEle);
+
+        $stack40 = segmentLength / maxDistance;
+
+        $stack41 = staticinvoke <java.lang.Math: long round(double)>($stack40);
+
+        segments = (int) $stack41;
+
+        $stack42 = segmentLength cmpl 27798.73166113968;
+
+        $i0 = (int) $stack42;
+
+        if $i0 > 0 goto label03;
+
+        $stack64 = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: boolean isCrossBoundary(double,double)>(lastLon, thisLon);
+
+        if $stack64 == false goto label04;
+
+     label03:
+        $stack65 = 1;
+
+        goto label05;
+
+     label04:
+        $stack65 = 0;
+
+     label05:
+        exact = $stack65;
+
+        segment = 1;
+
+     label06:
+        if segment >= segments goto label10;
+
+        $stack51 = (double) segment;
+
+        $stack50 = (double) segments;
+
+        ratio = $stack51 / $stack50;
+
+        if exact == false goto label07;
+
+        point = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: com.graphhopper.util.shapes.GHPoint intermediatePoint(double,double,double,double,double)>(ratio, lastLat, lastLon, thisLat, thisLon);
+
+        lat = virtualinvoke point.<com.graphhopper.util.shapes.GHPoint: double getLat()>();
+
+        lon = virtualinvoke point.<com.graphhopper.util.shapes.GHPoint: double getLon()>();
+
+        goto label08;
+
+     label07:
+        $stack52 = thisLat - lastLat;
+
+        $stack53 = $stack52 * ratio;
+
+        lat = lastLat + $stack53;
+
+        $stack54 = thisLon - lastLon;
+
+        $stack55 = $stack54 * ratio;
+
+        lon = lastLon + $stack55;
+
+     label08:
+        $stack62 = interfaceinvoke elevation.<com.graphhopper.reader.dem.ElevationProvider: double getEle(double,double)>(lat, lon);
+
+        $stack56 = staticinvoke <java.lang.Double: boolean isNaN(double)>($stack62);
+
+        if $stack56 != 0 goto label09;
+
+        virtualinvoke $u0.<com.graphhopper.util.PointList: void add(double,double,double)>(lat, lon, $stack62);
+
+     label09:
+        segment = segment + 1;
+
+        goto label06;
+
+     label10:
+        virtualinvoke $u0.<com.graphhopper.util.PointList: void add(double,double,double)>(thisLat, thisLon, thisEle);
+
+        lastLat = thisLat;
+
+        lastLon = thisLon;
+
+        lastEle = thisEle;
+
+        i = i + 1;
+
+        goto label02;
+
+     label11:
+        return $u0;
+    }

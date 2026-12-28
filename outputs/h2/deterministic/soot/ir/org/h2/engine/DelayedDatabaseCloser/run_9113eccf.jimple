@@ -1,0 +1,94 @@
+    public void run()
+    {
+        java.lang.Throwable $stack13;
+        org.h2.message.Trace $stack15;
+        long $stack8;
+        java.lang.RuntimeException $stack14;
+        java.lang.Exception $stack16;
+        org.h2.engine.DelayedDatabaseCloser this;
+        org.h2.engine.Database $stack7;
+        int $stack5, $stack9, $stack10;
+        java.lang.Object $stack6, $stack11;
+        java.lang.ref.WeakReference ref, $stack18;
+
+        this := @this: org.h2.engine.DelayedDatabaseCloser;
+
+     label01:
+        $stack5 = this.<org.h2.engine.DelayedDatabaseCloser: int delayInMillis>;
+
+        if $stack5 <= 0 goto label08;
+
+     label02:
+        $stack8 = (long) 100;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>($stack8);
+
+        $stack9 = this.<org.h2.engine.DelayedDatabaseCloser: int delayInMillis>;
+
+        $stack10 = $stack9 - 100;
+
+        this.<org.h2.engine.DelayedDatabaseCloser: int delayInMillis> = $stack10;
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack16 := @caughtexception;
+
+     label05:
+        $stack18 = this.<org.h2.engine.DelayedDatabaseCloser: java.lang.ref.WeakReference databaseRef>;
+
+        if $stack18 == null goto label06;
+
+        $stack11 = virtualinvoke $stack18.<java.lang.ref.WeakReference: java.lang.Object get()>();
+
+        if $stack11 != null goto label07;
+
+     label06:
+        return;
+
+     label07:
+        goto label01;
+
+     label08:
+        ref = this.<org.h2.engine.DelayedDatabaseCloser: java.lang.ref.WeakReference databaseRef>;
+
+        if ref == null goto label15;
+
+        $stack6 = virtualinvoke ref.<java.lang.ref.WeakReference: java.lang.Object get()>();
+
+        $stack7 = (org.h2.engine.Database) $stack6;
+
+        if $stack7 == null goto label15;
+
+     label09:
+        virtualinvoke $stack7.<org.h2.engine.Database: void close()>();
+
+     label10:
+        goto label15;
+
+     label11:
+        $stack14 := @caughtexception;
+
+     label12:
+        $stack15 = this.<org.h2.engine.DelayedDatabaseCloser: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack15.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack14, "could not close the database");
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack13 := @caughtexception;
+
+        virtualinvoke $stack14.<java.lang.RuntimeException: void addSuppressed(java.lang.Throwable)>($stack13);
+
+        throw $stack14;
+
+     label15:
+        return;
+
+        catch java.lang.Exception from label02 to label03 with label04;
+        catch java.lang.RuntimeException from label09 to label10 with label11;
+        catch java.lang.Throwable from label12 to label13 with label14;
+    }

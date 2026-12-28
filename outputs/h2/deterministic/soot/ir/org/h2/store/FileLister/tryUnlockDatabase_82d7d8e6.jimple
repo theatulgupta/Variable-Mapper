@@ -1,0 +1,153 @@
+    public static void tryUnlockDatabase(java.util.List, java.lang.String) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack27, $stack28;
+        org.h2.store.FileLockMethod $stack23;
+        java.lang.String[] $stack25;
+        org.h2.message.DbException $stack30;
+        java.nio.channels.FileLock lock_2;
+        java.sql.SQLException $stack20, $stack26, $stack31;
+        org.h2.store.FileLock $stack21;
+        int $stack14, $stack15, $stack16;
+        java.lang.String fileName, $stack13, $stack17, message, lock_1;
+        boolean $stack8, $stack10, $stack11, $stack18;
+        org.h2.message.TraceSystem $stack22;
+        java.util.Iterator l2;
+        org.h2.store.fs.FilePath $stack19;
+        java.lang.Exception $stack24;
+        java.util.List files;
+        java.lang.Object $stack9;
+        java.nio.channels.FileChannel e;
+
+        files := @parameter0: java.util.List;
+
+        message := @parameter1: java.lang.String;
+
+        l2 = interfaceinvoke files.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack8 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack8 == false goto label18;
+
+        $stack9 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        fileName = (java.lang.String) $stack9;
+
+        $stack10 = virtualinvoke fileName.<java.lang.String: boolean endsWith(java.lang.String)>(".lock.db");
+
+        if $stack10 == false goto label06;
+
+        $stack21 = new org.h2.store.FileLock;
+
+        $stack22 = new org.h2.message.TraceSystem;
+
+        specialinvoke $stack22.<org.h2.message.TraceSystem: void <init>(java.lang.String)>(null);
+
+        specialinvoke $stack21.<org.h2.store.FileLock: void <init>(org.h2.message.TraceSystem,java.lang.String,int)>($stack22, fileName, 1000);
+
+     label02:
+        $stack23 = <org.h2.store.FileLockMethod: org.h2.store.FileLockMethod FILE>;
+
+        virtualinvoke $stack21.<org.h2.store.FileLock: void lock(org.h2.store.FileLockMethod)>($stack23);
+
+        virtualinvoke $stack21.<org.h2.store.FileLock: void unlock()>();
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack30 := @caughtexception;
+
+        $stack31 = staticinvoke <org.h2.message.DbException: java.sql.SQLException getJdbcSQLException(int,java.lang.String)>(90133, message);
+
+        throw $stack31;
+
+     label05:
+        goto label17;
+
+     label06:
+        $stack11 = virtualinvoke fileName.<java.lang.String: boolean endsWith(java.lang.String)>(".mv.db");
+
+        if $stack11 == false goto label17;
+
+        lock_1 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String toRealPath(java.lang.String)>(fileName);
+
+        $stack15 = virtualinvoke lock_1.<java.lang.String: int length()>();
+
+        $stack13 = ".mv.db";
+
+        $stack14 = virtualinvoke $stack13.<java.lang.String: int length()>();
+
+        $stack16 = $stack15 - $stack14;
+
+        $stack17 = virtualinvoke lock_1.<java.lang.String: java.lang.String substring(int,int)>(0, $stack16);
+
+        $stack18 = staticinvoke <org.h2.engine.Engine: boolean isOpen(java.lang.String)>($stack17);
+
+        if $stack18 == false goto label07;
+
+        $stack20 = staticinvoke <org.h2.message.DbException: java.sql.SQLException getJdbcSQLException(int,java.lang.String)>(90133, message);
+
+        throw $stack20;
+
+     label07:
+        $stack19 = staticinvoke <org.h2.store.fs.FilePath: org.h2.store.fs.FilePath get(java.lang.String)>(fileName);
+
+        e = virtualinvoke $stack19.<org.h2.store.fs.FilePath: java.nio.channels.FileChannel open(java.lang.String)>("r");
+
+     label08:
+        lock_2 = virtualinvoke e.<java.nio.channels.FileChannel: java.nio.channels.FileLock tryLock(long,long,boolean)>(0L, 9223372036854775807L, 1);
+
+        virtualinvoke lock_2.<java.nio.channels.FileLock: void release()>();
+
+     label09:
+        if e == null goto label15;
+
+        virtualinvoke e.<java.nio.channels.FileChannel: void close()>();
+
+        goto label15;
+
+     label10:
+        $stack28 := @caughtexception;
+
+        if e == null goto label14;
+
+     label11:
+        virtualinvoke e.<java.nio.channels.FileChannel: void close()>();
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack27 := @caughtexception;
+
+        virtualinvoke $stack28.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack27);
+
+     label14:
+        throw $stack28;
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack24 := @caughtexception;
+
+        $stack25 = newarray (java.lang.String)[1];
+
+        $stack25[0] = message;
+
+        $stack26 = staticinvoke <org.h2.message.DbException: java.sql.SQLException getJdbcSQLException(int,java.lang.Throwable,java.lang.String[])>(90133, $stack24, $stack25);
+
+        throw $stack26;
+
+     label17:
+        goto label01;
+
+     label18:
+        return;
+
+        catch org.h2.message.DbException from label02 to label03 with label04;
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.lang.Exception from label07 to label15 with label16;
+    }

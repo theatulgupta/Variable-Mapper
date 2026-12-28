@@ -1,0 +1,122 @@
+    private synchronized void markHigher(java.util.List, java.lang.management.ThreadInfo)
+    {
+        java.lang.management.ThreadInfo threadInfo;
+        java.util.Map $stack15, $stack20, oldMap, $stack40, map;
+        org.h2.util.AbbaLockingDetector this;
+        boolean $stack25, $stack33, foundDeadLock;
+        java.util.Set $stack32, $stack37;
+        java.util.List lockOrder;
+        int $stack12, $stack13, i, $stack17, $stack18;
+        java.lang.String topLock, olderLock, e, deadlockType, $stack35, $stack36, oldException;
+        java.util.WeakHashMap $stack39;
+        java.io.PrintStream $stack34;
+        java.lang.Object $stack14, $stack16, $stack19, $stack21, $stack30;
+
+        this := @this: org.h2.util.AbbaLockingDetector;
+
+        lockOrder := @parameter0: java.util.List;
+
+        threadInfo := @parameter1: java.lang.management.ThreadInfo;
+
+        $stack12 = interfaceinvoke lockOrder.<java.util.List: int size()>();
+
+        $stack13 = $stack12 - 1;
+
+        $stack14 = interfaceinvoke lockOrder.<java.util.List: java.lang.Object get(int)>($stack13);
+
+        topLock = (java.lang.String) $stack14;
+
+        $stack15 = this.<org.h2.util.AbbaLockingDetector: java.util.Map lockOrdering>;
+
+        $stack16 = interfaceinvoke $stack15.<java.util.Map: java.lang.Object get(java.lang.Object)>(topLock);
+
+        map = (java.util.Map) $stack16;
+
+        if map != null goto label1;
+
+        $stack39 = new java.util.WeakHashMap;
+
+        specialinvoke $stack39.<java.util.WeakHashMap: void <init>()>();
+
+        map = $stack39;
+
+        $stack40 = this.<org.h2.util.AbbaLockingDetector: java.util.Map lockOrdering>;
+
+        interfaceinvoke $stack40.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>(topLock, $stack39);
+
+     label1:
+        oldException = null;
+
+        i = 0;
+
+     label2:
+        $stack17 = interfaceinvoke lockOrder.<java.util.List: int size()>();
+
+        $stack18 = $stack17 - 1;
+
+        if i >= $stack18 goto label6;
+
+        $stack19 = interfaceinvoke lockOrder.<java.util.List: java.lang.Object get(int)>(i);
+
+        olderLock = (java.lang.String) $stack19;
+
+        $stack20 = this.<org.h2.util.AbbaLockingDetector: java.util.Map lockOrdering>;
+
+        $stack21 = interfaceinvoke $stack20.<java.util.Map: java.lang.Object get(java.lang.Object)>(olderLock);
+
+        oldMap = (java.util.Map) $stack21;
+
+        foundDeadLock = 0;
+
+        if oldMap == null goto label3;
+
+        $stack30 = interfaceinvoke oldMap.<java.util.Map: java.lang.Object get(java.lang.Object)>(topLock);
+
+        e = (java.lang.String) $stack30;
+
+        if e == null goto label3;
+
+        foundDeadLock = 1;
+
+        deadlockType = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(topLock, olderLock) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 \u0001");
+
+        $stack32 = this.<org.h2.util.AbbaLockingDetector: java.util.Set knownDeadlocks>;
+
+        $stack33 = interfaceinvoke $stack32.<java.util.Set: boolean contains(java.lang.Object)>(deadlockType);
+
+        if $stack33 != 0 goto label3;
+
+        $stack34 = <java.lang.System: java.io.PrintStream out>;
+
+        $stack35 = staticinvoke <org.h2.util.AbbaLockingDetector: java.lang.String getStackTraceForThread(java.lang.management.ThreadInfo)>(threadInfo);
+
+        $stack36 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(topLock, olderLock, $stack35, e) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 synchronized after \n \u0001, but in the past before\nAFTER\n\u0001BEFORE\n\u0001");
+
+        virtualinvoke $stack34.<java.io.PrintStream: void println(java.lang.String)>($stack36);
+
+        $stack37 = this.<org.h2.util.AbbaLockingDetector: java.util.Set knownDeadlocks>;
+
+        interfaceinvoke $stack37.<java.util.Set: boolean add(java.lang.Object)>(deadlockType);
+
+     label3:
+        if foundDeadLock != 0 goto label5;
+
+        $stack25 = interfaceinvoke map.<java.util.Map: boolean containsKey(java.lang.Object)>(olderLock);
+
+        if $stack25 != 0 goto label5;
+
+        if oldException != null goto label4;
+
+        oldException = staticinvoke <org.h2.util.AbbaLockingDetector: java.lang.String getStackTraceForThread(java.lang.management.ThreadInfo)>(threadInfo);
+
+     label4:
+        interfaceinvoke map.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>(olderLock, oldException);
+
+     label5:
+        i = i + 1;
+
+        goto label2;
+
+     label6:
+        return;
+    }

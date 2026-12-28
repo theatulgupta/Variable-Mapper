@@ -1,0 +1,177 @@
+    public org.h2.result.ResultInterface getCrossReference(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
+    {
+        org.h2.message.DbException $stack44, $stack45;
+        org.h2.schema.Schema s, pkSchema, $stack39;
+        int[] $stack26;
+        org.h2.engine.Database db;
+        boolean $stack19, $stack20, $stack37, $stack38, $stack24, $stack31;
+        org.h2.constraint.ConstraintReferential fk;
+        java.util.Collection $stack23;
+        org.h2.result.SortOrder $stack25;
+        org.h2.engine.SessionLocal $stack21, $stack27, $stack29;
+        org.h2.constraint.Constraint$Type $stack34, $stack35;
+        org.h2.jdbc.meta.DatabaseMetaLocal this;
+        java.lang.Iterable $stack30;
+        org.h2.result.SimpleResult result;
+        java.lang.String primaryTable, foreignTable, primaryCatalog, foreignCatalog, $stack22, foreignSchema, $stack36, primarySchema, $stack40, $stack41;
+        org.h2.table.Table t, fkTable, pkTable;
+        org.h2.value.Value catalogValue;
+        java.util.Iterator l10, l13;
+        java.lang.Object $stack28, $stack33;
+        org.h2.constraint.Constraint constraint;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLocal;
+
+        primaryCatalog := @parameter0: java.lang.String;
+
+        primarySchema := @parameter1: java.lang.String;
+
+        primaryTable := @parameter2: java.lang.String;
+
+        foreignCatalog := @parameter3: java.lang.String;
+
+        foreignSchema := @parameter4: java.lang.String;
+
+        foreignTable := @parameter5: java.lang.String;
+
+        if primaryTable != null goto label01;
+
+        $stack45 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("primaryTable", null);
+
+        throw $stack45;
+
+     label01:
+        if foreignTable != null goto label02;
+
+        $stack44 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("foreignTable", null);
+
+        throw $stack44;
+
+     label02:
+        result = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.result.SimpleResult initCrossReferenceResult()>();
+
+        $stack19 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: boolean checkCatalogName(java.lang.String)>(primaryCatalog);
+
+        if $stack19 == false goto label03;
+
+        $stack20 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: boolean checkCatalogName(java.lang.String)>(foreignCatalog);
+
+        if $stack20 != 0 goto label04;
+
+     label03:
+        return result;
+
+     label04:
+        $stack21 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        db = virtualinvoke $stack21.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack22 = virtualinvoke db.<org.h2.engine.Database: java.lang.String getShortName()>();
+
+        catalogValue = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack22);
+
+        $stack23 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: java.util.Collection getSchemas(java.lang.String)>(foreignSchema);
+
+        l10 = interfaceinvoke $stack23.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label05:
+        $stack24 = interfaceinvoke l10.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label13;
+
+        $stack28 = interfaceinvoke l10.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (org.h2.schema.Schema) $stack28;
+
+        $stack29 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        t = virtualinvoke s.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack29, foreignTable);
+
+        if t != null goto label06;
+
+        goto label05;
+
+     label06:
+        $stack30 = virtualinvoke t.<org.h2.table.Table: java.lang.Iterable getConstraints()>();
+
+        l13 = interfaceinvoke $stack30.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label07:
+        $stack31 = interfaceinvoke l13.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack31 == false goto label12;
+
+        $stack33 = interfaceinvoke l13.<java.util.Iterator: java.lang.Object next()>();
+
+        constraint = (org.h2.constraint.Constraint) $stack33;
+
+        $stack35 = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.constraint.Constraint$Type getConstraintType()>();
+
+        $stack34 = <org.h2.constraint.Constraint$Type: org.h2.constraint.Constraint$Type REFERENTIAL>;
+
+        if $stack35 == $stack34 goto label08;
+
+        goto label07;
+
+     label08:
+        fk = (org.h2.constraint.ConstraintReferential) constraint;
+
+        fkTable = virtualinvoke fk.<org.h2.constraint.ConstraintReferential: org.h2.table.Table getTable()>();
+
+        if fkTable == t goto label09;
+
+        goto label07;
+
+     label09:
+        pkTable = virtualinvoke fk.<org.h2.constraint.ConstraintReferential: org.h2.table.Table getRefTable()>();
+
+        $stack36 = virtualinvoke pkTable.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack37 = virtualinvoke db.<org.h2.engine.Database: boolean equalsIdentifiers(java.lang.String,java.lang.String)>($stack36, primaryTable);
+
+        if $stack37 != 0 goto label10;
+
+        goto label07;
+
+     label10:
+        pkSchema = virtualinvoke pkTable.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack38 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: boolean checkSchema(java.lang.String,org.h2.schema.Schema)>(primarySchema, pkSchema);
+
+        if $stack38 != 0 goto label11;
+
+        goto label07;
+
+     label11:
+        $stack41 = virtualinvoke pkSchema.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack39 = virtualinvoke fkTable.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack40 = virtualinvoke $stack39.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: void addCrossReferenceResult(org.h2.result.SimpleResult,org.h2.value.Value,java.lang.String,org.h2.table.Table,java.lang.String,org.h2.table.Table,org.h2.constraint.ConstraintReferential)>(result, catalogValue, $stack41, pkTable, $stack40, fkTable, fk);
+
+        goto label07;
+
+     label12:
+        goto label05;
+
+     label13:
+        $stack25 = new org.h2.result.SortOrder;
+
+        $stack27 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        $stack26 = newarray (int)[3];
+
+        $stack26[0] = 5;
+
+        $stack26[1] = 6;
+
+        $stack26[2] = 8;
+
+        specialinvoke $stack25.<org.h2.result.SortOrder: void <init>(org.h2.engine.SessionLocal,int[])>($stack27, $stack26);
+
+        virtualinvoke result.<org.h2.result.SimpleResult: void sortRows(java.util.Comparator)>($stack25);
+
+        return result;
+    }

@@ -1,0 +1,201 @@
+    private org.h2.value.Value readArrayBinary(java.io.DataInputStream, int) throws java.io.IOException
+    {
+        org.h2.message.DbException $stack18, $stack46, $stack56;
+        java.lang.Integer $stack17, $stack55;
+        byte $stack23, $stack26;
+        int[] items;
+        java.lang.Long $stack45;
+        org.h2.engine.SessionLocal $stack27, $stack32, $stack39;
+        java.io.DataInputStream in;
+        long $stack22, $stack25, $stack51, total;
+        int dimensions, elementOid, $stack19, paramLen, $stack20, $stack21, $stack24, $stack29, $stack31, $stack36, $stack47, $stack49, $stack50, $stack54, i_1, i_2, count, i_3, i_4, $i0, $i1, $i2;
+        org.h2.value.Value $stack42;
+        org.h2.value.ValueArray $stack28, $stack33, $stack41;
+        org.h2.server.pg.PgServerThread this;
+        org.h2.value.Value[] nested, group, $stack40, flat;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        in := @parameter0: java.io.DataInputStream;
+
+        paramLen := @parameter1: int;
+
+        dimensions = virtualinvoke in.<java.io.DataInputStream: int readInt()>();
+
+        virtualinvoke in.<java.io.DataInputStream: int readInt()>();
+
+        elementOid = virtualinvoke in.<java.io.DataInputStream: int readInt()>();
+
+        if dimensions < 0 goto label01;
+
+        if dimensions <= 6 goto label02;
+
+     label01:
+        $stack17 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(dimensions);
+
+        $stack18 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("array dimensions", $stack17);
+
+        throw $stack18;
+
+     label02:
+        items = newarray (int)[dimensions];
+
+        total = 1L;
+
+        i_1 = 0;
+
+     label03:
+        if i_1 >= dimensions goto label05;
+
+        $stack47 = virtualinvoke in.<java.io.DataInputStream: int readInt()>();
+
+        items[i_1] = $stack47;
+
+        virtualinvoke in.<java.io.DataInputStream: int readInt()>();
+
+        $stack49 = items[i_1];
+
+        if $stack49 >= 0 goto label04;
+
+        $stack54 = items[i_1];
+
+        $stack55 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack54);
+
+        $stack56 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("array size", $stack55);
+
+        throw $stack56;
+
+     label04:
+        $stack50 = items[i_1];
+
+        $stack51 = (long) $stack50;
+
+        total = total * $stack51;
+
+        i_1 = i_1 + 1;
+
+        goto label03;
+
+     label05:
+        $stack19 = 8 * dimensions;
+
+        i_1 = 12 + $stack19;
+
+        $stack20 = paramLen - i_1;
+
+        $stack21 = $stack20 >> 2;
+
+        $stack22 = (long) $stack21;
+
+        $stack23 = total cmp $stack22;
+
+        $i0 = (int) $stack23;
+
+        if $i0 <= 0 goto label06;
+
+        $stack45 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(total);
+
+        $stack46 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("array size", $stack45);
+
+        throw $stack46;
+
+     label06:
+        $stack24 = (int) total;
+
+        flat = newarray (org.h2.value.Value)[$stack24];
+
+        i_2 = 0;
+
+     label07:
+        $stack25 = (long) i_2;
+
+        $stack26 = $stack25 cmp total;
+
+        $i1 = (int) $stack26;
+
+        if $i1 >= 0 goto label08;
+
+        $stack42 = staticinvoke <org.h2.server.pg.PgServerThread: org.h2.value.Value readArrayBinaryElement(java.io.DataInputStream,int)>(in, elementOid);
+
+        flat[i_2] = $stack42;
+
+        i_2 = i_2 + 1;
+
+        goto label07;
+
+     label08:
+        if dimensions != 0 goto label09;
+
+        $stack40 = newarray (org.h2.value.Value)[0];
+
+        $stack39 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack41 = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.Value[],org.h2.engine.CastDataProvider)>($stack40, $stack39);
+
+        return $stack41;
+
+     label09:
+        i_2 = dimensions - 2;
+
+     label10:
+        if i_2 < 0 goto label15;
+
+        count = 1;
+
+        i_3 = 0;
+
+     label11:
+        if i_3 > i_2 goto label12;
+
+        $stack36 = items[i_3];
+
+        count = count * $stack36;
+
+        i_3 = i_3 + 1;
+
+        goto label11;
+
+     label12:
+        $stack29 = lengthof flat;
+
+        i_3 = $stack29 / count;
+
+        nested = newarray (org.h2.value.Value)[count];
+
+        i_4 = 0;
+
+     label13:
+        if i_4 >= count goto label14;
+
+        group = newarray (org.h2.value.Value)[i_3];
+
+        $stack31 = i_4 * i_3;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(flat, $stack31, group, 0, i_3);
+
+        $stack32 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack33 = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.Value[],org.h2.engine.CastDataProvider)>(group, $stack32);
+
+        nested[i_4] = $stack33;
+
+        i_4 = i_4 + 1;
+
+        goto label13;
+
+     label14:
+        flat = nested;
+
+        $i2 = (int) -1;
+
+        i_2 = i_2 + $i2;
+
+        goto label10;
+
+     label15:
+        $stack27 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack28 = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.Value[],org.h2.engine.CastDataProvider)>(flat, $stack27);
+
+        return $stack28;
+    }

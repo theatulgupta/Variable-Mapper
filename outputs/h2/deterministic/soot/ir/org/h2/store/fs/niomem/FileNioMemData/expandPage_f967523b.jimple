@@ -1,0 +1,76 @@
+    private java.nio.ByteBuffer expandPage(int)
+    {
+        java.lang.Throwable $stack24;
+        org.h2.store.fs.niomem.FileNioMemData this;
+        java.util.concurrent.atomic.AtomicReference $stack7, $stack14;
+        java.nio.ByteBuffer d, out, $stack12;
+        java.util.concurrent.atomic.AtomicReference[] $stack6, $stack13;
+        int page, $stack9, $stack11;
+        java.lang.Object $stack8;
+
+        this := @this: org.h2.store.fs.niomem.FileNioMemData;
+
+        page := @parameter0: int;
+
+        $stack6 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        $stack7 = $stack6[page];
+
+        $stack8 = virtualinvoke $stack7.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        d = (java.nio.ByteBuffer) $stack8;
+
+        $stack9 = virtualinvoke d.<java.nio.ByteBuffer: int capacity()>();
+
+        if $stack9 != 65536 goto label1;
+
+        return d;
+
+     label1:
+        entermonitor d;
+
+     label2:
+        $stack11 = virtualinvoke d.<java.nio.ByteBuffer: int capacity()>();
+
+        if $stack11 != 65536 goto label4;
+
+        exitmonitor d;
+
+     label3:
+        return d;
+
+     label4:
+        out = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocateDirect(int)>(65536);
+
+        $stack12 = <org.h2.store.fs.niomem.FileNioMemData: java.nio.ByteBuffer COMPRESSED_EMPTY_BLOCK>;
+
+        if d == $stack12 goto label5;
+
+        virtualinvoke d.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(0);
+
+        staticinvoke <org.h2.compress.CompressLZF: void expand(java.nio.ByteBuffer,java.nio.ByteBuffer)>(d, out);
+
+     label5:
+        $stack13 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        $stack14 = $stack13[page];
+
+        virtualinvoke $stack14.<java.util.concurrent.atomic.AtomicReference: boolean compareAndSet(java.lang.Object,java.lang.Object)>(d, out);
+
+        exitmonitor d;
+
+     label6:
+        return out;
+
+     label7:
+        $stack24 := @caughtexception;
+
+        exitmonitor d;
+
+     label8:
+        throw $stack24;
+
+        catch java.lang.Throwable from label2 to label3 with label7;
+        catch java.lang.Throwable from label4 to label6 with label7;
+        catch java.lang.Throwable from label7 to label8 with label7;
+    }

@@ -1,0 +1,53 @@
+    protected void compactStore(int, long, int, org.h2.mvstore.MVStore)
+    {
+        long maxCompactTime, $stack8, $stack9, stopAt, $stack11, $stack12, $stack13;
+        org.h2.mvstore.MVStore mvStore;
+        byte $stack14;
+        int thresholdFillRate, maxWriteSize, $i0;
+        org.h2.mvstore.RandomAccessStore this;
+        boolean $stack10;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        thresholdFillRate := @parameter0: int;
+
+        maxCompactTime := @parameter1: long;
+
+        maxWriteSize := @parameter2: int;
+
+        mvStore := @parameter3: org.h2.mvstore.MVStore;
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void setRetentionTime(int)>(0);
+
+        $stack9 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack8 = maxCompactTime * 1000000L;
+
+        stopAt = $stack9 + $stack8;
+
+     label1:
+        $stack10 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean compact(int,int)>(thresholdFillRate, maxWriteSize);
+
+        if $stack10 == false goto label2;
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void sync()>();
+
+        $stack11 = (long) maxWriteSize;
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void compactMoveChunks(int,long,org.h2.mvstore.MVStore)>(thresholdFillRate, $stack11, mvStore);
+
+        $stack12 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack13 = $stack12 - stopAt;
+
+        $stack14 = $stack13 cmp 0L;
+
+        $i0 = (int) $stack14;
+
+        if $i0 <= 0 goto label1;
+
+        goto label2;
+
+     label2:
+        return;
+    }

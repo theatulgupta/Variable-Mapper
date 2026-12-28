@@ -1,0 +1,107 @@
+    private static org.h2.value.ValueClob createTemporary(org.h2.store.DataHandler, java.io.Reader, long) throws java.io.IOException
+    {
+        java.lang.Throwable $stack30, $stack31;
+        byte[] data;
+        org.h2.value.ValueClob $stack28;
+        org.h2.store.FileStore tempFile;
+        long remaining, $stack18, $stack19, octetLength, charLength;
+        org.h2.store.FileStoreOutputStream $stack14;
+        java.nio.charset.Charset $stack16;
+        org.h2.store.DataHandler handler;
+        int $stack17, $stack22, $stack26;
+        java.lang.String fileName, $stack15;
+        java.io.Reader in;
+        char[] buff;
+        org.h2.value.lob.LobDataFile $stack29;
+
+        handler := @parameter0: org.h2.store.DataHandler;
+
+        in := @parameter1: java.io.Reader;
+
+        remaining := @parameter2: long;
+
+        fileName = staticinvoke <org.h2.value.ValueLob: java.lang.String createTempLobFileName(org.h2.store.DataHandler)>(handler);
+
+        tempFile = interfaceinvoke handler.<org.h2.store.DataHandler: org.h2.store.FileStore openFile(java.lang.String,java.lang.String,boolean)>(fileName, "rw", 0);
+
+        virtualinvoke tempFile.<org.h2.store.FileStore: void autoDelete()>();
+
+        octetLength = 0L;
+
+        charLength = 0L;
+
+        $stack14 = new org.h2.store.FileStoreOutputStream;
+
+        specialinvoke $stack14.<org.h2.store.FileStoreOutputStream: void <init>(org.h2.store.FileStore,java.lang.String)>(tempFile, null);
+
+     label01:
+        buff = newarray (char)[4096];
+
+     label02:
+        $stack22 = staticinvoke <org.h2.value.ValueLob: int getBufferSize(org.h2.store.DataHandler,long)>(handler, remaining);
+
+        $stack26 = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.Reader,char[],int)>(in, buff, $stack22);
+
+        if $stack26 != 0 goto label03;
+
+        goto label04;
+
+     label03:
+        $stack15 = new java.lang.String;
+
+        specialinvoke $stack15.<java.lang.String: void <init>(char[],int,int)>(buff, 0, $stack26);
+
+        $stack16 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        data = virtualinvoke $stack15.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack16);
+
+        virtualinvoke $stack14.<org.h2.store.FileStoreOutputStream: void write(byte[])>(data);
+
+        $stack17 = lengthof data;
+
+        $stack18 = (long) $stack17;
+
+        octetLength = octetLength + $stack18;
+
+        $stack19 = (long) $stack26;
+
+        charLength = charLength + $stack19;
+
+        goto label02;
+
+     label04:
+        virtualinvoke $stack14.<org.h2.store.FileStoreOutputStream: void close()>();
+
+        goto label10;
+
+     label05:
+        $stack31 := @caughtexception;
+
+     label06:
+        virtualinvoke $stack14.<org.h2.store.FileStoreOutputStream: void close()>();
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack30 := @caughtexception;
+
+        virtualinvoke $stack31.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack30);
+
+     label09:
+        throw $stack31;
+
+     label10:
+        $stack28 = new org.h2.value.ValueClob;
+
+        $stack29 = new org.h2.value.lob.LobDataFile;
+
+        specialinvoke $stack29.<org.h2.value.lob.LobDataFile: void <init>(org.h2.store.DataHandler,java.lang.String,org.h2.store.FileStore)>(handler, fileName, tempFile);
+
+        specialinvoke $stack28.<org.h2.value.ValueClob: void <init>(org.h2.value.lob.LobData,long,long)>($stack29, octetLength, charLength);
+
+        return $stack28;
+
+        catch java.lang.Throwable from label01 to label04 with label05;
+        catch java.lang.Throwable from label06 to label07 with label08;
+    }

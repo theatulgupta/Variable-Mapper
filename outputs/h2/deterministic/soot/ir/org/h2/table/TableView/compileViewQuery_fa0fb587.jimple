@@ -1,0 +1,97 @@
+    private org.h2.command.query.Query compileViewQuery(org.h2.engine.SessionLocal, java.lang.String)
+    {
+        java.lang.Throwable $stack28;
+        org.h2.message.DbException $stack11;
+        org.h2.schema.Schema $stack7;
+        org.h2.engine.RightOwner owner;
+        java.lang.String sql;
+        org.h2.table.TableView this;
+        boolean $stack8, nonAdminOwner, $stack9, $stack23, $stack24, $stack24#1_2;
+        org.h2.engine.SessionLocal session;
+        org.h2.command.Prepared $stack18;
+        org.h2.command.query.Query $stack10;
+        org.h2.engine.User $stack22;
+
+        this := @this: org.h2.table.TableView;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        sql := @parameter1: java.lang.String;
+
+        $stack7 = virtualinvoke this.<org.h2.table.TableView: org.h2.schema.Schema getSchema()>();
+
+        owner = virtualinvoke $stack7.<org.h2.schema.Schema: org.h2.engine.RightOwner getOwner()>();
+
+        $stack8 = owner instanceof org.h2.engine.User;
+
+        if $stack8 == false goto label01;
+
+        $stack22 = (org.h2.engine.User) owner;
+
+        $stack23 = virtualinvoke $stack22.<org.h2.engine.User: boolean isAdmin()>();
+
+        if $stack23 != 0 goto label02;
+
+     label01:
+        $stack24#1_2 = 1;
+
+        $stack24 = 1;
+
+        goto label03;
+
+     label02:
+        $stack24#1_2 = 0;
+
+        $stack24 = 0;
+
+     label03:
+        nonAdminOwner = $stack24;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setParsingCreateView(boolean)>(1);
+
+        if $stack24#1_2 == false goto label04;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setCompilingNonAdminView(boolean)>(1);
+
+     label04:
+        $stack18 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.command.Prepared prepare(java.lang.String,boolean,boolean,org.h2.command.QueryScope)>(sql, 0, 0, null);
+
+     label05:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setParsingCreateView(boolean)>(0);
+
+        if nonAdminOwner == false goto label09;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setCompilingNonAdminView(boolean)>(0);
+
+        goto label09;
+
+     label06:
+        $stack28 := @caughtexception;
+
+     label07:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setParsingCreateView(boolean)>(0);
+
+        if nonAdminOwner == false goto label08;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setCompilingNonAdminView(boolean)>(0);
+
+     label08:
+        throw $stack28;
+
+     label09:
+        $stack9 = $stack18 instanceof org.h2.command.query.Query;
+
+        if $stack9 != 0 goto label10;
+
+        $stack11 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int)>(sql, 0);
+
+        throw $stack11;
+
+     label10:
+        $stack10 = (org.h2.command.query.Query) $stack18;
+
+        return $stack10;
+
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch java.lang.Throwable from label06 to label07 with label06;
+    }

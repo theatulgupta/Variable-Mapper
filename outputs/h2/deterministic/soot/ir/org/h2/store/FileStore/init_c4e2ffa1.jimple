@@ -1,0 +1,83 @@
+    public void init()
+    {
+        byte[] magic, buff, salt;
+        org.h2.store.FileStore this;
+        long $stack7;
+        org.h2.message.DbException $stack12, $stack14;
+        java.nio.charset.Charset $stack5;
+        byte $stack8;
+        int $i0;
+        java.lang.String $stack6, $stack11, $stack13;
+        boolean $stack9, $stack10;
+
+        this := @this: org.h2.store.FileStore;
+
+        $stack6 = <org.h2.store.FileStore: java.lang.String HEADER>;
+
+        $stack5 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        magic = virtualinvoke $stack6.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack5);
+
+        $stack7 = virtualinvoke this.<org.h2.store.FileStore: long length()>();
+
+        $stack8 = $stack7 cmp 48L;
+
+        $i0 = (int) $stack8;
+
+        if $i0 >= 0 goto label1;
+
+        this.<org.h2.store.FileStore: boolean checkedWriting> = 0;
+
+        virtualinvoke this.<org.h2.store.FileStore: void writeDirect(byte[],int,int)>(magic, 0, 16);
+
+        salt = virtualinvoke this.<org.h2.store.FileStore: byte[] generateSalt()>();
+
+        virtualinvoke this.<org.h2.store.FileStore: void writeDirect(byte[],int,int)>(salt, 0, 16);
+
+        virtualinvoke this.<org.h2.store.FileStore: void initKey(byte[])>(salt);
+
+        virtualinvoke this.<org.h2.store.FileStore: void write(byte[],int,int)>(magic, 0, 16);
+
+        this.<org.h2.store.FileStore: boolean checkedWriting> = 1;
+
+        goto label3;
+
+     label1:
+        virtualinvoke this.<org.h2.store.FileStore: void seek(long)>(0L);
+
+        buff = newarray (byte)[16];
+
+        virtualinvoke this.<org.h2.store.FileStore: void readFullyDirect(byte[],int,int)>(buff, 0, 16);
+
+        $stack9 = staticinvoke <java.util.Arrays: boolean equals(byte[],byte[])>(buff, magic);
+
+        if $stack9 != 0 goto label2;
+
+        $stack13 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90048, $stack13);
+
+        throw $stack14;
+
+     label2:
+        salt = newarray (byte)[16];
+
+        virtualinvoke this.<org.h2.store.FileStore: void readFullyDirect(byte[],int,int)>(salt, 0, 16);
+
+        virtualinvoke this.<org.h2.store.FileStore: void initKey(byte[])>(salt);
+
+        virtualinvoke this.<org.h2.store.FileStore: void readFully(byte[],int,int)>(buff, 0, 16);
+
+        $stack10 = staticinvoke <java.util.Arrays: boolean equals(byte[],byte[])>(buff, magic);
+
+        if $stack10 != 0 goto label3;
+
+        $stack11 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack12 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90049, $stack11);
+
+        throw $stack12;
+
+     label3:
+        return;
+    }

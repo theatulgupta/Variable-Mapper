@@ -1,0 +1,159 @@
+    public void close() throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack17, $stack18, $stack20, $stack21, $stack22;
+        org.h2.message.DbException $stack23;
+        org.h2.util.CloseWatcher $stack7;
+        java.sql.SQLException $stack19;
+        org.h2.engine.Session session;
+        int $stack24, $stack25;
+        org.h2.jdbc.JdbcConnection this;
+        boolean $stack10, $stack9;
+        java.lang.Exception $stack26;
+        java.sql.Statement $stack8, $stack15;
+
+        this := @this: org.h2.jdbc.JdbcConnection;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void lock()>();
+
+     label01:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void debugCodeCall(java.lang.String)>("close");
+
+        session = this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session>;
+
+        if session != null goto label03;
+
+     label02:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void unlock()>();
+
+        return;
+
+     label03:
+        $stack7 = this.<org.h2.jdbc.JdbcConnection: org.h2.util.CloseWatcher watcher>;
+
+        staticinvoke <org.h2.util.CloseWatcher: void unregister(org.h2.util.CloseWatcher)>($stack7);
+
+        virtualinvoke session.<org.h2.engine.Session: void cancel()>();
+
+        virtualinvoke session.<org.h2.engine.Session: void lock()>();
+
+     label04:
+        $stack8 = this.<org.h2.jdbc.JdbcConnection: java.sql.Statement executingStatement>;
+
+        if $stack8 == null goto label08;
+
+     label05:
+        $stack15 = this.<org.h2.jdbc.JdbcConnection: java.sql.Statement executingStatement>;
+
+        interfaceinvoke $stack15.<java.sql.Statement: void cancel()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack26 := @caughtexception;
+
+     label08:
+        $stack9 = virtualinvoke session.<org.h2.engine.Session: boolean isClosed()>();
+
+        if $stack9 != 0 goto label16;
+
+     label09:
+        $stack10 = virtualinvoke session.<org.h2.engine.Session: boolean hasPendingTransaction()>();
+
+        if $stack10 == false goto label13;
+
+     label10:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void rollbackInternal()>();
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack23 := @caughtexception;
+
+        $stack24 = virtualinvoke $stack23.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack24 == 90067 goto label13;
+
+        $stack25 = virtualinvoke $stack23.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack25 == 90098 goto label13;
+
+        throw $stack23;
+
+     label13:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void closePreparedCommands()>();
+
+     label14:
+        virtualinvoke session.<org.h2.engine.Session: void close()>();
+
+        goto label16;
+
+     label15:
+        $stack22 := @caughtexception;
+
+        virtualinvoke session.<org.h2.engine.Session: void close()>();
+
+        throw $stack22;
+
+     label16:
+        this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session> = null;
+
+        goto label19;
+
+     label17:
+        $stack21 := @caughtexception;
+
+     label18:
+        this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session> = null;
+
+        throw $stack21;
+
+     label19:
+        virtualinvoke session.<org.h2.engine.Session: void unlock()>();
+
+        goto label22;
+
+     label20:
+        $stack20 := @caughtexception;
+
+     label21:
+        virtualinvoke session.<org.h2.engine.Session: void unlock()>();
+
+        throw $stack20;
+
+     label22:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void unlock()>();
+
+        goto label26;
+
+     label23:
+        $stack18 := @caughtexception;
+
+        $stack19 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: java.sql.SQLException logAndConvert(java.lang.Throwable)>($stack18);
+
+        throw $stack19;
+
+     label24:
+        $stack17 := @caughtexception;
+
+     label25:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void unlock()>();
+
+        throw $stack17;
+
+     label26:
+        return;
+
+        catch java.lang.NullPointerException from label05 to label06 with label07;
+        catch java.sql.SQLException from label05 to label06 with label07;
+        catch org.h2.message.DbException from label10 to label11 with label12;
+        catch java.lang.Throwable from label09 to label14 with label15;
+        catch java.lang.Throwable from label08 to label16 with label17;
+        catch java.lang.Throwable from label17 to label18 with label17;
+        catch java.lang.Throwable from label04 to label19 with label20;
+        catch java.lang.Throwable from label20 to label21 with label20;
+        catch java.lang.Throwable from label01 to label02 with label23;
+        catch java.lang.Throwable from label03 to label22 with label23;
+        catch java.lang.Throwable from label23 to label25 with label24;
+    }

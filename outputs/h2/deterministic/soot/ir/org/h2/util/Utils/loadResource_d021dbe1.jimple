@@ -1,0 +1,120 @@
+    private static byte[] loadResource(java.lang.String) throws java.io.IOException
+    {
+        java.lang.Throwable $stack22, $stack23;
+        byte[] l6, $stack19;
+        java.util.zip.ZipInputStream $stack8;
+        java.io.ByteArrayOutputStream $stack14;
+        java.io.IOException $stack20;
+        java.lang.Class $stack7, $stack18;
+        java.lang.String name, entryName;
+        java.util.zip.ZipEntry $stack12;
+        boolean $stack9, $stack10;
+        java.io.InputStream in;
+
+        name := @parameter0: java.lang.String;
+
+        $stack7 = class "Lorg/h2/util/Utils;";
+
+        in = virtualinvoke $stack7.<java.lang.Class: java.io.InputStream getResourceAsStream(java.lang.String)>("data.zip");
+
+        if in != null goto label02;
+
+        $stack18 = class "Lorg/h2/util/Utils;";
+
+        in = virtualinvoke $stack18.<java.lang.Class: java.io.InputStream getResourceAsStream(java.lang.String)>(name);
+
+        if in != null goto label01;
+
+        return null;
+
+     label01:
+        $stack19 = staticinvoke <org.h2.util.IOUtils: byte[] readBytesAndClose(java.io.InputStream,int)>(in, 0);
+
+        return $stack19;
+
+     label02:
+        $stack8 = new java.util.zip.ZipInputStream;
+
+        specialinvoke $stack8.<java.util.zip.ZipInputStream: void <init>(java.io.InputStream)>(in);
+
+     label03:
+        $stack12 = virtualinvoke $stack8.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+        if $stack12 != null goto label04;
+
+        goto label09;
+
+     label04:
+        entryName = virtualinvoke $stack12.<java.util.zip.ZipEntry: java.lang.String getName()>();
+
+        $stack9 = virtualinvoke entryName.<java.lang.String: boolean startsWith(java.lang.String)>("/");
+
+        if $stack9 != 0 goto label05;
+
+        entryName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(entryName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("/\u0001");
+
+     label05:
+        $stack10 = virtualinvoke entryName.<java.lang.String: boolean equals(java.lang.Object)>(name);
+
+        if $stack10 == false goto label08;
+
+        $stack14 = new java.io.ByteArrayOutputStream;
+
+        specialinvoke $stack14.<java.io.ByteArrayOutputStream: void <init>()>();
+
+        staticinvoke <org.h2.util.IOUtils: long copy(java.io.InputStream,java.io.OutputStream)>($stack8, $stack14);
+
+        virtualinvoke $stack8.<java.util.zip.ZipInputStream: void closeEntry()>();
+
+        l6 = virtualinvoke $stack14.<java.io.ByteArrayOutputStream: byte[] toByteArray()>();
+
+     label06:
+        virtualinvoke $stack8.<java.util.zip.ZipInputStream: void close()>();
+
+     label07:
+        return l6;
+
+     label08:
+        virtualinvoke $stack8.<java.util.zip.ZipInputStream: void closeEntry()>();
+
+        goto label03;
+
+     label09:
+        virtualinvoke $stack8.<java.util.zip.ZipInputStream: void close()>();
+
+        goto label15;
+
+     label10:
+        $stack23 := @caughtexception;
+
+     label11:
+        virtualinvoke $stack8.<java.util.zip.ZipInputStream: void close()>();
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack22 := @caughtexception;
+
+        virtualinvoke $stack23.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack22);
+
+     label14:
+        throw $stack23;
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack20 := @caughtexception;
+
+        virtualinvoke $stack20.<java.io.IOException: void printStackTrace()>();
+
+     label17:
+        return null;
+
+        catch java.lang.Throwable from label03 to label06 with label10;
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.io.IOException from label02 to label07 with label16;
+        catch java.io.IOException from label08 to label15 with label16;
+    }

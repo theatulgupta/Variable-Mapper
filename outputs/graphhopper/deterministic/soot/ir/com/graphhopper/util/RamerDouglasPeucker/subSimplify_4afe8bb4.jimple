@@ -1,0 +1,174 @@
+    int subSimplify(com.graphhopper.util.PointList, int, int)
+    {
+        java.lang.IllegalStateException $u0;
+        com.graphhopper.util.DistanceCalc $stack65, $stack43;
+        byte $stack34, $stack48, $stack44;
+        boolean $stack41, $stack42, $stack59, $stack60, $stack61;
+        com.graphhopper.util.PointList points;
+        com.graphhopper.util.RamerDouglasPeucker this;
+        int lastIndex, fromIndex, $stack30, $stack35, indexWithMaxDist, i, lat#30, $i0, $i1, $i2, $i3;
+        java.lang.String $stack40;
+        double $stack31, $stack32, elevationFactor, firstLat, firstLon, firstEle, lastLat, lastLon, lastEle, $stack33, lon, ele, $stack47, $stack62, $stack63, $stack64, maxDist, lat, $stack56;
+
+        this := @this: com.graphhopper.util.RamerDouglasPeucker;
+
+        points := @parameter0: com.graphhopper.util.PointList;
+
+        fromIndex := @parameter1: int;
+
+        lastIndex := @parameter2: int;
+
+        $stack30 = lastIndex - fromIndex;
+
+        if $stack30 >= 2 goto label01;
+
+        return 0;
+
+     label01:
+        $i0 = (int) -1;
+
+        indexWithMaxDist = $i0;
+
+        maxDist = -1.0;
+
+        $stack32 = this.<com.graphhopper.util.RamerDouglasPeucker: double maxDistance>;
+
+        $stack31 = this.<com.graphhopper.util.RamerDouglasPeucker: double elevationMaxDistance>;
+
+        elevationFactor = $stack32 / $stack31;
+
+        firstLat = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(fromIndex);
+
+        firstLon = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(fromIndex);
+
+        firstEle = virtualinvoke points.<com.graphhopper.util.PointList: double getEle(int)>(fromIndex);
+
+        lastLat = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(lastIndex);
+
+        lastLon = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(lastIndex);
+
+        lastEle = virtualinvoke points.<com.graphhopper.util.PointList: double getEle(int)>(lastIndex);
+
+        i = fromIndex + 1;
+
+     label02:
+        if i >= lastIndex goto label07;
+
+        lat = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        $stack41 = staticinvoke <java.lang.Double: boolean isNaN(double)>(lat);
+
+        if $stack41 == false goto label03;
+
+        goto label06;
+
+     label03:
+        lon = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        ele = virtualinvoke points.<com.graphhopper.util.PointList: double getEle(int)>(i);
+
+        $stack42 = virtualinvoke points.<com.graphhopper.util.PointList: boolean is3D()>();
+
+        if $stack42 == false goto label04;
+
+        $stack47 = this.<com.graphhopper.util.RamerDouglasPeucker: double elevationMaxDistance>;
+
+        $stack48 = $stack47 cmpg 1.7976931348623157E308;
+
+        $i1 = (int) $stack48;
+
+        if $i1 >= 0 goto label04;
+
+        $stack59 = staticinvoke <java.lang.Double: boolean isNaN(double)>(firstEle);
+
+        if $stack59 != 0 goto label04;
+
+        $stack60 = staticinvoke <java.lang.Double: boolean isNaN(double)>(lastEle);
+
+        if $stack60 != 0 goto label04;
+
+        $stack61 = staticinvoke <java.lang.Double: boolean isNaN(double)>(ele);
+
+        if $stack61 != 0 goto label04;
+
+        $stack65 = this.<com.graphhopper.util.RamerDouglasPeucker: com.graphhopper.util.DistanceCalc calc>;
+
+        $stack64 = ele * elevationFactor;
+
+        $stack63 = firstEle * elevationFactor;
+
+        $stack62 = lastEle * elevationFactor;
+
+        $stack56 = interfaceinvoke $stack65.<com.graphhopper.util.DistanceCalc: double calcNormalizedEdgeDistance3D(double,double,double,double,double,double,double,double,double)>(lat, lon, $stack64, firstLat, firstLon, $stack63, lastLat, lastLon, $stack62);
+
+        goto label05;
+
+     label04:
+        $stack43 = this.<com.graphhopper.util.RamerDouglasPeucker: com.graphhopper.util.DistanceCalc calc>;
+
+        $stack56 = interfaceinvoke $stack43.<com.graphhopper.util.DistanceCalc: double calcNormalizedEdgeDistance(double,double,double,double,double,double)>(lat, lon, firstLat, firstLon, lastLat, lastLon);
+
+     label05:
+        $stack44 = maxDist cmpg $stack56;
+
+        $i2 = (int) $stack44;
+
+        if $i2 >= 0 goto label06;
+
+        indexWithMaxDist = i;
+
+        maxDist = $stack56;
+
+     label06:
+        i = i + 1;
+
+        goto label02;
+
+     label07:
+        if indexWithMaxDist >= 0 goto label08;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        $stack40 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(fromIndex, lastIndex) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("maximum not found in [\u0001,\u0001]");
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack40);
+
+        throw $u0;
+
+     label08:
+        i = 0;
+
+        $stack33 = this.<com.graphhopper.util.RamerDouglasPeucker: double normedMaxDist>;
+
+        $stack34 = maxDist cmpg $stack33;
+
+        $i3 = (int) $stack34;
+
+        if $i3 >= 0 goto label11;
+
+        lat#30 = fromIndex + 1;
+
+     label09:
+        if lat#30 >= lastIndex goto label10;
+
+        virtualinvoke points.<com.graphhopper.util.PointList: void set(int,double,double,double)>(lat#30, #NaN, #NaN, #NaN);
+
+        i = i + 1;
+
+        lat#30 = lat#30 + 1;
+
+        goto label09;
+
+     label10:
+        goto label12;
+
+     label11:
+        i = virtualinvoke this.<com.graphhopper.util.RamerDouglasPeucker: int subSimplify(com.graphhopper.util.PointList,int,int)>(points, fromIndex, indexWithMaxDist);
+
+        $stack35 = virtualinvoke this.<com.graphhopper.util.RamerDouglasPeucker: int subSimplify(com.graphhopper.util.PointList,int,int)>(points, indexWithMaxDist, lastIndex);
+
+        i = i + $stack35;
+
+     label12:
+        return i;
+    }

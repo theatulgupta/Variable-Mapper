@@ -1,0 +1,137 @@
+    private synchronized void writeFile(java.lang.String, java.lang.Throwable)
+    {
+        java.lang.Throwable t;
+        long $stack27, $stack28;
+        byte $stack29;
+        int $stack5, $stack6, $stack7, $stack8, $stack13, code, $stack23, $stack26, $i0;
+        org.h2.jdbc.JdbcException old#6;
+        java.lang.String s, $stack25, $stack30, $stack31, old;
+        boolean $stack17, $stack20, $stack9, $stack12;
+        org.h2.message.TraceSystem this;
+        java.io.PrintWriter $stack10, $stack14, $stack21, $stack22, $stack11;
+        java.lang.Exception $stack32;
+
+        this := @this: org.h2.message.TraceSystem;
+
+        s := @parameter0: java.lang.String;
+
+        t := @parameter1: java.lang.Throwable;
+
+     label01:
+        $stack5 = this.<org.h2.message.TraceSystem: int checkSize>;
+
+        $stack6 = $stack5 + 1;
+
+        $stack7 = $stack6 % 4096;
+
+        this.<org.h2.message.TraceSystem: int checkSize> = $stack7;
+
+        $stack8 = this.<org.h2.message.TraceSystem: int checkSize>;
+
+        if $stack8 != 0 goto label02;
+
+        virtualinvoke this.<org.h2.message.TraceSystem: void closeWriter()>();
+
+        $stack23 = this.<org.h2.message.TraceSystem: int maxFileSize>;
+
+        if $stack23 <= 0 goto label02;
+
+        $stack25 = this.<org.h2.message.TraceSystem: java.lang.String fileName>;
+
+        $stack28 = staticinvoke <org.h2.store.fs.FileUtils: long size(java.lang.String)>($stack25);
+
+        $stack26 = this.<org.h2.message.TraceSystem: int maxFileSize>;
+
+        $stack27 = (long) $stack26;
+
+        $stack29 = $stack28 cmp $stack27;
+
+        $i0 = (int) $stack29;
+
+        if $i0 <= 0 goto label02;
+
+        $stack30 = this.<org.h2.message.TraceSystem: java.lang.String fileName>;
+
+        old = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack30) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.old");
+
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>(old);
+
+        $stack31 = this.<org.h2.message.TraceSystem: java.lang.String fileName>;
+
+        staticinvoke <org.h2.store.fs.FileUtils: void move(java.lang.String,java.lang.String)>($stack31, old);
+
+     label02:
+        $stack9 = virtualinvoke this.<org.h2.message.TraceSystem: boolean openWriter()>();
+
+        if $stack9 != 0 goto label04;
+
+     label03:
+        return;
+
+     label04:
+        $stack10 = this.<org.h2.message.TraceSystem: java.io.PrintWriter printWriter>;
+
+        virtualinvoke $stack10.<java.io.PrintWriter: void println(java.lang.String)>(s);
+
+        if t == null goto label08;
+
+        $stack13 = this.<org.h2.message.TraceSystem: int levelFile>;
+
+        if $stack13 != 1 goto label07;
+
+        $stack17 = t instanceof org.h2.jdbc.JdbcException;
+
+        if $stack17 == false goto label07;
+
+        old#6 = (org.h2.jdbc.JdbcException) t;
+
+        code = interfaceinvoke old#6.<org.h2.jdbc.JdbcException: int getErrorCode()>();
+
+        $stack20 = staticinvoke <org.h2.api.ErrorCode: boolean isCommon(int)>(code);
+
+        if $stack20 == false goto label05;
+
+        $stack22 = this.<org.h2.message.TraceSystem: java.io.PrintWriter printWriter>;
+
+        virtualinvoke $stack22.<java.io.PrintWriter: void println(java.lang.Object)>(t);
+
+        goto label06;
+
+     label05:
+        $stack21 = this.<org.h2.message.TraceSystem: java.io.PrintWriter printWriter>;
+
+        virtualinvoke t.<java.lang.Throwable: void printStackTrace(java.io.PrintWriter)>($stack21);
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack14 = this.<org.h2.message.TraceSystem: java.io.PrintWriter printWriter>;
+
+        virtualinvoke t.<java.lang.Throwable: void printStackTrace(java.io.PrintWriter)>($stack14);
+
+     label08:
+        $stack11 = this.<org.h2.message.TraceSystem: java.io.PrintWriter printWriter>;
+
+        virtualinvoke $stack11.<java.io.PrintWriter: void flush()>();
+
+        $stack12 = this.<org.h2.message.TraceSystem: boolean closed>;
+
+        if $stack12 == false goto label09;
+
+        virtualinvoke this.<org.h2.message.TraceSystem: void closeWriter()>();
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack32 := @caughtexception;
+
+        virtualinvoke this.<org.h2.message.TraceSystem: void logWritingError(java.lang.Exception)>($stack32);
+
+     label11:
+        return;
+
+        catch java.lang.Exception from label01 to label03 with label10;
+        catch java.lang.Exception from label04 to label09 with label10;
+    }

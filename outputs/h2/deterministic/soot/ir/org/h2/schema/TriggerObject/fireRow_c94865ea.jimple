@@ -1,0 +1,327 @@
+    public boolean fireRow(org.h2.engine.SessionLocal, org.h2.table.Table, org.h2.result.Row, org.h2.result.Row, boolean, boolean)
+    {
+        org.h2.message.DbException $stack78, $stack82, $stack84;
+        org.h2.api.Trigger $stack28, $stack51, $stack31;
+        org.h2.schema.TriggerObject this;
+        org.h2.result.Row oldRow, newRow;
+        org.h2.jdbc.JdbcConnection c2;
+        boolean $stack20, beforeAction, $stack21, rollback, old, oldDisabled, $stack29, $stack30, $stack33, $stack55, $stack68, $stack77, fire, modified;
+        org.h2.engine.SessionLocal session;
+        java.lang.Exception $stack76;
+        java.lang.Throwable $stack74, $stack81, $stack83;
+        java.lang.Object[] oldResultSet#29, newResultSet, $stack45, e#32;
+        org.h2.tools.TriggerAdapter $stack52;
+        int $stack22, $stack23, $stack34, $stack50, $stack24, $stack25, $stack26, $stack27, i, l, $i0;
+        org.h2.table.Table table;
+        org.h2.value.Value identity, $stack44, v;
+        org.h2.value.Value[] e;
+        org.h2.jdbc.JdbcResultSet $stack61, oldResultSet, $stack56;
+        java.lang.Object $stack41, l#46;
+
+        this := @this: org.h2.schema.TriggerObject;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        table := @parameter1: org.h2.table.Table;
+
+        oldRow := @parameter2: org.h2.result.Row;
+
+        newRow := @parameter3: org.h2.result.Row;
+
+        beforeAction := @parameter4: boolean;
+
+        rollback := @parameter5: boolean;
+
+        $stack20 = this.<org.h2.schema.TriggerObject: boolean rowBased>;
+
+        if $stack20 == false goto label01;
+
+        $stack21 = this.<org.h2.schema.TriggerObject: boolean before>;
+
+        if $stack21 == beforeAction goto label02;
+
+     label01:
+        return 0;
+
+     label02:
+        if rollback == false goto label03;
+
+        $stack68 = this.<org.h2.schema.TriggerObject: boolean onRollback>;
+
+        if $stack68 != 0 goto label03;
+
+        return 0;
+
+     label03:
+        virtualinvoke this.<org.h2.schema.TriggerObject: void load()>();
+
+        fire = 0;
+
+        $stack22 = this.<org.h2.schema.TriggerObject: int typeMask>;
+
+        $stack23 = $stack22 & 1;
+
+        if $stack23 == false goto label04;
+
+        if oldRow != null goto label04;
+
+        if newRow == null goto label04;
+
+        fire = 1;
+
+     label04:
+        $stack24 = this.<org.h2.schema.TriggerObject: int typeMask>;
+
+        $stack25 = $stack24 & 2;
+
+        if $stack25 == false goto label05;
+
+        if oldRow == null goto label05;
+
+        if newRow == null goto label05;
+
+        fire = 1;
+
+     label05:
+        $stack26 = this.<org.h2.schema.TriggerObject: int typeMask>;
+
+        $stack27 = $stack26 & 4;
+
+        if $stack27 == false goto label06;
+
+        if oldRow == null goto label06;
+
+        if newRow != null goto label06;
+
+        fire = 1;
+
+     label06:
+        if fire != 0 goto label07;
+
+        return 0;
+
+     label07:
+        c2 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.jdbc.JdbcConnection createConnection(boolean)>(0);
+
+        old = virtualinvoke session.<org.h2.engine.SessionLocal: boolean getAutoCommit()>();
+
+        oldDisabled = virtualinvoke session.<org.h2.engine.SessionLocal: boolean setCommitOrRollbackDisabled(boolean)>(1);
+
+        identity = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.Value getLastIdentity()>();
+
+     label08:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setAutoCommit(boolean)>(0);
+
+        $stack28 = this.<org.h2.schema.TriggerObject: org.h2.api.Trigger triggerCallback>;
+
+        $stack29 = $stack28 instanceof org.h2.tools.TriggerAdapter;
+
+        if $stack29 == false goto label20;
+
+        if oldRow == null goto label09;
+
+        $stack61 = staticinvoke <org.h2.schema.TriggerObject: org.h2.jdbc.JdbcResultSet createResultSet(org.h2.jdbc.JdbcConnection,org.h2.table.Table,org.h2.result.Row,boolean)>(c2, table, oldRow, 0);
+
+        goto label10;
+
+     label09:
+        $stack61 = null;
+
+     label10:
+        oldResultSet = $stack61;
+
+        if newRow == null goto label11;
+
+        $stack55 = this.<org.h2.schema.TriggerObject: boolean before>;
+
+        $stack56 = staticinvoke <org.h2.schema.TriggerObject: org.h2.jdbc.JdbcResultSet createResultSet(org.h2.jdbc.JdbcConnection,org.h2.table.Table,org.h2.result.Row,boolean)>(c2, table, newRow, $stack55);
+
+        goto label12;
+
+     label11:
+        $stack56 = null;
+
+     label12:
+        $stack51 = this.<org.h2.schema.TriggerObject: org.h2.api.Trigger triggerCallback>;
+
+        $stack52 = (org.h2.tools.TriggerAdapter) $stack51;
+
+        virtualinvoke $stack52.<org.h2.tools.TriggerAdapter: void fire(java.sql.Connection,java.sql.ResultSet,java.sql.ResultSet)>(c2, oldResultSet, $stack56);
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack83 := @caughtexception;
+
+        $stack84 = virtualinvoke this.<org.h2.schema.TriggerObject: org.h2.message.DbException getErrorExecutingTrigger(java.lang.Throwable)>($stack83);
+
+        throw $stack84;
+
+     label15:
+        if $stack56 == null goto label19;
+
+        e = virtualinvoke $stack56.<org.h2.jdbc.JdbcResultSet: org.h2.value.Value[] getUpdateRow()>();
+
+        if e == null goto label19;
+
+        modified = 0;
+
+        i = 0;
+
+        l = lengthof e;
+
+     label16:
+        if i >= l goto label18;
+
+        v = e[i];
+
+        if v == null goto label17;
+
+        modified = 1;
+
+        virtualinvoke newRow.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(i, v);
+
+     label17:
+        i = i + 1;
+
+        goto label16;
+
+     label18:
+        if modified == false goto label19;
+
+        virtualinvoke table.<org.h2.table.Table: void convertUpdateRow(org.h2.engine.SessionLocal,org.h2.result.Row,boolean)>(session, newRow, 1);
+
+     label19:
+        goto label30;
+
+     label20:
+        oldResultSet#29 = staticinvoke <org.h2.schema.TriggerObject: java.lang.Object[] convertToObjectList(org.h2.result.Row,org.h2.jdbc.JdbcConnection)>(oldRow, c2);
+
+        newResultSet = staticinvoke <org.h2.schema.TriggerObject: java.lang.Object[] convertToObjectList(org.h2.result.Row,org.h2.jdbc.JdbcConnection)>(newRow, c2);
+
+        $stack30 = this.<org.h2.schema.TriggerObject: boolean before>;
+
+        if $stack30 == false goto label21;
+
+        if newResultSet == null goto label21;
+
+        $stack50 = lengthof newResultSet;
+
+        $stack45 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],int)>(newResultSet, $stack50);
+
+        goto label22;
+
+     label21:
+        $stack45 = null;
+
+     label22:
+        e#32 = $stack45;
+
+     label23:
+        $stack31 = this.<org.h2.schema.TriggerObject: org.h2.api.Trigger triggerCallback>;
+
+        interfaceinvoke $stack31.<org.h2.api.Trigger: void fire(java.sql.Connection,java.lang.Object[],java.lang.Object[])>(c2, oldResultSet#29, newResultSet);
+
+     label24:
+        goto label26;
+
+     label25:
+        $stack81 := @caughtexception;
+
+        $stack82 = virtualinvoke this.<org.h2.schema.TriggerObject: org.h2.message.DbException getErrorExecutingTrigger(java.lang.Throwable)>($stack81);
+
+        throw $stack82;
+
+     label26:
+        if $stack45 == null goto label30;
+
+        modified = 0;
+
+        i = 0;
+
+     label27:
+        $stack34 = lengthof newResultSet;
+
+        if i >= $stack34 goto label29;
+
+        l#46 = newResultSet[i];
+
+        $stack41 = e#32[i];
+
+        if l#46 == $stack41 goto label28;
+
+        modified = 1;
+
+        $i0 = (int) -1;
+
+        $stack44 = staticinvoke <org.h2.value.ValueToObjectConverter: org.h2.value.Value objectToValue(org.h2.engine.Session,java.lang.Object,int)>(session, l#46, $i0);
+
+        virtualinvoke newRow.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(i, $stack44);
+
+     label28:
+        i = i + 1;
+
+        goto label27;
+
+     label29:
+        if modified == false goto label30;
+
+        virtualinvoke table.<org.h2.table.Table: void convertUpdateRow(org.h2.engine.SessionLocal,org.h2.result.Row,boolean)>(session, newRow, 1);
+
+     label30:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setLastIdentity(org.h2.value.Value)>(identity);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: boolean setCommitOrRollbackDisabled(boolean)>(oldDisabled);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setAutoCommit(boolean)>(old);
+
+        goto label36;
+
+     label31:
+        $stack76 := @caughtexception;
+
+        $stack77 = this.<org.h2.schema.TriggerObject: boolean onRollback>;
+
+        if $stack77 == false goto label32;
+
+        goto label33;
+
+     label32:
+        $stack78 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack76);
+
+        throw $stack78;
+
+     label33:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setLastIdentity(org.h2.value.Value)>(identity);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: boolean setCommitOrRollbackDisabled(boolean)>(oldDisabled);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setAutoCommit(boolean)>(old);
+
+        goto label36;
+
+     label34:
+        $stack74 := @caughtexception;
+
+     label35:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setLastIdentity(org.h2.value.Value)>(identity);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: boolean setCommitOrRollbackDisabled(boolean)>(oldDisabled);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setAutoCommit(boolean)>(old);
+
+        throw $stack74;
+
+     label36:
+        $stack33 = this.<org.h2.schema.TriggerObject: boolean insteadOf>;
+
+        return $stack33;
+
+        catch java.lang.Throwable from label12 to label13 with label14;
+        catch java.lang.Throwable from label23 to label24 with label25;
+        catch java.lang.Exception from label08 to label30 with label31;
+        catch java.lang.Throwable from label08 to label30 with label34;
+        catch java.lang.Throwable from label31 to label33 with label34;
+        catch java.lang.Throwable from label34 to label35 with label34;
+    }

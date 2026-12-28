@@ -1,0 +1,127 @@
+    public static java.util.List getProblems(com.graphhopper.storage.Graph)
+    {
+        java.util.ArrayList $u0;
+        com.graphhopper.util.EdgeExplorer explorer;
+        byte $stack12, $stack31, $stack37, $stack15;
+        int nodes, $stack21, $stack22, $stack24, $stack27, nodeIndex, $i0, $i1, $i2, $i3;
+        com.graphhopper.storage.Graph g;
+        java.lang.String $stack13, $stack16, $stack25, $stack28, $stack47;
+        double lat, $stack40;
+        boolean $stack18;
+        java.lang.RuntimeException $u1;
+        com.graphhopper.util.EdgeIterator $stack34;
+        java.lang.Exception $stack45;
+        com.graphhopper.storage.NodeAccess na;
+
+        g := @parameter0: com.graphhopper.storage.Graph;
+
+        $u0 = new java.util.ArrayList;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>()>();
+
+        nodes = interfaceinvoke g.<com.graphhopper.storage.Graph: int getNodes()>();
+
+        nodeIndex = 0;
+
+        na = interfaceinvoke g.<com.graphhopper.storage.Graph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+     label01:
+        explorer = interfaceinvoke g.<com.graphhopper.storage.Graph: com.graphhopper.util.EdgeExplorer createEdgeExplorer()>();
+
+     label02:
+        if nodeIndex >= nodes goto label10;
+
+        lat = interfaceinvoke na.<com.graphhopper.storage.NodeAccess: double getLat(int)>(nodeIndex);
+
+        $stack12 = lat cmpl 90.0;
+
+        $i0 = (int) $stack12;
+
+        if $i0 > 0 goto label03;
+
+        $stack37 = lat cmpg -90.0;
+
+        $i1 = (int) $stack37;
+
+        if $i1 >= 0 goto label04;
+
+     label03:
+        $stack13 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (double)>(lat) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("latitude is not within its bounds \u0001");
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack13);
+
+     label04:
+        $stack40 = interfaceinvoke na.<com.graphhopper.storage.NodeAccess: double getLon(int)>(nodeIndex);
+
+        $stack15 = $stack40 cmpl 180.0;
+
+        $i2 = (int) $stack15;
+
+        if $i2 > 0 goto label05;
+
+        $stack31 = $stack40 cmpg -180.0;
+
+        $i3 = (int) $stack31;
+
+        if $i3 >= 0 goto label06;
+
+     label05:
+        $stack16 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (double)>($stack40) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("longitude is not within its bounds \u0001");
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack16);
+
+     label06:
+        $stack34 = interfaceinvoke explorer.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(nodeIndex);
+
+     label07:
+        $stack18 = interfaceinvoke $stack34.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack18 == false goto label09;
+
+        $stack21 = interfaceinvoke $stack34.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        if $stack21 < nodes goto label08;
+
+        $stack27 = interfaceinvoke $stack34.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(nodeIndex, $stack27) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("edge of \u0001 has a node \u0001 greater or equal to getNodes");
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack28);
+
+     label08:
+        $stack22 = interfaceinvoke $stack34.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        if $stack22 >= 0 goto label07;
+
+        $stack24 = interfaceinvoke $stack34.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        $stack25 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(nodeIndex, $stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("edge of \u0001 has a negative node \u0001");
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack25);
+
+        goto label07;
+
+     label09:
+        nodeIndex = nodeIndex + 1;
+
+        goto label02;
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack45 := @caughtexception;
+
+        $u1 = new java.lang.RuntimeException;
+
+        $stack47 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(nodeIndex) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("problem with node \u0001");
+
+        specialinvoke $u1.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack47, $stack45);
+
+        throw $u1;
+
+     label12:
+        return $u0;
+
+        catch java.lang.Exception from label01 to label10 with label11;
+    }

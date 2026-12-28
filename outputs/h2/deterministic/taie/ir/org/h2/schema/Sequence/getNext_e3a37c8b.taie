@@ -1,0 +1,30 @@
+%ci0 = 0
+monitorenter this
+%v9 = this.<org.h2.schema.Sequence: org.h2.schema.Sequence$Cycle cycle>
+%v10 = <org.h2.schema.Sequence$Cycle: org.h2.schema.Sequence$Cycle EXHAUSTED>
+if (%v9 != %v10) goto 9
+%c12 = 90006
+<org.h2.schema.Sequence: org.h2.value.Value getNext(org.h2.engine.SessionLocal)>[6@L421] %v11 = invokevirtual this.getName()
+<org.h2.schema.Sequence: org.h2.value.Value getNext(org.h2.engine.SessionLocal)>[7@L421] %v13 = invokestatic org.h2.message.DbException.get(%c12, %v11)
+throw %v13
+result = this.<org.h2.schema.Sequence: long baseValue>
+%v15 = this.<org.h2.schema.Sequence: long increment>
+newBase = result + %v15
+%v18 = this.<org.h2.schema.Sequence: long increment>
+%c17 = 0L
+%v19 = %v18 cmp %c17
+if (%v19 <= %ci0) goto 18
+<org.h2.schema.Sequence: org.h2.value.Value getNext(org.h2.engine.SessionLocal)>[16@L430] needsFlush = invokevirtual this.increment(result, newBase)
+goto 19
+<org.h2.schema.Sequence: org.h2.value.Value getNext(org.h2.engine.SessionLocal)>[18@L430] needsFlush = invokevirtual this.decrement(result, newBase)
+monitorexit this
+goto 24
+catch %v25
+monitorexit this
+throw %v25
+if (needsFlush == %ci0) goto 26
+<org.h2.schema.Sequence: org.h2.value.Value getNext(org.h2.engine.SessionLocal)>[25@L428] invokevirtual this.flush(session)
+<org.h2.schema.Sequence: org.h2.value.Value getNext(org.h2.engine.SessionLocal)>[26@L430] %v22 = invokestatic org.h2.value.ValueBigint.get(result)
+%v23 = this.<org.h2.schema.Sequence: org.h2.value.TypeInfo dataType>
+<org.h2.schema.Sequence: org.h2.value.Value getNext(org.h2.engine.SessionLocal)>[28@L430] %v24 = invokevirtual %v22.castTo(%v23, session)
+return %v24

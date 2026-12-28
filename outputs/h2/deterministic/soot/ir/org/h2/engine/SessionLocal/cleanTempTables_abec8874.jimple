@@ -1,0 +1,85 @@
+    private void cleanTempTables(boolean)
+    {
+        java.util.HashMap $stack4, $stack5, $stack7;
+        org.h2.engine.Database $stack13, $stack16;
+        int $stack11, $stack12;
+        org.h2.table.Table table;
+        boolean $stack6, $stack9, closeSession, $stack17, $stack18;
+        java.util.Iterator it;
+        java.util.Collection $stack8;
+        org.h2.engine.SessionLocal this;
+        java.lang.Object $stack10;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        closeSession := @parameter0: boolean;
+
+        $stack4 = this.<org.h2.engine.SessionLocal: java.util.HashMap localTempTables>;
+
+        if $stack4 == null goto label5;
+
+        $stack5 = this.<org.h2.engine.SessionLocal: java.util.HashMap localTempTables>;
+
+        $stack6 = virtualinvoke $stack5.<java.util.HashMap: boolean isEmpty()>();
+
+        if $stack6 != 0 goto label5;
+
+        $stack7 = this.<org.h2.engine.SessionLocal: java.util.HashMap localTempTables>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.HashMap: java.util.Collection values()>();
+
+        it = interfaceinvoke $stack8.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label1:
+        $stack9 = interfaceinvoke it.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label5;
+
+        $stack10 = interfaceinvoke it.<java.util.Iterator: java.lang.Object next()>();
+
+        table = (org.h2.table.Table) $stack10;
+
+        if closeSession != 0 goto label2;
+
+        $stack17 = virtualinvoke table.<org.h2.table.Table: boolean getOnCommitDrop()>();
+
+        if $stack17 == false goto label3;
+
+     label2:
+        $stack11 = this.<org.h2.engine.SessionLocal: int modificationId>;
+
+        $stack12 = $stack11 + 1;
+
+        this.<org.h2.engine.SessionLocal: int modificationId> = $stack12;
+
+        virtualinvoke table.<org.h2.table.Table: void setModified()>();
+
+        interfaceinvoke it.<java.util.Iterator: void remove()>();
+
+        $stack13 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        virtualinvoke $stack13.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>(this);
+
+        virtualinvoke table.<org.h2.table.Table: void removeChildrenAndResources(org.h2.engine.SessionLocal)>(this);
+
+        if closeSession == false goto label4;
+
+        $stack16 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        virtualinvoke $stack16.<org.h2.engine.Database: void throwLastBackgroundException()>();
+
+        goto label4;
+
+     label3:
+        $stack18 = virtualinvoke table.<org.h2.table.Table: boolean getOnCommitTruncate()>();
+
+        if $stack18 == false goto label4;
+
+        virtualinvoke table.<org.h2.table.Table: long truncate(org.h2.engine.SessionLocal)>(this);
+
+     label4:
+        goto label1;
+
+     label5:
+        return;
+    }

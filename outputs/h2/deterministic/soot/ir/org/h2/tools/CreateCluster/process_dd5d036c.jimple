@@ -1,0 +1,103 @@
+    private static void process(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack14, $stack15, $stack17, $stack18, $stack20;
+        java.sql.Statement statSource;
+        org.h2.jdbc.JdbcConnection $stack9;
+        java.lang.String urlSource, user, password, $stack10, urlTarget, serverList;
+
+        urlSource := @parameter0: java.lang.String;
+
+        urlTarget := @parameter1: java.lang.String;
+
+        user := @parameter2: java.lang.String;
+
+        password := @parameter3: java.lang.String;
+
+        serverList := @parameter4: java.lang.String;
+
+        $stack9 = new org.h2.jdbc.JdbcConnection;
+
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(urlSource) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;CLUSTER=\'\'");
+
+        specialinvoke $stack9.<org.h2.jdbc.JdbcConnection: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object,boolean)>($stack10, null, user, password, 0);
+
+     label01:
+        statSource = virtualinvoke $stack9.<org.h2.jdbc.JdbcConnection: java.sql.Statement createStatement()>();
+
+     label02:
+        interfaceinvoke statSource.<java.sql.Statement: boolean execute(java.lang.String)>("SET EXCLUSIVE 2");
+
+     label03:
+        staticinvoke <org.h2.tools.CreateCluster: void performTransfer(java.sql.Statement,java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(statSource, urlTarget, user, password, serverList);
+
+     label04:
+        interfaceinvoke statSource.<java.sql.Statement: boolean execute(java.lang.String)>("SET EXCLUSIVE FALSE");
+
+        goto label07;
+
+     label05:
+        $stack20 := @caughtexception;
+
+     label06:
+        interfaceinvoke statSource.<java.sql.Statement: boolean execute(java.lang.String)>("SET EXCLUSIVE FALSE");
+
+        throw $stack20;
+
+     label07:
+        if statSource == null goto label13;
+
+        interfaceinvoke statSource.<java.sql.Statement: void close()>();
+
+        goto label13;
+
+     label08:
+        $stack18 := @caughtexception;
+
+        if statSource == null goto label12;
+
+     label09:
+        interfaceinvoke statSource.<java.sql.Statement: void close()>();
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack17 := @caughtexception;
+
+        virtualinvoke $stack18.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack17);
+
+     label12:
+        throw $stack18;
+
+     label13:
+        virtualinvoke $stack9.<org.h2.jdbc.JdbcConnection: void close()>();
+
+        goto label19;
+
+     label14:
+        $stack15 := @caughtexception;
+
+     label15:
+        virtualinvoke $stack9.<org.h2.jdbc.JdbcConnection: void close()>();
+
+     label16:
+        goto label18;
+
+     label17:
+        $stack14 := @caughtexception;
+
+        virtualinvoke $stack15.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack14);
+
+     label18:
+        throw $stack15;
+
+     label19:
+        return;
+
+        catch java.lang.Throwable from label03 to label04 with label05;
+        catch java.lang.Throwable from label05 to label06 with label05;
+        catch java.lang.Throwable from label02 to label07 with label08;
+        catch java.lang.Throwable from label09 to label10 with label11;
+        catch java.lang.Throwable from label01 to label13 with label14;
+        catch java.lang.Throwable from label15 to label16 with label17;
+    }

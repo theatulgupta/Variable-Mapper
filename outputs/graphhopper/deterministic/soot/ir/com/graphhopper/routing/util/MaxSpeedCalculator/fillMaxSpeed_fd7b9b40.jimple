@@ -1,0 +1,151 @@
+    public void fillMaxSpeed(com.graphhopper.storage.Graph, com.graphhopper.routing.util.EncodingManager, java.util.function.Function)
+    {
+        com.graphhopper.routing.util.EncodingManager em;
+        byte $stack21, $stack28, $stack30, $stack31, $stack32, $stack51;
+        com.graphhopper.routing.ev.DecimalEncodedValue maxSpeedEnc, $stack25, $stack45;
+        boolean $stack24, $stack15;
+        com.graphhopper.routing.util.MaxSpeedCalculator this;
+        float $stack18;
+        com.graphhopper.routing.util.AllEdgesIterator iter;
+        java.util.function.Function isUrbanDensityFun;
+        com.graphhopper.util.StopWatch $stack14, sw, $stack17;
+        int $stack27, $stack47;
+        com.graphhopper.storage.Graph graph;
+        java.lang.Boolean $stack23;
+        java.lang.String $stack19;
+        com.graphhopper.routing.ev.EdgeIntAccess $stack26, $stack46;
+        double fwdMaxSpeedPureOSM, bwdMaxSpeedPureOSM, maxSpeed, $stack48, $stack36, $stack37;
+        org.slf4j.Logger $stack20;
+        com.graphhopper.routing.ev.BooleanEncodedValue maxSpeedEstEnc;
+        java.lang.Class $stack16;
+        java.lang.Object $stack22;
+
+        this := @this: com.graphhopper.routing.util.MaxSpeedCalculator;
+
+        graph := @parameter0: com.graphhopper.storage.Graph;
+
+        em := @parameter1: com.graphhopper.routing.util.EncodingManager;
+
+        isUrbanDensityFun := @parameter2: java.util.function.Function;
+
+        maxSpeedEnc = virtualinvoke em.<com.graphhopper.routing.util.EncodingManager: com.graphhopper.routing.ev.DecimalEncodedValue getDecimalEncodedValue(java.lang.String)>("max_speed");
+
+        maxSpeedEstEnc = virtualinvoke em.<com.graphhopper.routing.util.EncodingManager: com.graphhopper.routing.ev.BooleanEncodedValue getBooleanEncodedValue(java.lang.String)>("max_speed_estimated");
+
+        $stack14 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $stack14.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        sw = virtualinvoke $stack14.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        iter = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.routing.util.AllEdgesIterator getAllEdges()>();
+
+     label01:
+        $stack15 = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: boolean next()>();
+
+        if $stack15 == false goto label11;
+
+        fwdMaxSpeedPureOSM = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: double get(com.graphhopper.routing.ev.DecimalEncodedValue)>(maxSpeedEnc);
+
+        bwdMaxSpeedPureOSM = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: double getReverse(com.graphhopper.routing.ev.DecimalEncodedValue)>(maxSpeedEnc);
+
+        $stack21 = fwdMaxSpeedPureOSM cmpl #Infinity;
+
+        if $stack21 == false goto label02;
+
+        $stack51 = bwdMaxSpeedPureOSM cmpl #Infinity;
+
+        if $stack51 == false goto label02;
+
+        goto label01;
+
+     label02:
+        $stack22 = interfaceinvoke isUrbanDensityFun.<java.util.function.Function: java.lang.Object apply(java.lang.Object)>(iter);
+
+        $stack23 = (java.lang.Boolean) $stack22;
+
+        $stack24 = virtualinvoke $stack23.<java.lang.Boolean: boolean booleanValue()>();
+
+        if $stack24 == false goto label03;
+
+        $stack45 = this.<com.graphhopper.routing.util.MaxSpeedCalculator: com.graphhopper.routing.ev.DecimalEncodedValue urbanMaxSpeedEnc>;
+
+        $stack47 = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: int getEdge()>();
+
+        $stack46 = this.<com.graphhopper.routing.util.MaxSpeedCalculator: com.graphhopper.routing.ev.EdgeIntAccess internalMaxSpeedStorage>;
+
+        $stack48 = interfaceinvoke $stack45.<com.graphhopper.routing.ev.DecimalEncodedValue: double getDecimal(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess)>(0, $stack47, $stack46);
+
+        goto label04;
+
+     label03:
+        $stack25 = this.<com.graphhopper.routing.util.MaxSpeedCalculator: com.graphhopper.routing.ev.DecimalEncodedValue ruralMaxSpeedEnc>;
+
+        $stack27 = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: int getEdge()>();
+
+        $stack26 = this.<com.graphhopper.routing.util.MaxSpeedCalculator: com.graphhopper.routing.ev.EdgeIntAccess internalMaxSpeedStorage>;
+
+        $stack48 = interfaceinvoke $stack25.<com.graphhopper.routing.ev.DecimalEncodedValue: double getDecimal(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess)>(0, $stack27, $stack26);
+
+     label04:
+        maxSpeed = $stack48;
+
+        $stack28 = $stack48 cmpl #Infinity;
+
+        if $stack28 == false goto label10;
+
+        $stack30 = $stack48 cmpl 0.0;
+
+        if $stack30 != 0 goto label05;
+
+        interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.DecimalEncodedValue,double,double)>(maxSpeedEnc, #Infinity, #Infinity);
+
+        goto label10;
+
+     label05:
+        $stack31 = fwdMaxSpeedPureOSM cmpl #Infinity;
+
+        if $stack31 != 0 goto label06;
+
+        $stack36 = $stack48;
+
+        goto label07;
+
+     label06:
+        $stack36 = fwdMaxSpeedPureOSM;
+
+     label07:
+        $stack32 = bwdMaxSpeedPureOSM cmpl #Infinity;
+
+        if $stack32 != 0 goto label08;
+
+        $stack37 = maxSpeed;
+
+        goto label09;
+
+     label08:
+        $stack37 = bwdMaxSpeedPureOSM;
+
+     label09:
+        interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.DecimalEncodedValue,double,double)>(maxSpeedEnc, $stack36, $stack37);
+
+        interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.BooleanEncodedValue,boolean)>(maxSpeedEstEnc, 1);
+
+     label10:
+        goto label01;
+
+     label11:
+        $stack16 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack20 = staticinvoke <org.slf4j.LoggerFactory: org.slf4j.Logger getLogger(java.lang.Class)>($stack16);
+
+        $stack17 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack18 = virtualinvoke $stack17.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (float)>($stack18) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("max_speed_calculator took: \u0001");
+
+        interfaceinvoke $stack20.<org.slf4j.Logger: void info(java.lang.String)>($stack19);
+
+        return;
+    }

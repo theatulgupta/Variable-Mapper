@@ -1,0 +1,79 @@
+%ci0 = 0
+%ci1 = 1
+%v7 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[3@L71] %v8 = invokevirtual %v7.isEmpty()
+if (%v8 != %ci0) goto 78
+%v10 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[6@L72] %v11 = invokevirtual %v10.poll()
+%v12 = (com.graphhopper.routing.SPTEntry) %v11
+this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge> = %v12
+%v13 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[10@L73] %v14 = invokevirtual %v13.isDeleted()
+if (%v14 == %ci0) goto 13
+goto 2
+%v16 = this.<com.graphhopper.routing.Dijkstra: int visitedNodes>
+%v17 = %v16 + %ci1
+this.<com.graphhopper.routing.Dijkstra: int visitedNodes> = %v17
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[16@L76] %v18 = invokevirtual this.isMaxVisitedNodesExceeded()
+if (%v18 != %ci0) goto 78
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[18@L76] %v19 = invokevirtual this.finished()
+if (%v19 != %ci0) goto 78
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[20@L76] %v20 = invokevirtual this.isTimeoutExceeded()
+if (%v20 == %ci0) goto 23
+goto 78
+%v21 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>
+currNode = %v21.<com.graphhopper.routing.SPTEntry: int adjNode>
+%v23 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.util.EdgeExplorer edgeExplorer>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[26@L80] iter = invokeinterface %v23.setBaseNode(currNode)
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[27@L81] %v25 = invokeinterface iter.next()
+if (%v25 == %ci0) goto 77
+%v26 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>
+%v27 = %v26.<com.graphhopper.routing.SPTEntry: int edge>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[31@L82] %v28 = invokevirtual this.accept(iter, %v27)
+if (%v28 != %ci0) goto 34
+goto 27
+%v29 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.weighting.Weighting weighting>
+%v30 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>
+%v31 = %v30.<com.graphhopper.routing.SPTEntry: int edge>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[37@L85] %v32 = invokestatic com.graphhopper.util.GHUtility.calcWeightWithTurnWeight(%v29, iter, %ci0, %v31)
+%v33 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>
+%v34 = %v33.<com.graphhopper.routing.SPTEntry: double weight>
+tmpWeight = %v32 + %v34
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[41@L86] %v36 = invokestatic java.lang.Double.isInfinite(tmpWeight)
+if (%v36 == %ci0) goto 44
+goto 27
+%v37 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.util.TraversalMode traversalMode>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[45@L89] traversalId = invokevirtual %v37.createTraversalId(iter, %ci0)
+%v39 = this.<com.graphhopper.routing.Dijkstra: com.carrotsearch.hppc.IntObjectMap fromMap>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[47@L91] %v40 = invokeinterface %v39.get(traversalId)
+nEdge = (com.graphhopper.routing.SPTEntry) %v40
+if (nEdge != $null) goto 61
+%v43 = new com.graphhopper.routing.SPTEntry
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[51@L93] %v44 = invokeinterface iter.getEdge()
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[52@L93] %v45 = invokeinterface iter.getAdjNode()
+%v46 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[54@L93] invokespecial %v43.<init>(%v44, %v45, tmpWeight, %v46)
+nEdge#1 = %v43
+%v47 = this.<com.graphhopper.routing.Dijkstra: com.carrotsearch.hppc.IntObjectMap fromMap>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[57@L94] invokeinterface %v47.put(traversalId, nEdge#1)
+%v48 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[59@L95] invokevirtual %v48.add(nEdge#1)
+goto 75
+%v49 = nEdge.<com.graphhopper.routing.SPTEntry: double weight>
+%v50 = %v49 cmpl tmpWeight
+if (%v50 <= %ci0) goto 27
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[64@L97] invokevirtual nEdge.setDeleted()
+%v51 = new com.graphhopper.routing.SPTEntry
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[66@L98] %v52 = invokeinterface iter.getEdge()
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[67@L98] %v53 = invokeinterface iter.getAdjNode()
+%v54 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[69@L98] invokespecial %v51.<init>(%v52, %v53, tmpWeight, %v54)
+nEdge#1 = %v51
+%v55 = this.<com.graphhopper.routing.Dijkstra: com.carrotsearch.hppc.IntObjectMap fromMap>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[72@L99] invokeinterface %v55.put(traversalId, nEdge#1)
+%v56 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[74@L100] invokevirtual %v56.add(nEdge#1)
+<com.graphhopper.routing.Dijkstra: void runAlgo()>[75@L104] invokevirtual this.updateBestPath(iter, nEdge#1, traversalId)
+goto 27
+goto 2
+return

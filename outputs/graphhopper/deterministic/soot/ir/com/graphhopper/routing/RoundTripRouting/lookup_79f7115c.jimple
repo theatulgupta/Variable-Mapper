@@ -1,0 +1,125 @@
+    public static java.util.List lookup(java.util.List, com.graphhopper.routing.util.EdgeFilter, com.graphhopper.storage.index.LocationIndex, com.graphhopper.routing.RoundTripRouting$Params)
+    {
+        java.util.Random $u1;
+        boolean $stack26;
+        com.graphhopper.util.exceptions.PointNotFoundException $u4;
+        java.util.List points;
+        com.graphhopper.storage.index.Snap startSnap, result;
+        com.graphhopper.routing.util.tour.MultiPointTour $u2;
+        java.lang.Throwable $r0;
+        com.graphhopper.routing.util.EdgeFilter edgeFilter;
+        long $stack17;
+        java.util.ArrayList $u3;
+        int $stack13, $stack19, $stack22, $stack23, $stack28, $stack30, i;
+        java.lang.String $stack36, $stack37;
+        double $stack18, $stack20, $stack24, $stack25, heading, $stack31;
+        com.graphhopper.routing.RoundTripRouting$Params params;
+        com.graphhopper.storage.index.LocationIndex locationIndex;
+        java.lang.IllegalArgumentException $u0;
+        java.lang.Object $stack14, last;
+        com.graphhopper.util.shapes.GHPoint start, $r1;
+
+        points := @parameter0: java.util.List;
+
+        edgeFilter := @parameter1: com.graphhopper.routing.util.EdgeFilter;
+
+        locationIndex := @parameter2: com.graphhopper.storage.index.LocationIndex;
+
+        params := @parameter3: com.graphhopper.routing.RoundTripRouting$Params;
+
+        $stack13 = interfaceinvoke points.<java.util.List: int size()>();
+
+        if $stack13 == 1 goto label1;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("For round trip calculation exactly one point is required");
+
+        throw $u0;
+
+     label1:
+        $stack14 = interfaceinvoke points.<java.util.List: java.lang.Object get(int)>(0);
+
+        start = (com.graphhopper.util.shapes.GHPoint) $stack14;
+
+        $u2 = new com.graphhopper.routing.util.tour.MultiPointTour;
+
+        $u1 = new java.util.Random;
+
+        $stack17 = params.<com.graphhopper.routing.RoundTripRouting$Params: long seed>;
+
+        specialinvoke $u1.<java.util.Random: void <init>(long)>($stack17);
+
+        $stack20 = params.<com.graphhopper.routing.RoundTripRouting$Params: double distanceInMeter>;
+
+        $stack19 = params.<com.graphhopper.routing.RoundTripRouting$Params: int roundTripPointCount>;
+
+        $stack18 = params.<com.graphhopper.routing.RoundTripRouting$Params: double initialHeading>;
+
+        specialinvoke $u2.<com.graphhopper.routing.util.tour.MultiPointTour: void <init>(java.util.Random,double,int,double)>($u1, $stack20, $stack19, $stack18);
+
+        $u3 = new java.util.ArrayList;
+
+        $stack22 = virtualinvoke $u2.<com.graphhopper.routing.util.tour.TourStrategy: int getNumberOfGeneratedPoints()>();
+
+        $stack23 = 2 + $stack22;
+
+        specialinvoke $u3.<java.util.ArrayList: void <init>(int)>($stack23);
+
+        $stack25 = start.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack24 = start.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        startSnap = interfaceinvoke locationIndex.<com.graphhopper.storage.index.LocationIndex: com.graphhopper.storage.index.Snap findClosest(double,double,com.graphhopper.routing.util.EdgeFilter)>($stack25, $stack24, edgeFilter);
+
+        $stack26 = virtualinvoke startSnap.<com.graphhopper.storage.index.Snap: boolean isValid()>();
+
+        if $stack26 != 0 goto label2;
+
+        $u4 = new com.graphhopper.util.exceptions.PointNotFoundException;
+
+        $stack36 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(start);
+
+        $stack37 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack36) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot find point 0: \u0001");
+
+        specialinvoke $u4.<com.graphhopper.util.exceptions.PointNotFoundException: void <init>(java.lang.String,int)>($stack37, 0);
+
+        $r0 = (java.lang.Throwable) $u4;
+
+        throw $r0;
+
+     label2:
+        interfaceinvoke $u3.<java.util.List: boolean add(java.lang.Object)>(startSnap);
+
+        last = start;
+
+        i = 0;
+
+     label3:
+        $stack28 = virtualinvoke $u2.<com.graphhopper.routing.util.tour.TourStrategy: int getNumberOfGeneratedPoints()>();
+
+        if i >= $stack28 goto label4;
+
+        heading = virtualinvoke $u2.<com.graphhopper.routing.util.tour.TourStrategy: double getHeadingForIteration(int)>(i);
+
+        $stack31 = virtualinvoke $u2.<com.graphhopper.routing.util.tour.TourStrategy: double getDistanceForIteration(int)>(i);
+
+        $stack30 = params.<com.graphhopper.routing.RoundTripRouting$Params: int maxRetries>;
+
+        $r1 = (com.graphhopper.util.shapes.GHPoint) last;
+
+        result = staticinvoke <com.graphhopper.routing.RoundTripRouting: com.graphhopper.storage.index.Snap generateValidPoint(com.graphhopper.util.shapes.GHPoint,double,double,com.graphhopper.routing.util.EdgeFilter,com.graphhopper.storage.index.LocationIndex,int)>($r1, $stack31, heading, edgeFilter, locationIndex, $stack30);
+
+        last = virtualinvoke result.<com.graphhopper.storage.index.Snap: com.graphhopper.util.shapes.GHPoint3D getSnappedPoint()>();
+
+        interfaceinvoke $u3.<java.util.List: boolean add(java.lang.Object)>(result);
+
+        i = i + 1;
+
+        goto label3;
+
+     label4:
+        interfaceinvoke $u3.<java.util.List: boolean add(java.lang.Object)>(startSnap);
+
+        return $u3;
+    }

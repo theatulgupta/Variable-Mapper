@@ -1,0 +1,84 @@
+    void truncate(long)
+    {
+        java.lang.Throwable $stack21;
+        long newLength, end, $stack14, $stack15;
+        java.util.concurrent.locks.ReentrantReadWriteLock $stack9, $stack22, $stack12;
+        java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock $stack10, $stack23, $stack13;
+        org.h2.store.fs.niomem.FileNioMemData this;
+        java.nio.ByteBuffer d;
+        byte $stack11;
+        int lastPage, i;
+        boolean $stack16;
+
+        this := @this: org.h2.store.fs.niomem.FileNioMemData;
+
+        newLength := @parameter0: long;
+
+        $stack9 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>;
+
+        $stack10 = virtualinvoke $stack9.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock writeLock()>();
+
+        virtualinvoke $stack10.<java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock: void lock()>();
+
+     label1:
+        virtualinvoke this.<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>(newLength);
+
+        end = staticinvoke <org.h2.util.MathUtils: long roundUpLong(long,long)>(newLength, 65536L);
+
+        $stack11 = end cmp newLength;
+
+        if $stack11 == false goto label4;
+
+        $stack14 = newLength >>> 16;
+
+        lastPage = (int) $stack14;
+
+        d = virtualinvoke this.<org.h2.store.fs.niomem.FileNioMemData: java.nio.ByteBuffer expandPage(int)>(lastPage);
+
+        $stack15 = newLength & 65535L;
+
+        i = (int) $stack15;
+
+     label2:
+        if i >= 65536 goto label3;
+
+        virtualinvoke d.<java.nio.ByteBuffer: java.nio.ByteBuffer put(int,byte)>(i, 0);
+
+        i = i + 1;
+
+        goto label2;
+
+     label3:
+        $stack16 = this.<org.h2.store.fs.niomem.FileNioMemData: boolean compress>;
+
+        if $stack16 == false goto label4;
+
+        virtualinvoke this.<org.h2.store.fs.niomem.FileNioMemData: void addToCompressLaterCache(int)>(lastPage);
+
+     label4:
+        $stack12 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock writeLock()>();
+
+        virtualinvoke $stack13.<java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock: void unlock()>();
+
+        goto label7;
+
+     label5:
+        $stack21 := @caughtexception;
+
+     label6:
+        $stack22 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>;
+
+        $stack23 = virtualinvoke $stack22.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock writeLock()>();
+
+        virtualinvoke $stack23.<java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock: void unlock()>();
+
+        throw $stack21;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

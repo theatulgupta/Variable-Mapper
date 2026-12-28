@@ -1,0 +1,7 @@
+Notes for Soot Jimple IR:
+- Named locals keep their Java name, sometimes with a split suffix like `x#1` or `x#2_1`. Drop the `#...` part to get the source name `x`.
+- Jimple sometimes reuses the same local slot for a different variable in another scope or branch. Do not trust the slot name alone; check the statement that defines the value.
+- Stack temps start with `$` (like `$stack3`, `$i0`, `$r1`, or `$u0`). They hold intermediate values such as array reads, `instanceof` checks, casts, field reads, or call results.
+- In Java 21 record pattern switches (`case Rec(T a, Sub(U b))`), an accessor call that binds a pattern variable maps to that variable (`CANDIDATE`), while intermediate component reads, type checks, and narrowing casts map to the matching Java expression (`EXPRESSION`), such as `rec.sub()`, `rec.sub() instanceof Sub`, or `(Sub) rec.sub()`.
+- Never put Jimple-only names (`$stack*`, `$i*`, `$r*`, `$u*`) in a returned expression.
+- Identity lines like `r0 := @this: Type` and `i0 := @parameter0: int` bind `this` and the method parameters in order starting at 0.

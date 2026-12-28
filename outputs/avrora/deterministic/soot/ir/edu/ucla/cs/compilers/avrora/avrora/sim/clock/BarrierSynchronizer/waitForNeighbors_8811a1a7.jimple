@@ -1,0 +1,108 @@
+    public void waitForNeighbors(long)
+    {
+        java.lang.Throwable $stack21, $stack23;
+        edu.ucla.cs.compilers.avrora.avrora.sim.SimulatorThread thread;
+        edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer this;
+        java.util.HashMap $stack11;
+        edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer$SynchEvent event;
+        long time;
+        java.lang.InterruptedException $stack19;
+        java.lang.Thread $stack10;
+        java.lang.Object $stack12, $stack13;
+        edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer$WaitSlot w, h;
+        boolean $stack16;
+        edu.ucla.cs.compilers.avrora.cck.util.Util$Unexpected $stack20;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer;
+
+        time := @parameter0: long;
+
+        $stack10 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        thread = (edu.ucla.cs.compilers.avrora.avrora.sim.SimulatorThread) $stack10;
+
+        $stack11 = this.<edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer: java.util.HashMap threadMap>;
+
+        $stack12 = virtualinvoke $stack11.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(thread);
+
+        event = (edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer$SynchEvent) $stack12;
+
+        if event != null goto label01;
+
+        return;
+
+     label01:
+        $stack13 = this.<edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer: java.lang.Object condition>;
+
+        entermonitor $stack13;
+
+     label02:
+        w = virtualinvoke this.<edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer: edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer$WaitSlot insertWaiter(edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer$SynchEvent,long)>(event, time);
+
+        h = virtualinvoke this.<edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer: edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer$WaitSlot checkWaiters()>();
+
+        if w != h goto label04;
+
+        exitmonitor $stack13;
+
+     label03:
+        return;
+
+     label04:
+        exitmonitor $stack13;
+
+     label05:
+        goto label08;
+
+     label06:
+        $stack23 := @caughtexception;
+
+        exitmonitor $stack13;
+
+     label07:
+        throw $stack23;
+
+     label08:
+        entermonitor w;
+
+     label09:
+        $stack16 = w.<edu.ucla.cs.compilers.avrora.avrora.sim.clock.BarrierSynchronizer$WaitSlot: boolean shouldWait>;
+
+        if $stack16 == false goto label10;
+
+        virtualinvoke w.<java.lang.Object: void wait()>();
+
+     label10:
+        exitmonitor w;
+
+     label11:
+        goto label14;
+
+     label12:
+        $stack21 := @caughtexception;
+
+        exitmonitor w;
+
+     label13:
+        throw $stack21;
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack19 := @caughtexception;
+
+        $stack20 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: edu.ucla.cs.compilers.avrora.cck.util.Util$Unexpected unexpected(java.lang.Throwable)>($stack19);
+
+        throw $stack20;
+
+     label16:
+        return;
+
+        catch java.lang.Throwable from label02 to label03 with label06;
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch java.lang.Throwable from label06 to label07 with label06;
+        catch java.lang.Throwable from label09 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+        catch java.lang.InterruptedException from label08 to label14 with label15;
+    }

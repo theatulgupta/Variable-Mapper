@@ -1,0 +1,120 @@
+    private boolean autoReconnect(int)
+    {
+        long $stack15, $stack16;
+        org.h2.message.DbException $stack28;
+        org.h2.engine.SessionRemote this;
+        org.h2.engine.Session $stack10, $stack11;
+        org.h2.api.DatabaseEventListener $stack13, $stack18;
+        int count, $stack7, $stack8, $stack9, $stack14, $stack29;
+        java.lang.String $stack17;
+        boolean $stack4, $stack5, $stack6, $stack22;
+        java.lang.Exception $stack24;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        count := @parameter0: int;
+
+        $stack4 = virtualinvoke this.<org.h2.engine.SessionRemote: boolean isClosed()>();
+
+        if $stack4 != 0 goto label01;
+
+        return 0;
+
+     label01:
+        $stack5 = this.<org.h2.engine.SessionRemote: boolean autoReconnect>;
+
+        if $stack5 != 0 goto label02;
+
+        return 0;
+
+     label02:
+        $stack6 = this.<org.h2.engine.SessionRemote: boolean cluster>;
+
+        if $stack6 != 0 goto label03;
+
+        $stack22 = this.<org.h2.engine.SessionRemote: boolean autoCommit>;
+
+        if $stack22 != 0 goto label03;
+
+        return 0;
+
+     label03:
+        $stack7 = <org.h2.engine.SysProperties: int MAX_RECONNECT>;
+
+        if count <= $stack7 goto label04;
+
+        return 0;
+
+     label04:
+        $stack8 = this.<org.h2.engine.SessionRemote: int lastReconnect>;
+
+        $stack9 = $stack8 + 1;
+
+        this.<org.h2.engine.SessionRemote: int lastReconnect> = $stack9;
+
+     label05:
+        $stack10 = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>(0);
+
+        this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded> = $stack10;
+
+     label06:
+        goto label12;
+
+     label07:
+        $stack28 := @caughtexception;
+
+        $stack29 = virtualinvoke $stack28.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack29 == 90135 goto label08;
+
+        throw $stack28;
+
+     label08:
+        staticinvoke <java.lang.Thread: void sleep(long)>(500L);
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack24 := @caughtexception;
+
+     label11:
+        goto label05;
+
+     label12:
+        $stack11 = this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded>;
+
+        if $stack11 != this goto label13;
+
+        this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded> = null;
+
+        goto label14;
+
+     label13:
+        virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>(1);
+
+     label14:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void recreateSessionState()>();
+
+        $stack13 = this.<org.h2.engine.SessionRemote: org.h2.api.DatabaseEventListener eventListener>;
+
+        if $stack13 == null goto label15;
+
+        $stack18 = this.<org.h2.engine.SessionRemote: org.h2.api.DatabaseEventListener eventListener>;
+
+        $stack17 = this.<org.h2.engine.SessionRemote: java.lang.String databaseName>;
+
+        $stack16 = (long) count;
+
+        $stack14 = <org.h2.engine.SysProperties: int MAX_RECONNECT>;
+
+        $stack15 = (long) $stack14;
+
+        interfaceinvoke $stack18.<org.h2.api.DatabaseEventListener: void setProgress(int,java.lang.String,long,long)>(4, $stack17, $stack16, $stack15);
+
+     label15:
+        return 1;
+
+        catch org.h2.message.DbException from label05 to label06 with label07;
+        catch java.lang.Exception from label08 to label09 with label10;
+    }

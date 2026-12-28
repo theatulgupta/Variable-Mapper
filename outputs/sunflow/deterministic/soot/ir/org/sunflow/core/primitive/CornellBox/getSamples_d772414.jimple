@@ -1,0 +1,190 @@
+    public void getSamples(org.sunflow.core.ShadingState)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.math.Point3 $stack17, $stack19, $stack49, $u0;
+        org.sunflow.math.BoundingBox $stack16;
+        org.sunflow.image.Color $stack58, $stack59, $stack60, $stack62;
+        byte $stack22, $stack51, $stack53;
+        org.sunflow.core.primitive.CornellBox this;
+        boolean $stack18;
+        float $stack20, $stack21, $stack24, $stack25, $stack27, $stack30, $stack35, $stack36, $stack39, $stack44, $stack45, $stack46, cosNx, cosNy, r, $stack57, g, scale, $stack67;
+        org.sunflow.core.LightSample $u1;
+        org.sunflow.core.Ray $stack52, $stack56, $u2;
+        int $stack23, n, $stack64, i, $i0, $i1, $i2;
+        double randX, randY, $stack28, $stack29, $stack31, $stack32, $stack33, $stack34, $stack37, $stack38, $stack40, $stack41, $stack42, $stack43;
+        org.sunflow.math.Vector3 $stack50;
+
+        this := @this: org.sunflow.core.primitive.CornellBox;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        $stack16 = this.<org.sunflow.core.primitive.CornellBox: org.sunflow.math.BoundingBox lightBounds>;
+
+        $stack17 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack18 = virtualinvoke $stack16.<org.sunflow.math.BoundingBox: boolean contains(org.sunflow.math.Point3)>($stack17);
+
+        if $stack18 == false goto label6;
+
+        $stack19 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack21 = $stack19.<org.sunflow.math.Point3: float z>;
+
+        $stack20 = this.<org.sunflow.core.primitive.CornellBox: float maxZ>;
+
+        $stack22 = $stack21 cmpg $stack20;
+
+        $i0 = (int) $stack22;
+
+        if $i0 >= 0 goto label6;
+
+        $stack23 = virtualinvoke state.<org.sunflow.core.ShadingState: int getDiffuseDepth()>();
+
+        if $stack23 <= 0 goto label1;
+
+        $stack64 = 1;
+
+        goto label2;
+
+     label1:
+        $stack64 = this.<org.sunflow.core.primitive.CornellBox: int samples>;
+
+     label2:
+        n = $stack64;
+
+        $stack25 = this.<org.sunflow.core.primitive.CornellBox: float area>;
+
+        $stack24 = (float) $stack64;
+
+        $stack67 = $stack25 / $stack24;
+
+        i = 0;
+
+     label3:
+        if i >= n goto label6;
+
+        randX = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 0, n);
+
+        randY = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 1, n);
+
+        $u0 = new org.sunflow.math.Point3;
+
+        specialinvoke $u0.<org.sunflow.math.Point3: void <init>()>();
+
+        $stack27 = this.<org.sunflow.core.primitive.CornellBox: float lxmin>;
+
+        $stack29 = (double) $stack27;
+
+        $stack28 = 1.0 - randX;
+
+        $stack33 = $stack29 * $stack28;
+
+        $stack30 = this.<org.sunflow.core.primitive.CornellBox: float lxmax>;
+
+        $stack31 = (double) $stack30;
+
+        $stack32 = $stack31 * randX;
+
+        $stack34 = $stack33 + $stack32;
+
+        $stack35 = (float) $stack34;
+
+        $u0.<org.sunflow.math.Point3: float x> = $stack35;
+
+        $stack36 = this.<org.sunflow.core.primitive.CornellBox: float lymin>;
+
+        $stack38 = (double) $stack36;
+
+        $stack37 = 1.0 - randY;
+
+        $stack42 = $stack38 * $stack37;
+
+        $stack39 = this.<org.sunflow.core.primitive.CornellBox: float lymax>;
+
+        $stack40 = (double) $stack39;
+
+        $stack41 = $stack40 * randY;
+
+        $stack43 = $stack42 + $stack41;
+
+        $stack44 = (float) $stack43;
+
+        $u0.<org.sunflow.math.Point3: float y> = $stack44;
+
+        $stack45 = this.<org.sunflow.core.primitive.CornellBox: float maxZ>;
+
+        $stack46 = $stack45 - 0.001F;
+
+        $u0.<org.sunflow.math.Point3: float z> = $stack46;
+
+        $u1 = new org.sunflow.core.LightSample;
+
+        specialinvoke $u1.<org.sunflow.core.LightSample: void <init>()>();
+
+        $u2 = new org.sunflow.core.Ray;
+
+        $stack49 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        specialinvoke $u2.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Point3)>($stack49, $u0);
+
+        virtualinvoke $u1.<org.sunflow.core.LightSample: void setShadowRay(org.sunflow.core.Ray)>($u2);
+
+        $stack50 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        cosNx = virtualinvoke $u1.<org.sunflow.core.LightSample: float dot(org.sunflow.math.Vector3)>($stack50);
+
+        $stack51 = cosNx cmpg 0.0F;
+
+        $i1 = (int) $stack51;
+
+        if $i1 > 0 goto label4;
+
+        return;
+
+     label4:
+        $stack52 = virtualinvoke $u1.<org.sunflow.core.LightSample: org.sunflow.core.Ray getShadowRay()>();
+
+        cosNy = $stack52.<org.sunflow.core.Ray: float dz>;
+
+        $stack53 = cosNy cmpl 0.0F;
+
+        $i2 = (int) $stack53;
+
+        if $i2 <= 0 goto label5;
+
+        $stack56 = virtualinvoke $u1.<org.sunflow.core.LightSample: org.sunflow.core.Ray getShadowRay()>();
+
+        r = virtualinvoke $stack56.<org.sunflow.core.Ray: float getMax()>();
+
+        $stack57 = r * r;
+
+        g = cosNy / $stack57;
+
+        scale = g * $stack67;
+
+        $stack59 = this.<org.sunflow.core.primitive.CornellBox: org.sunflow.image.Color radiance>;
+
+        $stack58 = this.<org.sunflow.core.primitive.CornellBox: org.sunflow.image.Color radiance>;
+
+        virtualinvoke $u1.<org.sunflow.core.LightSample: void setRadiance(org.sunflow.image.Color,org.sunflow.image.Color)>($stack59, $stack58);
+
+        $stack60 = virtualinvoke $u1.<org.sunflow.core.LightSample: org.sunflow.image.Color getDiffuseRadiance()>();
+
+        virtualinvoke $stack60.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(scale);
+
+        $stack62 = virtualinvoke $u1.<org.sunflow.core.LightSample: org.sunflow.image.Color getSpecularRadiance()>();
+
+        virtualinvoke $stack62.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(scale);
+
+        virtualinvoke $u1.<org.sunflow.core.LightSample: void traceShadow(org.sunflow.core.ShadingState)>(state);
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void addSample(org.sunflow.core.LightSample)>($u1);
+
+     label5:
+        i = i + 1;
+
+        goto label3;
+
+     label6:
+        return;
+    }

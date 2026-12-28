@@ -1,0 +1,174 @@
+    private void sendRowDescription(org.h2.result.ResultInterface, int[]) throws java.io.IOException
+    {
+        org.h2.schema.Schema schema;
+        byte $stack28;
+        int[] oids, attnums, types, precision, formatCodes;
+        org.h2.engine.Database database;
+        boolean $stack25;
+        org.h2.value.TypeInfo $stack46;
+        org.h2.engine.SessionLocal $stack15, $stack39;
+        org.h2.result.ResultInterface result;
+        java.lang.String[] names;
+        org.h2.table.Column column;
+        int columns, $stack18, $stack19, $stack20, $stack21, $stack22, $stack23, $stack24, $stack53, $stack54, $stack55, i, $stack48, $stack31, $stack32, $i0;
+        java.lang.String $stack16, $stack17, name, $stack30, $stack40;
+        org.h2.table.Table table;
+        org.h2.server.pg.PgServerThread this;
+        org.h2.server.pg.PgServer $stack35;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        result := @parameter0: org.h2.result.ResultInterface;
+
+        formatCodes := @parameter1: int[];
+
+        if result != null goto label01;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendNoData()>();
+
+        goto label10;
+
+     label01:
+        columns = interfaceinvoke result.<org.h2.result.ResultInterface: int getVisibleColumnCount()>();
+
+        oids = newarray (int)[columns];
+
+        attnums = newarray (int)[columns];
+
+        types = newarray (int)[columns];
+
+        precision = newarray (int)[columns];
+
+        names = newarray (java.lang.String)[columns];
+
+        $stack15 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        database = virtualinvoke $stack15.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        i = 0;
+
+     label02:
+        if i >= columns goto label05;
+
+        name = interfaceinvoke result.<org.h2.result.ResultInterface: java.lang.String getColumnName(int)>(i);
+
+        $stack30 = interfaceinvoke result.<org.h2.result.ResultInterface: java.lang.String getSchemaName(int)>(i);
+
+        schema = virtualinvoke database.<org.h2.engine.Database: org.h2.schema.Schema findSchema(java.lang.String)>($stack30);
+
+        if schema == null goto label03;
+
+        $stack39 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack40 = interfaceinvoke result.<org.h2.result.ResultInterface: java.lang.String getTableName(int)>(i);
+
+        table = virtualinvoke schema.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack39, $stack40);
+
+        if table == null goto label03;
+
+        $stack53 = virtualinvoke table.<org.h2.table.Table: int getId()>();
+
+        oids[i] = $stack53;
+
+        column = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column findColumn(java.lang.String)>(name);
+
+        if column == null goto label03;
+
+        $stack54 = virtualinvoke column.<org.h2.table.Column: int getColumnId()>();
+
+        $stack55 = $stack54 + 1;
+
+        attnums[i] = $stack55;
+
+     label03:
+        names[i] = name;
+
+        $stack46 = interfaceinvoke result.<org.h2.result.ResultInterface: org.h2.value.TypeInfo getColumnType(int)>(i);
+
+        $stack48 = staticinvoke <org.h2.server.pg.PgServer: int convertType(org.h2.value.TypeInfo)>($stack46);
+
+        $stack31 = virtualinvoke $stack46.<org.h2.value.TypeInfo: int getDisplaySize()>();
+
+        precision[i] = $stack31;
+
+        $stack32 = virtualinvoke $stack46.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if $stack32 == false goto label04;
+
+        $stack35 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack35.<org.h2.server.pg.PgServer: void checkType(int)>($stack48);
+
+     label04:
+        types[i] = $stack48;
+
+        i = i + 1;
+
+        goto label02;
+
+     label05:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void startMessage(int)>(84);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>(columns);
+
+        i = 0;
+
+     label06:
+        if i >= columns goto label09;
+
+        $stack16 = names[i];
+
+        $stack17 = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>($stack16);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeString(java.lang.String)>($stack17);
+
+        $stack18 = oids[i];
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeInt(int)>($stack18);
+
+        $stack19 = attnums[i];
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>($stack19);
+
+        $stack20 = types[i];
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeInt(int)>($stack20);
+
+        $stack22 = types[i];
+
+        $stack21 = precision[i];
+
+        $stack23 = staticinvoke <org.h2.server.pg.PgServerThread: int getTypeSize(int,int)>($stack22, $stack21);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>($stack23);
+
+        $i0 = (int) -1;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeInt(int)>($i0);
+
+        $stack24 = types[i];
+
+        $stack25 = staticinvoke <org.h2.server.pg.PgServerThread: boolean formatAsText(int,int[],int)>($stack24, formatCodes, i);
+
+        if $stack25 == false goto label07;
+
+        $stack28 = 0;
+
+        goto label08;
+
+     label07:
+        $stack28 = 1;
+
+     label08:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>($stack28);
+
+        i = i + 1;
+
+        goto label06;
+
+     label09:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendMessage()>();
+
+     label10:
+        return;
+    }

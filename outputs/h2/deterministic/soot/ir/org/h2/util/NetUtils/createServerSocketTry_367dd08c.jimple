@@ -1,0 +1,77 @@
+    private static java.net.ServerSocket createServerSocketTry(int, boolean)
+    {
+        java.io.IOException $stack6;
+        org.h2.message.DbException $stack8, $stack13;
+        java.lang.String[] $stack10;
+        java.net.BindException $stack9;
+        java.net.ServerSocket $stack3, $stack4, $stack5;
+        java.net.InetAddress bindAddress;
+        int port;
+        java.lang.String $stack7, $stack11, $stack12;
+        boolean ssl;
+
+        port := @parameter0: int;
+
+        ssl := @parameter1: boolean;
+
+     label1:
+        bindAddress = staticinvoke <org.h2.util.NetUtils: java.net.InetAddress getBindAddress()>();
+
+        if ssl == false goto label3;
+
+        $stack5 = staticinvoke <org.h2.security.CipherFactory: java.net.ServerSocket createServerSocket(int,java.net.InetAddress)>(port, bindAddress);
+
+     label2:
+        return $stack5;
+
+     label3:
+        if bindAddress != null goto label5;
+
+        $stack4 = new java.net.ServerSocket;
+
+        specialinvoke $stack4.<java.net.ServerSocket: void <init>(int)>(port);
+
+     label4:
+        return $stack4;
+
+     label5:
+        $stack3 = new java.net.ServerSocket;
+
+        specialinvoke $stack3.<java.net.ServerSocket: void <init>(int,int,java.net.InetAddress)>(port, 0, bindAddress);
+
+     label6:
+        return $stack3;
+
+     label7:
+        $stack9 := @caughtexception;
+
+        $stack10 = newarray (java.lang.String)[2];
+
+        $stack11 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>(port);
+
+        $stack10[0] = $stack11;
+
+        $stack12 = virtualinvoke $stack9.<java.net.BindException: java.lang.String toString()>();
+
+        $stack10[1] = $stack12;
+
+        $stack13 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90061, $stack9, $stack10);
+
+        throw $stack13;
+
+     label8:
+        $stack6 := @caughtexception;
+
+        $stack7 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,boolean)>(port, ssl) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("port: \u0001 ssl: \u0001");
+
+        $stack8 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack6, $stack7);
+
+        throw $stack8;
+
+        catch java.net.BindException from label1 to label2 with label7;
+        catch java.net.BindException from label3 to label4 with label7;
+        catch java.net.BindException from label5 to label6 with label7;
+        catch java.io.IOException from label1 to label2 with label8;
+        catch java.io.IOException from label3 to label4 with label8;
+        catch java.io.IOException from label5 to label6 with label8;
+    }

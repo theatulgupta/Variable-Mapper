@@ -1,0 +1,59 @@
+    public void seek(long)
+    {
+        org.h2.store.FileStore this;
+        long pos, $stack4, $stack6;
+        java.io.IOException $stack13;
+        org.h2.message.DbException $stack15;
+        java.lang.RuntimeException $stack12;
+        byte $stack5, $stack7;
+        java.lang.String $stack10, $stack11, $stack14;
+        java.nio.channels.FileChannel $stack8;
+
+        this := @this: org.h2.store.FileStore;
+
+        pos := @parameter0: long;
+
+        $stack4 = pos % 16L;
+
+        $stack5 = $stack4 cmp 0L;
+
+        if $stack5 == false goto label1;
+
+        $stack10 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack11 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,long)>($stack10, pos) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("unaligned seek \u0001 pos \u0001");
+
+        $stack12 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack11);
+
+        throw $stack12;
+
+     label1:
+        $stack6 = this.<org.h2.store.FileStore: long filePos>;
+
+        $stack7 = pos cmp $stack6;
+
+        if $stack7 == false goto label2;
+
+        $stack8 = this.<org.h2.store.FileStore: java.nio.channels.FileChannel file>;
+
+        virtualinvoke $stack8.<java.nio.channels.FileChannel: java.nio.channels.FileChannel position(long)>(pos);
+
+        this.<org.h2.store.FileStore: long filePos> = pos;
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack13 := @caughtexception;
+
+        $stack14 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack15 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack13, $stack14);
+
+        throw $stack15;
+
+     label4:
+        return;
+
+        catch java.io.IOException from label1 to label2 with label3;
+    }

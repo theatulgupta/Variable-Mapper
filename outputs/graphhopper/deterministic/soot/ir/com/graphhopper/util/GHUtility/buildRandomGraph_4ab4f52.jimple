@@ -1,0 +1,236 @@
+    public static void buildRandomGraph(com.graphhopper.storage.Graph, java.util.Random, int, double, boolean, com.graphhopper.routing.ev.DecimalEncodedValue, java.lang.Double, double, double)
+    {
+        java.util.Random random;
+        java.lang.Integer $stack37, $stack39;
+        byte $stack29, $stack45, $stack47;
+        java.util.Locale $stack35;
+        com.graphhopper.routing.ev.DecimalEncodedValue speedEnc;
+        boolean allowZeroDistance, bothDirections, $stack56, $stack63;
+        com.graphhopper.util.EdgeIteratorState $stack48, $stack68;
+        java.lang.Object[] $stack33;
+        java.lang.Double $stack40, $stack41, speed;
+        int numNodes, totalNumEdges, $stack36, $stack38, 'from', 'to', i, numEdges, $i0, $i1, $i2;
+        com.graphhopper.storage.Graph graph;
+        java.lang.String $stack42;
+        double meanDegree, $stack30, $stack31, $stack32, pRandomDistanceOffset, $stack44, pBothDir, $stack46, $stack49, $stack50, $stack51, $stack52, $stack61, $stack78, $stack79, $stack80, $stack91, $stack92, lat, $stack93, $stack94, lon, i#2, maxDist, distance, fwdSpeed, bwdSpeed, $stack59;
+        org.slf4j.Logger $stack34;
+        java.lang.IllegalArgumentException $u0;
+        com.graphhopper.storage.NodeAccess $stack43, $stack95;
+
+        graph := @parameter0: com.graphhopper.storage.Graph;
+
+        random := @parameter1: java.util.Random;
+
+        numNodes := @parameter2: int;
+
+        meanDegree := @parameter3: double;
+
+        allowZeroDistance := @parameter4: boolean;
+
+        speedEnc := @parameter5: com.graphhopper.routing.ev.DecimalEncodedValue;
+
+        speed := @parameter6: java.lang.Double;
+
+        pBothDir := @parameter7: double;
+
+        pRandomDistanceOffset := @parameter8: double;
+
+        if numNodes < 2 goto label01;
+
+        $stack29 = meanDegree cmpg 1.0;
+
+        $i0 = (int) $stack29;
+
+        if $i0 >= 0 goto label02;
+
+     label01:
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("numNodes must be >= 2, meanDegree >= 1");
+
+        throw $u0;
+
+     label02:
+        i = 0;
+
+     label03:
+        if i >= numNodes goto label04;
+
+        $stack91 = virtualinvoke random.<java.util.Random: double nextDouble()>();
+
+        $stack92 = $stack91 * 0.01;
+
+        lat = 49.4 + $stack92;
+
+        $stack93 = virtualinvoke random.<java.util.Random: double nextDouble()>();
+
+        $stack94 = $stack93 * 0.01;
+
+        lon = 9.7 + $stack94;
+
+        $stack95 = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+        interfaceinvoke $stack95.<com.graphhopper.storage.NodeAccess: void setNode(int,double,double)>(i, lat, lon);
+
+        i = i + 1;
+
+        goto label03;
+
+     label04:
+        i#2 = 1.7976931348623157E308;
+
+        maxDist = 4.9E-324;
+
+        $stack31 = 0.5 * meanDegree;
+
+        $stack30 = (double) numNodes;
+
+        $stack32 = $stack31 * $stack30;
+
+        totalNumEdges = (int) $stack32;
+
+        numEdges = 0;
+
+     label05:
+        if numEdges >= totalNumEdges goto label15;
+
+        'from' = virtualinvoke random.<java.util.Random: int nextInt(int)>(numNodes);
+
+        'to' = virtualinvoke random.<java.util.Random: int nextInt(int)>(numNodes);
+
+        if 'from' != 'to' goto label06;
+
+        goto label05;
+
+     label06:
+        $stack43 = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+        distance = staticinvoke <com.graphhopper.util.GHUtility: double getDistance(int,int,com.graphhopper.storage.NodeAccess)>('from', 'to', $stack43);
+
+        if allowZeroDistance != 0 goto label07;
+
+        distance = staticinvoke <java.lang.Math: double max(double,double)>(0.001, distance);
+
+     label07:
+        $stack44 = virtualinvoke random.<java.util.Random: double nextDouble()>();
+
+        $stack45 = $stack44 cmpg pRandomDistanceOffset;
+
+        $i1 = (int) $stack45;
+
+        if $i1 >= 0 goto label08;
+
+        $stack78 = virtualinvoke random.<java.util.Random: double nextDouble()>();
+
+        $stack79 = $stack78 * distance;
+
+        $stack80 = $stack79 * 0.01;
+
+        distance = distance + $stack80;
+
+     label08:
+        i#2 = staticinvoke <java.lang.Math: double min(double,double)>(i#2, distance);
+
+        maxDist = staticinvoke <java.lang.Math: double max(double,double)>(maxDist, distance);
+
+        $stack46 = virtualinvoke random.<java.util.Random: double nextDouble()>();
+
+        $stack47 = $stack46 cmpg pBothDir;
+
+        $i2 = (int) $stack47;
+
+        if $i2 >= 0 goto label09;
+
+        $stack63 = 1;
+
+        goto label10;
+
+     label09:
+        $stack63 = 0;
+
+     label10:
+        bothDirections = $stack63;
+
+        $stack48 = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.util.EdgeIteratorState edge(int,int)>('from', 'to');
+
+        $stack68 = interfaceinvoke $stack48.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setDistance(double)>(distance);
+
+        $stack49 = virtualinvoke random.<java.util.Random: double nextDouble()>();
+
+        $stack50 = $stack49 * 110.0;
+
+        fwdSpeed = 10.0 + $stack50;
+
+        $stack51 = virtualinvoke random.<java.util.Random: double nextDouble()>();
+
+        $stack52 = $stack51 * 110.0;
+
+        bwdSpeed = 10.0 + $stack52;
+
+        if speed == null goto label11;
+
+        $stack61 = virtualinvoke speed.<java.lang.Double: double doubleValue()>();
+
+        bwdSpeed = $stack61;
+
+        fwdSpeed = $stack61;
+
+     label11:
+        if speedEnc == null goto label14;
+
+        interfaceinvoke $stack68.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.DecimalEncodedValue,double)>(speedEnc, fwdSpeed);
+
+        $stack56 = interfaceinvoke speedEnc.<com.graphhopper.routing.ev.DecimalEncodedValue: boolean isStoreTwoDirections()>();
+
+        if $stack56 == false goto label14;
+
+        if bothDirections != 0 goto label12;
+
+        $stack59 = 0.0;
+
+        goto label13;
+
+     label12:
+        $stack59 = bwdSpeed;
+
+     label13:
+        interfaceinvoke $stack68.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setReverse(com.graphhopper.routing.ev.DecimalEncodedValue,double)>(speedEnc, $stack59);
+
+     label14:
+        numEdges = numEdges + 1;
+
+        goto label05;
+
+     label15:
+        $stack34 = <com.graphhopper.util.GHUtility: org.slf4j.Logger LOGGER>;
+
+        $stack35 = <java.util.Locale: java.util.Locale ROOT>;
+
+        $stack33 = newarray (java.lang.Object)[4];
+
+        $stack36 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getNodes()>();
+
+        $stack37 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack36);
+
+        $stack33[0] = $stack37;
+
+        $stack38 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getEdges()>();
+
+        $stack39 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack38);
+
+        $stack33[1] = $stack39;
+
+        $stack40 = staticinvoke <java.lang.Double: java.lang.Double valueOf(double)>(i#2);
+
+        $stack33[2] = $stack40;
+
+        $stack41 = staticinvoke <java.lang.Double: java.lang.Double valueOf(double)>(maxDist);
+
+        $stack33[3] = $stack41;
+
+        $stack42 = staticinvoke <java.lang.String: java.lang.String format(java.util.Locale,java.lang.String,java.lang.Object[])>($stack35, "Finished building random graph, nodes: %d, edges: %d , min distance: %.2f, max distance: %.2f\n", $stack33);
+
+        interfaceinvoke $stack34.<org.slf4j.Logger: void debug(java.lang.String)>($stack42);
+
+        return;
+    }

@@ -1,0 +1,99 @@
+    public static java.lang.String getAbsoluteURI(java.lang.String)
+    {
+        int $stack16, $stack19, $stack29;
+        java.lang.SecurityException $stack31;
+        java.lang.String systemId, $stack7, str, $stack9, $stack10, $stack15, localPath, $stack20, $stack21, absoluteURI;
+        boolean $stack6, $stack8, $stack11, $stack14, $stack17, $stack24;
+        java.lang.StringBuilder $stack18, $stack22, $stack23;
+
+        systemId := @parameter0: java.lang.String;
+
+        absoluteURI = systemId;
+
+        $stack6 = staticinvoke <org.apache.xml.utils.SystemIDResolver: boolean isAbsoluteURI(java.lang.String)>(systemId);
+
+        if $stack6 == false goto label9;
+
+        $stack8 = virtualinvoke systemId.<java.lang.String: boolean startsWith(java.lang.String)>("file:");
+
+        if $stack8 == false goto label8;
+
+        str = virtualinvoke systemId.<java.lang.String: java.lang.String substring(int)>(5);
+
+        if str == null goto label6;
+
+        $stack11 = virtualinvoke str.<java.lang.String: boolean startsWith(java.lang.String)>("/");
+
+        if $stack11 == false goto label6;
+
+        $stack14 = virtualinvoke str.<java.lang.String: boolean startsWith(java.lang.String)>("///");
+
+        if $stack14 != 0 goto label1;
+
+        $stack24 = virtualinvoke str.<java.lang.String: boolean startsWith(java.lang.String)>("//");
+
+        if $stack24 != 0 goto label7;
+
+     label1:
+        $stack29 = virtualinvoke systemId.<java.lang.String: int indexOf(int,int)>(58, 5);
+
+        if $stack29 <= 0 goto label5;
+
+        $stack16 = $stack29 - 1;
+
+        localPath = virtualinvoke systemId.<java.lang.String: java.lang.String substring(int)>($stack16);
+
+     label2:
+        $stack17 = staticinvoke <org.apache.xml.utils.SystemIDResolver: boolean isAbsolutePath(java.lang.String)>(localPath);
+
+        if $stack17 != 0 goto label3;
+
+        $stack18 = new java.lang.StringBuilder;
+
+        specialinvoke $stack18.<java.lang.StringBuilder: void <init>()>();
+
+        $stack19 = $stack29 - 1;
+
+        $stack20 = virtualinvoke systemId.<java.lang.String: java.lang.String substring(int,int)>(0, $stack19);
+
+        $stack22 = virtualinvoke $stack18.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack20);
+
+        $stack21 = staticinvoke <org.apache.xml.utils.SystemIDResolver: java.lang.String getAbsolutePathFromRelativePath(java.lang.String)>(localPath);
+
+        $stack23 = virtualinvoke $stack22.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack21);
+
+        absoluteURI = virtualinvoke $stack23.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack31 := @caughtexception;
+
+        return systemId;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack9 = virtualinvoke systemId.<java.lang.String: java.lang.String substring(int)>(5);
+
+        $stack10 = staticinvoke <org.apache.xml.utils.SystemIDResolver: java.lang.String getAbsoluteURIFromRelative(java.lang.String)>($stack9);
+
+        return $stack10;
+
+     label7:
+        $stack15 = staticinvoke <org.apache.xml.utils.SystemIDResolver: java.lang.String replaceChars(java.lang.String)>(absoluteURI);
+
+        return $stack15;
+
+     label8:
+        return systemId;
+
+     label9:
+        $stack7 = staticinvoke <org.apache.xml.utils.SystemIDResolver: java.lang.String getAbsoluteURIFromRelative(java.lang.String)>(systemId);
+
+        return $stack7;
+
+        catch java.lang.SecurityException from label2 to label3 with label4;
+    }

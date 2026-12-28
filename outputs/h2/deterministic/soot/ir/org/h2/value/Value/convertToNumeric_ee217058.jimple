@@ -1,0 +1,179 @@
+    private org.h2.value.ValueNumeric convertToNumeric(org.h2.value.TypeInfo, org.h2.engine.CastDataProvider, int, java.lang.Object)
+    {
+        org.h2.message.DbException $stack21, $stack49;
+        java.math.BigDecimal $stack22, value, targetScale#15, $stack24;
+        byte $stack47, $stack19;
+        boolean $stack30, $stack34, $stack55;
+        org.h2.value.TypeInfo targetType;
+        org.h2.value.ValueNumeric $stack38, v, $stack36;
+        org.h2.engine.CastDataProvider provider;
+        long $stack40, $stack41, $stack43, $stack44, $stack45, $stack46, $stack18, $stack13, $stack12, $stack16, $stack15, $stack17;
+        org.h2.engine.Mode $stack29, $stack54;
+        int $stack10, conversionMode, $stack39, $stack42, targetScale, scale, value#14, $stack11, $stack14, $i0, $i1;
+        org.h2.value.Value this;
+        java.lang.RuntimeException $stack37;
+        java.lang.Object column;
+
+        this := @this: org.h2.value.Value;
+
+        targetType := @parameter0: org.h2.value.TypeInfo;
+
+        provider := @parameter1: org.h2.engine.CastDataProvider;
+
+        conversionMode := @parameter2: int;
+
+        column := @parameter3: java.lang.Object;
+
+        $stack10 = virtualinvoke this.<org.h2.value.Value: int getValueType()>();
+
+        lookupswitch($stack10)
+        {
+            case 0: goto label09;
+            case 8: goto label02;
+            case 13: goto label01;
+            default: goto label05;
+        };
+
+     label01:
+        v = (org.h2.value.ValueNumeric) this;
+
+        goto label10;
+
+     label02:
+        $stack34 = virtualinvoke this.<org.h2.value.Value: boolean getBoolean()>();
+
+        if $stack34 == false goto label03;
+
+        $stack36 = <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric ONE>;
+
+        goto label04;
+
+     label03:
+        $stack36 = <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric ZERO>;
+
+     label04:
+        v = $stack36;
+
+        goto label10;
+
+     label05:
+        value = virtualinvoke this.<org.h2.value.Value: java.math.BigDecimal getBigDecimal()>();
+
+        targetScale = virtualinvoke targetType.<org.h2.value.TypeInfo: int getScale()>();
+
+        scale = virtualinvoke value.<java.math.BigDecimal: int scale()>();
+
+        if scale < 0 goto label06;
+
+        if scale > 100000 goto label06;
+
+        if conversionMode == false goto label07;
+
+        if scale == targetScale goto label07;
+
+        if scale >= targetScale goto label06;
+
+        $stack54 = interfaceinvoke provider.<org.h2.engine.CastDataProvider: org.h2.engine.Mode getMode()>();
+
+        $stack55 = $stack54.<org.h2.engine.Mode: boolean convertOnlyToSmallerScale>;
+
+        if $stack55 != 0 goto label07;
+
+     label06:
+        value = staticinvoke <org.h2.value.ValueNumeric: java.math.BigDecimal setScale(java.math.BigDecimal,int)>(value, targetScale);
+
+     label07:
+        if conversionMode == false goto label08;
+
+        $stack39 = virtualinvoke value.<java.math.BigDecimal: int precision()>();
+
+        $stack46 = (long) $stack39;
+
+        $stack41 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack40 = (long) targetScale;
+
+        $stack44 = $stack41 - $stack40;
+
+        $stack42 = virtualinvoke value.<java.math.BigDecimal: int scale()>();
+
+        $stack43 = (long) $stack42;
+
+        $stack45 = $stack44 + $stack43;
+
+        $stack47 = $stack46 cmp $stack45;
+
+        $i0 = (int) $stack47;
+
+        if $i0 <= 0 goto label08;
+
+        $stack49 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getValueTooLongException(org.h2.value.TypeInfo,java.lang.Object)>(targetType, column);
+
+        throw $stack49;
+
+     label08:
+        $stack38 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>(value);
+
+        return $stack38;
+
+     label09:
+        $stack37 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError()>();
+
+        throw $stack37;
+
+     label10:
+        if conversionMode == false goto label13;
+
+        value#14 = virtualinvoke targetType.<org.h2.value.TypeInfo: int getScale()>();
+
+        targetScale#15 = virtualinvoke v.<org.h2.value.ValueNumeric: java.math.BigDecimal getBigDecimal()>();
+
+        scale = virtualinvoke targetScale#15.<java.math.BigDecimal: int scale()>();
+
+        if scale == value#14 goto label12;
+
+        if scale >= value#14 goto label11;
+
+        $stack29 = interfaceinvoke provider.<org.h2.engine.CastDataProvider: org.h2.engine.Mode getMode()>();
+
+        $stack30 = $stack29.<org.h2.engine.Mode: boolean convertOnlyToSmallerScale>;
+
+        if $stack30 != 0 goto label12;
+
+     label11:
+        $stack22 = staticinvoke <org.h2.value.ValueNumeric: java.math.BigDecimal setScale(java.math.BigDecimal,int)>(targetScale#15, value#14);
+
+        v = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($stack22);
+
+     label12:
+        $stack24 = virtualinvoke v.<org.h2.value.ValueNumeric: java.math.BigDecimal getBigDecimal()>();
+
+        $stack11 = virtualinvoke $stack24.<java.math.BigDecimal: int precision()>();
+
+        $stack18 = (long) $stack11;
+
+        $stack13 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack12 = (long) value#14;
+
+        $stack16 = $stack13 - $stack12;
+
+        $stack14 = virtualinvoke $stack24.<java.math.BigDecimal: int scale()>();
+
+        $stack15 = (long) $stack14;
+
+        $stack17 = $stack16 + $stack15;
+
+        $stack19 = $stack18 cmp $stack17;
+
+        $i1 = (int) $stack19;
+
+        if $i1 <= 0 goto label13;
+
+        $stack21 = virtualinvoke v.<org.h2.value.ValueNumeric: org.h2.message.DbException getValueTooLongException(org.h2.value.TypeInfo,java.lang.Object)>(targetType, column);
+
+        throw $stack21;
+
+     label13:
+        return v;
+    }

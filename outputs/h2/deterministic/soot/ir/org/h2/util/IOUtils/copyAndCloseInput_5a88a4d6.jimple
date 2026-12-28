@@ -1,0 +1,86 @@
+    public static long copyAndCloseInput(java.io.Reader, java.io.Writer, long) throws java.io.IOException
+    {
+        java.lang.Throwable $stack30;
+        long $stack11, $stack13, $stack14, $stack15, $stack23, length, copied;
+        byte $stack12;
+        int len, $i0;
+        java.io.IOException $stack32;
+        java.io.Reader in;
+        java.lang.Exception $stack31;
+        java.io.Writer out;
+        char[] buffer;
+
+        in := @parameter0: java.io.Reader;
+
+        out := @parameter1: java.io.Writer;
+
+        length := @parameter2: long;
+
+     label1:
+        copied = 0L;
+
+        $stack11 = staticinvoke <java.lang.Math: long min(long,long)>(length, 4096L);
+
+        len = (int) $stack11;
+
+        buffer = newarray (char)[len];
+
+     label2:
+        $stack12 = length cmp 0L;
+
+        $i0 = (int) $stack12;
+
+        if $i0 <= 0 goto label5;
+
+        len = virtualinvoke in.<java.io.Reader: int read(char[],int,int)>(buffer, 0, len);
+
+        if len >= 0 goto label3;
+
+        goto label5;
+
+     label3:
+        if out == null goto label4;
+
+        virtualinvoke out.<java.io.Writer: void write(char[],int,int)>(buffer, 0, len);
+
+     label4:
+        $stack13 = (long) len;
+
+        copied = copied + $stack13;
+
+        $stack14 = (long) len;
+
+        $stack23 = length - $stack14;
+
+        length = $stack23;
+
+        $stack15 = staticinvoke <java.lang.Math: long min(long,long)>($stack23, 4096L);
+
+        len = (int) $stack15;
+
+        goto label2;
+
+     label5:
+        virtualinvoke in.<java.io.Reader: void close()>();
+
+        return copied;
+
+     label6:
+        $stack31 := @caughtexception;
+
+        $stack32 = staticinvoke <org.h2.mvstore.DataUtils: java.io.IOException convertToIOException(java.lang.Throwable)>($stack31);
+
+        throw $stack32;
+
+     label7:
+        $stack30 := @caughtexception;
+
+     label8:
+        virtualinvoke in.<java.io.Reader: void close()>();
+
+        throw $stack30;
+
+        catch java.lang.Exception from label1 to label5 with label6;
+        catch java.lang.Throwable from label1 to label5 with label7;
+        catch java.lang.Throwable from label6 to label8 with label7;
+    }

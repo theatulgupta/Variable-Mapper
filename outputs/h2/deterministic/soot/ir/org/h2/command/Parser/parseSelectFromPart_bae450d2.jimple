@@ -1,0 +1,75 @@
+    private void parseSelectFromPart(org.h2.command.query.Select)
+    {
+        org.h2.command.query.Select command;
+        org.h2.table.TableFilter $stack19, $stack26, top, $stack9;
+        org.h2.table.TableFilter$TableFilterVisitor $stack24;
+        org.h2.command.Parser this;
+        org.h2.expression.Expression on;
+        boolean $stack7, $stack17, isOuter;
+
+        this := @this: org.h2.command.Parser;
+
+        command := @parameter0: org.h2.command.query.Select;
+
+     label1:
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.TableFilter readTableReference()>();
+
+        top = $stack19;
+
+        virtualinvoke command.<org.h2.command.query.Select: void addTableFilter(org.h2.table.TableFilter,boolean)>($stack19, 1);
+
+        isOuter = 0;
+
+     label2:
+        $stack9 = virtualinvoke top.<org.h2.table.TableFilter: org.h2.table.TableFilter getNestedJoin()>();
+
+        if $stack9 == null goto label3;
+
+        $stack24 = staticinvoke <org.h2.command.Parser$lambda_parseSelectFromPart_0__1052: org.h2.table.TableFilter$TableFilterVisitor bootstrap$(org.h2.command.query.Select)>(command);
+
+        virtualinvoke $stack9.<org.h2.table.TableFilter: void visit(org.h2.table.TableFilter$TableFilterVisitor)>($stack24);
+
+     label3:
+        $stack26 = virtualinvoke top.<org.h2.table.TableFilter: org.h2.table.TableFilter getJoin()>();
+
+        if $stack26 != null goto label4;
+
+        goto label8;
+
+     label4:
+        $stack7 = virtualinvoke $stack26.<org.h2.table.TableFilter: boolean isJoinOuter()>();
+
+        isOuter = isOuter | $stack7;
+
+        if isOuter == false goto label5;
+
+        virtualinvoke command.<org.h2.command.query.Select: void addTableFilter(org.h2.table.TableFilter,boolean)>($stack26, 0);
+
+        goto label7;
+
+     label5:
+        on = virtualinvoke $stack26.<org.h2.table.TableFilter: org.h2.expression.Expression getJoinCondition()>();
+
+        if on == null goto label6;
+
+        virtualinvoke command.<org.h2.command.query.Select: void addCondition(org.h2.expression.Expression)>(on);
+
+     label6:
+        virtualinvoke $stack26.<org.h2.table.TableFilter: void removeJoinCondition()>();
+
+        virtualinvoke top.<org.h2.table.TableFilter: void removeJoin()>();
+
+        virtualinvoke command.<org.h2.command.query.Select: void addTableFilter(org.h2.table.TableFilter,boolean)>($stack26, 1);
+
+     label7:
+        top = $stack26;
+
+        goto label2;
+
+     label8:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack17 != 0 goto label1;
+
+        return;
+    }

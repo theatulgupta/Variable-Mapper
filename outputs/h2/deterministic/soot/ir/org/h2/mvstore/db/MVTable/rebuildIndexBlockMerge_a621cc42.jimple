@@ -1,0 +1,120 @@
+    private void rebuildIndexBlockMerge(org.h2.engine.SessionLocal, org.h2.mvstore.db.MVIndex)
+    {
+        long total, $stack21, $stack22, $stack35, remaining, i;
+        org.h2.index.Index scan;
+        java.util.ArrayList $stack23, bufferNames;
+        org.h2.mvstore.db.MVTable this;
+        byte $stack28;
+        org.h2.engine.Database $stack17, $stack18, $stack36;
+        int $stack19, $stack20, bufferSize, $stack37;
+        org.h2.result.Row row;
+        java.lang.String $stack24, $stack25, n, $stack29, $stack30;
+        boolean $stack26, $stack27;
+        org.h2.mvstore.db.Store store;
+        org.h2.engine.SessionLocal session;
+        java.lang.RuntimeException $stack31;
+        org.h2.index.Cursor cursor;
+        org.h2.mvstore.db.MVIndex index;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        index := @parameter1: org.h2.mvstore.db.MVIndex;
+
+        scan = virtualinvoke this.<org.h2.mvstore.db.MVTable: org.h2.index.Index getScanIndex(org.h2.engine.SessionLocal)>(session);
+
+        remaining = virtualinvoke scan.<org.h2.index.Index: long getRowCount(org.h2.engine.SessionLocal)>(session);
+
+        total = remaining;
+
+        cursor = virtualinvoke scan.<org.h2.index.Index: org.h2.index.Cursor find(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>(session, null, null, 0);
+
+        i = 0L;
+
+        $stack17 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        store = virtualinvoke $stack17.<org.h2.engine.Database: org.h2.mvstore.db.Store getStore()>();
+
+        $stack18 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.engine.Database: int getMaxMemoryRows()>();
+
+        $stack20 = $stack19 / 2;
+
+        $stack21 = (long) $stack20;
+
+        $stack22 = staticinvoke <java.lang.Math: long min(long,long)>(remaining, $stack21);
+
+        bufferSize = (int) $stack22;
+
+        $stack23 = new java.util.ArrayList;
+
+        specialinvoke $stack23.<java.util.ArrayList: void <init>(int)>(bufferSize);
+
+        $stack25 = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        $stack24 = virtualinvoke index.<org.h2.mvstore.db.MVIndex: java.lang.String getName()>();
+
+        n = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack25, $stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001:\u0001");
+
+        bufferNames = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label1:
+        $stack26 = interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack26 == false goto label3;
+
+        row = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.Row get()>();
+
+        virtualinvoke $stack23.<java.util.ArrayList: boolean add(java.lang.Object)>(row);
+
+        $stack36 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        $stack35 = i;
+
+        i = i + 1L;
+
+        virtualinvoke $stack36.<org.h2.engine.Database: void setProgress(int,java.lang.String,long,long)>(1, n, $stack35, total);
+
+        $stack37 = virtualinvoke $stack23.<java.util.ArrayList: int size()>();
+
+        if $stack37 < bufferSize goto label2;
+
+        staticinvoke <org.h2.mvstore.db.MVTable: void dumpBufferIntoTempMap(org.h2.mvstore.db.MVIndex,java.util.ArrayList,org.h2.mvstore.db.Store,java.util.ArrayList)>(index, $stack23, store, bufferNames);
+
+     label2:
+        remaining = remaining - 1L;
+
+        goto label1;
+
+     label3:
+        $stack27 = virtualinvoke bufferNames.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack27 != 0 goto label4;
+
+        staticinvoke <org.h2.mvstore.db.MVTable: void dumpBufferIntoTempMap(org.h2.mvstore.db.MVIndex,java.util.ArrayList,org.h2.mvstore.db.Store,java.util.ArrayList)>(index, $stack23, store, bufferNames);
+
+        virtualinvoke index.<org.h2.mvstore.db.MVIndex: void addBufferedRows(java.util.List)>(bufferNames);
+
+        goto label5;
+
+     label4:
+        staticinvoke <org.h2.mvstore.db.MVTable: void addRowsToIndex(org.h2.engine.SessionLocal,java.util.ArrayList,org.h2.index.Index)>(session, $stack23, index);
+
+     label5:
+        $stack28 = remaining cmp 0L;
+
+        if $stack28 == false goto label6;
+
+        $stack29 = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        $stack30 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,java.lang.String)>(remaining, $stack29) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("rowcount remaining=\u0001 \u0001");
+
+        $stack31 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack30);
+
+        throw $stack31;
+
+     label6:
+        return;
+    }

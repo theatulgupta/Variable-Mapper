@@ -1,0 +1,63 @@
+    private java.lang.Object getFromSnapshot(org.h2.mvstore.RootReference, long[], java.lang.Object)
+    {
+        org.h2.mvstore.tx.TransactionMap this;
+        long id;
+        org.h2.mvstore.tx.Transaction $stack13;
+        long[] committingTransactions;
+        byte $stack11;
+        org.h2.mvstore.MVMap $stack9;
+        int tx, $stack14;
+        boolean $stack16;
+        org.h2.mvstore.RootReference rootRef;
+        java.lang.Object key, $stack10, $stack17, $stack12;
+        org.h2.mvstore.Page $stack8;
+        org.h2.value.VersionedValue data;
+
+        this := @this: org.h2.mvstore.tx.TransactionMap;
+
+        rootRef := @parameter0: org.h2.mvstore.RootReference;
+
+        committingTransactions := @parameter1: long[];
+
+        key := @parameter2: java.lang.Object;
+
+        $stack9 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        $stack8 = rootRef.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        $stack10 = virtualinvoke $stack9.<org.h2.mvstore.MVMap: java.lang.Object get(org.h2.mvstore.Page,java.lang.Object)>($stack8, key);
+
+        data = (org.h2.value.VersionedValue) $stack10;
+
+        if data != null goto label1;
+
+        return null;
+
+     label1:
+        id = virtualinvoke data.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack11 = id cmp 0L;
+
+        if $stack11 == false goto label2;
+
+        tx = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>(id);
+
+        $stack13 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>;
+
+        $stack14 = $stack13.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        if tx == $stack14 goto label2;
+
+        $stack16 = staticinvoke <org.h2.mvstore.tx.BitSetHelper: boolean get(long[],int)>(committingTransactions, tx);
+
+        if $stack16 != 0 goto label2;
+
+        $stack17 = virtualinvoke data.<org.h2.value.VersionedValue: java.lang.Object getCommittedValue()>();
+
+        return $stack17;
+
+     label2:
+        $stack12 = virtualinvoke data.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+        return $stack12;
+    }

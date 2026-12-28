@@ -1,0 +1,61 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[4@L160] invokevirtual this.checkParameters()
+session = this.<org.h2.command.CommandRemote: org.h2.engine.SessionRemote session>
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[6@L162] invokevirtual session.lock()
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[7@L164] objectId = invokevirtual session.getNextId()
+result = null
+i = %ci0
+count = %ci0
+%v17 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[12@L166] %v18 = invokevirtual %v17.size()
+if (i >= %v18) goto 53
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[14@L167] invokevirtual this.prepareIfRequired()
+%v19 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[16@L168] %v20 = invokevirtual %v19.get(i)
+transfer = (org.h2.value.Transfer) %v20
+%c23 = "COMMAND_EXECUTE_QUERY"
+%v22 = this.<org.h2.command.CommandRemote: int id>
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[20@L170] invokevirtual session.traceOperation(%c23, %v22)
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[21@L171] %v25 = invokevirtual transfer.writeInt(%ci2)
+%v26 = this.<org.h2.command.CommandRemote: int id>
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[23@L171] %v27 = invokevirtual %v25.writeInt(%v26)
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[24@L171] invokevirtual %v27.writeInt(objectId)
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[25@L172] invokevirtual transfer.writeRowCount(maxRows)
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[26@L174] %v28 = invokevirtual session.isClustered()
+if (%v28 != %ci0) goto 29
+if (scrollable == %ci0) goto 31
+fetch = 2147483647
+goto 32
+fetch = fetchSize
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[32@L179] invokevirtual transfer.writeInt(fetch)
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[33@L180] invokevirtual this.sendParameters(transfer)
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[34@L181] invokevirtual session.done(transfer)
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[35@L182] columnCount = invokevirtual transfer.readInt()
+if (result == $null) goto 39
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[37@L184] invokevirtual result.close()
+result = null
+%v31 = new org.h2.result.ResultRemote
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[40@L187] invokespecial %v31.<init>(session, transfer, objectId, columnCount, fetch)
+result = %v31
+%v32 = this.<org.h2.command.CommandRemote: boolean readonly>
+if (%v32 == %ci0) goto 45
+goto 53
+goto 51
+catch e
+%v35 = i
+i = i + %ci-1
+count = count + %ci1
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[50@L192] invokevirtual session.removeServer(e, %v35, count)
+i = i + %ci1
+goto 11
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[53@L195] invokevirtual session.autoCommitIfCluster()
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[54@L196] invokevirtual session.readSessionState()
+%v37 = result
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[56@L199] invokevirtual session.unlock()
+return %v37
+catch %v38
+<org.h2.command.CommandRemote: org.h2.result.ResultInterface executeQuery(long,int,boolean)>[59@L199] invokevirtual session.unlock()
+throw %v38

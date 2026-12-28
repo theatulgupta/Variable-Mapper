@@ -1,0 +1,23 @@
+%ci0 = 0
+%v2 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>
+if (%v2 != %ci0) goto 8
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[3@L906] %v4 = invokevirtual chunk.isLive()
+if (%v4 == %ci0) goto 8
+%v5 = new java.lang.AssertionError
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[6@L906] invokespecial %v5.<init>(chunk)
+throw %v5
+%v6 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>
+%v7 = chunk.<org.h2.mvstore.Chunk: int id>
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[10@L907] %v8 = invokestatic java.lang.Integer.valueOf(%v7)
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[11@L907] invokevirtual %v6.remove(%v8)
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[12@L908] invokevirtual this.cleanToCCache(chunk)
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[13@L909] %v9 = invokevirtual this.isReadOnly()
+if (%v9 != %ci0) goto 22
+%v10 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>
+%v11 = chunk.<org.h2.mvstore.Chunk: int id>
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[17@L909] %v12 = invokestatic org.h2.mvstore.Chunk.getMetaKey(%v11)
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[18@L909] %v13 = invokevirtual %v10.remove(%v12)
+if (%v13 == $null) goto 22
+%v15 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: void dropDeadChunk(org.h2.mvstore.Chunk)>[21@L910] invokevirtual %v15.markMetaChanged()
+return

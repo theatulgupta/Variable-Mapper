@@ -1,0 +1,115 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal, org.h2.value.Value, org.h2.value.Value)
+    {
+        org.h2.message.DbException $stack22;
+        org.h2.command.Parser $u0;
+        org.h2.schema.Schema $stack27, sql#7;
+        org.h2.engine.Database $stack24;
+        org.h2.schema.Sequence $stack18, expr#9;
+        int $i0;
+        java.lang.String sql, schemaName, sequenceName;
+        org.h2.value.Value v2, v1, $stack13, $stack12;
+        boolean $stack10, $stack21;
+        org.h2.value.TypeInfo $stack11;
+        org.h2.engine.SessionLocal session;
+        org.h2.expression.function.CompatibilitySequenceValueFunction this;
+        org.h2.expression.ExpressionColumn seq;
+        org.h2.expression.Expression expr;
+
+        this := @this: org.h2.expression.function.CompatibilitySequenceValueFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        v1 := @parameter1: org.h2.value.Value;
+
+        v2 := @parameter2: org.h2.value.Value;
+
+        if v2 != null goto label05;
+
+        $u0 = new org.h2.command.Parser;
+
+        specialinvoke $u0.<org.h2.command.Parser: void <init>(org.h2.engine.SessionLocal)>(session);
+
+        sql = virtualinvoke v1.<org.h2.value.Value: java.lang.String getString()>();
+
+        expr = virtualinvoke $u0.<org.h2.command.Parser: org.h2.expression.Expression parseExpression(java.lang.String)>(sql);
+
+        $stack21 = expr instanceof org.h2.expression.ExpressionColumn;
+
+        if $stack21 == false goto label03;
+
+        seq = (org.h2.expression.ExpressionColumn) expr;
+
+        schemaName = virtualinvoke seq.<org.h2.expression.ExpressionColumn: java.lang.String getOriginalTableAliasName()>();
+
+        if schemaName != null goto label01;
+
+        schemaName = virtualinvoke session.<org.h2.engine.SessionLocal: java.lang.String getCurrentSchemaName()>();
+
+        sequenceName = sql;
+
+        goto label02;
+
+     label01:
+        $i0 = (int) -1;
+
+        sequenceName = virtualinvoke seq.<org.h2.expression.ExpressionColumn: java.lang.String getColumnName(org.h2.engine.SessionLocal,int)>(session, $i0);
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack22 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int)>(sql, 1);
+
+        throw $stack22;
+
+     label04:
+        goto label06;
+
+     label05:
+        schemaName = virtualinvoke v1.<org.h2.value.Value: java.lang.String getString()>();
+
+        sequenceName = virtualinvoke v2.<org.h2.value.Value: java.lang.String getString()>();
+
+     label06:
+        $stack24 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack27 = virtualinvoke $stack24.<org.h2.engine.Database: org.h2.schema.Schema findSchema(java.lang.String)>(schemaName);
+
+        sql#7 = $stack27;
+
+        if $stack27 != null goto label07;
+
+        schemaName = staticinvoke <org.h2.util.StringUtils: java.lang.String toUpperEnglish(java.lang.String)>(schemaName);
+
+        sql#7 = virtualinvoke $stack24.<org.h2.engine.Database: org.h2.schema.Schema getSchema(java.lang.String)>(schemaName);
+
+     label07:
+        $stack18 = virtualinvoke sql#7.<org.h2.schema.Schema: org.h2.schema.Sequence findSequence(java.lang.String)>(sequenceName);
+
+        expr#9 = $stack18;
+
+        if $stack18 != null goto label08;
+
+        sequenceName = staticinvoke <org.h2.util.StringUtils: java.lang.String toUpperEnglish(java.lang.String)>(sequenceName);
+
+        expr#9 = virtualinvoke sql#7.<org.h2.schema.Schema: org.h2.schema.Sequence getSequence(java.lang.String)>(sequenceName);
+
+     label08:
+        $stack10 = this.<org.h2.expression.function.CompatibilitySequenceValueFunction: boolean current>;
+
+        if $stack10 == false goto label09;
+
+        $stack12 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.Value getCurrentValueFor(org.h2.schema.Sequence)>(expr#9);
+
+        goto label10;
+
+     label09:
+        $stack12 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.Value getNextValueFor(org.h2.schema.Sequence,org.h2.command.Prepared)>(expr#9, null);
+
+     label10:
+        $stack11 = this.<org.h2.expression.function.CompatibilitySequenceValueFunction: org.h2.value.TypeInfo type>;
+
+        $stack13 = virtualinvoke $stack12.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo)>($stack11);
+
+        return $stack13;
+    }

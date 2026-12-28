@@ -1,0 +1,197 @@
+    private org.h2.command.dml.ScriptCommand parseScript()
+    {
+        org.h2.command.Parser this;
+        boolean $stack13, $stack14, $stack15, $stack17, $stack18, $stack19, $stack20, $stack21, $stack23, $stack26, $stack35, $stack41, $stack42, $stack49, data, passwords, settings, version, dropTables, simple, withColumns, $stack16, $stack43, $stack22;
+        org.h2.engine.SessionLocal $stack12;
+        org.h2.command.dml.ScriptCommand $stack11;
+        long blockSize;
+        java.util.ArrayList blockSize#28;
+        java.util.HashSet $stack32;
+        java.nio.charset.Charset $stack47;
+        java.lang.String $stack33, $stack46, $stack48, $stack53;
+        org.h2.table.Table $stack24;
+        org.h2.expression.Expression $stack40, $stack52;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack11 = new org.h2.command.dml.ScriptCommand;
+
+        $stack12 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack11.<org.h2.command.dml.ScriptCommand: void <init>(org.h2.engine.SessionLocal)>($stack12);
+
+        data = 1;
+
+        passwords = 1;
+
+        settings = 1;
+
+        version = 1;
+
+        dropTables = 0;
+
+        simple = 0;
+
+        withColumns = 0;
+
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("NODATA");
+
+        if $stack13 == false goto label01;
+
+        data = 0;
+
+        goto label03;
+
+     label01:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SIMPLE");
+
+        if $stack14 == false goto label02;
+
+        simple = 1;
+
+     label02:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLUMNS");
+
+        if $stack15 == false goto label03;
+
+        withColumns = 1;
+
+     label03:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("NOPASSWORDS");
+
+        if $stack16 == false goto label04;
+
+        passwords = 0;
+
+     label04:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("NOSETTINGS");
+
+        if $stack17 == false goto label05;
+
+        settings = 0;
+
+     label05:
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("NOVERSION");
+
+        if $stack18 == false goto label06;
+
+        version = 0;
+
+     label06:
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DROP");
+
+        if $stack19 == false goto label07;
+
+        dropTables = 1;
+
+     label07:
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("BLOCKSIZE");
+
+        if $stack20 == false goto label08;
+
+        blockSize = virtualinvoke this.<org.h2.command.Parser: long readLong()>();
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setLobBlockSize(long)>(blockSize);
+
+     label08:
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setData(boolean)>(data);
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setPasswords(boolean)>(passwords);
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setSettings(boolean)>(settings);
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setVersion(boolean)>(version);
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setDrop(boolean)>(dropTables);
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setSimple(boolean)>(simple);
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setWithColumns(boolean)>(withColumns);
+
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(76);
+
+        if $stack21 == false goto label11;
+
+        $stack40 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setFileNameExpr(org.h2.expression.Expression)>($stack40);
+
+        $stack41 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COMPRESSION");
+
+        if $stack41 == false goto label09;
+
+        $stack53 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setCompressionAlgorithm(java.lang.String)>($stack53);
+
+     label09:
+        $stack42 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CIPHER");
+
+        if $stack42 == false goto label10;
+
+        $stack48 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setCipher(java.lang.String)>($stack48);
+
+        $stack49 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("PASSWORD");
+
+        if $stack49 == false goto label10;
+
+        $stack52 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setPassword(org.h2.expression.Expression)>($stack52);
+
+     label10:
+        $stack43 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CHARSET");
+
+        if $stack43 == false goto label11;
+
+        $stack46 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readString()>();
+
+        $stack47 = staticinvoke <java.nio.charset.Charset: java.nio.charset.Charset forName(java.lang.String)>($stack46);
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setCharset(java.nio.charset.Charset)>($stack47);
+
+     label11:
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SCHEMA");
+
+        if $stack22 == false goto label13;
+
+        $stack32 = new java.util.HashSet;
+
+        specialinvoke $stack32.<java.util.HashSet: void <init>()>();
+
+     label12:
+        $stack33 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke $stack32.<java.util.HashSet: boolean add(java.lang.Object)>($stack33);
+
+        $stack35 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack35 != 0 goto label12;
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setSchemaNames(java.util.Set)>($stack32);
+
+        goto label15;
+
+     label13:
+        $stack23 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(75);
+
+        if $stack23 == false goto label15;
+
+        blockSize#28 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label14:
+        $stack24 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table readTableOrView()>();
+
+        virtualinvoke blockSize#28.<java.util.ArrayList: boolean add(java.lang.Object)>($stack24);
+
+        $stack26 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack26 != 0 goto label14;
+
+        virtualinvoke $stack11.<org.h2.command.dml.ScriptCommand: void setTables(java.util.Collection)>(blockSize#28);
+
+     label15:
+        return $stack11;
+    }

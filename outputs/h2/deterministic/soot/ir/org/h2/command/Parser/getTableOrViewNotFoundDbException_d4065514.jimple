@@ -1,0 +1,100 @@
+    private org.h2.message.DbException getTableOrViewNotFoundDbException(java.util.Set, java.lang.String)
+    {
+        org.h2.message.DbException $stack7, $stack18, $stack19, $stack22;
+        java.lang.String[] $stack16;
+        java.util.TreeSet $u0;
+        org.h2.command.Parser this;
+        org.h2.engine.Database $stack6, $stack8, $stack10;
+        int $i0, $i1, $i2, $i3;
+        java.lang.String tableName, $stack17, schemaName;
+        org.h2.table.Table $stack9;
+        boolean $stack12, $stack14, $stack15;
+        java.util.Iterator l4;
+        java.util.Set schemaNames;
+        java.lang.Object $stack20;
+        org.h2.engine.DbSettings $stack11;
+
+        this := @this: org.h2.command.Parser;
+
+        schemaNames := @parameter0: java.util.Set;
+
+        tableName := @parameter1: java.lang.String;
+
+        $stack6 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        if $stack6 == null goto label1;
+
+        $stack8 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.engine.Database: org.h2.table.Table getFirstUserTable()>();
+
+        if $stack9 != null goto label2;
+
+     label1:
+        $i0 = (int) 42104;
+
+        $stack7 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, tableName);
+
+        return $stack7;
+
+     label2:
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack12 = $stack11.<org.h2.engine.DbSettings: boolean caseInsensitiveIdentifiers>;
+
+        if $stack12 == false goto label3;
+
+        $i1 = (int) 42102;
+
+        $stack22 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i1, tableName);
+
+        return $stack22;
+
+     label3:
+        $u0 = new java.util.TreeSet;
+
+        specialinvoke $u0.<java.util.TreeSet: void <init>()>();
+
+        l4 = interfaceinvoke schemaNames.<java.util.Set: java.util.Iterator iterator()>();
+
+     label4:
+        $stack14 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label5;
+
+        $stack20 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        schemaName = (java.lang.String) $stack20;
+
+        virtualinvoke this.<org.h2.command.Parser: void findTableNameCandidates(java.lang.String,java.lang.String,java.util.Set)>(schemaName, tableName, $u0);
+
+        goto label4;
+
+     label5:
+        $stack15 = interfaceinvoke $u0.<java.util.Set: boolean isEmpty()>();
+
+        if $stack15 == false goto label6;
+
+        $i2 = (int) 42102;
+
+        $stack19 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i2, tableName);
+
+        return $stack19;
+
+     label6:
+        $stack16 = newarray (java.lang.String)[2];
+
+        $stack16[0] = tableName;
+
+        $stack17 = staticinvoke <java.lang.String: java.lang.String join(java.lang.CharSequence,java.lang.Iterable)>(", ", $u0);
+
+        $stack16[1] = $stack17;
+
+        $i3 = (int) 42103;
+
+        $stack18 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>($i3, $stack16);
+
+        return $stack18;
+    }

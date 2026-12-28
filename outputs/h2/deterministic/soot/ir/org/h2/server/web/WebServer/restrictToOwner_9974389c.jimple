@@ -1,0 +1,53 @@
+    private static void restrictToOwner(java.lang.String)
+    {
+        java.nio.file.FileStore $stack5;
+        java.util.Set $stack7;
+        java.lang.String[] $stack3;
+        java.lang.Exception $stack16;
+        java.lang.String fileName, $stack4, $stack9;
+        java.nio.file.Path $stack13;
+        boolean $stack2, $stack6;
+
+        fileName := @parameter0: java.lang.String;
+
+     label1:
+        $stack2 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(fileName);
+
+        if $stack2 != 0 goto label2;
+
+        $stack9 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getParent(java.lang.String)>(fileName);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void createDirectories(java.lang.String)>($stack9);
+
+        staticinvoke <org.h2.store.fs.FileUtils: boolean createFile(java.lang.String)>(fileName);
+
+     label2:
+        $stack4 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String toRealPath(java.lang.String)>(fileName);
+
+        $stack3 = newarray (java.lang.String)[0];
+
+        $stack13 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack4, $stack3);
+
+        $stack5 = staticinvoke <java.nio.file.Files: java.nio.file.FileStore getFileStore(java.nio.file.Path)>($stack13);
+
+        $stack6 = virtualinvoke $stack5.<java.nio.file.FileStore: boolean supportsFileAttributeView(java.lang.Class)>(class "Ljava/nio/file/attribute/PosixFileAttributeView;");
+
+        if $stack6 == false goto label3;
+
+        $stack7 = <org.h2.server.web.WebServer: java.util.Set OWNER_ONLY>;
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path setPosixFilePermissions(java.nio.file.Path,java.util.Set)>($stack13, $stack7);
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack16 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack16);
+
+     label5:
+        return;
+
+        catch java.lang.Exception from label1 to label3 with label4;
+    }

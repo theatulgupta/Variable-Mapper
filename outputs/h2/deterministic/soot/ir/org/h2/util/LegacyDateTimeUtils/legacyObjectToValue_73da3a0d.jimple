@@ -1,0 +1,90 @@
+    public static org.h2.value.Value legacyObjectToValue(org.h2.engine.CastDataProvider, java.lang.Object)
+    {
+        java.sql.Time $stack20;
+        java.util.Date $stack15;
+        long ms, $stack12, $stack13, $stack16;
+        java.util.Calendar gc;
+        int $stack11;
+        org.h2.value.ValueDate $stack23;
+        boolean $stack5, $stack6, $stack7, $stack8, $stack9;
+        java.util.TimeZone $stack10;
+        java.sql.Timestamp $stack18;
+        java.sql.Date $stack22;
+        java.lang.Object x;
+        org.h2.value.ValueTimestamp $stack14, $stack17, $stack19;
+        org.h2.engine.CastDataProvider session;
+        org.h2.value.ValueTime $stack21;
+
+        session := @parameter0: org.h2.engine.CastDataProvider;
+
+        x := @parameter1: java.lang.Object;
+
+        $stack5 = x instanceof java.sql.Date;
+
+        if $stack5 == false goto label1;
+
+        $stack22 = (java.sql.Date) x;
+
+        $stack23 = staticinvoke <org.h2.util.LegacyDateTimeUtils: org.h2.value.ValueDate fromDate(org.h2.engine.CastDataProvider,java.util.TimeZone,java.sql.Date)>(session, null, $stack22);
+
+        return $stack23;
+
+     label1:
+        $stack6 = x instanceof java.sql.Time;
+
+        if $stack6 == false goto label2;
+
+        $stack20 = (java.sql.Time) x;
+
+        $stack21 = staticinvoke <org.h2.util.LegacyDateTimeUtils: org.h2.value.ValueTime fromTime(org.h2.engine.CastDataProvider,java.util.TimeZone,java.sql.Time)>(session, null, $stack20);
+
+        return $stack21;
+
+     label2:
+        $stack7 = x instanceof java.sql.Timestamp;
+
+        if $stack7 == false goto label3;
+
+        $stack18 = (java.sql.Timestamp) x;
+
+        $stack19 = staticinvoke <org.h2.util.LegacyDateTimeUtils: org.h2.value.ValueTimestamp fromTimestamp(org.h2.engine.CastDataProvider,java.util.TimeZone,java.sql.Timestamp)>(session, null, $stack18);
+
+        return $stack19;
+
+     label3:
+        $stack8 = x instanceof java.util.Date;
+
+        if $stack8 == false goto label4;
+
+        $stack15 = (java.util.Date) x;
+
+        $stack16 = virtualinvoke $stack15.<java.util.Date: long getTime()>();
+
+        $stack17 = staticinvoke <org.h2.util.LegacyDateTimeUtils: org.h2.value.ValueTimestamp fromTimestamp(org.h2.engine.CastDataProvider,long,int)>(session, $stack16, 0);
+
+        return $stack17;
+
+     label4:
+        $stack9 = x instanceof java.util.Calendar;
+
+        if $stack9 == false goto label5;
+
+        gc = (java.util.Calendar) x;
+
+        ms = virtualinvoke gc.<java.util.Calendar: long getTimeInMillis()>();
+
+        $stack10 = virtualinvoke gc.<java.util.Calendar: java.util.TimeZone getTimeZone()>();
+
+        $stack11 = virtualinvoke $stack10.<java.util.TimeZone: int getOffset(long)>(ms);
+
+        $stack12 = (long) $stack11;
+
+        $stack13 = ms + $stack12;
+
+        $stack14 = staticinvoke <org.h2.util.LegacyDateTimeUtils: org.h2.value.ValueTimestamp timestampFromLocalMillis(long,int)>($stack13, 0);
+
+        return $stack14;
+
+     label5:
+        return null;
+    }

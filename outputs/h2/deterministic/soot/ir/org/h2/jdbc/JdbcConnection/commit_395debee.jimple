@@ -1,0 +1,69 @@
+    public void commit() throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack17;
+        org.h2.command.CommandInterface $stack4, $stack5, $stack6;
+        org.h2.message.DbException $stack16;
+        java.lang.Exception $stack18;
+        java.sql.SQLException $stack19;
+        org.h2.jdbc.JdbcConnection this;
+        boolean $stack3, $stack8;
+
+        this := @this: org.h2.jdbc.JdbcConnection;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void lock()>();
+
+     label1:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void debugCodeCall(java.lang.String)>("commit");
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void checkClosed()>();
+
+        $stack3 = <org.h2.engine.SysProperties: boolean FORCE_AUTOCOMMIT_OFF_ON_COMMIT>;
+
+        if $stack3 == false goto label2;
+
+        $stack8 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: boolean getAutoCommit()>();
+
+        if $stack8 == false goto label2;
+
+        $stack16 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90147, "commit()");
+
+        throw $stack16;
+
+     label2:
+        $stack4 = this.<org.h2.jdbc.JdbcConnection: org.h2.command.CommandInterface commit>;
+
+        $stack5 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: org.h2.command.CommandInterface prepareCommand(java.lang.String,org.h2.command.CommandInterface)>("COMMIT", $stack4);
+
+        this.<org.h2.jdbc.JdbcConnection: org.h2.command.CommandInterface commit> = $stack5;
+
+        $stack6 = this.<org.h2.jdbc.JdbcConnection: org.h2.command.CommandInterface commit>;
+
+        interfaceinvoke $stack6.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label3:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void unlock()>();
+
+        goto label7;
+
+     label4:
+        $stack18 := @caughtexception;
+
+        $stack19 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: java.sql.SQLException logAndConvert(java.lang.Throwable)>($stack18);
+
+        throw $stack19;
+
+     label5:
+        $stack17 := @caughtexception;
+
+     label6:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void unlock()>();
+
+        throw $stack17;
+
+     label7:
+        return;
+
+        catch java.lang.Exception from label1 to label3 with label4;
+        catch java.lang.Throwable from label1 to label3 with label5;
+        catch java.lang.Throwable from label4 to label6 with label5;
+    }

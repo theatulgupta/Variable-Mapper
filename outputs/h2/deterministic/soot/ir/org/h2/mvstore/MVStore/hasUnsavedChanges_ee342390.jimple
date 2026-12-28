@@ -1,0 +1,74 @@
+    public boolean hasUnsavedChanges()
+    {
+        long $stack6, lastStoredVersion;
+        org.h2.mvstore.MVStore this;
+        org.h2.mvstore.MVMap m;
+        boolean $stack5, $stack9, $stack12, $stack15, $stack17, $stack13;
+        org.h2.mvstore.FileStore $stack10, $stack11;
+        java.util.Iterator l3;
+        java.util.Collection $stack8;
+        java.util.concurrent.ConcurrentHashMap $stack7;
+        java.lang.Object $stack14;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        $stack5 = this.<org.h2.mvstore.MVStore: boolean metaChanged>;
+
+        if $stack5 == false goto label1;
+
+        return 1;
+
+     label1:
+        $stack6 = this.<org.h2.mvstore.MVStore: long currentVersion>;
+
+        lastStoredVersion = $stack6 - 1L;
+
+        $stack7 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        l3 = interfaceinvoke $stack8.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label2:
+        $stack9 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label4;
+
+        $stack14 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        m = (org.h2.mvstore.MVMap) $stack14;
+
+        $stack15 = virtualinvoke m.<org.h2.mvstore.MVMap: boolean isClosed()>();
+
+        if $stack15 != 0 goto label3;
+
+        $stack17 = virtualinvoke m.<org.h2.mvstore.MVMap: boolean hasChangesSince(long)>(lastStoredVersion);
+
+        if $stack17 == false goto label3;
+
+        return 1;
+
+     label3:
+        goto label2;
+
+     label4:
+        $stack10 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        if $stack10 == null goto label5;
+
+        $stack11 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        $stack12 = virtualinvoke $stack11.<org.h2.mvstore.FileStore: boolean hasChangesSince(long)>(lastStoredVersion);
+
+        if $stack12 == false goto label5;
+
+        $stack13 = 1;
+
+        goto label6;
+
+     label5:
+        $stack13 = 0;
+
+     label6:
+        return $stack13;
+    }

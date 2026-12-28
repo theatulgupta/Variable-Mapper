@@ -1,0 +1,118 @@
+    private static java.lang.String getDeadlockDetails(java.util.ArrayList, int)
+    {
+        java.util.ArrayList sessions;
+        org.h2.mvstore.db.MVTable $stack35;
+        java.lang.Thread thread;
+        int lockType;
+        java.lang.String $stack12, $stack16, $stack19, $stack22, $stack31;
+        org.h2.table.Table lock, t;
+        boolean $stack11, $stack27, $stack33, addComma;
+        java.util.Iterator l3, l8;
+        java.util.Set $stack26;
+        org.h2.engine.SessionLocal s, $stack36;
+        java.lang.StringBuilder $stack10, $stack14, $stack15, $stack17, $stack18, $stack20, $stack21, $stack23, $stack24;
+        java.lang.Object $stack13, $stack30;
+
+        sessions := @parameter0: java.util.ArrayList;
+
+        lockType := @parameter1: int;
+
+        $stack10 = new java.lang.StringBuilder;
+
+        specialinvoke $stack10.<java.lang.StringBuilder: void <init>()>();
+
+        l3 = virtualinvoke sessions.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label1:
+        $stack11 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label7;
+
+        $stack13 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (org.h2.engine.SessionLocal) $stack13;
+
+        lock = virtualinvoke s.<org.h2.engine.SessionLocal: org.h2.table.Table getWaitForLock()>();
+
+        thread = virtualinvoke s.<org.h2.engine.SessionLocal: java.lang.Thread getWaitForLockThread()>();
+
+        $stack14 = virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nSession ");
+
+        $stack15 = virtualinvoke $stack14.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>(s);
+
+        $stack17 = virtualinvoke $stack15.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" on thread ");
+
+        $stack16 = virtualinvoke thread.<java.lang.Thread: java.lang.String getName()>();
+
+        $stack18 = virtualinvoke $stack17.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack16);
+
+        $stack20 = virtualinvoke $stack18.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" is waiting to lock ");
+
+        $stack19 = virtualinvoke lock.<org.h2.table.Table: java.lang.String toString()>();
+
+        $stack21 = virtualinvoke $stack20.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack19);
+
+        $stack23 = virtualinvoke $stack21.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" (");
+
+        $stack22 = staticinvoke <org.h2.mvstore.db.MVTable: java.lang.String lockTypeToString(int)>(lockType);
+
+        $stack24 = virtualinvoke $stack23.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack22);
+
+        virtualinvoke $stack24.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(") while locking ");
+
+        addComma = 0;
+
+        $stack26 = virtualinvoke s.<org.h2.engine.SessionLocal: java.util.Set getLocks()>();
+
+        l8 = interfaceinvoke $stack26.<java.util.Set: java.util.Iterator iterator()>();
+
+     label2:
+        $stack27 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack27 == false goto label6;
+
+        $stack30 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        t = (org.h2.table.Table) $stack30;
+
+        if addComma == false goto label3;
+
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label3:
+        addComma = 1;
+
+        $stack31 = virtualinvoke t.<org.h2.table.Table: java.lang.String toString()>();
+
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack31);
+
+        $stack33 = t instanceof org.h2.mvstore.db.MVTable;
+
+        if $stack33 == false goto label5;
+
+        $stack35 = (org.h2.mvstore.db.MVTable) t;
+
+        $stack36 = $stack35.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>;
+
+        if $stack36 != s goto label4;
+
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" (exclusive)");
+
+        goto label5;
+
+     label4:
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" (shared)");
+
+     label5:
+        goto label2;
+
+     label6:
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(46);
+
+        goto label1;
+
+     label7:
+        $stack12 = virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $stack12;
+    }

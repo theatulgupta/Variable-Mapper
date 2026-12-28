@@ -1,0 +1,71 @@
+    private static java.lang.String getTimeZone(org.h2.engine.SessionLocal, org.h2.value.Value, boolean)
+    {
+        long $stack10, $stack11, $stack12;
+        org.h2.value.ValueTimeTimeZone $stack14;
+        org.h2.util.TimeZoneProvider tz;
+        int $stack15, $stack18;
+        java.lang.String $stack7, $stack13, $stack16, $stack19;
+        org.h2.value.ValueTimestampTimeZone $stack17;
+        org.h2.value.Value value, $stack9;
+        boolean $stack5, $stack6, tzd;
+        org.h2.value.TypeInfo $stack8;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueTimestamp v;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        value := @parameter1: org.h2.value.Value;
+
+        tzd := @parameter2: boolean;
+
+        $stack5 = value instanceof org.h2.value.ValueTimestampTimeZone;
+
+        if $stack5 == false goto label1;
+
+        $stack17 = (org.h2.value.ValueTimestampTimeZone) value;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack19 = staticinvoke <org.h2.util.DateTimeUtils: java.lang.String timeZoneNameFromOffsetSeconds(int)>($stack18);
+
+        return $stack19;
+
+     label1:
+        $stack6 = value instanceof org.h2.value.ValueTimeTimeZone;
+
+        if $stack6 == false goto label2;
+
+        $stack14 = (org.h2.value.ValueTimeTimeZone) value;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.value.ValueTimeTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack16 = staticinvoke <org.h2.util.DateTimeUtils: java.lang.String timeZoneNameFromOffsetSeconds(int)>($stack15);
+
+        return $stack16;
+
+     label2:
+        tz = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        if tzd == false goto label3;
+
+        $stack8 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_TIMESTAMP>;
+
+        $stack9 = virtualinvoke value.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack8, session);
+
+        v = (org.h2.value.ValueTimestamp) $stack9;
+
+        $stack11 = virtualinvoke v.<org.h2.value.ValueTimestamp: long getDateValue()>();
+
+        $stack10 = virtualinvoke v.<org.h2.value.ValueTimestamp: long getTimeNanos()>();
+
+        $stack12 = virtualinvoke tz.<org.h2.util.TimeZoneProvider: long getEpochSecondsFromLocal(long,long)>($stack11, $stack10);
+
+        $stack13 = virtualinvoke tz.<org.h2.util.TimeZoneProvider: java.lang.String getShortId(long)>($stack12);
+
+        return $stack13;
+
+     label3:
+        $stack7 = virtualinvoke tz.<org.h2.util.TimeZoneProvider: java.lang.String getId()>();
+
+        return $stack7;
+    }

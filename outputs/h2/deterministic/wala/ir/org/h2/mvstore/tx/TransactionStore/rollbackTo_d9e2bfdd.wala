@@ -1,0 +1,99 @@
+< Application, Lorg/h2/mvstore/tx/TransactionStore, rollbackTo(Lorg/h2/mvstore/tx/Transaction;JJ)V >
+CFG:
+BB0[-1..-2]
+    -> BB1
+BB1[0..1]
+    -> BB2
+    -> BB19
+BB2[2..4]
+    -> BB3
+    -> BB19
+BB3[5..6]
+    -> BB4
+    -> BB19
+BB4[7..8]
+    -> BB5
+    -> BB19
+BB5[9..15]
+    -> BB6
+    -> BB19
+BB6[16..16]
+    -> BB7
+    -> BB19
+BB7[17..21]
+    -> BB8
+BB8[22..26]
+    -> BB14
+    -> BB9
+BB9[27..29]
+    -> BB10
+    -> BB19
+BB10[30..30]
+    -> BB11
+    -> BB19
+BB11[31..36]
+    -> BB12
+    -> BB19
+BB12[37..39]
+    -> BB13
+    -> BB19
+BB13[40..44]
+    -> BB8
+BB14[45..47]
+    -> BB15
+    -> BB19
+BB15[48..48]
+    -> BB16
+    -> BB19
+BB16[49..49]
+    -> BB17
+    -> BB19
+BB17[50..51]
+    -> BB18
+    -> BB19
+BB18[52..52]
+    -> BB19
+BB19[-1..-2]
+Instructions:
+BB0
+BB1
+1   v7 = invokevirtual < Application, Lorg/h2/mvstore/tx/Transaction, getId()I > v2 @1 exception:v6(line 835) [2=[t]]
+BB2
+4   v8 = getfield < Application, Lorg/h2/mvstore/tx/TransactionStore, undoLogs, <Application,[Lorg/h2/mvstore/MVMap> > v1(line 836) [1=[this]]
+BB3
+6   v9 = arrayload v8[v7]                    (line 836) [7=[transactionId]]
+BB4
+8   v10 = new <Application,Lorg/h2/mvstore/tx/RollbackDecisionMaker>@15(line 837)
+BB5
+12   v11 = conversion(J) v7                  (line 837) [7=[transactionId]]
+15   v12 = getfield < Application, Lorg/h2/mvstore/tx/Transaction, listener, <Application,Lorg/h2/mvstore/tx/TransactionStore$RollbackListener> > v2(line 837) [2=[t]]
+BB6
+16   invokespecial < Application, Lorg/h2/mvstore/tx/RollbackDecisionMaker, <init>(Lorg/h2/mvstore/tx/TransactionStore;JJLorg/h2/mvstore/tx/TransactionStore$RollbackListener;)V > v10,v1,v11,v4,v12 @29 exception:v13(line 837) [1=[this]4=[toLogId]]
+BB7
+20   v15 = binaryop(sub) v3 , v14:#1         (line 838) [3=[maxLogId]]
+BB8
+           v27 = phi  v26,v15
+24   v16 = compare v27,v4 opcode=cmp         (line 838) [27=[logId]4=[toLogId]]
+26   conditional branch(lt, to iindex=45) v16,v17:#0(line 838)
+BB9
+29   v19 = invokestatic < Application, Lorg/h2/mvstore/tx/TransactionStore, getOperationId(IJ)J > v7,v27 @51 exception:v18(line 839) [7=[transactionId]27=[logId]]
+BB10
+30   v21 = invokestatic < Application, Ljava/lang/Long, valueOf(J)Ljava/lang/Long; > v19 @54 exception:v20(line 839) [21=[null]]
+BB11
+36   v24 = invokevirtual < Application, Lorg/h2/mvstore/MVMap, operate(Ljava/lang/Object;Ljava/lang/Object;Lorg/h2/mvstore/MVMap$DecisionMaker;)Ljava/lang/Object; > v9,v21,v22:#null,v10 @66 exception:v23(line 840) [9=[undoLog]21=[undoKey]10=[decisionMaker]]
+BB12
+39   invokevirtual < Application, Lorg/h2/mvstore/tx/RollbackDecisionMaker, reset()V > v10 @72 exception:v25(line 841) [10=[decisionMaker]]
+BB13
+42   v26 = binaryop(sub) v27 , v14:#1        (line 838) [27=[logId]]
+44   goto (from iindex= 44 to iindex = 22)   (line 838)
+BB14
+47   v28 = getfield < Application, Lorg/h2/mvstore/tx/TransactionStore, rollbackCounter, <Application,Ljava/util/concurrent/atomic/AtomicLong> > v1(line 843) [1=[this]]
+BB15
+48   v30 = invokevirtual < Application, Ljava/util/concurrent/atomic/AtomicLong, incrementAndGet()J > v28 @89 exception:v29(line 843)
+BB16
+49   putfield v2.< Application, Lorg/h2/mvstore/tx/Transaction, lastRollback, <Primordial,J> > = v30(line 843) [2=[t]]
+BB17
+51   invokevirtual < Application, Lorg/h2/mvstore/tx/Transaction, notifyAllWaitingTransactions()V > v2 @96 exception:v31(line 844) [2=[t]]
+BB18
+52   return                                  (line 845)
+BB19

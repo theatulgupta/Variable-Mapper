@@ -1,0 +1,108 @@
+    private void processEepromLoad()
+    {
+        byte[] $stack29;
+        edu.ucla.cs.compilers.avrora.cck.util.Option$Str $stack7, $stack14, $stack26;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node this;
+        edu.ucla.cs.compilers.avrora.avrora.sim.mcu.AtmelMicrocontroller mcu;
+        int $stack16, $stack17, $stack18, $stack20, $stack21, $stack22, i, $stack19;
+        java.lang.String $stack15, $stack27;
+        edu.ucla.cs.compilers.avrora.avrora.sim.mcu.EEPROM eeprom;
+        boolean $stack8;
+        edu.ucla.cs.compilers.avrora.cck.util.Util$Unexpected $stack32;
+        edu.ucla.cs.compilers.avrora.avrora.sim.mcu.AtmelInternalDevice $stack11;
+        java.io.IOException $stack31;
+        java.io.FileInputStream $stack12;
+        edu.ucla.cs.compilers.avrora.avrora.sim.mcu.Microcontroller $stack10;
+        edu.ucla.cs.compilers.avrora.avrora.sim.platform.Platform $stack9;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulation $stack6, $stack13, $stack25;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node;
+
+        $stack6 = this.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node: edu.ucla.cs.compilers.avrora.avrora.sim.Simulation this$0>;
+
+        $stack7 = $stack6.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation: edu.ucla.cs.compilers.avrora.cck.util.Option$Str EELOADIMAGE>;
+
+        $stack8 = virtualinvoke $stack7.<edu.ucla.cs.compilers.avrora.cck.util.Option$Str: boolean isBlank()>();
+
+        if $stack8 != 0 goto label8;
+
+        $stack9 = this.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node: edu.ucla.cs.compilers.avrora.avrora.sim.platform.Platform platform>;
+
+        $stack10 = virtualinvoke $stack9.<edu.ucla.cs.compilers.avrora.avrora.sim.platform.Platform: edu.ucla.cs.compilers.avrora.avrora.sim.mcu.Microcontroller getMicrocontroller()>();
+
+        mcu = (edu.ucla.cs.compilers.avrora.avrora.sim.mcu.AtmelMicrocontroller) $stack10;
+
+        $stack11 = virtualinvoke mcu.<edu.ucla.cs.compilers.avrora.avrora.sim.mcu.AtmelMicrocontroller: edu.ucla.cs.compilers.avrora.avrora.sim.mcu.AtmelInternalDevice getDevice(java.lang.String)>("eeprom");
+
+        eeprom = (edu.ucla.cs.compilers.avrora.avrora.sim.mcu.EEPROM) $stack11;
+
+     label1:
+        $stack12 = new java.io.FileInputStream;
+
+        $stack13 = this.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node: edu.ucla.cs.compilers.avrora.avrora.sim.Simulation this$0>;
+
+        $stack14 = $stack13.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation: edu.ucla.cs.compilers.avrora.cck.util.Option$Str EELOADIMAGE>;
+
+        $stack15 = virtualinvoke $stack14.<edu.ucla.cs.compilers.avrora.cck.util.Option$Str: java.lang.String get()>();
+
+        specialinvoke $stack12.<java.io.FileInputStream: void <init>(java.lang.String)>($stack15);
+
+        $stack17 = virtualinvoke $stack12.<java.io.FileInputStream: int available()>();
+
+        $stack16 = virtualinvoke eeprom.<edu.ucla.cs.compilers.avrora.avrora.sim.mcu.EEPROM: int getSize()>();
+
+        if $stack17 <= $stack16 goto label2;
+
+        virtualinvoke $stack12.<java.io.FileInputStream: void close()>();
+
+        $stack25 = this.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node: edu.ucla.cs.compilers.avrora.avrora.sim.Simulation this$0>;
+
+        $stack26 = $stack25.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation: edu.ucla.cs.compilers.avrora.cck.util.Option$Str EELOADIMAGE>;
+
+        $stack27 = virtualinvoke $stack26.<edu.ucla.cs.compilers.avrora.cck.util.Option$Str: java.lang.String get()>();
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: void userError(java.lang.String,java.lang.String)>("EEPROM image too large", $stack27);
+
+     label2:
+        $stack18 = virtualinvoke $stack12.<java.io.FileInputStream: int available()>();
+
+        $stack29 = newarray (byte)[$stack18];
+
+        i = 0;
+
+     label3:
+        $stack19 = lengthof $stack29;
+
+        if i >= $stack19 goto label4;
+
+        $stack20 = lengthof $stack29;
+
+        $stack21 = $stack20 - i;
+
+        $stack22 = virtualinvoke $stack12.<java.io.FileInputStream: int read(byte[],int,int)>($stack29, i, $stack21);
+
+        i = i + $stack22;
+
+        goto label3;
+
+     label4:
+        virtualinvoke $stack12.<java.io.FileInputStream: void close()>();
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack31 := @caughtexception;
+
+        $stack32 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: edu.ucla.cs.compilers.avrora.cck.util.Util$Unexpected unexpected(java.lang.Throwable)>($stack31);
+
+        throw $stack32;
+
+     label7:
+        virtualinvoke eeprom.<edu.ucla.cs.compilers.avrora.avrora.sim.mcu.EEPROM: void setContent(byte[])>($stack29);
+
+     label8:
+        return;
+
+        catch java.io.IOException from label1 to label5 with label6;
+    }

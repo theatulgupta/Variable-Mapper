@@ -1,0 +1,58 @@
+    public void removeIndexOrTransferOwnership(org.h2.engine.SessionLocal, org.h2.index.Index)
+    {
+        java.util.Iterator l4;
+        org.h2.engine.SessionLocal session;
+        org.h2.index.Index index;
+        java.lang.Iterable $stack6;
+        org.h2.engine.Database $stack8, $stack12;
+        java.lang.Object $stack9;
+        org.h2.table.Table this;
+        org.h2.constraint.Constraint cons;
+        boolean $stack7, $stack10, stillNeeded;
+
+        this := @this: org.h2.table.Table;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        index := @parameter1: org.h2.index.Index;
+
+        stillNeeded = 0;
+
+        $stack6 = virtualinvoke this.<org.h2.table.Table: java.lang.Iterable getConstraints()>();
+
+        l4 = interfaceinvoke $stack6.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label1:
+        $stack7 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack7 == false goto label3;
+
+        $stack9 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        cons = (org.h2.constraint.Constraint) $stack9;
+
+        $stack10 = virtualinvoke cons.<org.h2.constraint.Constraint: boolean usesIndex(org.h2.index.Index)>(index);
+
+        if $stack10 == false goto label2;
+
+        virtualinvoke cons.<org.h2.constraint.Constraint: void setIndexOwner(org.h2.index.Index)>(index);
+
+        $stack12 = this.<org.h2.table.Table: org.h2.engine.Database database>;
+
+        virtualinvoke $stack12.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, cons);
+
+        stillNeeded = 1;
+
+     label2:
+        goto label1;
+
+     label3:
+        if stillNeeded != 0 goto label4;
+
+        $stack8 = this.<org.h2.table.Table: org.h2.engine.Database database>;
+
+        virtualinvoke $stack8.<org.h2.engine.Database: void removeSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>(session, index);
+
+     label4:
+        return;
+    }

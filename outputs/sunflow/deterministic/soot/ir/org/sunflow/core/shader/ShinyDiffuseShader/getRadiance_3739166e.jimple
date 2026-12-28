@@ -1,0 +1,124 @@
+    public org.sunflow.image.Color getRadiance(org.sunflow.core.ShadingState)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.math.Point3 $stack36;
+        org.sunflow.image.Color d, lr, 'ret', $stack39, r, $stack43, $stack44, $stack45;
+        boolean $stack12;
+        float dn, $stack15, $stack18, $stack19, $stack20, $stack22, $stack25, $stack26, $stack27, $stack29, $stack32, $stack33, $stack34, cos2, $stack37, cos5, $stack38, cos;
+        org.sunflow.core.Ray $stack16, $stack23, $stack30, $stack35;
+        org.sunflow.core.shader.ShinyDiffuseShader this;
+        org.sunflow.math.Vector3 $stack13, $stack14, $stack17, $stack21, $stack24, $stack28, $stack31;
+
+        this := @this: org.sunflow.core.shader.ShinyDiffuseShader;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void faceforward()>();
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void initLightSamples()>();
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void initCausticSamples()>();
+
+        d = virtualinvoke this.<org.sunflow.core.shader.ShinyDiffuseShader: org.sunflow.image.Color getDiffuse(org.sunflow.core.ShadingState)>(state);
+
+        lr = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color diffuse(org.sunflow.image.Color)>(d);
+
+        $stack12 = virtualinvoke state.<org.sunflow.core.ShadingState: boolean includeSpecular()>();
+
+        if $stack12 != 0 goto label1;
+
+        return lr;
+
+     label1:
+        cos = virtualinvoke state.<org.sunflow.core.ShadingState: float getCosND()>();
+
+        dn = 2.0F * cos;
+
+        $stack13 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack13.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack14 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        $stack15 = $stack14.<org.sunflow.math.Vector3: float x>;
+
+        $stack19 = dn * $stack15;
+
+        $stack16 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.Ray getRay()>();
+
+        $stack17 = virtualinvoke $stack16.<org.sunflow.core.Ray: org.sunflow.math.Vector3 getDirection()>();
+
+        $stack18 = $stack17.<org.sunflow.math.Vector3: float x>;
+
+        $stack20 = $stack19 + $stack18;
+
+        $stack13.<org.sunflow.math.Vector3: float x> = $stack20;
+
+        $stack21 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        $stack22 = $stack21.<org.sunflow.math.Vector3: float y>;
+
+        $stack26 = dn * $stack22;
+
+        $stack23 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.Ray getRay()>();
+
+        $stack24 = virtualinvoke $stack23.<org.sunflow.core.Ray: org.sunflow.math.Vector3 getDirection()>();
+
+        $stack25 = $stack24.<org.sunflow.math.Vector3: float y>;
+
+        $stack27 = $stack26 + $stack25;
+
+        $stack13.<org.sunflow.math.Vector3: float y> = $stack27;
+
+        $stack28 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        $stack29 = $stack28.<org.sunflow.math.Vector3: float z>;
+
+        $stack33 = dn * $stack29;
+
+        $stack30 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.Ray getRay()>();
+
+        $stack31 = virtualinvoke $stack30.<org.sunflow.core.Ray: org.sunflow.math.Vector3 getDirection()>();
+
+        $stack32 = $stack31.<org.sunflow.math.Vector3: float z>;
+
+        $stack34 = $stack33 + $stack32;
+
+        $stack13.<org.sunflow.math.Vector3: float z> = $stack34;
+
+        $stack35 = new org.sunflow.core.Ray;
+
+        $stack36 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        specialinvoke $stack35.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack36, $stack13);
+
+        cos = 1.0F - cos;
+
+        cos2 = cos * cos;
+
+        $stack37 = cos2 * cos2;
+
+        cos5 = $stack37 * cos;
+
+        'ret' = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color white()>();
+
+        $stack39 = virtualinvoke d.<org.sunflow.image.Color: org.sunflow.image.Color copy()>();
+
+        $stack38 = this.<org.sunflow.core.shader.ShinyDiffuseShader: float refl>;
+
+        r = virtualinvoke $stack39.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack38);
+
+        virtualinvoke 'ret'.<org.sunflow.image.Color: org.sunflow.image.Color sub(org.sunflow.image.Color)>(r);
+
+        virtualinvoke 'ret'.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(cos5);
+
+        virtualinvoke 'ret'.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>(r);
+
+        $stack43 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color traceReflection(org.sunflow.core.Ray,int)>($stack35, 0);
+
+        $stack44 = virtualinvoke 'ret'.<org.sunflow.image.Color: org.sunflow.image.Color mul(org.sunflow.image.Color)>($stack43);
+
+        $stack45 = virtualinvoke lr.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>($stack44);
+
+        return $stack45;
+    }

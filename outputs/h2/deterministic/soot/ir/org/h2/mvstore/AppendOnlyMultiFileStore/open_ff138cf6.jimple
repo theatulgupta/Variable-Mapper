@@ -1,0 +1,218 @@
+    private void open(java.lang.String, boolean, java.util.function.Function)
+    {
+        java.nio.channels.OverlappingFileLockException $stack70;
+        java.nio.channels.FileLock $stack14, $stack15;
+        boolean $stack11, $stack35, $stack40, $stack45, readOnly;
+        java.lang.Exception $stack51, $stack64;
+        java.lang.Throwable $stack62;
+        org.h2.mvstore.cache.FilePathCache $stack9;
+        java.lang.Object[] $stack20, $stack42, $stack52, $stack71;
+        long $stack18;
+        java.util.function.Function encryptionTransformer;
+        java.lang.String fileName, $stack31;
+        java.util.concurrent.locks.ReentrantLock $stack16, $stack19, $stack63;
+        org.h2.store.fs.FilePath $stack47, $stack49;
+        org.h2.mvstore.AppendOnlyMultiFileStore this;
+        java.io.IOException $stack54;
+        java.lang.IllegalArgumentException $stack43;
+        org.h2.mvstore.MVStoreException $stack21, $stack53, $stack72;
+        java.lang.Object $stack24;
+        java.nio.channels.FileChannel $stack8, $stack12, $stack13, $stack17, $stack22, $stack23, $stack25, $stack44;
+
+        this := @this: org.h2.mvstore.AppendOnlyMultiFileStore;
+
+        fileName := @parameter0: java.lang.String;
+
+        readOnly := @parameter1: boolean;
+
+        encryptionTransformer := @parameter2: java.util.function.Function;
+
+        $stack8 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        if $stack8 == null goto label01;
+
+        $stack44 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack45 = virtualinvoke $stack44.<java.nio.channels.FileChannel: boolean isOpen()>();
+
+        if $stack45 == false goto label01;
+
+        return;
+
+     label01:
+        $stack9 = <org.h2.mvstore.cache.FilePathCache: org.h2.mvstore.cache.FilePathCache INSTANCE>;
+
+        virtualinvoke $stack9.<org.h2.mvstore.cache.FilePathCache: java.lang.String getScheme()>();
+
+        $stack47 = staticinvoke <org.h2.store.fs.FilePath: org.h2.store.fs.FilePath get(java.lang.String)>(fileName);
+
+        $stack49 = virtualinvoke $stack47.<org.h2.store.fs.FilePath: org.h2.store.fs.FilePath getParent()>();
+
+        if $stack49 == null goto label02;
+
+        $stack40 = virtualinvoke $stack49.<org.h2.store.fs.FilePath: boolean exists()>();
+
+        if $stack40 != 0 goto label02;
+
+        $stack42 = newarray (java.lang.Object)[1];
+
+        $stack42[0] = $stack49;
+
+        $stack43 = staticinvoke <org.h2.mvstore.DataUtils: java.lang.IllegalArgumentException newIllegalArgumentException(java.lang.String,java.lang.Object[])>("Directory does not exist: {0}", $stack42);
+
+        throw $stack43;
+
+     label02:
+        $stack11 = virtualinvoke $stack47.<org.h2.store.fs.FilePath: boolean exists()>();
+
+        if $stack11 == false goto label03;
+
+        $stack35 = virtualinvoke $stack47.<org.h2.store.fs.FilePath: boolean canWrite()>();
+
+        if $stack35 != 0 goto label03;
+
+        readOnly = 1;
+
+     label03:
+        virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: void init(java.lang.String,boolean)>(fileName, readOnly);
+
+     label04:
+        if readOnly == false goto label05;
+
+        $stack31 = "r";
+
+        goto label06;
+
+     label05:
+        $stack31 = "rw";
+
+     label06:
+        $stack12 = virtualinvoke $stack47.<org.h2.store.fs.FilePath: java.nio.channels.FileChannel open(java.lang.String)>($stack31);
+
+        this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel> = $stack12;
+
+        if encryptionTransformer == null goto label07;
+
+        $stack22 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel originalFileChannel> = $stack22;
+
+        $stack23 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack24 = interfaceinvoke encryptionTransformer.<java.util.function.Function: java.lang.Object apply(java.lang.Object)>($stack23);
+
+        $stack25 = (java.nio.channels.FileChannel) $stack24;
+
+        this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel> = $stack25;
+
+     label07:
+        $stack13 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack14 = virtualinvoke $stack13.<java.nio.channels.FileChannel: java.nio.channels.FileLock tryLock(long,long,boolean)>(0L, 9223372036854775807L, readOnly);
+
+        this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock> = $stack14;
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack70 := @caughtexception;
+
+        $stack71 = newarray (java.lang.Object)[2];
+
+        $stack71[0] = fileName;
+
+        $stack71[1] = $stack70;
+
+        $stack72 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(7, "The file is locked: {0}", $stack71);
+
+        throw $stack72;
+
+     label10:
+        $stack15 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock>;
+
+        if $stack15 != null goto label15;
+
+     label11:
+        virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: void close()>();
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack64 := @caughtexception;
+
+     label14:
+        $stack20 = newarray (java.lang.Object)[1];
+
+        $stack20[0] = fileName;
+
+        $stack21 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(7, "The file is locked: {0}", $stack20);
+
+        throw $stack21;
+
+     label15:
+        $stack16 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack16.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label16:
+        $stack17 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack18 = virtualinvoke $stack17.<java.nio.channels.FileChannel: long size()>();
+
+        virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: void setSize(long)>($stack18);
+
+     label17:
+        $stack19 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack19.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label20;
+
+     label18:
+        $stack62 := @caughtexception;
+
+     label19:
+        $stack63 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack63.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack62;
+
+     label20:
+        goto label26;
+
+     label21:
+        $stack54 := @caughtexception;
+
+     label22:
+        virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: void close()>();
+
+     label23:
+        goto label25;
+
+     label24:
+        $stack51 := @caughtexception;
+
+     label25:
+        $stack52 = newarray (java.lang.Object)[2];
+
+        $stack52[0] = fileName;
+
+        $stack52[1] = $stack54;
+
+        $stack53 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(1, "Could not open file {0}", $stack52);
+
+        throw $stack53;
+
+     label26:
+        return;
+
+        catch java.nio.channels.OverlappingFileLockException from label07 to label08 with label09;
+        catch java.lang.Exception from label11 to label12 with label13;
+        catch java.lang.Throwable from label16 to label17 with label18;
+        catch java.lang.Throwable from label18 to label19 with label18;
+        catch java.io.IOException from label04 to label20 with label21;
+        catch java.lang.Exception from label22 to label23 with label24;
+    }

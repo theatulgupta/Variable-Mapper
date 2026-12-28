@@ -1,0 +1,84 @@
+    public void setAutoCommit(boolean) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack16, $stack19;
+        java.lang.Exception $stack17;
+        org.h2.engine.Session $stack13;
+        java.sql.SQLException $stack18;
+        org.h2.jdbc.JdbcConnection this;
+        java.lang.String $stack10;
+        boolean $stack5, autoCommit, $stack6;
+
+        this := @this: org.h2.jdbc.JdbcConnection;
+
+        autoCommit := @parameter0: boolean;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void lock()>();
+
+     label01:
+        $stack5 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: boolean isDebugEnabled()>();
+
+        if $stack5 == false goto label02;
+
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (boolean)>(autoCommit) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("setAutoCommit(\u0001)");
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void debugCode(java.lang.String)>($stack10);
+
+     label02:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void checkClosed()>();
+
+        $stack13 = this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session>;
+
+        virtualinvoke $stack13.<org.h2.engine.Session: void lock()>();
+
+     label03:
+        if autoCommit == false goto label04;
+
+        $stack6 = virtualinvoke $stack13.<org.h2.engine.Session: boolean getAutoCommit()>();
+
+        if $stack6 != 0 goto label04;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void commit()>();
+
+     label04:
+        virtualinvoke $stack13.<org.h2.engine.Session: void setAutoCommit(boolean)>(autoCommit);
+
+     label05:
+        virtualinvoke $stack13.<org.h2.engine.Session: void unlock()>();
+
+        goto label07;
+
+     label06:
+        $stack19 := @caughtexception;
+
+        virtualinvoke $stack13.<org.h2.engine.Session: void unlock()>();
+
+        throw $stack19;
+
+     label07:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void unlock()>();
+
+        goto label11;
+
+     label08:
+        $stack17 := @caughtexception;
+
+        $stack18 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: java.sql.SQLException logAndConvert(java.lang.Throwable)>($stack17);
+
+        throw $stack18;
+
+     label09:
+        $stack16 := @caughtexception;
+
+     label10:
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void unlock()>();
+
+        throw $stack16;
+
+     label11:
+        return;
+
+        catch java.lang.Throwable from label03 to label05 with label06;
+        catch java.lang.Exception from label01 to label07 with label08;
+        catch java.lang.Throwable from label01 to label07 with label09;
+        catch java.lang.Throwable from label08 to label10 with label09;
+    }

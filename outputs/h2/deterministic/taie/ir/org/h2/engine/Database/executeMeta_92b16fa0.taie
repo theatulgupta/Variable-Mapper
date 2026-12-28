@@ -1,0 +1,96 @@
+%ci0 = 0
+%ci1 = 1
+%v16 = this.<org.h2.engine.Database: org.h2.index.Index metaIdIndex>
+%v19 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+<org.h2.engine.Database: void executeMeta()>[4@L600] cursor = invokevirtual %v16.find(%v19, $null, $null, %ci0)
+firstRecords = new java.util.ArrayList
+<org.h2.engine.Database: void executeMeta()>[6@L601] invokespecial firstRecords.<init>()
+domainRecords = new java.util.ArrayList
+<org.h2.engine.Database: void executeMeta()>[8@L601] invokespecial domainRecords.<init>()
+middleRecords = new java.util.ArrayList
+<org.h2.engine.Database: void executeMeta()>[10@L602] invokespecial middleRecords.<init>()
+constraintRecords = new java.util.ArrayList
+<org.h2.engine.Database: void executeMeta()>[12@L602] invokespecial constraintRecords.<init>()
+lastRecords = new java.util.ArrayList
+<org.h2.engine.Database: void executeMeta()>[14@L603] invokespecial lastRecords.<init>()
+<org.h2.engine.Database: void executeMeta()>[15@L604] %v26 = invokeinterface cursor.next()
+if (%v26 == %ci0) goto 35
+rec = new org.h2.engine.MetaRecord
+<org.h2.engine.Database: void executeMeta()>[18@L605] %v28 = invokeinterface cursor.get()
+<org.h2.engine.Database: void executeMeta()>[19@L605] invokespecial rec.<init>(%v28)
+%v29 = this.<org.h2.engine.Database: java.util.BitSet objectIds>
+<org.h2.engine.Database: void executeMeta()>[21@L606] %v30 = invokevirtual rec.getId()
+<org.h2.engine.Database: void executeMeta()>[22@L606] invokevirtual %v29.set(%v30)
+<org.h2.engine.Database: void executeMeta()>[23@L607] %v31 = invokevirtual rec.getObjectType()
+tableswitch (%v31) {0->29, 1->29, 2->25, 3->29, 4->33, 5->31, 6->25, 7->33, 8->33, 9->25, 10->25, 11->29, 12->27, default->33}
+<org.h2.engine.Database: void executeMeta()>[25@L612] invokevirtual firstRecords.add(rec)
+goto 34
+<org.h2.engine.Database: void executeMeta()>[27@L615] invokevirtual domainRecords.add(rec)
+goto 34
+<org.h2.engine.Database: void executeMeta()>[29@L621] invokevirtual middleRecords.add(rec)
+goto 34
+<org.h2.engine.Database: void executeMeta()>[31@L624] invokevirtual constraintRecords.add(rec)
+goto 34
+<org.h2.engine.Database: void executeMeta()>[33@L627] invokevirtual lastRecords.add(rec)
+goto 15
+systemSession = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+<org.h2.engine.Database: void executeMeta()>[36@L631] invokevirtual systemSession.lock()
+<org.h2.engine.Database: void executeMeta()>[37@L633] invokevirtual this.executeMeta(firstRecords)
+<org.h2.engine.Database: void executeMeta()>[38@L635] count = invokevirtual domainRecords.size()
+if (count <= %ci0) goto 63
+j = %ci0
+exception = null
+i = %ci0
+if (i >= count) goto 57
+<org.h2.engine.Database: void executeMeta()>[44@L640] %v33 = invokevirtual domainRecords.get(i)
+rec#1 = (org.h2.engine.MetaRecord) %v33
+%v36 = this.<org.h2.engine.Database: org.h2.api.DatabaseEventListener eventListener>
+<org.h2.engine.Database: void executeMeta()>[47@L642] invokevirtual rec#1.prepareAndExecute(this, systemSession, %v36, %ci1)
+goto 55
+catch ex
+if (exception != $null) goto 52
+exception = ex
+%v38 = j
+j = j + %ci1
+<org.h2.engine.Database: void executeMeta()>[54@L647] invokevirtual domainRecords.set(%v38, rec#1)
+i = i + %ci1
+goto 43
+if (exception != $null) goto 59
+goto 63
+if (count != j) goto 61
+throw exception
+count = j
+goto 41
+<org.h2.engine.Database: void executeMeta()>[63@L658] invokevirtual this.executeMeta(middleRecords)
+<org.h2.engine.Database: void executeMeta()>[64@L660] count#1 = invokevirtual constraintRecords.size()
+if (count#1 <= %ci0) goto 89
+constraints = new java.util.ArrayList
+<org.h2.engine.Database: void executeMeta()>[67@L662] invokespecial constraints.<init>(count#1)
+i#1 = %ci0
+if (i#1 >= count#1) goto 78
+<org.h2.engine.Database: void executeMeta()>[70@L664] %v41 = invokevirtual constraintRecords.get(i#1)
+%v42 = (org.h2.engine.MetaRecord) %v41
+%v43 = this.<org.h2.engine.Database: org.h2.api.DatabaseEventListener eventListener>
+<org.h2.engine.Database: void executeMeta()>[73@L664] prepared = invokevirtual %v42.prepare(this, systemSession, %v43, %ci0)
+if (prepared == $null) goto 76
+<org.h2.engine.Database: void executeMeta()>[75@L666] invokevirtual constraints.add(prepared)
+i#1 = i#1 + %ci1
+goto 69
+%v45 = <org.h2.engine.MetaRecord: java.util.Comparator CONSTRAINTS_COMPARATOR>
+<org.h2.engine.Database: void executeMeta()>[79@L669] invokevirtual constraints.sort(%v45)
+<org.h2.engine.Database: void executeMeta()>[80@L672] %v46 = invokevirtual constraints.iterator()
+<org.h2.engine.Database: void executeMeta()>[81@L672] %v47 = invokeinterface %v46.hasNext()
+if (%v47 == %ci0) goto 89
+<org.h2.engine.Database: void executeMeta()>[83@L672] %v48 = invokeinterface %v46.next()
+constraint = (org.h2.command.Prepared) %v48
+%v50 = this.<org.h2.engine.Database: org.h2.api.DatabaseEventListener eventListener>
+<org.h2.engine.Database: void executeMeta()>[86@L673] %v51 = invokevirtual constraint.getSQL()
+<org.h2.engine.Database: void executeMeta()>[87@L673] invokestatic org.h2.engine.MetaRecord.execute(this, constraint, %v50, %v51, %ci0)
+goto 81
+<org.h2.engine.Database: void executeMeta()>[89@L676] invokevirtual this.executeMeta(lastRecords)
+<org.h2.engine.Database: void executeMeta()>[90@L678] invokevirtual systemSession.unlock()
+goto 95
+catch %v52
+<org.h2.engine.Database: void executeMeta()>[93@L678] invokevirtual systemSession.unlock()
+throw %v52
+return

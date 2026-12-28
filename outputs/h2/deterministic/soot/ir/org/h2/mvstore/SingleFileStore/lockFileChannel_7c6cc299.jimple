@@ -1,0 +1,66 @@
+    private java.nio.channels.FileLock lockFileChannel(java.nio.channels.FileChannel, boolean, java.lang.String) throws java.io.IOException
+    {
+        java.nio.channels.OverlappingFileLockException $stack14;
+        java.lang.Object[] $stack6, $stack15;
+        org.h2.mvstore.SingleFileStore this;
+        java.lang.Exception $stack8;
+        java.nio.channels.FileLock fileLock;
+        org.h2.mvstore.MVStoreException $stack7, $stack16;
+        java.lang.String fileName;
+        java.nio.channels.FileChannel fileChannel;
+        boolean readOnly;
+
+        this := @this: org.h2.mvstore.SingleFileStore;
+
+        fileChannel := @parameter0: java.nio.channels.FileChannel;
+
+        readOnly := @parameter1: boolean;
+
+        fileName := @parameter2: java.lang.String;
+
+     label1:
+        fileLock = virtualinvoke fileChannel.<java.nio.channels.FileChannel: java.nio.channels.FileLock tryLock(long,long,boolean)>(0L, 9223372036854775807L, readOnly);
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack14 := @caughtexception;
+
+        $stack15 = newarray (java.lang.Object)[2];
+
+        $stack15[0] = fileName;
+
+        $stack15[1] = $stack14;
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(7, "The file is locked: {0}", $stack15);
+
+        throw $stack16;
+
+     label4:
+        if fileLock != null goto label9;
+
+     label5:
+        virtualinvoke this.<org.h2.mvstore.SingleFileStore: void close()>();
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack8 := @caughtexception;
+
+     label8:
+        $stack6 = newarray (java.lang.Object)[1];
+
+        $stack6[0] = fileName;
+
+        $stack7 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(7, "The file is locked: {0}", $stack6);
+
+        throw $stack7;
+
+     label9:
+        return fileLock;
+
+        catch java.nio.channels.OverlappingFileLockException from label1 to label2 with label3;
+        catch java.lang.Exception from label5 to label6 with label7;
+    }

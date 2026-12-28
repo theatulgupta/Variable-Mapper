@@ -1,0 +1,96 @@
+    public java.io.InputStream fetch(java.net.HttpURLConnection, boolean) throws java.io.IOException
+    {
+        java.net.HttpURLConnection connection;
+        java.util.zip.GZIPInputStream $stack10;
+        java.util.zip.Inflater $stack7;
+        java.util.zip.InflaterInputStream $stack6;
+        int $stack14;
+        java.lang.String $stack12, $stack13, encoding;
+        boolean readErrorStreamNoException, $stack5, $stack8;
+        java.io.IOException $stack11, $stack19;
+        com.graphhopper.util.Downloader this;
+        java.io.InputStream $stack18, is;
+
+        this := @this: com.graphhopper.util.Downloader;
+
+        connection := @parameter0: java.net.HttpURLConnection;
+
+        readErrorStreamNoException := @parameter1: boolean;
+
+        virtualinvoke connection.<java.net.HttpURLConnection: void connect()>();
+
+        if readErrorStreamNoException == false goto label1;
+
+        $stack14 = virtualinvoke connection.<java.net.HttpURLConnection: int getResponseCode()>();
+
+        if $stack14 < 400 goto label1;
+
+        $stack18 = virtualinvoke connection.<java.net.HttpURLConnection: java.io.InputStream getErrorStream()>();
+
+        if $stack18 == null goto label1;
+
+        is = virtualinvoke connection.<java.net.HttpURLConnection: java.io.InputStream getErrorStream()>();
+
+        goto label2;
+
+     label1:
+        is = virtualinvoke connection.<java.net.HttpURLConnection: java.io.InputStream getInputStream()>();
+
+     label2:
+        if is != null goto label3;
+
+        $stack11 = new java.io.IOException;
+
+        $stack12 = virtualinvoke connection.<java.net.HttpURLConnection: java.lang.String getResponseMessage()>();
+
+        $stack13 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Stream is null. Message:\u0001");
+
+        specialinvoke $stack11.<java.io.IOException: void <init>(java.lang.String)>($stack13);
+
+        throw $stack11;
+
+     label3:
+        encoding = virtualinvoke connection.<java.net.HttpURLConnection: java.lang.String getContentEncoding()>();
+
+        if encoding == null goto label4;
+
+        $stack8 = virtualinvoke encoding.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>("gzip");
+
+        if $stack8 == false goto label4;
+
+        $stack10 = new java.util.zip.GZIPInputStream;
+
+        specialinvoke $stack10.<java.util.zip.GZIPInputStream: void <init>(java.io.InputStream)>(is);
+
+        is = $stack10;
+
+        goto label5;
+
+     label4:
+        if encoding == null goto label5;
+
+        $stack5 = virtualinvoke encoding.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>("deflate");
+
+        if $stack5 == false goto label5;
+
+        $stack6 = new java.util.zip.InflaterInputStream;
+
+        $stack7 = new java.util.zip.Inflater;
+
+        specialinvoke $stack7.<java.util.zip.Inflater: void <init>(boolean)>(1);
+
+        specialinvoke $stack6.<java.util.zip.InflaterInputStream: void <init>(java.io.InputStream,java.util.zip.Inflater)>(is, $stack7);
+
+        is = $stack6;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack19 := @caughtexception;
+
+     label7:
+        return is;
+
+        catch java.io.IOException from label3 to label5 with label6;
+    }

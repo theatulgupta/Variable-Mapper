@@ -1,0 +1,168 @@
+    private org.h2.table.TableFilter readCorrelation(org.h2.table.TableFilter)
+    {
+        org.h2.message.DbException $stack24;
+        org.h2.command.Parser this;
+        boolean isJoinedTable, $stack16, $stack25, $stack40, $stack40#1_2;
+        java.util.List $stack23;
+        org.h2.table.TableFilter[] $stack35, $stack37;
+        java.lang.Object[] $stack36;
+        org.h2.table.TableFilter tableFilter, $stack11, f_2, $stack39, f_1;
+        java.util.ArrayList derivedColumnNames, $stack21, joinedTableFilters;
+        int $stack15, n, $stack22, $stack31, count, offset#6;
+        java.lang.String alias;
+        org.h2.table.Table $stack13, $stack18, $stack29;
+        java.util.Iterator offset, f_1#7;
+        org.h2.table.TableFilter$TableFilterVisitor $stack34;
+        java.lang.Object $stack17, $stack28;
+        org.h2.table.Column[] $stack14, $stack19, $stack30;
+
+        this := @this: org.h2.command.Parser;
+
+        tableFilter := @parameter0: org.h2.table.TableFilter;
+
+        alias = virtualinvoke this.<org.h2.command.Parser: java.lang.String readFromAlias(java.lang.String)>(null);
+
+        if alias == null goto label14;
+
+        virtualinvoke tableFilter.<org.h2.table.TableFilter: void setAlias(java.lang.String)>(alias);
+
+        derivedColumnNames = virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList readDerivedColumnNames()>();
+
+        $stack11 = virtualinvoke tableFilter.<org.h2.table.TableFilter: org.h2.table.TableFilter getJoin()>();
+
+        if $stack11 != null goto label01;
+
+        $stack39 = virtualinvoke tableFilter.<org.h2.table.TableFilter: org.h2.table.TableFilter getNestedJoin()>();
+
+        if $stack39 == null goto label02;
+
+     label01:
+        $stack40#1_2 = 1;
+
+        $stack40 = 1;
+
+        goto label03;
+
+     label02:
+        $stack40#1_2 = 0;
+
+        $stack40 = 0;
+
+     label03:
+        isJoinedTable = $stack40;
+
+        joinedTableFilters = null;
+
+        if $stack40#1_2 == false goto label04;
+
+        joinedTableFilters = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object)>(joinedTableFilters);
+
+        $stack34 = staticinvoke <org.h2.command.Parser$add__1044: org.h2.table.TableFilter$TableFilterVisitor bootstrap$(java.util.ArrayList)>(joinedTableFilters);
+
+        virtualinvoke tableFilter.<org.h2.table.TableFilter: void visit(org.h2.table.TableFilter$TableFilterVisitor)>($stack34);
+
+        $stack35 = newarray (org.h2.table.TableFilter)[0];
+
+        $stack36 = virtualinvoke joinedTableFilters.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack35);
+
+        $stack37 = (org.h2.table.TableFilter[]) $stack36;
+
+        virtualinvoke tableFilter.<org.h2.table.TableFilter: void setJoinedTableFilters(org.h2.table.TableFilter[])>($stack37);
+
+     label04:
+        if derivedColumnNames == null goto label14;
+
+        if joinedTableFilters == null goto label07;
+
+        count = 0;
+
+        offset = virtualinvoke joinedTableFilters.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label05:
+        $stack25 = interfaceinvoke offset.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label06;
+
+        $stack28 = interfaceinvoke offset.<java.util.Iterator: java.lang.Object next()>();
+
+        f_1 = (org.h2.table.TableFilter) $stack28;
+
+        $stack29 = virtualinvoke f_1.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack30 = virtualinvoke $stack29.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        $stack31 = lengthof $stack30;
+
+        count = count + $stack31;
+
+        goto label05;
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack13 = virtualinvoke tableFilter.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack14 = virtualinvoke $stack13.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        count = lengthof $stack14;
+
+     label08:
+        $stack15 = virtualinvoke derivedColumnNames.<java.util.ArrayList: int size()>();
+
+        if count == $stack15 goto label09;
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(21002);
+
+        throw $stack24;
+
+     label09:
+        if isJoinedTable == false goto label13;
+
+        offset#6 = 0;
+
+        f_1#7 = virtualinvoke joinedTableFilters.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label10:
+        $stack16 = interfaceinvoke f_1#7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label12;
+
+        $stack17 = interfaceinvoke f_1#7.<java.util.Iterator: java.lang.Object next()>();
+
+        f_2 = (org.h2.table.TableFilter) $stack17;
+
+        $stack18 = virtualinvoke f_2.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack19 = virtualinvoke $stack18.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        n = lengthof $stack19;
+
+        if n <= 0 goto label11;
+
+        $stack21 = new java.util.ArrayList;
+
+        $stack22 = offset#6 + n;
+
+        $stack23 = virtualinvoke derivedColumnNames.<java.util.ArrayList: java.util.List subList(int,int)>(offset#6, $stack22);
+
+        specialinvoke $stack21.<java.util.ArrayList: void <init>(java.util.Collection)>($stack23);
+
+        virtualinvoke f_2.<org.h2.table.TableFilter: void setDerivedColumns(java.util.ArrayList)>($stack21);
+
+        offset#6 = offset#6 + n;
+
+     label11:
+        goto label10;
+
+     label12:
+        goto label14;
+
+     label13:
+        virtualinvoke tableFilter.<org.h2.table.TableFilter: void setDerivedColumns(java.util.ArrayList)>(derivedColumnNames);
+
+     label14:
+        return tableFilter;
+    }

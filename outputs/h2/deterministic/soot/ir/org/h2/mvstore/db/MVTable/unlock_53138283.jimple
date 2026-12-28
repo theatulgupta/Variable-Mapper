@@ -1,0 +1,125 @@
+    public void unlock(org.h2.engine.SessionLocal)
+    {
+        java.lang.Throwable $stack32;
+        java.util.ArrayList exclusiveLocks;
+        org.h2.mvstore.db.MVTable this;
+        byte lockType, $stack24;
+        org.h2.engine.Database $stack5;
+        org.h2.mvstore.db.MVTable$TraceLockEvent $stack10;
+        java.lang.String $stack22, $stack30;
+        boolean $stack9, $stack12, $stack27;
+        java.util.concurrent.ConcurrentHashMap $stack7, $stack25;
+        org.h2.engine.SessionLocal s, $stack6;
+        java.lang.Object $stack8, $stack16, $stack29;
+        java.util.ArrayDeque $stack11;
+        org.h2.util.DebuggingThreadLocal $stack15, $stack28;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        s := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack5 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        if $stack5 == null goto label10;
+
+        $stack6 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>;
+
+        if $stack6 != s goto label02;
+
+        lockType = 2;
+
+        $stack25 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>;
+
+        virtualinvoke $stack25.<java.util.concurrent.ConcurrentHashMap: java.lang.Object remove(java.lang.Object)>(s);
+
+        this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession> = null;
+
+        $stack27 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>;
+
+        if $stack27 == false goto label05;
+
+        $stack28 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal EXCLUSIVE_LOCKS>;
+
+        $stack29 = virtualinvoke $stack28.<org.h2.util.DebuggingThreadLocal: java.lang.Object get()>();
+
+        exclusiveLocks = (java.util.ArrayList) $stack29;
+
+        if exclusiveLocks == null goto label01;
+
+        $stack30 = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        virtualinvoke exclusiveLocks.<java.util.ArrayList: boolean remove(java.lang.Object)>($stack30);
+
+     label01:
+        goto label05;
+
+     label02:
+        $stack7 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.concurrent.ConcurrentHashMap: java.lang.Object remove(java.lang.Object)>(s);
+
+        if $stack8 == null goto label03;
+
+        $stack24 = 1;
+
+        goto label04;
+
+     label03:
+        $stack24 = 0;
+
+     label04:
+        lockType = $stack24;
+
+        $stack9 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>;
+
+        if $stack9 == false goto label05;
+
+        $stack15 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal SHARED_LOCKS>;
+
+        $stack16 = virtualinvoke $stack15.<org.h2.util.DebuggingThreadLocal: java.lang.Object get()>();
+
+        exclusiveLocks = (java.util.ArrayList) $stack16;
+
+        if exclusiveLocks == null goto label05;
+
+        $stack22 = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        virtualinvoke exclusiveLocks.<java.util.ArrayList: boolean remove(java.lang.Object)>($stack22);
+
+     label05:
+        $stack10 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_UNLOCK>;
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void traceLock(org.h2.engine.SessionLocal,int,org.h2.mvstore.db.MVTable$TraceLockEvent,java.lang.String)>(s, lockType, $stack10, "");
+
+        if lockType == false goto label10;
+
+        $stack11 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>;
+
+        $stack12 = virtualinvoke $stack11.<java.util.ArrayDeque: boolean isEmpty()>();
+
+        if $stack12 != 0 goto label10;
+
+        entermonitor this;
+
+     label06:
+        virtualinvoke this.<java.lang.Object: void notifyAll()>();
+
+        exitmonitor this;
+
+     label07:
+        goto label10;
+
+     label08:
+        $stack32 := @caughtexception;
+
+        exitmonitor this;
+
+     label09:
+        throw $stack32;
+
+     label10:
+        return;
+
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+    }

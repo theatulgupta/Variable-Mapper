@@ -1,0 +1,78 @@
+    private void setCurrentCommand(org.h2.command.Command)
+    {
+        org.h2.engine.SessionLocal$State $stack15;
+        java.util.HashMap $stack8, $stack7;
+        long $stack14;
+        org.h2.engine.SessionLocal this;
+        java.time.Instant $stack5;
+        org.h2.engine.Mode $stack9;
+        int $stack12, $stack13;
+        org.h2.value.ValueTimestampTimeZone $stack6;
+        org.h2.command.Command command;
+        boolean $stack4, $stack10;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        command := @parameter0: org.h2.command.Command;
+
+        if command != null goto label1;
+
+        $stack15 = <org.h2.engine.SessionLocal$State: org.h2.engine.SessionLocal$State SLEEP>;
+
+        goto label2;
+
+     label1:
+        $stack15 = <org.h2.engine.SessionLocal$State: org.h2.engine.SessionLocal$State RUNNING>;
+
+     label2:
+        virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$State transitionToState(org.h2.engine.SessionLocal$State,boolean)>($stack15, 1);
+
+        $stack4 = virtualinvoke this.<org.h2.engine.SessionLocal: boolean isOpen()>();
+
+        if $stack4 == false goto label5;
+
+        this.<org.h2.engine.SessionLocal: org.h2.command.Command currentCommand> = command;
+
+        $stack5 = staticinvoke <java.time.Instant: java.time.Instant now()>();
+
+        this.<org.h2.engine.SessionLocal: java.time.Instant commandStartOrEnd> = $stack5;
+
+        if command == null goto label3;
+
+        $stack12 = this.<org.h2.engine.SessionLocal: int queryTimeout>;
+
+        if $stack12 <= 0 goto label5;
+
+        $stack13 = this.<org.h2.engine.SessionLocal: int queryTimeout>;
+
+        $stack14 = staticinvoke <org.h2.util.Utils: long currentNanoTimePlusMillis(int)>($stack13);
+
+        this.<org.h2.engine.SessionLocal: long cancelAtNs> = $stack14;
+
+        goto label5;
+
+     label3:
+        $stack6 = this.<org.h2.engine.SessionLocal: org.h2.value.ValueTimestampTimeZone currentTimestamp>;
+
+        if $stack6 == null goto label4;
+
+        $stack9 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Mode getMode()>();
+
+        $stack10 = $stack9.<org.h2.engine.Mode: boolean dateTimeValueWithinTransaction>;
+
+        if $stack10 != 0 goto label4;
+
+        this.<org.h2.engine.SessionLocal: org.h2.value.ValueTimestampTimeZone currentTimestamp> = null;
+
+     label4:
+        $stack7 = this.<org.h2.engine.SessionLocal: java.util.HashMap nextValueFor>;
+
+        if $stack7 == null goto label5;
+
+        $stack8 = this.<org.h2.engine.SessionLocal: java.util.HashMap nextValueFor>;
+
+        virtualinvoke $stack8.<java.util.HashMap: void clear()>();
+
+     label5:
+        return;
+    }

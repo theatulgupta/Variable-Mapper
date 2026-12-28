@@ -1,0 +1,39 @@
+%ci0 = 0
+%ci1 = 1
+if (javaObjectSerializer == $null) goto 5
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[3@L411] %v6 = invokeinterface javaObjectSerializer.deserialize(data)
+return %v6
+%v7 = <org.h2.util.JdbcUtils: org.h2.api.JavaObjectSerializer serializer>
+if (%v7 == $null) goto 10
+%v8 = <org.h2.util.JdbcUtils: org.h2.api.JavaObjectSerializer serializer>
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[8@L414] %v9 = invokeinterface %v8.deserialize(data)
+return %v9
+%v10 = new java.io.ByteArrayInputStream
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[11@L416] invokespecial %v10.<init>(data)
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[12@L416] is = invokestatic org.h2.util.JdbcUtils.createObjectInputStream(%v10)
+%v12 = <org.h2.engine.SysProperties: java.lang.String ALLOWED_CLASSES>
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[14@L419] %v15 = invokevirtual %v12.trim()
+%c14 = "\\s*,\\s*"
+%c13 = ";"
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[17@L419] %v16 = invokevirtual %v15.replaceAll(%c14, %c13)
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[18@L418] %v17 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>[";!*"](%v16)
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[19@L418] filter = invokestatic java.io.ObjectInputFilter$Config.createFilter(%v17)
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[20@L421] invokevirtual is.setObjectInputFilter(filter)
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[21@L422] %v19 = invokevirtual is.readObject()
+if (is == $null) goto 24
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[23@L423] invokevirtual is.close()
+return %v19
+catch %v20
+if (is == $null) goto 31
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[27@L416] invokevirtual is.close()
+goto 31
+catch %v21
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[30@L416] invokevirtual %v20.addSuppressed(%v21)
+throw %v20
+catch e
+%c27 = 90027
+%v24 = newarray java.lang.String[%ci1]
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[35@L425] %v26 = invokevirtual e.toString()
+%v24[%ci0] = %v26
+<org.h2.util.JdbcUtils: java.lang.Object deserialize(byte[],org.h2.api.JavaObjectSerializer)>[37@L425] %v28 = invokestatic org.h2.message.DbException.get(%c27, e, %v24)
+throw %v28

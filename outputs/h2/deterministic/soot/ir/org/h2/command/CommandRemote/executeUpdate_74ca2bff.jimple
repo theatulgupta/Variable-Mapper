@@ -1,0 +1,182 @@
+    public org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)
+    {
+        java.lang.Throwable $stack44;
+        org.h2.result.ResultRemote generatedKeys, $u0;
+        long updateCount;
+        org.h2.engine.SessionRemote $stack32, $stack35;
+        java.util.ArrayList $stack18, $stack15;
+        org.h2.result.ResultWithGeneratedKeys i#19;
+        int generatedKeysMode, objectId, $stack20, $stack21, $stack46, $stack33, i, count, $stack16, columnCount, $i0;
+        org.h2.command.CommandRemote this;
+        boolean readGeneratedKeys, $stack42, autoCommit, $stack42#1_2;
+        org.h2.value.Transfer transfer, $stack22;
+        org.h2.result.ResultWithGeneratedKeys$WithKeys $u1;
+        java.io.IOException $stack45;
+        java.lang.Object generatedKeysRequest, $stack19;
+
+        this := @this: org.h2.command.CommandRemote;
+
+        generatedKeysRequest := @parameter0: java.lang.Object;
+
+        virtualinvoke this.<org.h2.command.CommandRemote: void checkParameters()>();
+
+        generatedKeysMode = staticinvoke <org.h2.engine.GeneratedKeysMode: int valueOf(java.lang.Object)>(generatedKeysRequest);
+
+        if generatedKeysMode == false goto label01;
+
+        $stack42#1_2 = 1;
+
+        $stack42 = 1;
+
+        goto label02;
+
+     label01:
+        $stack42#1_2 = 0;
+
+        $stack42 = 0;
+
+     label02:
+        readGeneratedKeys = $stack42;
+
+        if $stack42#1_2 == false goto label03;
+
+        $stack32 = this.<org.h2.command.CommandRemote: org.h2.engine.SessionRemote session>;
+
+        $stack33 = virtualinvoke $stack32.<org.h2.engine.SessionRemote: int getNextId()>();
+
+        goto label04;
+
+     label03:
+        $stack33 = 0;
+
+     label04:
+        objectId = $stack33;
+
+        $stack35 = this.<org.h2.command.CommandRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void lock()>();
+
+     label05:
+        updateCount = 0L;
+
+        generatedKeys = null;
+
+        autoCommit = 0;
+
+        i = 0;
+
+        count = 0;
+
+     label06:
+        $stack15 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>;
+
+        $stack16 = virtualinvoke $stack15.<java.util.ArrayList: int size()>();
+
+        if i >= $stack16 goto label12;
+
+        virtualinvoke this.<org.h2.command.CommandRemote: void prepareIfRequired()>();
+
+        $stack18 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>;
+
+        $stack19 = virtualinvoke $stack18.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        transfer = (org.h2.value.Transfer) $stack19;
+
+     label07:
+        $stack20 = this.<org.h2.command.CommandRemote: int id>;
+
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("COMMAND_EXECUTE_UPDATE", $stack20);
+
+        $stack22 = virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(3);
+
+        $stack21 = this.<org.h2.command.CommandRemote: int id>;
+
+        virtualinvoke $stack22.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack21);
+
+        virtualinvoke this.<org.h2.command.CommandRemote: void sendParameters(org.h2.value.Transfer)>(transfer);
+
+        staticinvoke <org.h2.command.CommandRemote: void sendGeneratedKeysRequest(java.lang.Object,int,org.h2.value.Transfer)>(generatedKeysRequest, generatedKeysMode, transfer);
+
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void done(org.h2.value.Transfer)>(transfer);
+
+        updateCount = virtualinvoke transfer.<org.h2.value.Transfer: long readRowCount()>();
+
+        autoCommit = virtualinvoke transfer.<org.h2.value.Transfer: boolean readBoolean()>();
+
+        if readGeneratedKeys == false goto label09;
+
+        columnCount = virtualinvoke transfer.<org.h2.value.Transfer: int readInt()>();
+
+        if generatedKeys == null goto label08;
+
+        virtualinvoke generatedKeys.<org.h2.result.ResultRemote: void close()>();
+
+        generatedKeys = null;
+
+     label08:
+        $u0 = new org.h2.result.ResultRemote;
+
+        specialinvoke $u0.<org.h2.result.ResultRemote: void <init>(org.h2.engine.SessionRemote,org.h2.value.Transfer,int,int,int)>($stack35, transfer, objectId, columnCount, 2147483647);
+
+        generatedKeys = $u0;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack45 := @caughtexception;
+
+        $stack46 = i;
+
+        $i0 = (int) -1;
+
+        i = i + $i0;
+
+        count = count + 1;
+
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void removeServer(java.io.IOException,int,int)>($stack45, $stack46, count);
+
+     label11:
+        i = i + 1;
+
+        goto label06;
+
+     label12:
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void setAutoCommitFromServer(boolean)>(autoCommit);
+
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void autoCommitIfCluster()>();
+
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void readSessionState()>();
+
+        if generatedKeys == null goto label14;
+
+        $u1 = new org.h2.result.ResultWithGeneratedKeys$WithKeys;
+
+        specialinvoke $u1.<org.h2.result.ResultWithGeneratedKeys$WithKeys: void <init>(long,org.h2.result.ResultInterface)>(updateCount, generatedKeys);
+
+     label13:
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return $u1;
+
+     label14:
+        i#19 = staticinvoke <org.h2.result.ResultWithGeneratedKeys: org.h2.result.ResultWithGeneratedKeys of(long)>(updateCount);
+
+     label15:
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return i#19;
+
+     label16:
+        $stack44 := @caughtexception;
+
+     label17:
+        virtualinvoke $stack35.<org.h2.engine.SessionRemote: void unlock()>();
+
+        throw $stack44;
+
+        catch java.io.IOException from label07 to label09 with label10;
+        catch java.lang.Throwable from label05 to label13 with label16;
+        catch java.lang.Throwable from label14 to label15 with label16;
+        catch java.lang.Throwable from label16 to label17 with label16;
+    }

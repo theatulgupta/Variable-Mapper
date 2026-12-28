@@ -1,0 +1,33 @@
+%ci0 = 0
+%v5 = this.<org.h2.engine.DelayedDatabaseCloser: int delayInMillis>
+if (%v5 <= %ci0) goto 17
+step = 100
+%v8 = (long) step
+<org.h2.engine.DelayedDatabaseCloser: void run()>[5@L45] invokestatic java.lang.Thread.sleep(%v8)
+%v9 = this.<org.h2.engine.DelayedDatabaseCloser: int delayInMillis>
+%v10 = %v9 - step
+this.<org.h2.engine.DelayedDatabaseCloser: int delayInMillis> = %v10
+goto 11
+catch %v11
+ref = this.<org.h2.engine.DelayedDatabaseCloser: java.lang.ref.WeakReference databaseRef>
+if (ref == $null) goto 15
+<org.h2.engine.DelayedDatabaseCloser: void run()>[13@L51] %v14 = invokevirtual ref.get()
+if (%v14 != $null) goto 16
+return
+goto 1
+ref#1 = this.<org.h2.engine.DelayedDatabaseCloser: java.lang.ref.WeakReference databaseRef>
+if (ref#1 == $null) goto 32
+<org.h2.engine.DelayedDatabaseCloser: void run()>[19@L57] %v16 = invokevirtual ref#1.get()
+database = (org.h2.engine.Database) %v16
+if (database == $null) goto 32
+<org.h2.engine.DelayedDatabaseCloser: void run()>[22@L59] invokevirtual database.close()
+goto 32
+catch e
+%v20 = this.<org.h2.engine.DelayedDatabaseCloser: org.h2.message.Trace trace>
+%c19 = "could not close the database"
+<org.h2.engine.DelayedDatabaseCloser: void run()>[27@L65] invokevirtual %v20.error(e, %c19)
+goto 32
+catch e2
+<org.h2.engine.DelayedDatabaseCloser: void run()>[30@L69] invokevirtual e.addSuppressed(e2)
+throw e
+return

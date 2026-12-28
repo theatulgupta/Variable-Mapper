@@ -1,0 +1,396 @@
+    private org.h2.table.Column parseColumnForTable(java.lang.String, boolean)
+    {
+        org.h2.message.DbException $stack50, $stack53, $stack72;
+        java.lang.Integer $stack41, $stack42, $stack43;
+        org.h2.command.Parser this;
+        org.h2.engine.Database $stack9;
+        org.h2.value.TypeInfo $stack98, $stack103, $stack108;
+        org.h2.engine.SessionLocal $stack67, $stack84;
+        java.lang.Object[] $stack40;
+        org.h2.command.ddl.SequenceOptions $stack73, $stack99, $stack104;
+        org.h2.table.Column $stack97, $stack102, $stack107, column;
+        org.h2.engine.Mode mode;
+        org.h2.schema.Sequence $stack38;
+        java.lang.String columnName, $stack49, $stack51, $stack52, $stack27;
+        org.h2.expression.Expression $stack68, $stack70, $stack85, $stack86;
+        int[] $stack16;
+        boolean $stack10, $stack11, $stack12, $stack14, $stack19, $stack20, $stack22, $stack24, $stack25, $stack34, $stack37, $stack44, $stack45, defaultNullable, $stack48, $stack54, $stack55, $stack56, $stack60, $stack69, $stack74, $stack83, $stack91, $stack100, $stack105, $stack13, defaultOnNull, $stack15, always, $stack57, $stack58, $stack21, defaultOnNull#10_2;
+        int $stack32, $stack17, $stack18;
+        org.h2.command.Parser$NullConstraintType $stack89, nullConstraint, $stack63;
+
+        this := @this: org.h2.command.Parser;
+
+        columnName := @parameter0: java.lang.String;
+
+        defaultNullable := @parameter1: boolean;
+
+        $stack9 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        mode = virtualinvoke $stack9.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack10 = mode.<org.h2.engine.Mode: boolean identityDataType>;
+
+        if $stack10 == false goto label01;
+
+        $stack105 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("IDENTITY");
+
+        if $stack105 == false goto label01;
+
+        $stack107 = new org.h2.table.Column;
+
+        $stack108 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_BIGINT>;
+
+        specialinvoke $stack107.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>(columnName, $stack108);
+
+        column = $stack107;
+
+        virtualinvoke this.<org.h2.command.Parser: void parseCompatibilityIdentityOptions(org.h2.table.Column)>($stack107);
+
+        virtualinvoke $stack107.<org.h2.table.Column: void setPrimaryKey(boolean)>(1);
+
+        goto label04;
+
+     label01:
+        $stack11 = mode.<org.h2.engine.Mode: boolean serialDataTypes>;
+
+        if $stack11 == false goto label02;
+
+        $stack100 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("BIGSERIAL");
+
+        if $stack100 == false goto label02;
+
+        $stack102 = new org.h2.table.Column;
+
+        $stack103 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_BIGINT>;
+
+        specialinvoke $stack102.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>(columnName, $stack103);
+
+        column = $stack102;
+
+        $stack104 = new org.h2.command.ddl.SequenceOptions;
+
+        specialinvoke $stack104.<org.h2.command.ddl.SequenceOptions: void <init>()>();
+
+        virtualinvoke $stack102.<org.h2.table.Column: void setIdentityOptions(org.h2.command.ddl.SequenceOptions,boolean)>($stack104, 0);
+
+        goto label04;
+
+     label02:
+        $stack12 = mode.<org.h2.engine.Mode: boolean serialDataTypes>;
+
+        if $stack12 == false goto label03;
+
+        $stack91 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("SERIAL");
+
+        if $stack91 == false goto label03;
+
+        $stack97 = new org.h2.table.Column;
+
+        $stack98 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTEGER>;
+
+        specialinvoke $stack97.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>(columnName, $stack98);
+
+        column = $stack97;
+
+        $stack99 = new org.h2.command.ddl.SequenceOptions;
+
+        specialinvoke $stack99.<org.h2.command.ddl.SequenceOptions: void <init>()>();
+
+        virtualinvoke $stack97.<org.h2.table.Column: void setIdentityOptions(org.h2.command.ddl.SequenceOptions,boolean)>($stack99, 0);
+
+        goto label04;
+
+     label03:
+        column = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Column parseColumnWithType(java.lang.String)>(columnName);
+
+     label04:
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("INVISIBLE");
+
+        if $stack13 == false goto label05;
+
+        virtualinvoke column.<org.h2.table.Column: void setVisible(boolean)>(0);
+
+        goto label06;
+
+     label05:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VISIBLE");
+
+        if $stack14 == false goto label06;
+
+        virtualinvoke column.<org.h2.table.Column: void setVisible(boolean)>(1);
+
+     label06:
+        defaultOnNull = 0;
+
+        defaultOnNull#10_2 = 0;
+
+        defaultOnNull = 0;
+
+        $stack89 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Parser$NullConstraintType parseNotNullConstraint()>();
+
+        nullConstraint = $stack89;
+
+        $stack15 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack15 != 0 goto label16;
+
+        $stack54 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(7);
+
+        if $stack54 == false goto label07;
+
+        $stack86 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke column.<org.h2.table.Column: void setGeneratedExpression(org.h2.expression.Expression)>($stack86);
+
+        goto label14;
+
+     label07:
+        $stack55 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(25);
+
+        if $stack55 == false goto label09;
+
+        $stack83 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,int)>(60, 58);
+
+        if $stack83 == false goto label08;
+
+        defaultOnNull = 1;
+
+        defaultOnNull#10_2 = 1;
+
+        defaultOnNull = 1;
+
+        goto label16;
+
+     label08:
+        $stack84 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack85 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke column.<org.h2.table.Column: void setDefaultExpression(org.h2.engine.SessionLocal,org.h2.expression.Expression)>($stack84, $stack85);
+
+        goto label14;
+
+     label09:
+        $stack56 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("GENERATED");
+
+        if $stack56 == false goto label14;
+
+        always = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ALWAYS");
+
+        if always != 0 goto label10;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("BY");
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(25);
+
+     label10:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(7);
+
+        $stack69 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("IDENTITY");
+
+        if $stack69 == false goto label12;
+
+        $stack73 = new org.h2.command.ddl.SequenceOptions;
+
+        specialinvoke $stack73.<org.h2.command.ddl.SequenceOptions: void <init>()>();
+
+        $stack74 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack74 == false goto label11;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean parseSequenceOptions(org.h2.command.ddl.SequenceOptions,org.h2.command.ddl.CreateSequence,boolean,boolean)>($stack73, null, 0, 0);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+     label11:
+        virtualinvoke column.<org.h2.table.Column: void setIdentityOptions(org.h2.command.ddl.SequenceOptions,boolean)>($stack73, always);
+
+        goto label16;
+
+     label12:
+        if always != 0 goto label13;
+
+        $stack72 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack72;
+
+     label13:
+        $stack70 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke column.<org.h2.table.Column: void setGeneratedExpression(org.h2.expression.Expression)>($stack70);
+
+     label14:
+        $stack57 = virtualinvoke column.<org.h2.table.Column: boolean isGenerated()>();
+
+        if $stack57 != 0 goto label15;
+
+        $stack60 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(60, "UPDATE");
+
+        if $stack60 == false goto label15;
+
+        $stack67 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack68 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke column.<org.h2.table.Column: void setOnUpdateExpression(org.h2.engine.SessionLocal,org.h2.expression.Expression)>($stack67, $stack68);
+
+     label15:
+        $stack63 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Parser$NullConstraintType parseNotNullConstraint(org.h2.command.Parser$NullConstraintType)>($stack89);
+
+        nullConstraint = $stack63;
+
+        $stack58 = virtualinvoke this.<org.h2.command.Parser: boolean parseCompatibilityIdentity(org.h2.table.Column,org.h2.engine.Mode)>(column, mode);
+
+        if $stack58 == false goto label16;
+
+        nullConstraint = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Parser$NullConstraintType parseNotNullConstraint(org.h2.command.Parser$NullConstraintType)>($stack63);
+
+     label16:
+        $stack16 = <org.h2.command.Parser$1: int[] $SwitchMap$org$h2$command$Parser$NullConstraintType>;
+
+        $stack17 = virtualinvoke nullConstraint.<org.h2.command.Parser$NullConstraintType: int ordinal()>();
+
+        $stack18 = $stack16[$stack17];
+
+        tableswitch($stack18)
+        {
+            case 1: goto label17;
+            case 2: goto label19;
+            case 3: goto label20;
+            default: goto label21;
+        };
+
+     label17:
+        $stack48 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack48 == false goto label18;
+
+        $stack49 = virtualinvoke column.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack50 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90023, $stack49);
+
+        throw $stack50;
+
+     label18:
+        virtualinvoke column.<org.h2.table.Column: void setNullable(boolean)>(1);
+
+        goto label22;
+
+     label19:
+        virtualinvoke column.<org.h2.table.Column: void setNullable(boolean)>(0);
+
+        goto label22;
+
+     label20:
+        $stack19 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack19 != 0 goto label22;
+
+        virtualinvoke column.<org.h2.table.Column: void setNullable(boolean)>(defaultNullable);
+
+        goto label22;
+
+     label21:
+        $stack51 = virtualinvoke nullConstraint.<org.h2.command.Parser$NullConstraintType: java.lang.String name()>();
+
+        $stack52 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack51) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Internal Error - unhandled case: \u0001");
+
+        $stack53 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90088, $stack52);
+
+        throw $stack53;
+
+     label22:
+        if defaultOnNull != 0 goto label24;
+
+        $stack40 = newarray (java.lang.Object)[3];
+
+        $stack41 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(25);
+
+        $stack40[0] = $stack41;
+
+        $stack42 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(60);
+
+        $stack40[1] = $stack42;
+
+        $stack43 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(58);
+
+        $stack40[2] = $stack43;
+
+        $stack44 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.Object[])>($stack40);
+
+        if $stack44 == false goto label23;
+
+        defaultOnNull = 1;
+
+        defaultOnNull#10_2 = 1;
+
+        goto label24;
+
+     label23:
+        $stack45 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("NULL_TO_DEFAULT");
+
+        if $stack45 == false goto label24;
+
+        defaultOnNull = 1;
+
+        defaultOnNull#10_2 = 1;
+
+     label24:
+        if defaultOnNull#10_2 == false goto label25;
+
+        virtualinvoke column.<org.h2.table.Column: void setDefaultOnNull(boolean)>(1);
+
+     label25:
+        $stack20 = virtualinvoke column.<org.h2.table.Column: boolean isGenerated()>();
+
+        if $stack20 != 0 goto label26;
+
+        $stack34 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SEQUENCE");
+
+        if $stack34 == false goto label26;
+
+        $stack38 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Sequence readSequence()>();
+
+        $stack37 = virtualinvoke column.<org.h2.table.Column: boolean isGeneratedAlways()>();
+
+        virtualinvoke column.<org.h2.table.Column: void setSequence(org.h2.schema.Sequence,boolean)>($stack38, $stack37);
+
+     label26:
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SELECTIVITY");
+
+        if $stack21 == false goto label27;
+
+        $stack32 = virtualinvoke this.<org.h2.command.Parser: int readNonNegativeInt()>();
+
+        virtualinvoke column.<org.h2.table.Column: void setSelectivity(int)>($stack32);
+
+     label27:
+        $stack22 = mode.<org.h2.engine.Mode: boolean mySqlTableOptions>;
+
+        if $stack22 == false goto label29;
+
+        $stack24 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("CHARACTER");
+
+        if $stack24 == false goto label28;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(71);
+
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+     label28:
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("COLLATE");
+
+        if $stack25 == false goto label29;
+
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+     label29:
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readCommentIf()>();
+
+        if $stack27 == null goto label30;
+
+        virtualinvoke column.<org.h2.table.Column: void setComment(java.lang.String)>($stack27);
+
+     label30:
+        return column;
+    }

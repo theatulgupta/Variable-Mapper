@@ -1,0 +1,45 @@
+%ci0 = 0
+%ci1 = 1
+closeError = null
+%v6 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>
+if (%v6 == $null) goto 35
+<org.h2.engine.SessionRemote: void close()>[5@L568] invokevirtual this.lock()
+%v8 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>
+<org.h2.engine.SessionRemote: void close()>[7@L570] %v9 = invokevirtual %v8.iterator()
+<org.h2.engine.SessionRemote: void close()>[8@L570] %v10 = invokeinterface %v9.hasNext()
+if (%v10 == %ci0) goto 29
+<org.h2.engine.SessionRemote: void close()>[10@L570] %v12 = invokeinterface %v9.next()
+transfer = (org.h2.value.Transfer) %v12
+%c14 = "SESSION_CLOSE"
+<org.h2.engine.SessionRemote: void close()>[13@L572] invokevirtual this.traceOperation(%c14, %ci0)
+<org.h2.engine.SessionRemote: void close()>[14@L573] invokevirtual transfer.writeInt(%ci1)
+<org.h2.engine.SessionRemote: void close()>[15@L574] invokevirtual this.done(transfer)
+<org.h2.engine.SessionRemote: void close()>[16@L575] invokevirtual transfer.close()
+goto 28
+catch e
+%v18 = this.<org.h2.engine.SessionRemote: org.h2.message.Trace trace>
+%c17 = "close"
+<org.h2.engine.SessionRemote: void close()>[21@L577] invokevirtual %v18.error(e, %c17)
+closeError = e
+goto 28
+catch e#1
+%v21 = this.<org.h2.engine.SessionRemote: org.h2.message.Trace trace>
+%c20 = "close"
+<org.h2.engine.SessionRemote: void close()>[27@L580] invokevirtual %v21.error(e#1, %c20)
+goto 8
+<org.h2.engine.SessionRemote: void close()>[29@L584] invokevirtual this.unlock()
+goto 34
+catch %v22
+<org.h2.engine.SessionRemote: void close()>[32@L584] invokevirtual this.unlock()
+throw %v22
+this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList> = $null
+%v23 = this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem>
+<org.h2.engine.SessionRemote: void close()>[36@L588] invokevirtual %v23.close()
+%v24 = this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded>
+if (%v24 == $null) goto 42
+%v25 = this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded>
+<org.h2.engine.SessionRemote: void close()>[40@L590] invokevirtual %v25.close()
+this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded> = $null
+if (closeError == $null) goto 44
+throw closeError
+return

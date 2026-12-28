@@ -1,0 +1,43 @@
+%ci0 = 0
+%ci1 = 1
+start = this.<org.h2.command.Parser: int tokenIndex>
+outerQueryScope = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>
+%c10 = 89
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[5@L2663] %v11 = invokevirtual this.readIf(%c10)
+if (%v11 == %ci0) goto 40
+oldRecursive = this.<org.h2.command.Parser: boolean parsingRecursiveWithList>
+if (oldRecursive != %ci0) goto 14
+%c14 = "RECURSIVE"
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[10@L2665] %v15 = invokevirtual this.readIf(%c14)
+if (%v15 == %ci0) goto 14
+isPotentiallyRecursive = %ci1
+goto 15
+isPotentiallyRecursive = %ci0
+%v18 = new org.h2.command.QueryScope
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[16@L2666] invokespecial %v18.<init>(outerQueryScope)
+this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope> = %v18
+if (isPotentiallyRecursive == %ci0) goto 20
+this.<org.h2.command.Parser: boolean parsingRecursiveWithList> = %ci1
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[20@L2673] invokevirtual this.parseSingleCommonTableExpression(isPotentiallyRecursive)
+%c19 = 109
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[22@L2674] %v20 = invokevirtual this.readIf(%c19)
+if (%v20 != %ci0) goto 20
+this.<org.h2.command.Parser: boolean parsingRecursiveWithList> = oldRecursive
+goto 29
+catch %v23
+this.<org.h2.command.Parser: boolean parsingRecursiveWithList> = oldRecursive
+throw %v23
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[29@L2678] query = invokevirtual this.parseQueryExpressionBodyAndEndOfQuery(start)
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[30@L2679] invokevirtual query.setNeverLazy(%ci1)
+%v21 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>
+%v22 = %v21.<org.h2.command.QueryScope: java.util.LinkedHashMap tableSubqueries>
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[33@L2680] invokevirtual query.setWithClause(%v22)
+this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope> = outerQueryScope
+goto 39
+catch %v24
+this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope> = outerQueryScope
+throw %v24
+goto 41
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[40@L2685] query = invokevirtual this.parseQueryExpressionBodyAndEndOfQuery(start)
+<org.h2.command.Parser: org.h2.command.query.Query parseQueryExpression()>[41@L2687] invokevirtual query.setOuterQueryScope(outerQueryScope)
+return query

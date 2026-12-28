@@ -1,0 +1,55 @@
+    private boolean checkTransfersPerDeliveryLimit(org.apache.qpid.proton.engine.impl.DeliveryImpl)
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl $stack3, $stack6, $stack12;
+        org.apache.qpid.proton.engine.TransportConditionException $stack10;
+        org.apache.qpid.proton.engine.impl.TransportDelivery $stack5;
+        org.apache.qpid.proton.amqp.Symbol $stack11;
+        org.apache.qpid.proton.engine.impl.TransportSession this;
+        int $stack4, $stack7, $stack8;
+        org.apache.qpid.proton.engine.impl.DeliveryImpl delivery;
+        boolean $stack2;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportSession;
+
+        delivery := @parameter0: org.apache.qpid.proton.engine.impl.DeliveryImpl;
+
+        $stack2 = this.<org.apache.qpid.proton.engine.impl.TransportSession: boolean _transferLimitBlown>;
+
+        if $stack2 == false goto label1;
+
+        return 1;
+
+     label1:
+        $stack3 = this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.TransportImpl _transport>;
+
+        $stack4 = virtualinvoke $stack3.<org.apache.qpid.proton.engine.impl.TransportImpl: int getMaxTransfersPerDelivery()>();
+
+        if $stack4 <= 0 goto label2;
+
+        $stack5 = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.TransportDelivery getTransportDelivery()>();
+
+        $stack8 = virtualinvoke $stack5.<org.apache.qpid.proton.engine.impl.TransportDelivery: int getSessionSize()>();
+
+        $stack6 = this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.TransportImpl _transport>;
+
+        $stack7 = virtualinvoke $stack6.<org.apache.qpid.proton.engine.impl.TransportImpl: int getMaxTransfersPerDelivery()>();
+
+        if $stack8 <= $stack7 goto label2;
+
+        $stack12 = this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.TransportImpl _transport>;
+
+        $stack10 = new org.apache.qpid.proton.engine.TransportConditionException;
+
+        $stack11 = <org.apache.qpid.proton.amqp.transport.LinkError: org.apache.qpid.proton.amqp.Symbol TRANSFER_LIMIT_EXCEEDED>;
+
+        specialinvoke $stack10.<org.apache.qpid.proton.engine.TransportConditionException: void <init>(java.lang.String,org.apache.qpid.proton.amqp.Symbol)>("Max transfers per delivery limit exceeded", $stack11);
+
+        virtualinvoke $stack12.<org.apache.qpid.proton.engine.impl.TransportImpl: void closed(org.apache.qpid.proton.engine.TransportException)>($stack10);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportSession: boolean _transferLimitBlown> = 1;
+
+        return 1;
+
+     label2:
+        return 0;
+    }

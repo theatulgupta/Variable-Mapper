@@ -1,0 +1,302 @@
+    void <init>(java.util.Map)
+    {
+        java.lang.Integer $stack34, $stack35;
+        java.util.concurrent.atomic.AtomicInteger $stack14;
+        org.h2.mvstore.MVMap $stack28, metaMap;
+        java.util.Map config;
+        boolean $stack70, fileStoreShallBeOpen, $stack71, $stack60, readOnly;
+        org.h2.mvstore.FileStore fileStore;
+        java.util.concurrent.ConcurrentHashMap $stack13;
+        java.lang.Throwable $stack88, $stack89;
+        java.lang.Object[] $stack33;
+        java.util.concurrent.atomic.AtomicBoolean $stack12;
+        long $stack18, $stack29;
+        java.util.concurrent.atomic.AtomicReference $stack19;
+        org.h2.mvstore.MVStore this;
+        java.lang.Thread$UncaughtExceptionHandler $stack26;
+        int $stack20, $stack30, $stack31, $stack32, $stack36, $stack24, fileStoreIsAdopted#37, $stack47;
+        java.lang.Boolean fileStoreIsAdopted;
+        java.lang.String fileName;
+        java.util.LinkedList $stack16;
+        java.util.concurrent.locks.ReentrantLock $stack11, $stack27;
+        org.h2.mvstore.MVStore$TxCounter $stack17;
+        org.h2.mvstore.SingleFileStore $stack85;
+        java.lang.IllegalArgumentException $stack84;
+        java.util.concurrent.atomic.AtomicLong $stack15;
+        org.h2.mvstore.MVStoreException $stack91;
+        char[] $stack67;
+        java.lang.Object $stack21, $stack22, $stack23, $stack37, $stack25;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        config := @parameter0: java.util.Map;
+
+        specialinvoke this.<java.lang.Object: void <init>()>();
+
+        $stack11 = new java.util.concurrent.locks.ReentrantLock;
+
+        specialinvoke $stack11.<java.util.concurrent.locks.ReentrantLock: void <init>(boolean)>(1);
+
+        this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock> = $stack11;
+
+        $stack12 = new java.util.concurrent.atomic.AtomicBoolean;
+
+        specialinvoke $stack12.<java.util.concurrent.atomic.AtomicBoolean: void <init>()>();
+
+        this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicBoolean storeOperationInProgress> = $stack12;
+
+        this.<org.h2.mvstore.MVStore: long updateCounter> = 0L;
+
+        this.<org.h2.mvstore.MVStore: long updateAttemptCounter> = 0L;
+
+        $stack13 = new java.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke $stack13.<java.util.concurrent.ConcurrentHashMap: void <init>()>();
+
+        this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps> = $stack13;
+
+        $stack14 = new java.util.concurrent.atomic.AtomicInteger;
+
+        specialinvoke $stack14.<java.util.concurrent.atomic.AtomicInteger: void <init>()>();
+
+        this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicInteger lastMapId> = $stack14;
+
+        this.<org.h2.mvstore.MVStore: int versionsToKeep> = 5;
+
+        $stack15 = new java.util.concurrent.atomic.AtomicLong;
+
+        specialinvoke $stack15.<java.util.concurrent.atomic.AtomicLong: void <init>()>();
+
+        this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicLong oldestVersionToKeep> = $stack15;
+
+        $stack16 = new java.util.LinkedList;
+
+        specialinvoke $stack16.<java.util.LinkedList: void <init>()>();
+
+        this.<org.h2.mvstore.MVStore: java.util.Deque versions> = $stack16;
+
+        $stack17 = new org.h2.mvstore.MVStore$TxCounter;
+
+        $stack18 = this.<org.h2.mvstore.MVStore: long currentVersion>;
+
+        specialinvoke $stack17.<org.h2.mvstore.MVStore$TxCounter: void <init>(long)>($stack18);
+
+        this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter currentTxCounter> = $stack17;
+
+        $stack19 = new java.util.concurrent.atomic.AtomicReference;
+
+        specialinvoke $stack19.<java.util.concurrent.atomic.AtomicReference: void <init>()>();
+
+        this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicReference panicException> = $stack19;
+
+        $stack20 = staticinvoke <org.h2.mvstore.DataUtils: int getConfigParam(java.util.Map,java.lang.String,int)>(config, "compress", 0);
+
+        this.<org.h2.mvstore.MVStore: int compressionLevel> = $stack20;
+
+        $stack21 = interfaceinvoke config.<java.util.Map: java.lang.Object get(java.lang.Object)>("fileName");
+
+        fileName = (java.lang.String) $stack21;
+
+        $stack22 = interfaceinvoke config.<java.util.Map: java.lang.Object get(java.lang.Object)>("fileStore");
+
+        fileStore = (org.h2.mvstore.FileStore) $stack22;
+
+        fileStoreShallBeOpen = 0;
+
+        if fileStore != null goto label02;
+
+        if fileName == null goto label01;
+
+        $stack85 = new org.h2.mvstore.SingleFileStore;
+
+        specialinvoke $stack85.<org.h2.mvstore.SingleFileStore: void <init>(java.util.Map)>(config);
+
+        fileStore = $stack85;
+
+        fileStoreShallBeOpen = 1;
+
+     label01:
+        this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed> = 1;
+
+        goto label06;
+
+     label02:
+        if fileName == null goto label03;
+
+        $stack84 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack84.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("fileName && fileStore");
+
+        throw $stack84;
+
+     label03:
+        $stack23 = interfaceinvoke config.<java.util.Map: java.lang.Object get(java.lang.Object)>("fileStoreIsAdopted");
+
+        fileStoreIsAdopted = (java.lang.Boolean) $stack23;
+
+        if fileStoreIsAdopted == null goto label04;
+
+        $stack70 = virtualinvoke fileStoreIsAdopted.<java.lang.Boolean: boolean booleanValue()>();
+
+        if $stack70 == false goto label04;
+
+        $stack71 = 1;
+
+        goto label05;
+
+     label04:
+        $stack71 = 0;
+
+     label05:
+        this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed> = $stack71;
+
+     label06:
+        this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore> = fileStore;
+
+        $stack24 = staticinvoke <org.h2.mvstore.DataUtils: int getConfigParam(java.util.Map,java.lang.String,int)>(config, "keysPerPage", 48);
+
+        this.<org.h2.mvstore.MVStore: int keysPerPage> = $stack24;
+
+        $stack25 = interfaceinvoke config.<java.util.Map: java.lang.Object get(java.lang.Object)>("backgroundExceptionHandler");
+
+        $stack26 = (java.lang.Thread$UncaughtExceptionHandler) $stack25;
+
+        this.<org.h2.mvstore.MVStore: java.lang.Thread$UncaughtExceptionHandler backgroundExceptionHandler> = $stack26;
+
+        $stack27 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack27.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label07:
+        if fileStore == null goto label19;
+
+        $stack30 = staticinvoke <org.h2.util.Utils: int scaleForAvailableMemory(int)>(64);
+
+        $stack31 = staticinvoke <java.lang.Math: int min(int,int)>(19, $stack30);
+
+        $stack32 = staticinvoke <java.lang.Math: int max(int,int)>(1, $stack31);
+
+        fileStoreIsAdopted#37 = $stack32 * 1024;
+
+        fileStoreIsAdopted#37 = staticinvoke <org.h2.mvstore.DataUtils: int getConfigParam(java.util.Map,java.lang.String,int)>(config, "autoCommitBufferSize", fileStoreIsAdopted#37);
+
+        if fileStoreIsAdopted#37 > 102400 goto label08;
+
+        $stack60 = 1;
+
+        goto label09;
+
+     label08:
+        $stack60 = 0;
+
+     label09:
+        $stack33 = newarray (java.lang.Object)[2];
+
+        $stack34 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(fileStoreIsAdopted#37);
+
+        $stack33[0] = $stack34;
+
+        $stack35 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(102400);
+
+        $stack33[1] = $stack35;
+
+        staticinvoke <org.h2.mvstore.DataUtils: void checkArgument(boolean,java.lang.String,java.lang.Object[])>($stack60, "autoCommitBufferSize {0} KB is too large, maximum is {1} KB", $stack33);
+
+        $stack36 = fileStoreIsAdopted#37 * 1024;
+
+        this.<org.h2.mvstore.MVStore: int autoCommitMemory> = $stack36;
+
+        $stack37 = interfaceinvoke config.<java.util.Map: java.lang.Object remove(java.lang.Object)>("encryptionKey");
+
+        $stack67 = (char[]) $stack37;
+
+        metaMap = null;
+
+     label10:
+        if fileStoreShallBeOpen == false goto label11;
+
+        readOnly = interfaceinvoke config.<java.util.Map: boolean containsKey(java.lang.Object)>("readOnly");
+
+        virtualinvoke fileStore.<org.h2.mvstore.FileStore: void open(java.lang.String,boolean,char[])>(fileName, readOnly, $stack67);
+
+     label11:
+        virtualinvoke fileStore.<org.h2.mvstore.FileStore: void bind(org.h2.mvstore.MVStore)>(this);
+
+        metaMap = virtualinvoke fileStore.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>();
+
+     label12:
+        if $stack67 == null goto label18;
+
+        staticinvoke <java.util.Arrays: void fill(char[],char)>($stack67, 0);
+
+        goto label18;
+
+     label13:
+        $stack91 := @caughtexception;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void panic(org.h2.mvstore.MVStoreException)>($stack91);
+
+     label14:
+        if $stack67 == null goto label18;
+
+        staticinvoke <java.util.Arrays: void fill(char[],char)>($stack67, 0);
+
+        goto label18;
+
+     label15:
+        $stack89 := @caughtexception;
+
+     label16:
+        if $stack67 == null goto label17;
+
+        staticinvoke <java.util.Arrays: void fill(char[],char)>($stack67, 0);
+
+     label17:
+        throw $stack89;
+
+     label18:
+        this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta> = metaMap;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void scrubMetaMap()>();
+
+        $stack47 = staticinvoke <org.h2.mvstore.DataUtils: int getConfigParam(java.util.Map,java.lang.String,int)>(config, "autoCommitDelay", 1000);
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void setAutoCommitDelay(int)>($stack47);
+
+        goto label20;
+
+     label19:
+        this.<org.h2.mvstore.MVStore: int autoCommitMemory> = 0;
+
+        $stack28 = virtualinvoke this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap openMetaMap()>();
+
+        this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta> = $stack28;
+
+     label20:
+        $stack29 = this.<org.h2.mvstore.MVStore: long currentVersion>;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void onVersionChange(long)>($stack29);
+
+     label21:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        goto label24;
+
+     label22:
+        $stack88 := @caughtexception;
+
+     label23:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        throw $stack88;
+
+     label24:
+        return;
+
+        catch org.h2.mvstore.MVStoreException from label10 to label12 with label13;
+        catch java.lang.Throwable from label10 to label12 with label15;
+        catch java.lang.Throwable from label13 to label14 with label15;
+        catch java.lang.Throwable from label15 to label16 with label15;
+        catch java.lang.Throwable from label07 to label21 with label22;
+        catch java.lang.Throwable from label22 to label23 with label22;
+    }

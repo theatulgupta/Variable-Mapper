@@ -1,0 +1,164 @@
+    public double findUpperBound(int, double, int)
+    {
+        com.graphhopper.routing.ch.PrepareGraphEdgeIterator iter;
+        byte $stack22, $stack25, $stack40, $stack41;
+        com.carrotsearch.hppc.IntArrayList $stack47;
+        com.graphhopper.apache.commons.collections.IntFloatBinaryHeap $stack12, $stack19, $stack26, $stack44, $stack46;
+        boolean $stack13, $stack38, $stack28;
+        float $stack20;
+        double[] $stack23, $stack32, $stack35, $stack39, $stack43, $stack45, $stack48, $stack14;
+        com.graphhopper.routing.ch.PrepareGraphEdgeExplorer $stack27;
+        int targetNode, maxSettledNodes, $stack16, node, $stack29, $stack30, adjNode, $stack34, $i0, $i1, $i2;
+        double acceptedWeight, $stack21, $stack24, $stack33, $stack36, $stack37, weight, adjWeight, $stack49, $stack15;
+        com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher this;
+
+        this := @this: com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher;
+
+        targetNode := @parameter0: int;
+
+        acceptedWeight := @parameter1: double;
+
+        maxSettledNodes := @parameter2: int;
+
+     label01:
+        $stack12 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap heap>;
+
+        $stack13 = virtualinvoke $stack12.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: boolean isEmpty()>();
+
+        if $stack13 != 0 goto label10;
+
+        $stack16 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: int settledNodes>;
+
+        if $stack16 >= maxSettledNodes goto label10;
+
+        $stack19 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap heap>;
+
+        $stack20 = virtualinvoke $stack19.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: float peekKey()>();
+
+        $stack21 = (double) $stack20;
+
+        $stack22 = $stack21 cmpg acceptedWeight;
+
+        $i0 = (int) $stack22;
+
+        if $i0 > 0 goto label10;
+
+        $stack23 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack24 = $stack23[targetNode];
+
+        $stack25 = $stack24 cmpg acceptedWeight;
+
+        $i1 = (int) $stack25;
+
+        if $i1 > 0 goto label02;
+
+        $stack48 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack49 = $stack48[targetNode];
+
+        return $stack49;
+
+     label02:
+        $stack26 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap heap>;
+
+        node = virtualinvoke $stack26.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: int poll()>();
+
+        $stack27 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: com.graphhopper.routing.ch.PrepareGraphEdgeExplorer outEdgeExplorer>;
+
+        iter = interfaceinvoke $stack27.<com.graphhopper.routing.ch.PrepareGraphEdgeExplorer: com.graphhopper.routing.ch.PrepareGraphEdgeIterator setBaseNode(int)>(node);
+
+     label03:
+        $stack28 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: boolean next()>();
+
+        if $stack28 == false goto label08;
+
+        adjNode = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        $stack34 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: int ignoreNode>;
+
+        if adjNode != $stack34 goto label04;
+
+        goto label03;
+
+     label04:
+        $stack35 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack36 = $stack35[node];
+
+        $stack37 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: double getWeight()>();
+
+        weight = $stack36 + $stack37;
+
+        $stack38 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(weight);
+
+        if $stack38 == false goto label05;
+
+        goto label03;
+
+     label05:
+        $stack39 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        adjWeight = $stack39[adjNode];
+
+        $stack40 = adjWeight cmpl #Infinity;
+
+        if $stack40 != 0 goto label06;
+
+        $stack45 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack45[adjNode] = weight;
+
+        $stack46 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap heap>;
+
+        virtualinvoke $stack46.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: void insert(double,int)>(weight, adjNode);
+
+        $stack47 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: com.carrotsearch.hppc.IntArrayList changedNodes>;
+
+        virtualinvoke $stack47.<com.carrotsearch.hppc.IntArrayList: void add(int)>(adjNode);
+
+        goto label07;
+
+     label06:
+        $stack41 = weight cmpg adjWeight;
+
+        $i2 = (int) $stack41;
+
+        if $i2 >= 0 goto label07;
+
+        $stack43 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack43[adjNode] = weight;
+
+        $stack44 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap heap>;
+
+        virtualinvoke $stack44.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: void update(double,int)>(weight, adjNode);
+
+     label07:
+        goto label03;
+
+     label08:
+        $stack29 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: int settledNodes>;
+
+        $stack30 = $stack29 + 1;
+
+        this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: int settledNodes> = $stack30;
+
+        if node != targetNode goto label09;
+
+        $stack32 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack33 = $stack32[node];
+
+        return $stack33;
+
+     label09:
+        goto label01;
+
+     label10:
+        $stack14 = this.<com.graphhopper.routing.ch.NodeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack15 = $stack14[targetNode];
+
+        return $stack15;
+    }

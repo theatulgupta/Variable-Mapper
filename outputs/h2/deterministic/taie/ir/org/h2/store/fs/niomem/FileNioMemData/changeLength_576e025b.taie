@@ -1,0 +1,39 @@
+%ci0 = 0
+%ci1 = 1
+this.<org.h2.store.fs.niomem.FileNioMemData: long length> = len
+%c6 = 65536L
+<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>[4@L273] len#1 = invokestatic org.h2.util.MathUtils.roundUpLong(len, %c6)
+%c8 = 16
+%v9 = len#1 >>> %c8
+blocks = (int) %v9
+%v11 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>
+%v12 = %v11.length
+if (blocks == %v12) goto 28
+newBuffers = newarray java.util.concurrent.atomic.AtomicReference[blocks]
+%v15 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>
+%v16 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>
+%v17 = %v16.length
+%v18 = newBuffers.length
+<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>[16@L277] %v19 = invokestatic java.lang.Math.min(%v17, %v18)
+<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>[17@L277] invokestatic java.lang.System.arraycopy(%v15, %ci0, newBuffers, %ci0, %v19)
+%v20 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>
+i = %v20.length
+if (i >= blocks) goto 27
+%v21 = new java.util.concurrent.atomic.AtomicReference
+%v22 = <org.h2.store.fs.niomem.FileNioMemData: java.nio.ByteBuffer COMPRESSED_EMPTY_BLOCK>
+<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>[23@L280] invokespecial %v21.<init>(%v22)
+newBuffers[i] = %v21
+i = i + %ci1
+goto 20
+this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers> = newBuffers
+%v24 = this.<org.h2.store.fs.niomem.FileNioMemData: org.h2.store.fs.niomem.FileNioMemData$CompressLaterCache compressLaterCache>
+%c31 = 8
+%v25 = (float) blocks
+%v26 = this.<org.h2.store.fs.niomem.FileNioMemData: float compressLaterCachePercent>
+%v28 = %v25 * %v26
+%c27 = 100.0F
+%v29 = %v28 / %c27
+%v30 = (int) %v29
+<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>[36@L284] %v32 = invokestatic java.lang.Math.max(%c31, %v30)
+<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>[37@L284] invokevirtual %v24.setCacheSize(%v32)
+return

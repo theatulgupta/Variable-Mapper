@@ -1,0 +1,59 @@
+    static void checkNoTableReference(org.h2.expression.Expression)
+    {
+        org.h2.engine.DbObject obj;
+        org.h2.expression.ExpressionVisitor $stack5;
+        java.util.Iterator l2;
+        org.h2.message.DbException $stack13;
+        java.util.HashSet $u0;
+        int $stack9, $i0;
+        java.lang.Object $stack8;
+        java.lang.String $stack11, $stack12;
+        org.h2.expression.Expression expression;
+        boolean $stack7;
+
+        expression := @parameter0: org.h2.expression.Expression;
+
+        if expression != null goto label1;
+
+        return;
+
+     label1:
+        $u0 = new java.util.HashSet;
+
+        specialinvoke $u0.<java.util.HashSet: void <init>()>();
+
+        $stack5 = staticinvoke <org.h2.expression.ExpressionVisitor: org.h2.expression.ExpressionVisitor getDependenciesVisitor(java.util.HashSet)>($u0);
+
+        virtualinvoke expression.<org.h2.expression.Expression: boolean isEverything(org.h2.expression.ExpressionVisitor)>($stack5);
+
+        l2 = virtualinvoke $u0.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label2:
+        $stack7 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack7 == false goto label4;
+
+        $stack8 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        obj = (org.h2.engine.DbObject) $stack8;
+
+        $stack9 = virtualinvoke obj.<org.h2.engine.DbObject: int getType()>();
+
+        if $stack9 != 0 goto label3;
+
+        $stack11 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(obj);
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack11) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Domain depends on a table or view: \u0001, this is currently not supported, as it would prevent the database from being re-opened");
+
+        $i0 = (int) 50100;
+
+        $stack13 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, $stack12);
+
+        throw $stack13;
+
+     label3:
+        goto label2;
+
+     label4:
+        return;
+    }

@@ -1,0 +1,78 @@
+    private void processSenderFlow()
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.amqp.UnsignedInteger credits, $stack17, $stack18, $stack19;
+        int $stack15;
+        org.apache.qpid.proton.engine.impl.TransportSession transportSession;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack6, $stack9;
+        org.apache.qpid.proton.engine.impl.EndpointImpl endpoint;
+        boolean $stack7, $stack8, $stack10, $stack12;
+        org.apache.qpid.proton.engine.impl.SessionImpl $stack16;
+        org.apache.qpid.proton.engine.impl.TransportSender transportLink;
+        org.apache.qpid.proton.engine.impl.SenderImpl sender;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        $stack6 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack6 == null goto label3;
+
+        $stack7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent>;
+
+        if $stack7 == false goto label3;
+
+        $stack8 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>;
+
+        if $stack8 != 0 goto label3;
+
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        endpoint = virtualinvoke $stack9.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EndpointImpl getTransportHead()>();
+
+     label1:
+        if endpoint == null goto label3;
+
+        $stack10 = endpoint instanceof org.apache.qpid.proton.engine.impl.SenderImpl;
+
+        if $stack10 == false goto label2;
+
+        sender = (org.apache.qpid.proton.engine.impl.SenderImpl) endpoint;
+
+        $stack12 = virtualinvoke sender.<org.apache.qpid.proton.engine.impl.SenderImpl: boolean getDrain()>();
+
+        if $stack12 == false goto label2;
+
+        $stack15 = virtualinvoke sender.<org.apache.qpid.proton.engine.impl.SenderImpl: int getDrained()>();
+
+        if $stack15 <= 0 goto label2;
+
+        transportLink = virtualinvoke sender.<org.apache.qpid.proton.engine.impl.SenderImpl: org.apache.qpid.proton.engine.impl.TransportSender getTransportLink()>();
+
+        $stack16 = virtualinvoke sender.<org.apache.qpid.proton.engine.impl.SenderImpl: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        transportSession = virtualinvoke $stack16.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.engine.impl.TransportSession getTransportSession()>();
+
+        credits = virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportSender: org.apache.qpid.proton.amqp.UnsignedInteger getLinkCredit()>();
+
+        $stack17 = <org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger ZERO>;
+
+        virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportSender: void setLinkCredit(org.apache.qpid.proton.amqp.UnsignedInteger)>($stack17);
+
+        $stack18 = virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportSender: org.apache.qpid.proton.amqp.UnsignedInteger getDeliveryCount()>();
+
+        $stack19 = virtualinvoke $stack18.<org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger add(org.apache.qpid.proton.amqp.UnsignedInteger)>(credits);
+
+        virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportSender: void setDeliveryCount(org.apache.qpid.proton.amqp.UnsignedInteger)>($stack19);
+
+        virtualinvoke sender.<org.apache.qpid.proton.engine.impl.SenderImpl: void setDrained(int)>(0);
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFlow(org.apache.qpid.proton.engine.impl.TransportSession,org.apache.qpid.proton.engine.impl.TransportLink)>(transportSession, transportLink);
+
+     label2:
+        endpoint = virtualinvoke endpoint.<org.apache.qpid.proton.engine.impl.EndpointImpl: org.apache.qpid.proton.engine.impl.EndpointImpl transportNext()>();
+
+        goto label1;
+
+     label3:
+        return;
+    }

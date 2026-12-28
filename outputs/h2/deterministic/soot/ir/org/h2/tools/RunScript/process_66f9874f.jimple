@@ -1,0 +1,78 @@
+    void process(java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.nio.charset.Charset, boolean) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack23, $stack24;
+        java.sql.Connection $stack14;
+        org.h2.tools.RunScript this;
+        java.io.IOException $stack21;
+        org.h2.message.DbException $stack22;
+        java.nio.charset.Charset charset;
+        java.lang.String url, user, password, fileName;
+        boolean continueOnError;
+
+        this := @this: org.h2.tools.RunScript;
+
+        url := @parameter0: java.lang.String;
+
+        user := @parameter1: java.lang.String;
+
+        password := @parameter2: java.lang.String;
+
+        fileName := @parameter3: java.lang.String;
+
+        charset := @parameter4: java.nio.charset.Charset;
+
+        continueOnError := @parameter5: boolean;
+
+        if charset != null goto label01;
+
+        charset = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+     label01:
+        $stack14 = staticinvoke <org.h2.util.JdbcUtils: java.sql.Connection getConnection(java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(null, url, user, password);
+
+     label02:
+        virtualinvoke this.<org.h2.tools.RunScript: void process(java.sql.Connection,java.lang.String,boolean,java.nio.charset.Charset)>($stack14, fileName, continueOnError, charset);
+
+     label03:
+        if $stack14 == null goto label09;
+
+        interfaceinvoke $stack14.<java.sql.Connection: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack24 := @caughtexception;
+
+        if $stack14 == null goto label08;
+
+     label05:
+        interfaceinvoke $stack14.<java.sql.Connection: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack23 := @caughtexception;
+
+        virtualinvoke $stack24.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack23);
+
+     label08:
+        throw $stack24;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack21 := @caughtexception;
+
+        $stack22 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack21, fileName);
+
+        throw $stack22;
+
+     label11:
+        return;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.io.IOException from label01 to label09 with label10;
+    }

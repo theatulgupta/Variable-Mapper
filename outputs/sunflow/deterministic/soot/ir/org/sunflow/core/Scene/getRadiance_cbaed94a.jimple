@@ -1,0 +1,174 @@
+    public org.sunflow.core.ShadingState getRadiance(org.sunflow.core.IntersectionState, float, float, double, double, double, int, int, org.sunflow.core.ShadingCache)
+    {
+        org.sunflow.core.ShadingState state, $stack62;
+        org.sunflow.core.IntersectionState istate;
+        org.sunflow.core.LightServer $stack32, $stack51, $stack61;
+        org.sunflow.math.Point3 p, $stack53;
+        org.sunflow.core.Scene this;
+        org.sunflow.core.Camera $stack22, $stack52, $stack60;
+        boolean $stack31, $stack34;
+        org.sunflow.core.ShadingCache cache;
+        float $stack21, sceneTime, rx, $stack26, ry, $stack28, $stack29, $stack30, $stack36, $stack37, $stack38, $stack39, $stack40, $stack41, $stack42, $stack43, $stack44, $stack45, $stack46, $stack47, $stack48, $stack49, $stack50;
+        org.sunflow.core.PrimitiveList $stack23, $stack33;
+        long $stack19, $stack20;
+        org.sunflow.core.Ray $stack24, $stack35, $stack54, r;
+        int $stack25, $stack27, instance, dim, $stack58, $stack59;
+        double time, lensU, lensV;
+        org.sunflow.math.Vector3 n;
+
+        this := @this: org.sunflow.core.Scene;
+
+        istate := @parameter0: org.sunflow.core.IntersectionState;
+
+        rx := @parameter1: float;
+
+        ry := @parameter2: float;
+
+        lensU := @parameter3: double;
+
+        lensV := @parameter4: double;
+
+        time := @parameter5: double;
+
+        instance := @parameter6: int;
+
+        dim := @parameter7: int;
+
+        cache := @parameter8: org.sunflow.core.ShadingCache;
+
+        $stack19 = istate.<org.sunflow.core.IntersectionState: long numEyeRays>;
+
+        $stack20 = $stack19 + 1L;
+
+        istate.<org.sunflow.core.IntersectionState: long numEyeRays> = $stack20;
+
+        $stack22 = this.<org.sunflow.core.Scene: org.sunflow.core.Camera camera>;
+
+        $stack21 = (float) time;
+
+        sceneTime = virtualinvoke $stack22.<org.sunflow.core.Camera: float getTime(float)>($stack21);
+
+        $stack23 = this.<org.sunflow.core.Scene: org.sunflow.core.PrimitiveList bakingPrimitives>;
+
+        if $stack23 != null goto label3;
+
+        $stack60 = this.<org.sunflow.core.Scene: org.sunflow.core.Camera camera>;
+
+        $stack59 = this.<org.sunflow.core.Scene: int imageWidth>;
+
+        $stack58 = this.<org.sunflow.core.Scene: int imageHeight>;
+
+        r = virtualinvoke $stack60.<org.sunflow.core.Camera: org.sunflow.core.Ray getRay(float,float,int,int,double,double,float)>(rx, ry, $stack59, $stack58, lensU, lensV, sceneTime);
+
+        if r == null goto label1;
+
+        $stack61 = this.<org.sunflow.core.Scene: org.sunflow.core.LightServer lightServer>;
+
+        $stack62 = virtualinvoke $stack61.<org.sunflow.core.LightServer: org.sunflow.core.ShadingState getRadiance(float,float,float,int,int,org.sunflow.core.Ray,org.sunflow.core.IntersectionState,org.sunflow.core.ShadingCache)>(rx, ry, sceneTime, instance, dim, r, istate, cache);
+
+        goto label2;
+
+     label1:
+        $stack62 = null;
+
+     label2:
+        return $stack62;
+
+     label3:
+        $stack24 = new org.sunflow.core.Ray;
+
+        $stack25 = this.<org.sunflow.core.Scene: int imageWidth>;
+
+        $stack26 = (float) $stack25;
+
+        $stack30 = rx / $stack26;
+
+        $stack27 = this.<org.sunflow.core.Scene: int imageHeight>;
+
+        $stack28 = (float) $stack27;
+
+        $stack29 = ry / $stack28;
+
+        specialinvoke $stack24.<org.sunflow.core.Ray: void <init>(float,float,float,float,float,float)>($stack30, $stack29, -1.0F, 0.0F, 0.0F, 1.0F);
+
+        virtualinvoke this.<org.sunflow.core.Scene: void traceBake(org.sunflow.core.Ray,org.sunflow.core.IntersectionState)>($stack24, istate);
+
+        $stack31 = virtualinvoke istate.<org.sunflow.core.IntersectionState: boolean hit()>();
+
+        if $stack31 != 0 goto label4;
+
+        return null;
+
+     label4:
+        $stack32 = this.<org.sunflow.core.Scene: org.sunflow.core.LightServer lightServer>;
+
+        state = staticinvoke <org.sunflow.core.ShadingState: org.sunflow.core.ShadingState createState(org.sunflow.core.IntersectionState,float,float,float,org.sunflow.core.Ray,int,int,org.sunflow.core.LightServer)>(istate, rx, ry, sceneTime, $stack24, instance, dim, $stack32);
+
+        $stack33 = this.<org.sunflow.core.Scene: org.sunflow.core.PrimitiveList bakingPrimitives>;
+
+        interfaceinvoke $stack33.<org.sunflow.core.PrimitiveList: void prepareShadingState(org.sunflow.core.ShadingState)>(state);
+
+        $stack34 = this.<org.sunflow.core.Scene: boolean bakingViewDependent>;
+
+        if $stack34 == false goto label5;
+
+        $stack52 = this.<org.sunflow.core.Scene: org.sunflow.core.Camera camera>;
+
+        $stack53 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack54 = virtualinvoke $stack52.<org.sunflow.core.Camera: org.sunflow.core.Ray getRay(org.sunflow.math.Point3,float)>($stack53, sceneTime);
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void setRay(org.sunflow.core.Ray)>($stack54);
+
+        goto label6;
+
+     label5:
+        p = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        n = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        $stack35 = new org.sunflow.core.Ray;
+
+        $stack37 = p.<org.sunflow.math.Point3: float x>;
+
+        $stack36 = n.<org.sunflow.math.Vector3: float x>;
+
+        $stack50 = $stack37 + $stack36;
+
+        $stack39 = p.<org.sunflow.math.Point3: float y>;
+
+        $stack38 = n.<org.sunflow.math.Vector3: float y>;
+
+        $stack49 = $stack39 + $stack38;
+
+        $stack41 = p.<org.sunflow.math.Point3: float z>;
+
+        $stack40 = n.<org.sunflow.math.Vector3: float z>;
+
+        $stack48 = $stack41 + $stack40;
+
+        $stack42 = n.<org.sunflow.math.Vector3: float x>;
+
+        $stack47 = neg $stack42;
+
+        $stack43 = n.<org.sunflow.math.Vector3: float y>;
+
+        $stack46 = neg $stack43;
+
+        $stack44 = n.<org.sunflow.math.Vector3: float z>;
+
+        $stack45 = neg $stack44;
+
+        specialinvoke $stack35.<org.sunflow.core.Ray: void <init>(float,float,float,float,float,float)>($stack50, $stack49, $stack48, $stack47, $stack46, $stack45);
+
+        virtualinvoke $stack35.<org.sunflow.core.Ray: void setMax(float)>(1.0F);
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void setRay(org.sunflow.core.Ray)>($stack35);
+
+     label6:
+        $stack51 = this.<org.sunflow.core.Scene: org.sunflow.core.LightServer lightServer>;
+
+        virtualinvoke $stack51.<org.sunflow.core.LightServer: void shadeBakeResult(org.sunflow.core.ShadingState)>(state);
+
+        return state;
+    }

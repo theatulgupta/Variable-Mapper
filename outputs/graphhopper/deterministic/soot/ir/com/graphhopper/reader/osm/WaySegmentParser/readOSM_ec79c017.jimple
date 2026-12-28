@@ -1,0 +1,101 @@
+    private void readOSM(java.io.File, com.graphhopper.reader.osm.WaySegmentParser$ReaderElementHandler, com.graphhopper.reader.osm.SkipOptions)
+    {
+        java.lang.Throwable $stack17, $stack18;
+        java.lang.IllegalStateException $stack9;
+        com.graphhopper.reader.osm.OSMInput osmInput;
+        int $stack8, $stack10;
+        com.graphhopper.reader.osm.WaySegmentParser$ReaderElementHandler handler;
+        java.lang.String $stack11, $stack15, $stack16;
+        com.graphhopper.reader.ReaderElement $stack7;
+        java.lang.RuntimeException $stack14;
+        java.io.File file;
+        java.lang.Exception $stack13;
+        com.graphhopper.reader.osm.WaySegmentParser this;
+        com.graphhopper.reader.osm.SkipOptions skipOptions;
+
+        this := @this: com.graphhopper.reader.osm.WaySegmentParser;
+
+        file := @parameter0: java.io.File;
+
+        handler := @parameter1: com.graphhopper.reader.osm.WaySegmentParser$ReaderElementHandler;
+
+        skipOptions := @parameter2: com.graphhopper.reader.osm.SkipOptions;
+
+     label01:
+        osmInput = virtualinvoke this.<com.graphhopper.reader.osm.WaySegmentParser: com.graphhopper.reader.osm.OSMInput openOsmInputFile(java.io.File,com.graphhopper.reader.osm.SkipOptions)>(file, skipOptions);
+
+     label02:
+        $stack7 = interfaceinvoke osmInput.<com.graphhopper.reader.osm.OSMInput: com.graphhopper.reader.ReaderElement getNext()>();
+
+        if $stack7 == null goto label03;
+
+        interfaceinvoke handler.<com.graphhopper.reader.osm.WaySegmentParser$ReaderElementHandler: void handleElement(com.graphhopper.reader.ReaderElement)>($stack7);
+
+        goto label02;
+
+     label03:
+        interfaceinvoke handler.<com.graphhopper.reader.osm.WaySegmentParser$ReaderElementHandler: void onFinish()>();
+
+        $stack8 = interfaceinvoke osmInput.<com.graphhopper.reader.osm.OSMInput: int getUnprocessedElements()>();
+
+        if $stack8 <= 0 goto label04;
+
+        $stack9 = new java.lang.IllegalStateException;
+
+        $stack10 = interfaceinvoke osmInput.<com.graphhopper.reader.osm.OSMInput: int getUnprocessedElements()>();
+
+        $stack11 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack10) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("There were some remaining elements in the reader queue \u0001");
+
+        specialinvoke $stack9.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack11);
+
+        throw $stack9;
+
+     label04:
+        if osmInput == null goto label10;
+
+        interfaceinvoke osmInput.<com.graphhopper.reader.osm.OSMInput: void close()>();
+
+        goto label10;
+
+     label05:
+        $stack18 := @caughtexception;
+
+        if osmInput == null goto label09;
+
+     label06:
+        interfaceinvoke osmInput.<com.graphhopper.reader.osm.OSMInput: void close()>();
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack17 := @caughtexception;
+
+        virtualinvoke $stack18.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack17);
+
+     label09:
+        throw $stack18;
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack13 := @caughtexception;
+
+        $stack14 = new java.lang.RuntimeException;
+
+        $stack15 = virtualinvoke file.<java.io.File: java.lang.String getAbsolutePath()>();
+
+        $stack16 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack15) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Could not parse OSM file: \u0001");
+
+        specialinvoke $stack14.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack16, $stack13);
+
+        throw $stack14;
+
+     label12:
+        return;
+
+        catch java.lang.Throwable from label02 to label04 with label05;
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Exception from label01 to label10 with label11;
+    }

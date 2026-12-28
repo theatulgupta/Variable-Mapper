@@ -1,0 +1,188 @@
+    public void init(java.sql.Connection, java.lang.String, java.lang.String, java.lang.String, boolean, int) throws java.sql.SQLException
+    {
+        java.sql.Connection conn;
+        int[] $stack20, $stack32, $stack33, $stack35, $stack36, $stack59;
+        java.sql.ResultSet rs;
+        org.h2.fulltext.FullTextLucene$FullTextTrigger this;
+        boolean $stack18, $stack26, $stack27, $stack28, $stack29, $stack54, before, $stack30;
+        org.h2.fulltext.FullTextLucene$IndexAccess $stack15;
+        java.sql.PreparedStatement prep;
+        java.lang.Object[] $stack22;
+        java.sql.DatabaseMetaData meta;
+        java.lang.String[] $stack21, $stack23, $stack49;
+        java.util.ArrayList keyList, columnList, i#5;
+        java.sql.SQLException $stack52;
+        int $stack19, $stack31, $stack34, $stack60, type, i;
+        java.lang.String schemaName, tableName, $stack14, $stack16, $stack17, $stack24, $stack25, cols, $stack51, $stack53, $stack56, $stack62, triggerName;
+
+        this := @this: org.h2.fulltext.FullTextLucene$FullTextTrigger;
+
+        conn := @parameter0: java.sql.Connection;
+
+        schemaName := @parameter1: java.lang.String;
+
+        triggerName := @parameter2: java.lang.String;
+
+        tableName := @parameter3: java.lang.String;
+
+        before := @parameter4: boolean;
+
+        type := @parameter5: int;
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: java.lang.String schema> = schemaName;
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: java.lang.String table> = tableName;
+
+        $stack14 = staticinvoke <org.h2.fulltext.FullTextLucene: java.lang.String getIndexPath(java.sql.Connection)>(conn);
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: java.lang.String indexPath> = $stack14;
+
+        $stack15 = staticinvoke <org.h2.fulltext.FullTextLucene: org.h2.fulltext.FullTextLucene$IndexAccess getIndexAccess(java.sql.Connection)>(conn);
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: org.h2.fulltext.FullTextLucene$IndexAccess indexAccess> = $stack15;
+
+        keyList = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        meta = interfaceinvoke conn.<java.sql.Connection: java.sql.DatabaseMetaData getMetaData()>();
+
+        $stack17 = staticinvoke <org.h2.util.StringUtils: java.lang.String escapeMetaDataPattern(java.lang.String)>(schemaName);
+
+        $stack16 = staticinvoke <org.h2.util.StringUtils: java.lang.String escapeMetaDataPattern(java.lang.String)>(tableName);
+
+        rs = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getColumns(java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(null, $stack17, $stack16, null);
+
+        columnList = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label1:
+        $stack18 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack18 == false goto label2;
+
+        $stack62 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        virtualinvoke columnList.<java.util.ArrayList: boolean add(java.lang.Object)>($stack62);
+
+        goto label1;
+
+     label2:
+        $stack19 = virtualinvoke columnList.<java.util.ArrayList: int size()>();
+
+        $stack20 = newarray (int)[$stack19];
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] columnTypes> = $stack20;
+
+        $stack21 = newarray (java.lang.String)[0];
+
+        $stack22 = virtualinvoke columnList.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack21);
+
+        $stack23 = (java.lang.String[]) $stack22;
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: java.lang.String[] columns> = $stack23;
+
+        $stack25 = staticinvoke <org.h2.util.StringUtils: java.lang.String escapeMetaDataPattern(java.lang.String)>(schemaName);
+
+        $stack24 = staticinvoke <org.h2.util.StringUtils: java.lang.String escapeMetaDataPattern(java.lang.String)>(tableName);
+
+        rs = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getColumns(java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(null, $stack25, $stack24, null);
+
+        i = 0;
+
+     label3:
+        $stack26 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack26 == false goto label4;
+
+        $stack59 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] columnTypes>;
+
+        $stack60 = interfaceinvoke rs.<java.sql.ResultSet: int getInt(java.lang.String)>("DATA_TYPE");
+
+        $stack59[i] = $stack60;
+
+        i = i + 1;
+
+        goto label3;
+
+     label4:
+        $stack27 = virtualinvoke keyList.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack27 == false goto label6;
+
+        $stack53 = staticinvoke <org.h2.util.StringUtils: java.lang.String escapeMetaDataPattern(java.lang.String)>(schemaName);
+
+        rs = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getPrimaryKeys(java.lang.String,java.lang.String,java.lang.String)>(null, $stack53, tableName);
+
+     label5:
+        $stack54 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack54 == false goto label6;
+
+        $stack56 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        virtualinvoke keyList.<java.util.ArrayList: boolean add(java.lang.Object)>($stack56);
+
+        goto label5;
+
+     label6:
+        $stack28 = virtualinvoke keyList.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack28 == false goto label7;
+
+        $stack51 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(tableName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("No primary key for table \u0001");
+
+        $stack52 = staticinvoke <org.h2.fulltext.FullText: java.sql.SQLException throwException(java.lang.String)>($stack51);
+
+        throw $stack52;
+
+     label7:
+        i#5 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        prep = interfaceinvoke conn.<java.sql.Connection: java.sql.PreparedStatement prepareStatement(java.lang.String)>("SELECT COLUMNS FROM FTL.INDEXES WHERE SCHEMA=? AND `TABLE`=?");
+
+        interfaceinvoke prep.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(1, schemaName);
+
+        interfaceinvoke prep.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(2, tableName);
+
+        rs = interfaceinvoke prep.<java.sql.PreparedStatement: java.sql.ResultSet executeQuery()>();
+
+        $stack29 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack29 == false goto label8;
+
+        cols = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(int)>(1);
+
+        if cols == null goto label8;
+
+        $stack49 = staticinvoke <org.h2.util.StringUtils: java.lang.String[] arraySplit(java.lang.String,char,boolean)>(cols, 44, 1);
+
+        staticinvoke <java.util.Collections: boolean addAll(java.util.Collection,java.lang.Object[])>(i#5, $stack49);
+
+     label8:
+        $stack30 = virtualinvoke i#5.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack30 == false goto label9;
+
+        virtualinvoke i#5.<java.util.ArrayList: boolean addAll(java.util.Collection)>(columnList);
+
+     label9:
+        $stack31 = virtualinvoke keyList.<java.util.ArrayList: int size()>();
+
+        $stack32 = newarray (int)[$stack31];
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] keys> = $stack32;
+
+        $stack33 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] keys>;
+
+        staticinvoke <org.h2.fulltext.FullText: void setColumns(int[],java.util.ArrayList,java.util.ArrayList)>($stack33, keyList, columnList);
+
+        $stack34 = virtualinvoke i#5.<java.util.ArrayList: int size()>();
+
+        $stack35 = newarray (int)[$stack34];
+
+        this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] indexColumns> = $stack35;
+
+        $stack36 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] indexColumns>;
+
+        staticinvoke <org.h2.fulltext.FullText: void setColumns(int[],java.util.ArrayList,java.util.ArrayList)>($stack36, i#5, columnList);
+
+        return;
+    }

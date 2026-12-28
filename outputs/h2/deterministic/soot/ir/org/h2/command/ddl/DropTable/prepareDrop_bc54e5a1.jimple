@@ -1,0 +1,234 @@
+    private boolean prepareDrop()
+    {
+        org.h2.message.DbException $stack31, $stack65, $stack67;
+        org.h2.constraint.ConstraintActionType $stack16, $stack17;
+        org.h2.schema.Schema $stack59;
+        org.h2.table.TableView v_1;
+        boolean $stack11, $stack12, $stack13, $stack23, $stack34, $stack38, $stack41, $stack43, $stack47, $stack51, $stack53, $stack62, $stack66, $stack22;
+        org.h2.engine.SessionLocal $stack18, $stack58, $stack60;
+        java.util.concurrent.CopyOnWriteArrayList table#8, $stack49;
+        org.h2.command.ddl.DropTable$SchemaAndTable schemaAndTable;
+        java.lang.String[] $stack27;
+        org.h2.table.MaterializedView v_2;
+        java.lang.Iterable $stack21;
+        java.util.ArrayList $stack10, $u1;
+        java.util.HashSet $u0, $u2;
+        int $i0;
+        java.lang.String $stack28, $stack30, $stack36, $stack45, $stack55, tableName;
+        org.h2.table.Table $stack33, table, schemaAndTable#6;
+        java.util.Iterator l2, dependentMaterializedViews, v_1#18, $stack40;
+        org.h2.engine.User $stack61;
+        java.lang.Object $stack14, $stack32, $stack42, $stack52, $stack57;
+        org.h2.command.ddl.DropTable this;
+        org.h2.constraint.Constraint v_2#31;
+
+        this := @this: org.h2.command.ddl.DropTable;
+
+        $u0 = new java.util.HashSet;
+
+        specialinvoke $u0.<java.util.HashSet: void <init>()>();
+
+        $stack10 = this.<org.h2.command.ddl.DropTable: java.util.ArrayList tables>;
+
+        l2 = virtualinvoke $stack10.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label01:
+        $stack11 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label05;
+
+        $stack57 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        schemaAndTable = (org.h2.command.ddl.DropTable$SchemaAndTable) $stack57;
+
+        tableName = schemaAndTable.<org.h2.command.ddl.DropTable$SchemaAndTable: java.lang.String tableName>;
+
+        $stack59 = schemaAndTable.<org.h2.command.ddl.DropTable$SchemaAndTable: org.h2.schema.Schema schema>;
+
+        $stack58 = this.<org.h2.command.ddl.DropTable: org.h2.engine.SessionLocal session>;
+
+        table = virtualinvoke $stack59.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack58, tableName);
+
+        if table != null goto label02;
+
+        $stack66 = this.<org.h2.command.ddl.DropTable: boolean ifExists>;
+
+        if $stack66 != 0 goto label04;
+
+        $i0 = (int) 42102;
+
+        $stack67 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, tableName);
+
+        throw $stack67;
+
+     label02:
+        $stack60 = this.<org.h2.command.ddl.DropTable: org.h2.engine.SessionLocal session>;
+
+        $stack61 = virtualinvoke $stack60.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack61.<org.h2.engine.User: void checkTableRight(org.h2.table.Table,int)>(table, 32);
+
+        $stack62 = virtualinvoke table.<org.h2.table.Table: boolean canDrop()>();
+
+        if $stack62 != 0 goto label03;
+
+        $stack65 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90118, tableName);
+
+        throw $stack65;
+
+     label03:
+        virtualinvoke $u0.<java.util.HashSet: boolean add(java.lang.Object)>(table);
+
+     label04:
+        goto label01;
+
+     label05:
+        $stack12 = virtualinvoke $u0.<java.util.HashSet: boolean isEmpty()>();
+
+        if $stack12 == false goto label06;
+
+        return 0;
+
+     label06:
+        l2 = virtualinvoke $u0.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label07:
+        $stack13 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack13 == false goto label18;
+
+        $stack14 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        schemaAndTable#6 = (org.h2.table.Table) $stack14;
+
+        $u1 = new java.util.ArrayList;
+
+        specialinvoke $u1.<java.util.ArrayList: void <init>()>();
+
+        $stack17 = this.<org.h2.command.ddl.DropTable: org.h2.constraint.ConstraintActionType dropAction>;
+
+        $stack16 = <org.h2.constraint.ConstraintActionType: org.h2.constraint.ConstraintActionType RESTRICT>;
+
+        if $stack17 != $stack16 goto label17;
+
+        table#8 = virtualinvoke schemaAndTable#6.<org.h2.table.Table: java.util.concurrent.CopyOnWriteArrayList getDependentViews()>();
+
+        if table#8 == null goto label10;
+
+        $stack47 = virtualinvoke table#8.<java.util.concurrent.CopyOnWriteArrayList: boolean isEmpty()>();
+
+        if $stack47 != 0 goto label10;
+
+        dependentMaterializedViews = virtualinvoke table#8.<java.util.concurrent.CopyOnWriteArrayList: java.util.Iterator iterator()>();
+
+     label08:
+        $stack51 = interfaceinvoke dependentMaterializedViews.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack51 == false goto label10;
+
+        $stack52 = interfaceinvoke dependentMaterializedViews.<java.util.Iterator: java.lang.Object next()>();
+
+        v_1 = (org.h2.table.TableView) $stack52;
+
+        $stack53 = virtualinvoke $u0.<java.util.HashSet: boolean contains(java.lang.Object)>(v_1);
+
+        if $stack53 != 0 goto label09;
+
+        $stack55 = virtualinvoke v_1.<org.h2.table.TableView: java.lang.String getName()>();
+
+        virtualinvoke $u1.<java.util.ArrayList: boolean add(java.lang.Object)>($stack55);
+
+     label09:
+        goto label08;
+
+     label10:
+        $stack49 = virtualinvoke schemaAndTable#6.<org.h2.table.Table: java.util.concurrent.CopyOnWriteArrayList getDependentMaterializedViews()>();
+
+        if $stack49 == null goto label13;
+
+        $stack38 = virtualinvoke $stack49.<java.util.concurrent.CopyOnWriteArrayList: boolean isEmpty()>();
+
+        if $stack38 != 0 goto label13;
+
+        v_1#18 = virtualinvoke $stack49.<java.util.concurrent.CopyOnWriteArrayList: java.util.Iterator iterator()>();
+
+     label11:
+        $stack41 = interfaceinvoke v_1#18.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack41 == false goto label13;
+
+        $stack42 = interfaceinvoke v_1#18.<java.util.Iterator: java.lang.Object next()>();
+
+        v_2 = (org.h2.table.MaterializedView) $stack42;
+
+        $stack43 = virtualinvoke $u0.<java.util.HashSet: boolean contains(java.lang.Object)>(v_2);
+
+        if $stack43 != 0 goto label12;
+
+        $stack45 = virtualinvoke v_2.<org.h2.table.MaterializedView: java.lang.String getName()>();
+
+        virtualinvoke $u1.<java.util.ArrayList: boolean add(java.lang.Object)>($stack45);
+
+     label12:
+        goto label11;
+
+     label13:
+        $stack21 = virtualinvoke schemaAndTable#6.<org.h2.table.Table: java.lang.Iterable getConstraints()>();
+
+        $stack40 = interfaceinvoke $stack21.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label14:
+        $stack22 = interfaceinvoke $stack40.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack22 == false goto label16;
+
+        $stack32 = interfaceinvoke $stack40.<java.util.Iterator: java.lang.Object next()>();
+
+        v_2#31 = (org.h2.constraint.Constraint) $stack32;
+
+        $stack33 = virtualinvoke v_2#31.<org.h2.constraint.Constraint: org.h2.table.Table getTable()>();
+
+        $stack34 = virtualinvoke $u0.<java.util.HashSet: boolean contains(java.lang.Object)>($stack33);
+
+        if $stack34 != 0 goto label15;
+
+        $stack36 = virtualinvoke v_2#31.<org.h2.constraint.Constraint: java.lang.String getName()>();
+
+        virtualinvoke $u1.<java.util.ArrayList: boolean add(java.lang.Object)>($stack36);
+
+     label15:
+        goto label14;
+
+     label16:
+        $stack23 = virtualinvoke $u1.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack23 != 0 goto label17;
+
+        $stack27 = newarray (java.lang.String)[2];
+
+        $stack28 = virtualinvoke schemaAndTable#6.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack27[0] = $stack28;
+
+        $u2 = new java.util.HashSet;
+
+        specialinvoke $u2.<java.util.HashSet: void <init>(java.util.Collection)>($u1);
+
+        $stack30 = staticinvoke <java.lang.String: java.lang.String join(java.lang.CharSequence,java.lang.Iterable)>(", ", $u2);
+
+        $stack27[1] = $stack30;
+
+        $stack31 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90107, $stack27);
+
+        throw $stack31;
+
+     label17:
+        $stack18 = this.<org.h2.command.ddl.DropTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke schemaAndTable#6.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>($stack18, 2);
+
+        goto label07;
+
+     label18:
+        return 1;
+    }

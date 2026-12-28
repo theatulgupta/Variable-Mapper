@@ -1,0 +1,82 @@
+    private void openXMLStream(java.io.InputStream) throws javax.xml.stream.XMLStreamException
+    {
+        javax.xml.stream.XMLInputFactory factory;
+        javax.xml.stream.XMLStreamReader $stack6, $stack7, $stack9, $stack12, $stack17;
+        com.graphhopper.reader.osm.OSMFileHeader $stack13, $stack14;
+        int event;
+        java.lang.String $stack10, timestamp;
+        boolean $stack11;
+        java.lang.IllegalArgumentException $stack8;
+        java.lang.Exception $stack20;
+        com.graphhopper.reader.osm.OSMInputFile this;
+        java.io.InputStream in;
+
+        this := @this: com.graphhopper.reader.osm.OSMInputFile;
+
+        in := @parameter0: java.io.InputStream;
+
+        factory = staticinvoke <javax.xml.stream.XMLInputFactory: javax.xml.stream.XMLInputFactory newInstance()>();
+
+        $stack6 = virtualinvoke factory.<javax.xml.stream.XMLInputFactory: javax.xml.stream.XMLStreamReader createXMLStreamReader(java.io.InputStream,java.lang.String)>(in, "UTF-8");
+
+        this.<com.graphhopper.reader.osm.OSMInputFile: javax.xml.stream.XMLStreamReader xmlParser> = $stack6;
+
+        $stack7 = this.<com.graphhopper.reader.osm.OSMInputFile: javax.xml.stream.XMLStreamReader xmlParser>;
+
+        event = interfaceinvoke $stack7.<javax.xml.stream.XMLStreamReader: int next()>();
+
+        if event != 1 goto label1;
+
+        $stack9 = this.<com.graphhopper.reader.osm.OSMInputFile: javax.xml.stream.XMLStreamReader xmlParser>;
+
+        $stack10 = interfaceinvoke $stack9.<javax.xml.stream.XMLStreamReader: java.lang.String getLocalName()>();
+
+        $stack11 = virtualinvoke $stack10.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>("osm");
+
+        if $stack11 != 0 goto label2;
+
+     label1:
+        $stack8 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack8.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("File is not a valid OSM stream");
+
+        throw $stack8;
+
+     label2:
+        $stack12 = this.<com.graphhopper.reader.osm.OSMInputFile: javax.xml.stream.XMLStreamReader xmlParser>;
+
+        timestamp = interfaceinvoke $stack12.<javax.xml.stream.XMLStreamReader: java.lang.String getAttributeValue(java.lang.String,java.lang.String)>(null, "osmosis_replication_timestamp");
+
+        if timestamp != null goto label3;
+
+        $stack17 = this.<com.graphhopper.reader.osm.OSMInputFile: javax.xml.stream.XMLStreamReader xmlParser>;
+
+        timestamp = interfaceinvoke $stack17.<javax.xml.stream.XMLStreamReader: java.lang.String getAttributeValue(java.lang.String,java.lang.String)>(null, "timestamp");
+
+     label3:
+        if timestamp == null goto label7;
+
+     label4:
+        $stack13 = new com.graphhopper.reader.osm.OSMFileHeader;
+
+        specialinvoke $stack13.<com.graphhopper.reader.osm.OSMFileHeader: void <init>()>();
+
+        this.<com.graphhopper.reader.osm.OSMInputFile: com.graphhopper.reader.osm.OSMFileHeader fileheader> = $stack13;
+
+        $stack14 = this.<com.graphhopper.reader.osm.OSMInputFile: com.graphhopper.reader.osm.OSMFileHeader fileheader>;
+
+        virtualinvoke $stack14.<com.graphhopper.reader.osm.OSMFileHeader: void setTag(java.lang.String,java.lang.Object)>("timestamp", timestamp);
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack20 := @caughtexception;
+
+     label7:
+        this.<com.graphhopper.reader.osm.OSMInputFile: boolean eof> = 0;
+
+        return;
+
+        catch java.lang.Exception from label4 to label5 with label6;
+    }

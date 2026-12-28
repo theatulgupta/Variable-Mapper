@@ -1,0 +1,167 @@
+    public void render(org.sunflow.core.Display)
+    {
+        org.sunflow.system.Timer $stack12;
+        org.sunflow.core.Scene $stack13, $stack25;
+        java.lang.Integer $stack37, $stack39;
+        org.sunflow.core.renderer.BucketRenderer this;
+        int[] $stack10;
+        org.sunflow.core.Display display;
+        java.lang.Throwable $stack31;
+        java.lang.Object[] $stack17, $stack34;
+        int $stack7, $stack8, $stack9, $stack11, $stack14, $stack15, $stack16, $stack27, $stack35, $stack38, i;
+        org.sunflow.system.UI$Module $stack18, $stack36;
+        java.lang.String $stack19;
+        org.sunflow.core.renderer.BucketRenderer$BucketThread $stack20, $stack21, $stack24, $stack26, $stack28, $stack32, $stack40;
+        java.lang.InterruptedException $stack33;
+        org.sunflow.core.renderer.BucketRenderer$BucketThread[] renderThreads;
+
+        this := @this: org.sunflow.core.renderer.BucketRenderer;
+
+        display := @parameter0: org.sunflow.core.Display;
+
+        this.<org.sunflow.core.renderer.BucketRenderer: org.sunflow.core.Display display> = display;
+
+        $stack9 = this.<org.sunflow.core.renderer.BucketRenderer: int imageWidth>;
+
+        $stack8 = this.<org.sunflow.core.renderer.BucketRenderer: int imageHeight>;
+
+        $stack7 = this.<org.sunflow.core.renderer.BucketRenderer: int bucketSize>;
+
+        interfaceinvoke display.<org.sunflow.core.Display: void imageBegin(int,int,int)>($stack9, $stack8, $stack7);
+
+        this.<org.sunflow.core.renderer.BucketRenderer: int bucketCounter> = 0;
+
+        $stack10 = this.<org.sunflow.core.renderer.BucketRenderer: int[] bucketCoords>;
+
+        $stack11 = lengthof $stack10;
+
+        staticinvoke <org.sunflow.system.UI: void taskStart(java.lang.String,int,int)>("Rendering", 0, $stack11);
+
+        $stack12 = new org.sunflow.system.Timer;
+
+        specialinvoke $stack12.<org.sunflow.system.Timer: void <init>()>();
+
+        virtualinvoke $stack12.<org.sunflow.system.Timer: void start()>();
+
+        $stack13 = this.<org.sunflow.core.renderer.BucketRenderer: org.sunflow.core.Scene scene>;
+
+        $stack14 = virtualinvoke $stack13.<org.sunflow.core.Scene: int getThreads()>();
+
+        renderThreads = newarray (org.sunflow.core.renderer.BucketRenderer$BucketThread)[$stack14];
+
+        i = 0;
+
+     label01:
+        $stack15 = lengthof renderThreads;
+
+        if i >= $stack15 goto label02;
+
+        $stack24 = new org.sunflow.core.renderer.BucketRenderer$BucketThread;
+
+        specialinvoke $stack24.<org.sunflow.core.renderer.BucketRenderer$BucketThread: void <init>(org.sunflow.core.renderer.BucketRenderer,int)>(this, i);
+
+        renderThreads[i] = $stack24;
+
+        $stack26 = renderThreads[i];
+
+        $stack25 = this.<org.sunflow.core.renderer.BucketRenderer: org.sunflow.core.Scene scene>;
+
+        $stack27 = virtualinvoke $stack25.<org.sunflow.core.Scene: int getThreadPriority()>();
+
+        virtualinvoke $stack26.<org.sunflow.core.renderer.BucketRenderer$BucketThread: void setPriority(int)>($stack27);
+
+        $stack28 = renderThreads[i];
+
+        virtualinvoke $stack28.<org.sunflow.core.renderer.BucketRenderer$BucketThread: void start()>();
+
+        i = i + 1;
+
+        goto label01;
+
+     label02:
+        i = 0;
+
+     label03:
+        $stack16 = lengthof renderThreads;
+
+        if i >= $stack16 goto label11;
+
+     label04:
+        $stack20 = renderThreads[i];
+
+        virtualinvoke $stack20.<org.sunflow.core.renderer.BucketRenderer$BucketThread: void join()>();
+
+     label05:
+        $stack21 = renderThreads[i];
+
+        virtualinvoke $stack21.<org.sunflow.core.renderer.BucketRenderer$BucketThread: void updateStats()>();
+
+        goto label10;
+
+     label06:
+        $stack33 := @caughtexception;
+
+        $stack36 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>;
+
+        $stack34 = newarray (java.lang.Object)[2];
+
+        $stack35 = i + 1;
+
+        $stack37 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack35);
+
+        $stack34[0] = $stack37;
+
+        $stack38 = lengthof renderThreads;
+
+        $stack39 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack38);
+
+        $stack34[1] = $stack39;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack36, "Bucket processing thread %d of %d was interrupted", $stack34);
+
+     label07:
+        $stack40 = renderThreads[i];
+
+        virtualinvoke $stack40.<org.sunflow.core.renderer.BucketRenderer$BucketThread: void updateStats()>();
+
+        goto label10;
+
+     label08:
+        $stack31 := @caughtexception;
+
+     label09:
+        $stack32 = renderThreads[i];
+
+        virtualinvoke $stack32.<org.sunflow.core.renderer.BucketRenderer$BucketThread: void updateStats()>();
+
+        throw $stack31;
+
+     label10:
+        i = i + 1;
+
+        goto label03;
+
+     label11:
+        staticinvoke <org.sunflow.system.UI: void taskStop()>();
+
+        virtualinvoke $stack12.<org.sunflow.system.Timer: void end()>();
+
+        $stack18 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>;
+
+        $stack17 = newarray (java.lang.Object)[1];
+
+        $stack19 = virtualinvoke $stack12.<org.sunflow.system.Timer: java.lang.String toString()>();
+
+        $stack17[0] = $stack19;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack18, "Render time: %s", $stack17);
+
+        interfaceinvoke display.<org.sunflow.core.Display: void imageEnd()>();
+
+        return;
+
+        catch java.lang.InterruptedException from label04 to label05 with label06;
+        catch java.lang.Throwable from label04 to label05 with label08;
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+    }

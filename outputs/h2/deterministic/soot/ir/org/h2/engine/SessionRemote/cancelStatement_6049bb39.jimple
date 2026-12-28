@@ -1,0 +1,75 @@
+    public void cancelStatement(int)
+    {
+        org.h2.message.Trace $stack20;
+        java.util.Iterator l2;
+        org.h2.value.Transfer transfer, trans;
+        java.io.IOException $stack19;
+        org.h2.engine.SessionRemote this;
+        java.util.ArrayList $stack5;
+        int $stack8, $stack10, id;
+        java.lang.Object $stack7;
+        java.lang.String $stack14;
+        boolean $stack6;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        id := @parameter0: int;
+
+        $stack5 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>;
+
+        l2 = virtualinvoke $stack5.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label1:
+        $stack6 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack6 == false goto label6;
+
+        $stack7 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        transfer = (org.h2.value.Transfer) $stack7;
+
+     label2:
+        trans = virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer openNewConnection()>();
+
+        virtualinvoke trans.<org.h2.value.Transfer: void init()>();
+
+        $stack8 = this.<org.h2.engine.SessionRemote: int clientVersion>;
+
+        virtualinvoke trans.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack8);
+
+        $stack10 = this.<org.h2.engine.SessionRemote: int clientVersion>;
+
+        virtualinvoke trans.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack10);
+
+        virtualinvoke trans.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(null);
+
+        virtualinvoke trans.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(null);
+
+        $stack14 = this.<org.h2.engine.SessionRemote: java.lang.String sessionId>;
+
+        virtualinvoke trans.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>($stack14);
+
+        virtualinvoke trans.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(13);
+
+        virtualinvoke trans.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(id);
+
+        virtualinvoke trans.<org.h2.value.Transfer: void close()>();
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack19 := @caughtexception;
+
+        $stack20 = this.<org.h2.engine.SessionRemote: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack20.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack19, "could not cancel statement");
+
+     label5:
+        goto label1;
+
+     label6:
+        return;
+
+        catch java.io.IOException from label2 to label3 with label4;
+    }

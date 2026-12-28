@@ -1,0 +1,97 @@
+    protected static void reportTime(edu.ucla.cs.compilers.avrora.avrora.sim.Simulation, long, boolean)
+    {
+        long diff, $stack15, count, aggCycles, maxCycles;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node n;
+        byte $stack24;
+        int n#9, $i0;
+        java.lang.String $stack14;
+        edu.ucla.cs.compilers.avrora.avrora.sim.clock.MainClock $stack23;
+        boolean throughput, $stack13;
+        double $stack16, $stack17, $stack19, $stack20, simulator#10;
+        java.util.Iterator i;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulator simulator;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulation sim;
+        float $stack18, $stack21;
+        java.lang.Object $stack22;
+
+        sim := @parameter0: edu.ucla.cs.compilers.avrora.avrora.sim.Simulation;
+
+        diff := @parameter1: long;
+
+        throughput := @parameter2: boolean;
+
+        i = virtualinvoke sim.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation: java.util.Iterator getNodeIterator()>();
+
+        aggCycles = 0L;
+
+        maxCycles = 0L;
+
+     label1:
+        $stack13 = interfaceinvoke i.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack13 == false goto label4;
+
+        $stack22 = interfaceinvoke i.<java.util.Iterator: java.lang.Object next()>();
+
+        n = (edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node) $stack22;
+
+        simulator = virtualinvoke n.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation$Node: edu.ucla.cs.compilers.avrora.avrora.sim.Simulator getSimulator()>();
+
+        if simulator != null goto label2;
+
+        goto label1;
+
+     label2:
+        $stack23 = virtualinvoke simulator.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulator: edu.ucla.cs.compilers.avrora.avrora.sim.clock.MainClock getClock()>();
+
+        count = virtualinvoke $stack23.<edu.ucla.cs.compilers.avrora.avrora.sim.clock.MainClock: long getCount()>();
+
+        aggCycles = aggCycles + count;
+
+        $stack24 = count cmp maxCycles;
+
+        $i0 = (int) $stack24;
+
+        if $i0 <= 0 goto label3;
+
+        maxCycles = count;
+
+     label3:
+        goto label1;
+
+     label4:
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.TermUtil: void reportQuantity(java.lang.String,long,java.lang.String)>("Simulated time", maxCycles, "cycles");
+
+        if throughput == false goto label5;
+
+        $stack14 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.TimeUtil: java.lang.String milliToSecs(long)>(diff);
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.TermUtil: void reportQuantity(java.lang.String,java.lang.String,java.lang.String)>("Time for simulation", $stack14, "seconds");
+
+        n#9 = virtualinvoke sim.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulation: int getNumberOfNodes()>();
+
+        $stack17 = (double) aggCycles;
+
+        $stack15 = diff * 1000L;
+
+        $stack16 = (double) $stack15;
+
+        simulator#10 = $stack17 / $stack16;
+
+        $stack18 = (float) simulator#10;
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.TermUtil: void reportQuantity(java.lang.String,float,java.lang.String)>("Total throughput", $stack18, "mhz");
+
+        if n#9 <= 1 goto label5;
+
+        $stack19 = (double) n#9;
+
+        $stack20 = simulator#10 / $stack19;
+
+        $stack21 = (float) $stack20;
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.TermUtil: void reportQuantity(java.lang.String,float,java.lang.String)>("Throughput per node", $stack21, "mhz");
+
+     label5:
+        return;
+    }

@@ -1,0 +1,269 @@
+    private org.h2.command.Prepared parseAlterTableCompatibility(org.h2.schema.Schema, java.lang.String, boolean, org.h2.engine.Mode)
+    {
+        org.h2.message.DbException $stack17, $stack32, $stack64;
+        org.h2.index.Index idx;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema schema;
+        int[] $stack21;
+        org.h2.command.dml.NoOperation $u0, $u4;
+        boolean $stack15, $stack16, $stack18, ifTableExists, $stack24, $stack33, $stack34, $stack35, $stack40, $stack67, $stack48, restart#13;
+        org.h2.command.ddl.AlterSequence $u1;
+        org.h2.table.IndexColumn[] nullable;
+        org.h2.command.ddl.AlterTableRenameColumn $u3;
+        org.h2.engine.SessionLocal $stack27, $stack42, $stack47, $stack71, $stack74;
+        org.h2.command.ddl.AlterTableAlterColumn idx#16, $u5;
+        org.h2.table.IndexColumn ic;
+        org.h2.command.ddl.SequenceOptions $u2;
+        org.h2.table.Column column, idx#9, command_1#17;
+        org.h2.engine.Mode mode;
+        int $stack22, $stack23, command_1, l10, $i0;
+        java.lang.String tableName, $stack30, $stack31, restart#7, table#8;
+        org.h2.table.Table table;
+        org.h2.command.Parser$NullConstraintType $stack28, nullable#15;
+        org.h2.expression.Expression restart;
+
+        this := @this: org.h2.command.Parser;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        tableName := @parameter1: java.lang.String;
+
+        ifTableExists := @parameter2: boolean;
+
+        mode := @parameter3: org.h2.engine.Mode;
+
+        $stack15 = mode.<org.h2.engine.Mode: boolean alterTableExtensionsMySQL>;
+
+        if $stack15 == false goto label10;
+
+        $stack33 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("AUTO_INCREMENT");
+
+        if $stack33 == false goto label05;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(95);
+
+        restart = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        table = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table tableIfTableExists(org.h2.schema.Schema,java.lang.String,boolean)>(schema, tableName, ifTableExists);
+
+        if table != null goto label01;
+
+        $u0 = new org.h2.command.dml.NoOperation;
+
+        $stack74 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $u0.<org.h2.command.dml.NoOperation: void <init>(org.h2.engine.SessionLocal)>($stack74);
+
+        return $u0;
+
+     label01:
+        idx = virtualinvoke table.<org.h2.table.Table: org.h2.index.Index findPrimaryKey()>();
+
+        if idx == null goto label04;
+
+        nullable = virtualinvoke idx.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        command_1 = lengthof nullable;
+
+        l10 = 0;
+
+     label02:
+        if l10 >= command_1 goto label04;
+
+        ic = nullable[l10];
+
+        column = ic.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack67 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack67 == false goto label03;
+
+        $u1 = new org.h2.command.ddl.AlterSequence;
+
+        $stack71 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $u1.<org.h2.command.ddl.AlterSequence: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack71, schema);
+
+        virtualinvoke $u1.<org.h2.command.ddl.AlterSequence: void setColumn(org.h2.table.Column,java.lang.Boolean)>(column, null);
+
+        $u2 = new org.h2.command.ddl.SequenceOptions;
+
+        specialinvoke $u2.<org.h2.command.ddl.SequenceOptions: void <init>()>();
+
+        virtualinvoke $u2.<org.h2.command.ddl.SequenceOptions: void setRestartValue(org.h2.expression.Expression)>(restart);
+
+        virtualinvoke $u1.<org.h2.command.ddl.AlterSequence: void setOptions(org.h2.command.ddl.SequenceOptions)>($u2);
+
+        return $u1;
+
+     label03:
+        l10 = l10 + 1;
+
+        goto label02;
+
+     label04:
+        $i0 = (int) 42122;
+
+        $stack64 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, "AUTO_INCREMENT PRIMARY KEY");
+
+        throw $stack64;
+
+     label05:
+        $stack34 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("CHANGE");
+
+        if $stack34 == false goto label08;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLUMN");
+
+        restart#7 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        table#8 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        idx#9 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Column columnIfTableExists(org.h2.schema.Schema,java.lang.String,java.lang.String,boolean,boolean)>(schema, tableName, restart#7, ifTableExists, 0);
+
+        if idx#9 != null goto label06;
+
+        $stack48 = 1;
+
+        goto label07;
+
+     label06:
+        $stack48 = virtualinvoke idx#9.<org.h2.table.Column: boolean isNullable()>();
+
+     label07:
+        virtualinvoke this.<org.h2.command.Parser: org.h2.table.Column parseColumnForTable(java.lang.String,boolean)>(table#8, $stack48);
+
+        $u3 = new org.h2.command.ddl.AlterTableRenameColumn;
+
+        $stack47 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $u3.<org.h2.command.ddl.AlterTableRenameColumn: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack47, schema);
+
+        virtualinvoke $u3.<org.h2.command.ddl.AlterTableRenameColumn: void setTableName(java.lang.String)>(tableName);
+
+        virtualinvoke $u3.<org.h2.command.ddl.AlterTableRenameColumn: void setIfTableExists(boolean)>(ifTableExists);
+
+        virtualinvoke $u3.<org.h2.command.ddl.AlterTableRenameColumn: void setOldColumnName(java.lang.String)>(restart#7);
+
+        virtualinvoke $u3.<org.h2.command.ddl.AlterTableRenameColumn: void setNewColumnName(java.lang.String)>(table#8);
+
+        return $u3;
+
+     label08:
+        $stack35 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("CONVERT");
+
+        if $stack35 == false goto label10;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(76);
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CHARACTER");
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(71);
+
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+        $stack40 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLLATE");
+
+        if $stack40 == false goto label09;
+
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+     label09:
+        $u4 = new org.h2.command.dml.NoOperation;
+
+        $stack42 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $u4.<org.h2.command.dml.NoOperation: void <init>(org.h2.engine.SessionLocal)>($stack42);
+
+        return $u4;
+
+     label10:
+        $stack16 = mode.<org.h2.engine.Mode: boolean alterTableModifyColumn>;
+
+        if $stack16 == false goto label17;
+
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("MODIFY");
+
+        if $stack18 == false goto label17;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLUMN");
+
+        restart#13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        table#8 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        nullable#15 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Parser$NullConstraintType parseNotNullConstraint()>();
+
+        $stack21 = <org.h2.command.Parser$1: int[] $SwitchMap$org$h2$command$Parser$NullConstraintType>;
+
+        $stack22 = virtualinvoke nullable#15.<org.h2.command.Parser$NullConstraintType: int ordinal()>();
+
+        $stack23 = $stack21[$stack22];
+
+        tableswitch($stack23)
+        {
+            case 1: goto label11;
+            case 2: goto label11;
+            case 3: goto label13;
+            default: goto label14;
+        };
+
+     label11:
+        $u5 = new org.h2.command.ddl.AlterTableAlterColumn;
+
+        $stack27 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $u5.<org.h2.command.ddl.AlterTableAlterColumn: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack27, schema);
+
+        idx#16 = $u5;
+
+        virtualinvoke $u5.<org.h2.command.ddl.AlterTableAlterColumn: void setTableName(java.lang.String)>(tableName);
+
+        virtualinvoke $u5.<org.h2.command.ddl.AlterTableAlterColumn: void setIfTableExists(boolean)>(ifTableExists);
+
+        command_1#17 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Column columnIfTableExists(org.h2.schema.Schema,java.lang.String,java.lang.String,boolean,boolean)>(schema, tableName, table#8, ifTableExists, 0);
+
+        virtualinvoke $u5.<org.h2.command.ddl.AlterTableAlterColumn: void setOldColumn(org.h2.table.Column)>(command_1#17);
+
+        $stack28 = <org.h2.command.Parser$NullConstraintType: org.h2.command.Parser$NullConstraintType NULL_IS_ALLOWED>;
+
+        if nullable#15 != $stack28 goto label12;
+
+        virtualinvoke $u5.<org.h2.command.ddl.AlterTableAlterColumn: void setType(int)>(9);
+
+        goto label15;
+
+     label12:
+        virtualinvoke $u5.<org.h2.command.ddl.AlterTableAlterColumn: void setType(int)>(8);
+
+        goto label15;
+
+     label13:
+        $stack24 = mode.<org.h2.engine.Mode: boolean alterTableModifyColumnPreserveNullability>;
+
+        idx#16 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.ddl.AlterTableAlterColumn parseAlterTableAlterColumnType(org.h2.schema.Schema,java.lang.String,java.lang.String,boolean,boolean,boolean)>(schema, tableName, table#8, ifTableExists, 0, $stack24);
+
+        goto label15;
+
+     label14:
+        $stack30 = virtualinvoke nullable#15.<org.h2.command.Parser$NullConstraintType: java.lang.String name()>();
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack30) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Internal Error - unhandled case: \u0001");
+
+        $stack32 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90088, $stack31);
+
+        throw $stack32;
+
+     label15:
+        if restart#13 == false goto label16;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+     label16:
+        return idx#16;
+
+     label17:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack17;
+    }

@@ -1,0 +1,197 @@
+    private void insertWatches()
+    {
+        java.lang.IllegalStateException $u2;
+        edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor $stack9, $stack18;
+        edu.ucla.cs.compilers.avrora.cck.util.Option$List $stack10, $stack19;
+        java.lang.Integer val#14, $u1, $u3;
+        boolean $stack12, $stack24, $stack25, $stack32;
+        java.util.List $stack11, l;
+        edu.ucla.cs.compilers.avrora.avrora.core.SourceMapping sm;
+        edu.ucla.cs.compilers.avrora.avrora.sim.util.MemoryProfiler $stack14, $stack28;
+        edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor this;
+        java.util.HashSet $u0;
+        edu.ucla.cs.compilers.avrora.avrora.core.SourceMapping$Location memaddr#10;
+        int $stack13, $stack21, $stack22, $stack29, $stack33, $stack34, $stack37, $stack45, memaddr, nfe, i, l#15, $i0, $i1, $i2;
+        edu.ucla.cs.compilers.avrora.avrora.core.Program $stack23;
+        java.lang.String $stack42, val;
+        java.util.Iterator l4;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulator $stack15, $stack27;
+        java.lang.NumberFormatException $stack50;
+        java.lang.Object $stack26, $stack31;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor;
+
+        $stack9 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor this$0>;
+
+        $stack10 = $stack9.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor: edu.ucla.cs.compilers.avrora.cck.util.Option$List LOCATIONS>;
+
+        $stack11 = virtualinvoke $stack10.<edu.ucla.cs.compilers.avrora.cck.util.Option$List: java.util.List get()>();
+
+        $stack12 = interfaceinvoke $stack11.<java.util.List: boolean isEmpty()>();
+
+        if $stack12 != 0 goto label16;
+
+        $stack18 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor this$0>;
+
+        $stack19 = $stack18.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor: edu.ucla.cs.compilers.avrora.cck.util.Option$List LOCATIONS>;
+
+        l = virtualinvoke $stack19.<edu.ucla.cs.compilers.avrora.cck.util.Option$List: java.util.List get()>();
+
+        $u0 = new java.util.HashSet;
+
+        $stack21 = interfaceinvoke l.<java.util.List: int size()>();
+
+        $stack22 = $stack21 * 2;
+
+        specialinvoke $u0.<java.util.HashSet: void <init>(int)>($stack22);
+
+        $stack23 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: edu.ucla.cs.compilers.avrora.avrora.core.Program program>;
+
+        sm = virtualinvoke $stack23.<edu.ucla.cs.compilers.avrora.avrora.core.Program: edu.ucla.cs.compilers.avrora.avrora.core.SourceMapping getSourceMapping()>();
+
+        l4 = interfaceinvoke l.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack24 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label13;
+
+        $stack31 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        val = (java.lang.String) $stack31;
+
+        $stack32 = virtualinvoke val.<java.lang.String: boolean matches(java.lang.String)>("^0[xX][0-9a-fA-F]+$");
+
+        if $stack32 == false goto label09;
+
+        $i0 = (int) -1;
+
+        memaddr = $i0;
+
+     label02:
+        $stack42 = virtualinvoke val.<java.lang.String: java.lang.String substring(int)>(2);
+
+        memaddr = staticinvoke <java.lang.Integer: int parseInt(java.lang.String,int)>($stack42, 16);
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack50 := @caughtexception;
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: void userError(java.lang.String,java.lang.String)>("Not a hex memory address", val);
+
+     label05:
+        if memaddr < 0 goto label06;
+
+        $stack45 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: int ramsize>;
+
+        if memaddr < $stack45 goto label07;
+
+     label06:
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: void userError(java.lang.String,java.lang.String)>("Memory address not in ram", val);
+
+     label07:
+        $i1 = (int) -1;
+
+        if memaddr == $i1 goto label08;
+
+        $u1 = new java.lang.Integer;
+
+        specialinvoke $u1.<java.lang.Integer: void <init>(int)>(memaddr);
+
+        virtualinvoke $u0.<java.util.HashSet: boolean add(java.lang.Object)>($u1);
+
+     label08:
+        goto label12;
+
+     label09:
+        memaddr#10 = virtualinvoke sm.<edu.ucla.cs.compilers.avrora.avrora.core.SourceMapping: edu.ucla.cs.compilers.avrora.avrora.core.SourceMapping$Location getLocation(java.lang.String)>(val);
+
+        if memaddr#10 != null goto label10;
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.util.Util: void userError(java.lang.String,java.lang.String)>("Label unknown", val);
+
+        $u2 = new java.lang.IllegalStateException;
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String)>("label unknown");
+
+        throw $u2;
+
+     label10:
+        $stack33 = memaddr#10.<edu.ucla.cs.compilers.avrora.avrora.core.SourceMapping$Location: int vma_addr>;
+
+        $i2 = (int) 65535;
+
+        nfe = $stack33 & $i2;
+
+        i = 0;
+
+     label11:
+        $stack34 = memaddr#10.<edu.ucla.cs.compilers.avrora.avrora.core.SourceMapping$Location: int size>;
+
+        if i >= $stack34 goto label12;
+
+        $u3 = new java.lang.Integer;
+
+        $stack37 = nfe + i;
+
+        specialinvoke $u3.<java.lang.Integer: void <init>(int)>($stack37);
+
+        virtualinvoke $u0.<java.util.HashSet: boolean add(java.lang.Object)>($u3);
+
+        i = i + 1;
+
+        goto label11;
+
+     label12:
+        goto label01;
+
+     label13:
+        l4 = virtualinvoke $u0.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label14:
+        $stack25 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label15;
+
+        $stack26 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        val#14 = (java.lang.Integer) $stack26;
+
+        $stack27 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: edu.ucla.cs.compilers.avrora.avrora.sim.Simulator simulator>;
+
+        $stack28 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: edu.ucla.cs.compilers.avrora.avrora.sim.util.MemoryProfiler memprofile>;
+
+        $stack29 = virtualinvoke val#14.<java.lang.Integer: int intValue()>();
+
+        virtualinvoke $stack27.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulator: void insertWatch(edu.ucla.cs.compilers.avrora.avrora.sim.Simulator$Watch,int)>($stack28, $stack29);
+
+        goto label14;
+
+     label15:
+        goto label18;
+
+     label16:
+        l#15 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: int memstart>;
+
+     label17:
+        $stack13 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: int ramsize>;
+
+        if l#15 >= $stack13 goto label18;
+
+        $stack15 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: edu.ucla.cs.compilers.avrora.avrora.sim.Simulator simulator>;
+
+        $stack14 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.MemoryMonitor$Monitor: edu.ucla.cs.compilers.avrora.avrora.sim.util.MemoryProfiler memprofile>;
+
+        virtualinvoke $stack15.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulator: void insertWatch(edu.ucla.cs.compilers.avrora.avrora.sim.Simulator$Watch,int)>($stack14, l#15);
+
+        l#15 = l#15 + 1;
+
+        goto label17;
+
+     label18:
+        return;
+
+        catch java.lang.NumberFormatException from label02 to label03 with label04;
+    }

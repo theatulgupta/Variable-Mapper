@@ -1,0 +1,179 @@
+    public final void dropUnusedChunks()
+    {
+        java.lang.Integer $stack33;
+        org.h2.mvstore.MVMap $stack37;
+        org.h2.mvstore.cache.CacheLongKeyLIRS $stack44, $stack48;
+        boolean $stack16, $stack18, $stack24, $stack27, $stack52, $stack55, $stack59, $stack29;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.ConcurrentHashMap $stack32;
+        java.lang.Throwable $stack62;
+        long oldestVersionToKeep, time, tocElement, pagePos;
+        java.lang.AssertionError $stack61;
+        java.util.Deque $stack17, $stack21, $stack28;
+        org.h2.mvstore.Chunk $stack23;
+        java.util.ArrayList $stack20;
+        org.h2.mvstore.MVStore $stack19, $stack41, $stack58;
+        long[] toc;
+        int $stack31, l9, $stack47, l10, $stack36;
+        java.lang.String $stack38;
+        java.util.concurrent.locks.ReentrantLock $stack25, $stack26, $stack63;
+        java.lang.Object $stack34, $stack22, $stack39;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        $stack16 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack16 != 0 goto label01;
+
+        $stack58 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack59 = virtualinvoke $stack58.<org.h2.mvstore.MVStore: boolean isLockedByCurrentThread()>();
+
+        if $stack59 != 0 goto label01;
+
+        $stack61 = new java.lang.AssertionError;
+
+        specialinvoke $stack61.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack61;
+
+     label01:
+        $stack17 = this.<org.h2.mvstore.FileStore: java.util.Deque deadChunks>;
+
+        $stack18 = interfaceinvoke $stack17.<java.util.Deque: boolean isEmpty()>();
+
+        if $stack18 != 0 goto label13;
+
+        $stack19 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        oldestVersionToKeep = virtualinvoke $stack19.<org.h2.mvstore.MVStore: long getOldestVersionToKeep()>();
+
+        time = virtualinvoke this.<org.h2.mvstore.FileStore: long getTimeSinceCreation()>();
+
+        $stack20 = new java.util.ArrayList;
+
+        specialinvoke $stack20.<java.util.ArrayList: void <init>()>();
+
+     label02:
+        $stack21 = this.<org.h2.mvstore.FileStore: java.util.Deque deadChunks>;
+
+        $stack22 = interfaceinvoke $stack21.<java.util.Deque: java.lang.Object poll()>();
+
+        $stack23 = (org.h2.mvstore.Chunk) $stack22;
+
+        if $stack23 == null goto label08;
+
+        $stack27 = virtualinvoke $stack23.<org.h2.mvstore.Chunk: boolean isAllocated()>();
+
+        if $stack27 == false goto label03;
+
+        $stack52 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean isUnusedForRetentionTime(org.h2.mvstore.Chunk,long)>($stack23, time);
+
+        if $stack52 == false goto label03;
+
+        $stack55 = staticinvoke <org.h2.mvstore.FileStore: boolean canOverwriteChunk(org.h2.mvstore.Chunk,long)>($stack23, oldestVersionToKeep);
+
+        if $stack55 != 0 goto label04;
+
+     label03:
+        $stack28 = this.<org.h2.mvstore.FileStore: java.util.Deque deadChunks>;
+
+        $stack29 = interfaceinvoke $stack28.<java.util.Deque: boolean offerFirst(java.lang.Object)>($stack23);
+
+        if $stack29 != 0 goto label08;
+
+     label04:
+        $stack32 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack31 = $stack23.<org.h2.mvstore.Chunk: int id>;
+
+        $stack33 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack31);
+
+        $stack34 = virtualinvoke $stack32.<java.util.concurrent.ConcurrentHashMap: java.lang.Object remove(java.lang.Object)>($stack33);
+
+        if $stack34 == null goto label02;
+
+        toc = virtualinvoke this.<org.h2.mvstore.FileStore: long[] cleanToCCache(org.h2.mvstore.Chunk)>($stack23);
+
+        if toc == null goto label06;
+
+        $stack44 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.cache.CacheLongKeyLIRS cache>;
+
+        if $stack44 == null goto label06;
+
+        l9 = lengthof toc;
+
+        l10 = 0;
+
+     label05:
+        if l10 >= l9 goto label06;
+
+        tocElement = toc[l10];
+
+        $stack47 = $stack23.<org.h2.mvstore.Chunk: int id>;
+
+        pagePos = staticinvoke <org.h2.mvstore.DataUtils: long composePagePos(int,long)>($stack47, tocElement);
+
+        $stack48 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.cache.CacheLongKeyLIRS cache>;
+
+        virtualinvoke $stack48.<org.h2.mvstore.cache.CacheLongKeyLIRS: java.lang.Object remove(long)>(pagePos);
+
+        l10 = l10 + 1;
+
+        goto label05;
+
+     label06:
+        $stack37 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack36 = $stack23.<org.h2.mvstore.Chunk: int id>;
+
+        $stack38 = staticinvoke <org.h2.mvstore.Chunk: java.lang.String getMetaKey(int)>($stack36);
+
+        $stack39 = virtualinvoke $stack37.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack38);
+
+        if $stack39 == null goto label07;
+
+        $stack41 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack41.<org.h2.mvstore.MVStore: void markMetaChanged()>();
+
+     label07:
+        interfaceinvoke $stack20.<java.util.List: boolean add(java.lang.Object)>($stack23);
+
+        goto label02;
+
+     label08:
+        $stack24 = interfaceinvoke $stack20.<java.util.List: boolean isEmpty()>();
+
+        if $stack24 != 0 goto label13;
+
+        $stack25 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack25.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label09:
+        virtualinvoke this.<org.h2.mvstore.FileStore: void freeChunkSpace(java.lang.Iterable)>($stack20);
+
+     label10:
+        $stack26 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack26.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label13;
+
+     label11:
+        $stack62 := @caughtexception;
+
+     label12:
+        $stack63 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack63.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack62;
+
+     label13:
+        return;
+
+        catch java.lang.Throwable from label09 to label10 with label11;
+        catch java.lang.Throwable from label11 to label12 with label11;
+    }

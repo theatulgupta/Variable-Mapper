@@ -1,0 +1,81 @@
+    public org.h2.value.Value[] readRow(org.h2.value.Value[]) throws java.sql.SQLException
+    {
+        org.h2.message.DbException $stack21;
+        org.h2.engine.Session $stack17;
+        java.sql.ResultSet $stack11;
+        int $stack13, $stack14, $stack16, i;
+        org.h2.jdbc.JdbcConnection $stack9, $stack15;
+        java.lang.String $stack10;
+        org.h2.value.Value $stack18;
+        boolean $stack12;
+        org.h2.result.UpdatableRow this;
+        org.h2.value.Value[] row, newRow;
+        java.sql.PreparedStatement prep;
+        org.h2.jdbc.JdbcResultSet rs;
+        java.lang.StringBuilder $stack7;
+
+        this := @this: org.h2.result.UpdatableRow;
+
+        row := @parameter0: org.h2.value.Value[];
+
+        $stack7 = new java.lang.StringBuilder;
+
+        specialinvoke $stack7.<java.lang.StringBuilder: void <init>(java.lang.String)>("SELECT ");
+
+        virtualinvoke this.<org.h2.result.UpdatableRow: void appendColumnList(java.lang.StringBuilder,boolean)>($stack7, 0);
+
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" FROM ");
+
+        virtualinvoke this.<org.h2.result.UpdatableRow: void appendTableName(java.lang.StringBuilder)>($stack7);
+
+        virtualinvoke this.<org.h2.result.UpdatableRow: void appendKeyCondition(java.lang.StringBuilder)>($stack7);
+
+        $stack9 = this.<org.h2.result.UpdatableRow: org.h2.jdbc.JdbcConnection conn>;
+
+        $stack10 = virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        prep = virtualinvoke $stack9.<org.h2.jdbc.JdbcConnection: java.sql.PreparedStatement prepareStatement(java.lang.String)>($stack10);
+
+        virtualinvoke this.<org.h2.result.UpdatableRow: void setKey(java.sql.PreparedStatement,int,org.h2.value.Value[])>(prep, 1, row);
+
+        $stack11 = interfaceinvoke prep.<java.sql.PreparedStatement: java.sql.ResultSet executeQuery()>();
+
+        rs = (org.h2.jdbc.JdbcResultSet) $stack11;
+
+        $stack12 = virtualinvoke rs.<org.h2.jdbc.JdbcResultSet: boolean next()>();
+
+        if $stack12 != 0 goto label1;
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(2000);
+
+        throw $stack21;
+
+     label1:
+        $stack13 = this.<org.h2.result.UpdatableRow: int columnCount>;
+
+        newRow = newarray (org.h2.value.Value)[$stack13];
+
+        i = 0;
+
+     label2:
+        $stack14 = this.<org.h2.result.UpdatableRow: int columnCount>;
+
+        if i >= $stack14 goto label3;
+
+        $stack15 = this.<org.h2.result.UpdatableRow: org.h2.jdbc.JdbcConnection conn>;
+
+        $stack17 = virtualinvoke $stack15.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session getSession()>();
+
+        $stack16 = i + 1;
+
+        $stack18 = staticinvoke <org.h2.value.ValueToObjectConverter: org.h2.value.Value readValue(org.h2.engine.Session,org.h2.jdbc.JdbcResultSet,int)>($stack17, rs, $stack16);
+
+        newRow[i] = $stack18;
+
+        i = i + 1;
+
+        goto label2;
+
+     label3:
+        return newRow;
+    }

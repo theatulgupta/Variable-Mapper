@@ -1,0 +1,152 @@
+    private org.h2.command.dml.Insert parseInsert(int)
+    {
+        org.h2.expression.Expression[] $stack35;
+        org.h2.command.Parser this;
+        org.h2.engine.Mode mode;
+        org.h2.engine.Database $stack10;
+        int start;
+        java.lang.Boolean $stack41;
+        org.h2.table.Table $stack52;
+        boolean $stack11, $stack13, $stack14, $stack17, $stack26, $stack27, $stack28, $stack32, $stack39, $stack48, $stack12, requireQuery, $stack16;
+        org.h2.engine.SessionLocal $stack9;
+        org.h2.command.dml.Insert $stack8;
+        org.h2.command.query.Query $stack15, $stack47;
+        org.h2.table.Column[] columns;
+
+        this := @this: org.h2.command.Parser;
+
+        start := @parameter0: int;
+
+        $stack8 = new org.h2.command.dml.Insert;
+
+        $stack9 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack8.<org.h2.command.dml.Insert: void <init>(org.h2.engine.SessionLocal)>($stack9);
+
+        this.<org.h2.command.Parser: org.h2.command.Prepared currentPrepared> = $stack8;
+
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        mode = virtualinvoke $stack10.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack11 = mode.<org.h2.engine.Mode: boolean onDuplicateKeyUpdate>;
+
+        if $stack11 == false goto label01;
+
+        $stack48 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("IGNORE");
+
+        if $stack48 == false goto label01;
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void setIgnore(boolean)>(1);
+
+     label01:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("INTO");
+
+        $stack52 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table readTableOrView()>();
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void setTable(org.h2.table.Table)>($stack52);
+
+        columns = null;
+
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack12 == false goto label03;
+
+        $stack39 = virtualinvoke this.<org.h2.command.Parser: boolean isQueryQuick()>();
+
+        if $stack39 == false goto label02;
+
+        $stack47 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQuery()>();
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void setQuery(org.h2.command.query.Query)>($stack47);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        return $stack8;
+
+     label02:
+        columns = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Column[] parseColumnList(org.h2.table.Table)>($stack52);
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void setColumns(org.h2.table.Column[])>(columns);
+
+     label03:
+        $stack41 = virtualinvoke this.<org.h2.command.Parser: java.lang.Boolean readIfOverriding()>();
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void setOverridingSystem(java.lang.Boolean)>($stack41);
+
+        requireQuery = 0;
+
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DIRECT");
+
+        if $stack13 == false goto label04;
+
+        requireQuery = 1;
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void setInsertFromSelect(boolean)>(1);
+
+     label04:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("SORTED");
+
+        if $stack14 == false goto label05;
+
+        requireQuery = 1;
+
+     label05:
+        if requireQuery != 0 goto label08;
+
+        if $stack41 != null goto label06;
+
+        $stack32 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,int)>(25, 85);
+
+        if $stack32 == false goto label06;
+
+        $stack35 = newarray (org.h2.expression.Expression)[0];
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void addRow(org.h2.expression.Expression[])>($stack35);
+
+        goto label09;
+
+     label06:
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(85);
+
+        if $stack27 == false goto label07;
+
+        virtualinvoke this.<org.h2.command.Parser: void parseValuesForCommand(org.h2.command.dml.CommandWithValues)>($stack8);
+
+        goto label09;
+
+     label07:
+        $stack28 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(71);
+
+        if $stack28 == false goto label08;
+
+        virtualinvoke this.<org.h2.command.Parser: void parseInsertSet(org.h2.command.dml.Insert,org.h2.table.Table,org.h2.table.Column[])>($stack8, $stack52, columns);
+
+        goto label09;
+
+     label08:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQuery()>();
+
+        virtualinvoke $stack8.<org.h2.command.dml.Insert: void setQuery(org.h2.command.query.Query)>($stack15);
+
+     label09:
+        $stack16 = mode.<org.h2.engine.Mode: boolean onDuplicateKeyUpdate>;
+
+        if $stack16 != 0 goto label10;
+
+        $stack17 = mode.<org.h2.engine.Mode: boolean insertOnConflict>;
+
+        if $stack17 != 0 goto label10;
+
+        $stack26 = mode.<org.h2.engine.Mode: boolean isolationLevelInSelectOrInsertStatement>;
+
+        if $stack26 == false goto label11;
+
+     label10:
+        virtualinvoke this.<org.h2.command.Parser: void parseInsertCompatibility(org.h2.command.dml.Insert,org.h2.table.Table,org.h2.engine.Mode)>($stack8, $stack52, mode);
+
+     label11:
+        virtualinvoke this.<org.h2.command.Parser: void setSQL(org.h2.command.Prepared,int)>($stack8, start);
+
+        return $stack8;
+    }

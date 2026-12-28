@@ -1,0 +1,62 @@
+    public long update()
+    {
+        org.h2.message.DbException $stack10, $stack14;
+        org.h2.engine.SessionLocal $stack3, $stack7, $stack8;
+        org.h2.engine.Role role, $stack6;
+        org.h2.engine.Database db;
+        org.h2.engine.User $stack4;
+        java.lang.String $stack5, $stack9, $stack13;
+        org.h2.command.ddl.DropRole this;
+        boolean $stack11;
+
+        this := @this: org.h2.command.ddl.DropRole;
+
+        $stack3 = this.<org.h2.command.ddl.DropRole: org.h2.engine.SessionLocal session>;
+
+        $stack4 = virtualinvoke $stack3.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack4.<org.h2.engine.User: void checkAdmin()>();
+
+        db = virtualinvoke this.<org.h2.command.ddl.DropRole: org.h2.engine.Database getDatabase()>();
+
+        $stack5 = this.<org.h2.command.ddl.DropRole: java.lang.String roleName>;
+
+        role = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.Role findRole(java.lang.String)>($stack5);
+
+        if role != null goto label1;
+
+        $stack11 = this.<org.h2.command.ddl.DropRole: boolean ifExists>;
+
+        if $stack11 != 0 goto label3;
+
+        $stack13 = this.<org.h2.command.ddl.DropRole: java.lang.String roleName>;
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90070, $stack13);
+
+        throw $stack14;
+
+     label1:
+        $stack6 = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.Role getPublicRole()>();
+
+        if role != $stack6 goto label2;
+
+        $stack9 = this.<org.h2.command.ddl.DropRole: java.lang.String roleName>;
+
+        $stack10 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90091, $stack9);
+
+        throw $stack10;
+
+     label2:
+        virtualinvoke role.<org.h2.engine.Role: void checkOwnsNoSchemas()>();
+
+        $stack7 = this.<org.h2.command.ddl.DropRole: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack7, role);
+
+        $stack8 = this.<org.h2.command.ddl.DropRole: org.h2.engine.SessionLocal session>;
+
+        staticinvoke <org.h2.table.TableView: void recheckOwnerRights(org.h2.engine.SessionLocal)>($stack8);
+
+     label3:
+        return 0L;
+    }

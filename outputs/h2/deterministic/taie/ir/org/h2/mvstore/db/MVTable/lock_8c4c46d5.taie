@@ -1,0 +1,60 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%v6 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[4@L175] %v7 = invokevirtual %v6.getLockMode()
+if (%v7 != %ci0) goto 8
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[6@L176] invokevirtual session.registerTableAsUpdated(this)
+return %ci0
+if (lockType != %ci0) goto 12
+%v9 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>
+if (%v9 != $null) goto 12
+return %ci0
+%v11 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>
+if (%v11 != session) goto 15
+return %ci1
+if (lockType == %ci2) goto 20
+%v14 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[17@L185] %v15 = invokevirtual %v14.containsKey(session)
+if (%v15 == %ci0) goto 20
+return %ci1
+monitorenter this
+if (lockType == %ci2) goto 27
+%v16 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[23@L189] %v17 = invokevirtual %v16.containsKey(session)
+if (%v17 == %ci0) goto 27
+monitorexit this
+return %ci1
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[27@L192] %v18 = invokestatic java.lang.Thread.currentThread()
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[28@L192] invokevirtual session.setWaitForLock(this, %v18)
+%v19 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>
+if (%v19 == %ci0) goto 34
+%v20 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal WAITING_FOR_LOCK>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[32@L194] %v21 = invokevirtual this.getName()
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[33@L194] invokevirtual %v20.set(%v21)
+%v22 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[35@L196] invokevirtual %v22.addLast(session)
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[36@L198] invokevirtual this.doLock1(session, lockType)
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[37@L200] invokevirtual session.setWaitForLock($null, $null)
+%v23 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>
+if (%v23 == %ci0) goto 42
+%v24 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal WAITING_FOR_LOCK>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[41@L202] invokevirtual %v24.remove()
+%v25 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[43@L204] invokevirtual %v25.remove(session)
+goto 54
+catch %v26
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[46@L200] invokevirtual session.setWaitForLock($null, $null)
+%v27 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>
+if (%v27 == %ci0) goto 51
+%v28 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal WAITING_FOR_LOCK>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[50@L202] invokevirtual %v28.remove()
+%v29 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>
+<org.h2.mvstore.db.MVTable: boolean lock(org.h2.engine.SessionLocal,int)>[52@L204] invokevirtual %v29.remove(session)
+throw %v26
+monitorexit this
+goto 59
+catch %v30
+monitorexit this
+throw %v30
+return %ci0

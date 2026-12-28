@@ -1,0 +1,125 @@
+    public org.h2.command.Command prepareLocal(java.lang.String)
+    {
+        java.lang.Throwable $stack37;
+        long $stack16, $stack35, newModificationMetaID;
+        org.h2.message.DbException $stack36;
+        org.h2.util.SmallLRUCache $stack9, $stack12, $stack14, $stack18, $stack27, $stack33;
+        org.h2.command.Parser $stack8;
+        byte $stack17;
+        org.h2.engine.Database $stack15, $stack34;
+        int $stack7, $stack32;
+        java.lang.String sql;
+        org.h2.command.Command $stack30, $stack23;
+        boolean $stack6, $stack10, $stack26;
+        org.h2.engine.SessionLocal this;
+        java.lang.Object $stack19;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        sql := @parameter0: java.lang.String;
+
+        $stack6 = virtualinvoke this.<org.h2.engine.SessionLocal: boolean isClosed()>();
+
+        if $stack6 == false goto label01;
+
+        $stack36 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90067, "session closed");
+
+        throw $stack36;
+
+     label01:
+        $stack7 = this.<org.h2.engine.SessionLocal: int queryCacheSize>;
+
+        if $stack7 <= 0 goto label04;
+
+        $stack14 = this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache>;
+
+        if $stack14 != null goto label02;
+
+        $stack32 = this.<org.h2.engine.SessionLocal: int queryCacheSize>;
+
+        $stack33 = staticinvoke <org.h2.util.SmallLRUCache: org.h2.util.SmallLRUCache newInstance(int)>($stack32);
+
+        this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache> = $stack33;
+
+        $stack34 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack35 = virtualinvoke $stack34.<org.h2.engine.Database: long getModificationMetaId()>();
+
+        this.<org.h2.engine.SessionLocal: long modificationMetaID> = $stack35;
+
+        goto label04;
+
+     label02:
+        $stack15 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        newModificationMetaID = virtualinvoke $stack15.<org.h2.engine.Database: long getModificationMetaId()>();
+
+        $stack16 = this.<org.h2.engine.SessionLocal: long modificationMetaID>;
+
+        $stack17 = newModificationMetaID cmp $stack16;
+
+        if $stack17 == false goto label03;
+
+        $stack27 = this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache>;
+
+        virtualinvoke $stack27.<org.h2.util.SmallLRUCache: void clear()>();
+
+        this.<org.h2.engine.SessionLocal: long modificationMetaID> = newModificationMetaID;
+
+     label03:
+        $stack18 = this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.util.SmallLRUCache: java.lang.Object get(java.lang.Object)>(sql);
+
+        $stack30 = (org.h2.command.Command) $stack19;
+
+        if $stack30 == null goto label04;
+
+        $stack26 = virtualinvoke $stack30.<org.h2.command.Command: boolean canReuse()>();
+
+        if $stack26 == false goto label04;
+
+        virtualinvoke $stack30.<org.h2.command.Command: void reuse()>();
+
+        return $stack30;
+
+     label04:
+        $stack8 = new org.h2.command.Parser;
+
+        specialinvoke $stack8.<org.h2.command.Parser: void <init>(org.h2.engine.SessionLocal)>(this);
+
+     label05:
+        $stack23 = virtualinvoke $stack8.<org.h2.command.Parser: org.h2.command.Command prepareCommand(java.lang.String)>(sql);
+
+     label06:
+        this.<org.h2.engine.SessionLocal: java.util.HashMap derivedTableIndexCache> = null;
+
+        goto label09;
+
+     label07:
+        $stack37 := @caughtexception;
+
+     label08:
+        this.<org.h2.engine.SessionLocal: java.util.HashMap derivedTableIndexCache> = null;
+
+        throw $stack37;
+
+     label09:
+        $stack9 = this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache>;
+
+        if $stack9 == null goto label10;
+
+        $stack10 = virtualinvoke $stack23.<org.h2.command.Command: boolean isCacheable()>();
+
+        if $stack10 == false goto label10;
+
+        $stack12 = this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache>;
+
+        virtualinvoke $stack12.<org.h2.util.SmallLRUCache: java.lang.Object put(java.lang.Object,java.lang.Object)>(sql, $stack23);
+
+     label10:
+        return $stack23;
+
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.lang.Throwable from label07 to label08 with label07;
+    }

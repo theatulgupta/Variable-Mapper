@@ -1,0 +1,328 @@
+    public int compress(java.nio.ByteBuffer, int, byte[], int)
+    {
+        byte[] out;
+        byte $stack19, $stack24, $stack29, p2, $stack42, $stack51, $stack54, $stack55, $stack57, $stack58, $stack62, $stack67, $stack70, $stack72, $stack81, $stack104, $stack105, $stack36;
+        org.h2.compress.CompressLZF this;
+        short $stack32, $s0;
+        java.nio.ByteBuffer in;
+        int[] $stack15, $stack112, $stack114;
+        int offset, inLen, $stack17, $stack18, $stack20, $stack22, $stack23, $stack27, $stack28, $stack30, $stack31, $stack33, ref, $stack40, $stack41, $stack43, $stack48, $stack49, $stack50, $stack52, $stack53, $stack56, $stack59, $stack60, $stack61, $stack63, $stack65, $stack66, $stack69, $stack74, $stack76, $stack78, $stack79, $stack80, $stack86, $stack89, $stack93, $stack99, $stack102, $stack103, inPos, outPos, literals, outPos#4, future, $stack16, off, maxLen, len, outPos#23, outPos#24, inPos#29, $stack34, $stack35, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8, $i9, $i10, $i11;
+
+        this := @this: org.h2.compress.CompressLZF;
+
+        in := @parameter0: java.nio.ByteBuffer;
+
+        inPos := @parameter1: int;
+
+        out := @parameter2: byte[];
+
+        outPos := @parameter3: int;
+
+        offset = inPos;
+
+        inLen = virtualinvoke in.<java.nio.ByteBuffer: int capacity()>();
+
+        $stack15 = this.<org.h2.compress.CompressLZF: int[] cachedHashTable>;
+
+        if $stack15 != null goto label01;
+
+        $stack112 = newarray (int)[16384];
+
+        this.<org.h2.compress.CompressLZF: int[] cachedHashTable> = $stack112;
+
+     label01:
+        $stack114 = this.<org.h2.compress.CompressLZF: int[] cachedHashTable>;
+
+        literals = 0;
+
+        outPos#4 = outPos + 1;
+
+        future = staticinvoke <org.h2.compress.CompressLZF: int first(java.nio.ByteBuffer,int)>(in, inPos);
+
+     label02:
+        $stack16 = inLen - 4;
+
+        if inPos >= $stack16 goto label12;
+
+        $stack31 = inPos + 2;
+
+        p2 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>($stack31);
+
+        $stack33 = future << 8;
+
+        $s0 = (short) p2;
+
+        $stack32 = $s0 & 255;
+
+        $i0 = (int) $stack32;
+
+        future = $stack33 + $i0;
+
+        off = staticinvoke <org.h2.compress.CompressLZF: int hash(int)>(future);
+
+        ref = $stack114[off];
+
+        $stack114[off] = inPos;
+
+        if ref >= inPos goto label10;
+
+        if ref <= offset goto label10;
+
+        $stack48 = inPos - ref;
+
+        $stack49 = $stack48 - 1;
+
+        if $stack49 >= 8192 goto label10;
+
+        $stack50 = ref + 2;
+
+        $stack51 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>($stack50);
+
+        $i1 = (int) $stack51;
+
+        $i2 = (int) p2;
+
+        if $i1 != $i2 goto label10;
+
+        $stack52 = ref + 1;
+
+        $stack55 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>($stack52);
+
+        $stack53 = future >> 8;
+
+        $stack54 = (byte) $stack53;
+
+        $i3 = (int) $stack55;
+
+        $i4 = (int) $stack54;
+
+        if $i3 != $i4 goto label10;
+
+        $stack58 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>(ref);
+
+        $stack56 = future >> 16;
+
+        $stack57 = (byte) $stack56;
+
+        $i5 = (int) $stack58;
+
+        $i6 = (int) $stack57;
+
+        if $i5 != $i6 goto label10;
+
+        $stack59 = inLen - inPos;
+
+        maxLen = $stack59 - 2;
+
+        if maxLen <= 264 goto label03;
+
+        maxLen = 264;
+
+     label03:
+        if literals != 0 goto label04;
+
+        $i7 = (int) -1;
+
+        outPos#4 = outPos#4 + $i7;
+
+        goto label05;
+
+     label04:
+        $stack60 = outPos#4 - literals;
+
+        $stack63 = $stack60 - 1;
+
+        $stack61 = literals - 1;
+
+        $stack62 = (byte) $stack61;
+
+        out[$stack63] = $stack62;
+
+        literals = 0;
+
+     label05:
+        len = 3;
+
+     label06:
+        if len >= maxLen goto label07;
+
+        $stack102 = ref + len;
+
+        $stack105 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>($stack102);
+
+        $stack103 = inPos + len;
+
+        $stack104 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>($stack103);
+
+        $i8 = (int) $stack105;
+
+        $i9 = (int) $stack104;
+
+        if $i8 != $i9 goto label07;
+
+        len = len + 1;
+
+        goto label06;
+
+     label07:
+        $i10 = (int) -2;
+
+        len = len + $i10;
+
+        if len >= 7 goto label08;
+
+        outPos#23 = outPos#4 + 1;
+
+        $stack79 = $stack49 >> 8;
+
+        $stack78 = len << 5;
+
+        $stack80 = $stack79 + $stack78;
+
+        $stack81 = (byte) $stack80;
+
+        out[outPos#4] = $stack81;
+
+        goto label09;
+
+     label08:
+        outPos#24 = outPos#4 + 1;
+
+        $stack65 = $stack49 >> 8;
+
+        $stack66 = $stack65 + 224;
+
+        $stack67 = (byte) $stack66;
+
+        out[outPos#4] = $stack67;
+
+        outPos#23 = outPos#24 + 1;
+
+        $stack69 = len - 7;
+
+        $stack70 = (byte) $stack69;
+
+        out[outPos#24] = $stack70;
+
+     label09:
+        outPos#24 = outPos#23 + 1;
+
+        $stack72 = (byte) $stack49;
+
+        out[outPos#23] = $stack72;
+
+        outPos#4 = outPos#24 + 1;
+
+        $stack86 = inPos + len;
+
+        $stack89 = staticinvoke <org.h2.compress.CompressLZF: int first(java.nio.ByteBuffer,int)>(in, $stack86);
+
+        $stack93 = staticinvoke <org.h2.compress.CompressLZF: int next(int,java.nio.ByteBuffer,int)>($stack89, in, $stack86);
+
+        $stack74 = staticinvoke <org.h2.compress.CompressLZF: int hash(int)>($stack93);
+
+        inPos#29 = $stack86 + 1;
+
+        $stack114[$stack74] = $stack86;
+
+        $stack99 = staticinvoke <org.h2.compress.CompressLZF: int next(int,java.nio.ByteBuffer,int)>($stack93, in, inPos#29);
+
+        future = $stack99;
+
+        $stack76 = staticinvoke <org.h2.compress.CompressLZF: int hash(int)>($stack99);
+
+        inPos = inPos#29 + 1;
+
+        $stack114[$stack76] = inPos#29;
+
+        goto label11;
+
+     label10:
+        $stack34 = outPos#4;
+
+        outPos#4 = outPos#4 + 1;
+
+        $stack35 = inPos;
+
+        inPos = inPos + 1;
+
+        $stack36 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>($stack35);
+
+        out[$stack34] = $stack36;
+
+        literals = literals + 1;
+
+        if literals != 32 goto label11;
+
+        $stack40 = outPos#4 - literals;
+
+        $stack43 = $stack40 - 1;
+
+        $stack41 = literals - 1;
+
+        $stack42 = (byte) $stack41;
+
+        out[$stack43] = $stack42;
+
+        literals = 0;
+
+        outPos#4 = outPos#4 + 1;
+
+     label11:
+        goto label02;
+
+     label12:
+        if inPos >= inLen goto label13;
+
+        $stack22 = outPos#4;
+
+        outPos#4 = outPos#4 + 1;
+
+        $stack23 = inPos;
+
+        inPos = inPos + 1;
+
+        $stack24 = virtualinvoke in.<java.nio.ByteBuffer: byte get(int)>($stack23);
+
+        out[$stack22] = $stack24;
+
+        literals = literals + 1;
+
+        if literals != 32 goto label12;
+
+        $stack27 = outPos#4 - literals;
+
+        $stack30 = $stack27 - 1;
+
+        $stack28 = literals - 1;
+
+        $stack29 = (byte) $stack28;
+
+        out[$stack30] = $stack29;
+
+        literals = 0;
+
+        outPos#4 = outPos#4 + 1;
+
+        goto label12;
+
+     label13:
+        $stack17 = outPos#4 - literals;
+
+        $stack20 = $stack17 - 1;
+
+        $stack18 = literals - 1;
+
+        $stack19 = (byte) $stack18;
+
+        out[$stack20] = $stack19;
+
+        if literals != 0 goto label14;
+
+        $i11 = (int) -1;
+
+        outPos#4 = outPos#4 + $i11;
+
+     label14:
+        return outPos#4;
+    }

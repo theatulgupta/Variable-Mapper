@@ -1,0 +1,166 @@
+    public long update()
+    {
+        org.h2.message.DbException $stack45;
+        boolean oldQuirksMode, oldVariableBinary, $stack15, $stack16, $stack23, $stack24, $stack37, $stack38;
+        org.h2.engine.SessionLocal $stack7, $stack9, $stack10, $stack26, $stack28, $stack30, $stack32, $stack39, $stack42;
+        org.h2.command.dml.RunScriptCommand this;
+        java.lang.Throwable $stack36;
+        long count_ret;
+        org.h2.util.ScriptReader $u0;
+        java.nio.charset.Charset $stack11;
+        int $stack14, $stack19, count, $i0;
+        java.lang.String $stack21;
+        java.io.IOException $stack44;
+        org.h2.engine.User $stack8;
+        java.io.BufferedReader $stack12, $stack13, $stack18, $stack34;
+
+        this := @this: org.h2.command.dml.RunScriptCommand;
+
+        $stack7 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        $stack8 = virtualinvoke $stack7.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack8.<org.h2.engine.User: void checkAdmin()>();
+
+        count = 0;
+
+        $stack9 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        oldQuirksMode = virtualinvoke $stack9.<org.h2.engine.SessionLocal: boolean isQuirksMode()>();
+
+        $stack10 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        oldVariableBinary = virtualinvoke $stack10.<org.h2.engine.SessionLocal: boolean isVariableBinary()>();
+
+     label01:
+        $stack11 = this.<org.h2.command.dml.RunScriptCommand: java.nio.charset.Charset charset>;
+
+        virtualinvoke this.<org.h2.command.dml.RunScriptCommand: void openInput(java.nio.charset.Charset)>($stack11);
+
+        $stack12 = this.<org.h2.command.dml.RunScriptCommand: java.io.BufferedReader reader>;
+
+        virtualinvoke $stack12.<java.io.BufferedReader: void mark(int)>(1);
+
+        $stack13 = this.<org.h2.command.dml.RunScriptCommand: java.io.BufferedReader reader>;
+
+        $stack14 = virtualinvoke $stack13.<java.io.BufferedReader: int read()>();
+
+        $i0 = (int) 65279;
+
+        if $stack14 == $i0 goto label02;
+
+        $stack34 = this.<org.h2.command.dml.RunScriptCommand: java.io.BufferedReader reader>;
+
+        virtualinvoke $stack34.<java.io.BufferedReader: void reset()>();
+
+     label02:
+        $stack15 = this.<org.h2.command.dml.RunScriptCommand: boolean quirksMode>;
+
+        if $stack15 == false goto label03;
+
+        $stack32 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack32.<org.h2.engine.SessionLocal: void setQuirksMode(boolean)>(1);
+
+     label03:
+        $stack16 = this.<org.h2.command.dml.RunScriptCommand: boolean variableBinary>;
+
+        if $stack16 == false goto label04;
+
+        $stack30 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack30.<org.h2.engine.SessionLocal: void setVariableBinary(boolean)>(1);
+
+     label04:
+        $u0 = new org.h2.util.ScriptReader;
+
+        $stack18 = this.<org.h2.command.dml.RunScriptCommand: java.io.BufferedReader reader>;
+
+        specialinvoke $u0.<org.h2.util.ScriptReader: void <init>(java.io.Reader)>($stack18);
+
+     label05:
+        $stack21 = virtualinvoke $u0.<org.h2.util.ScriptReader: java.lang.String readStatement()>();
+
+        if $stack21 != null goto label06;
+
+        goto label08;
+
+     label06:
+        virtualinvoke this.<org.h2.command.dml.RunScriptCommand: void execute(java.lang.String)>($stack21);
+
+        count = count + 1;
+
+        $stack19 = count & 127;
+
+        if $stack19 != 0 goto label07;
+
+        virtualinvoke this.<org.h2.command.dml.RunScriptCommand: void checkCanceled()>();
+
+     label07:
+        goto label05;
+
+     label08:
+        virtualinvoke $u0.<org.h2.util.ScriptReader: void close()>();
+
+     label09:
+        $stack23 = this.<org.h2.command.dml.RunScriptCommand: boolean quirksMode>;
+
+        if $stack23 == false goto label10;
+
+        $stack28 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack28.<org.h2.engine.SessionLocal: void setQuirksMode(boolean)>(oldQuirksMode);
+
+     label10:
+        $stack24 = this.<org.h2.command.dml.RunScriptCommand: boolean variableBinary>;
+
+        if $stack24 == false goto label11;
+
+        $stack26 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack26.<org.h2.engine.SessionLocal: void setVariableBinary(boolean)>(oldVariableBinary);
+
+     label11:
+        virtualinvoke this.<org.h2.command.dml.RunScriptCommand: void closeIO()>();
+
+        count_ret = (long) count;
+
+        return count_ret;
+
+     label12:
+        $stack44 := @caughtexception;
+
+        $stack45 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack44, null);
+
+        throw $stack45;
+
+     label13:
+        $stack36 := @caughtexception;
+
+     label14:
+        $stack37 = this.<org.h2.command.dml.RunScriptCommand: boolean quirksMode>;
+
+        if $stack37 == false goto label15;
+
+        $stack42 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack42.<org.h2.engine.SessionLocal: void setQuirksMode(boolean)>(oldQuirksMode);
+
+     label15:
+        $stack38 = this.<org.h2.command.dml.RunScriptCommand: boolean variableBinary>;
+
+        if $stack38 == false goto label16;
+
+        $stack39 = this.<org.h2.command.dml.RunScriptCommand: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack39.<org.h2.engine.SessionLocal: void setVariableBinary(boolean)>(oldVariableBinary);
+
+     label16:
+        virtualinvoke this.<org.h2.command.dml.RunScriptCommand: void closeIO()>();
+
+        throw $stack36;
+
+        catch java.io.IOException from label01 to label09 with label12;
+        catch java.lang.Throwable from label01 to label09 with label13;
+        catch java.lang.Throwable from label12 to label14 with label13;
+    }

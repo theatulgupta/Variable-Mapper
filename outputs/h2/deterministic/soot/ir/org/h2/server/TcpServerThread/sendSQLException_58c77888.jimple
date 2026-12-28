@@ -1,0 +1,64 @@
+    private void sendSQLException(java.sql.SQLException) throws java.io.IOException
+    {
+        org.h2.server.TcpServerThread this;
+        java.sql.SQLException e;
+        int $stack14;
+        org.h2.jdbc.JdbcException j;
+        java.lang.String trace, $stack11, message, sql;
+        boolean $stack9;
+        java.io.PrintWriter $stack8;
+        java.io.StringWriter $stack7;
+        org.h2.value.Transfer $stack10, $stack12, $stack13, $stack15, $stack16;
+
+        this := @this: org.h2.server.TcpServerThread;
+
+        e := @parameter0: java.sql.SQLException;
+
+        $stack7 = new java.io.StringWriter;
+
+        specialinvoke $stack7.<java.io.StringWriter: void <init>()>();
+
+        $stack8 = new java.io.PrintWriter;
+
+        specialinvoke $stack8.<java.io.PrintWriter: void <init>(java.io.Writer)>($stack7);
+
+        virtualinvoke e.<java.sql.SQLException: void printStackTrace(java.io.PrintWriter)>($stack8);
+
+        trace = virtualinvoke $stack7.<java.io.StringWriter: java.lang.String toString()>();
+
+        $stack9 = e instanceof org.h2.jdbc.JdbcException;
+
+        if $stack9 == false goto label1;
+
+        j = (org.h2.jdbc.JdbcException) e;
+
+        message = interfaceinvoke j.<org.h2.jdbc.JdbcException: java.lang.String getOriginalMessage()>();
+
+        sql = interfaceinvoke j.<org.h2.jdbc.JdbcException: java.lang.String getSQL()>();
+
+        goto label2;
+
+     label1:
+        message = virtualinvoke e.<java.sql.SQLException: java.lang.String getMessage()>();
+
+        sql = null;
+
+     label2:
+        $stack10 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack11 = virtualinvoke e.<java.sql.SQLException: java.lang.String getSQLState()>();
+
+        $stack12 = virtualinvoke $stack10.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>($stack11);
+
+        $stack13 = virtualinvoke $stack12.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(message);
+
+        $stack15 = virtualinvoke $stack13.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(sql);
+
+        $stack14 = virtualinvoke e.<java.sql.SQLException: int getErrorCode()>();
+
+        $stack16 = virtualinvoke $stack15.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack14);
+
+        virtualinvoke $stack16.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(trace);
+
+        return;
+    }

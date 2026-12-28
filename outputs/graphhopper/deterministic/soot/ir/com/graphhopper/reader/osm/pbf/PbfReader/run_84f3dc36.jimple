@@ -1,0 +1,92 @@
+    public void run()
+    {
+        java.lang.Throwable $stack16, $stack19;
+        java.io.DataInputStream $stack7;
+        com.graphhopper.reader.osm.pbf.PbfDecoder $stack9;
+        int $stack5, $stack10, $stack13;
+        java.util.concurrent.ExecutorService executorService;
+        com.graphhopper.reader.osm.pbf.Sink $stack12, $stack14, $stack17, $stack20;
+        com.graphhopper.reader.osm.pbf.PbfReader this;
+        com.graphhopper.reader.osm.pbf.PbfStreamSplitter $stack6;
+        com.graphhopper.reader.osm.SkipOptions $stack11;
+        java.io.InputStream $stack8;
+
+        this := @this: com.graphhopper.reader.osm.pbf.PbfReader;
+
+        $stack5 = this.<com.graphhopper.reader.osm.pbf.PbfReader: int workers>;
+
+        executorService = staticinvoke <java.util.concurrent.Executors: java.util.concurrent.ExecutorService newFixedThreadPool(int)>($stack5);
+
+        $stack6 = new com.graphhopper.reader.osm.pbf.PbfStreamSplitter;
+
+        $stack7 = new java.io.DataInputStream;
+
+        $stack8 = this.<com.graphhopper.reader.osm.pbf.PbfReader: java.io.InputStream inputStream>;
+
+        specialinvoke $stack7.<java.io.DataInputStream: void <init>(java.io.InputStream)>($stack8);
+
+        specialinvoke $stack6.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: void <init>(java.io.DataInputStream)>($stack7);
+
+     label1:
+        $stack9 = new com.graphhopper.reader.osm.pbf.PbfDecoder;
+
+        $stack10 = this.<com.graphhopper.reader.osm.pbf.PbfReader: int workers>;
+
+        $stack13 = $stack10 + 1;
+
+        $stack12 = this.<com.graphhopper.reader.osm.pbf.PbfReader: com.graphhopper.reader.osm.pbf.Sink sink>;
+
+        $stack11 = this.<com.graphhopper.reader.osm.pbf.PbfReader: com.graphhopper.reader.osm.SkipOptions skipOptions>;
+
+        specialinvoke $stack9.<com.graphhopper.reader.osm.pbf.PbfDecoder: void <init>(com.graphhopper.reader.osm.pbf.PbfStreamSplitter,java.util.concurrent.ExecutorService,int,com.graphhopper.reader.osm.pbf.Sink,com.graphhopper.reader.osm.SkipOptions)>($stack6, executorService, $stack13, $stack12, $stack11);
+
+        virtualinvoke $stack9.<com.graphhopper.reader.osm.pbf.PbfDecoder: void run()>();
+
+     label2:
+        $stack14 = this.<com.graphhopper.reader.osm.pbf.PbfReader: com.graphhopper.reader.osm.pbf.Sink sink>;
+
+        interfaceinvoke $stack14.<com.graphhopper.reader.osm.pbf.Sink: void complete()>();
+
+        interfaceinvoke executorService.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        virtualinvoke $stack6.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: void release()>();
+
+        goto label7;
+
+     label3:
+        $stack19 := @caughtexception;
+
+        this.<com.graphhopper.reader.osm.pbf.PbfReader: java.lang.Throwable throwable> = $stack19;
+
+     label4:
+        $stack20 = this.<com.graphhopper.reader.osm.pbf.PbfReader: com.graphhopper.reader.osm.pbf.Sink sink>;
+
+        interfaceinvoke $stack20.<com.graphhopper.reader.osm.pbf.Sink: void complete()>();
+
+        interfaceinvoke executorService.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        virtualinvoke $stack6.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: void release()>();
+
+        goto label7;
+
+     label5:
+        $stack16 := @caughtexception;
+
+     label6:
+        $stack17 = this.<com.graphhopper.reader.osm.pbf.PbfReader: com.graphhopper.reader.osm.pbf.Sink sink>;
+
+        interfaceinvoke $stack17.<com.graphhopper.reader.osm.pbf.Sink: void complete()>();
+
+        interfaceinvoke executorService.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        virtualinvoke $stack6.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: void release()>();
+
+        throw $stack16;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+        catch java.lang.Throwable from label3 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

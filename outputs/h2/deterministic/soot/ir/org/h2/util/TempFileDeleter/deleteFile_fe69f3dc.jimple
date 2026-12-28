@@ -1,0 +1,98 @@
+    public synchronized void deleteFile(java.lang.ref.Reference, java.lang.Object)
+    {
+        java.util.HashMap $stack9;
+        java.lang.AutoCloseable f2#11;
+        java.lang.String $stack14, $stack15, $stack16, f2#9;
+        boolean $stack6, $stack7, $stack11, $stack13, $stack5;
+        org.h2.util.TempFileDeleter this;
+        java.lang.RuntimeException $stack17;
+        java.lang.Exception $stack18, $stack19;
+        java.lang.ref.Reference ref;
+        java.lang.Object resource, f2;
+
+        this := @this: org.h2.util.TempFileDeleter;
+
+        ref := @parameter0: java.lang.ref.Reference;
+
+        resource := @parameter1: java.lang.Object;
+
+        if ref == null goto label02;
+
+        $stack9 = this.<org.h2.util.TempFileDeleter: java.util.HashMap refMap>;
+
+        f2 = virtualinvoke $stack9.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>(ref);
+
+        if f2 == null goto label02;
+
+        $stack11 = <org.h2.engine.SysProperties: boolean CHECK>;
+
+        if $stack11 == false goto label01;
+
+        if resource == null goto label01;
+
+        $stack13 = virtualinvoke f2.<java.lang.Object: boolean equals(java.lang.Object)>(resource);
+
+        if $stack13 != 0 goto label01;
+
+        $stack15 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(f2);
+
+        $stack14 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(resource);
+
+        $stack16 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack15, $stack14) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("f2:\u0001 f:\u0001");
+
+        $stack17 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack16);
+
+        throw $stack17;
+
+     label01:
+        resource = f2;
+
+     label02:
+        $stack5 = resource instanceof java.lang.String;
+
+        if $stack5 == false goto label07;
+
+        f2#9 = (java.lang.String) resource;
+
+        $stack7 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(f2#9);
+
+        if $stack7 == false goto label06;
+
+     label03:
+        staticinvoke <org.h2.util.IOUtils: void trace(java.lang.String,java.lang.String,java.lang.Object)>("TempFileDeleter.deleteFile", f2#9, null);
+
+        staticinvoke <org.h2.store.fs.FileUtils: boolean tryDelete(java.lang.String)>(f2#9);
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack19 := @caughtexception;
+
+     label06:
+        goto label11;
+
+     label07:
+        $stack6 = resource instanceof java.lang.AutoCloseable;
+
+        if $stack6 == false goto label11;
+
+        f2#11 = (java.lang.AutoCloseable) resource;
+
+     label08:
+        staticinvoke <org.h2.util.IOUtils: void trace(java.lang.String,java.lang.String,java.lang.Object)>("TempFileDeleter.deleteCloseable", "-", null);
+
+        interfaceinvoke f2#11.<java.lang.AutoCloseable: void close()>();
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack18 := @caughtexception;
+
+     label11:
+        return;
+
+        catch java.lang.Exception from label03 to label04 with label05;
+        catch java.lang.Exception from label08 to label09 with label10;
+    }

@@ -1,0 +1,101 @@
+    private java.nio.MappedByteBuffer newByteBuffer(long, long) throws java.io.IOException
+    {
+        java.io.RandomAccessFile $stack13;
+        long offset, byteCount;
+        java.io.IOException $stack22, $stack23, ioex;
+        java.lang.AssertionError $stack12;
+        com.graphhopper.storage.MMapDataAccess this;
+        java.nio.channels.FileChannel$MapMode $stack15;
+        java.nio.ByteOrder $stack10;
+        java.lang.InterruptedException $stack21;
+        int trial;
+        java.nio.channels.FileChannel $stack16;
+        boolean $stack14;
+        java.nio.MappedByteBuffer buf;
+
+        this := @this: com.graphhopper.storage.MMapDataAccess;
+
+        offset := @parameter0: long;
+
+        byteCount := @parameter1: long;
+
+        buf = null;
+
+        ioex = null;
+
+        trial = 0;
+
+     label01:
+        if trial >= 1 goto label11;
+
+     label02:
+        $stack13 = this.<com.graphhopper.storage.MMapDataAccess: java.io.RandomAccessFile raFile>;
+
+        $stack16 = virtualinvoke $stack13.<java.io.RandomAccessFile: java.nio.channels.FileChannel getChannel()>();
+
+        $stack14 = this.<com.graphhopper.storage.MMapDataAccess: boolean allowWrites>;
+
+        if $stack14 == false goto label03;
+
+        $stack15 = <java.nio.channels.FileChannel$MapMode: java.nio.channels.FileChannel$MapMode READ_WRITE>;
+
+        goto label04;
+
+     label03:
+        $stack15 = <java.nio.channels.FileChannel$MapMode: java.nio.channels.FileChannel$MapMode READ_ONLY>;
+
+     label04:
+        buf = virtualinvoke $stack16.<java.nio.channels.FileChannel: java.nio.MappedByteBuffer map(java.nio.channels.FileChannel$MapMode,long,long)>($stack15, offset, byteCount);
+
+     label05:
+        goto label11;
+
+     label06:
+        $stack23 := @caughtexception;
+
+        ioex = $stack23;
+
+        trial = trial + 1;
+
+     label07:
+        staticinvoke <java.lang.Thread: void sleep(long)>(5L);
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack21 := @caughtexception;
+
+        $stack22 = new java.io.IOException;
+
+        specialinvoke $stack22.<java.io.IOException: void <init>(java.lang.Throwable)>($stack21);
+
+        throw $stack22;
+
+     label10:
+        goto label01;
+
+     label11:
+        if buf != null goto label13;
+
+        if ioex != null goto label12;
+
+        $stack12 = new java.lang.AssertionError;
+
+        specialinvoke $stack12.<java.lang.AssertionError: void <init>(java.lang.Object)>("internal problem as the exception \'ioex\' shouldn\'t be null");
+
+        throw $stack12;
+
+     label12:
+        throw ioex;
+
+     label13:
+        $stack10 = this.<com.graphhopper.storage.MMapDataAccess: java.nio.ByteOrder byteOrder>;
+
+        virtualinvoke buf.<java.nio.MappedByteBuffer: java.nio.ByteBuffer order(java.nio.ByteOrder)>($stack10);
+
+        return buf;
+
+        catch java.io.IOException from label02 to label05 with label06;
+        catch java.lang.InterruptedException from label07 to label08 with label09;
+    }

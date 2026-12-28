@@ -1,0 +1,160 @@
+    private static java.net.HttpURLConnection createConnection(org.jsoup.helper.HttpConnection$Request) throws java.io.IOException
+    {
+        java.net.HttpURLConnection $stack46;
+        javax.net.ssl.SSLContext $stack39, $stack43;
+        java.net.URL $stack7, $stack45;
+        java.net.Proxy proxy;
+        java.util.Map $stack20;
+        org.jsoup.helper.AuthenticationHandler$AuthShim $stack37;
+        boolean $stack14, $stack17, $stack26, $stack22;
+        org.jsoup.Connection$Method $stack9, $stack16;
+        java.util.Set $stack21;
+        javax.net.ssl.SSLSocketFactory $stack40, $stack42, $stack44;
+        java.util.List $stack25;
+        org.jsoup.helper.HttpConnection$Request req;
+        java.net.URLConnection $stack8;
+        int $stack11, $stack12, $stack13;
+        java.util.function.BiConsumer $stack19;
+        java.lang.String $stack10, value, $stack30;
+        java.util.Map$Entry header;
+        javax.net.ssl.HttpsURLConnection scon;
+        java.util.Iterator l5, $stack35;
+        org.jsoup.helper.RequestAuthenticator $stack36, $stack15;
+        java.lang.Object $stack23, $stack24, $stack28, $stack29;
+
+        req := @parameter0: org.jsoup.helper.HttpConnection$Request;
+
+        proxy = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.Proxy proxy()>();
+
+        if proxy != null goto label01;
+
+        $stack45 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.URL url()>();
+
+        $stack8 = virtualinvoke $stack45.<java.net.URL: java.net.URLConnection openConnection()>();
+
+        goto label02;
+
+     label01:
+        $stack7 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.URL url()>();
+
+        $stack8 = virtualinvoke $stack7.<java.net.URL: java.net.URLConnection openConnection(java.net.Proxy)>(proxy);
+
+     label02:
+        $stack46 = (java.net.HttpURLConnection) $stack8;
+
+        $stack9 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        $stack10 = virtualinvoke $stack9.<org.jsoup.Connection$Method: java.lang.String name()>();
+
+        virtualinvoke $stack46.<java.net.HttpURLConnection: void setRequestMethod(java.lang.String)>($stack10);
+
+        virtualinvoke $stack46.<java.net.HttpURLConnection: void setInstanceFollowRedirects(boolean)>(0);
+
+        $stack11 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: int timeout()>();
+
+        virtualinvoke $stack46.<java.net.HttpURLConnection: void setConnectTimeout(int)>($stack11);
+
+        $stack12 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: int timeout()>();
+
+        $stack13 = $stack12 / 2;
+
+        virtualinvoke $stack46.<java.net.HttpURLConnection: void setReadTimeout(int)>($stack13);
+
+        $stack14 = $stack46 instanceof javax.net.ssl.HttpsURLConnection;
+
+        if $stack14 == false goto label04;
+
+        scon = (javax.net.ssl.HttpsURLConnection) $stack46;
+
+        $stack39 = req.<org.jsoup.helper.HttpConnection$Request: javax.net.ssl.SSLContext sslContext>;
+
+        if $stack39 == null goto label03;
+
+        $stack43 = req.<org.jsoup.helper.HttpConnection$Request: javax.net.ssl.SSLContext sslContext>;
+
+        $stack44 = virtualinvoke $stack43.<javax.net.ssl.SSLContext: javax.net.ssl.SSLSocketFactory getSocketFactory()>();
+
+        virtualinvoke scon.<javax.net.ssl.HttpsURLConnection: void setSSLSocketFactory(javax.net.ssl.SSLSocketFactory)>($stack44);
+
+        goto label04;
+
+     label03:
+        $stack40 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: javax.net.ssl.SSLSocketFactory sslSocketFactory()>();
+
+        if $stack40 == null goto label04;
+
+        $stack42 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: javax.net.ssl.SSLSocketFactory sslSocketFactory()>();
+
+        virtualinvoke scon.<javax.net.ssl.HttpsURLConnection: void setSSLSocketFactory(javax.net.ssl.SSLSocketFactory)>($stack42);
+
+     label04:
+        $stack15 = req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.helper.RequestAuthenticator authenticator>;
+
+        if $stack15 == null goto label05;
+
+        $stack37 = <org.jsoup.helper.AuthenticationHandler: org.jsoup.helper.AuthenticationHandler$AuthShim handler>;
+
+        $stack36 = req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.helper.RequestAuthenticator authenticator>;
+
+        interfaceinvoke $stack37.<org.jsoup.helper.AuthenticationHandler$AuthShim: void enable(org.jsoup.helper.RequestAuthenticator,java.lang.Object)>($stack36, $stack46);
+
+     label05:
+        $stack16 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        $stack17 = virtualinvoke $stack16.<org.jsoup.Connection$Method: boolean hasBody()>();
+
+        if $stack17 == false goto label06;
+
+        virtualinvoke $stack46.<java.net.HttpURLConnection: void setDoOutput(boolean)>(1);
+
+     label06:
+        staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object)>($stack46);
+
+        $stack19 = staticinvoke <org.jsoup.helper.UrlConnectionExecutor$addRequestProperty__221: java.util.function.BiConsumer bootstrap$(java.net.HttpURLConnection)>($stack46);
+
+        staticinvoke <org.jsoup.helper.CookieUtil: void applyCookiesToRequest(org.jsoup.helper.HttpConnection$Request,java.util.function.BiConsumer)>(req, $stack19);
+
+        $stack20 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.util.Map multiHeaders()>();
+
+        $stack21 = interfaceinvoke $stack20.<java.util.Map: java.util.Set entrySet()>();
+
+        $stack35 = interfaceinvoke $stack21.<java.util.Set: java.util.Iterator iterator()>();
+
+     label07:
+        $stack22 = interfaceinvoke $stack35.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack22 == false goto label10;
+
+        $stack23 = interfaceinvoke $stack35.<java.util.Iterator: java.lang.Object next()>();
+
+        header = (java.util.Map$Entry) $stack23;
+
+        $stack24 = interfaceinvoke header.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack25 = (java.util.List) $stack24;
+
+        l5 = interfaceinvoke $stack25.<java.util.List: java.util.Iterator iterator()>();
+
+     label08:
+        $stack26 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack26 == false goto label09;
+
+        $stack28 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        value = (java.lang.String) $stack28;
+
+        $stack29 = interfaceinvoke header.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack30 = (java.lang.String) $stack29;
+
+        virtualinvoke $stack46.<java.net.HttpURLConnection: void addRequestProperty(java.lang.String,java.lang.String)>($stack30, value);
+
+        goto label08;
+
+     label09:
+        goto label07;
+
+     label10:
+        return $stack46;
+    }

@@ -1,0 +1,228 @@
+    private void getIndexInfo(org.h2.value.Value, org.h2.value.Value, org.h2.table.Table, boolean, boolean, org.h2.result.SimpleResult, org.h2.engine.Database)
+    {
+        org.h2.index.Index index;
+        org.h2.value.ValueBigint $stack41, $stack46;
+        org.h2.engine.Database db;
+        boolean unique, $stack26, nonUnique, approximate, $stack20, $stack85, $stack85#11_2;
+        org.h2.table.IndexColumn[] $stack98;
+        org.h2.engine.SessionLocal $stack39, $stack50;
+        java.util.List $stack19;
+        org.h2.table.IndexColumn c;
+        org.h2.jdbc.meta.DatabaseMetaLocal this;
+        org.h2.value.ValueNull $stack47;
+        long $stack43, $stack44, $stack45, $stack40;
+        org.h2.table.Column $stack33;
+        org.h2.result.SimpleResult result;
+        short $stack31;
+        org.h2.value.ValueSmallint type, $stack32, $stack87;
+        org.h2.index.IndexType $stack25;
+        int uniqueColumnCount, $stack30, $stack36, $stack37, $stack42, $stack90, i;
+        java.lang.String $stack22, $stack23, $stack24, $stack34, $stack58;
+        org.h2.table.Table table;
+        org.h2.value.Value catalogValue, schemaValue, $stack35, $stack38, $stack93, $stack96;
+        java.util.Iterator l8;
+        org.h2.value.Value[] $stack28;
+        org.h2.value.ValueBoolean $stack29;
+        java.lang.Object $stack21;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLocal;
+
+        catalogValue := @parameter0: org.h2.value.Value;
+
+        schemaValue := @parameter1: org.h2.value.Value;
+
+        table := @parameter2: org.h2.table.Table;
+
+        unique := @parameter3: boolean;
+
+        approximate := @parameter4: boolean;
+
+        result := @parameter5: org.h2.result.SimpleResult;
+
+        db := @parameter6: org.h2.engine.Database;
+
+        $stack19 = virtualinvoke table.<org.h2.table.Table: java.util.List getIndexes()>();
+
+        l8 = interfaceinvoke $stack19.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack20 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack20 == false goto label15;
+
+        $stack21 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        index = (org.h2.index.Index) $stack21;
+
+        $stack22 = virtualinvoke index.<org.h2.index.Index: java.lang.String getCreateSQL()>();
+
+        if $stack22 != null goto label02;
+
+        goto label01;
+
+     label02:
+        uniqueColumnCount = virtualinvoke index.<org.h2.index.Index: int getUniqueColumnCount()>();
+
+        if unique == false goto label03;
+
+        if uniqueColumnCount != 0 goto label03;
+
+        goto label01;
+
+     label03:
+        $stack23 = virtualinvoke table.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack93 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack23);
+
+        $stack24 = virtualinvoke index.<org.h2.index.Index: java.lang.String getName()>();
+
+        $stack96 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack24);
+
+        $stack98 = virtualinvoke index.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        $stack25 = virtualinvoke index.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack26 = virtualinvoke $stack25.<org.h2.index.IndexType: boolean isHash()>();
+
+        if $stack26 == false goto label04;
+
+        $stack87 = <org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.ValueSmallint TABLE_INDEX_HASHED>;
+
+        goto label05;
+
+     label04:
+        $stack87 = <org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.ValueSmallint TABLE_INDEX_OTHER>;
+
+     label05:
+        type = $stack87;
+
+        i = 0;
+
+        $stack90 = lengthof $stack98;
+
+     label06:
+        if i >= $stack90 goto label14;
+
+        c = $stack98[i];
+
+        if i < uniqueColumnCount goto label07;
+
+        $stack85#11_2 = 1;
+
+        $stack85 = 1;
+
+        goto label08;
+
+     label07:
+        $stack85#11_2 = 0;
+
+        $stack85 = 0;
+
+     label08:
+        nonUnique = $stack85;
+
+        if unique == false goto label09;
+
+        if $stack85#11_2 == false goto label09;
+
+        goto label14;
+
+     label09:
+        $stack28 = newarray (org.h2.value.Value)[13];
+
+        $stack28[0] = catalogValue;
+
+        $stack28[1] = schemaValue;
+
+        $stack28[2] = $stack93;
+
+        $stack29 = staticinvoke <org.h2.value.ValueBoolean: org.h2.value.ValueBoolean get(boolean)>(nonUnique);
+
+        $stack28[3] = $stack29;
+
+        $stack28[4] = catalogValue;
+
+        $stack28[5] = $stack96;
+
+        $stack28[6] = type;
+
+        $stack30 = i + 1;
+
+        $stack31 = (short) $stack30;
+
+        $stack32 = staticinvoke <org.h2.value.ValueSmallint: org.h2.value.ValueSmallint get(short)>($stack31);
+
+        $stack28[7] = $stack32;
+
+        $stack33 = c.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack34 = virtualinvoke $stack33.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack35 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack34);
+
+        $stack28[8] = $stack35;
+
+        $stack36 = c.<org.h2.table.IndexColumn: int sortType>;
+
+        $stack37 = $stack36 & 1;
+
+        if $stack37 == false goto label10;
+
+        $stack58 = "D";
+
+        goto label11;
+
+     label10:
+        $stack58 = "A";
+
+     label11:
+        $stack38 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack58);
+
+        $stack28[9] = $stack38;
+
+        if approximate == false goto label12;
+
+        $stack50 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        $stack40 = virtualinvoke index.<org.h2.index.Index: long getRowCountApproximation(org.h2.engine.SessionLocal)>($stack50);
+
+        goto label13;
+
+     label12:
+        $stack39 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        $stack40 = virtualinvoke index.<org.h2.index.Index: long getRowCount(org.h2.engine.SessionLocal)>($stack39);
+
+     label13:
+        $stack41 = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack40);
+
+        $stack28[10] = $stack41;
+
+        $stack44 = virtualinvoke index.<org.h2.index.Index: long getDiskSpaceUsed(boolean)>(approximate);
+
+        $stack42 = virtualinvoke db.<org.h2.engine.Database: int getPageSize()>();
+
+        $stack43 = (long) $stack42;
+
+        $stack45 = $stack44 / $stack43;
+
+        $stack46 = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack45);
+
+        $stack28[11] = $stack46;
+
+        $stack47 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        $stack28[12] = $stack47;
+
+        virtualinvoke result.<org.h2.result.SimpleResult: void addRow(org.h2.value.Value[])>($stack28);
+
+        i = i + 1;
+
+        goto label06;
+
+     label14:
+        goto label01;
+
+     label15:
+        return;
+    }

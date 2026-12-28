@@ -1,0 +1,77 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci4 = 4
+%c9 = 8
+if (paramLen >= %c9) goto 10
+%c11 = "numeric binary length"
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[7@L1324] %v10 = invokestatic java.lang.Integer.valueOf(paramLen)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[8@L1324] %v12 = invokestatic org.h2.message.DbException.getInvalidValueException(%c11, %v10)
+throw %v12
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[10@L1326] len = invokevirtual this.readShort()
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[11@L1327] weight = invokevirtual this.readShort()
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[12@L1328] sign = invokevirtual this.readShort()
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[13@L1329] scale = invokevirtual this.readShort()
+%v19 = len * %ci2
+%c18 = 8
+%v20 = %v19 + %c18
+if (%v20 == paramLen) goto 22
+%c22 = "numeric binary length"
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[19@L1331] %v21 = invokestatic java.lang.Integer.valueOf(paramLen)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[20@L1331] %v23 = invokestatic org.h2.message.DbException.getInvalidValueException(%c22, %v21)
+throw %v23
+%c24 = -16384
+if (sign != %c24) goto 26
+%v25 = <org.h2.value.ValueDecfloat: org.h2.value.ValueDecfloat NAN>
+return %v25
+if (sign == %ci0) goto 33
+%c27 = 16384
+if (sign == %c27) goto 33
+%c29 = "numeric sign"
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[30@L1337] %v28 = invokestatic java.lang.Short.valueOf(sign)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[31@L1337] %v30 = invokestatic org.h2.message.DbException.getInvalidValueException(%c29, %v28)
+throw %v30
+%c31 = 16383
+%v32 = scale & %c31
+if (%v32 == scale) goto 40
+%c34 = "numeric scale"
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[37@L1340] %v33 = invokestatic java.lang.Short.valueOf(scale)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[38@L1340] %v35 = invokestatic org.h2.message.DbException.getInvalidValueException(%c34, %v33)
+throw %v35
+if (len != %ci0) goto 49
+if (scale != %ci0) goto 44
+%v38 = <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric ZERO>
+goto 48
+%v36 = new java.math.BigDecimal
+%v37 = <java.math.BigInteger: java.math.BigInteger ZERO>
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[46@L1343] invokespecial %v36.<init>(%v37, scale)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[47@L1356] %v38 = invokestatic org.h2.value.ValueNumeric.get(%v36)
+return %v38
+n = <java.math.BigInteger: java.math.BigInteger ZERO>
+i = %ci0
+if (i >= len) goto 67
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[52@L1347] c = invokevirtual this.readShort()
+if (c < %ci0) goto 56
+%c40 = 9999
+if (c <= %c40) goto 60
+%c47 = "numeric chunk"
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[57@L1349] %v46 = invokestatic java.lang.Short.valueOf(c)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[58@L1349] %v48 = invokestatic org.h2.message.DbException.getInvalidValueException(%c47, %v46)
+throw %v48
+%v41 = <org.h2.server.pg.PgServerThread: java.math.BigInteger NUMERIC_CHUNK_MULTIPLIER>
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[61@L1351] %v42 = invokevirtual n.multiply(%v41)
+%v43 = (long) c
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[63@L1351] %v44 = invokestatic java.math.BigInteger.valueOf(%v43)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[64@L1351] n = invokevirtual %v42.add(%v44)
+i = i + %ci1
+goto 51
+if (sign == %ci0) goto 69
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[68@L1354] n = invokevirtual n.negate()
+%v49 = new java.math.BigDecimal
+%v50 = len - weight
+%v52 = %v50 - %ci1
+%v53 = %v52 * %ci4
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[73@L1356] invokespecial %v49.<init>(n, %v53)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[74@L1356] %v54 = invokevirtual %v49.setScale(scale)
+<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>[75@L1356] %v55 = invokestatic org.h2.value.ValueNumeric.get(%v54)
+return %v55

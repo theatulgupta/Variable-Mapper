@@ -1,0 +1,202 @@
+    private org.h2.mvstore.tx.Transaction registerTransaction(int, int, java.lang.String, long, int, int, org.h2.engine.IsolationLevel, org.h2.mvstore.tx.TransactionStore$RollbackListener)
+    {
+        org.h2.mvstore.tx.VersionedBitSet $stack22, $stack25, $stack61;
+        org.h2.mvstore.MVMap[] $stack33, $stack37;
+        java.lang.Integer $stack78;
+        java.util.concurrent.atomic.AtomicReferenceArray $stack32, $stack39;
+        org.h2.mvstore.tx.Transaction $stack28;
+        org.h2.mvstore.MVMap $stack34, undoLog;
+        boolean $stack19, $stack21, $stack27, $stack30, $stack31, $stack62, $stack65, $stack73, $stack80;
+        org.h2.mvstore.MVMap$Builder $stack35;
+        java.lang.Object[] $stack76;
+        long logId, $stack69;
+        java.lang.AssertionError $stack46, $stack64, $stack75, $stack83;
+        java.util.concurrent.atomic.AtomicReference $stack17, $stack23, $stack59;
+        org.h2.mvstore.MVStore $stack29, $stack36, $stack47;
+        int txId, status, timeoutMillis, ownerId, $stack49, $stack77, transactionId, $stack20;
+        java.lang.String name, clone;
+        org.h2.mvstore.MVStore$TxCounter $stack58;
+        org.h2.mvstore.tx.TransactionStore$RollbackListener listener;
+        org.h2.engine.IsolationLevel isolationLevel;
+        org.h2.mvstore.MVStoreException $stack79;
+        org.h2.mvstore.tx.TransactionStore this;
+        java.lang.Object $stack18, $stack40, $stack60;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        txId := @parameter0: int;
+
+        status := @parameter1: int;
+
+        name := @parameter2: java.lang.String;
+
+        logId := @parameter3: long;
+
+        timeoutMillis := @parameter4: int;
+
+        ownerId := @parameter5: int;
+
+        isolationLevel := @parameter6: org.h2.engine.IsolationLevel;
+
+        listener := @parameter7: org.h2.mvstore.tx.TransactionStore$RollbackListener;
+
+     label01:
+        $stack17 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>;
+
+        $stack18 = virtualinvoke $stack17.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        $stack25 = (org.h2.mvstore.tx.VersionedBitSet) $stack18;
+
+        if txId != 0 goto label02;
+
+        transactionId = virtualinvoke $stack25.<org.h2.mvstore.tx.VersionedBitSet: int nextClearBit(int)>(1);
+
+        goto label03;
+
+     label02:
+        transactionId = txId;
+
+        $stack19 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack19 != 0 goto label03;
+
+        $stack80 = virtualinvoke $stack25.<org.h2.mvstore.tx.VersionedBitSet: boolean get(int)>(txId);
+
+        if $stack80 == false goto label03;
+
+        $stack83 = new java.lang.AssertionError;
+
+        specialinvoke $stack83.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack83;
+
+     label03:
+        $stack20 = this.<org.h2.mvstore.tx.TransactionStore: int maxTransactionId>;
+
+        if transactionId <= $stack20 goto label04;
+
+        $stack76 = newarray (java.lang.Object)[1];
+
+        $stack77 = transactionId - 1;
+
+        $stack78 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack77);
+
+        $stack76[0] = $stack78;
+
+        $stack79 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(102, "There are {0} open transactions", $stack76);
+
+        throw $stack79;
+
+     label04:
+        $stack21 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack21 != 0 goto label05;
+
+        $stack65 = virtualinvoke $stack25.<org.h2.mvstore.tx.VersionedBitSet: boolean get(int)>(transactionId);
+
+        if $stack65 == false goto label05;
+
+        $stack75 = new java.lang.AssertionError;
+
+        specialinvoke $stack75.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack75;
+
+     label05:
+        $stack22 = new org.h2.mvstore.tx.VersionedBitSet;
+
+        specialinvoke $stack22.<org.h2.mvstore.tx.VersionedBitSet: void <init>(org.h2.mvstore.tx.VersionedBitSet,int)>($stack25, transactionId);
+
+        $stack69 = virtualinvoke $stack22.<org.h2.mvstore.tx.VersionedBitSet: long getVersion()>();
+
+        $stack23 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>;
+
+        $stack73 = virtualinvoke $stack23.<java.util.concurrent.atomic.AtomicReference: boolean compareAndSet(java.lang.Object,java.lang.Object)>($stack25, $stack22);
+
+        if $stack73 == false goto label01;
+
+        $stack27 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack27 != 0 goto label06;
+
+        $stack59 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>;
+
+        $stack60 = virtualinvoke $stack59.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        $stack61 = (org.h2.mvstore.tx.VersionedBitSet) $stack60;
+
+        $stack62 = virtualinvoke $stack61.<org.h2.mvstore.tx.VersionedBitSet: boolean get(int)>(transactionId);
+
+        if $stack62 == false goto label06;
+
+        $stack64 = new java.lang.AssertionError;
+
+        specialinvoke $stack64.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack64;
+
+     label06:
+        $stack28 = new org.h2.mvstore.tx.Transaction;
+
+        $stack49 = transactionId;
+
+        $stack29 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack30 = virtualinvoke $stack29.<org.h2.mvstore.MVStore: boolean isVersioningRequired()>();
+
+        if $stack30 == false goto label07;
+
+        $stack47 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack58 = virtualinvoke $stack47.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter registerVersionUsage()>();
+
+        goto label08;
+
+     label07:
+        $stack58 = null;
+
+     label08:
+        specialinvoke $stack28.<org.h2.mvstore.tx.Transaction: void <init>(org.h2.mvstore.tx.TransactionStore,int,long,int,java.lang.String,long,int,int,org.h2.engine.IsolationLevel,org.h2.mvstore.tx.TransactionStore$RollbackListener,org.h2.mvstore.MVStore$TxCounter)>(this, $stack49, $stack69, status, name, logId, timeoutMillis, ownerId, isolationLevel, listener, $stack58);
+
+        $stack31 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack31 != 0 goto label09;
+
+        $stack39 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReferenceArray transactions>;
+
+        $stack40 = virtualinvoke $stack39.<java.util.concurrent.atomic.AtomicReferenceArray: java.lang.Object get(int)>(transactionId);
+
+        if $stack40 == null goto label09;
+
+        $stack46 = new java.lang.AssertionError;
+
+        specialinvoke $stack46.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack46;
+
+     label09:
+        $stack32 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReferenceArray transactions>;
+
+        virtualinvoke $stack32.<java.util.concurrent.atomic.AtomicReferenceArray: void set(int,java.lang.Object)>(transactionId, $stack28);
+
+        $stack33 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        $stack34 = $stack33[transactionId];
+
+        if $stack34 != null goto label10;
+
+        clone = staticinvoke <org.h2.mvstore.tx.TransactionStore: java.lang.String getUndoLogName(int)>(transactionId);
+
+        $stack36 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack35 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap$Builder undoLogBuilder>;
+
+        undoLog = virtualinvoke $stack36.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap openMap(java.lang.String,org.h2.mvstore.MVMap$MapBuilder)>(clone, $stack35);
+
+        $stack37 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        $stack37[transactionId] = undoLog;
+
+     label10:
+        return $stack28;
+    }

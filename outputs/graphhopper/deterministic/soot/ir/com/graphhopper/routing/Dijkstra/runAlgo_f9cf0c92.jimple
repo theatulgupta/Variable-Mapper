@@ -1,0 +1,184 @@
+    protected void runAlgo()
+    {
+        java.util.PriorityQueue $stack9, $stack45, $stack53, $stack7;
+        com.graphhopper.routing.Dijkstra this;
+        com.graphhopper.routing.SPTEntry $stack11, $stack12, $stack19, $stack23, $stack26, $stack29, $stack40, $stack48, nEdge, $u0, $u1;
+        com.graphhopper.util.EdgeExplorer $stack20;
+        byte $stack37;
+        boolean $stack13, $stack16, $stack17, $stack18, $stack25, $stack32, $stack8, $stack21;
+        com.graphhopper.util.EdgeIterator iter;
+        int $stack14, $stack15, currNode, $stack24, $stack27, traversalId, $stack41, $stack42, $stack49, $stack50, $i0;
+        com.graphhopper.routing.util.TraversalMode $stack33;
+        double $stack30, $stack31, tmpWeight, $stack36;
+        com.carrotsearch.hppc.IntObjectMap $stack34, $stack43, $stack51;
+        com.graphhopper.routing.weighting.Weighting $stack28;
+        java.lang.Object $stack10, $stack35;
+
+        this := @this: com.graphhopper.routing.Dijkstra;
+
+     label01:
+        $stack7 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.PriorityQueue: boolean isEmpty()>();
+
+        if $stack8 != 0 goto label10;
+
+        $stack9 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>;
+
+        $stack10 = virtualinvoke $stack9.<java.util.PriorityQueue: java.lang.Object poll()>();
+
+        $stack11 = (com.graphhopper.routing.SPTEntry) $stack10;
+
+        this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge> = $stack11;
+
+        $stack12 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>;
+
+        $stack13 = virtualinvoke $stack12.<com.graphhopper.routing.SPTEntry: boolean isDeleted()>();
+
+        if $stack13 == false goto label02;
+
+        goto label01;
+
+     label02:
+        $stack14 = this.<com.graphhopper.routing.Dijkstra: int visitedNodes>;
+
+        $stack15 = $stack14 + 1;
+
+        this.<com.graphhopper.routing.Dijkstra: int visitedNodes> = $stack15;
+
+        $stack16 = virtualinvoke this.<com.graphhopper.routing.Dijkstra: boolean isMaxVisitedNodesExceeded()>();
+
+        if $stack16 != 0 goto label10;
+
+        $stack17 = virtualinvoke this.<com.graphhopper.routing.Dijkstra: boolean finished()>();
+
+        if $stack17 != 0 goto label10;
+
+        $stack18 = virtualinvoke this.<com.graphhopper.routing.Dijkstra: boolean isTimeoutExceeded()>();
+
+        if $stack18 == false goto label03;
+
+        goto label10;
+
+     label03:
+        $stack19 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>;
+
+        currNode = $stack19.<com.graphhopper.routing.SPTEntry: int adjNode>;
+
+        $stack20 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.util.EdgeExplorer edgeExplorer>;
+
+        iter = interfaceinvoke $stack20.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(currNode);
+
+     label04:
+        $stack21 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack21 == false goto label09;
+
+        $stack23 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>;
+
+        $stack24 = $stack23.<com.graphhopper.routing.SPTEntry: int edge>;
+
+        $stack25 = virtualinvoke this.<com.graphhopper.routing.Dijkstra: boolean accept(com.graphhopper.util.EdgeIteratorState,int)>(iter, $stack24);
+
+        if $stack25 != 0 goto label05;
+
+        goto label04;
+
+     label05:
+        $stack28 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.weighting.Weighting weighting>;
+
+        $stack26 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>;
+
+        $stack27 = $stack26.<com.graphhopper.routing.SPTEntry: int edge>;
+
+        $stack31 = staticinvoke <com.graphhopper.util.GHUtility: double calcWeightWithTurnWeight(com.graphhopper.routing.weighting.Weighting,com.graphhopper.util.EdgeIteratorState,boolean,int)>($stack28, iter, 0, $stack27);
+
+        $stack29 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>;
+
+        $stack30 = $stack29.<com.graphhopper.routing.SPTEntry: double weight>;
+
+        tmpWeight = $stack31 + $stack30;
+
+        $stack32 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(tmpWeight);
+
+        if $stack32 == false goto label06;
+
+        goto label04;
+
+     label06:
+        $stack33 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.util.TraversalMode traversalMode>;
+
+        traversalId = virtualinvoke $stack33.<com.graphhopper.routing.util.TraversalMode: int createTraversalId(com.graphhopper.util.EdgeIteratorState,boolean)>(iter, 0);
+
+        $stack34 = this.<com.graphhopper.routing.Dijkstra: com.carrotsearch.hppc.IntObjectMap fromMap>;
+
+        $stack35 = interfaceinvoke $stack34.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object get(int)>(traversalId);
+
+        nEdge = (com.graphhopper.routing.SPTEntry) $stack35;
+
+        if nEdge != null goto label07;
+
+        $u0 = new com.graphhopper.routing.SPTEntry;
+
+        $stack50 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack49 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        $stack48 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>;
+
+        specialinvoke $u0.<com.graphhopper.routing.SPTEntry: void <init>(int,int,double,com.graphhopper.routing.SPTEntry)>($stack50, $stack49, tmpWeight, $stack48);
+
+        nEdge = $u0;
+
+        $stack51 = this.<com.graphhopper.routing.Dijkstra: com.carrotsearch.hppc.IntObjectMap fromMap>;
+
+        interfaceinvoke $stack51.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object put(int,java.lang.Object)>(traversalId, $u0);
+
+        $stack53 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>;
+
+        virtualinvoke $stack53.<java.util.PriorityQueue: boolean add(java.lang.Object)>($u0);
+
+        goto label08;
+
+     label07:
+        $stack36 = nEdge.<com.graphhopper.routing.SPTEntry: double weight>;
+
+        $stack37 = $stack36 cmpl tmpWeight;
+
+        $i0 = (int) $stack37;
+
+        if $i0 <= 0 goto label04;
+
+        virtualinvoke nEdge.<com.graphhopper.routing.SPTEntry: void setDeleted()>();
+
+        $u1 = new com.graphhopper.routing.SPTEntry;
+
+        $stack42 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack41 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        $stack40 = this.<com.graphhopper.routing.Dijkstra: com.graphhopper.routing.SPTEntry currEdge>;
+
+        specialinvoke $u1.<com.graphhopper.routing.SPTEntry: void <init>(int,int,double,com.graphhopper.routing.SPTEntry)>($stack42, $stack41, tmpWeight, $stack40);
+
+        nEdge = $u1;
+
+        $stack43 = this.<com.graphhopper.routing.Dijkstra: com.carrotsearch.hppc.IntObjectMap fromMap>;
+
+        interfaceinvoke $stack43.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object put(int,java.lang.Object)>(traversalId, $u1);
+
+        $stack45 = this.<com.graphhopper.routing.Dijkstra: java.util.PriorityQueue fromHeap>;
+
+        virtualinvoke $stack45.<java.util.PriorityQueue: boolean add(java.lang.Object)>($u1);
+
+     label08:
+        virtualinvoke this.<com.graphhopper.routing.Dijkstra: void updateBestPath(com.graphhopper.util.EdgeIteratorState,com.graphhopper.routing.SPTEntry,int)>(iter, nEdge, traversalId);
+
+        goto label04;
+
+     label09:
+        goto label01;
+
+     label10:
+        return;
+    }

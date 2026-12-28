@@ -1,0 +1,27 @@
+%ci0 = 0
+%v3 = this.<org.h2.engine.SessionRemote: boolean sessionStateChanged>
+if (%v3 == %ci0) goto 5
+%v5 = this.<org.h2.engine.SessionRemote: boolean sessionStateUpdating>
+if (%v5 == %ci0) goto 6
+return
+this.<org.h2.engine.SessionRemote: boolean sessionStateChanged> = %ci0
+<org.h2.engine.SessionRemote: void readSessionState()>[7@L1057] %v6 = invokestatic org.h2.util.Utils.newSmallArrayList()
+this.<org.h2.engine.SessionRemote: java.util.ArrayList sessionState> = %v6
+<org.h2.engine.SessionRemote: void readSessionState()>[9@L1058] %v7 = invokevirtual this.isOldInformationSchema()
+if (%v7 != %ci0) goto 13
+%v8 = "SELECT STATE_COMMAND FROM INFORMATION_SCHEMA.SESSION_STATE"
+goto 14
+%v8 = "SELECT SQL FROM INFORMATION_SCHEMA.SESSION_STATE"
+<org.h2.engine.SessionRemote: void readSessionState()>[14@L1058] ci = invokevirtual this.prepareCommand(%v8)
+%c11 = 0L
+%c10 = 2147483647
+<org.h2.engine.SessionRemote: void readSessionState()>[17@L1061] result = invokeinterface ci.executeQuery(%c11, %c10, %ci0)
+<org.h2.engine.SessionRemote: void readSessionState()>[18@L1062] %v13 = invokeinterface result.next()
+if (%v13 == %ci0) goto 26
+%v14 = this.<org.h2.engine.SessionRemote: java.util.ArrayList sessionState>
+<org.h2.engine.SessionRemote: void readSessionState()>[21@L1063] %v15 = invokeinterface result.currentRow()
+%v16 = %v15[%ci0]
+<org.h2.engine.SessionRemote: void readSessionState()>[23@L1063] %v17 = invokevirtual %v16.getString()
+<org.h2.engine.SessionRemote: void readSessionState()>[24@L1063] invokevirtual %v14.add(%v17)
+goto 18
+return

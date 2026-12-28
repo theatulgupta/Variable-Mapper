@@ -1,0 +1,219 @@
+    private int expandColumnList(org.h2.table.TableFilter, int, boolean, java.util.HashMap, java.lang.String)
+    {
+        org.h2.expression.Expression[] $stack45;
+        org.h2.engine.Database $stack80;
+        org.h2.expression.Alias $stack43;
+        boolean forAlias, $stack18, $stack21, $stack25, $stack34, $stack42, $stack55;
+        org.h2.value.TypeInfo $stack40, $stack53;
+        java.util.Set $stack24;
+        org.h2.command.query.Select this;
+        java.util.HashMap except;
+        org.h2.table.TableFilter filter, $stack83;
+        java.util.ArrayList $stack39;
+        org.h2.table.Column c, right;
+        java.util.LinkedHashMap commonJoinColumns#6;
+        int $stack29, $stack41, $stack54, index, l8, entry, $stack38, c#22;
+        java.lang.String alias, schema, $stack37, $stack47, $stack49, $stack50, $stack85, $stack87;
+        org.h2.table.Table $stack17, $stack90;
+        java.util.Map$Entry entry#8;
+        java.util.Iterator l8#7;
+        org.h2.expression.ExpressionColumn $stack36, $stack46, $stack48;
+        org.h2.expression.function.CoalesceFunction $stack44;
+        java.lang.Object $stack31, $stack32, $stack33, $stack77, $stack78;
+        org.h2.expression.Expression e;
+        org.h2.table.Column[] $stack27, commonJoinColumns;
+
+        this := @this: org.h2.command.query.Select;
+
+        filter := @parameter0: org.h2.table.TableFilter;
+
+        index := @parameter1: int;
+
+        forAlias := @parameter2: boolean;
+
+        except := @parameter3: java.util.HashMap;
+
+        schema := @parameter4: java.lang.String;
+
+        alias = virtualinvoke filter.<org.h2.table.TableFilter: java.lang.String getTableAlias()>();
+
+        if forAlias == false goto label03;
+
+        $stack90 = virtualinvoke filter.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        commonJoinColumns = virtualinvoke $stack90.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        l8 = lengthof commonJoinColumns;
+
+        entry = 0;
+
+     label01:
+        if entry >= l8 goto label02;
+
+        c = commonJoinColumns[entry];
+
+        index = virtualinvoke this.<org.h2.command.query.Select: int addExpandedColumn(org.h2.table.TableFilter,int,java.util.HashMap,java.lang.String,java.lang.String,org.h2.table.Column)>(filter, index, except, schema, alias, c);
+
+        entry = entry + 1;
+
+        goto label01;
+
+     label02:
+        goto label14;
+
+     label03:
+        commonJoinColumns#6 = virtualinvoke filter.<org.h2.table.TableFilter: java.util.LinkedHashMap getCommonJoinColumns()>();
+
+        if commonJoinColumns#6 == null goto label10;
+
+        $stack24 = virtualinvoke commonJoinColumns#6.<java.util.LinkedHashMap: java.util.Set entrySet()>();
+
+        l8#7 = interfaceinvoke $stack24.<java.util.Set: java.util.Iterator iterator()>();
+
+     label04:
+        $stack25 = interfaceinvoke l8#7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label10;
+
+        $stack31 = interfaceinvoke l8#7.<java.util.Iterator: java.lang.Object next()>();
+
+        entry#8 = (java.util.Map$Entry) $stack31;
+
+        $stack32 = interfaceinvoke entry#8.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        c = (org.h2.table.Column) $stack32;
+
+        $stack33 = interfaceinvoke entry#8.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        right = (org.h2.table.Column) $stack33;
+
+        $stack34 = virtualinvoke filter.<org.h2.table.TableFilter: boolean isCommonJoinColumnToExclude(org.h2.table.Column)>(right);
+
+        if $stack34 != 0 goto label09;
+
+        if except == null goto label05;
+
+        $stack77 = virtualinvoke except.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>(c);
+
+        if $stack77 != null goto label09;
+
+        $stack78 = virtualinvoke except.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>(right);
+
+        if $stack78 != null goto label09;
+
+     label05:
+        $stack80 = virtualinvoke this.<org.h2.command.query.Select: org.h2.engine.Database getDatabase()>();
+
+        $stack83 = virtualinvoke filter.<org.h2.table.TableFilter: org.h2.table.TableFilter getCommonJoinColumnsFilter(org.h2.table.Column)>(c);
+
+        $stack85 = virtualinvoke $stack83.<org.h2.table.TableFilter: java.lang.String getSchemaName()>();
+
+        $stack87 = virtualinvoke $stack83.<org.h2.table.TableFilter: java.lang.String getTableAlias()>();
+
+        if c == right goto label06;
+
+        $stack40 = virtualinvoke c.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        $stack41 = virtualinvoke $stack40.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack42 = staticinvoke <org.h2.value.DataType: boolean hasTotalOrdering(int)>($stack41);
+
+        if $stack42 == false goto label07;
+
+        $stack53 = virtualinvoke right.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        $stack54 = virtualinvoke $stack53.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack55 = staticinvoke <org.h2.value.DataType: boolean hasTotalOrdering(int)>($stack54);
+
+        if $stack55 == false goto label07;
+
+     label06:
+        $stack36 = new org.h2.expression.ExpressionColumn;
+
+        $stack37 = virtualinvoke $stack83.<org.h2.table.TableFilter: java.lang.String getColumnName(org.h2.table.Column)>(right);
+
+        specialinvoke $stack36.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,java.lang.String,java.lang.String,java.lang.String)>($stack80, $stack85, $stack87, $stack37);
+
+        e = $stack36;
+
+        goto label08;
+
+     label07:
+        $stack43 = new org.h2.expression.Alias;
+
+        $stack44 = new org.h2.expression.function.CoalesceFunction;
+
+        $stack45 = newarray (org.h2.expression.Expression)[2];
+
+        $stack46 = new org.h2.expression.ExpressionColumn;
+
+        $stack47 = virtualinvoke filter.<org.h2.table.TableFilter: java.lang.String getColumnName(org.h2.table.Column)>(c);
+
+        specialinvoke $stack46.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,java.lang.String,java.lang.String,java.lang.String)>($stack80, schema, alias, $stack47);
+
+        $stack45[0] = $stack46;
+
+        $stack48 = new org.h2.expression.ExpressionColumn;
+
+        $stack49 = virtualinvoke $stack83.<org.h2.table.TableFilter: java.lang.String getColumnName(org.h2.table.Column)>(right);
+
+        specialinvoke $stack48.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,java.lang.String,java.lang.String,java.lang.String)>($stack80, $stack85, $stack87, $stack49);
+
+        $stack45[1] = $stack48;
+
+        specialinvoke $stack44.<org.h2.expression.function.CoalesceFunction: void <init>(int,org.h2.expression.Expression[])>(0, $stack45);
+
+        $stack50 = virtualinvoke c.<org.h2.table.Column: java.lang.String getName()>();
+
+        specialinvoke $stack43.<org.h2.expression.Alias: void <init>(org.h2.expression.Expression,java.lang.String,boolean)>($stack44, $stack50, 1);
+
+        e = $stack43;
+
+     label08:
+        $stack39 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack38 = index;
+
+        index = index + 1;
+
+        virtualinvoke $stack39.<java.util.ArrayList: void add(int,java.lang.Object)>($stack38, e);
+
+     label09:
+        goto label04;
+
+     label10:
+        $stack17 = virtualinvoke filter.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack27 = virtualinvoke $stack17.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        $stack29 = lengthof $stack27;
+
+        c#22 = 0;
+
+     label11:
+        if c#22 >= $stack29 goto label14;
+
+        right = $stack27[c#22];
+
+        if commonJoinColumns#6 == null goto label12;
+
+        $stack21 = virtualinvoke commonJoinColumns#6.<java.util.LinkedHashMap: boolean containsKey(java.lang.Object)>(right);
+
+        if $stack21 != 0 goto label13;
+
+     label12:
+        $stack18 = virtualinvoke filter.<org.h2.table.TableFilter: boolean isCommonJoinColumnToExclude(org.h2.table.Column)>(right);
+
+        if $stack18 != 0 goto label13;
+
+        index = virtualinvoke this.<org.h2.command.query.Select: int addExpandedColumn(org.h2.table.TableFilter,int,java.util.HashMap,java.lang.String,java.lang.String,org.h2.table.Column)>(filter, index, except, schema, alias, right);
+
+     label13:
+        c#22 = c#22 + 1;
+
+        goto label11;
+
+     label14:
+        return index;
+    }

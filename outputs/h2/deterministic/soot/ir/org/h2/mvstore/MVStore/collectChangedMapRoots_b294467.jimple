@@ -1,0 +1,155 @@
+    private java.util.ArrayList collectChangedMapRoots(long)
+    {
+        byte $stack23, $stack31, $stack39;
+        org.h2.mvstore.MVMap $stack13, $stack14, map;
+        boolean $stack12, $stack15, $stack16, $stack28, $stack33, $stack34, $stack35;
+        java.util.Collection $stack11;
+        java.util.concurrent.ConcurrentHashMap $stack10;
+        org.h2.mvstore.RootReference rootReference, iter#2;
+        org.h2.mvstore.Page $stack17, $stack36;
+        long version, lastStoredVersion, $stack20, $stack22, $stack30, $stack38, $stack43;
+        java.lang.AssertionError $u1, $u2;
+        java.util.ArrayList $u0;
+        org.h2.mvstore.MVStore this;
+        int $i0, $i1, $i2;
+        java.lang.String $stack44, $stack21;
+        java.util.Iterator iter;
+        java.lang.Object $stack29;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        version := @parameter0: long;
+
+        lastStoredVersion = version - 2L;
+
+        $u0 = new java.util.ArrayList;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>()>();
+
+        $stack10 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        iter = interfaceinvoke $stack11.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label01:
+        $stack12 = interfaceinvoke iter.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label05;
+
+        $stack29 = interfaceinvoke iter.<java.util.Iterator: java.lang.Object next()>();
+
+        map = (org.h2.mvstore.MVMap) $stack29;
+
+        rootReference = virtualinvoke map.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>(version);
+
+        if rootReference != null goto label02;
+
+        interfaceinvoke iter.<java.util.Iterator: void remove()>();
+
+        goto label04;
+
+     label02:
+        $stack30 = virtualinvoke map.<org.h2.mvstore.MVMap: long getCreateVersion()>();
+
+        $stack31 = $stack30 cmp version;
+
+        $i0 = (int) $stack31;
+
+        if $i0 >= 0 goto label04;
+
+        $stack33 = virtualinvoke map.<org.h2.mvstore.MVMap: boolean isVolatile()>();
+
+        if $stack33 != 0 goto label04;
+
+        $stack34 = virtualinvoke map.<org.h2.mvstore.MVMap: boolean hasChangesSince(long)>(lastStoredVersion);
+
+        if $stack34 == false goto label04;
+
+        $stack35 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>;
+
+        if $stack35 != 0 goto label03;
+
+        $stack38 = rootReference.<org.h2.mvstore.RootReference: long version>;
+
+        $stack39 = $stack38 cmp version;
+
+        $i1 = (int) $stack39;
+
+        if $i1 <= 0 goto label03;
+
+        $u1 = new java.lang.AssertionError;
+
+        $stack43 = rootReference.<org.h2.mvstore.RootReference: long version>;
+
+        $stack44 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,long)>($stack43, version) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 > \u0001");
+
+        specialinvoke $u1.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack44);
+
+        throw $u1;
+
+     label03:
+        $stack36 = rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        virtualinvoke $u0.<java.util.ArrayList: boolean add(java.lang.Object)>($stack36);
+
+     label04:
+        goto label01;
+
+     label05:
+        $stack13 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        iter#2 = virtualinvoke $stack13.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>(version);
+
+        $stack14 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.mvstore.MVMap: boolean hasChangesSince(long)>(lastStoredVersion);
+
+        if $stack15 != 0 goto label06;
+
+        $stack28 = this.<org.h2.mvstore.MVStore: boolean metaChanged>;
+
+        if $stack28 == false goto label11;
+
+     label06:
+        $stack16 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>;
+
+        if $stack16 != 0 goto label10;
+
+        if iter#2 == null goto label07;
+
+        $stack22 = iter#2.<org.h2.mvstore.RootReference: long version>;
+
+        $stack23 = $stack22 cmp version;
+
+        $i2 = (int) $stack23;
+
+        if $i2 <= 0 goto label10;
+
+     label07:
+        $u2 = new java.lang.AssertionError;
+
+        if iter#2 != null goto label08;
+
+        $stack21 = "null";
+
+        goto label09;
+
+     label08:
+        $stack20 = iter#2.<org.h2.mvstore.RootReference: long version>;
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,long)>($stack20, version) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 > \u0001");
+
+     label09:
+        specialinvoke $u2.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack21);
+
+        throw $u2;
+
+     label10:
+        $stack17 = iter#2.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        virtualinvoke $u0.<java.util.ArrayList: boolean add(java.lang.Object)>($stack17);
+
+     label11:
+        return $u0;
+    }

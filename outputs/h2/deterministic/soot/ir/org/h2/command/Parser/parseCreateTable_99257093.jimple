@@ -1,0 +1,194 @@
+    private org.h2.command.ddl.CreateTable parseCreateTable(boolean, boolean, boolean)
+    {
+        org.h2.command.Parser this;
+        org.h2.schema.Schema $stack51;
+        org.h2.command.ddl.CreateTable $stack8;
+        org.h2.engine.Database $stack12;
+        boolean ifNotExists, temp, persistIndexes, $stack15, $stack16, $stack20, $stack22, $stack23, $stack26, $stack27, $stack29, $stack32, $stack33, $stack41, $stack43, $stack69, globalTemp, $stack11, $stack14, $stack28, $stack17;
+        org.h2.engine.SessionLocal $stack70, $stack9;
+        java.util.ArrayList $stack34;
+        org.h2.engine.Mode $stack13;
+        java.lang.String tableName, $stack36, $stack68, $stack71, $stack10;
+        org.h2.command.query.Query $stack19;
+
+        this := @this: org.h2.command.Parser;
+
+        temp := @parameter0: boolean;
+
+        globalTemp := @parameter1: boolean;
+
+        persistIndexes := @parameter2: boolean;
+
+        ifNotExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfNotExists()>();
+
+        tableName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        if temp == false goto label01;
+
+        if globalTemp == false goto label01;
+
+        $stack68 = this.<org.h2.command.Parser: java.lang.String schemaName>;
+
+        $stack69 = virtualinvoke this.<org.h2.command.Parser: boolean equalsToken(java.lang.String,java.lang.String)>("SESSION", $stack68);
+
+        if $stack69 == false goto label01;
+
+        $stack70 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack71 = virtualinvoke $stack70.<org.h2.engine.SessionLocal: java.lang.String getCurrentSchemaName()>();
+
+        this.<org.h2.command.Parser: java.lang.String schemaName> = $stack71;
+
+        globalTemp = 0;
+
+     label01:
+        $stack51 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        $stack8 = new org.h2.command.ddl.CreateTable;
+
+        $stack9 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack8.<org.h2.command.ddl.CreateTable: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack9, $stack51);
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setPersistIndexes(boolean)>(persistIndexes);
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setTemporary(boolean)>(temp);
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setGlobalTemporary(boolean)>(globalTemp);
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setIfNotExists(boolean)>(ifNotExists);
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setTableName(java.lang.String)>(tableName);
+
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readCommentIf()>();
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setComment(java.lang.String)>($stack10);
+
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack11 == false goto label03;
+
+        $stack41 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(106);
+
+        if $stack41 != 0 goto label03;
+
+     label02:
+        virtualinvoke this.<org.h2.command.Parser: void parseTableColumnDefinition(org.h2.command.ddl.CommandWithColumns,org.h2.schema.Schema,java.lang.String,boolean)>($stack8, $stack51, tableName, 1);
+
+        $stack43 = virtualinvoke this.<org.h2.command.Parser: boolean readIfMore()>();
+
+        if $stack43 != 0 goto label02;
+
+     label03:
+        $stack12 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack13 = virtualinvoke $stack12.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack14 = $stack13.<org.h2.engine.Mode: boolean mySqlTableOptions>;
+
+        if $stack14 == false goto label04;
+
+        virtualinvoke this.<org.h2.command.Parser: void parseCreateTableMySQLTableOptions(org.h2.command.ddl.CreateTable)>($stack8);
+
+     label04:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ENGINE");
+
+        if $stack15 == false goto label05;
+
+        $stack36 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setTableEngine(java.lang.String)>($stack36);
+
+     label05:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(89);
+
+        if $stack16 == false goto label06;
+
+        $stack34 = virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList readTableEngineParams()>();
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setTableEngineParams(java.util.ArrayList)>($stack34);
+
+     label06:
+        if temp == false goto label11;
+
+        $stack26 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(60, "COMMIT");
+
+        if $stack26 == false goto label08;
+
+        $stack32 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DROP");
+
+        if $stack32 == false goto label07;
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setOnCommitDrop()>();
+
+        goto label10;
+
+     label07:
+        $stack33 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DELETE");
+
+        if $stack33 == false goto label10;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("ROWS");
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setOnCommitTruncate()>();
+
+        goto label10;
+
+     label08:
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(57);
+
+        if $stack27 == false goto label10;
+
+        $stack29 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("PERSISTENT");
+
+        if $stack29 == false goto label09;
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setPersistData(boolean)>(0);
+
+        goto label10;
+
+     label09:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("LOGGED");
+
+     label10:
+        $stack28 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("TRANSACTIONAL");
+
+        if $stack28 == false goto label12;
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setTransactional(boolean)>(1);
+
+        goto label12;
+
+     label11:
+        if persistIndexes != 0 goto label12;
+
+        $stack23 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(57, "PERSISTENT");
+
+        if $stack23 == false goto label12;
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setPersistData(boolean)>(0);
+
+     label12:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(7);
+
+        if $stack17 == false goto label13;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SORTED");
+
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQuery()>();
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setQuery(org.h2.command.query.Query)>($stack19);
+
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(89);
+
+        if $stack20 == false goto label13;
+
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("NO");
+
+        virtualinvoke $stack8.<org.h2.command.ddl.CreateTable: void setWithNoData(boolean)>($stack22);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("DATA");
+
+     label13:
+        return $stack8;
+    }

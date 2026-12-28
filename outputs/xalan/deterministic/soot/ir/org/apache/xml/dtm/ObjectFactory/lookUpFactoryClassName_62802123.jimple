@@ -1,0 +1,357 @@
+    static java.lang.String lookUpFactoryClassName(java.lang.String, java.lang.String, java.lang.String)
+    {
+        byte $stack35, $stack46;
+        java.lang.SecurityException $stack66, $stack71;
+        boolean propertiesFileExists, loadProperties;
+        java.lang.Exception $stack56, $stack64;
+        java.lang.StringBuilder $stack19, $stack20, $stack21, $stack22, $stack27, $stack28, $stack30, $stack31, $stack32, $stack49, $stack50, $u0, $u1, $u6;
+        java.lang.Throwable $stack53, $stack58, $stack61;
+        long $stack34, $stack42, $stack44, $stack45;
+        int $i0, $i1;
+        java.lang.String factoryId, $stack17, $stack23, $stack26, $stack29, $stack51, fallbackClassName, propertiesFilename, systemProp, javah;
+        java.util.Properties $stack37, $stack38, $stack40, $u3, $u5;
+        java.io.IOException $stack52, $stack55, $stack57, $stack60, $stack63, $stack65;
+        java.io.FileInputStream fis, propertiesFile#21;
+        java.io.File propertiesFile, $u2, $u4;
+
+        factoryId := @parameter0: java.lang.String;
+
+        propertiesFilename := @parameter1: java.lang.String;
+
+        fallbackClassName := @parameter2: java.lang.String;
+
+     label01:
+        systemProp = staticinvoke <org.apache.xml.dtm.SecuritySupport: java.lang.String getSystemProperty(java.lang.String)>(factoryId);
+
+        if systemProp == null goto label03;
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        $stack49 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("found system property, value=");
+
+        $stack50 = virtualinvoke $stack49.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(systemProp);
+
+        $stack51 = virtualinvoke $stack50.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <org.apache.xml.dtm.ObjectFactory: void debugPrintln(java.lang.String)>($stack51);
+
+     label02:
+        return systemProp;
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack71 := @caughtexception;
+
+     label05:
+        systemProp = null;
+
+        if propertiesFilename != null goto label36;
+
+        propertiesFile = null;
+
+        propertiesFileExists = 0;
+
+     label06:
+        javah = staticinvoke <org.apache.xml.dtm.SecuritySupport: java.lang.String getSystemProperty(java.lang.String)>("java.home");
+
+        $u1 = new java.lang.StringBuilder;
+
+        specialinvoke $u1.<java.lang.StringBuilder: void <init>()>();
+
+        $stack27 = virtualinvoke $u1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(javah);
+
+        $stack26 = <java.io.File: java.lang.String separator>;
+
+        $stack28 = virtualinvoke $stack27.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack26);
+
+        $stack30 = virtualinvoke $stack28.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("lib");
+
+        $stack29 = <java.io.File: java.lang.String separator>;
+
+        $stack31 = virtualinvoke $stack30.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack29);
+
+        $stack32 = virtualinvoke $stack31.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("xalan.properties");
+
+        propertiesFilename = virtualinvoke $stack32.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $u2 = new java.io.File;
+
+        specialinvoke $u2.<java.io.File: void <init>(java.lang.String)>(propertiesFilename);
+
+        propertiesFile = $u2;
+
+        propertiesFileExists = staticinvoke <org.apache.xml.dtm.SecuritySupport: boolean getFileExists(java.io.File)>($u2);
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack66 := @caughtexception;
+
+        <org.apache.xml.dtm.ObjectFactory: long fLastModified> = -1L;
+
+        <org.apache.xml.dtm.ObjectFactory: java.util.Properties fXalanProperties> = null;
+
+     label09:
+        entermonitor class "Lorg/apache/xml/dtm/ObjectFactory;";
+
+     label10:
+        loadProperties = 0;
+
+        fis = null;
+
+     label11:
+        $stack34 = <org.apache.xml.dtm.ObjectFactory: long fLastModified>;
+
+        $stack35 = $stack34 cmp 0L;
+
+        $i0 = (int) $stack35;
+
+        if $i0 < 0 goto label13;
+
+        if propertiesFileExists == false goto label12;
+
+        $stack44 = <org.apache.xml.dtm.ObjectFactory: long fLastModified>;
+
+        $stack45 = staticinvoke <org.apache.xml.dtm.SecuritySupport: long getLastModified(java.io.File)>(propertiesFile);
+
+        <org.apache.xml.dtm.ObjectFactory: long fLastModified> = $stack45;
+
+        $stack46 = $stack44 cmp $stack45;
+
+        $i1 = (int) $stack46;
+
+        if $i1 >= 0 goto label12;
+
+        loadProperties = 1;
+
+        goto label14;
+
+     label12:
+        if propertiesFileExists != 0 goto label14;
+
+        <org.apache.xml.dtm.ObjectFactory: long fLastModified> = -1L;
+
+        <org.apache.xml.dtm.ObjectFactory: java.util.Properties fXalanProperties> = null;
+
+        goto label14;
+
+     label13:
+        if propertiesFileExists == false goto label14;
+
+        loadProperties = 1;
+
+        $stack42 = staticinvoke <org.apache.xml.dtm.SecuritySupport: long getLastModified(java.io.File)>(propertiesFile);
+
+        <org.apache.xml.dtm.ObjectFactory: long fLastModified> = $stack42;
+
+     label14:
+        if loadProperties == false goto label15;
+
+        $u3 = new java.util.Properties;
+
+        specialinvoke $u3.<java.util.Properties: void <init>()>();
+
+        <org.apache.xml.dtm.ObjectFactory: java.util.Properties fXalanProperties> = $u3;
+
+        fis = staticinvoke <org.apache.xml.dtm.SecuritySupport: java.io.FileInputStream getFileInputStream(java.io.File)>(propertiesFile);
+
+        $stack40 = <org.apache.xml.dtm.ObjectFactory: java.util.Properties fXalanProperties>;
+
+        virtualinvoke $stack40.<java.util.Properties: void load(java.io.InputStream)>(fis);
+
+     label15:
+        if fis == null goto label30;
+
+     label16:
+        virtualinvoke fis.<java.io.FileInputStream: void close()>();
+
+     label17:
+        goto label30;
+
+     label18:
+        $stack65 := @caughtexception;
+
+        goto label30;
+
+     label19:
+        $stack64 := @caughtexception;
+
+        <org.apache.xml.dtm.ObjectFactory: java.util.Properties fXalanProperties> = null;
+
+        <org.apache.xml.dtm.ObjectFactory: long fLastModified> = -1L;
+
+     label20:
+        if fis == null goto label30;
+
+     label21:
+        virtualinvoke fis.<java.io.FileInputStream: void close()>();
+
+     label22:
+        goto label30;
+
+     label23:
+        $stack63 := @caughtexception;
+
+        goto label30;
+
+     label24:
+        $stack61 := @caughtexception;
+
+     label25:
+        if fis == null goto label29;
+
+     label26:
+        virtualinvoke fis.<java.io.FileInputStream: void close()>();
+
+     label27:
+        goto label29;
+
+     label28:
+        $stack60 := @caughtexception;
+
+     label29:
+        throw $stack61;
+
+     label30:
+        exitmonitor class "Lorg/apache/xml/dtm/ObjectFactory;";
+
+     label31:
+        goto label34;
+
+     label32:
+        $stack58 := @caughtexception;
+
+        exitmonitor class "Lorg/apache/xml/dtm/ObjectFactory;";
+
+     label33:
+        throw $stack58;
+
+     label34:
+        $stack37 = <org.apache.xml.dtm.ObjectFactory: java.util.Properties fXalanProperties>;
+
+        if $stack37 == null goto label35;
+
+        $stack38 = <org.apache.xml.dtm.ObjectFactory: java.util.Properties fXalanProperties>;
+
+        systemProp = virtualinvoke $stack38.<java.util.Properties: java.lang.String getProperty(java.lang.String)>(factoryId);
+
+     label35:
+        goto label53;
+
+     label36:
+        propertiesFile#21 = null;
+
+     label37:
+        $u4 = new java.io.File;
+
+        specialinvoke $u4.<java.io.File: void <init>(java.lang.String)>(propertiesFilename);
+
+        propertiesFile#21 = staticinvoke <org.apache.xml.dtm.SecuritySupport: java.io.FileInputStream getFileInputStream(java.io.File)>($u4);
+
+        $u5 = new java.util.Properties;
+
+        specialinvoke $u5.<java.util.Properties: void <init>()>();
+
+        virtualinvoke $u5.<java.util.Properties: void load(java.io.InputStream)>(propertiesFile#21);
+
+        systemProp = virtualinvoke $u5.<java.util.Properties: java.lang.String getProperty(java.lang.String)>(factoryId);
+
+     label38:
+        if propertiesFile#21 == null goto label53;
+
+     label39:
+        virtualinvoke propertiesFile#21.<java.io.FileInputStream: void close()>();
+
+     label40:
+        goto label53;
+
+     label41:
+        $stack57 := @caughtexception;
+
+        goto label53;
+
+     label42:
+        $stack56 := @caughtexception;
+
+     label43:
+        if propertiesFile#21 == null goto label53;
+
+     label44:
+        virtualinvoke propertiesFile#21.<java.io.FileInputStream: void close()>();
+
+     label45:
+        goto label53;
+
+     label46:
+        $stack55 := @caughtexception;
+
+        goto label53;
+
+     label47:
+        $stack53 := @caughtexception;
+
+     label48:
+        if propertiesFile#21 == null goto label52;
+
+     label49:
+        virtualinvoke propertiesFile#21.<java.io.FileInputStream: void close()>();
+
+     label50:
+        goto label52;
+
+     label51:
+        $stack52 := @caughtexception;
+
+     label52:
+        throw $stack53;
+
+     label53:
+        if systemProp == null goto label54;
+
+        $u6 = new java.lang.StringBuilder;
+
+        specialinvoke $u6.<java.lang.StringBuilder: void <init>()>();
+
+        $stack19 = virtualinvoke $u6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("found in ");
+
+        $stack20 = virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(propertiesFilename);
+
+        $stack21 = virtualinvoke $stack20.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", value=");
+
+        $stack22 = virtualinvoke $stack21.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(systemProp);
+
+        $stack23 = virtualinvoke $stack22.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <org.apache.xml.dtm.ObjectFactory: void debugPrintln(java.lang.String)>($stack23);
+
+        return systemProp;
+
+     label54:
+        $stack17 = staticinvoke <org.apache.xml.dtm.ObjectFactory: java.lang.String findJarServiceProviderName(java.lang.String)>(factoryId);
+
+        return $stack17;
+
+        catch java.lang.SecurityException from label01 to label02 with label04;
+        catch java.lang.SecurityException from label06 to label07 with label08;
+        catch java.io.IOException from label16 to label17 with label18;
+        catch java.lang.Exception from label11 to label15 with label19;
+        catch java.io.IOException from label21 to label22 with label23;
+        catch java.lang.Throwable from label11 to label15 with label24;
+        catch java.lang.Throwable from label19 to label20 with label24;
+        catch java.io.IOException from label26 to label27 with label28;
+        catch java.lang.Throwable from label24 to label25 with label24;
+        catch java.lang.Throwable from label10 to label31 with label32;
+        catch java.lang.Throwable from label32 to label33 with label32;
+        catch java.io.IOException from label39 to label40 with label41;
+        catch java.lang.Exception from label37 to label38 with label42;
+        catch java.io.IOException from label44 to label45 with label46;
+        catch java.lang.Throwable from label37 to label38 with label47;
+        catch java.lang.Throwable from label42 to label43 with label47;
+        catch java.io.IOException from label49 to label50 with label51;
+        catch java.lang.Throwable from label47 to label48 with label47;
+    }

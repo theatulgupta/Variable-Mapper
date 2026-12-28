@@ -1,0 +1,106 @@
+    private org.h2.index.Index createIndex(org.h2.table.Table, org.h2.table.IndexColumn[], org.h2.engine.NullsDistinct)
+    {
+        java.lang.Throwable $stack49;
+        org.h2.index.Index $stack29;
+        java.util.ArrayList $stack18;
+        org.h2.schema.Schema $stack16, $stack20, $stack50;
+        org.h2.engine.Database $stack11;
+        org.h2.index.IndexType indexType;
+        int indexId, $stack44, $stack24;
+        java.lang.String $stack13, $stack15, $stack41, $stack36;
+        org.h2.table.Table t;
+        boolean $stack12, $stack45;
+        org.h2.command.ddl.AlterTableAddConstraint this;
+        org.h2.table.IndexColumn[] cols;
+        org.h2.engine.SessionLocal $stack14, $stack17;
+        org.h2.engine.NullsDistinct nullsDistinct;
+
+        this := @this: org.h2.command.ddl.AlterTableAddConstraint;
+
+        t := @parameter0: org.h2.table.Table;
+
+        cols := @parameter1: org.h2.table.IndexColumn[];
+
+        nullsDistinct := @parameter2: org.h2.engine.NullsDistinct;
+
+        $stack11 = virtualinvoke this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.Database getDatabase()>();
+
+        indexId = virtualinvoke $stack11.<org.h2.engine.Database: int allocateObjectId()>();
+
+        if nullsDistinct == null goto label01;
+
+        $stack45 = virtualinvoke t.<org.h2.table.Table: boolean isPersistIndexes()>();
+
+        $stack44 = lengthof cols;
+
+        indexType = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createUnique(boolean,boolean,int,org.h2.engine.NullsDistinct)>($stack45, 0, $stack44, nullsDistinct);
+
+        goto label02;
+
+     label01:
+        $stack12 = virtualinvoke t.<org.h2.table.Table: boolean isPersistIndexes()>();
+
+        indexType = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createNonUnique(boolean)>($stack12);
+
+     label02:
+        virtualinvoke indexType.<org.h2.index.IndexType: void setBelongsToConstraint(boolean)>(1);
+
+        $stack13 = this.<org.h2.command.ddl.AlterTableAddConstraint: java.lang.String constraintName>;
+
+        if $stack13 != null goto label03;
+
+        $stack36 = "CONSTRAINT";
+
+        goto label04;
+
+     label03:
+        $stack36 = this.<org.h2.command.ddl.AlterTableAddConstraint: java.lang.String constraintName>;
+
+     label04:
+        $stack16 = virtualinvoke t.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack14 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack15 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack36) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001_INDEX_");
+
+        $stack41 = virtualinvoke $stack16.<org.h2.schema.Schema: java.lang.String getUniqueIndexName(org.h2.engine.SessionLocal,org.h2.table.Table,java.lang.String)>($stack14, t, $stack15);
+
+     label05:
+        $stack17 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.SessionLocal session>;
+
+        if nullsDistinct == null goto label06;
+
+        $stack24 = lengthof cols;
+
+        goto label07;
+
+     label06:
+        $stack24 = 0;
+
+     label07:
+        $stack29 = virtualinvoke t.<org.h2.table.Table: org.h2.index.Index addIndex(org.h2.engine.SessionLocal,java.lang.String,int,org.h2.table.IndexColumn[],int,org.h2.index.IndexType,boolean,java.lang.String)>($stack17, $stack41, indexId, cols, $stack24, indexType, 1, null);
+
+        $stack18 = this.<org.h2.command.ddl.AlterTableAddConstraint: java.util.ArrayList createdIndexes>;
+
+        virtualinvoke $stack18.<java.util.ArrayList: boolean add(java.lang.Object)>($stack29);
+
+     label08:
+        $stack20 = virtualinvoke this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke $stack20.<org.h2.schema.Schema: void freeUniqueName(java.lang.String)>($stack41);
+
+        return $stack29;
+
+     label09:
+        $stack49 := @caughtexception;
+
+     label10:
+        $stack50 = virtualinvoke this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke $stack50.<org.h2.schema.Schema: void freeUniqueName(java.lang.String)>($stack41);
+
+        throw $stack49;
+
+        catch java.lang.Throwable from label05 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }

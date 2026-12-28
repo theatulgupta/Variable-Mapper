@@ -1,0 +1,147 @@
+    private int writeResultSet(java.sql.ResultSet) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack30;
+        byte[] b;
+        java.lang.String[] row;
+        org.h2.message.DbException $stack32;
+        org.h2.tools.Csv this;
+        java.sql.ResultSet rs;
+        int columnCount, $stack15, $stack19, $stack21, $stack23, $stack25, $stack26, rows, i;
+        java.lang.String $stack16, $stack24, $stack20;
+        boolean $stack10, $stack14, $stack27, $stack11;
+        boolean[] binary;
+        java.io.IOException $stack31;
+        java.io.Writer $stack12;
+        java.sql.ResultSetMetaData meta;
+
+        this := @this: org.h2.tools.Csv;
+
+        rs := @parameter0: java.sql.ResultSet;
+
+     label01:
+        rows = 0;
+
+        meta = interfaceinvoke rs.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        columnCount = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getColumnCount()>();
+
+        row = newarray (java.lang.String)[columnCount];
+
+        binary = newarray (boolean)[columnCount];
+
+        i = 0;
+
+     label02:
+        if i >= columnCount goto label03;
+
+        $stack23 = i + 1;
+
+        $stack24 = interfaceinvoke meta.<java.sql.ResultSetMetaData: java.lang.String getColumnLabel(int)>($stack23);
+
+        row[i] = $stack24;
+
+        $stack25 = i + 1;
+
+        $stack26 = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getColumnType(int)>($stack25);
+
+        $stack27 = staticinvoke <org.h2.tools.Csv: boolean isBinaryType(int)>($stack26);
+
+        binary[i] = $stack27;
+
+        i = i + 1;
+
+        goto label02;
+
+     label03:
+        $stack10 = this.<org.h2.tools.Csv: boolean writeColumnHeader>;
+
+        if $stack10 == false goto label04;
+
+        virtualinvoke this.<org.h2.tools.Csv: void writeRow(java.lang.String[])>(row);
+
+     label04:
+        $stack11 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack11 == false goto label11;
+
+        i = 0;
+
+     label05:
+        if i >= columnCount goto label10;
+
+        $stack14 = binary[i];
+
+        if $stack14 == false goto label08;
+
+        $stack19 = i + 1;
+
+        b = interfaceinvoke rs.<java.sql.ResultSet: byte[] getBytes(int)>($stack19);
+
+        $stack21 = i;
+
+        if b != null goto label06;
+
+        $stack20 = null;
+
+        goto label07;
+
+     label06:
+        $stack20 = staticinvoke <org.h2.util.StringUtils: java.lang.String convertBytesToHex(byte[])>(b);
+
+     label07:
+        row[$stack21] = $stack20;
+
+        goto label09;
+
+     label08:
+        $stack15 = i + 1;
+
+        $stack16 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(int)>($stack15);
+
+        row[i] = $stack16;
+
+     label09:
+        i = i + 1;
+
+        goto label05;
+
+     label10:
+        virtualinvoke this.<org.h2.tools.Csv: void writeRow(java.lang.String[])>(row);
+
+        rows = rows + 1;
+
+        goto label04;
+
+     label11:
+        $stack12 = this.<org.h2.tools.Csv: java.io.Writer output>;
+
+        virtualinvoke $stack12.<java.io.Writer: void close()>();
+
+     label12:
+        virtualinvoke this.<org.h2.tools.Csv: void close()>();
+
+        staticinvoke <org.h2.util.JdbcUtils: void closeSilently(java.sql.ResultSet)>(rs);
+
+        return rows;
+
+     label13:
+        $stack31 := @caughtexception;
+
+        $stack32 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack31, null);
+
+        throw $stack32;
+
+     label14:
+        $stack30 := @caughtexception;
+
+     label15:
+        virtualinvoke this.<org.h2.tools.Csv: void close()>();
+
+        staticinvoke <org.h2.util.JdbcUtils: void closeSilently(java.sql.ResultSet)>(rs);
+
+        throw $stack30;
+
+        catch java.io.IOException from label01 to label12 with label13;
+        catch java.lang.Throwable from label01 to label12 with label14;
+        catch java.lang.Throwable from label13 to label15 with label14;
+    }

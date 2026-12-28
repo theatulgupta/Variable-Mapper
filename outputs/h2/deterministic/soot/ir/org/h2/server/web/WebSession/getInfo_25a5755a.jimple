@@ -1,0 +1,135 @@
+    java.util.HashMap getInfo()
+    {
+        java.sql.Connection $stack14, $stack15, $stack20, $stack21;
+        java.util.HashMap $stack3, $stack4, $stack5;
+        long $stack11;
+        java.sql.DatabaseMetaData $stack16, $stack22;
+        java.util.ArrayList $stack26, $stack28;
+        org.h2.server.web.WebSession this;
+        java.sql.SQLException $stack47;
+        java.lang.String $stack7, $stack8, $stack12, $stack17, $stack23, $stack30, $stack18, $stack24, $stack31, $stack36;
+        boolean $stack27;
+        java.sql.Timestamp $stack10;
+        java.sql.Statement $stack33;
+        java.lang.Object $stack6, $stack29;
+
+        this := @this: org.h2.server.web.WebSession;
+
+        $stack3 = new java.util.HashMap;
+
+        specialinvoke $stack3.<java.util.HashMap: void <init>()>();
+
+        $stack4 = this.<org.h2.server.web.WebSession: java.util.HashMap map>;
+
+        virtualinvoke $stack3.<java.util.HashMap: void putAll(java.util.Map)>($stack4);
+
+        $stack5 = this.<org.h2.server.web.WebSession: java.util.HashMap map>;
+
+        $stack6 = virtualinvoke $stack5.<java.util.HashMap: java.lang.Object get(java.lang.Object)>("ip");
+
+        $stack7 = (java.lang.String) $stack6;
+
+        $stack8 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeHtml(java.lang.String)>($stack7);
+
+        virtualinvoke $stack3.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("ip", $stack8);
+
+        $stack10 = new java.sql.Timestamp;
+
+        $stack11 = this.<org.h2.server.web.WebSession: long lastAccess>;
+
+        specialinvoke $stack10.<java.sql.Timestamp: void <init>(long)>($stack11);
+
+        $stack12 = virtualinvoke $stack10.<java.sql.Timestamp: java.lang.String toString()>();
+
+        virtualinvoke $stack3.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("lastAccess", $stack12);
+
+     label01:
+        $stack14 = this.<org.h2.server.web.WebSession: java.sql.Connection conn>;
+
+        if $stack14 != null goto label02;
+
+        $stack18 = "${text.admin.notConnected}";
+
+        goto label03;
+
+     label02:
+        $stack15 = this.<org.h2.server.web.WebSession: java.sql.Connection conn>;
+
+        $stack16 = interfaceinvoke $stack15.<java.sql.Connection: java.sql.DatabaseMetaData getMetaData()>();
+
+        $stack17 = interfaceinvoke $stack16.<java.sql.DatabaseMetaData: java.lang.String getURL()>();
+
+        $stack18 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeHtml(java.lang.String)>($stack17);
+
+     label03:
+        virtualinvoke $stack3.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("url", $stack18);
+
+        $stack20 = this.<org.h2.server.web.WebSession: java.sql.Connection conn>;
+
+        if $stack20 != null goto label04;
+
+        $stack24 = "-";
+
+        goto label05;
+
+     label04:
+        $stack21 = this.<org.h2.server.web.WebSession: java.sql.Connection conn>;
+
+        $stack22 = interfaceinvoke $stack21.<java.sql.Connection: java.sql.DatabaseMetaData getMetaData()>();
+
+        $stack23 = interfaceinvoke $stack22.<java.sql.DatabaseMetaData: java.lang.String getUserName()>();
+
+        $stack24 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeHtml(java.lang.String)>($stack23);
+
+     label05:
+        virtualinvoke $stack3.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("user", $stack24);
+
+        $stack26 = this.<org.h2.server.web.WebSession: java.util.ArrayList commandHistory>;
+
+        $stack27 = virtualinvoke $stack26.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack27 == false goto label06;
+
+        $stack31 = "";
+
+        goto label07;
+
+     label06:
+        $stack28 = this.<org.h2.server.web.WebSession: java.util.ArrayList commandHistory>;
+
+        $stack29 = virtualinvoke $stack28.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        $stack30 = (java.lang.String) $stack29;
+
+        $stack31 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeHtml(java.lang.String)>($stack30);
+
+     label07:
+        virtualinvoke $stack3.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("lastQuery", $stack31);
+
+        $stack33 = this.<org.h2.server.web.WebSession: java.sql.Statement executingStatement>;
+
+        if $stack33 != null goto label08;
+
+        $stack36 = "${text.admin.no}";
+
+        goto label09;
+
+     label08:
+        $stack36 = "${text.admin.yes}";
+
+     label09:
+        virtualinvoke $stack3.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("executing", $stack36);
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack47 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack47);
+
+     label12:
+        return $stack3;
+
+        catch java.sql.SQLException from label01 to label10 with label11;
+    }

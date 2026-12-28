@@ -1,0 +1,105 @@
+    private void fillDataAccessWithElevationData(java.awt.image.Raster, com.graphhopper.storage.DataAccess, int)
+    {
+        com.graphhopper.reader.dem.AbstractTiffElevationProvider this;
+        long $stack15, $stack14, $stack17, $stack16, $stack18, $stack19;
+        short val;
+        int[] $stack11, $stack12;
+        java.awt.image.Raster raster;
+        int height, width, $stack13, dataAccessWidth, x, y, $i0, $i1, $i2;
+        java.lang.String $stack31;
+        java.lang.RuntimeException $u0;
+        java.lang.Exception $stack29;
+        com.graphhopper.storage.DataAccess heights;
+
+        this := @this: com.graphhopper.reader.dem.AbstractTiffElevationProvider;
+
+        raster := @parameter0: java.awt.image.Raster;
+
+        heights := @parameter1: com.graphhopper.storage.DataAccess;
+
+        dataAccessWidth := @parameter2: int;
+
+        height = virtualinvoke raster.<java.awt.image.Raster: int getHeight()>();
+
+        width = virtualinvoke raster.<java.awt.image.Raster: int getWidth()>();
+
+        x = 0;
+
+     label01:
+        y = 0;
+
+     label02:
+        if y >= height goto label07;
+
+        x = 0;
+
+     label03:
+        if x >= width goto label06;
+
+        $stack11 = (int[]) null;
+
+        $stack12 = virtualinvoke raster.<java.awt.image.Raster: int[] getPixel(int,int,int[])>(x, y, $stack11);
+
+        $stack13 = $stack12[0];
+
+        val = (short) $stack13;
+
+        $i0 = (int) val;
+
+        $i1 = (int) -1000;
+
+        if $i0 < $i1 goto label04;
+
+        $i2 = (int) val;
+
+        if $i2 <= 12000 goto label05;
+
+     label04:
+        val = -32768;
+
+     label05:
+        $stack15 = (long) y;
+
+        $stack14 = (long) dataAccessWidth;
+
+        $stack17 = $stack15 * $stack14;
+
+        $stack16 = (long) x;
+
+        $stack18 = $stack17 + $stack16;
+
+        $stack19 = 2L * $stack18;
+
+        interfaceinvoke heights.<com.graphhopper.storage.DataAccess: void setShort(long,short)>($stack19, val);
+
+        x = x + 1;
+
+        goto label03;
+
+     label06:
+        y = y + 1;
+
+        goto label02;
+
+     label07:
+        interfaceinvoke heights.<com.graphhopper.storage.DataAccess: void flush()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack29 := @caughtexception;
+
+        $u0 = new java.lang.RuntimeException;
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(x, y) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Problem at x:\u0001, y:\u0001");
+
+        specialinvoke $u0.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack31, $stack29);
+
+        throw $u0;
+
+     label10:
+        return;
+
+        catch java.lang.Exception from label01 to label08 with label09;
+    }

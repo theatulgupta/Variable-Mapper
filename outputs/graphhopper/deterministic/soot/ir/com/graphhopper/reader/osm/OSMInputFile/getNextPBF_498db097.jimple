@@ -1,0 +1,80 @@
+    private com.graphhopper.reader.ReaderElement getNextPBF()
+    {
+        java.lang.Thread $stack21;
+        int $stack10;
+        com.graphhopper.reader.ReaderElement $stack6, element;
+        boolean $stack7, $stack16, $stack3;
+        java.util.concurrent.BlockingQueue $stack9, $stack13, $stack15;
+        java.util.concurrent.TimeUnit $stack12;
+        java.lang.InterruptedException $stack20;
+        com.graphhopper.reader.osm.OSMInputFile this;
+        java.lang.Object $stack5, $stack14;
+        java.util.Queue $stack4, $stack8, $stack2;
+
+        this := @this: com.graphhopper.reader.osm.OSMInputFile;
+
+     label1:
+        $stack2 = this.<com.graphhopper.reader.osm.OSMInputFile: java.util.Queue itemBatch>;
+
+        $stack3 = interfaceinvoke $stack2.<java.util.Queue: boolean isEmpty()>();
+
+        if $stack3 == false goto label7;
+
+        $stack7 = this.<com.graphhopper.reader.osm.OSMInputFile: boolean hasIncomingData>;
+
+        if $stack7 != 0 goto label2;
+
+        $stack15 = this.<com.graphhopper.reader.osm.OSMInputFile: java.util.concurrent.BlockingQueue itemQueue>;
+
+        $stack16 = interfaceinvoke $stack15.<java.util.concurrent.BlockingQueue: boolean isEmpty()>();
+
+        if $stack16 == false goto label2;
+
+        return null;
+
+     label2:
+        $stack9 = this.<com.graphhopper.reader.osm.OSMInputFile: java.util.concurrent.BlockingQueue itemQueue>;
+
+        $stack8 = this.<com.graphhopper.reader.osm.OSMInputFile: java.util.Queue itemBatch>;
+
+        $stack10 = interfaceinvoke $stack9.<java.util.concurrent.BlockingQueue: int drainTo(java.util.Collection,int)>($stack8, 1000);
+
+        if $stack10 != 0 goto label1;
+
+     label3:
+        $stack13 = this.<com.graphhopper.reader.osm.OSMInputFile: java.util.concurrent.BlockingQueue itemQueue>;
+
+        $stack12 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit MILLISECONDS>;
+
+        $stack14 = interfaceinvoke $stack13.<java.util.concurrent.BlockingQueue: java.lang.Object poll(long,java.util.concurrent.TimeUnit)>(100L, $stack12);
+
+        element = (com.graphhopper.reader.ReaderElement) $stack14;
+
+        if element == null goto label5;
+
+     label4:
+        return element;
+
+     label5:
+        goto label1;
+
+     label6:
+        $stack20 := @caughtexception;
+
+        $stack21 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        virtualinvoke $stack21.<java.lang.Thread: void interrupt()>();
+
+        return null;
+
+     label7:
+        $stack4 = this.<com.graphhopper.reader.osm.OSMInputFile: java.util.Queue itemBatch>;
+
+        $stack5 = interfaceinvoke $stack4.<java.util.Queue: java.lang.Object poll()>();
+
+        $stack6 = (com.graphhopper.reader.ReaderElement) $stack5;
+
+        return $stack6;
+
+        catch java.lang.InterruptedException from label3 to label4 with label6;
+    }

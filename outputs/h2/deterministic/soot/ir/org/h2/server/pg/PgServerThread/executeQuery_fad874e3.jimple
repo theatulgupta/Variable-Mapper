@@ -1,0 +1,89 @@
+    private void executeQuery(org.h2.server.pg.PgServerThread$Prepared, org.h2.command.Command, int[], int) throws java.lang.Exception
+    {
+        org.h2.server.pg.PgServerThread this;
+        org.h2.server.pg.PgServerThread$Prepared prepared;
+        java.lang.Exception $stack18;
+        org.h2.result.ResultInterface result;
+        int[] resultColumnFormat;
+        int maxRows, $i0, $i1;
+        org.h2.command.Command prep;
+        boolean $stack7, $stack8, $stack11;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        prepared := @parameter0: org.h2.server.pg.PgServerThread$Prepared;
+
+        prep := @parameter1: org.h2.command.Command;
+
+        resultColumnFormat := @parameter2: int[];
+
+        maxRows := @parameter3: int;
+
+        result = prepared.<org.h2.server.pg.PgServerThread$Prepared: org.h2.result.ResultInterface result>;
+
+        if result != null goto label1;
+
+        $i0 = (int) -1;
+
+        result = virtualinvoke prep.<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(0L, $i0, 0);
+
+     label1:
+        if maxRows != 0 goto label3;
+
+     label2:
+        $stack11 = interfaceinvoke result.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack11 == false goto label6;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendDataRow(org.h2.result.ResultInterface,int[])>(result, resultColumnFormat);
+
+        goto label2;
+
+     label3:
+        if maxRows <= 0 goto label4;
+
+        $stack8 = interfaceinvoke result.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack8 == false goto label4;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendDataRow(org.h2.result.ResultInterface,int[])>(result, resultColumnFormat);
+
+        $i1 = (int) -1;
+
+        maxRows = maxRows + $i1;
+
+        goto label3;
+
+     label4:
+        $stack7 = interfaceinvoke result.<org.h2.result.ResultInterface: boolean hasNext()>();
+
+        if $stack7 == false goto label6;
+
+        prepared.<org.h2.server.pg.PgServerThread$Prepared: org.h2.result.ResultInterface result> = result;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendCommandSuspended()>();
+
+     label5:
+        return;
+
+     label6:
+        virtualinvoke prepared.<org.h2.server.pg.PgServerThread$Prepared: void closeResult()>();
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendCommandComplete(org.h2.command.Command,long)>(prep, 0L);
+
+     label7:
+        goto label9;
+
+     label8:
+        $stack18 := @caughtexception;
+
+        virtualinvoke prepared.<org.h2.server.pg.PgServerThread$Prepared: void closeResult()>();
+
+        throw $stack18;
+
+     label9:
+        return;
+
+        catch java.lang.Exception from label1 to label5 with label8;
+        catch java.lang.Exception from label6 to label7 with label8;
+    }

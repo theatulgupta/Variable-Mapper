@@ -1,0 +1,227 @@
+    public static java.util.List lookup(com.graphhopper.routing.ev.EncodedValueLookup, java.util.List, com.graphhopper.routing.util.EdgeFilter, com.graphhopper.storage.index.LocationIndex, java.util.List, java.util.List, com.graphhopper.routing.util.DirectedEdgeFilter, java.util.List)
+    {
+        com.graphhopper.routing.util.DirectedEdgeFilter directedSnapFilter;
+        com.carrotsearch.hppc.IntArrayList $u3;
+        boolean $stack17, $stack23, $stack27, $stack28, $stack37, $stack55, $stack57, $stack66, $stack31;
+        com.graphhopper.routing.util.NameSimilarityEdgeFilter $u6;
+        java.util.List points, snapPreventions, headings, pointHints;
+        com.graphhopper.storage.index.Snap snap;
+        com.graphhopper.routing.util.EdgeFilter snapFilter, strictEdgeFilter, $stack18;
+        java.lang.Double $stack53, $stack62;
+        com.graphhopper.routing.MultiplePointsNotFoundException $u7;
+        java.util.ArrayList $u2;
+        int $stack16, $stack20, $stack26, $stack80, placeIndex, $stack22;
+        java.lang.String $stack51, $stack65, $stack76, $stack81;
+        com.graphhopper.routing.ev.EnumEncodedValue roadClassEnc, roadEnvEnc;
+        double $stack29, $stack30, $stack44, $stack45, $stack48, $stack49, $stack54, $stack59, $stack60, $stack63;
+        com.graphhopper.routing.util.HeadingEdgeFilter $u5;
+        com.graphhopper.routing.util.SnapPreventionEdgeFilter $u1;
+        com.graphhopper.storage.index.LocationIndex locationIndex;
+        java.lang.IllegalArgumentException $u0, $u4;
+        com.graphhopper.routing.ev.EncodedValueLookup lookup;
+        java.lang.Object $stack25, $stack50, $stack52, $stack61, $stack64;
+        com.graphhopper.util.shapes.GHPoint point;
+
+        lookup := @parameter0: com.graphhopper.routing.ev.EncodedValueLookup;
+
+        points := @parameter1: java.util.List;
+
+        snapFilter := @parameter2: com.graphhopper.routing.util.EdgeFilter;
+
+        locationIndex := @parameter3: com.graphhopper.storage.index.LocationIndex;
+
+        snapPreventions := @parameter4: java.util.List;
+
+        pointHints := @parameter5: java.util.List;
+
+        directedSnapFilter := @parameter6: com.graphhopper.routing.util.DirectedEdgeFilter;
+
+        headings := @parameter7: java.util.List;
+
+        $stack16 = interfaceinvoke points.<java.util.List: int size()>();
+
+        if $stack16 >= 2 goto label01;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        $stack80 = interfaceinvoke points.<java.util.List: int size()>();
+
+        $stack81 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack80) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("At least 2 points have to be specified, but was:\u0001");
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack81);
+
+        throw $u0;
+
+     label01:
+        roadClassEnc = interfaceinvoke lookup.<com.graphhopper.routing.ev.EncodedValueLookup: com.graphhopper.routing.ev.EnumEncodedValue getEnumEncodedValue(java.lang.String,java.lang.Class)>("road_class", class "Lcom/graphhopper/routing/ev/RoadClass;");
+
+        roadEnvEnc = interfaceinvoke lookup.<com.graphhopper.routing.ev.EncodedValueLookup: com.graphhopper.routing.ev.EnumEncodedValue getEnumEncodedValue(java.lang.String,java.lang.Class)>("road_environment", class "Lcom/graphhopper/routing/ev/RoadEnvironment;");
+
+        $stack17 = interfaceinvoke snapPreventions.<java.util.List: boolean isEmpty()>();
+
+        if $stack17 == false goto label02;
+
+        $stack18 = snapFilter;
+
+        goto label03;
+
+     label02:
+        $u1 = new com.graphhopper.routing.util.SnapPreventionEdgeFilter;
+
+        $stack18 = $u1;
+
+        specialinvoke $u1.<com.graphhopper.routing.util.SnapPreventionEdgeFilter: void <init>(com.graphhopper.routing.util.EdgeFilter,com.graphhopper.routing.ev.EnumEncodedValue,com.graphhopper.routing.ev.EnumEncodedValue,java.util.List)>(snapFilter, roadClassEnc, roadEnvEnc, snapPreventions);
+
+     label03:
+        strictEdgeFilter = $stack18;
+
+        $u2 = new java.util.ArrayList;
+
+        $stack20 = interfaceinvoke points.<java.util.List: int size()>();
+
+        specialinvoke $u2.<java.util.ArrayList: void <init>(int)>($stack20);
+
+        $u3 = new com.carrotsearch.hppc.IntArrayList;
+
+        specialinvoke $u3.<com.carrotsearch.hppc.IntArrayList: void <init>()>();
+
+        placeIndex = 0;
+
+     label04:
+        $stack22 = interfaceinvoke points.<java.util.List: int size()>();
+
+        if placeIndex >= $stack22 goto label12;
+
+        $stack25 = interfaceinvoke points.<java.util.List: java.lang.Object get(int)>(placeIndex);
+
+        point = (com.graphhopper.util.shapes.GHPoint) $stack25;
+
+        snap = null;
+
+        $stack26 = interfaceinvoke headings.<java.util.List: int size()>();
+
+        if placeIndex >= $stack26 goto label06;
+
+        $stack52 = interfaceinvoke headings.<java.util.List: java.lang.Object get(int)>(placeIndex);
+
+        $stack53 = (java.lang.Double) $stack52;
+
+        $stack54 = virtualinvoke $stack53.<java.lang.Double: double doubleValue()>();
+
+        $stack55 = staticinvoke <java.lang.Double: boolean isNaN(double)>($stack54);
+
+        if $stack55 != 0 goto label06;
+
+        $stack57 = interfaceinvoke pointHints.<java.util.List: boolean isEmpty()>();
+
+        if $stack57 != 0 goto label05;
+
+        $stack64 = interfaceinvoke pointHints.<java.util.List: java.lang.Object get(int)>(placeIndex);
+
+        $stack65 = (java.lang.String) $stack64;
+
+        $stack66 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>($stack65);
+
+        if $stack66 != 0 goto label05;
+
+        $u4 = new java.lang.IllegalArgumentException;
+
+        $stack76 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(placeIndex) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot specify heading and point_hint at the same time. Make sure you specify either an empty point_hint (String) or a NaN heading (double) for point \u0001");
+
+        specialinvoke $u4.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack76);
+
+        throw $u4;
+
+     label05:
+        $stack59 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack60 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $u5 = new com.graphhopper.routing.util.HeadingEdgeFilter;
+
+        $stack61 = interfaceinvoke headings.<java.util.List: java.lang.Object get(int)>(placeIndex);
+
+        $stack62 = (java.lang.Double) $stack61;
+
+        $stack63 = virtualinvoke $stack62.<java.lang.Double: double doubleValue()>();
+
+        specialinvoke $u5.<com.graphhopper.routing.util.HeadingEdgeFilter: void <init>(com.graphhopper.routing.util.DirectedEdgeFilter,double,com.graphhopper.util.shapes.GHPoint)>(directedSnapFilter, $stack63, point);
+
+        snap = interfaceinvoke locationIndex.<com.graphhopper.storage.index.LocationIndex: com.graphhopper.storage.index.Snap findClosest(double,double,com.graphhopper.routing.util.EdgeFilter)>($stack59, $stack60, $u5);
+
+        goto label08;
+
+     label06:
+        $stack27 = interfaceinvoke pointHints.<java.util.List: boolean isEmpty()>();
+
+        if $stack27 != 0 goto label07;
+
+        $stack48 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack49 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $u6 = new com.graphhopper.routing.util.NameSimilarityEdgeFilter;
+
+        $stack50 = interfaceinvoke pointHints.<java.util.List: java.lang.Object get(int)>(placeIndex);
+
+        $stack51 = (java.lang.String) $stack50;
+
+        specialinvoke $u6.<com.graphhopper.routing.util.NameSimilarityEdgeFilter: void <init>(com.graphhopper.routing.util.EdgeFilter,java.lang.String,com.graphhopper.util.shapes.GHPoint,double)>(strictEdgeFilter, $stack51, point, 170.0);
+
+        snap = interfaceinvoke locationIndex.<com.graphhopper.storage.index.LocationIndex: com.graphhopper.storage.index.Snap findClosest(double,double,com.graphhopper.routing.util.EdgeFilter)>($stack48, $stack49, $u6);
+
+        goto label08;
+
+     label07:
+        $stack28 = interfaceinvoke snapPreventions.<java.util.List: boolean isEmpty()>();
+
+        if $stack28 != 0 goto label08;
+
+        $stack45 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack44 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        snap = interfaceinvoke locationIndex.<com.graphhopper.storage.index.LocationIndex: com.graphhopper.storage.index.Snap findClosest(double,double,com.graphhopper.routing.util.EdgeFilter)>($stack45, $stack44, strictEdgeFilter);
+
+     label08:
+        if snap == null goto label09;
+
+        $stack37 = virtualinvoke snap.<com.graphhopper.storage.index.Snap: boolean isValid()>();
+
+        if $stack37 != 0 goto label10;
+
+     label09:
+        $stack30 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack29 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        snap = interfaceinvoke locationIndex.<com.graphhopper.storage.index.LocationIndex: com.graphhopper.storage.index.Snap findClosest(double,double,com.graphhopper.routing.util.EdgeFilter)>($stack30, $stack29, snapFilter);
+
+     label10:
+        $stack31 = virtualinvoke snap.<com.graphhopper.storage.index.Snap: boolean isValid()>();
+
+        if $stack31 != 0 goto label11;
+
+        virtualinvoke $u3.<com.carrotsearch.hppc.IntArrayList: void add(int)>(placeIndex);
+
+     label11:
+        interfaceinvoke $u2.<java.util.List: boolean add(java.lang.Object)>(snap);
+
+        placeIndex = placeIndex + 1;
+
+        goto label04;
+
+     label12:
+        $stack23 = virtualinvoke $u3.<com.carrotsearch.hppc.IntArrayList: boolean isEmpty()>();
+
+        if $stack23 != 0 goto label13;
+
+        $u7 = new com.graphhopper.routing.MultiplePointsNotFoundException;
+
+        specialinvoke $u7.<com.graphhopper.routing.MultiplePointsNotFoundException: void <init>(com.carrotsearch.hppc.IntArrayList)>($u3);
+
+        throw $u7;
+
+     label13:
+        return $u2;
+    }

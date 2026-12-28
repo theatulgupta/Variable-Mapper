@@ -1,0 +1,77 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+tz = null
+%c8 = "Z"
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[6@L413] %v9 = invokevirtual s.endsWith(%c8)
+if (%v9 == %ci0) goto 12
+tz = <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider UTC>
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[9@L415] %v12 = invokevirtual s.length()
+timeEnd = %v12 - %ci1
+goto 46
+%c13 = 43
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[13@L417] timeZoneStart = invokevirtual s.indexOf(%c13, %ci1)
+if (timeZoneStart >= %ci0) goto 17
+%c14 = 45
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[16@L419] timeZoneStart = invokevirtual s.indexOf(%c14, %ci1)
+if (timeZoneStart < %ci0) goto 27
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[18@L422] %v15 = invokevirtual s.substring(timeZoneStart)
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[19@L422] tz = invokestatic org.h2.util.TimeZoneProvider.ofId(%v15)
+%v16 = timeZoneStart - %ci1
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[21@L423] %v18 = invokevirtual s.charAt(%v16)
+%c17 = 32
+if (%v18 != %c17) goto 25
+timeZoneStart = timeZoneStart + %ci-1
+timeEnd = timeZoneStart
+goto 36
+%c20 = 32
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[28@L428] timeZoneStart#1 = invokevirtual s.indexOf(%c20, %ci1)
+if (timeZoneStart#1 <= %ci0) goto 35
+%v22 = timeZoneStart#1 + %ci1
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[31@L430] %v23 = invokevirtual s.substring(%v22)
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[32@L430] tz = invokestatic org.h2.util.TimeZoneProvider.ofId(%v23)
+timeEnd = timeZoneStart#1
+goto 36
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[35@L433] timeEnd = invokevirtual s.length()
+if (tz == $null) goto 46
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[37@L436] %v25 = invokevirtual tz.hasFixedOffset()
+if (%v25 != %ci0) goto 46
+%c29 = 22007
+%v27 = newarray java.lang.String[%ci2]
+%c28 = "TIME WITH TIME ZONE"
+%v27[%ci0] = %c28
+%v27[%ci1] = s
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[44@L437] %v30 = invokestatic org.h2.message.DbException.get(%c29, %v27)
+throw %v30
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[46@L440] nanos = invokestatic org.h2.util.DateTimeUtils.parseTimeNanos(s, %ci0, timeEnd)
+if (withTimeZone == %ci0) goto 60
+if (tz == $null) goto 52
+%c31 = 0L
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[50@L452] %v34 = invokevirtual tz.getTimeZoneOffsetUTC(%c31)
+goto 58
+if (provider == $null) goto 55
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[53@L452] %v33 = invokeinterface provider.currentTimestamp()
+goto 57
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[55@L444] %v32 = invokestatic org.h2.util.DateTimeUtils.getTimeZone()
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[56@L452] %v33 = invokestatic org.h2.util.DateTimeUtils.currentTimestamp(%v32)
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[57@L452] %v34 = invokevirtual %v33.getTimeZoneOffsetSeconds()
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[58@L442] %v35 = invokestatic org.h2.value.ValueTimeTimeZone.fromNanos(nanos, %v34)
+return %v35
+if (tz == $null) goto 75
+if (provider == $null) goto 64
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[62@L452] %v37 = invokeinterface provider.currentTimestamp()
+goto 66
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[64@L449] %v36 = invokestatic org.h2.util.DateTimeUtils.getTimeZone()
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[65@L452] %v37 = invokestatic org.h2.util.DateTimeUtils.currentTimestamp(%v36)
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[66@L450] %v39 = invokevirtual %v37.getTimeZoneOffsetSeconds()
+%c38 = 0L
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[68@L450] %v40 = invokevirtual tz.getTimeZoneOffsetUTC(%c38)
+%v41 = %v39 - %v40
+%v43 = (long) %v41
+%c42 = 1000000000L
+%v44 = %v43 * %c42
+%v45 = nanos + %v44
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[74@L448] nanos = invokestatic org.h2.util.DateTimeUtils.normalizeNanosOfDay(%v45)
+<org.h2.util.DateTimeUtils: org.h2.value.Value parseTime(java.lang.String,org.h2.engine.CastDataProvider,boolean)>[75@L452] %v46 = invokestatic org.h2.value.ValueTime.fromNanos(nanos)
+return %v46

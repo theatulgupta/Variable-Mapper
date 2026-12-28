@@ -1,0 +1,38 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+flip = %ci0
+%c4 = "inverse"
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[5@L11] %v5 = invokevirtual order.startsWith(%c4)
+if (%v5 != %ci0) goto 13
+%c6 = "invert"
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[8@L11] %v7 = invokevirtual order.startsWith(%c6)
+if (%v7 != %ci0) goto 13
+%c8 = "reverse"
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[11@L11] %v9 = invokevirtual order.startsWith(%c8)
+if (%v9 == %ci0) goto 19
+%c10 = "\\s+"
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[14@L12] tokens = invokevirtual order.split(%c10)
+%v13 = tokens.length
+if (%v13 != %ci2) goto 19
+order = tokens[%ci1]
+flip = %ci1
+%v15 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins bucketOrderPlugins>
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[20@L18] %v16 = invokevirtual %v15.createObject(order)
+o = (org.sunflow.core.BucketOrder) %v16
+if (o != $null) goto 31
+%v19 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>
+%c21 = "Unrecognized bucket ordering: \"%s\" - using hilbert"
+%v20 = newarray java.lang.Object[%ci1]
+%v20[%ci0] = order
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[27@L20] invokestatic org.sunflow.system.UI.printWarning(%v19, %c21, %v20)
+%c22 = "hilbert"
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[29@L21] %v23 = invokestatic org.sunflow.core.bucket.BucketOrderFactory.create(%c22)
+return %v23
+if (flip == %ci0) goto 36
+%v24 = new org.sunflow.core.bucket.InvertedBucketOrder
+<org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>[33@L23] invokespecial %v24.<init>(o)
+%v25 = %v24
+goto 37
+%v25 = o
+return %v25

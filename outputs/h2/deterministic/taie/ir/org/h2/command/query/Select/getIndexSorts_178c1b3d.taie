@@ -1,0 +1,184 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%v23 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>
+if (%v23 != $null) goto 6
+return $null
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[6@L603] sortColumns = invokestatic org.h2.util.Utils.newSmallArrayList()
+%v26 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[8@L604] queryColumnIndexes = invokevirtual %v26.getQueryColumnIndexes()
+queryIndexesLength = queryColumnIndexes.length
+sortIndex = newarray int[queryIndexesLength]
+sortedColumns = %ci0
+needMore = %ci0
+i = %ci0
+if (i >= queryIndexesLength) goto 49
+idx = queryColumnIndexes[i]
+if (idx < %ci0) goto 20
+%v32 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[18@L611] %v33 = invokevirtual %v32.size()
+if (idx < %v33) goto 25
+%c48 = "ORDER BY"
+%v46 = idx + %ci1
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[22@L612] %v47 = invokestatic java.lang.Integer.valueOf(%v46)
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[23@L612] %v49 = invokestatic org.h2.message.DbException.getInvalidValueException(%c48, %v47)
+throw %v49
+%v34 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[26@L614] %v35 = invokevirtual %v34.get(idx)
+expr = (org.h2.expression.Expression) %v35
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[28@L615] expr#1 = invokevirtual expr.getNonAliasExpression()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[29@L616] %v38 = invokevirtual expr#1.isConstant()
+if (%v38 == %ci0) goto 32
+goto 47
+%v39 = expr#1 instanceof org.h2.expression.ExpressionColumn
+if (%v39 != %ci0) goto 36
+needMore = %ci1
+goto 49
+exprCol = (org.h2.expression.ExpressionColumn) expr#1
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[37@L624] %v42 = invokevirtual exprCol.getTableFilter()
+%v43 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>
+if (%v42 == %v43) goto 42
+needMore = %ci1
+goto 49
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[42@L628] %v44 = invokevirtual exprCol.getColumn()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[43@L628] invokevirtual sortColumns.add(%v44)
+%v45 = sortedColumns
+sortedColumns = sortedColumns + %ci1
+sortIndex[%v45] = i
+i = i + %ci1
+goto 14
+if (sortedColumns != %ci0) goto 60
+if (needMore == %ci0) goto 52
+return $null
+%v50 = new org.h2.index.IndexSort
+%v51 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[54@L637] %v52 = invokevirtual %v51.getTable()
+%v53 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[56@L637] %v54 = invokevirtual %v52.getScanIndex(%v53)
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[57@L637] invokespecial %v50.<init>(%v54, %ci0)
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[58@L637] %v55 = invokestatic java.util.List.of(%v50)
+return %v55
+%v56 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[61@L640] sortTypes = invokevirtual %v56.getSortTypesWithNullOrdering()
+if (sortedColumns != %ci1) goto 92
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[63@L642] %v58 = invokevirtual sortColumns.get(%ci0)
+column = (org.h2.table.Column) %v58
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[65@L643] %v61 = invokevirtual column.getColumnId()
+if (%v61 != %ci-1) goto 88
+%v62 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[68@L645] %v63 = invokevirtual %v62.getTable()
+%v64 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[70@L645] index = invokevirtual %v63.getScanIndex(%v64)
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[71@L646] %v66 = invokevirtual index.isRowIdIndex()
+if (%v66 == %ci0) goto 88
+%v67 = new org.h2.index.IndexSort
+if (needMore == %ci0) goto 77
+%v68 = sortedColumns
+goto 78
+%v68 = 2147483647
+%v69 = sortIndex[%ci0]
+%v70 = sortTypes[%v69]
+%v71 = %v70 & %ci1
+if (%v71 == %ci0) goto 84
+%v72 = %ci1
+goto 85
+%v72 = %ci0
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[85@L647] invokespecial %v67.<init>(index, %v68, %v72)
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[86@L647] %v73 = invokestatic java.util.List.of(%v67)
+return %v73
+%v74 = newarray org.h2.table.Column[%ci1]
+%v74[%ci0] = column
+sortCols = %v74
+goto 95
+%v75 = newarray org.h2.table.Column[%ci0]
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[93@L653] %v76 = invokevirtual sortColumns.toArray(%v75)
+sortCols = (org.h2.table.Column[]) %v76
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[95@L655] %v77 = invokevirtual this.getDatabase()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[96@L655] defaultNullOrdering = invokevirtual %v77.getDefaultNullOrdering()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[97@L656] indexSorts = invokestatic org.h2.util.Utils.newSmallArrayList()
+%v80 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[99@L657] %v81 = invokevirtual %v80.getTable()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[100@L657] %v82 = invokevirtual %v81.getIndexes()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[101@L657] %v83 = invokeinterface %v82.iterator()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[102@L657] %v84 = invokeinterface %v83.hasNext()
+if (%v84 == %ci0) goto 182
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[104@L657] %v85 = invokeinterface %v83.next()
+index#1 = (org.h2.index.Index) %v85
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[106@L658] %v87 = invokevirtual index#1.getCreateSQL()
+if (%v87 == $null) goto 102
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[108@L658] %v88 = invokevirtual index#1.getIndexType()
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[109@L658] %v89 = invokevirtual %v88.isHash()
+if (%v89 == %ci0) goto 112
+goto 102
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[112@L662] indexCols = invokevirtual index#1.getIndexColumns()
+%v91 = indexCols.length
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[114@L663] count = invokestatic java.lang.Math.min(%v91, sortedColumns)
+reverse = %ci0
+j = %ci0
+if (j >= count) goto 173
+idxCol = indexCols[j]
+sortCol = sortCols[j]
+%v95 = idxCol.<org.h2.table.IndexColumn: org.h2.table.Column column>
+if (%v95 == sortCol) goto 124
+%v96 = %ci1
+goto 125
+%v96 = %ci0
+mismatch = %v96
+if (mismatch != %ci0) goto 165
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[127@L672] %v97 = invokevirtual sortCol.isNullable()
+if (%v97 == %ci0) goto 148
+%v98 = idxCol.<org.h2.table.IndexColumn: int sortType>
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[130@L673] o1 = invokevirtual defaultNullOrdering.addExplicitNullOrdering(%v98)
+%v100 = sortIndex[j]
+o2 = sortTypes[%v100]
+if (j != %ci0) goto 141
+if (o1 == o2) goto 147
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[135@L677] %v102 = invokestatic org.h2.result.SortOrder.inverse(o2)
+if (o1 != %v102) goto 139
+reverse = %ci1
+goto 147
+mismatch = %ci1
+goto 147
+if (reverse == %ci0) goto 144
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[142@L709] %v103 = invokestatic org.h2.result.SortOrder.inverse(o2)
+goto 145
+%v103 = o2
+if (o1 == %v103) goto 147
+mismatch = %ci1
+goto 165
+%v104 = idxCol.<org.h2.table.IndexColumn: int sortType>
+%v105 = %v104 & %ci1
+%v106 = sortIndex[j]
+%v107 = sortTypes[%v106]
+%v108 = %v107 & %ci1
+if (%v105 == %v108) goto 156
+different = %ci1
+goto 157
+different = %ci0
+if (j != %ci0) goto 160
+reverse = different
+goto 165
+if (different == reverse) goto 163
+%v110 = %ci1
+goto 164
+%v110 = %ci0
+mismatch = %v110
+if (mismatch == %ci0) goto 171
+if (j <= %ci0) goto 102
+%v111 = new org.h2.index.IndexSort
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[168@L700] invokespecial %v111.<init>(index#1, j, reverse)
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[169@L700] invokevirtual indexSorts.add(%v111)
+goto 102
+j = j + %ci1
+goto 117
+%v112 = new org.h2.index.IndexSort
+if (needMore != %ci0) goto 176
+if (count >= sortedColumns) goto 178
+%v113 = count
+goto 179
+%v113 = 2147483647
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[179@L705] invokespecial %v112.<init>(index#1, %v113, reverse)
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[180@L705] invokevirtual indexSorts.add(%v112)
+goto 102
+<org.h2.command.query.Select: java.util.List getIndexSorts()>[182@L708] invokevirtual indexSorts.sort($null)
+return indexSorts

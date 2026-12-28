@@ -1,0 +1,112 @@
+    private org.h2.expression.Expression addJoinColumn(org.h2.expression.Expression, org.h2.table.TableFilter, org.h2.table.TableFilter, org.h2.table.Column, org.h2.table.Column, boolean)
+    {
+        org.h2.table.TableFilter filter1, filter2, valueFilter;
+        org.h2.table.Column column1, column2, valueColumn, replacement;
+        java.util.LinkedHashMap commonJoinColumns;
+        org.h2.command.Parser this;
+        org.h2.expression.condition.Comparison $stack23;
+        org.h2.engine.Database $stack14, $stack19;
+        java.lang.String $stack17, $stack16, $stack15, $stack22, $stack21, $stack20;
+        boolean rightJoin;
+        org.h2.expression.ExpressionColumn $stack13, $stack18;
+        org.h2.expression.condition.ConditionAndOr $stack24;
+        java.lang.Object $stack43;
+        org.h2.expression.Expression on;
+        org.h2.expression.condition.Condition on#60;
+
+        this := @this: org.h2.command.Parser;
+
+        on := @parameter0: org.h2.expression.Expression;
+
+        filter1 := @parameter1: org.h2.table.TableFilter;
+
+        filter2 := @parameter2: org.h2.table.TableFilter;
+
+        column1 := @parameter3: org.h2.table.Column;
+
+        column2 := @parameter4: org.h2.table.Column;
+
+        rightJoin := @parameter5: boolean;
+
+        valueFilter = filter1;
+
+        valueColumn = column1;
+
+        commonJoinColumns = virtualinvoke filter1.<org.h2.table.TableFilter: java.util.LinkedHashMap getCommonJoinColumns()>();
+
+        if commonJoinColumns == null goto label1;
+
+        $stack43 = virtualinvoke commonJoinColumns.<java.util.LinkedHashMap: java.lang.Object get(java.lang.Object)>(column1);
+
+        replacement = (org.h2.table.Column) $stack43;
+
+        if replacement == null goto label1;
+
+        if replacement == column1 goto label1;
+
+        valueFilter = virtualinvoke filter1.<org.h2.table.TableFilter: org.h2.table.TableFilter getCommonJoinColumnsFilter(org.h2.table.Column)>(column1);
+
+        valueColumn = replacement;
+
+     label1:
+        if rightJoin == false goto label2;
+
+        virtualinvoke filter1.<org.h2.table.TableFilter: void addCommonJoinColumns(org.h2.table.Column,org.h2.table.Column,org.h2.table.TableFilter)>(column1, column2, filter2);
+
+        virtualinvoke filter2.<org.h2.table.TableFilter: void addCommonJoinColumnToExclude(org.h2.table.Column)>(column2);
+
+        goto label4;
+
+     label2:
+        if valueColumn != column1 goto label3;
+
+        virtualinvoke filter1.<org.h2.table.TableFilter: void addCommonJoinColumns(org.h2.table.Column,org.h2.table.Column,org.h2.table.TableFilter)>(column1, column1, filter1);
+
+     label3:
+        virtualinvoke filter2.<org.h2.table.TableFilter: void addCommonJoinColumnToExclude(org.h2.table.Column)>(column2);
+
+     label4:
+        $stack13 = new org.h2.expression.ExpressionColumn;
+
+        $stack14 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack17 = virtualinvoke valueFilter.<org.h2.table.TableFilter: java.lang.String getSchemaName()>();
+
+        $stack16 = virtualinvoke valueFilter.<org.h2.table.TableFilter: java.lang.String getTableAlias()>();
+
+        $stack15 = virtualinvoke valueFilter.<org.h2.table.TableFilter: java.lang.String getColumnName(org.h2.table.Column)>(valueColumn);
+
+        specialinvoke $stack13.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,java.lang.String,java.lang.String,java.lang.String)>($stack14, $stack17, $stack16, $stack15);
+
+        $stack18 = new org.h2.expression.ExpressionColumn;
+
+        $stack19 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack22 = virtualinvoke filter2.<org.h2.table.TableFilter: java.lang.String getSchemaName()>();
+
+        $stack21 = virtualinvoke filter2.<org.h2.table.TableFilter: java.lang.String getTableAlias()>();
+
+        $stack20 = virtualinvoke filter2.<org.h2.table.TableFilter: java.lang.String getColumnName(org.h2.table.Column)>(column2);
+
+        specialinvoke $stack18.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,java.lang.String,java.lang.String,java.lang.String)>($stack19, $stack22, $stack21, $stack20);
+
+        $stack23 = new org.h2.expression.condition.Comparison;
+
+        specialinvoke $stack23.<org.h2.expression.condition.Comparison: void <init>(int,org.h2.expression.Expression,org.h2.expression.Expression,boolean)>(0, $stack13, $stack18, 0);
+
+        if on != null goto label5;
+
+        on#60 = $stack23;
+
+        goto label6;
+
+     label5:
+        $stack24 = new org.h2.expression.condition.ConditionAndOr;
+
+        specialinvoke $stack24.<org.h2.expression.condition.ConditionAndOr: void <init>(int,org.h2.expression.Expression,org.h2.expression.Expression)>(0, on, $stack23);
+
+        on#60 = $stack24;
+
+     label6:
+        return on#60;
+    }

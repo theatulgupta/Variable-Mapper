@@ -1,0 +1,70 @@
+    java.lang.Object tryExecuteUnderStoreLock(java.util.concurrent.Callable) throws java.lang.InterruptedException
+    {
+        java.lang.Throwable $stack9, $stack10;
+        java.util.concurrent.locks.ReentrantLock $stack6;
+        java.util.concurrent.Callable operation;
+        java.util.concurrent.TimeUnit $stack5;
+        org.h2.mvstore.MVStore this;
+        org.h2.mvstore.MVStoreException $stack11;
+        java.lang.Object result;
+        boolean $stack7;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        operation := @parameter0: java.util.concurrent.Callable;
+
+        result = null;
+
+        $stack6 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        $stack5 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit MILLISECONDS>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.concurrent.locks.ReentrantLock: boolean tryLock(long,java.util.concurrent.TimeUnit)>(10L, $stack5);
+
+        if $stack7 == false goto label9;
+
+     label1:
+        result = interfaceinvoke operation.<java.util.concurrent.Callable: java.lang.Object call()>();
+
+     label2:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        goto label9;
+
+     label3:
+        $stack11 := @caughtexception;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void panic(org.h2.mvstore.MVStoreException)>($stack11);
+
+     label4:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        goto label9;
+
+     label5:
+        $stack10 := @caughtexception;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void panic(java.lang.Throwable)>($stack10);
+
+     label6:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        goto label9;
+
+     label7:
+        $stack9 := @caughtexception;
+
+     label8:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void unlockAndCheckPanicCondition()>();
+
+        throw $stack9;
+
+     label9:
+        return result;
+
+        catch org.h2.mvstore.MVStoreException from label1 to label2 with label3;
+        catch java.lang.Throwable from label1 to label2 with label5;
+        catch java.lang.Throwable from label3 to label4 with label7;
+        catch java.lang.Throwable from label5 to label6 with label7;
+        catch java.lang.Throwable from label7 to label8 with label7;
+    }

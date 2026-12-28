@@ -1,0 +1,110 @@
+    private org.h2.command.dml.Call parseCall()
+    {
+        org.h2.expression.function.table.TableFunction $stack17;
+        org.h2.command.dml.Call $stack8;
+        org.h2.message.DbException $stack13;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema $stack19;
+        org.h2.engine.Database $stack18;
+        int index, $stack14;
+        java.lang.String schemaName, name;
+        boolean $stack10, canBeFunction, $stack16, $stack25;
+        org.h2.engine.SessionLocal $stack9;
+        org.h2.expression.function.table.ArrayTableFunction $stack12;
+        org.h2.expression.Expression $stack11;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack8 = new org.h2.command.dml.Call;
+
+        $stack9 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack8.<org.h2.command.dml.Call: void <init>(org.h2.engine.SessionLocal)>($stack9);
+
+        this.<org.h2.command.Parser: org.h2.command.Prepared currentPrepared> = $stack8;
+
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,int)>(75, 105);
+
+        if $stack10 == false goto label1;
+
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.function.table.ArrayTableFunction readTableFunction(int)>(1);
+
+        virtualinvoke $stack8.<org.h2.command.dml.Call: void setTableFunction(org.h2.expression.function.table.TableFunction)>($stack12);
+
+        return $stack8;
+
+     label1:
+        index = this.<org.h2.command.Parser: int tokenIndex>;
+
+        canBeFunction = virtualinvoke this.<org.h2.command.Parser: boolean isIdentifier()>();
+
+     label2:
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack8.<org.h2.command.dml.Call: void setExpression(org.h2.expression.Expression)>($stack11);
+
+     label3:
+        goto label9;
+
+     label4:
+        $stack13 := @caughtexception;
+
+        if canBeFunction == false goto label8;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack14 != 90022 goto label8;
+
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>(index);
+
+        schemaName = null;
+
+        name = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(110);
+
+        if $stack16 == false goto label5;
+
+        schemaName = name;
+
+        name = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(110);
+
+        if $stack25 == false goto label5;
+
+        virtualinvoke this.<org.h2.command.Parser: void checkDatabaseName(java.lang.String)>(schemaName);
+
+        schemaName = name;
+
+        name = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+     label5:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        if schemaName == null goto label6;
+
+        $stack18 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.engine.Database: org.h2.schema.Schema getSchema(java.lang.String)>(schemaName);
+
+        goto label7;
+
+     label6:
+        $stack19 = null;
+
+     label7:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.function.table.TableFunction readTableFunction(java.lang.String,org.h2.schema.Schema)>(name, $stack19);
+
+        virtualinvoke $stack8.<org.h2.command.dml.Call: void setTableFunction(org.h2.expression.function.table.TableFunction)>($stack17);
+
+        return $stack8;
+
+     label8:
+        throw $stack13;
+
+     label9:
+        return $stack8;
+
+        catch org.h2.message.DbException from label2 to label3 with label4;
+    }

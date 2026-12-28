@@ -1,0 +1,86 @@
+    public void throttle()
+    {
+        java.lang.Throwable $stack28;
+        long time, $stack7, $stack10, $stack13, $stack15, $stack16;
+        byte $stack8, $stack17;
+        int $stack6, $stack9, $stack12, $i0;
+        org.h2.engine.SessionLocal$State $stack11, $stack23;
+        org.h2.engine.SessionLocal this;
+        java.lang.InterruptedException $stack30;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        $stack6 = this.<org.h2.engine.SessionLocal: int throttleMs>;
+
+        if $stack6 != 0 goto label1;
+
+        return;
+
+     label1:
+        time = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack7 = this.<org.h2.engine.SessionLocal: long lastThrottleNs>;
+
+        $stack8 = $stack7 cmp 0L;
+
+        if $stack8 == false goto label2;
+
+        $stack15 = this.<org.h2.engine.SessionLocal: long lastThrottleNs>;
+
+        $stack16 = time - $stack15;
+
+        $stack17 = $stack16 cmp 50000000L;
+
+        $i0 = (int) $stack17;
+
+        if $i0 >= 0 goto label2;
+
+        return;
+
+     label2:
+        $stack9 = this.<org.h2.engine.SessionLocal: int throttleMs>;
+
+        $stack10 = staticinvoke <org.h2.util.Utils: long nanoTimePlusMillis(long,int)>(time, $stack9);
+
+        this.<org.h2.engine.SessionLocal: long lastThrottleNs> = $stack10;
+
+        $stack11 = <org.h2.engine.SessionLocal$State: org.h2.engine.SessionLocal$State THROTTLED>;
+
+        $stack23 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$State transitionToState(org.h2.engine.SessionLocal$State,boolean)>($stack11, 0);
+
+     label3:
+        $stack12 = this.<org.h2.engine.SessionLocal: int throttleMs>;
+
+        $stack13 = (long) $stack12;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>($stack13);
+
+     label4:
+        virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$State transitionToState(org.h2.engine.SessionLocal$State,boolean)>($stack23, 0);
+
+        goto label9;
+
+     label5:
+        $stack30 := @caughtexception;
+
+     label6:
+        virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$State transitionToState(org.h2.engine.SessionLocal$State,boolean)>($stack23, 0);
+
+        goto label9;
+
+     label7:
+        $stack28 := @caughtexception;
+
+     label8:
+        virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$State transitionToState(org.h2.engine.SessionLocal$State,boolean)>($stack23, 0);
+
+        throw $stack28;
+
+     label9:
+        return;
+
+        catch java.lang.InterruptedException from label3 to label4 with label5;
+        catch java.lang.Throwable from label3 to label4 with label7;
+        catch java.lang.Throwable from label5 to label6 with label7;
+        catch java.lang.Throwable from label7 to label8 with label7;
+    }

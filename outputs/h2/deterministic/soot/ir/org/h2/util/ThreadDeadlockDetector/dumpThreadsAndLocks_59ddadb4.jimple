@@ -1,0 +1,133 @@
+    private static void dumpThreadsAndLocks(java.lang.String, java.lang.management.ThreadMXBean, long[], java.io.PrintStream)
+    {
+        java.lang.management.ThreadInfo ti;
+        java.lang.Long $stack22, $stack25, $stack28;
+        java.lang.management.ThreadInfo[] $stack43;
+        boolean $stack16;
+        java.io.PrintWriter $stack15;
+        java.util.HashMap $stack17, $stack18, $stack19, tableWaitingForLockMap, tableExclusiveLocksMap, tableSharedLocksMap;
+        long $stack21, $stack24, $stack27;
+        java.util.ArrayList $stack30, $stack31;
+        long[] threadIds;
+        java.lang.StringBuffer $stack20;
+        int $stack46, l12;
+        java.lang.String msg, $stack32;
+        java.io.PrintStream out;
+        java.io.StringWriter $stack14;
+        java.lang.management.LockInfo[] $stack33;
+        java.lang.management.ThreadMXBean threadBean;
+        java.lang.Object $stack23, $stack26, $stack29;
+        org.h2.util.DebuggingThreadLocal $stack36, $stack37, $stack38;
+
+        msg := @parameter0: java.lang.String;
+
+        threadBean := @parameter1: java.lang.management.ThreadMXBean;
+
+        threadIds := @parameter2: long[];
+
+        out := @parameter3: java.io.PrintStream;
+
+        $stack14 = new java.io.StringWriter;
+
+        specialinvoke $stack14.<java.io.StringWriter: void <init>()>();
+
+        $stack15 = new java.io.PrintWriter;
+
+        specialinvoke $stack15.<java.io.PrintWriter: void <init>(java.io.Writer)>($stack14);
+
+        virtualinvoke $stack15.<java.io.PrintWriter: void println(java.lang.String)>(msg);
+
+        $stack16 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>;
+
+        if $stack16 == false goto label1;
+
+        $stack36 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal WAITING_FOR_LOCK>;
+
+        tableWaitingForLockMap = virtualinvoke $stack36.<org.h2.util.DebuggingThreadLocal: java.util.HashMap getSnapshotOfAllThreads()>();
+
+        $stack37 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal EXCLUSIVE_LOCKS>;
+
+        tableExclusiveLocksMap = virtualinvoke $stack37.<org.h2.util.DebuggingThreadLocal: java.util.HashMap getSnapshotOfAllThreads()>();
+
+        $stack38 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal SHARED_LOCKS>;
+
+        tableSharedLocksMap = virtualinvoke $stack38.<org.h2.util.DebuggingThreadLocal: java.util.HashMap getSnapshotOfAllThreads()>();
+
+        goto label2;
+
+     label1:
+        $stack17 = new java.util.HashMap;
+
+        specialinvoke $stack17.<java.util.HashMap: void <init>()>();
+
+        tableWaitingForLockMap = $stack17;
+
+        $stack18 = new java.util.HashMap;
+
+        specialinvoke $stack18.<java.util.HashMap: void <init>()>();
+
+        tableExclusiveLocksMap = $stack18;
+
+        $stack19 = new java.util.HashMap;
+
+        specialinvoke $stack19.<java.util.HashMap: void <init>()>();
+
+        tableSharedLocksMap = $stack19;
+
+     label2:
+        $stack43 = interfaceinvoke threadBean.<java.lang.management.ThreadMXBean: java.lang.management.ThreadInfo[] getThreadInfo(long[],boolean,boolean)>(threadIds, 1, 1);
+
+        $stack46 = lengthof $stack43;
+
+        l12 = 0;
+
+     label3:
+        if l12 >= $stack46 goto label4;
+
+        ti = $stack43[l12];
+
+        staticinvoke <org.h2.util.ThreadDeadlockDetector: void printThreadInfo(java.io.PrintWriter,java.lang.management.ThreadInfo)>($stack15, ti);
+
+        $stack33 = virtualinvoke ti.<java.lang.management.ThreadInfo: java.lang.management.LockInfo[] getLockedSynchronizers()>();
+
+        $stack21 = virtualinvoke ti.<java.lang.management.ThreadInfo: long getThreadId()>();
+
+        $stack22 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack21);
+
+        $stack23 = virtualinvoke tableWaitingForLockMap.<java.util.HashMap: java.lang.Object get(java.lang.Object)>($stack22);
+
+        $stack32 = (java.lang.String) $stack23;
+
+        $stack24 = virtualinvoke ti.<java.lang.management.ThreadInfo: long getThreadId()>();
+
+        $stack25 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack24);
+
+        $stack26 = virtualinvoke tableExclusiveLocksMap.<java.util.HashMap: java.lang.Object get(java.lang.Object)>($stack25);
+
+        $stack31 = (java.util.ArrayList) $stack26;
+
+        $stack27 = virtualinvoke ti.<java.lang.management.ThreadInfo: long getThreadId()>();
+
+        $stack28 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack27);
+
+        $stack29 = virtualinvoke tableSharedLocksMap.<java.util.HashMap: java.lang.Object get(java.lang.Object)>($stack28);
+
+        $stack30 = (java.util.ArrayList) $stack29;
+
+        staticinvoke <org.h2.util.ThreadDeadlockDetector: void printLockInfo(java.io.PrintWriter,java.lang.management.LockInfo[],java.lang.String,java.util.ArrayList,java.util.ArrayList)>($stack15, $stack33, $stack32, $stack31, $stack30);
+
+        l12 = l12 + 1;
+
+        goto label3;
+
+     label4:
+        virtualinvoke $stack15.<java.io.PrintWriter: void flush()>();
+
+        $stack20 = virtualinvoke $stack14.<java.io.StringWriter: java.lang.StringBuffer getBuffer()>();
+
+        virtualinvoke out.<java.io.PrintStream: void println(java.lang.Object)>($stack20);
+
+        virtualinvoke out.<java.io.PrintStream: void flush()>();
+
+        return;
+    }

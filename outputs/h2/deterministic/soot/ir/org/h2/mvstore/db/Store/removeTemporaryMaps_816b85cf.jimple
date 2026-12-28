@@ -1,0 +1,73 @@
+    public void removeTemporaryMaps(java.util.BitSet)
+    {
+        org.h2.mvstore.MVStore $stack5, $stack16, $stack26;
+        int $stack11, $stack12, $stack13, $stack23;
+        java.lang.String mapName;
+        boolean $stack7, $stack9, $stack10, $stack14, $stack17;
+        java.util.Iterator l2;
+        java.util.Set $stack6;
+        org.h2.mvstore.db.Store this;
+        java.lang.Object $stack8;
+        java.util.BitSet objectIds;
+
+        this := @this: org.h2.mvstore.db.Store;
+
+        objectIds := @parameter0: java.util.BitSet;
+
+        $stack5 = this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore>;
+
+        $stack6 = virtualinvoke $stack5.<org.h2.mvstore.MVStore: java.util.Set getMapNames()>();
+
+        l2 = interfaceinvoke $stack6.<java.util.Set: java.util.Iterator iterator()>();
+
+     label1:
+        $stack7 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack7 == false goto label5;
+
+        $stack8 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        mapName = (java.lang.String) $stack8;
+
+        $stack9 = virtualinvoke mapName.<java.lang.String: boolean startsWith(java.lang.String)>("temp.");
+
+        if $stack9 == false goto label2;
+
+        $stack26 = this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack26.<org.h2.mvstore.MVStore: void removeMap(java.lang.String)>(mapName);
+
+        goto label4;
+
+     label2:
+        $stack10 = virtualinvoke mapName.<java.lang.String: boolean startsWith(java.lang.String)>("table.");
+
+        if $stack10 != 0 goto label3;
+
+        $stack17 = virtualinvoke mapName.<java.lang.String: boolean startsWith(java.lang.String)>("index.");
+
+        if $stack17 == false goto label4;
+
+     label3:
+        $stack11 = virtualinvoke mapName.<java.lang.String: int indexOf(int)>(46);
+
+        $stack13 = $stack11 + 1;
+
+        $stack12 = virtualinvoke mapName.<java.lang.String: int length()>();
+
+        $stack23 = staticinvoke <org.h2.util.StringUtils: int parseUInt31(java.lang.String,int,int)>(mapName, $stack13, $stack12);
+
+        $stack14 = virtualinvoke objectIds.<java.util.BitSet: boolean get(int)>($stack23);
+
+        if $stack14 != 0 goto label4;
+
+        $stack16 = this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack16.<org.h2.mvstore.MVStore: void removeMap(java.lang.String)>(mapName);
+
+     label4:
+        goto label1;
+
+     label5:
+        return;
+    }

@@ -1,0 +1,89 @@
+    private long executeUpdateInternal()
+    {
+        java.lang.Throwable $stack17, $stack18;
+        org.h2.command.CommandInterface $stack7, $stack9, $stack13;
+        long $stack10, $stack11;
+        org.h2.result.ResultInterface gk;
+        org.h2.jdbc.JdbcResultSet $stack12;
+        org.h2.engine.Session session;
+        org.h2.result.ResultWithGeneratedKeys result;
+        int id;
+        java.lang.Object $stack8;
+        org.h2.jdbc.JdbcConnection $stack14;
+        org.h2.jdbc.JdbcPreparedStatement this;
+
+        this := @this: org.h2.jdbc.JdbcPreparedStatement;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void closeOldResultSet()>();
+
+        session = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.engine.Session session>;
+
+        virtualinvoke session.<org.h2.engine.Session: void lock()>();
+
+     label1:
+        $stack7 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void setExecutingStatement(org.h2.command.CommandInterface)>($stack7);
+
+        $stack9 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        $stack8 = this.<org.h2.jdbc.JdbcPreparedStatement: java.lang.Object generatedKeysRequest>;
+
+        result = interfaceinvoke $stack9.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>($stack8);
+
+        $stack10 = virtualinvoke result.<org.h2.result.ResultWithGeneratedKeys: long getUpdateCount()>();
+
+        this.<org.h2.jdbc.JdbcPreparedStatement: long updateCount> = $stack10;
+
+        gk = virtualinvoke result.<org.h2.result.ResultWithGeneratedKeys: org.h2.result.ResultInterface getGeneratedKeys()>();
+
+        if gk == null goto label2;
+
+        id = staticinvoke <org.h2.jdbc.JdbcPreparedStatement: int getNextId(int)>(4);
+
+        $stack12 = new org.h2.jdbc.JdbcResultSet;
+
+        $stack14 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.jdbc.JdbcConnection conn>;
+
+        $stack13 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        specialinvoke $stack12.<org.h2.jdbc.JdbcResultSet: void <init>(org.h2.jdbc.JdbcConnection,org.h2.jdbc.JdbcStatement,org.h2.command.CommandInterface,org.h2.result.ResultInterface,int,boolean,boolean,boolean)>($stack14, this, $stack13, gk, id, 1, 0, 0);
+
+        this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.jdbc.JdbcResultSet generatedKeys> = $stack12;
+
+     label2:
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void setExecutingStatement(org.h2.command.CommandInterface)>(null);
+
+        goto label5;
+
+     label3:
+        $stack18 := @caughtexception;
+
+     label4:
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void setExecutingStatement(org.h2.command.CommandInterface)>(null);
+
+        throw $stack18;
+
+     label5:
+        virtualinvoke session.<org.h2.engine.Session: void unlock()>();
+
+        goto label8;
+
+     label6:
+        $stack17 := @caughtexception;
+
+     label7:
+        virtualinvoke session.<org.h2.engine.Session: void unlock()>();
+
+        throw $stack17;
+
+     label8:
+        $stack11 = this.<org.h2.jdbc.JdbcPreparedStatement: long updateCount>;
+
+        return $stack11;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+        catch java.lang.Throwable from label3 to label4 with label3;
+        catch java.lang.Throwable from label1 to label5 with label6;
+        catch java.lang.Throwable from label6 to label7 with label6;
+    }

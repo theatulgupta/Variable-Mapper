@@ -1,0 +1,75 @@
+    private void interpolateElevationsOfInnerNodesForNOuterNodes(int[], int[])
+    {
+        com.graphhopper.storage.BaseGraph $stack15;
+        com.graphhopper.reader.dem.ElevationInterpolator $stack18;
+        int[] outerNodeIds, innerNodeIds;
+        int $stack17, l6, l7, outerNodeId;
+        com.graphhopper.reader.dem.NodeElevationInterpolator this;
+        double lat, lon, ele, $stack21, $stack22, $stack23;
+        com.graphhopper.util.PointList $stack16;
+        com.graphhopper.storage.NodeAccess nodeAccess;
+
+        this := @this: com.graphhopper.reader.dem.NodeElevationInterpolator;
+
+        outerNodeIds := @parameter0: int[];
+
+        innerNodeIds := @parameter1: int[];
+
+        $stack15 = this.<com.graphhopper.reader.dem.NodeElevationInterpolator: com.graphhopper.storage.BaseGraph graph>;
+
+        nodeAccess = virtualinvoke $stack15.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+        $stack16 = new com.graphhopper.util.PointList;
+
+        $stack17 = lengthof outerNodeIds;
+
+        specialinvoke $stack16.<com.graphhopper.util.PointList: void <init>(int,boolean)>($stack17, 1);
+
+        l6 = lengthof outerNodeIds;
+
+        l7 = 0;
+
+     label1:
+        if l7 >= l6 goto label2;
+
+        outerNodeId = outerNodeIds[l7];
+
+        $stack23 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLat(int)>(outerNodeId);
+
+        $stack22 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLon(int)>(outerNodeId);
+
+        $stack21 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getEle(int)>(outerNodeId);
+
+        virtualinvoke $stack16.<com.graphhopper.util.PointList: void add(double,double,double)>($stack23, $stack22, $stack21);
+
+        l7 = l7 + 1;
+
+        goto label1;
+
+     label2:
+        l6 = lengthof innerNodeIds;
+
+        l7 = 0;
+
+     label3:
+        if l7 >= l6 goto label4;
+
+        outerNodeId = innerNodeIds[l7];
+
+        lat = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLat(int)>(outerNodeId);
+
+        lon = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLon(int)>(outerNodeId);
+
+        $stack18 = this.<com.graphhopper.reader.dem.NodeElevationInterpolator: com.graphhopper.reader.dem.ElevationInterpolator elevationInterpolator>;
+
+        ele = virtualinvoke $stack18.<com.graphhopper.reader.dem.ElevationInterpolator: double calculateElevationBasedOnPointList(double,double,com.graphhopper.util.PointList)>(lat, lon, $stack16);
+
+        interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: void setNode(int,double,double,double)>(outerNodeId, lat, lon, ele);
+
+        l7 = l7 + 1;
+
+        goto label3;
+
+     label4:
+        return;
+    }

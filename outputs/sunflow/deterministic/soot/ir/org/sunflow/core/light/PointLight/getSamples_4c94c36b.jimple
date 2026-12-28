@@ -1,0 +1,97 @@
+    public void getSamples(org.sunflow.core.ShadingState)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.math.Point3 $stack5, $stack7, $stack16, $stack17, $stack18, $stack19;
+        org.sunflow.core.light.PointLight this;
+        org.sunflow.core.Ray $u2;
+        org.sunflow.image.Color $stack24, $stack25, $stack26, $stack28;
+        byte $stack10, $stack13;
+        int $i0, $i1;
+        double $stack21, $stack22;
+        org.sunflow.math.Vector3 d, $stack8, $stack11, $u0;
+        float $stack9, $stack12, $stack20, $stack23, scale;
+        org.sunflow.core.LightSample $u1;
+
+        this := @this: org.sunflow.core.light.PointLight;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        $stack5 = this.<org.sunflow.core.light.PointLight: org.sunflow.math.Point3 lightPoint>;
+
+        $stack7 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $u0 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u0.<org.sunflow.math.Vector3: void <init>()>();
+
+        d = staticinvoke <org.sunflow.math.Point3: org.sunflow.math.Vector3 sub(org.sunflow.math.Point3,org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack5, $stack7, $u0);
+
+        $stack8 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        $stack9 = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>(d, $stack8);
+
+        $stack10 = $stack9 cmpl 0.0F;
+
+        $i0 = (int) $stack10;
+
+        if $i0 <= 0 goto label1;
+
+        $stack11 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getGeoNormal()>();
+
+        $stack12 = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>(d, $stack11);
+
+        $stack13 = $stack12 cmpl 0.0F;
+
+        $i1 = (int) $stack13;
+
+        if $i1 <= 0 goto label1;
+
+        $u1 = new org.sunflow.core.LightSample;
+
+        specialinvoke $u1.<org.sunflow.core.LightSample: void <init>()>();
+
+        $u2 = new org.sunflow.core.Ray;
+
+        $stack17 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack16 = this.<org.sunflow.core.light.PointLight: org.sunflow.math.Point3 lightPoint>;
+
+        specialinvoke $u2.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Point3)>($stack17, $stack16);
+
+        virtualinvoke $u1.<org.sunflow.core.LightSample: void setShadowRay(org.sunflow.core.Ray)>($u2);
+
+        $stack18 = this.<org.sunflow.core.light.PointLight: org.sunflow.math.Point3 lightPoint>;
+
+        $stack19 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack20 = virtualinvoke $stack18.<org.sunflow.math.Point3: float distanceToSquared(org.sunflow.math.Point3)>($stack19);
+
+        $stack21 = (double) $stack20;
+
+        $stack22 = 12.566370614359172 * $stack21;
+
+        $stack23 = (float) $stack22;
+
+        scale = 1.0F / $stack23;
+
+        $stack25 = this.<org.sunflow.core.light.PointLight: org.sunflow.image.Color power>;
+
+        $stack24 = this.<org.sunflow.core.light.PointLight: org.sunflow.image.Color power>;
+
+        virtualinvoke $u1.<org.sunflow.core.LightSample: void setRadiance(org.sunflow.image.Color,org.sunflow.image.Color)>($stack25, $stack24);
+
+        $stack26 = virtualinvoke $u1.<org.sunflow.core.LightSample: org.sunflow.image.Color getDiffuseRadiance()>();
+
+        virtualinvoke $stack26.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(scale);
+
+        $stack28 = virtualinvoke $u1.<org.sunflow.core.LightSample: org.sunflow.image.Color getSpecularRadiance()>();
+
+        virtualinvoke $stack28.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(scale);
+
+        virtualinvoke $u1.<org.sunflow.core.LightSample: void traceShadow(org.sunflow.core.ShadingState)>(state);
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void addSample(org.sunflow.core.LightSample)>($u1);
+
+     label1:
+        return;
+    }

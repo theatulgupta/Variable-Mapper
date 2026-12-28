@@ -1,0 +1,418 @@
+    public void setRestrictions(java.util.List, java.util.List)
+    {
+        byte $stack33, $stack85;
+        com.carrotsearch.hppc.IntArrayList $stack35, $stack37, $stack40, $stack87, $stack89, $stack94, $stack109;
+        java.util.stream.Stream $stack22, $stack23;
+        com.carrotsearch.hppc.procedures.IntProcedure $stack58, $stack80, $stack125;
+        long $stack32, $stack84, key;
+        java.lang.String $stack133;
+        com.graphhopper.routing.ev.BooleanEncodedValue turnRestrictionEnc_1, $stack105, turnRestrictionEnc_2, key#32;
+        com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction restriction;
+        com.carrotsearch.hppc.LongIntMap $r0, $r1, $r6, $r8;
+        com.carrotsearch.hppc.IntObjectScatterMap $u2;
+        com.graphhopper.routing.util.parsers.RestrictionSetter this;
+        boolean $stack51, $stack77, $stack96, $stack98, $stack107, $stack103;
+        com.carrotsearch.hppc.IntScatterSet $u3, $u4, $u5;
+        com.graphhopper.util.EdgeIteratorState $stack42, artificialEdgeState, $stack106;
+        java.util.List restrictions, encBits, internalRestrictions, $stack43, $stack47, $stack71, $stack73, $stack102;
+        com.graphhopper.storage.BaseGraph $stack41, $stack97, $stack104;
+        java.util.function.Function $stack21;
+        com.graphhopper.util.BitUtil $stack95;
+        int $stack19, $stack20, $stack26, $stack29, $stack36, $stack38, $stack39, $stack44, $stack54, $stack56, $stack62, $stack64, $stack67, $stack69, $stack72, $stack88, $stack90, $stack91, viaEdge, artificialEdge, $stack131, $stack132, i, incomingEdge, j, viaEdgeKey, artificialEdgeKey, key#36, $i0, $i1;
+        java.util.Iterator $stack129;
+        com.carrotsearch.hppc.IntSet $stack55, $stack59, artificialEdges, incomingEdge#29, j#30, $r4;
+        java.lang.IllegalArgumentException $u0;
+        com.carrotsearch.hppc.LongIntScatterMap $u1;
+        com.carrotsearch.hppc.IntObjectMap $r2, $r3, $r5, $r7, $r9, $r10, $r11;
+        com.carrotsearch.hppc.BitSet $stack31, $stack50, $stack76, $stack83;
+        com.carrotsearch.hppc.procedures.LongIntProcedure $stack27;
+        java.lang.Object $stack30, $stack34, $stack48, $stack49, $stack57, $stack63, $stack68, $stack74, $stack75, $stack82, $stack86, $stack122, $stack124;
+
+        this := @this: com.graphhopper.routing.util.parsers.RestrictionSetter;
+
+        restrictions := @parameter0: java.util.List;
+
+        encBits := @parameter1: java.util.List;
+
+        $stack20 = interfaceinvoke restrictions.<java.util.List: int size()>();
+
+        $stack19 = interfaceinvoke encBits.<java.util.List: int size()>();
+
+        if $stack20 == $stack19 goto label01;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        $stack132 = interfaceinvoke encBits.<java.util.List: int size()>();
+
+        $stack131 = interfaceinvoke restrictions.<java.util.List: int size()>();
+
+        $stack133 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack132, $stack131) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("There must be as many encBits as restrictions. Got: \u0001 and \u0001");
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack133);
+
+        throw $u0;
+
+     label01:
+        $stack22 = interfaceinvoke restrictions.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack21 = staticinvoke <com.graphhopper.routing.util.parsers.RestrictionSetter$convertToInternal__142: java.util.function.Function bootstrap$(com.graphhopper.routing.util.parsers.RestrictionSetter)>(this);
+
+        $stack23 = interfaceinvoke $stack22.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack21);
+
+        internalRestrictions = interfaceinvoke $stack23.<java.util.stream.Stream: java.util.List toList()>();
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.RestrictionSetter: void disableRedundantRestrictions(java.util.List,java.util.List)>(internalRestrictions, encBits);
+
+        $u1 = new com.carrotsearch.hppc.LongIntScatterMap;
+
+        specialinvoke $u1.<com.carrotsearch.hppc.LongIntScatterMap: void <init>()>();
+
+        $u2 = new com.carrotsearch.hppc.IntObjectScatterMap;
+
+        specialinvoke $u2.<com.carrotsearch.hppc.IntObjectScatterMap: void <init>()>();
+
+        i = 0;
+
+     label02:
+        $stack26 = interfaceinvoke internalRestrictions.<java.util.List: int size()>();
+
+        if i >= $stack26 goto label14;
+
+        $stack82 = interfaceinvoke encBits.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack83 = (com.carrotsearch.hppc.BitSet) $stack82;
+
+        $stack84 = virtualinvoke $stack83.<com.carrotsearch.hppc.BitSet: long cardinality()>();
+
+        $stack85 = $stack84 cmp 1L;
+
+        $i0 = (int) $stack85;
+
+        if $i0 >= 0 goto label03;
+
+        goto label13;
+
+     label03:
+        $stack86 = interfaceinvoke internalRestrictions.<java.util.List: java.lang.Object get(int)>(i);
+
+        restriction = (com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction) $stack86;
+
+        $stack87 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: com.carrotsearch.hppc.IntArrayList getEdgeKeys()>();
+
+        $stack88 = virtualinvoke $stack87.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        if $stack88 >= 3 goto label04;
+
+        goto label13;
+
+     label04:
+        incomingEdge = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: int getFromEdge()>();
+
+        j = 1;
+
+     label05:
+        $stack89 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: com.carrotsearch.hppc.IntArrayList getEdgeKeys()>();
+
+        $stack90 = virtualinvoke $stack89.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack91 = $stack90 - 1;
+
+        if j >= $stack91 goto label13;
+
+        $stack94 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: com.carrotsearch.hppc.IntArrayList getEdgeKeys()>();
+
+        viaEdgeKey = virtualinvoke $stack94.<com.carrotsearch.hppc.IntArrayList: int get(int)>(j);
+
+        $stack95 = <com.graphhopper.util.BitUtil: com.graphhopper.util.BitUtil LITTLE>;
+
+        key = virtualinvoke $stack95.<com.graphhopper.util.BitUtil: long toLong(int,int)>(incomingEdge, viaEdgeKey);
+
+        $r0 = (com.carrotsearch.hppc.LongIntMap) $u1;
+
+        $stack96 = interfaceinvoke $r0.<com.carrotsearch.hppc.LongIntMap: boolean containsKey(long)>(key);
+
+        if $stack96 == false goto label06;
+
+        $r1 = (com.carrotsearch.hppc.LongIntMap) $u1;
+
+        artificialEdgeKey = interfaceinvoke $r1.<com.carrotsearch.hppc.LongIntMap: int get(long)>(key);
+
+        goto label12;
+
+     label06:
+        viaEdge = staticinvoke <com.graphhopper.util.GHUtility: int getEdgeFromEdgeKey(int)>(viaEdgeKey);
+
+        $stack97 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        artificialEdgeState = virtualinvoke $stack97.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.EdgeIteratorState copyEdge(int,boolean)>(viaEdge, 1);
+
+        artificialEdge = interfaceinvoke artificialEdgeState.<com.graphhopper.util.EdgeIteratorState: int getEdge()>();
+
+        $r2 = (com.carrotsearch.hppc.IntObjectMap) $u2;
+
+        $stack98 = interfaceinvoke $r2.<com.carrotsearch.hppc.IntObjectMap: boolean containsKey(int)>(viaEdge);
+
+        if $stack98 == false goto label07;
+
+        $r3 = (com.carrotsearch.hppc.IntObjectMap) $u2;
+
+        $stack124 = interfaceinvoke $r3.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object get(int)>(viaEdge);
+
+        artificialEdges = (com.carrotsearch.hppc.IntSet) $stack124;
+
+        $stack125 = staticinvoke <com.graphhopper.routing.util.parsers.RestrictionSetter$lambda_setRestrictions_0__146: com.carrotsearch.hppc.procedures.IntProcedure bootstrap$(com.graphhopper.routing.util.parsers.RestrictionSetter,com.graphhopper.util.EdgeIteratorState)>(this, artificialEdgeState);
+
+        interfaceinvoke artificialEdges.<com.carrotsearch.hppc.IntSet: com.carrotsearch.hppc.procedures.IntProcedure forEach(com.carrotsearch.hppc.procedures.IntProcedure)>($stack125);
+
+        interfaceinvoke artificialEdges.<com.carrotsearch.hppc.IntSet: boolean add(int)>(artificialEdge);
+
+        goto label08;
+
+     label07:
+        $u3 = new com.carrotsearch.hppc.IntScatterSet;
+
+        specialinvoke $u3.<com.carrotsearch.hppc.IntScatterSet: void <init>()>();
+
+        $r4 = (com.carrotsearch.hppc.IntSet) $u3;
+
+        interfaceinvoke $r4.<com.carrotsearch.hppc.IntSet: boolean add(int)>(artificialEdge);
+
+        $r5 = (com.carrotsearch.hppc.IntObjectMap) $u2;
+
+        interfaceinvoke $r5.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object put(int,java.lang.Object)>(viaEdge, $u3);
+
+     label08:
+        $stack102 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: java.util.List turnRestrictionEncs>;
+
+        $stack129 = interfaceinvoke $stack102.<java.util.List: java.util.Iterator iterator()>();
+
+     label09:
+        $stack103 = interfaceinvoke $stack129.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack103 == false goto label10;
+
+        $stack122 = interfaceinvoke $stack129.<java.util.Iterator: java.lang.Object next()>();
+
+        turnRestrictionEnc_2 = (com.graphhopper.routing.ev.BooleanEncodedValue) $stack122;
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.RestrictionSetter: void restrictTurnsBetweenEdges(com.graphhopper.routing.ev.BooleanEncodedValue,com.graphhopper.util.EdgeIteratorState,int)>(turnRestrictionEnc_2, artificialEdgeState, viaEdge);
+
+        goto label09;
+
+     label10:
+        artificialEdgeKey = interfaceinvoke artificialEdgeState.<com.graphhopper.util.EdgeIteratorState: int getEdgeKey()>();
+
+        $stack104 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack106 = virtualinvoke $stack104.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.EdgeIteratorState getEdgeIteratorStateForKey(int)>(viaEdgeKey);
+
+        $stack105 = <com.graphhopper.util.EdgeIteratorState: com.graphhopper.routing.ev.BooleanEncodedValue REVERSE_STATE>;
+
+        $stack107 = interfaceinvoke $stack106.<com.graphhopper.util.EdgeIteratorState: boolean get(com.graphhopper.routing.ev.BooleanEncodedValue)>($stack105);
+
+        if $stack107 == false goto label11;
+
+        artificialEdgeKey = staticinvoke <com.graphhopper.util.GHUtility: int reverseEdgeKey(int)>(artificialEdgeKey);
+
+     label11:
+        $r6 = (com.carrotsearch.hppc.LongIntMap) $u1;
+
+        interfaceinvoke $r6.<com.carrotsearch.hppc.LongIntMap: int put(long,int)>(key, artificialEdgeKey);
+
+     label12:
+        $stack109 = restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: com.carrotsearch.hppc.IntArrayList actualEdgeKeys>;
+
+        virtualinvoke $stack109.<com.carrotsearch.hppc.IntArrayList: int set(int,int)>(j, artificialEdgeKey);
+
+        incomingEdge = staticinvoke <com.graphhopper.util.GHUtility: int getEdgeFromEdgeKey(int)>(artificialEdgeKey);
+
+        j = j + 1;
+
+        goto label05;
+
+     label13:
+        i = i + 1;
+
+        goto label02;
+
+     label14:
+        $r7 = (com.carrotsearch.hppc.IntObjectMap) $u2;
+
+        $stack27 = staticinvoke <com.graphhopper.routing.util.parsers.RestrictionSetter$lambda_setRestrictions_2__143: com.carrotsearch.hppc.procedures.LongIntProcedure bootstrap$(com.graphhopper.routing.util.parsers.RestrictionSetter,com.carrotsearch.hppc.IntObjectMap)>(this, $r7);
+
+        $r8 = (com.carrotsearch.hppc.LongIntMap) $u1;
+
+        interfaceinvoke $r8.<com.carrotsearch.hppc.LongIntMap: com.carrotsearch.hppc.procedures.LongIntProcedure forEach(com.carrotsearch.hppc.procedures.LongIntProcedure)>($stack27);
+
+        i = 0;
+
+     label15:
+        $stack29 = interfaceinvoke internalRestrictions.<java.util.List: int size()>();
+
+        if i >= $stack29 goto label24;
+
+        $stack30 = interfaceinvoke encBits.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack31 = (com.carrotsearch.hppc.BitSet) $stack30;
+
+        $stack32 = virtualinvoke $stack31.<com.carrotsearch.hppc.BitSet: long cardinality()>();
+
+        $stack33 = $stack32 cmp 1L;
+
+        $i1 = (int) $stack33;
+
+        if $i1 >= 0 goto label16;
+
+        goto label23;
+
+     label16:
+        $stack34 = interfaceinvoke internalRestrictions.<java.util.List: java.lang.Object get(int)>(i);
+
+        restriction = (com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction) $stack34;
+
+        $stack35 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: com.carrotsearch.hppc.IntArrayList getEdgeKeys()>();
+
+        $stack36 = virtualinvoke $stack35.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        if $stack36 >= 3 goto label20;
+
+        $stack62 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: int getFromEdge()>();
+
+        $u4 = new com.carrotsearch.hppc.IntScatterSet;
+
+        specialinvoke $u4.<com.carrotsearch.hppc.IntScatterSet: void <init>()>();
+
+        $r9 = (com.carrotsearch.hppc.IntObjectMap) $u2;
+
+        $stack63 = interfaceinvoke $r9.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object getOrDefault(int,java.lang.Object)>($stack62, $u4);
+
+        incomingEdge#29 = (com.carrotsearch.hppc.IntSet) $stack63;
+
+        $stack64 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: int getFromEdge()>();
+
+        interfaceinvoke incomingEdge#29.<com.carrotsearch.hppc.IntSet: boolean add(int)>($stack64);
+
+        $stack67 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: int getToEdge()>();
+
+        $u5 = new com.carrotsearch.hppc.IntScatterSet;
+
+        specialinvoke $u5.<com.carrotsearch.hppc.IntScatterSet: void <init>()>();
+
+        $r10 = (com.carrotsearch.hppc.IntObjectMap) $u2;
+
+        $stack68 = interfaceinvoke $r10.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object getOrDefault(int,java.lang.Object)>($stack67, $u5);
+
+        j#30 = (com.carrotsearch.hppc.IntSet) $stack68;
+
+        $stack69 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: int getToEdge()>();
+
+        interfaceinvoke j#30.<com.carrotsearch.hppc.IntSet: boolean add(int)>($stack69);
+
+        viaEdgeKey = 0;
+
+     label17:
+        $stack71 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: java.util.List turnRestrictionEncs>;
+
+        $stack72 = interfaceinvoke $stack71.<java.util.List: int size()>();
+
+        if viaEdgeKey >= $stack72 goto label19;
+
+        $stack73 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: java.util.List turnRestrictionEncs>;
+
+        $stack74 = interfaceinvoke $stack73.<java.util.List: java.lang.Object get(int)>(viaEdgeKey);
+
+        key#32 = (com.graphhopper.routing.ev.BooleanEncodedValue) $stack74;
+
+        $stack75 = interfaceinvoke encBits.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack76 = (com.carrotsearch.hppc.BitSet) $stack75;
+
+        $stack77 = virtualinvoke $stack76.<com.carrotsearch.hppc.BitSet: boolean get(int)>(viaEdgeKey);
+
+        if $stack77 == false goto label18;
+
+        $stack80 = staticinvoke <com.graphhopper.routing.util.parsers.RestrictionSetter$lambda_setRestrictions_4__145: com.carrotsearch.hppc.procedures.IntProcedure bootstrap$(com.graphhopper.routing.util.parsers.RestrictionSetter,com.carrotsearch.hppc.IntSet,com.graphhopper.routing.ev.BooleanEncodedValue,com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction)>(this, j#30, key#32, restriction);
+
+        interfaceinvoke incomingEdge#29.<com.carrotsearch.hppc.IntSet: com.carrotsearch.hppc.procedures.IntProcedure forEach(com.carrotsearch.hppc.procedures.IntProcedure)>($stack80);
+
+     label18:
+        viaEdgeKey = viaEdgeKey + 1;
+
+        goto label17;
+
+     label19:
+        goto label23;
+
+     label20:
+        $stack40 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: com.carrotsearch.hppc.IntArrayList getActualEdgeKeys()>();
+
+        $stack37 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: com.carrotsearch.hppc.IntArrayList getActualEdgeKeys()>();
+
+        $stack38 = virtualinvoke $stack37.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack39 = $stack38 - 2;
+
+        incomingEdge = virtualinvoke $stack40.<com.carrotsearch.hppc.IntArrayList: int get(int)>($stack39);
+
+        j = staticinvoke <com.graphhopper.util.GHUtility: int getEdgeFromEdgeKey(int)>(incomingEdge);
+
+        $stack41 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack42 = virtualinvoke $stack41.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.EdgeIteratorState getEdgeIteratorStateForKey(int)>(incomingEdge);
+
+        viaEdgeKey = interfaceinvoke $stack42.<com.graphhopper.util.EdgeIteratorState: int getAdjNode()>();
+
+        key#36 = 0;
+
+     label21:
+        $stack43 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: java.util.List turnRestrictionEncs>;
+
+        $stack44 = interfaceinvoke $stack43.<java.util.List: int size()>();
+
+        if key#36 >= $stack44 goto label23;
+
+        $stack47 = this.<com.graphhopper.routing.util.parsers.RestrictionSetter: java.util.List turnRestrictionEncs>;
+
+        $stack48 = interfaceinvoke $stack47.<java.util.List: java.lang.Object get(int)>(key#36);
+
+        turnRestrictionEnc_1 = (com.graphhopper.routing.ev.BooleanEncodedValue) $stack48;
+
+        $stack49 = interfaceinvoke encBits.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack50 = (com.carrotsearch.hppc.BitSet) $stack49;
+
+        $stack51 = virtualinvoke $stack50.<com.carrotsearch.hppc.BitSet: boolean get(int)>(key#36);
+
+        if $stack51 == false goto label22;
+
+        $stack54 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: int getToEdge()>();
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.RestrictionSetter: void restrictTurn(com.graphhopper.routing.ev.BooleanEncodedValue,int,int,int)>(turnRestrictionEnc_1, j, viaEdgeKey, $stack54);
+
+        $stack56 = virtualinvoke restriction.<com.graphhopper.routing.util.parsers.RestrictionSetter$InternalRestriction: int getToEdge()>();
+
+        $stack55 = <com.graphhopper.routing.util.parsers.RestrictionSetter: com.carrotsearch.hppc.IntSet EMPTY_SET>;
+
+        $r11 = (com.carrotsearch.hppc.IntObjectMap) $u2;
+
+        $stack57 = interfaceinvoke $r11.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object getOrDefault(int,java.lang.Object)>($stack56, $stack55);
+
+        $stack59 = (com.carrotsearch.hppc.IntSet) $stack57;
+
+        $stack58 = staticinvoke <com.graphhopper.routing.util.parsers.RestrictionSetter$lambda_setRestrictions_5__144: com.carrotsearch.hppc.procedures.IntProcedure bootstrap$(com.graphhopper.routing.util.parsers.RestrictionSetter,com.graphhopper.routing.ev.BooleanEncodedValue,int,int)>(this, turnRestrictionEnc_1, j, viaEdgeKey);
+
+        interfaceinvoke $stack59.<com.carrotsearch.hppc.IntSet: com.carrotsearch.hppc.procedures.IntProcedure forEach(com.carrotsearch.hppc.procedures.IntProcedure)>($stack58);
+
+     label22:
+        key#36 = key#36 + 1;
+
+        goto label21;
+
+     label23:
+        i = i + 1;
+
+        goto label15;
+
+     label24:
+        return;
+    }

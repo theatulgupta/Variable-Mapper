@@ -1,0 +1,105 @@
+    public static void lambda$startWriter$0(java.io.PipedWriter, java.sql.Statement)
+    {
+        java.lang.Throwable $stack13, $stack14, $stack16, $stack17;
+        java.lang.IllegalStateException $stack12;
+        java.io.PipedWriter pipeWriter;
+        java.lang.Exception $stack11;
+        java.sql.ResultSet rs;
+        java.sql.Statement statSource;
+        java.lang.String $stack8, $stack9;
+        boolean $stack6;
+
+        pipeWriter := @parameter0: java.io.PipedWriter;
+
+        statSource := @parameter1: java.sql.Statement;
+
+     label01:
+        rs = interfaceinvoke statSource.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("SCRIPT");
+
+     label02:
+        $stack6 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack6 == false goto label03;
+
+        $stack8 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(int)>(1);
+
+        $stack9 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack8) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\n");
+
+        virtualinvoke pipeWriter.<java.io.PipedWriter: void write(java.lang.String)>($stack9);
+
+        goto label02;
+
+     label03:
+        if rs == null goto label09;
+
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack17 := @caughtexception;
+
+        if rs == null goto label08;
+
+     label05:
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack16 := @caughtexception;
+
+        virtualinvoke $stack17.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack16);
+
+     label08:
+        throw $stack17;
+
+     label09:
+        if pipeWriter == null goto label15;
+
+        virtualinvoke pipeWriter.<java.io.PipedWriter: void close()>();
+
+        goto label15;
+
+     label10:
+        $stack14 := @caughtexception;
+
+        if pipeWriter == null goto label14;
+
+     label11:
+        virtualinvoke pipeWriter.<java.io.PipedWriter: void close()>();
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack13 := @caughtexception;
+
+        virtualinvoke $stack14.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack13);
+
+     label14:
+        throw $stack14;
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack11 := @caughtexception;
+
+        $stack12 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack12.<java.lang.IllegalStateException: void <init>(java.lang.String,java.lang.Throwable)>("Producing script from the source DB is failing.", $stack11);
+
+        throw $stack12;
+
+     label17:
+        return;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.lang.Throwable from label01 to label09 with label10;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.sql.SQLException from label01 to label15 with label16;
+        catch java.io.IOException from label01 to label15 with label16;
+    }

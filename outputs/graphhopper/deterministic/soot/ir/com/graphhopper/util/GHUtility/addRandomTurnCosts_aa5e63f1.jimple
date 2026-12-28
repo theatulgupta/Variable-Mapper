@@ -1,0 +1,141 @@
+    public static void addRandomTurnCosts(com.graphhopper.storage.Graph, long, com.graphhopper.routing.ev.BooleanEncodedValue, com.graphhopper.routing.ev.DecimalEncodedValue, int, com.graphhopper.storage.TurnCostStorage)
+    {
+        java.util.Random $u0;
+        com.graphhopper.util.EdgeExplorer $stack51, $stack54;
+        byte $stack26, $stack35, $stack38;
+        com.graphhopper.routing.ev.DecimalEncodedValue turnCostEnc;
+        boolean $stack29, $stack30;
+        com.graphhopper.util.EdgeIterator inIter, outIter;
+        com.graphhopper.routing.util.EdgeFilter $stack22, $stack23;
+        long seed;
+        int $stack32, $stack33, maxTurnCost, $stack41, $stack42, node, $stack24, $i0, $i1, $i2;
+        com.graphhopper.storage.Graph graph;
+        double $stack25, $stack34, $stack37, $stack39, $stack40, $stack43;
+        com.graphhopper.routing.ev.BooleanEncodedValue accessEnc;
+        com.graphhopper.storage.TurnCostStorage turnCostStorage;
+
+        graph := @parameter0: com.graphhopper.storage.Graph;
+
+        seed := @parameter1: long;
+
+        accessEnc := @parameter2: com.graphhopper.routing.ev.BooleanEncodedValue;
+
+        turnCostEnc := @parameter3: com.graphhopper.routing.ev.DecimalEncodedValue;
+
+        maxTurnCost := @parameter4: int;
+
+        turnCostStorage := @parameter5: com.graphhopper.storage.TurnCostStorage;
+
+        $u0 = new java.util.Random;
+
+        specialinvoke $u0.<java.util.Random: void <init>(long)>(seed);
+
+        if accessEnc != null goto label01;
+
+        $stack22 = staticinvoke <com.graphhopper.util.GHUtility$lambda_addRandomTurnCosts_0__56: com.graphhopper.routing.util.EdgeFilter bootstrap$()>();
+
+        goto label02;
+
+     label01:
+        $stack22 = staticinvoke <com.graphhopper.routing.util.AccessFilter: com.graphhopper.routing.util.AccessFilter inEdges(com.graphhopper.routing.ev.BooleanEncodedValue)>(accessEnc);
+
+     label02:
+        $stack54 = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.util.EdgeExplorer createEdgeExplorer(com.graphhopper.routing.util.EdgeFilter)>($stack22);
+
+        if accessEnc != null goto label03;
+
+        $stack23 = staticinvoke <com.graphhopper.util.GHUtility$lambda_addRandomTurnCosts_1__55: com.graphhopper.routing.util.EdgeFilter bootstrap$()>();
+
+        goto label04;
+
+     label03:
+        $stack23 = staticinvoke <com.graphhopper.routing.util.AccessFilter: com.graphhopper.routing.util.AccessFilter outEdges(com.graphhopper.routing.ev.BooleanEncodedValue)>(accessEnc);
+
+     label04:
+        $stack51 = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.util.EdgeExplorer createEdgeExplorer(com.graphhopper.routing.util.EdgeFilter)>($stack23);
+
+        node = 0;
+
+     label05:
+        $stack24 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getNodes()>();
+
+        if node >= $stack24 goto label13;
+
+        $stack25 = virtualinvoke $u0.<java.util.Random: double nextDouble()>();
+
+        $stack26 = $stack25 cmpg 0.3;
+
+        $i0 = (int) $stack26;
+
+        if $i0 >= 0 goto label12;
+
+        inIter = interfaceinvoke $stack54.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(node);
+
+     label06:
+        $stack29 = interfaceinvoke inIter.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack29 == false goto label12;
+
+        outIter = interfaceinvoke $stack51.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(node);
+
+     label07:
+        $stack30 = interfaceinvoke outIter.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack30 == false goto label11;
+
+        $stack33 = interfaceinvoke inIter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack32 = interfaceinvoke outIter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        if $stack33 != $stack32 goto label08;
+
+        goto label07;
+
+     label08:
+        $stack34 = virtualinvoke $u0.<java.util.Random: double nextDouble()>();
+
+        $stack35 = $stack34 cmpg 0.6;
+
+        $i1 = (int) $stack35;
+
+        if $i1 >= 0 goto label07;
+
+        $stack37 = virtualinvoke $u0.<java.util.Random: double nextDouble()>();
+
+        $stack38 = $stack37 cmpg 0.1;
+
+        $i2 = (int) $stack38;
+
+        if $i2 >= 0 goto label09;
+
+        $stack43 = #Infinity;
+
+        goto label10;
+
+     label09:
+        $stack40 = virtualinvoke $u0.<java.util.Random: double nextDouble()>();
+
+        $stack39 = (double) maxTurnCost;
+
+        $stack43 = $stack40 * $stack39;
+
+     label10:
+        $stack42 = interfaceinvoke inIter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack41 = interfaceinvoke outIter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        virtualinvoke turnCostStorage.<com.graphhopper.storage.TurnCostStorage: void set(com.graphhopper.routing.ev.DecimalEncodedValue,int,int,int,double)>(turnCostEnc, $stack42, node, $stack41, $stack43);
+
+        goto label07;
+
+     label11:
+        goto label06;
+
+     label12:
+        node = node + 1;
+
+        goto label05;
+
+     label13:
+        return;
+    }

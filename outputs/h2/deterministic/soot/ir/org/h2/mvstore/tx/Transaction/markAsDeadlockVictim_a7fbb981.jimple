@@ -1,0 +1,36 @@
+    private boolean markAsDeadlockVictim()
+    {
+        long $stack7, $stack8, $stack11;
+        org.h2.mvstore.tx.Transaction this;
+        java.util.concurrent.atomic.AtomicLong $stack3, $stack5;
+        int $stack4;
+        boolean $stack6, $stack9;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+     label1:
+        $stack3 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack11 = virtualinvoke $stack3.<java.util.concurrent.atomic.AtomicLong: long get()>();
+
+        $stack4 = staticinvoke <org.h2.mvstore.tx.Transaction: int getStatus(long)>($stack11);
+
+        if $stack4 == 1 goto label2;
+
+        return 0;
+
+     label2:
+        $stack5 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack7 = staticinvoke <org.h2.mvstore.tx.Transaction: long getLogId(long)>($stack11);
+
+        $stack6 = staticinvoke <org.h2.mvstore.tx.Transaction: boolean hasRollback(long)>($stack11);
+
+        $stack8 = staticinvoke <org.h2.mvstore.tx.Transaction: long composeState(int,long,boolean)>(4, $stack7, $stack6);
+
+        $stack9 = virtualinvoke $stack5.<java.util.concurrent.atomic.AtomicLong: boolean compareAndSet(long,long)>($stack11, $stack8);
+
+        if $stack9 == false goto label1;
+
+        return 1;
+    }

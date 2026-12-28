@@ -1,0 +1,75 @@
+    private void optimizeExpressionsAndPreserveAliases()
+    {
+        org.h2.command.query.Select this;
+        java.util.ArrayList $stack5, $stack7, $stack11;
+        int $stack6, $stack9, i;
+        java.lang.String alias, $stack18;
+        org.h2.expression.Alias $stack23;
+        boolean $stack19;
+        org.h2.engine.SessionLocal $stack10, $stack15, $stack16, $stack17;
+        java.lang.Object $stack8;
+        org.h2.expression.Expression original, optimized;
+
+        this := @this: org.h2.command.query.Select;
+
+        i = 0;
+
+     label1:
+        $stack5 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack6 = virtualinvoke $stack5.<java.util.ArrayList: int size()>();
+
+        if i >= $stack6 goto label5;
+
+        $stack7 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        original = (org.h2.expression.Expression) $stack8;
+
+        $stack9 = this.<org.h2.command.query.Select: int visibleColumnCount>;
+
+        if i >= $stack9 goto label3;
+
+        $stack15 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        alias = virtualinvoke original.<org.h2.expression.Expression: java.lang.String getAlias(org.h2.engine.SessionLocal,int)>($stack15, i);
+
+        $stack16 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        optimized = virtualinvoke original.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack16);
+
+        $stack17 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        $stack18 = virtualinvoke optimized.<org.h2.expression.Expression: java.lang.String getAlias(org.h2.engine.SessionLocal,int)>($stack17, i);
+
+        $stack19 = virtualinvoke $stack18.<java.lang.String: boolean equals(java.lang.Object)>(alias);
+
+        if $stack19 != 0 goto label2;
+
+        $stack23 = new org.h2.expression.Alias;
+
+        specialinvoke $stack23.<org.h2.expression.Alias: void <init>(org.h2.expression.Expression,java.lang.String,boolean)>(optimized, alias, 1);
+
+        optimized = $stack23;
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack10 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        optimized = virtualinvoke original.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack10);
+
+     label4:
+        $stack11 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        virtualinvoke $stack11.<java.util.ArrayList: java.lang.Object set(int,java.lang.Object)>(i, optimized);
+
+        i = i + 1;
+
+        goto label1;
+
+     label5:
+        return;
+    }

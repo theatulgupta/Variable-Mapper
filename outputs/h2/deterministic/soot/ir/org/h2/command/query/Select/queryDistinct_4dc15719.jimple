@@ -1,0 +1,158 @@
+    private void queryDistinct(org.h2.result.ResultTarget, long, long, boolean, boolean)
+    {
+        org.h2.index.Index $stack54;
+        byte $stack17, $stack25, $stack28, $stack39, $stack49, $stack62;
+        boolean quickOffset, withTies, $stack60, $stack24;
+        org.h2.result.ResultTarget result;
+        org.h2.result.SortOrder $stack27;
+        org.h2.engine.SessionLocal $stack23;
+        org.h2.index.Cursor $stack37;
+        org.h2.command.query.Select this;
+        long offset, limitRows, rowNumber, $stack22;
+        org.h2.table.TableFilter $stack18, $stack21;
+        org.h2.result.RowFactory $stack43;
+        org.h2.table.Column $stack20;
+        int $stack40, $stack58, $i0, $i1, $i2, $i3, $i4, $i5;
+        org.h2.result.SearchRow found, first;
+        org.h2.value.Value value;
+        org.h2.value.Value[] $stack26;
+        org.h2.table.Column[] $stack19;
+
+        this := @this: org.h2.command.query.Select;
+
+        result := @parameter0: org.h2.result.ResultTarget;
+
+        offset := @parameter1: long;
+
+        limitRows := @parameter2: long;
+
+        withTies := @parameter3: boolean;
+
+        quickOffset := @parameter4: boolean;
+
+        $stack17 = limitRows cmp 0L;
+
+        $i0 = (int) $stack17;
+
+        if $i0 <= 0 goto label1;
+
+        $stack49 = offset cmp 0L;
+
+        $i1 = (int) $stack49;
+
+        if $i1 <= 0 goto label1;
+
+        limitRows = limitRows + offset;
+
+        $stack62 = limitRows cmp 0L;
+
+        $i2 = (int) $stack62;
+
+        if $i2 >= 0 goto label1;
+
+        limitRows = 9223372036854775807L;
+
+     label1:
+        rowNumber = 0L;
+
+        virtualinvoke this.<org.h2.command.query.Select: void setCurrentRowNumber(long)>(0L);
+
+        $stack18 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack54 = virtualinvoke $stack18.<org.h2.table.TableFilter: org.h2.index.Index getIndex()>();
+
+        first = null;
+
+        $stack19 = virtualinvoke $stack54.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+        $stack20 = $stack19[0];
+
+        $stack58 = virtualinvoke $stack20.<org.h2.table.Column: int getColumnId()>();
+
+        $stack21 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack60 = virtualinvoke $stack21.<org.h2.table.TableFilter: boolean isIndexReverse()>();
+
+        if quickOffset != 0 goto label2;
+
+        offset = 0L;
+
+     label2:
+        $stack22 = rowNumber + 1L;
+
+        rowNumber = $stack22;
+
+        virtualinvoke this.<org.h2.command.query.Select: void setCurrentRowNumber(long)>($stack22);
+
+        $stack23 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        $stack37 = virtualinvoke $stack54.<org.h2.index.Index: org.h2.index.Cursor findNext(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>($stack23, first, null, $stack60);
+
+        $stack24 = interfaceinvoke $stack37.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack24 != 0 goto label3;
+
+        goto label8;
+
+     label3:
+        found = interfaceinvoke $stack37.<org.h2.index.Cursor: org.h2.result.SearchRow getSearchRow()>();
+
+        value = virtualinvoke found.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>($stack58);
+
+        if first != null goto label4;
+
+        $stack43 = virtualinvoke $stack54.<org.h2.index.Index: org.h2.result.RowFactory getRowFactory()>();
+
+        first = virtualinvoke $stack43.<org.h2.result.RowFactory: org.h2.result.SearchRow createRow()>();
+
+     label4:
+        virtualinvoke first.<org.h2.result.SearchRow: void setValue(int,org.h2.value.Value)>($stack58, value);
+
+        $stack25 = offset cmp 0L;
+
+        $i3 = (int) $stack25;
+
+        if $i3 <= 0 goto label5;
+
+        offset = offset - 1L;
+
+        goto label2;
+
+     label5:
+        $stack26 = newarray (org.h2.value.Value)[1];
+
+        $stack26[0] = value;
+
+        interfaceinvoke result.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack26);
+
+        $stack27 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        if $stack27 == null goto label6;
+
+        $stack40 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack40 != 2147483647 goto label7;
+
+     label6:
+        $stack28 = limitRows cmp 0L;
+
+        $i4 = (int) $stack28;
+
+        if $i4 <= 0 goto label7;
+
+        $stack39 = $stack22 cmp limitRows;
+
+        $i5 = (int) $stack39;
+
+        if $i5 < 0 goto label7;
+
+        if withTies != 0 goto label7;
+
+        goto label8;
+
+     label7:
+        goto label2;
+
+     label8:
+        return;
+    }

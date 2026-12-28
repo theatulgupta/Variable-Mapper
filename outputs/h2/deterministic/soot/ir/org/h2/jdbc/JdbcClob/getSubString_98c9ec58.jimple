@@ -1,0 +1,120 @@
+    public java.lang.String getSubString(long, int) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack28, $stack29;
+        org.h2.jdbc.JdbcClob this;
+        long pos, $stack13, $stack14;
+        org.h2.message.DbException $stack19, $stack21;
+        java.lang.Integer $stack18;
+        java.sql.SQLException $stack27;
+        byte $stack9;
+        java.lang.Long $stack20;
+        int length, $stack11, $i0;
+        java.lang.String $stack16, $stack22;
+        org.h2.value.Value $stack12;
+        boolean $stack8;
+        java.io.StringWriter $u0;
+        java.io.Reader reader;
+        java.lang.Exception $stack26;
+
+        this := @this: org.h2.jdbc.JdbcClob;
+
+        pos := @parameter0: long;
+
+        length := @parameter1: int;
+
+     label01:
+        $stack8 = virtualinvoke this.<org.h2.jdbc.JdbcClob: boolean isDebugEnabled()>();
+
+        if $stack8 == false goto label02;
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,int)>(pos, length) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("getSubString(\u0001, \u0001)");
+
+        virtualinvoke this.<org.h2.jdbc.JdbcClob: void debugCode(java.lang.String)>($stack22);
+
+     label02:
+        virtualinvoke this.<org.h2.jdbc.JdbcClob: void checkReadable()>();
+
+        $stack9 = pos cmp 1L;
+
+        $i0 = (int) $stack9;
+
+        if $i0 >= 0 goto label03;
+
+        $stack20 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("pos", $stack20);
+
+        throw $stack21;
+
+     label03:
+        if length >= 0 goto label04;
+
+        $stack18 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(length);
+
+        $stack19 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("length", $stack18);
+
+        throw $stack19;
+
+     label04:
+        $u0 = new java.io.StringWriter;
+
+        $stack11 = staticinvoke <java.lang.Math: int min(int,int)>(4096, length);
+
+        specialinvoke $u0.<java.io.StringWriter: void <init>(int)>($stack11);
+
+        $stack12 = this.<org.h2.jdbc.JdbcClob: org.h2.value.Value value>;
+
+        reader = virtualinvoke $stack12.<org.h2.value.Value: java.io.Reader getReader()>();
+
+     label05:
+        $stack13 = pos - 1L;
+
+        staticinvoke <org.h2.util.IOUtils: void skipFully(java.io.Reader,long)>(reader, $stack13);
+
+        $stack14 = (long) length;
+
+        staticinvoke <org.h2.util.IOUtils: long copyAndCloseInput(java.io.Reader,java.io.Writer,long)>(reader, $u0, $stack14);
+
+     label06:
+        if reader == null goto label12;
+
+        virtualinvoke reader.<java.io.Reader: void close()>();
+
+        goto label12;
+
+     label07:
+        $stack29 := @caughtexception;
+
+        if reader == null goto label11;
+
+     label08:
+        virtualinvoke reader.<java.io.Reader: void close()>();
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack28 := @caughtexception;
+
+        virtualinvoke $stack29.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack28);
+
+     label11:
+        throw $stack29;
+
+     label12:
+        $stack16 = virtualinvoke $u0.<java.io.StringWriter: java.lang.String toString()>();
+
+     label13:
+        return $stack16;
+
+     label14:
+        $stack26 := @caughtexception;
+
+        $stack27 = virtualinvoke this.<org.h2.jdbc.JdbcClob: java.sql.SQLException logAndConvert(java.lang.Throwable)>($stack26);
+
+        throw $stack27;
+
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Exception from label01 to label13 with label14;
+    }

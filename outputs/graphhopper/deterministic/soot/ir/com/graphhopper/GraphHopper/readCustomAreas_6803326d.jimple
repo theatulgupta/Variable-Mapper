@@ -1,0 +1,167 @@
+    private java.util.List readCustomAreas()
+    {
+        java.lang.Throwable $stack32, $stack33, $stack35, $stack36;
+        com.fasterxml.jackson.databind.Module $r0;
+        java.lang.String[] $stack13;
+        java.util.function.Function $stack17, $stack19;
+        java.util.ArrayList $u2;
+        java.nio.file.DirectoryStream stream;
+        java.nio.charset.Charset $stack26;
+        com.bedatadriven.jackson.datatype.jts.JtsModule $u1;
+        com.graphhopper.GraphHopper this;
+        java.lang.String $stack14;
+        java.util.stream.Collector $stack21;
+        java.nio.file.Path bordersDirectory, borderFile;
+        boolean $stack16;
+        java.util.Iterator l5;
+        com.fasterxml.jackson.databind.ObjectMapper $u0;
+        java.io.IOException $stack30;
+        com.graphhopper.util.JsonFeatureCollection jsonFeatureCollection;
+        java.io.UncheckedIOException $u3;
+        java.util.List $stack24;
+        java.util.stream.Stream $stack18, $stack20, $stack22;
+        java.lang.Object $stack23, $stack25, $stack27;
+        java.io.BufferedReader reader;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        $u0 = new com.fasterxml.jackson.databind.ObjectMapper;
+
+        specialinvoke $u0.<com.fasterxml.jackson.databind.ObjectMapper: void <init>()>();
+
+        $u1 = new com.bedatadriven.jackson.datatype.jts.JtsModule;
+
+        specialinvoke $u1.<com.bedatadriven.jackson.datatype.jts.JtsModule: void <init>()>();
+
+        $r0 = (com.fasterxml.jackson.databind.Module) $u1;
+
+        virtualinvoke $u0.<com.fasterxml.jackson.databind.ObjectMapper: com.fasterxml.jackson.databind.ObjectMapper registerModule(com.fasterxml.jackson.databind.Module)>($r0);
+
+        $stack14 = this.<com.graphhopper.GraphHopper: java.lang.String customAreasDirectory>;
+
+        $stack13 = newarray (java.lang.String)[0];
+
+        bordersDirectory = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack14, $stack13);
+
+        $u2 = new java.util.ArrayList;
+
+        specialinvoke $u2.<java.util.ArrayList: void <init>()>();
+
+     label01:
+        stream = staticinvoke <java.nio.file.Files: java.nio.file.DirectoryStream newDirectoryStream(java.nio.file.Path,java.lang.String)>(bordersDirectory, "*.{geojson,json}");
+
+     label02:
+        l5 = interfaceinvoke stream.<java.nio.file.DirectoryStream: java.util.Iterator iterator()>();
+
+     label03:
+        $stack16 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label12;
+
+        $stack25 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        borderFile = (java.nio.file.Path) $stack25;
+
+        $stack26 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        reader = staticinvoke <java.nio.file.Files: java.io.BufferedReader newBufferedReader(java.nio.file.Path,java.nio.charset.Charset)>(borderFile, $stack26);
+
+     label04:
+        $stack27 = virtualinvoke $u0.<com.fasterxml.jackson.databind.ObjectMapper: java.lang.Object readValue(java.io.Reader,java.lang.Class)>(reader, class "Lcom/graphhopper/util/JsonFeatureCollection;");
+
+        jsonFeatureCollection = (com.graphhopper.util.JsonFeatureCollection) $stack27;
+
+        interfaceinvoke $u2.<java.util.List: boolean add(java.lang.Object)>(jsonFeatureCollection);
+
+     label05:
+        if reader == null goto label11;
+
+        virtualinvoke reader.<java.io.BufferedReader: void close()>();
+
+        goto label11;
+
+     label06:
+        $stack36 := @caughtexception;
+
+        if reader == null goto label10;
+
+     label07:
+        virtualinvoke reader.<java.io.BufferedReader: void close()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack35 := @caughtexception;
+
+        virtualinvoke $stack36.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack35);
+
+     label10:
+        throw $stack36;
+
+     label11:
+        goto label03;
+
+     label12:
+        if stream == null goto label18;
+
+        interfaceinvoke stream.<java.nio.file.DirectoryStream: void close()>();
+
+        goto label18;
+
+     label13:
+        $stack33 := @caughtexception;
+
+        if stream == null goto label17;
+
+     label14:
+        interfaceinvoke stream.<java.nio.file.DirectoryStream: void close()>();
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack32 := @caughtexception;
+
+        virtualinvoke $stack33.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack32);
+
+     label17:
+        throw $stack33;
+
+     label18:
+        goto label20;
+
+     label19:
+        $stack30 := @caughtexception;
+
+        $u3 = new java.io.UncheckedIOException;
+
+        specialinvoke $u3.<java.io.UncheckedIOException: void <init>(java.io.IOException)>($stack30);
+
+        throw $u3;
+
+     label20:
+        $stack18 = interfaceinvoke $u2.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack17 = staticinvoke <com.graphhopper.GraphHopper$lambda_readCustomAreas_21__101: java.util.function.Function bootstrap$()>();
+
+        $stack20 = interfaceinvoke $stack18.<java.util.stream.Stream: java.util.stream.Stream flatMap(java.util.function.Function)>($stack17);
+
+        $stack19 = staticinvoke <com.graphhopper.GraphHopper$fromJsonFeature__102: java.util.function.Function bootstrap$()>();
+
+        $stack22 = interfaceinvoke $stack20.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack19);
+
+        $stack21 = staticinvoke <java.util.stream.Collectors: java.util.stream.Collector toList()>();
+
+        $stack23 = interfaceinvoke $stack22.<java.util.stream.Stream: java.lang.Object collect(java.util.stream.Collector)>($stack21);
+
+        $stack24 = (java.util.List) $stack23;
+
+        return $stack24;
+
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.lang.Throwable from label02 to label12 with label13;
+        catch java.lang.Throwable from label14 to label15 with label16;
+        catch java.io.IOException from label01 to label18 with label19;
+    }

@@ -1,0 +1,561 @@
+    public void build(org.sunflow.core.PrimitiveList)
+    {
+        java.lang.Integer $stack23, $stack26, $stack118;
+        byte $stack112, $stack114, $stack116, $stack172;
+        java.lang.StringBuilder $stack94, $stack95, $stack100, $stack101, $u8, $u10;
+        java.lang.Object[] $stack18, $stack20, $stack24, $stack27, $stack30, $stack33, $stack36, $stack71, $stack75, $stack79, $stack81, $stack83, $stack85, $stack88, $stack103, $stack117, $stack120;
+        long $stack174, $stack177, $stack182;
+        float[] $stack140;
+        java.io.IOException $stack198;
+        org.sunflow.math.Point3 $stack52, $stack55, $stack58, $stack61, $stack64, $stack67;
+        int[] $stack69, $stack70, $stack72, $stack76;
+        org.sunflow.core.accel.KDTree$BuildTask $u1;
+        org.sunflow.core.PrimitiveList primitives, $stack41, $stack168, $stack171;
+        long[] $stack49, $stack173, $stack176, $stack181;
+        org.sunflow.core.accel.KDTree this;
+        org.sunflow.core.accel.KDTree$BuildStats $u7;
+        int $stack21, $stack48, maxN, $stack166, $stack167, $stack169, $stack170, $stack175, $stack178, $stack193, nSplits, i, axis, n, $i0, $i1, $i2;
+        java.lang.Float $stack29, $stack32, $stack35, $stack122, $stack124, $stack126;
+        org.sunflow.system.Timer $u0, $u2, $u3, $u6;
+        org.sunflow.math.BoundingBox $stack40, $stack51, $stack53, $stack56, $stack59, $stack62, $stack65, $stack107, $u12;
+        org.sunflow.image.Color $stack132, $stack133, $stack159, $stack160, $stack162, $stack163, nc;
+        org.sunflow.system.UI$Module $stack19, $stack22, $stack25, $stack28, $stack31, $stack34, $stack38, $stack73, $stack77, $stack80, $stack82, $stack84, $stack86, $stack90, $stack105;
+        java.lang.String $stack74, $stack78, $stack89, $stack93, $stack96, $stack99, $stack102, $stack104, $stack183, $stack119, $stack127;
+        org.sunflow.util.IntArray $u4, $u5;
+        boolean $stack37, $stack87;
+        float $stack54, $stack57, $stack60, $stack63, $stack66, $stack68, $stack109, $stack110, blend, $stack130, $stack131, $stack157, $stack158, $stack161, ls, rs, $stack121, $stack123, $stack125;
+        double $stack111, $stack113, $stack115;
+        java.io.FileWriter $u9, $u11;
+
+        this := @this: org.sunflow.core.accel.KDTree;
+
+        primitives := @parameter0: org.sunflow.core.PrimitiveList;
+
+        $stack19 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack18 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack19, "KDTree settings", $stack18);
+
+        $stack22 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack20 = newarray (java.lang.Object)[1];
+
+        $stack21 = this.<org.sunflow.core.accel.KDTree: int maxPrims>;
+
+        $stack23 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack21);
+
+        $stack20[0] = $stack23;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack22, "  * Max Leaf Size:  %d", $stack20);
+
+        $stack25 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack24 = newarray (java.lang.Object)[1];
+
+        $stack26 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(64);
+
+        $stack24[0] = $stack26;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack25, "  * Max Depth:      %d", $stack24);
+
+        $stack28 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack27 = newarray (java.lang.Object)[1];
+
+        $stack29 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>(1.0F);
+
+        $stack27[0] = $stack29;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack28, "  * Traversal cost: %.2f", $stack27);
+
+        $stack31 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack30 = newarray (java.lang.Object)[1];
+
+        $stack32 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>(0.5F);
+
+        $stack30[0] = $stack32;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack31, "  * Intersect cost: %.2f", $stack30);
+
+        $stack34 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack33 = newarray (java.lang.Object)[1];
+
+        $stack35 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>(0.2F);
+
+        $stack33[0] = $stack35;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack34, "  * Empty bonus:    %.2f", $stack33);
+
+        $stack38 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack36 = newarray (java.lang.Object)[1];
+
+        $stack37 = <org.sunflow.core.accel.KDTree: boolean dump>;
+
+        if $stack37 == false goto label01;
+
+        $stack183 = "enabled";
+
+        goto label02;
+
+     label01:
+        $stack183 = "disabled";
+
+     label02:
+        $stack36[0] = $stack183;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack38, "  * Dump leaves:    %s", $stack36);
+
+        $u0 = new org.sunflow.system.Timer;
+
+        specialinvoke $u0.<org.sunflow.system.Timer: void <init>()>();
+
+        virtualinvoke $u0.<org.sunflow.system.Timer: void start()>();
+
+        this.<org.sunflow.core.accel.KDTree: org.sunflow.core.PrimitiveList primitiveList> = primitives;
+
+        $stack40 = interfaceinvoke primitives.<org.sunflow.core.PrimitiveList: org.sunflow.math.BoundingBox getWorldBounds(org.sunflow.math.Matrix4)>(null);
+
+        this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds> = $stack40;
+
+        $stack41 = this.<org.sunflow.core.accel.KDTree: org.sunflow.core.PrimitiveList primitiveList>;
+
+        $stack193 = interfaceinvoke $stack41.<org.sunflow.core.PrimitiveList: int getNumPrimitives()>();
+
+        nSplits = 0;
+
+        $u1 = new org.sunflow.core.accel.KDTree$BuildTask;
+
+        specialinvoke $u1.<org.sunflow.core.accel.KDTree$BuildTask: void <init>(int)>($stack193);
+
+        $u2 = new org.sunflow.system.Timer;
+
+        specialinvoke $u2.<org.sunflow.system.Timer: void <init>()>();
+
+        virtualinvoke $u2.<org.sunflow.system.Timer: void start()>();
+
+        i = 0;
+
+     label03:
+        if i >= $stack193 goto label08;
+
+        axis = 0;
+
+     label04:
+        if axis >= 3 goto label07;
+
+        $stack168 = this.<org.sunflow.core.accel.KDTree: org.sunflow.core.PrimitiveList primitiveList>;
+
+        $stack166 = 2 * axis;
+
+        $stack167 = $stack166 + 0;
+
+        ls = interfaceinvoke $stack168.<org.sunflow.core.PrimitiveList: float getPrimitiveBound(int,int)>(i, $stack167);
+
+        $stack171 = this.<org.sunflow.core.accel.KDTree: org.sunflow.core.PrimitiveList primitiveList>;
+
+        $stack169 = 2 * axis;
+
+        $stack170 = $stack169 + 1;
+
+        rs = interfaceinvoke $stack171.<org.sunflow.core.PrimitiveList: float getPrimitiveBound(int,int)>(i, $stack170);
+
+        $stack172 = ls cmpl rs;
+
+        if $stack172 != 0 goto label05;
+
+        $stack181 = $u1.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        $stack182 = staticinvoke <org.sunflow.core.accel.KDTree: long pack(float,long,int,int)>(ls, 1073741824L, axis, i);
+
+        $stack181[nSplits] = $stack182;
+
+        nSplits = nSplits + 1;
+
+        goto label06;
+
+     label05:
+        $stack173 = $u1.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        $stack175 = nSplits + 0;
+
+        $stack174 = staticinvoke <org.sunflow.core.accel.KDTree: long pack(float,long,int,int)>(ls, 2147483648L, axis, i);
+
+        $stack173[$stack175] = $stack174;
+
+        $stack176 = $u1.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        $stack178 = nSplits + 1;
+
+        $stack177 = staticinvoke <org.sunflow.core.accel.KDTree: long pack(float,long,int,int)>(rs, 0L, axis, i);
+
+        $stack176[$stack178] = $stack177;
+
+        nSplits = nSplits + 2;
+
+     label06:
+        axis = axis + 1;
+
+        goto label04;
+
+     label07:
+        i = i + 1;
+
+        goto label03;
+
+     label08:
+        $u1.<org.sunflow.core.accel.KDTree$BuildTask: int n> = nSplits;
+
+        virtualinvoke $u2.<org.sunflow.system.Timer: void end()>();
+
+        $u3 = new org.sunflow.system.Timer;
+
+        specialinvoke $u3.<org.sunflow.system.Timer: void <init>()>();
+
+        $u4 = new org.sunflow.util.IntArray;
+
+        specialinvoke $u4.<org.sunflow.util.IntArray: void <init>()>();
+
+        $u5 = new org.sunflow.util.IntArray;
+
+        specialinvoke $u5.<org.sunflow.util.IntArray: void <init>()>();
+
+        virtualinvoke $u4.<org.sunflow.util.IntArray: void add(int)>(0);
+
+        virtualinvoke $u4.<org.sunflow.util.IntArray: void add(int)>(1);
+
+        virtualinvoke $u3.<org.sunflow.system.Timer: void start()>();
+
+        $u6 = new org.sunflow.system.Timer;
+
+        specialinvoke $u6.<org.sunflow.system.Timer: void <init>()>();
+
+        virtualinvoke $u6.<org.sunflow.system.Timer: void start()>();
+
+        $stack49 = $u1.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        $stack48 = $u1.<org.sunflow.core.accel.KDTree$BuildTask: int n>;
+
+        staticinvoke <org.sunflow.core.accel.KDTree: void radix12(long[],int)>($stack49, $stack48);
+
+        virtualinvoke $u6.<org.sunflow.system.Timer: void end()>();
+
+        $u7 = new org.sunflow.core.accel.KDTree$BuildStats;
+
+        specialinvoke $u7.<org.sunflow.core.accel.KDTree$BuildStats: void <init>()>();
+
+        $stack51 = this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds>;
+
+        $stack52 = virtualinvoke $stack51.<org.sunflow.math.BoundingBox: org.sunflow.math.Point3 getMinimum()>();
+
+        $stack54 = $stack52.<org.sunflow.math.Point3: float x>;
+
+        $stack53 = this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds>;
+
+        $stack55 = virtualinvoke $stack53.<org.sunflow.math.BoundingBox: org.sunflow.math.Point3 getMaximum()>();
+
+        $stack57 = $stack55.<org.sunflow.math.Point3: float x>;
+
+        $stack56 = this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds>;
+
+        $stack58 = virtualinvoke $stack56.<org.sunflow.math.BoundingBox: org.sunflow.math.Point3 getMinimum()>();
+
+        $stack60 = $stack58.<org.sunflow.math.Point3: float y>;
+
+        $stack59 = this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds>;
+
+        $stack61 = virtualinvoke $stack59.<org.sunflow.math.BoundingBox: org.sunflow.math.Point3 getMaximum()>();
+
+        $stack63 = $stack61.<org.sunflow.math.Point3: float y>;
+
+        $stack62 = this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds>;
+
+        $stack64 = virtualinvoke $stack62.<org.sunflow.math.BoundingBox: org.sunflow.math.Point3 getMinimum()>();
+
+        $stack66 = $stack64.<org.sunflow.math.Point3: float z>;
+
+        $stack65 = this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds>;
+
+        $stack67 = virtualinvoke $stack65.<org.sunflow.math.BoundingBox: org.sunflow.math.Point3 getMaximum()>();
+
+        $stack68 = $stack67.<org.sunflow.math.Point3: float z>;
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>($stack54, $stack57, $stack60, $stack63, $stack66, $stack68, $u1, 1, $u4, 0, $u5, $u7);
+
+        virtualinvoke $u3.<org.sunflow.system.Timer: void end()>();
+
+        $stack69 = virtualinvoke $u4.<org.sunflow.util.IntArray: int[] trim()>();
+
+        this.<org.sunflow.core.accel.KDTree: int[] tree> = $stack69;
+
+        $stack70 = virtualinvoke $u5.<org.sunflow.util.IntArray: int[] trim()>();
+
+        this.<org.sunflow.core.accel.KDTree: int[] primitives> = $stack70;
+
+        virtualinvoke $u0.<org.sunflow.system.Timer: void end()>();
+
+        virtualinvoke $u7.<org.sunflow.core.accel.KDTree$BuildStats: void printStats()>();
+
+        $stack73 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack71 = newarray (java.lang.Object)[1];
+
+        $stack72 = this.<org.sunflow.core.accel.KDTree: int[] tree>;
+
+        $stack74 = staticinvoke <org.sunflow.system.Memory: java.lang.String sizeof(int[])>($stack72);
+
+        $stack71[0] = $stack74;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack73, "  * Node memory:    %s", $stack71);
+
+        $stack77 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack75 = newarray (java.lang.Object)[1];
+
+        $stack76 = this.<org.sunflow.core.accel.KDTree: int[] primitives>;
+
+        $stack78 = staticinvoke <org.sunflow.system.Memory: java.lang.String sizeof(int[])>($stack76);
+
+        $stack75[0] = $stack78;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack77, "  * Object memory:  %s", $stack75);
+
+        $stack80 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack79 = newarray (java.lang.Object)[1];
+
+        $stack79[0] = $u2;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack80, "  * Prepare time:   %s", $stack79);
+
+        $stack82 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack81 = newarray (java.lang.Object)[1];
+
+        $stack81[0] = $u6;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack82, "  * Sorting time:   %s", $stack81);
+
+        $stack84 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack83 = newarray (java.lang.Object)[1];
+
+        $stack83[0] = $u3;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack84, "  * Tree creation:  %s", $stack83);
+
+        $stack86 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack85 = newarray (java.lang.Object)[1];
+
+        $stack85[0] = $u0;
+
+        staticinvoke <org.sunflow.system.UI: void printDetailed(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack86, "  * Build time:     %s", $stack85);
+
+        $stack87 = <org.sunflow.core.accel.KDTree: boolean dump>;
+
+        if $stack87 == false goto label18;
+
+     label09:
+        $stack90 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack88 = newarray (java.lang.Object)[1];
+
+        $stack89 = <org.sunflow.core.accel.KDTree: java.lang.String dumpPrefix>;
+
+        $stack88[0] = $stack89;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack90, "Dumping mtls to %s.mtl ...", $stack88);
+
+        $u9 = new java.io.FileWriter;
+
+        $u8 = new java.lang.StringBuilder;
+
+        specialinvoke $u8.<java.lang.StringBuilder: void <init>()>();
+
+        $stack93 = <org.sunflow.core.accel.KDTree: java.lang.String dumpPrefix>;
+
+        $stack94 = virtualinvoke $u8.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack93);
+
+        $stack95 = virtualinvoke $stack94.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(".mtl");
+
+        $stack96 = virtualinvoke $stack95.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $u9.<java.io.FileWriter: void <init>(java.lang.String)>($stack96);
+
+        maxN = staticinvoke <org.sunflow.core.accel.KDTree$BuildStats: int access$000(org.sunflow.core.accel.KDTree$BuildStats)>($u7);
+
+        n = 0;
+
+     label10:
+        if n > maxN goto label15;
+
+        $stack110 = (float) n;
+
+        $stack109 = (float) maxN;
+
+        blend = $stack110 / $stack109;
+
+        $stack111 = (double) blend;
+
+        $stack112 = $stack111 cmpg 0.25;
+
+        $i0 = (int) $stack112;
+
+        if $i0 >= 0 goto label11;
+
+        $stack163 = <org.sunflow.image.Color: org.sunflow.image.Color BLUE>;
+
+        $stack162 = <org.sunflow.image.Color: org.sunflow.image.Color GREEN>;
+
+        $stack161 = blend / 0.25F;
+
+        nc = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color blend(org.sunflow.image.Color,org.sunflow.image.Color,float)>($stack163, $stack162, $stack161);
+
+        goto label14;
+
+     label11:
+        $stack113 = (double) blend;
+
+        $stack114 = $stack113 cmpg 0.5;
+
+        $i1 = (int) $stack114;
+
+        if $i1 >= 0 goto label12;
+
+        $stack160 = <org.sunflow.image.Color: org.sunflow.image.Color GREEN>;
+
+        $stack159 = <org.sunflow.image.Color: org.sunflow.image.Color YELLOW>;
+
+        $stack157 = blend - 0.25F;
+
+        $stack158 = $stack157 / 0.25F;
+
+        nc = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color blend(org.sunflow.image.Color,org.sunflow.image.Color,float)>($stack160, $stack159, $stack158);
+
+        goto label14;
+
+     label12:
+        $stack115 = (double) blend;
+
+        $stack116 = $stack115 cmpg 0.75;
+
+        $i2 = (int) $stack116;
+
+        if $i2 >= 0 goto label13;
+
+        $stack133 = <org.sunflow.image.Color: org.sunflow.image.Color YELLOW>;
+
+        $stack132 = <org.sunflow.image.Color: org.sunflow.image.Color RED>;
+
+        $stack130 = blend - 0.5F;
+
+        $stack131 = $stack130 / 0.25F;
+
+        nc = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color blend(org.sunflow.image.Color,org.sunflow.image.Color,float)>($stack133, $stack132, $stack131);
+
+        goto label14;
+
+     label13:
+        nc = <org.sunflow.image.Color: org.sunflow.image.Color MAGENTA>;
+
+     label14:
+        $stack117 = newarray (java.lang.Object)[1];
+
+        $stack118 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(n);
+
+        $stack117[0] = $stack118;
+
+        $stack119 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("newmtl mtl%d\n", $stack117);
+
+        virtualinvoke $u9.<java.io.FileWriter: void write(java.lang.String)>($stack119);
+
+        $stack140 = virtualinvoke nc.<org.sunflow.image.Color: float[] getRGB()>();
+
+        virtualinvoke $u9.<java.io.FileWriter: void write(java.lang.String)>("Ka 0.1 0.1 0.1\n");
+
+        $stack120 = newarray (java.lang.Object)[3];
+
+        $stack121 = $stack140[0];
+
+        $stack122 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack121);
+
+        $stack120[0] = $stack122;
+
+        $stack123 = $stack140[1];
+
+        $stack124 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack123);
+
+        $stack120[1] = $stack124;
+
+        $stack125 = $stack140[2];
+
+        $stack126 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack125);
+
+        $stack120[2] = $stack126;
+
+        $stack127 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Kd %.12g %.12g %.12g\n", $stack120);
+
+        virtualinvoke $u9.<java.io.FileWriter: void write(java.lang.String)>($stack127);
+
+        virtualinvoke $u9.<java.io.FileWriter: void write(java.lang.String)>("illum 1\n\n");
+
+        n = n + 1;
+
+        goto label10;
+
+     label15:
+        $u11 = new java.io.FileWriter;
+
+        $u10 = new java.lang.StringBuilder;
+
+        specialinvoke $u10.<java.lang.StringBuilder: void <init>()>();
+
+        $stack99 = <org.sunflow.core.accel.KDTree: java.lang.String dumpPrefix>;
+
+        $stack100 = virtualinvoke $u10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack99);
+
+        $stack101 = virtualinvoke $stack100.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(".obj");
+
+        $stack102 = virtualinvoke $stack101.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $u11.<java.io.FileWriter: void <init>(java.lang.String)>($stack102);
+
+        $stack105 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack103 = newarray (java.lang.Object)[1];
+
+        $stack104 = <org.sunflow.core.accel.KDTree: java.lang.String dumpPrefix>;
+
+        $stack103[0] = $stack104;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack105, "Dumping tree to %s.obj ...", $stack103);
+
+        $u12 = new org.sunflow.math.BoundingBox;
+
+        $stack107 = this.<org.sunflow.core.accel.KDTree: org.sunflow.math.BoundingBox bounds>;
+
+        specialinvoke $u12.<org.sunflow.math.BoundingBox: void <init>(org.sunflow.math.BoundingBox)>($stack107);
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: int dumpObj(int,int,int,org.sunflow.math.BoundingBox,java.io.FileWriter,java.io.FileWriter)>(0, 0, maxN, $u12, $u11, $u9);
+
+        virtualinvoke $u11.<java.io.FileWriter: void close()>();
+
+        virtualinvoke $u9.<java.io.FileWriter: void close()>();
+
+     label16:
+        goto label18;
+
+     label17:
+        $stack198 := @caughtexception;
+
+        virtualinvoke $stack198.<java.io.IOException: void printStackTrace()>();
+
+     label18:
+        return;
+
+        catch java.io.IOException from label09 to label16 with label17;
+    }

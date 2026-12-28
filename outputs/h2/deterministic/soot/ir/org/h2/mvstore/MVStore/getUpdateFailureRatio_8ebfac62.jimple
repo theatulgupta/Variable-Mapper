@@ -1,0 +1,80 @@
+    private double getUpdateFailureRatio()
+    {
+        long $stack10, $stack11, $stack21, $stack22, updateCounter, updateAttemptCounter;
+        org.h2.mvstore.MVStore this;
+        byte $stack15;
+        org.h2.mvstore.MVMap $stack9, map;
+        boolean $stack14;
+        double $stack16, $stack17, $stack18, $stack19;
+        java.util.Iterator l6;
+        java.util.Collection $stack13;
+        java.util.concurrent.ConcurrentHashMap $stack12;
+        org.h2.mvstore.RootReference rootReference, root;
+        java.lang.Object $stack20;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        updateCounter = this.<org.h2.mvstore.MVStore: long updateCounter>;
+
+        updateAttemptCounter = this.<org.h2.mvstore.MVStore: long updateAttemptCounter>;
+
+        $stack9 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        rootReference = virtualinvoke $stack9.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference getRoot()>();
+
+        $stack10 = rootReference.<org.h2.mvstore.RootReference: long updateCounter>;
+
+        updateCounter = updateCounter + $stack10;
+
+        $stack11 = rootReference.<org.h2.mvstore.RootReference: long updateAttemptCounter>;
+
+        updateAttemptCounter = updateAttemptCounter + $stack11;
+
+        $stack12 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        l6 = interfaceinvoke $stack13.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label1:
+        $stack14 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label2;
+
+        $stack20 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        map = (org.h2.mvstore.MVMap) $stack20;
+
+        root = virtualinvoke map.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference getRoot()>();
+
+        $stack21 = root.<org.h2.mvstore.RootReference: long updateCounter>;
+
+        updateCounter = updateCounter + $stack21;
+
+        $stack22 = root.<org.h2.mvstore.RootReference: long updateAttemptCounter>;
+
+        updateAttemptCounter = updateAttemptCounter + $stack22;
+
+        goto label1;
+
+     label2:
+        $stack15 = updateAttemptCounter cmp 0L;
+
+        if $stack15 != 0 goto label3;
+
+        $stack19 = 0.0;
+
+        goto label4;
+
+     label3:
+        $stack17 = (double) updateCounter;
+
+        $stack16 = (double) updateAttemptCounter;
+
+        $stack18 = $stack17 / $stack16;
+
+        $stack19 = 1.0 - $stack18;
+
+     label4:
+        return $stack19;
+    }

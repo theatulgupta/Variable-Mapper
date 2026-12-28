@@ -1,0 +1,63 @@
+    static void <clinit>()
+    {
+        java.lang.Throwable $stack9;
+        java.lang.Class[] $stack5;
+        java.lang.ReflectiveOperationException $stack10;
+        java.lang.reflect.Field field;
+        java.lang.Object unsafe;
+        java.lang.Class clazz;
+        java.lang.reflect.Method invokeCleaner;
+        boolean enabled;
+
+        enabled = <org.h2.engine.SysProperties: boolean NIO_CLEANER_HACK>;
+
+        unsafe = null;
+
+        invokeCleaner = null;
+
+        if enabled == false goto label5;
+
+     label1:
+        clazz = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>("sun.misc.Unsafe");
+
+        field = virtualinvoke clazz.<java.lang.Class: java.lang.reflect.Field getDeclaredField(java.lang.String)>("theUnsafe");
+
+        virtualinvoke field.<java.lang.reflect.Field: void setAccessible(boolean)>(1);
+
+        unsafe = virtualinvoke field.<java.lang.reflect.Field: java.lang.Object get(java.lang.Object)>(null);
+
+        $stack5 = newarray (java.lang.Class)[1];
+
+        $stack5[0] = class "Ljava/nio/ByteBuffer;";
+
+        invokeCleaner = virtualinvoke clazz.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("invokeCleaner", $stack5);
+
+     label2:
+        goto label5;
+
+     label3:
+        $stack10 := @caughtexception;
+
+        unsafe = null;
+
+        goto label5;
+
+     label4:
+        $stack9 := @caughtexception;
+
+        enabled = 0;
+
+        unsafe = null;
+
+     label5:
+        <org.h2.util.MemoryUnmapper: boolean ENABLED> = enabled;
+
+        <org.h2.util.MemoryUnmapper: java.lang.Object UNSAFE> = unsafe;
+
+        <org.h2.util.MemoryUnmapper: java.lang.reflect.Method INVOKE_CLEANER> = invokeCleaner;
+
+        return;
+
+        catch java.lang.ReflectiveOperationException from label1 to label2 with label3;
+        catch java.lang.Throwable from label1 to label2 with label4;
+    }

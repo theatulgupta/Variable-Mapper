@@ -1,0 +1,107 @@
+    public void fire(org.h2.engine.SessionLocal, int, boolean)
+    {
+        java.lang.Throwable $stack28, $stack31;
+        org.h2.message.DbException $stack32;
+        org.h2.tools.TriggerAdapter $stack20;
+        org.h2.api.Trigger $stack13, $stack15, $stack17;
+        org.h2.schema.TriggerObject this;
+        int type, $stack11, $stack12;
+        org.h2.jdbc.JdbcConnection c2;
+        org.h2.value.Value $stack26;
+        boolean $stack9, beforeAction, $stack10, $stack14, old;
+        org.h2.engine.SessionLocal session;
+
+        this := @this: org.h2.schema.TriggerObject;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        type := @parameter1: int;
+
+        beforeAction := @parameter2: boolean;
+
+        $stack9 = this.<org.h2.schema.TriggerObject: boolean rowBased>;
+
+        if $stack9 != 0 goto label01;
+
+        $stack10 = this.<org.h2.schema.TriggerObject: boolean before>;
+
+        if $stack10 != beforeAction goto label01;
+
+        $stack11 = this.<org.h2.schema.TriggerObject: int typeMask>;
+
+        $stack12 = $stack11 & type;
+
+        if $stack12 != 0 goto label02;
+
+     label01:
+        return;
+
+     label02:
+        virtualinvoke this.<org.h2.schema.TriggerObject: void load()>();
+
+        c2 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.jdbc.JdbcConnection createConnection(boolean)>(0);
+
+        old = 0;
+
+        if type == 8 goto label03;
+
+        old = virtualinvoke session.<org.h2.engine.SessionLocal: boolean setCommitOrRollbackDisabled(boolean)>(1);
+
+     label03:
+        $stack26 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.Value getLastIdentity()>();
+
+     label04:
+        $stack13 = this.<org.h2.schema.TriggerObject: org.h2.api.Trigger triggerCallback>;
+
+        $stack14 = $stack13 instanceof org.h2.tools.TriggerAdapter;
+
+        if $stack14 == false goto label05;
+
+        $stack17 = this.<org.h2.schema.TriggerObject: org.h2.api.Trigger triggerCallback>;
+
+        $stack20 = (org.h2.tools.TriggerAdapter) $stack17;
+
+        virtualinvoke $stack20.<org.h2.tools.TriggerAdapter: void fire(java.sql.Connection,java.sql.ResultSet,java.sql.ResultSet)>(c2, null, null);
+
+        goto label06;
+
+     label05:
+        $stack15 = this.<org.h2.schema.TriggerObject: org.h2.api.Trigger triggerCallback>;
+
+        interfaceinvoke $stack15.<org.h2.api.Trigger: void fire(java.sql.Connection,java.lang.Object[],java.lang.Object[])>(c2, null, null);
+
+     label06:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setLastIdentity(org.h2.value.Value)>($stack26);
+
+        if type == 8 goto label11;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: boolean setCommitOrRollbackDisabled(boolean)>(old);
+
+        goto label11;
+
+     label07:
+        $stack31 := @caughtexception;
+
+        $stack32 = virtualinvoke this.<org.h2.schema.TriggerObject: org.h2.message.DbException getErrorExecutingTrigger(java.lang.Throwable)>($stack31);
+
+        throw $stack32;
+
+     label08:
+        $stack28 := @caughtexception;
+
+     label09:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setLastIdentity(org.h2.value.Value)>($stack26);
+
+        if type == 8 goto label10;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: boolean setCommitOrRollbackDisabled(boolean)>(old);
+
+     label10:
+        throw $stack28;
+
+     label11:
+        return;
+
+        catch java.lang.Throwable from label04 to label06 with label07;
+        catch java.lang.Throwable from label07 to label09 with label08;
+    }

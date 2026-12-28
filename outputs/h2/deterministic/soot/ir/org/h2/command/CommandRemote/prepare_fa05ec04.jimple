@@ -1,0 +1,150 @@
+    private void prepare(org.h2.engine.SessionRemote, boolean)
+    {
+        org.h2.expression.ParameterRemote $u0;
+        org.h2.command.CommandRemote this;
+        boolean createParams, $stack20, $stack21;
+        org.h2.engine.SessionRemote s;
+        java.util.ArrayList $stack10, $stack12, $stack24, $stack26;
+        int $stack9, $stack11, $stack14, $stack15, $stack33, $stack35, $stack36, $stack49, i, count, $stack30, j, $i0;
+        java.lang.String $stack17, $stack38;
+        org.h2.value.Transfer $stack16, $stack18, $stack37, $stack39, transfer;
+        java.io.IOException $stack48;
+        java.lang.Object $stack13;
+
+        this := @this: org.h2.command.CommandRemote;
+
+        s := @parameter0: org.h2.engine.SessionRemote;
+
+        createParams := @parameter1: boolean;
+
+        $stack9 = virtualinvoke s.<org.h2.engine.SessionRemote: int getNextId()>();
+
+        this.<org.h2.command.CommandRemote: int id> = $stack9;
+
+        i = 0;
+
+        count = 0;
+
+     label01:
+        $stack10 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.ArrayList: int size()>();
+
+        if i >= $stack11 goto label11;
+
+     label02:
+        $stack12 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        transfer = (org.h2.value.Transfer) $stack13;
+
+        if createParams == false goto label03;
+
+        $stack35 = this.<org.h2.command.CommandRemote: int id>;
+
+        virtualinvoke s.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("SESSION_PREPARE_READ_PARAMS2", $stack35);
+
+        $stack37 = virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(18);
+
+        $stack36 = this.<org.h2.command.CommandRemote: int id>;
+
+        $stack39 = virtualinvoke $stack37.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack36);
+
+        $stack38 = this.<org.h2.command.CommandRemote: java.lang.String sql>;
+
+        virtualinvoke $stack39.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>($stack38);
+
+        goto label04;
+
+     label03:
+        $stack14 = this.<org.h2.command.CommandRemote: int id>;
+
+        virtualinvoke s.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("SESSION_PREPARE", $stack14);
+
+        $stack16 = virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(0);
+
+        $stack15 = this.<org.h2.command.CommandRemote: int id>;
+
+        $stack18 = virtualinvoke $stack16.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack15);
+
+        $stack17 = this.<org.h2.command.CommandRemote: java.lang.String sql>;
+
+        virtualinvoke $stack18.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>($stack17);
+
+     label04:
+        virtualinvoke s.<org.h2.engine.SessionRemote: void done(org.h2.value.Transfer)>(transfer);
+
+        $stack20 = virtualinvoke transfer.<org.h2.value.Transfer: boolean readBoolean()>();
+
+        this.<org.h2.command.CommandRemote: boolean isQuery> = $stack20;
+
+        $stack21 = virtualinvoke transfer.<org.h2.value.Transfer: boolean readBoolean()>();
+
+        this.<org.h2.command.CommandRemote: boolean readonly> = $stack21;
+
+        if createParams == false goto label05;
+
+        $stack30 = virtualinvoke transfer.<org.h2.value.Transfer: int readInt()>();
+
+        goto label06;
+
+     label05:
+        $stack30 = 0;
+
+     label06:
+        this.<org.h2.command.CommandRemote: int cmdType> = $stack30;
+
+        $stack33 = virtualinvoke transfer.<org.h2.value.Transfer: int readInt()>();
+
+        if createParams == false goto label08;
+
+        $stack24 = this.<org.h2.command.CommandRemote: java.util.ArrayList parameters>;
+
+        virtualinvoke $stack24.<java.util.ArrayList: void clear()>();
+
+        j = 0;
+
+     label07:
+        if j >= $stack33 goto label08;
+
+        $u0 = new org.h2.expression.ParameterRemote;
+
+        specialinvoke $u0.<org.h2.expression.ParameterRemote: void <init>(int)>(j);
+
+        virtualinvoke $u0.<org.h2.expression.ParameterRemote: void readMetaData(org.h2.value.Transfer)>(transfer);
+
+        $stack26 = this.<org.h2.command.CommandRemote: java.util.ArrayList parameters>;
+
+        virtualinvoke $stack26.<java.util.ArrayList: boolean add(java.lang.Object)>($u0);
+
+        j = j + 1;
+
+        goto label07;
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack48 := @caughtexception;
+
+        $stack49 = i;
+
+        $i0 = (int) -1;
+
+        i = i + $i0;
+
+        count = count + 1;
+
+        virtualinvoke s.<org.h2.engine.SessionRemote: void removeServer(java.io.IOException,int,int)>($stack48, $stack49, count);
+
+     label10:
+        i = i + 1;
+
+        goto label01;
+
+     label11:
+        return;
+
+        catch java.io.IOException from label02 to label08 with label09;
+    }

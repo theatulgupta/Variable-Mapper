@@ -1,0 +1,120 @@
+    public static void forAllDependencies(org.h2.engine.SessionLocal, org.h2.schema.Domain, java.util.function.BiPredicate, java.util.function.BiPredicate, boolean)
+    {
+        java.util.function.BiPredicate columnProcessor, domainProcessor;
+        org.h2.schema.Schema schema;
+        org.h2.engine.Database db;
+        org.h2.table.Table targetDomain#6, schema#8;
+        boolean $stack11, $stack13, recompileExpressions, $stack19, $stack21, $stack24, $stack32;
+        java.util.Iterator l6, l8;
+        java.util.Collection $stack10, $stack18, $stack20;
+        org.h2.engine.SessionLocal session;
+        org.h2.schema.Domain domain, $stack27, targetDomain;
+        java.util.List $stack12;
+        java.lang.Object $stack14, $stack17, $stack23, $stack26;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        domain := @parameter1: org.h2.schema.Domain;
+
+        columnProcessor := @parameter2: java.util.function.BiPredicate;
+
+        domainProcessor := @parameter3: java.util.function.BiPredicate;
+
+        recompileExpressions := @parameter4: boolean;
+
+        db = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack10 = virtualinvoke db.<org.h2.engine.Database: java.util.Collection getAllSchemasNoMeta()>();
+
+        l6 = interfaceinvoke $stack10.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label01:
+        $stack11 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label10;
+
+        $stack17 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        schema = (org.h2.schema.Schema) $stack17;
+
+        $stack18 = virtualinvoke schema.<org.h2.schema.Schema: java.util.Collection getAllDomains()>();
+
+        l8 = interfaceinvoke $stack18.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label02:
+        $stack19 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack19 == false goto label06;
+
+        $stack26 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        targetDomain = (org.h2.schema.Domain) $stack26;
+
+        $stack27 = virtualinvoke targetDomain.<org.h2.schema.Domain: org.h2.schema.Domain getDomain()>();
+
+        if $stack27 != domain goto label05;
+
+        if domainProcessor == null goto label03;
+
+        $stack32 = interfaceinvoke domainProcessor.<java.util.function.BiPredicate: boolean test(java.lang.Object,java.lang.Object)>(domain, targetDomain);
+
+        if $stack32 == false goto label05;
+
+     label03:
+        if recompileExpressions == false goto label04;
+
+        virtualinvoke domain.<org.h2.schema.Domain: void prepareExpressions(org.h2.engine.SessionLocal)>(session);
+
+     label04:
+        virtualinvoke db.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, targetDomain);
+
+     label05:
+        goto label02;
+
+     label06:
+        $stack20 = virtualinvoke schema.<org.h2.schema.Schema: java.util.Collection getAllTablesAndViews(org.h2.engine.SessionLocal)>(null);
+
+        l8 = interfaceinvoke $stack20.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label07:
+        $stack21 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label09;
+
+        $stack23 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        targetDomain#6 = (org.h2.table.Table) $stack23;
+
+        $stack24 = staticinvoke <org.h2.command.ddl.AlterDomain: boolean forTable(org.h2.engine.SessionLocal,org.h2.schema.Domain,java.util.function.BiPredicate,boolean,org.h2.table.Table)>(session, domain, columnProcessor, recompileExpressions, targetDomain#6);
+
+        if $stack24 == false goto label08;
+
+        virtualinvoke db.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, targetDomain#6);
+
+     label08:
+        goto label07;
+
+     label09:
+        goto label01;
+
+     label10:
+        $stack12 = virtualinvoke session.<org.h2.engine.SessionLocal: java.util.List getLocalTempTables()>();
+
+        l6 = interfaceinvoke $stack12.<java.util.List: java.util.Iterator iterator()>();
+
+     label11:
+        $stack13 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack13 == false goto label12;
+
+        $stack14 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        schema#8 = (org.h2.table.Table) $stack14;
+
+        staticinvoke <org.h2.command.ddl.AlterDomain: boolean forTable(org.h2.engine.SessionLocal,org.h2.schema.Domain,java.util.function.BiPredicate,boolean,org.h2.table.Table)>(session, domain, columnProcessor, recompileExpressions, schema#8);
+
+        goto label11;
+
+     label12:
+        return;
+    }

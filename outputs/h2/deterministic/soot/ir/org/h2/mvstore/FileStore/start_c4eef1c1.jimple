@@ -1,0 +1,107 @@
+    public org.h2.mvstore.MVMap start()
+    {
+        java.lang.Throwable $stack34, $stack36;
+        long $stack5, $stack10, $stack14, $stack18, $stack20;
+        org.h2.mvstore.MVStore $stack11, $stack13, $stack15, $stack17, $stack19;
+        byte $stack6;
+        org.h2.mvstore.MVMap $stack28;
+        int $stack12;
+        boolean $stack8;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.locks.ReentrantLock $stack4, $stack7, $stack9, $stack16, $stack35, $stack37;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        $stack4 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack4.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label1:
+        $stack5 = virtualinvoke this.<org.h2.mvstore.FileStore: long size()>();
+
+        $stack6 = $stack5 cmp 0L;
+
+        if $stack6 != 0 goto label2;
+
+        $stack17 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.mvstore.MVStore: long getTimeAbsolute()>();
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void initializeCommonHeaderAttributes(long)>($stack18);
+
+        $stack19 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.mvstore.MVStore: long getTimeAbsolute()>();
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void initializeStoreHeader(long)>($stack20);
+
+        goto label6;
+
+     label2:
+        $stack7 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack7.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label3:
+        $stack8 = this.<org.h2.mvstore.FileStore: boolean recoveryMode>;
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void readStoreHeader(boolean)>($stack8);
+
+     label4:
+        $stack9 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack9.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label6;
+
+     label5:
+        $stack36 := @caughtexception;
+
+        $stack37 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack37.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack36;
+
+     label6:
+        $stack10 = virtualinvoke this.<org.h2.mvstore.FileStore: long getTimeSinceCreation()>();
+
+        this.<org.h2.mvstore.FileStore: long lastCommitTime> = $stack10;
+
+        $stack11 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack12 = virtualinvoke this.<org.h2.mvstore.FileStore: int lastMapId()>();
+
+        virtualinvoke $stack11.<org.h2.mvstore.MVStore: void resetLastMapId(int)>($stack12);
+
+        $stack13 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack14 = virtualinvoke this.<org.h2.mvstore.FileStore: long lastChunkVersion()>();
+
+        virtualinvoke $stack13.<org.h2.mvstore.MVStore: void setCurrentVersion(long)>($stack14);
+
+        $stack15 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack28 = virtualinvoke $stack15.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap openMetaMap()>();
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void scrubLayoutMap(org.h2.mvstore.MVMap)>($stack28);
+
+     label7:
+        $stack16 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack16.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        return $stack28;
+
+     label8:
+        $stack34 := @caughtexception;
+
+        $stack35 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack35.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack34;
+
+        catch java.lang.Throwable from label3 to label4 with label5;
+        catch java.lang.Throwable from label1 to label7 with label8;
+    }

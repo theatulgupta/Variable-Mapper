@@ -1,0 +1,69 @@
+    public void expand(byte[], int, int, byte[], int, int)
+    {
+        byte[] in, out;
+        java.lang.Object[] $stack14;
+        java.util.zip.Inflater $stack9;
+        org.h2.mvstore.MVStoreException $stack16;
+        org.h2.compress.CompressDeflate this;
+        int inPos, inLen, outPos, outLen, len;
+        java.util.zip.DataFormatException $stack11, $stack13;
+        java.lang.String $stack12, $stack15;
+
+        this := @this: org.h2.compress.CompressDeflate;
+
+        in := @parameter0: byte[];
+
+        inPos := @parameter1: int;
+
+        inLen := @parameter2: int;
+
+        out := @parameter3: byte[];
+
+        outPos := @parameter4: int;
+
+        outLen := @parameter5: int;
+
+        $stack9 = new java.util.zip.Inflater;
+
+        specialinvoke $stack9.<java.util.zip.Inflater: void <init>()>();
+
+        virtualinvoke $stack9.<java.util.zip.Inflater: void setInput(byte[],int,int)>(in, inPos, inLen);
+
+        virtualinvoke $stack9.<java.util.zip.Inflater: boolean finished()>();
+
+     label1:
+        len = virtualinvoke $stack9.<java.util.zip.Inflater: int inflate(byte[],int,int)>(out, outPos, outLen);
+
+        if len == outLen goto label2;
+
+        $stack11 = new java.util.zip.DataFormatException;
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(len, outLen) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 \u0001");
+
+        specialinvoke $stack11.<java.util.zip.DataFormatException: void <init>(java.lang.String)>($stack12);
+
+        throw $stack11;
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack13 := @caughtexception;
+
+        $stack15 = virtualinvoke $stack13.<java.util.zip.DataFormatException: java.lang.String getMessage()>();
+
+        $stack14 = newarray (java.lang.Object)[1];
+
+        $stack14[0] = $stack13;
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(90104, $stack15, $stack14);
+
+        throw $stack16;
+
+     label4:
+        virtualinvoke $stack9.<java.util.zip.Inflater: void end()>();
+
+        return;
+
+        catch java.util.zip.DataFormatException from label1 to label2 with label3;
+    }

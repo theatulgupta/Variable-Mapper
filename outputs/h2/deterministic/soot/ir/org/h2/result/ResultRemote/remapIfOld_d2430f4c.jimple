@@ -1,0 +1,63 @@
+    private void remapIfOld()
+    {
+        org.h2.result.ResultRemote this;
+        org.h2.message.DbException $stack17;
+        org.h2.engine.SessionRemote $stack2, $stack8, $stack10;
+        int $stack3, $stack4, $stack5, $stack6, $stack7, $stack9, $stack12, newId;
+        org.h2.value.Transfer $stack11, $stack13, $stack14;
+        java.io.IOException $stack16;
+
+        this := @this: org.h2.result.ResultRemote;
+
+     label1:
+        $stack3 = this.<org.h2.result.ResultRemote: int id>;
+
+        $stack2 = this.<org.h2.result.ResultRemote: org.h2.engine.SessionRemote session>;
+
+        $stack6 = virtualinvoke $stack2.<org.h2.engine.SessionRemote: int getCurrentId()>();
+
+        $stack4 = <org.h2.engine.SysProperties: int SERVER_CACHED_OBJECTS>;
+
+        $stack5 = $stack4 / 2;
+
+        $stack7 = $stack6 - $stack5;
+
+        if $stack3 > $stack7 goto label2;
+
+        $stack8 = this.<org.h2.result.ResultRemote: org.h2.engine.SessionRemote session>;
+
+        newId = virtualinvoke $stack8.<org.h2.engine.SessionRemote: int getNextId()>();
+
+        $stack10 = this.<org.h2.result.ResultRemote: org.h2.engine.SessionRemote session>;
+
+        $stack9 = this.<org.h2.result.ResultRemote: int id>;
+
+        virtualinvoke $stack10.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("CHANGE_ID", $stack9);
+
+        $stack11 = this.<org.h2.result.ResultRemote: org.h2.value.Transfer transfer>;
+
+        $stack13 = virtualinvoke $stack11.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(9);
+
+        $stack12 = this.<org.h2.result.ResultRemote: int id>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack12);
+
+        virtualinvoke $stack14.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(newId);
+
+        this.<org.h2.result.ResultRemote: int id> = newId;
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack16 := @caughtexception;
+
+        $stack17 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack16, null);
+
+        throw $stack17;
+
+     label4:
+        return;
+
+        catch java.io.IOException from label1 to label2 with label3;
+    }

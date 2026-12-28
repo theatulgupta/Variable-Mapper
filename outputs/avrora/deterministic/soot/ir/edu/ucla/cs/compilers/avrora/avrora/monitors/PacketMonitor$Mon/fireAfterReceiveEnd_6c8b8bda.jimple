@@ -1,0 +1,194 @@
+    public void fireAfterReceiveEnd(edu.ucla.cs.compilers.avrora.avrora.sim.radio.Medium$Receiver)
+    {
+        boolean $stack11, $stack14, $stack37, foundAtLeastOne, found;
+        edu.ucla.cs.compilers.avrora.avrora.sim.output.SimPrinter $stack16, $stack38;
+        edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon this;
+        java.lang.StringBuffer $stack17, $stack39;
+        int $stack9, $stack12, $stack13, $stack15, $stack19, $stack20, $stack21, $stack22, $stack23, $stack24, $stack25, $stack29, $stack32, packetEnd, $stack33, $stack35, $stack36, $stack46, $stack50, $stack52, packetStart, addPreamble, syncwordStart, $i0, $i1, $i2, $i3;
+        edu.ucla.cs.compilers.avrora.avrora.sim.radio.Medium$Receiver r;
+        char $stack31, packetLength, $stack41, $stack42, $stack48, $stack49;
+        char[] $stack10, $stack30, $stack40, $stack47;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon;
+
+        r := @parameter0: edu.ucla.cs.compilers.avrora.avrora.sim.radio.Medium$Receiver;
+
+        $stack9 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int bufferPos>;
+
+        if $stack9 == false goto label01;
+
+        $stack10 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: char[] bufferData>;
+
+        if $stack10 != null goto label02;
+
+     label01:
+        return;
+
+     label02:
+        $stack11 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: boolean cc2420radio>;
+
+        if $stack11 == false goto label14;
+
+        foundAtLeastOne = 0;
+
+        packetStart = 0;
+
+     label03:
+        $stack20 = packetStart + 4;
+
+        $stack19 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int bufferPos>;
+
+        if $stack20 > $stack19 goto label12;
+
+        found = 0;
+
+        addPreamble = 0;
+
+        syncwordStart = packetStart;
+
+     label04:
+        $stack24 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int bufferPos>;
+
+        $stack25 = $stack24 - 4;
+
+        if syncwordStart > $stack25 goto label08;
+
+        $stack40 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: char[] bufferData>;
+
+        $stack41 = $stack40[syncwordStart];
+
+        $stack42 = $stack41 & 255;
+
+        $i0 = (int) $stack42;
+
+        if $i0 != 15 goto label07;
+
+        $stack47 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: char[] bufferData>;
+
+        $stack46 = syncwordStart + 1;
+
+        $stack48 = $stack47[$stack46];
+
+        $stack49 = $stack48 & 255;
+
+        $i1 = (int) $stack49;
+
+        if $i1 != 167 goto label07;
+
+        $stack50 = packetStart + 3;
+
+        if syncwordStart >= $stack50 goto label05;
+
+        $stack52 = syncwordStart - packetStart;
+
+        addPreamble = 3 - $stack52;
+
+        goto label06;
+
+     label05:
+        packetStart = syncwordStart - 3;
+
+     label06:
+        found = 1;
+
+        goto label08;
+
+     label07:
+        syncwordStart = syncwordStart + 1;
+
+        goto label04;
+
+     label08:
+        if found == false goto label10;
+
+        $stack30 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: char[] bufferData>;
+
+        $stack29 = syncwordStart + 2;
+
+        $stack31 = $stack30[$stack29];
+
+        packetLength = $stack31 & 255;
+
+        $stack32 = syncwordStart + 3;
+
+        $i2 = (int) packetLength;
+
+        packetEnd = $stack32 + $i2;
+
+        $i3 = (int) packetLength;
+
+        if $i3 <= 0 goto label09;
+
+        $stack33 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int bufferPos>;
+
+        if packetEnd > $stack33 goto label09;
+
+        $stack35 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int packetsReceived>;
+
+        $stack36 = $stack35 + 1;
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int packetsReceived> = $stack36;
+
+        foundAtLeastOne = 1;
+
+        $stack37 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: boolean showPackets>;
+
+        if $stack37 == false goto label09;
+
+        $stack38 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: edu.ucla.cs.compilers.avrora.avrora.sim.output.SimPrinter printer>;
+
+        $stack39 = specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: java.lang.StringBuffer renderPacket(java.lang.String,int,int,int)>("<==== ", addPreamble, packetStart, packetEnd);
+
+        virtualinvoke $stack38.<edu.ucla.cs.compilers.avrora.avrora.sim.output.SimPrinter: void printBuffer(java.lang.StringBuffer)>($stack39);
+
+     label09:
+        packetStart = packetEnd;
+
+        goto label11;
+
+     label10:
+        packetStart = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int bufferPos>;
+
+     label11:
+        goto label03;
+
+     label12:
+        $stack21 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int bufferPos>;
+
+        if $stack21 < 5 goto label13;
+
+        if foundAtLeastOne != 0 goto label13;
+
+        $stack22 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int packetsLostinMiddle>;
+
+        $stack23 = $stack22 + 1;
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int packetsLostinMiddle> = $stack23;
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack12 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int packetsReceived>;
+
+        $stack13 = $stack12 + 1;
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int packetsReceived> = $stack13;
+
+        $stack14 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: boolean showPackets>;
+
+        if $stack14 == false goto label15;
+
+        $stack16 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: edu.ucla.cs.compilers.avrora.avrora.sim.output.SimPrinter printer>;
+
+        $stack15 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: int bufferPos>;
+
+        $stack17 = specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: java.lang.StringBuffer renderPacket(java.lang.String,int,int,int)>("<==== ", 0, 0, $stack15);
+
+        virtualinvoke $stack16.<edu.ucla.cs.compilers.avrora.avrora.sim.output.SimPrinter: void printBuffer(java.lang.StringBuffer)>($stack17);
+
+     label15:
+        specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.monitors.PacketMonitor$Mon: void clear()>();
+
+        return;
+    }

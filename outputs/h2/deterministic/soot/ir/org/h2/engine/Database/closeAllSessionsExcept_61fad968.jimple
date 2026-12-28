@@ -1,0 +1,169 @@
+    private synchronized void closeAllSessionsExcept(org.h2.engine.SessionLocal)
+    {
+        java.lang.Integer $stack43;
+        byte $stack24;
+        org.h2.engine.Database this;
+        boolean $stack34, $stack35, done;
+        org.h2.message.Trace $stack41;
+        java.util.Set $stack17;
+        org.h2.engine.SessionLocal except, s_1, s_2;
+        java.lang.Throwable $stack39;
+        java.lang.Object[] $stack18, $stack40;
+        long $stack21, start, $stack22, $stack23, sleepMillis#7, s_1#8;
+        org.h2.engine.SessionLocal[] $stack16, all;
+        int $stack19, $stack20, $stack28, $stack42, sleepMillis, l6, lockTimeout, l13, l12, $i0;
+        java.lang.InterruptedException $stack44;
+
+        this := @this: org.h2.engine.Database;
+
+        except := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack17 = this.<org.h2.engine.Database: java.util.Set userSessions>;
+
+        $stack16 = <org.h2.engine.Database: org.h2.engine.SessionLocal[] EMPTY_SESSION_ARRAY>;
+
+        $stack18 = interfaceinvoke $stack17.<java.util.Set: java.lang.Object[] toArray(java.lang.Object[])>($stack16);
+
+        all = (org.h2.engine.SessionLocal[]) $stack18;
+
+        done = 1;
+
+        sleepMillis = lengthof all;
+
+        l6 = 0;
+
+     label01:
+        if l6 >= sleepMillis goto label03;
+
+        s_1 = all[l6];
+
+        if s_1 == except goto label02;
+
+        virtualinvoke s_1.<org.h2.engine.SessionLocal: void suspend()>();
+
+        done = 0;
+
+     label02:
+        l6 = l6 + 1;
+
+        goto label01;
+
+     label03:
+        if done == false goto label04;
+
+        return;
+
+     label04:
+        lockTimeout = virtualinvoke this.<org.h2.engine.Database: int getLockTimeout()>();
+
+        $stack19 = lockTimeout / 10;
+
+        $stack20 = staticinvoke <java.lang.Math: int max(int,int)>($stack19, 1);
+
+        sleepMillis#7 = (long) $stack20;
+
+        $stack21 = (long) lockTimeout;
+
+        s_1#8 = $stack21 * 2000000L;
+
+        start = staticinvoke <java.lang.System: long nanoTime()>();
+
+     label05:
+        done = 1;
+
+        $stack28 = lengthof all;
+
+        l13 = 0;
+
+     label06:
+        if l13 >= $stack28 goto label08;
+
+        s_2 = all[l13];
+
+        if s_2 == except goto label07;
+
+        $stack35 = virtualinvoke s_2.<org.h2.engine.SessionLocal: boolean isClosed()>();
+
+        if $stack35 != 0 goto label07;
+
+        done = 0;
+
+        goto label08;
+
+     label07:
+        l13 = l13 + 1;
+
+        goto label06;
+
+     label08:
+        if done == false goto label09;
+
+        return;
+
+     label09:
+        virtualinvoke this.<java.lang.Object: void wait(long)>(sleepMillis#7);
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack44 := @caughtexception;
+
+     label12:
+        $stack22 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack23 = $stack22 - start;
+
+        $stack24 = $stack23 cmp s_1#8;
+
+        $i0 = (int) $stack24;
+
+        if $i0 <= 0 goto label05;
+
+        l12 = lengthof all;
+
+        l13 = 0;
+
+     label13:
+        if l13 >= l12 goto label18;
+
+        s_2 = all[l13];
+
+        if s_2 == except goto label17;
+
+        $stack34 = virtualinvoke s_2.<org.h2.engine.SessionLocal: boolean isClosed()>();
+
+        if $stack34 != 0 goto label17;
+
+     label14:
+        virtualinvoke s_2.<org.h2.engine.SessionLocal: void close()>();
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack39 := @caughtexception;
+
+        $stack41 = this.<org.h2.engine.Database: org.h2.message.Trace trace>;
+
+        $stack40 = newarray (java.lang.Object)[1];
+
+        $stack42 = virtualinvoke s_2.<org.h2.engine.SessionLocal: int getId()>();
+
+        $stack43 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack42);
+
+        $stack40[0] = $stack43;
+
+        virtualinvoke $stack41.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String,java.lang.Object[])>($stack39, "disconnecting session #{0}", $stack40);
+
+     label17:
+        l13 = l13 + 1;
+
+        goto label13;
+
+     label18:
+        return;
+
+        catch java.lang.InterruptedException from label09 to label10 with label11;
+        catch java.lang.Throwable from label14 to label15 with label16;
+    }

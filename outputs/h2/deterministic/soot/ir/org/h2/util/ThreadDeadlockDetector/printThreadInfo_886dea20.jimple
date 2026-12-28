@@ -1,0 +1,70 @@
+    private static void printThreadInfo(java.io.PrintWriter, java.lang.management.ThreadInfo)
+    {
+        java.io.PrintWriter print;
+        java.lang.management.MonitorInfo mi;
+        java.lang.management.MonitorInfo[] monitors;
+        java.lang.management.ThreadInfo ti;
+        java.lang.StackTraceElement[] stackTrace;
+        int $stack10, l7, $stack15, i, l8;
+        java.lang.StackTraceElement e;
+        java.lang.String $stack11, $stack12, $stack18, $stack19;
+
+        print := @parameter0: java.io.PrintWriter;
+
+        ti := @parameter1: java.lang.management.ThreadInfo;
+
+        staticinvoke <org.h2.util.ThreadDeadlockDetector: void printThread(java.io.PrintWriter,java.lang.management.ThreadInfo)>(print, ti);
+
+        stackTrace = virtualinvoke ti.<java.lang.management.ThreadInfo: java.lang.StackTraceElement[] getStackTrace()>();
+
+        monitors = virtualinvoke ti.<java.lang.management.ThreadInfo: java.lang.management.MonitorInfo[] getLockedMonitors()>();
+
+        i = 0;
+
+     label1:
+        $stack10 = lengthof stackTrace;
+
+        if i >= $stack10 goto label5;
+
+        e = stackTrace[i];
+
+        $stack11 = virtualinvoke e.<java.lang.StackTraceElement: java.lang.String toString()>();
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack11) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("    at \u0001");
+
+        virtualinvoke print.<java.io.PrintWriter: void println(java.lang.String)>($stack12);
+
+        l7 = lengthof monitors;
+
+        l8 = 0;
+
+     label2:
+        if l8 >= l7 goto label4;
+
+        mi = monitors[l8];
+
+        $stack15 = virtualinvoke mi.<java.lang.management.MonitorInfo: int getLockedStackDepth()>();
+
+        if $stack15 != i goto label3;
+
+        $stack18 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(mi);
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack18) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("      - locked \u0001");
+
+        virtualinvoke print.<java.io.PrintWriter: void println(java.lang.String)>($stack19);
+
+     label3:
+        l8 = l8 + 1;
+
+        goto label2;
+
+     label4:
+        i = i + 1;
+
+        goto label1;
+
+     label5:
+        virtualinvoke print.<java.io.PrintWriter: void println()>();
+
+        return;
+    }

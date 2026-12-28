@@ -1,0 +1,139 @@
+    public java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal, org.h2.engine.SessionLocal, java.util.Set)
+    {
+        java.lang.Throwable $stack34;
+        java.util.ArrayList $stack26, error;
+        java.util.HashSet $stack28;
+        org.h2.mvstore.db.MVTable this;
+        org.h2.table.Table t, s#11;
+        boolean $stack11, $stack15;
+        java.util.Iterator $stack33;
+        java.util.concurrent.ConcurrentHashMap $stack13;
+        java.util.Set visited;
+        org.h2.engine.SessionLocal session, $stack23, clash, s;
+        java.util.concurrent.ConcurrentHashMap$KeySetView $stack14;
+        java.lang.Class $stack10;
+        java.lang.Object $stack19;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        clash := @parameter1: org.h2.engine.SessionLocal;
+
+        visited := @parameter2: java.util.Set;
+
+        $stack10 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        entermonitor $stack10;
+
+     label01:
+        if clash != null goto label02;
+
+        clash = session;
+
+        $stack28 = new java.util.HashSet;
+
+        specialinvoke $stack28.<java.util.HashSet: void <init>()>();
+
+        visited = $stack28;
+
+        goto label06;
+
+     label02:
+        if clash != session goto label04;
+
+        $stack26 = new java.util.ArrayList;
+
+        specialinvoke $stack26.<java.util.ArrayList: void <init>(int)>(0);
+
+        exitmonitor $stack10;
+
+     label03:
+        return $stack26;
+
+     label04:
+        $stack11 = interfaceinvoke visited.<java.util.Set: boolean contains(java.lang.Object)>(session);
+
+        if $stack11 == false goto label06;
+
+        exitmonitor $stack10;
+
+     label05:
+        return null;
+
+     label06:
+        interfaceinvoke visited.<java.util.Set: boolean add(java.lang.Object)>(session);
+
+        error = null;
+
+        $stack13 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>;
+
+        $stack14 = virtualinvoke $stack13.<java.util.concurrent.ConcurrentHashMap: java.util.concurrent.ConcurrentHashMap$KeySetView keySet()>();
+
+        $stack33 = virtualinvoke $stack14.<java.util.concurrent.ConcurrentHashMap$KeySetView: java.util.Iterator iterator()>();
+
+     label07:
+        $stack15 = interfaceinvoke $stack33.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label10;
+
+        $stack19 = interfaceinvoke $stack33.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (org.h2.engine.SessionLocal) $stack19;
+
+        if s != session goto label08;
+
+        goto label07;
+
+     label08:
+        t = virtualinvoke s.<org.h2.engine.SessionLocal: org.h2.table.Table getWaitForLock()>();
+
+        if t == null goto label09;
+
+        error = virtualinvoke t.<org.h2.table.Table: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>(s, clash, visited);
+
+        if error == null goto label09;
+
+        virtualinvoke error.<java.util.ArrayList: boolean add(java.lang.Object)>(session);
+
+        goto label10;
+
+     label09:
+        goto label07;
+
+     label10:
+        $stack23 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>;
+
+        if error != null goto label11;
+
+        if $stack23 == null goto label11;
+
+        s#11 = virtualinvoke $stack23.<org.h2.engine.SessionLocal: org.h2.table.Table getWaitForLock()>();
+
+        if s#11 == null goto label11;
+
+        error = virtualinvoke s#11.<org.h2.table.Table: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>($stack23, clash, visited);
+
+        if error == null goto label11;
+
+        virtualinvoke error.<java.util.ArrayList: boolean add(java.lang.Object)>(session);
+
+     label11:
+        exitmonitor $stack10;
+
+     label12:
+        return error;
+
+     label13:
+        $stack34 := @caughtexception;
+
+        exitmonitor $stack10;
+
+     label14:
+        throw $stack34;
+
+        catch java.lang.Throwable from label01 to label03 with label13;
+        catch java.lang.Throwable from label04 to label05 with label13;
+        catch java.lang.Throwable from label06 to label12 with label13;
+        catch java.lang.Throwable from label13 to label14 with label13;
+    }

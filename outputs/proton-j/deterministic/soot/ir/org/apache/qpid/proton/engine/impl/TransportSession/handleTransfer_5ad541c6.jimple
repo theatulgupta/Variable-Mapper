@@ -1,0 +1,231 @@
+    public void handleTransfer(org.apache.qpid.proton.amqp.transport.Transfer, org.apache.qpid.proton.amqp.Binary)
+    {
+        byte[] $stack17;
+        org.apache.qpid.proton.amqp.UnsignedInteger $stack12, linkIncomingDeliveryId, deliveryId, $stack14, $stack102, $stack34, $stack33, $stack35, $stack37, $stack36;
+        org.apache.qpid.proton.engine.impl.TransportDelivery $stack18, $stack84;
+        java.util.Map $stack19, $stack82;
+        org.apache.qpid.proton.amqp.transport.DeliveryState $stack61, $stack22;
+        org.apache.qpid.proton.amqp.Binary payload, $stack95;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack41;
+        boolean $stack11, $stack65, $stack81, $stack85, $stack25, $stack32, $stack38;
+        org.apache.qpid.proton.engine.impl.SessionImpl $stack21, $stack39, $stack60;
+        org.apache.qpid.proton.engine.impl.LinkImpl $stack26, $stack28, $stack43;
+        org.apache.qpid.proton.engine.impl.ReceiverImpl $stack93;
+        org.apache.qpid.proton.engine.impl.TransportSession this;
+        int $stack15, $stack16, $stack23, $stack24, $stack59, $stack67;
+        org.apache.qpid.proton.engine.impl.DeliveryImpl $stack100, $stack106, delivery;
+        java.lang.Boolean $stack30, $stack31;
+        org.apache.qpid.proton.engine.impl.TransportLink $stack13, $stack27, $stack29;
+        org.apache.qpid.proton.engine.impl.TransportReceiver transportReceiver;
+        org.apache.qpid.proton.engine.Event$Type $stack40;
+        org.apache.qpid.proton.amqp.transport.Transfer transfer;
+        java.lang.Object $stack83;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportSession;
+
+        transfer := @parameter0: org.apache.qpid.proton.amqp.transport.Transfer;
+
+        payload := @parameter1: org.apache.qpid.proton.amqp.Binary;
+
+        $stack11 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: boolean checkIncomingWindow()>();
+
+        if $stack11 == false goto label01;
+
+        return;
+
+     label01:
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: void incrementNextIncomingId()>();
+
+        $stack12 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: org.apache.qpid.proton.amqp.UnsignedInteger getHandle()>();
+
+        $stack13 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.TransportLink getLinkFromRemoteHandle(org.apache.qpid.proton.amqp.UnsignedInteger)>($stack12);
+
+        transportReceiver = (org.apache.qpid.proton.engine.impl.TransportReceiver) $stack13;
+
+        linkIncomingDeliveryId = virtualinvoke transportReceiver.<org.apache.qpid.proton.engine.impl.TransportReceiver: org.apache.qpid.proton.amqp.UnsignedInteger getIncomingDeliveryId()>();
+
+        deliveryId = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: org.apache.qpid.proton.amqp.UnsignedInteger getDeliveryId()>();
+
+        if linkIncomingDeliveryId == null goto label03;
+
+        $stack81 = virtualinvoke linkIncomingDeliveryId.<org.apache.qpid.proton.amqp.UnsignedInteger: boolean equals(java.lang.Object)>(deliveryId);
+
+        if $stack81 != 0 goto label02;
+
+        if deliveryId != null goto label03;
+
+     label02:
+        $stack82 = this.<org.apache.qpid.proton.engine.impl.TransportSession: java.util.Map _unsettledIncomingDeliveriesById>;
+
+        $stack83 = interfaceinvoke $stack82.<java.util.Map: java.lang.Object get(java.lang.Object)>(linkIncomingDeliveryId);
+
+        $stack106 = (org.apache.qpid.proton.engine.impl.DeliveryImpl) $stack83;
+
+        delivery = $stack106;
+
+        $stack84 = virtualinvoke $stack106.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.TransportDelivery getTransportDelivery()>();
+
+        virtualinvoke $stack84.<org.apache.qpid.proton.engine.impl.TransportDelivery: void incrementSessionSize()>();
+
+        $stack85 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: boolean checkTransfersPerDeliveryLimit(org.apache.qpid.proton.engine.impl.DeliveryImpl)>($stack106);
+
+        if $stack85 == false goto label05;
+
+        return;
+
+     label03:
+        $stack14 = this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger _incomingDeliveryId>;
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: void verifyNewDeliveryIdSequence(org.apache.qpid.proton.amqp.UnsignedInteger,org.apache.qpid.proton.amqp.UnsignedInteger,org.apache.qpid.proton.amqp.UnsignedInteger)>($stack14, linkIncomingDeliveryId, deliveryId);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger _incomingDeliveryId> = deliveryId;
+
+        $stack93 = virtualinvoke transportReceiver.<org.apache.qpid.proton.engine.impl.TransportReceiver: org.apache.qpid.proton.engine.impl.ReceiverImpl getReceiver()>();
+
+        $stack95 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: org.apache.qpid.proton.amqp.Binary getDeliveryTag()>();
+
+        $stack17 = virtualinvoke $stack95.<org.apache.qpid.proton.amqp.Binary: byte[] getArray()>();
+
+        $stack16 = virtualinvoke $stack95.<org.apache.qpid.proton.amqp.Binary: int getArrayOffset()>();
+
+        $stack15 = virtualinvoke $stack95.<org.apache.qpid.proton.amqp.Binary: int getLength()>();
+
+        $stack100 = virtualinvoke $stack93.<org.apache.qpid.proton.engine.impl.ReceiverImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl delivery(byte[],int,int)>($stack17, $stack16, $stack15);
+
+        delivery = $stack100;
+
+        $stack102 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: org.apache.qpid.proton.amqp.UnsignedInteger getMessageFormat()>();
+
+        if $stack102 == null goto label04;
+
+        $stack67 = virtualinvoke $stack102.<org.apache.qpid.proton.amqp.UnsignedInteger: int intValue()>();
+
+        virtualinvoke $stack100.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setMessageFormat(int)>($stack67);
+
+     label04:
+        $stack18 = new org.apache.qpid.proton.engine.impl.TransportDelivery;
+
+        specialinvoke $stack18.<org.apache.qpid.proton.engine.impl.TransportDelivery: void <init>(org.apache.qpid.proton.amqp.UnsignedInteger,org.apache.qpid.proton.engine.impl.DeliveryImpl,org.apache.qpid.proton.engine.impl.TransportLink)>(deliveryId, $stack100, transportReceiver);
+
+        virtualinvoke $stack100.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setTransportDelivery(org.apache.qpid.proton.engine.impl.TransportDelivery)>($stack18);
+
+        virtualinvoke transportReceiver.<org.apache.qpid.proton.engine.impl.TransportReceiver: void setIncomingDeliveryId(org.apache.qpid.proton.amqp.UnsignedInteger)>(deliveryId);
+
+        $stack19 = this.<org.apache.qpid.proton.engine.impl.TransportSession: java.util.Map _unsettledIncomingDeliveriesById>;
+
+        interfaceinvoke $stack19.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>(deliveryId, $stack100);
+
+        $stack21 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        virtualinvoke $stack21.<org.apache.qpid.proton.engine.impl.SessionImpl: void incrementIncomingDeliveries(int)>(1);
+
+     label05:
+        $stack22 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: org.apache.qpid.proton.amqp.transport.DeliveryState getState()>();
+
+        if $stack22 == null goto label06;
+
+        $stack61 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: org.apache.qpid.proton.amqp.transport.DeliveryState getState()>();
+
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setRemoteDeliveryState(org.apache.qpid.proton.amqp.transport.DeliveryState)>($stack61);
+
+     label06:
+        $stack23 = this.<org.apache.qpid.proton.engine.impl.TransportSession: int _unsettledIncomingSize>;
+
+        $stack24 = $stack23 + 1;
+
+        this.<org.apache.qpid.proton.engine.impl.TransportSession: int _unsettledIncomingSize> = $stack24;
+
+        $stack65 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: boolean getAborted()>();
+
+        if payload == null goto label07;
+
+        if $stack65 != 0 goto label07;
+
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void append(org.apache.qpid.proton.amqp.Binary)>(payload);
+
+        $stack60 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        $stack59 = virtualinvoke payload.<org.apache.qpid.proton.amqp.Binary: int getLength()>();
+
+        virtualinvoke $stack60.<org.apache.qpid.proton.engine.impl.SessionImpl: void incrementIncomingBytes(int)>($stack59);
+
+     label07:
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void updateWork()>();
+
+        $stack25 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: boolean getMore()>();
+
+        if $stack25 == false goto label08;
+
+        if $stack65 == false goto label11;
+
+     label08:
+        virtualinvoke transportReceiver.<org.apache.qpid.proton.engine.impl.TransportReceiver: void setIncomingDeliveryId(org.apache.qpid.proton.amqp.UnsignedInteger)>(null);
+
+        if $stack65 == false goto label09;
+
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setAborted()>();
+
+        goto label10;
+
+     label09:
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setComplete()>();
+
+     label10:
+        $stack26 = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.LinkImpl getLink()>();
+
+        $stack27 = virtualinvoke $stack26.<org.apache.qpid.proton.engine.impl.LinkImpl: org.apache.qpid.proton.engine.impl.TransportLink getTransportLink()>();
+
+        virtualinvoke $stack27.<org.apache.qpid.proton.engine.impl.TransportLink: void decrementLinkCredit()>();
+
+        $stack28 = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.LinkImpl getLink()>();
+
+        $stack29 = virtualinvoke $stack28.<org.apache.qpid.proton.engine.impl.LinkImpl: org.apache.qpid.proton.engine.impl.TransportLink getTransportLink()>();
+
+        virtualinvoke $stack29.<org.apache.qpid.proton.engine.impl.TransportLink: void incrementDeliveryCount()>();
+
+     label11:
+        $stack30 = <java.lang.Boolean: java.lang.Boolean TRUE>;
+
+        $stack31 = virtualinvoke transfer.<org.apache.qpid.proton.amqp.transport.Transfer: java.lang.Boolean getSettled()>();
+
+        $stack32 = virtualinvoke $stack30.<java.lang.Boolean: boolean equals(java.lang.Object)>($stack31);
+
+        if $stack32 != 0 goto label12;
+
+        if $stack65 == false goto label13;
+
+     label12:
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setRemoteSettled(boolean)>(1);
+
+     label13:
+        $stack34 = this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger _incomingWindowSize>;
+
+        $stack33 = <org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger ONE>;
+
+        $stack35 = virtualinvoke $stack34.<org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger subtract(org.apache.qpid.proton.amqp.UnsignedInteger)>($stack33);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger _incomingWindowSize> = $stack35;
+
+        $stack37 = this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger _incomingWindowSize>;
+
+        $stack36 = <org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger ZERO>;
+
+        $stack38 = virtualinvoke $stack37.<org.apache.qpid.proton.amqp.UnsignedInteger: boolean equals(java.lang.Object)>($stack36);
+
+        if $stack38 == false goto label14;
+
+        $stack43 = virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.LinkImpl getLink()>();
+
+        virtualinvoke $stack43.<org.apache.qpid.proton.engine.impl.LinkImpl: void modified(boolean)>(0);
+
+     label14:
+        $stack39 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        $stack41 = virtualinvoke $stack39.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl getConnection()>();
+
+        $stack40 = <org.apache.qpid.proton.engine.Event$Type: org.apache.qpid.proton.engine.Event$Type DELIVERY>;
+
+        virtualinvoke $stack41.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EventImpl put(org.apache.qpid.proton.engine.Event$Type,java.lang.Object)>($stack40, delivery);
+
+        return;
+    }

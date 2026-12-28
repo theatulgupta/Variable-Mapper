@@ -1,0 +1,67 @@
+    public static java.time.Instant valueToInstant(org.h2.value.Value, org.h2.engine.CastDataProvider)
+    {
+        long timeNanos, $stack9, $stack10, $stack11, $stack12, $stack14, $stack15, epochSecond, $stack18;
+        byte $stack16, $stack17;
+        int $stack13, $i0, $i1;
+        org.h2.value.ValueTimestampTimeZone valueTimestampTimeZone;
+        org.h2.value.Value value, $stack8;
+        org.h2.value.TypeInfo $stack7;
+        java.time.Instant $stack19, $stack20, $stack21;
+        org.h2.engine.CastDataProvider provider;
+
+        value := @parameter0: org.h2.value.Value;
+
+        provider := @parameter1: org.h2.engine.CastDataProvider;
+
+        $stack7 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_TIMESTAMP_TZ>;
+
+        $stack8 = virtualinvoke value.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack7, provider);
+
+        valueTimestampTimeZone = (org.h2.value.ValueTimestampTimeZone) $stack8;
+
+        timeNanos = virtualinvoke valueTimestampTimeZone.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        $stack9 = virtualinvoke valueTimestampTimeZone.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        $stack10 = staticinvoke <org.h2.util.DateTimeUtils: long absoluteDayFromDateValue(long)>($stack9);
+
+        $stack12 = $stack10 * 86400L;
+
+        $stack11 = timeNanos / 1000000000L;
+
+        $stack15 = $stack12 + $stack11;
+
+        $stack13 = virtualinvoke valueTimestampTimeZone.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack14 = (long) $stack13;
+
+        epochSecond = $stack15 - $stack14;
+
+        $stack16 = epochSecond cmp 31556889864403199L;
+
+        $i0 = (int) $stack16;
+
+        if $i0 <= 0 goto label1;
+
+        $stack21 = <java.time.Instant: java.time.Instant MAX>;
+
+        return $stack21;
+
+     label1:
+        $stack17 = epochSecond cmp -31557014167219200L;
+
+        $i1 = (int) $stack17;
+
+        if $i1 >= 0 goto label2;
+
+        $stack20 = <java.time.Instant: java.time.Instant MIN>;
+
+        return $stack20;
+
+     label2:
+        $stack18 = timeNanos % 1000000000L;
+
+        $stack19 = staticinvoke <java.time.Instant: java.time.Instant ofEpochSecond(long,long)>(epochSecond, $stack18);
+
+        return $stack19;
+    }

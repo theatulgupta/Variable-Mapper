@@ -1,0 +1,464 @@
+    public void run()
+    {
+        byte[] $stack29, $stack31, $stack41, $stack47, $stack59, $stack98;
+        org.h2.message.DbException $stack150, $stack153, $stack156, $stack157;
+        java.net.InetAddress $stack46, $stack52;
+        org.h2.engine.Database $stack69;
+        org.h2.engine.SessionLocal $stack62, $stack63, $stack68;
+        java.lang.StringBuilder $stack43, $stack48, $stack50, $stack51, $stack53, $stack55, $stack56;
+        java.lang.Throwable $stack158, $stack159, $stack161, $stack162;
+        long $stack70;
+        java.lang.String $stack27, $stack57, $stack60, $stack67, $stack109, $stack110, $stack115, $stack144, $stack146, $stack149, $stack152, $stack155, db, targetSessionId, $stack129, $stack85;
+        java.lang.OutOfMemoryError $stack163;
+        org.h2.server.TcpServerThread this;
+        org.h2.util.NetworkConnectionInfo $stack42;
+        boolean $stack16, $stack34, $stack45, $stack134, $stack71;
+        java.net.Socket $stack15, socket;
+        java.lang.String[] $stack148, $stack151, $stack154;
+        int minClientVersion, maxClientVersion, $stack19, $stack37, $stack49, $stack54, $stack58, $stack61, $stack66, $stack126, command, statementId, i;
+        org.h2.server.TcpServer $stack14, $stack24, $stack33, $stack44, $stack65, $stack133, $stack140, $stack160, $stack164, $stack23;
+        org.h2.value.Transfer $stack11, $stack12, $stack13, $stack17, $stack18, $stack20, $stack21, $stack22, $stack26, $stack28, $stack30, $stack32, $stack35, $stack38, $stack40, $stack64, $stack97, $stack107, $stack108, $stack131, $stack132, $stack135, $stack137, $stack139;
+        org.h2.engine.ConnectionInfo $stack25;
+
+        this := @this: org.h2.server.TcpServerThread;
+
+     label01:
+        $stack11 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        virtualinvoke $stack11.<org.h2.value.Transfer: void init()>();
+
+        virtualinvoke this.<org.h2.server.TcpServerThread: void trace(java.lang.String)>("Connect");
+
+     label02:
+        $stack12 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        socket = virtualinvoke $stack12.<org.h2.value.Transfer: java.net.Socket getSocket()>();
+
+        if socket != null goto label04;
+
+     label03:
+        virtualinvoke this.<org.h2.server.TcpServerThread: void close()>();
+
+        return;
+
+     label04:
+        $stack14 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        $stack13 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack15 = virtualinvoke $stack13.<org.h2.value.Transfer: java.net.Socket getSocket()>();
+
+        $stack16 = virtualinvoke $stack14.<org.h2.server.TcpServer: boolean allow(java.net.Socket)>($stack15);
+
+        if $stack16 != 0 goto label05;
+
+        $stack157 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90117);
+
+        throw $stack157;
+
+     label05:
+        $stack17 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        minClientVersion = virtualinvoke $stack17.<org.h2.value.Transfer: int readInt()>();
+
+        if minClientVersion >= 6 goto label06;
+
+        $stack154 = newarray (java.lang.String)[2];
+
+        $stack155 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>(minClientVersion);
+
+        $stack154[0] = $stack155;
+
+        $stack154[1] = "17";
+
+        $stack156 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90047, $stack154);
+
+        throw $stack156;
+
+     label06:
+        $stack18 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        maxClientVersion = virtualinvoke $stack18.<org.h2.value.Transfer: int readInt()>();
+
+        if maxClientVersion >= 17 goto label07;
+
+        $stack151 = newarray (java.lang.String)[2];
+
+        $stack152 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>(maxClientVersion);
+
+        $stack151[0] = $stack152;
+
+        $stack151[1] = "17";
+
+        $stack153 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90047, $stack151);
+
+        throw $stack153;
+
+     label07:
+        if minClientVersion <= 21 goto label08;
+
+        $stack148 = newarray (java.lang.String)[2];
+
+        $stack149 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>(minClientVersion);
+
+        $stack148[0] = $stack149;
+
+        $stack148[1] = "21";
+
+        $stack150 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90047, $stack148);
+
+        throw $stack150;
+
+     label08:
+        if maxClientVersion < 21 goto label09;
+
+        this.<org.h2.server.TcpServerThread: int clientVersion> = 21;
+
+        goto label10;
+
+     label09:
+        this.<org.h2.server.TcpServerThread: int clientVersion> = maxClientVersion;
+
+     label10:
+        $stack20 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack19 = this.<org.h2.server.TcpServerThread: int clientVersion>;
+
+        virtualinvoke $stack20.<org.h2.value.Transfer: void setVersion(int)>($stack19);
+
+        $stack21 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack144 = virtualinvoke $stack21.<org.h2.value.Transfer: java.lang.String readString()>();
+
+        db = $stack144;
+
+        $stack22 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack146 = virtualinvoke $stack22.<org.h2.value.Transfer: java.lang.String readString()>();
+
+        if $stack144 != null goto label13;
+
+        if $stack146 != null goto label13;
+
+        $stack131 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        targetSessionId = virtualinvoke $stack131.<org.h2.value.Transfer: java.lang.String readString()>();
+
+        $stack132 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        command = virtualinvoke $stack132.<org.h2.value.Transfer: int readInt()>();
+
+        this.<org.h2.server.TcpServerThread: boolean stop> = 1;
+
+        if command != 13 goto label11;
+
+        $stack139 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        statementId = virtualinvoke $stack139.<org.h2.value.Transfer: int readInt()>();
+
+        $stack140 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        virtualinvoke $stack140.<org.h2.server.TcpServer: void cancelStatement(java.lang.String,int)>(targetSessionId, statementId);
+
+        goto label13;
+
+     label11:
+        if command != 14 goto label13;
+
+        $stack133 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        db = virtualinvoke $stack133.<org.h2.server.TcpServer: java.lang.String checkKeyAndGetDatabaseName(java.lang.String)>(targetSessionId);
+
+        $stack134 = virtualinvoke targetSessionId.<java.lang.String: boolean equals(java.lang.Object)>(db);
+
+        if $stack134 != 0 goto label12;
+
+        $stack137 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        virtualinvoke $stack137.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(1);
+
+        goto label13;
+
+     label12:
+        $stack135 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        virtualinvoke $stack135.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(0);
+
+     label13:
+        $stack23 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        $stack129 = virtualinvoke $stack23.<org.h2.server.TcpServer: java.lang.String getBaseDir()>();
+
+        targetSessionId = $stack129;
+
+        if $stack129 != null goto label14;
+
+        targetSessionId = staticinvoke <org.h2.engine.SysProperties: java.lang.String getBaseDir()>();
+
+     label14:
+        $stack24 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        $stack115 = virtualinvoke $stack24.<org.h2.server.TcpServer: java.lang.String checkKeyAndGetDatabaseName(java.lang.String)>(db);
+
+        $stack25 = new org.h2.engine.ConnectionInfo;
+
+        specialinvoke $stack25.<org.h2.engine.ConnectionInfo: void <init>(java.lang.String)>($stack115);
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setOriginalURL(java.lang.String)>($stack146);
+
+        $stack26 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack27 = virtualinvoke $stack26.<org.h2.value.Transfer: java.lang.String readString()>();
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setUserName(java.lang.String)>($stack27);
+
+        $stack28 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack29 = virtualinvoke $stack28.<org.h2.value.Transfer: byte[] readBytes()>();
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setUserPasswordHash(byte[])>($stack29);
+
+        $stack30 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack31 = virtualinvoke $stack30.<org.h2.value.Transfer: byte[] readBytes()>();
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setFilePasswordHash(byte[])>($stack31);
+
+        $stack32 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack126 = virtualinvoke $stack32.<org.h2.value.Transfer: int readInt()>();
+
+        i = 0;
+
+     label15:
+        if i >= $stack126 goto label16;
+
+        $stack107 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack110 = virtualinvoke $stack107.<org.h2.value.Transfer: java.lang.String readString()>();
+
+        $stack108 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack109 = virtualinvoke $stack108.<org.h2.value.Transfer: java.lang.String readString()>();
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>($stack110, $stack109);
+
+        i = i + 1;
+
+        goto label15;
+
+     label16:
+        if targetSessionId == null goto label17;
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setBaseDir(java.lang.String)>(targetSessionId);
+
+     label17:
+        $stack33 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        $stack34 = virtualinvoke $stack33.<org.h2.server.TcpServer: boolean getIfExists()>();
+
+        if $stack34 == false goto label18;
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("FORBID_CREATION", "TRUE");
+
+     label18:
+        $stack35 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        virtualinvoke $stack35.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(1);
+
+        $stack38 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack37 = this.<org.h2.server.TcpServerThread: int clientVersion>;
+
+        virtualinvoke $stack38.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack37);
+
+        $stack40 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        virtualinvoke $stack40.<org.h2.value.Transfer: void flush()>();
+
+        $stack41 = virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: byte[] getFilePasswordHash()>();
+
+        if $stack41 == null goto label19;
+
+        $stack97 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack98 = virtualinvoke $stack97.<org.h2.value.Transfer: byte[] readBytes()>();
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setFileEncryptionKey(byte[])>($stack98);
+
+     label19:
+        $stack42 = new org.h2.util.NetworkConnectionInfo;
+
+        $stack43 = new java.lang.StringBuilder;
+
+        $stack44 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        $stack45 = virtualinvoke $stack44.<org.h2.server.TcpServer: boolean getSSL()>();
+
+        if $stack45 == false goto label20;
+
+        $stack85 = "ssl://";
+
+        goto label21;
+
+     label20:
+        $stack85 = "tcp://";
+
+     label21:
+        specialinvoke $stack43.<java.lang.StringBuilder: void <init>(java.lang.String)>($stack85);
+
+        $stack46 = virtualinvoke socket.<java.net.Socket: java.net.InetAddress getLocalAddress()>();
+
+        $stack47 = virtualinvoke $stack46.<java.net.InetAddress: byte[] getAddress()>();
+
+        $stack48 = staticinvoke <org.h2.util.NetUtils: java.lang.StringBuilder ipToShortForm(java.lang.StringBuilder,byte[],boolean)>($stack43, $stack47, 1);
+
+        $stack50 = virtualinvoke $stack48.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(58);
+
+        $stack49 = virtualinvoke socket.<java.net.Socket: int getLocalPort()>();
+
+        $stack51 = virtualinvoke $stack50.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack49);
+
+        $stack60 = virtualinvoke $stack51.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack52 = virtualinvoke socket.<java.net.Socket: java.net.InetAddress getInetAddress()>();
+
+        $stack59 = virtualinvoke $stack52.<java.net.InetAddress: byte[] getAddress()>();
+
+        $stack58 = virtualinvoke socket.<java.net.Socket: int getPort()>();
+
+        $stack53 = new java.lang.StringBuilder;
+
+        specialinvoke $stack53.<java.lang.StringBuilder: void <init>()>();
+
+        $stack55 = virtualinvoke $stack53.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(80);
+
+        $stack54 = this.<org.h2.server.TcpServerThread: int clientVersion>;
+
+        $stack56 = virtualinvoke $stack55.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack54);
+
+        $stack57 = virtualinvoke $stack56.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $stack42.<org.h2.util.NetworkConnectionInfo: void <init>(java.lang.String,byte[],int,java.lang.String)>($stack60, $stack59, $stack58, $stack57);
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setNetworkConnectionInfo(org.h2.util.NetworkConnectionInfo)>($stack42);
+
+        $stack61 = this.<org.h2.server.TcpServerThread: int clientVersion>;
+
+        if $stack61 >= 20 goto label22;
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("OLD_INFORMATION_SCHEMA", "TRUE");
+
+        virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("NON_KEYWORDS", "VALUE");
+
+     label22:
+        $stack62 = staticinvoke <org.h2.engine.Engine: org.h2.engine.SessionLocal createSession(org.h2.engine.ConnectionInfo)>($stack25);
+
+        this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session> = $stack62;
+
+        $stack64 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack63 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack64.<org.h2.value.Transfer: void setSession(org.h2.engine.Session)>($stack63);
+
+        $stack65 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        $stack66 = this.<org.h2.server.TcpServerThread: int threadId>;
+
+        $stack67 = virtualinvoke $stack25.<org.h2.engine.ConnectionInfo: java.lang.String getUserName()>();
+
+        virtualinvoke $stack65.<org.h2.server.TcpServer: void addConnection(int,java.lang.String,java.lang.String)>($stack66, $stack146, $stack67);
+
+        virtualinvoke this.<org.h2.server.TcpServerThread: void trace(java.lang.String)>("Connected");
+
+        $stack68 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack69 = virtualinvoke $stack68.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack70 = virtualinvoke $stack69.<org.h2.engine.Database: long getRemoteSettingsId()>();
+
+        this.<org.h2.server.TcpServerThread: long lastRemoteSettingsId> = $stack70;
+
+     label23:
+        goto label26;
+
+     label24:
+        $stack163 := @caughtexception;
+
+        $stack164 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        virtualinvoke $stack164.<org.h2.server.TcpServer: void traceError(java.lang.Throwable)>($stack163);
+
+        virtualinvoke this.<org.h2.server.TcpServerThread: void sendError(java.lang.Throwable,boolean)>($stack163, 1);
+
+        this.<org.h2.server.TcpServerThread: boolean stop> = 1;
+
+        goto label26;
+
+     label25:
+        $stack162 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.TcpServerThread: void sendError(java.lang.Throwable,boolean)>($stack162, 1);
+
+        this.<org.h2.server.TcpServerThread: boolean stop> = 1;
+
+     label26:
+        $stack71 = this.<org.h2.server.TcpServerThread: boolean stop>;
+
+        if $stack71 != 0 goto label30;
+
+     label27:
+        virtualinvoke this.<org.h2.server.TcpServerThread: void process()>();
+
+     label28:
+        goto label26;
+
+     label29:
+        $stack161 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.TcpServerThread: void sendError(java.lang.Throwable,boolean)>($stack161, 1);
+
+        goto label26;
+
+     label30:
+        virtualinvoke this.<org.h2.server.TcpServerThread: void trace(java.lang.String)>("Disconnect");
+
+     label31:
+        virtualinvoke this.<org.h2.server.TcpServerThread: void close()>();
+
+        goto label36;
+
+     label32:
+        $stack159 := @caughtexception;
+
+        $stack160 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        virtualinvoke $stack160.<org.h2.server.TcpServer: void traceError(java.lang.Throwable)>($stack159);
+
+     label33:
+        virtualinvoke this.<org.h2.server.TcpServerThread: void close()>();
+
+        goto label36;
+
+     label34:
+        $stack158 := @caughtexception;
+
+     label35:
+        virtualinvoke this.<org.h2.server.TcpServerThread: void close()>();
+
+        throw $stack158;
+
+     label36:
+        return;
+
+        catch java.lang.OutOfMemoryError from label02 to label03 with label24;
+        catch java.lang.OutOfMemoryError from label04 to label23 with label24;
+        catch java.lang.Throwable from label02 to label03 with label25;
+        catch java.lang.Throwable from label04 to label23 with label25;
+        catch java.lang.Throwable from label27 to label28 with label29;
+        catch java.lang.Throwable from label01 to label03 with label32;
+        catch java.lang.Throwable from label04 to label31 with label32;
+        catch java.lang.Throwable from label32 to label33 with label34;
+        catch java.lang.Throwable from label34 to label35 with label34;
+    }

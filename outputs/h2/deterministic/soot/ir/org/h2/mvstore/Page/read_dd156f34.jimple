@@ -1,0 +1,323 @@
+    private void read(java.nio.ByteBuffer)
+    {
+        byte[] $stack56, comp;
+        java.lang.Integer $stack23, $stack24, $stack25, $stack89, $stack91, $stack101, $stack104, $stack105, $stack108, $stack110, $stack113, $stack114;
+        byte type, $stack37, $stack42, $stack50;
+        org.h2.mvstore.Page this;
+        java.lang.Object[] $stack22, $stack36, $stack88, $stack100, $stack107, $stack112, $stack44;
+        long $stack19, $stack20;
+        org.h2.mvstore.MVStore $stack52, $stack77;
+        short check, $stack27, $stack28, $stack29, $stack30, checkTest, $stack31;
+        java.lang.String $stack93;
+        org.h2.mvstore.MVStoreException $stack26, $stack92, $stack106, $stack111, $stack116;
+        org.h2.compress.Compressor compressor;
+        java.nio.ByteBuffer $stack68, buff;
+        org.h2.mvstore.MVMap $stack34, $stack51, $stack76, $stack102, $stack43;
+        java.lang.Short $stack115;
+        boolean $stack38, $stack41, $stack53, $stack90, $stack99, $stack84, $stack46;
+        org.h2.mvstore.type.DataType $stack45;
+        int chunkId, offset, start, pageLength, $stack21, remaining, $stack32, $stack33, mapId, $stack35, keyCount, $stack39, $stack55, $stack62, $stack63, $stack66, $stack79, $stack81, $stack103, $stack109, pos, $i0, $i1, $i2, $i3, $i4;
+
+        this := @this: org.h2.mvstore.Page;
+
+        buff := @parameter0: java.nio.ByteBuffer;
+
+        $stack19 = this.<org.h2.mvstore.Page: long pos>;
+
+        chunkId = staticinvoke <org.h2.mvstore.DataUtils: int getPageChunkId(long)>($stack19);
+
+        $stack20 = this.<org.h2.mvstore.Page: long pos>;
+
+        offset = staticinvoke <org.h2.mvstore.DataUtils: int getPageOffset(long)>($stack20);
+
+        start = virtualinvoke buff.<java.nio.ByteBuffer: int position()>();
+
+        pageLength = virtualinvoke buff.<java.nio.ByteBuffer: int getInt()>();
+
+        $stack21 = virtualinvoke buff.<java.nio.ByteBuffer: int remaining()>();
+
+        remaining = $stack21 + 4;
+
+        if pageLength > remaining goto label01;
+
+        if pageLength >= 4 goto label02;
+
+     label01:
+        $stack22 = newarray (java.lang.Object)[3];
+
+        $stack23 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack22[0] = $stack23;
+
+        $stack24 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(remaining);
+
+        $stack22[1] = $stack24;
+
+        $stack25 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(pageLength);
+
+        $stack22[2] = $stack25;
+
+        $stack26 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "File corrupted in chunk {0}, expected page length 4..{1}, got {2}", $stack22);
+
+        throw $stack26;
+
+     label02:
+        check = virtualinvoke buff.<java.nio.ByteBuffer: short getShort()>();
+
+        $stack28 = staticinvoke <org.h2.mvstore.DataUtils: short getCheckValue(int)>(chunkId);
+
+        $stack27 = staticinvoke <org.h2.mvstore.DataUtils: short getCheckValue(int)>(offset);
+
+        $stack30 = $stack28 ^ $stack27;
+
+        $stack29 = staticinvoke <org.h2.mvstore.DataUtils: short getCheckValue(int)>(pageLength);
+
+        checkTest = $stack30 ^ $stack29;
+
+        $stack31 = (short) checkTest;
+
+        $i0 = (int) check;
+
+        $i1 = (int) $stack31;
+
+        if $i0 == $i1 goto label03;
+
+        $stack112 = newarray (java.lang.Object)[3];
+
+        $stack113 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack112[0] = $stack113;
+
+        $i2 = (int) checkTest;
+
+        $stack114 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($i2);
+
+        $stack112[1] = $stack114;
+
+        $stack115 = staticinvoke <java.lang.Short: java.lang.Short valueOf(short)>(check);
+
+        $stack112[2] = $stack115;
+
+        $stack116 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "File corrupted in chunk {0}, expected check value {1}, got {2}", $stack112);
+
+        throw $stack116;
+
+     label03:
+        $stack32 = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(buff);
+
+        this.<org.h2.mvstore.Page: int pageNo> = $stack32;
+
+        $stack33 = this.<org.h2.mvstore.Page: int pageNo>;
+
+        if $stack33 >= 0 goto label04;
+
+        $stack107 = newarray (java.lang.Object)[2];
+
+        $stack108 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack107[0] = $stack108;
+
+        $stack109 = this.<org.h2.mvstore.Page: int pageNo>;
+
+        $stack110 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack109);
+
+        $stack107[1] = $stack110;
+
+        $stack111 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "File corrupted in chunk {0}, got negative page No {1}", $stack107);
+
+        throw $stack111;
+
+     label04:
+        mapId = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(buff);
+
+        $stack34 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack35 = virtualinvoke $stack34.<org.h2.mvstore.MVMap: int getId()>();
+
+        if mapId == $stack35 goto label05;
+
+        $stack100 = newarray (java.lang.Object)[3];
+
+        $stack101 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack100[0] = $stack101;
+
+        $stack102 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack103 = virtualinvoke $stack102.<org.h2.mvstore.MVMap: int getId()>();
+
+        $stack104 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack103);
+
+        $stack100[1] = $stack104;
+
+        $stack105 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(mapId);
+
+        $stack100[2] = $stack105;
+
+        $stack106 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "File corrupted in chunk {0}, expected map id {1}, got {2}", $stack100);
+
+        throw $stack106;
+
+     label05:
+        keyCount = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(buff);
+
+        $stack36 = virtualinvoke this.<org.h2.mvstore.Page: java.lang.Object[] createKeyStorage(int)>(keyCount);
+
+        this.<org.h2.mvstore.Page: java.lang.Object[] keys> = $stack36;
+
+        type = virtualinvoke buff.<java.nio.ByteBuffer: byte get()>();
+
+        $stack38 = virtualinvoke this.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        $stack37 = type & 1;
+
+        if $stack37 != 0 goto label06;
+
+        $stack99 = 1;
+
+        goto label07;
+
+     label06:
+        $stack99 = 0;
+
+     label07:
+        if $stack38 == $stack99 goto label10;
+
+        $stack88 = newarray (java.lang.Object)[3];
+
+        $stack89 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack88[0] = $stack89;
+
+        $stack90 = virtualinvoke this.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack90 == false goto label08;
+
+        $stack93 = "0";
+
+        goto label09;
+
+     label08:
+        $stack93 = "1";
+
+     label09:
+        $stack88[1] = $stack93;
+
+        $i3 = (int) type;
+
+        $stack91 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($i3);
+
+        $stack88[2] = $stack91;
+
+        $stack92 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "File corrupted in chunk {0}, expected node type {1}, got {2}", $stack88);
+
+        throw $stack92;
+
+     label10:
+        $stack39 = start + pageLength;
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack39);
+
+        $stack41 = virtualinvoke this.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack41 != 0 goto label11;
+
+        virtualinvoke this.<org.h2.mvstore.Page: void readPayLoad(java.nio.ByteBuffer)>(buff);
+
+     label11:
+        $stack42 = type & 2;
+
+        if $stack42 == false goto label12;
+
+        $stack84 = 1;
+
+        goto label13;
+
+     label12:
+        $stack84 = 0;
+
+     label13:
+        if $stack84 == false goto label18;
+
+        $stack50 = type & 6;
+
+        $i4 = (int) $stack50;
+
+        if $i4 != 6 goto label14;
+
+        $stack76 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack77 = virtualinvoke $stack76.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore getStore()>();
+
+        compressor = virtualinvoke $stack77.<org.h2.mvstore.MVStore: org.h2.compress.Compressor getCompressorHigh()>();
+
+        goto label15;
+
+     label14:
+        $stack51 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack52 = virtualinvoke $stack51.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore getStore()>();
+
+        compressor = virtualinvoke $stack52.<org.h2.mvstore.MVStore: org.h2.compress.Compressor getCompressorFast()>();
+
+     label15:
+        $stack79 = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(buff);
+
+        $stack81 = virtualinvoke buff.<java.nio.ByteBuffer: int remaining()>();
+
+        pos = 0;
+
+        $stack53 = virtualinvoke buff.<java.nio.ByteBuffer: boolean hasArray()>();
+
+        if $stack53 == false goto label16;
+
+        comp = virtualinvoke buff.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack63 = virtualinvoke buff.<java.nio.ByteBuffer: int arrayOffset()>();
+
+        $stack62 = virtualinvoke buff.<java.nio.ByteBuffer: int position()>();
+
+        pos = $stack63 + $stack62;
+
+        goto label17;
+
+     label16:
+        comp = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack81);
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer get(byte[])>(comp);
+
+     label17:
+        $stack66 = $stack81 + $stack79;
+
+        $stack68 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>($stack66);
+
+        buff = $stack68;
+
+        $stack56 = virtualinvoke $stack68.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack55 = virtualinvoke $stack68.<java.nio.ByteBuffer: int arrayOffset()>();
+
+        interfaceinvoke compressor.<org.h2.compress.Compressor: void expand(byte[],int,int,byte[],int,int)>(comp, pos, $stack81, $stack56, $stack55, $stack66);
+
+     label18:
+        $stack43 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack45 = virtualinvoke $stack43.<org.h2.mvstore.MVMap: org.h2.mvstore.type.DataType getKeyType()>();
+
+        $stack44 = this.<org.h2.mvstore.Page: java.lang.Object[] keys>;
+
+        interfaceinvoke $stack45.<org.h2.mvstore.type.DataType: void read(java.nio.ByteBuffer,java.lang.Object,int)>(buff, $stack44, keyCount);
+
+        $stack46 = virtualinvoke this.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack46 == false goto label19;
+
+        virtualinvoke this.<org.h2.mvstore.Page: void readPayLoad(java.nio.ByteBuffer)>(buff);
+
+     label19:
+        this.<org.h2.mvstore.Page: int diskSpaceUsed> = pageLength;
+
+        virtualinvoke this.<org.h2.mvstore.Page: void recalculateMemory()>();
+
+        return;
+    }

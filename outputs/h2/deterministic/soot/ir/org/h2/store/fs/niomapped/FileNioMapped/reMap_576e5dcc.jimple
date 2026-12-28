@@ -1,0 +1,93 @@
+    private void reMap() throws java.io.IOException
+    {
+        org.h2.store.fs.niomapped.FileNioMapped this;
+        long $stack5, $stack6, $stack7, $stack13, $stack14, $stack17, $stack19, $stack20;
+        java.nio.channels.FileChannel$MapMode $stack8;
+        byte $stack15, $stack21;
+        int $stack37, $stack39, $i0, $i1;
+        java.lang.String $stack18;
+        boolean $stack22;
+        java.io.IOException $u0;
+        java.nio.channels.FileChannel $stack4, $stack9;
+        java.nio.MappedByteBuffer $stack3, $stack10, $stack11, $stack12, $stack23;
+
+        this := @this: org.h2.store.fs.niomapped.FileNioMapped;
+
+        $stack3 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        if $stack3 == null goto label1;
+
+        virtualinvoke this.<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>();
+
+     label1:
+        $stack4 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.channels.FileChannel channel>;
+
+        $stack5 = virtualinvoke $stack4.<java.nio.channels.FileChannel: long size()>();
+
+        this.<org.h2.store.fs.niomapped.FileNioMapped: long fileLength> = $stack5;
+
+        $stack6 = this.<org.h2.store.fs.niomapped.FileNioMapped: long fileLength>;
+
+        staticinvoke <org.h2.store.fs.niomapped.FileNioMapped: void checkFileSizeLimit(long)>($stack6);
+
+        $stack9 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.channels.FileChannel channel>;
+
+        $stack8 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.channels.FileChannel$MapMode mode>;
+
+        $stack7 = this.<org.h2.store.fs.niomapped.FileNioMapped: long fileLength>;
+
+        $stack10 = virtualinvoke $stack9.<java.nio.channels.FileChannel: java.nio.MappedByteBuffer map(java.nio.channels.FileChannel$MapMode,long,long)>($stack8, 0L, $stack7);
+
+        this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped> = $stack10;
+
+        $stack11 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        $stack37 = virtualinvoke $stack11.<java.nio.MappedByteBuffer: int limit()>();
+
+        $stack12 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        $stack39 = virtualinvoke $stack12.<java.nio.MappedByteBuffer: int capacity()>();
+
+        $stack14 = (long) $stack37;
+
+        $stack13 = this.<org.h2.store.fs.niomapped.FileNioMapped: long fileLength>;
+
+        $stack15 = $stack14 cmp $stack13;
+
+        $i0 = (int) $stack15;
+
+        if $i0 < 0 goto label2;
+
+        $stack20 = (long) $stack39;
+
+        $stack19 = this.<org.h2.store.fs.niomapped.FileNioMapped: long fileLength>;
+
+        $stack21 = $stack20 cmp $stack19;
+
+        $i1 = (int) $stack21;
+
+        if $i1 >= 0 goto label3;
+
+     label2:
+        $u0 = new java.io.IOException;
+
+        $stack17 = this.<org.h2.store.fs.niomapped.FileNioMapped: long fileLength>;
+
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,long)>($stack37, $stack39, $stack17) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unable to map: length=\u0001 capacity=\u0001 length=\u0001");
+
+        specialinvoke $u0.<java.io.IOException: void <init>(java.lang.String)>($stack18);
+
+        throw $u0;
+
+     label3:
+        $stack22 = <org.h2.engine.SysProperties: boolean NIO_LOAD_MAPPED>;
+
+        if $stack22 == false goto label4;
+
+        $stack23 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        virtualinvoke $stack23.<java.nio.MappedByteBuffer: java.nio.MappedByteBuffer load()>();
+
+     label4:
+        return;
+    }

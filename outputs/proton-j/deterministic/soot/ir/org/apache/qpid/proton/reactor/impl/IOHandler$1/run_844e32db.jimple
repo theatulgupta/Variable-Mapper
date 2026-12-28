@@ -1,0 +1,82 @@
+    public void run(org.apache.qpid.proton.reactor.Selectable)
+    {
+        java.nio.ByteBuffer $stack10;
+        java.lang.Exception $stack14;
+        org.apache.qpid.proton.engine.Transport transport;
+        org.apache.qpid.proton.reactor.Reactor reactor;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $u0;
+        org.apache.qpid.proton.reactor.impl.SelectableImpl $stack8;
+        java.nio.channels.SocketChannel socketChannel;
+        java.nio.channels.SelectableChannel $stack9;
+        org.apache.qpid.proton.amqp.Symbol $stack16;
+        int capacity, n, $i0;
+        org.apache.qpid.proton.reactor.impl.IOHandler$1 this;
+        org.apache.qpid.proton.reactor.Selectable selectable;
+        java.lang.String $stack17;
+
+        this := @this: org.apache.qpid.proton.reactor.impl.IOHandler$1;
+
+        selectable := @parameter0: org.apache.qpid.proton.reactor.Selectable;
+
+        reactor = interfaceinvoke selectable.<org.apache.qpid.proton.reactor.Selectable: org.apache.qpid.proton.reactor.Reactor getReactor()>();
+
+        $stack8 = (org.apache.qpid.proton.reactor.impl.SelectableImpl) selectable;
+
+        transport = virtualinvoke $stack8.<org.apache.qpid.proton.reactor.impl.SelectableImpl: org.apache.qpid.proton.engine.Transport getTransport()>();
+
+        capacity = interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: int capacity()>();
+
+        if capacity <= 0 goto label5;
+
+        $stack9 = interfaceinvoke selectable.<org.apache.qpid.proton.reactor.Selectable: java.nio.channels.SelectableChannel getChannel()>();
+
+        socketChannel = (java.nio.channels.SocketChannel) $stack9;
+
+     label1:
+        $stack10 = interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: java.nio.ByteBuffer tail()>();
+
+        n = virtualinvoke socketChannel.<java.nio.channels.SocketChannel: int read(java.nio.ByteBuffer)>($stack10);
+
+        $i0 = (int) -1;
+
+        if n != $i0 goto label2;
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void close_tail()>();
+
+        goto label3;
+
+     label2:
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void process()>();
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack14 := @caughtexception;
+
+        $u0 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        specialinvoke $u0.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>()>();
+
+        $stack16 = staticinvoke <org.apache.qpid.proton.amqp.Symbol: org.apache.qpid.proton.amqp.Symbol getSymbol(java.lang.String)>("proton:io");
+
+        virtualinvoke $u0.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setCondition(org.apache.qpid.proton.amqp.Symbol)>($stack16);
+
+        $stack17 = virtualinvoke $stack14.<java.lang.Exception: java.lang.String getMessage()>();
+
+        virtualinvoke $u0.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setDescription(java.lang.String)>($stack17);
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($u0);
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void close_tail()>();
+
+     label5:
+        staticinvoke <org.apache.qpid.proton.reactor.impl.IOHandler: void access$000(org.apache.qpid.proton.reactor.Selectable)>(selectable);
+
+        interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: void update(org.apache.qpid.proton.reactor.Selectable)>(selectable);
+
+        return;
+
+        catch java.io.IOException from label1 to label3 with label4;
+        catch org.apache.qpid.proton.engine.TransportException from label1 to label3 with label4;
+    }

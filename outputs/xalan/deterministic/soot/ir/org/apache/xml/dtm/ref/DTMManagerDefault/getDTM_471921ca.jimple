@@ -1,0 +1,521 @@
+    public synchronized org.apache.xml.dtm.DTM getDTM(javax.xml.transform.Source, boolean, org.apache.xml.dtm.DTMWSFilter, boolean, boolean)
+    {
+        org.apache.xml.dtm.ref.IncrementalSAXSource e;
+        org.xml.sax.ErrorHandler $stack22, $stack60;
+        org.apache.xml.dtm.ref.IncrementalSAXSource_Filter $stack83, $stack88;
+        java.lang.Exception $stack128, $stack146, $stack147, $stack154, $stack155, $stack158, $stack159, $stack160;
+        java.lang.StringBuilder $stack161, $stack163, $stack164;
+        java.lang.Throwable $stack129;
+        javax.xml.transform.dom.DOMSource $stack127;
+        java.lang.Object[] $stack113;
+        javax.xml.transform.Source source;
+        org.xml.sax.XMLReader reader;
+        java.lang.String $stack94, $stack114, $stack165, urlOfSource;
+        org.apache.xml.utils.WrappedRuntimeException $stack148, $stack156;
+        org.apache.xml.dtm.ref.dom2dtm.DOM2DTM $stack126;
+        org.apache.xml.dtm.ref.sax2dtm.SAX2DTM dtm_2, $stack20, ex, e#65;
+        org.apache.xml.dtm.ref.DTMManagerDefault this;
+        java.lang.RuntimeException $stack149, $stack157;
+        org.xml.sax.helpers.DefaultHandler $stack24, $stack25, $stack26, $stack43, $stack44, $stack45, $stack68, $stack69, $stack70, $stack134, $stack135, $stack136;
+        org.xml.sax.SAXNotSupportedException $stack150;
+        org.apache.xml.utils.XMLStringFactory xstringFactory;
+        org.apache.xml.dtm.DTMWSFilter whiteSpaceFilter;
+        org.apache.xml.dtm.DTMException $stack112;
+        boolean doIndexing, $stack21, $stack23, $stack42, $stack67, $stack95, unique, $stack123, $stack133, incremental, $stack120, dtm_1, $stack118, $stack96, urlOfSource#40, $stack96#39_2;
+        org.apache.xml.dtm.ref.sax2dtm.SAX2RTFDTM $stack110;
+        org.xml.sax.SAXNotRecognizedException $stack153;
+        int dtmPos, documentID;
+        java.io.PrintStream $stack162;
+        org.xml.sax.InputSource xmlSource;
+        java.lang.Class $stack89, $stack93;
+        java.lang.Object $stack90;
+
+        this := @this: org.apache.xml.dtm.ref.DTMManagerDefault;
+
+        source := @parameter0: javax.xml.transform.Source;
+
+        unique := @parameter1: boolean;
+
+        whiteSpaceFilter := @parameter2: org.apache.xml.dtm.DTMWSFilter;
+
+        incremental := @parameter3: boolean;
+
+        doIndexing := @parameter4: boolean;
+
+        xstringFactory = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.apache.xml.utils.XMLStringFactory m_xsf>;
+
+        dtmPos = virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: int getFirstFreeDTMID()>();
+
+        documentID = dtmPos << 16;
+
+        if null == source goto label01;
+
+        $stack123 = source instanceof javax.xml.transform.dom.DOMSource;
+
+        if $stack123 == false goto label01;
+
+        $stack126 = new org.apache.xml.dtm.ref.dom2dtm.DOM2DTM;
+
+        $stack127 = (javax.xml.transform.dom.DOMSource) source;
+
+        specialinvoke $stack126.<org.apache.xml.dtm.ref.dom2dtm.DOM2DTM: void <init>(org.apache.xml.dtm.DTMManager,javax.xml.transform.dom.DOMSource,int,org.apache.xml.dtm.DTMWSFilter,org.apache.xml.utils.XMLStringFactory,boolean)>(this, $stack127, documentID, whiteSpaceFilter, xstringFactory, doIndexing);
+
+        virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: void addDTM(org.apache.xml.dtm.DTM,int,int)>($stack126, dtmPos, 0);
+
+        return $stack126;
+
+     label01:
+        if null == source goto label02;
+
+        $stack120 = source instanceof javax.xml.transform.sax.SAXSource;
+
+        goto label03;
+
+     label02:
+        $stack120 = 1;
+
+     label03:
+        dtm_1 = $stack120;
+
+        if null == source goto label04;
+
+        $stack118 = source instanceof javax.xml.transform.stream.StreamSource;
+
+        goto label05;
+
+     label04:
+        $stack118 = 0;
+
+     label05:
+        if dtm_1 != 0 goto label06;
+
+        if $stack118 == false goto label68;
+
+     label06:
+        reader = null;
+
+     label07:
+        if null != source goto label08;
+
+        xmlSource = null;
+
+        goto label13;
+
+     label08:
+        reader = virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.XMLReader getXMLReader(javax.xml.transform.Source)>(source);
+
+        xmlSource = staticinvoke <javax.xml.transform.sax.SAXSource: org.xml.sax.InputSource sourceToInputSource(javax.xml.transform.Source)>(source);
+
+        urlOfSource = virtualinvoke xmlSource.<org.xml.sax.InputSource: java.lang.String getSystemId()>();
+
+        if null == urlOfSource goto label13;
+
+     label09:
+        urlOfSource = staticinvoke <org.apache.xml.utils.SystemIDResolver: java.lang.String getAbsoluteURI(java.lang.String)>(urlOfSource);
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack160 := @caughtexception;
+
+        $stack162 = <java.lang.System: java.io.PrintStream err>;
+
+        $stack161 = new java.lang.StringBuilder;
+
+        specialinvoke $stack161.<java.lang.StringBuilder: void <init>()>();
+
+        $stack163 = virtualinvoke $stack161.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Can not absolutize URL: ");
+
+        $stack164 = virtualinvoke $stack163.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(urlOfSource);
+
+        $stack165 = virtualinvoke $stack164.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke $stack162.<java.io.PrintStream: void println(java.lang.String)>($stack165);
+
+     label12:
+        virtualinvoke xmlSource.<org.xml.sax.InputSource: void setSystemId(java.lang.String)>(urlOfSource);
+
+     label13:
+        if source != null goto label14;
+
+        if unique == false goto label14;
+
+        if incremental != 0 goto label14;
+
+        if doIndexing != 0 goto label14;
+
+        $stack110 = new org.apache.xml.dtm.ref.sax2dtm.SAX2RTFDTM;
+
+        specialinvoke $stack110.<org.apache.xml.dtm.ref.sax2dtm.SAX2RTFDTM: void <init>(org.apache.xml.dtm.DTMManager,javax.xml.transform.Source,int,org.apache.xml.dtm.DTMWSFilter,org.apache.xml.utils.XMLStringFactory,boolean)>(this, source, documentID, whiteSpaceFilter, xstringFactory, doIndexing);
+
+        dtm_2 = $stack110;
+
+        goto label15;
+
+     label14:
+        $stack20 = new org.apache.xml.dtm.ref.sax2dtm.SAX2DTM;
+
+        specialinvoke $stack20.<org.apache.xml.dtm.ref.sax2dtm.SAX2DTM: void <init>(org.apache.xml.dtm.DTMManager,javax.xml.transform.Source,int,org.apache.xml.dtm.DTMWSFilter,org.apache.xml.utils.XMLStringFactory,boolean)>(this, source, documentID, whiteSpaceFilter, xstringFactory, doIndexing);
+
+        dtm_2 = $stack20;
+
+     label15:
+        virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: void addDTM(org.apache.xml.dtm.DTM,int,int)>(dtm_2, dtmPos, 0);
+
+        if null == reader goto label16;
+
+        $stack93 = virtualinvoke reader.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack94 = virtualinvoke $stack93.<java.lang.Class: java.lang.String getName()>();
+
+        $stack95 = virtualinvoke $stack94.<java.lang.String: boolean equals(java.lang.Object)>("org.apache.xerces.parsers.SAXParser");
+
+        if $stack95 == false goto label16;
+
+        $stack96#39_2 = 1;
+
+        $stack96 = 1;
+
+        goto label17;
+
+     label16:
+        $stack96#39_2 = 0;
+
+        $stack96 = 0;
+
+     label17:
+        urlOfSource#40 = $stack96#39_2;
+
+        if $stack96 == false goto label18;
+
+        incremental = 1;
+
+     label18:
+        $stack21 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: boolean m_incremental>;
+
+        if $stack21 == false goto label38;
+
+        if incremental == false goto label38;
+
+        e = null;
+
+        if urlOfSource#40 == false goto label22;
+
+     label19:
+        $stack89 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>("org.apache.xml.dtm.ref.IncrementalSAXSource_Xerces");
+
+        $stack90 = virtualinvoke $stack89.<java.lang.Class: java.lang.Object newInstance()>();
+
+        e = (org.apache.xml.dtm.ref.IncrementalSAXSource) $stack90;
+
+     label20:
+        goto label22;
+
+     label21:
+        $stack159 := @caughtexception;
+
+        virtualinvoke $stack159.<java.lang.Exception: void printStackTrace()>();
+
+        e = null;
+
+     label22:
+        if e != null goto label24;
+
+        if null != reader goto label23;
+
+        $stack88 = new org.apache.xml.dtm.ref.IncrementalSAXSource_Filter;
+
+        specialinvoke $stack88.<org.apache.xml.dtm.ref.IncrementalSAXSource_Filter: void <init>()>();
+
+        e = $stack88;
+
+        goto label24;
+
+     label23:
+        $stack83 = new org.apache.xml.dtm.ref.IncrementalSAXSource_Filter;
+
+        specialinvoke $stack83.<org.apache.xml.dtm.ref.IncrementalSAXSource_Filter: void <init>()>();
+
+        virtualinvoke $stack83.<org.apache.xml.dtm.ref.IncrementalSAXSource_Filter: void setXMLReader(org.xml.sax.XMLReader)>(reader);
+
+        e = $stack83;
+
+     label24:
+        virtualinvoke dtm_2.<org.apache.xml.dtm.ref.sax2dtm.SAX2DTM: void setIncrementalSAXSource(org.apache.xml.dtm.ref.IncrementalSAXSource)>(e);
+
+        if null != xmlSource goto label31;
+
+        ex = dtm_2;
+
+     label25:
+        if reader == null goto label30;
+
+        $stack67 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: boolean m_incremental>;
+
+        if $stack67 == false goto label26;
+
+        if incremental != 0 goto label30;
+
+     label26:
+        $stack68 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setContentHandler(org.xml.sax.ContentHandler)>($stack68);
+
+        $stack69 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setDTDHandler(org.xml.sax.DTDHandler)>($stack69);
+
+        $stack70 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setErrorHandler(org.xml.sax.ErrorHandler)>($stack70);
+
+     label27:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setProperty(java.lang.String,java.lang.Object)>("http://xml.org/sax/properties/lexical-handler", null);
+
+     label28:
+        goto label30;
+
+     label29:
+        $stack158 := @caughtexception;
+
+     label30:
+        virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: void releaseXMLReader(org.xml.sax.XMLReader)>(reader);
+
+        return ex;
+
+     label31:
+        $stack60 = interfaceinvoke reader.<org.xml.sax.XMLReader: org.xml.sax.ErrorHandler getErrorHandler()>();
+
+        if null != $stack60 goto label32;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setErrorHandler(org.xml.sax.ErrorHandler)>(dtm_2);
+
+     label32:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setDTDHandler(org.xml.sax.DTDHandler)>(dtm_2);
+
+     label33:
+        interfaceinvoke e.<org.apache.xml.dtm.ref.IncrementalSAXSource: void startParse(org.xml.sax.InputSource)>(xmlSource);
+
+     label34:
+        goto label37;
+
+     label35:
+        $stack157 := @caughtexception;
+
+        virtualinvoke dtm_2.<org.apache.xml.dtm.ref.sax2dtm.SAX2DTM: void clearCoRoutine()>();
+
+        throw $stack157;
+
+     label36:
+        $stack155 := @caughtexception;
+
+        virtualinvoke dtm_2.<org.apache.xml.dtm.ref.sax2dtm.SAX2DTM: void clearCoRoutine()>();
+
+        $stack156 = new org.apache.xml.utils.WrappedRuntimeException;
+
+        specialinvoke $stack156.<org.apache.xml.utils.WrappedRuntimeException: void <init>(java.lang.Exception)>($stack155);
+
+        throw $stack156;
+
+     label37:
+        goto label54;
+
+     label38:
+        if null != reader goto label45;
+
+        e#65 = dtm_2;
+
+     label39:
+        if reader == null goto label44;
+
+        $stack42 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: boolean m_incremental>;
+
+        if $stack42 == false goto label40;
+
+        if incremental != 0 goto label44;
+
+     label40:
+        $stack43 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setContentHandler(org.xml.sax.ContentHandler)>($stack43);
+
+        $stack44 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setDTDHandler(org.xml.sax.DTDHandler)>($stack44);
+
+        $stack45 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setErrorHandler(org.xml.sax.ErrorHandler)>($stack45);
+
+     label41:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setProperty(java.lang.String,java.lang.Object)>("http://xml.org/sax/properties/lexical-handler", null);
+
+     label42:
+        goto label44;
+
+     label43:
+        $stack154 := @caughtexception;
+
+     label44:
+        virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: void releaseXMLReader(org.xml.sax.XMLReader)>(reader);
+
+        return e#65;
+
+     label45:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setContentHandler(org.xml.sax.ContentHandler)>(dtm_2);
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setDTDHandler(org.xml.sax.DTDHandler)>(dtm_2);
+
+        $stack22 = interfaceinvoke reader.<org.xml.sax.XMLReader: org.xml.sax.ErrorHandler getErrorHandler()>();
+
+        if null != $stack22 goto label46;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setErrorHandler(org.xml.sax.ErrorHandler)>(dtm_2);
+
+     label46:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setProperty(java.lang.String,java.lang.Object)>("http://xml.org/sax/properties/lexical-handler", dtm_2);
+
+     label47:
+        goto label50;
+
+     label48:
+        $stack153 := @caughtexception;
+
+        goto label50;
+
+     label49:
+        $stack150 := @caughtexception;
+
+     label50:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void parse(org.xml.sax.InputSource)>(xmlSource);
+
+     label51:
+        goto label54;
+
+     label52:
+        $stack149 := @caughtexception;
+
+        virtualinvoke dtm_2.<org.apache.xml.dtm.ref.sax2dtm.SAX2DTM: void clearCoRoutine()>();
+
+        throw $stack149;
+
+     label53:
+        $stack147 := @caughtexception;
+
+        virtualinvoke dtm_2.<org.apache.xml.dtm.ref.sax2dtm.SAX2DTM: void clearCoRoutine()>();
+
+        $stack148 = new org.apache.xml.utils.WrappedRuntimeException;
+
+        specialinvoke $stack148.<org.apache.xml.utils.WrappedRuntimeException: void <init>(java.lang.Exception)>($stack147);
+
+        throw $stack148;
+
+     label54:
+        e#65 = dtm_2;
+
+     label55:
+        if reader == null goto label60;
+
+        $stack23 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: boolean m_incremental>;
+
+        if $stack23 == false goto label56;
+
+        if incremental != 0 goto label60;
+
+     label56:
+        $stack24 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setContentHandler(org.xml.sax.ContentHandler)>($stack24);
+
+        $stack25 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setDTDHandler(org.xml.sax.DTDHandler)>($stack25);
+
+        $stack26 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setErrorHandler(org.xml.sax.ErrorHandler)>($stack26);
+
+     label57:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setProperty(java.lang.String,java.lang.Object)>("http://xml.org/sax/properties/lexical-handler", null);
+
+     label58:
+        goto label60;
+
+     label59:
+        $stack146 := @caughtexception;
+
+     label60:
+        virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: void releaseXMLReader(org.xml.sax.XMLReader)>(reader);
+
+        return e#65;
+
+     label61:
+        $stack129 := @caughtexception;
+
+     label62:
+        if reader == null goto label67;
+
+        $stack133 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: boolean m_incremental>;
+
+        if $stack133 == false goto label63;
+
+        if incremental != 0 goto label67;
+
+     label63:
+        $stack134 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setContentHandler(org.xml.sax.ContentHandler)>($stack134);
+
+        $stack135 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setDTDHandler(org.xml.sax.DTDHandler)>($stack135);
+
+        $stack136 = this.<org.apache.xml.dtm.ref.DTMManagerDefault: org.xml.sax.helpers.DefaultHandler m_defaultHandler>;
+
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setErrorHandler(org.xml.sax.ErrorHandler)>($stack136);
+
+     label64:
+        interfaceinvoke reader.<org.xml.sax.XMLReader: void setProperty(java.lang.String,java.lang.Object)>("http://xml.org/sax/properties/lexical-handler", null);
+
+     label65:
+        goto label67;
+
+     label66:
+        $stack128 := @caughtexception;
+
+     label67:
+        virtualinvoke this.<org.apache.xml.dtm.ref.DTMManagerDefault: void releaseXMLReader(org.xml.sax.XMLReader)>(reader);
+
+        throw $stack129;
+
+     label68:
+        $stack112 = new org.apache.xml.dtm.DTMException;
+
+        $stack113 = newarray (java.lang.Object)[1];
+
+        $stack113[0] = source;
+
+        $stack114 = staticinvoke <org.apache.xml.res.XMLMessages: java.lang.String createXMLMessage(java.lang.String,java.lang.Object[])>("ER_NOT_SUPPORTED", $stack113);
+
+        specialinvoke $stack112.<org.apache.xml.dtm.DTMException: void <init>(java.lang.String)>($stack114);
+
+        throw $stack112;
+
+        catch java.lang.Exception from label09 to label10 with label11;
+        catch java.lang.Exception from label19 to label20 with label21;
+        catch java.lang.Exception from label27 to label28 with label29;
+        catch java.lang.RuntimeException from label33 to label34 with label35;
+        catch java.lang.Exception from label33 to label34 with label36;
+        catch java.lang.Exception from label41 to label42 with label43;
+        catch org.xml.sax.SAXNotRecognizedException from label46 to label47 with label48;
+        catch org.xml.sax.SAXNotSupportedException from label46 to label47 with label49;
+        catch java.lang.RuntimeException from label50 to label51 with label52;
+        catch java.lang.Exception from label50 to label51 with label53;
+        catch java.lang.Exception from label57 to label58 with label59;
+        catch java.lang.Throwable from label07 to label25 with label61;
+        catch java.lang.Throwable from label31 to label39 with label61;
+        catch java.lang.Throwable from label45 to label55 with label61;
+        catch java.lang.Exception from label64 to label65 with label66;
+        catch java.lang.Throwable from label61 to label62 with label61;
+    }

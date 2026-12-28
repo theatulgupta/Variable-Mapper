@@ -1,0 +1,81 @@
+    public org.h2.value.Value[] currentRow()
+    {
+        java.lang.Object[] $stack11;
+        long $stack19, precision;
+        byte $stack16, $stack20;
+        org.h2.result.ResultWithPaddedStrings this;
+        int count, $stack13, $stack18, $stack21, i, $i0;
+        java.lang.String $stack22, $stack26;
+        org.h2.value.Value $stack17, $stack23;
+        org.h2.value.TypeInfo type;
+        org.h2.value.Value[] $stack10, row;
+        org.h2.result.ResultInterface $stack8, $stack9, $stack12;
+
+        this := @this: org.h2.result.ResultWithPaddedStrings;
+
+        $stack8 = this.<org.h2.result.ResultWithPaddedStrings: org.h2.result.ResultInterface source>;
+
+        count = interfaceinvoke $stack8.<org.h2.result.ResultInterface: int getVisibleColumnCount()>();
+
+        $stack9 = this.<org.h2.result.ResultWithPaddedStrings: org.h2.result.ResultInterface source>;
+
+        $stack10 = interfaceinvoke $stack9.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        $stack11 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],int)>($stack10, count);
+
+        row = (org.h2.value.Value[]) $stack11;
+
+        i = 0;
+
+     label1:
+        if i >= count goto label4;
+
+        $stack12 = this.<org.h2.result.ResultWithPaddedStrings: org.h2.result.ResultInterface source>;
+
+        type = interfaceinvoke $stack12.<org.h2.result.ResultInterface: org.h2.value.TypeInfo getColumnType(int)>(i);
+
+        $stack13 = virtualinvoke type.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if $stack13 != 1 goto label3;
+
+        precision = virtualinvoke type.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack16 = precision cmp 2147483647L;
+
+        if $stack16 != 0 goto label2;
+
+        precision = 1L;
+
+     label2:
+        $stack17 = row[i];
+
+        $stack26 = virtualinvoke $stack17.<org.h2.value.Value: java.lang.String getString()>();
+
+        if $stack26 == null goto label3;
+
+        $stack18 = virtualinvoke $stack26.<java.lang.String: int length()>();
+
+        $stack19 = (long) $stack18;
+
+        $stack20 = $stack19 cmp precision;
+
+        $i0 = (int) $stack20;
+
+        if $i0 >= 0 goto label3;
+
+        $stack21 = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>(precision);
+
+        $stack22 = staticinvoke <org.h2.result.ResultWithPaddedStrings: java.lang.String rightPadWithSpaces(java.lang.String,int)>($stack26, $stack21);
+
+        $stack23 = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String)>($stack22);
+
+        row[i] = $stack23;
+
+     label3:
+        i = i + 1;
+
+        goto label1;
+
+     label4:
+        return row;
+    }

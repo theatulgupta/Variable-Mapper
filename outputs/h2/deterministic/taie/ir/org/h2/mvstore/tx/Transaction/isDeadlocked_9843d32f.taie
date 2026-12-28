@@ -1,0 +1,30 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+youngest = toWaitFor
+%v7 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>
+<org.h2.mvstore.tx.Transaction: boolean isDeadlocked(org.h2.mvstore.tx.Transaction)>[5@L760] backstop = invokevirtual %v7.getMaxTransactionId()
+tx = toWaitFor
+nextTx = tx.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.Transaction blockingTransaction>
+if (nextTx == $null) goto 29
+<org.h2.mvstore.tx.Transaction: boolean isDeadlocked(org.h2.mvstore.tx.Transaction)>[9@L762] %v11 = invokevirtual tx.getStatus()
+if (%v11 != %ci1) goto 29
+if (backstop <= %ci0) goto 29
+%v13 = nextTx.<org.h2.mvstore.tx.Transaction: long sequenceNum>
+%v14 = youngest.<org.h2.mvstore.tx.Transaction: long sequenceNum>
+%v15 = %v13 cmp %v14
+if (%v15 <= %ci0) goto 17
+youngest = nextTx
+if (nextTx != this) goto 26
+if (youngest != this) goto 20
+return %ci1
+btx = youngest.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.Transaction blockingTransaction>
+if (btx == $null) goto 26
+<org.h2.mvstore.tx.Transaction: boolean isDeadlocked(org.h2.mvstore.tx.Transaction)>[22@L775] %v17 = invokevirtual youngest.markAsDeadlockVictim()
+if (%v17 == %ci0) goto 25
+<org.h2.mvstore.tx.Transaction: boolean isDeadlocked(org.h2.mvstore.tx.Transaction)>[24@L776] invokevirtual btx.notifyAllWaitingTransactions()
+return %ci0
+tx = nextTx
+backstop = backstop + %ci-1
+goto 7
+return %ci0

@@ -1,0 +1,118 @@
+    public java.util.Map getMap(long)
+    {
+        java.lang.IllegalStateException $u0;
+        byte $stack13, $stack14, $stack16;
+        java.util.concurrent.atomic.AtomicInteger $u2;
+        java.util.Map $stack30, $stack31;
+        java.util.List $stack20, $stack25;
+        com.graphhopper.search.KVStorage this;
+        long entryPointer, $stack24, tmpPointer;
+        java.util.HashMap $u1;
+        short keyCount, currentKeyIndexRaw, $s0;
+        int currentKeyIndex, $stack23, i, $i0, $i1, $i2, $i3;
+        java.lang.String key, $stack33;
+        com.graphhopper.storage.DataAccess $stack15, $stack19;
+        java.lang.Object $stack21, object, $stack26;
+        java.lang.Class $stack22;
+
+        this := @this: com.graphhopper.search.KVStorage;
+
+        entryPointer := @parameter0: long;
+
+        $stack13 = entryPointer cmp 0L;
+
+        $i0 = (int) $stack13;
+
+        if $i0 >= 0 goto label1;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>(entryPointer) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Pointer to access KVStorage cannot be negative:\u0001");
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack33);
+
+        throw $u0;
+
+     label1:
+        $stack14 = entryPointer cmp 0L;
+
+        if $stack14 != 0 goto label2;
+
+        $stack31 = staticinvoke <java.util.Collections: java.util.Map emptyMap()>();
+
+        return $stack31;
+
+     label2:
+        $stack15 = this.<com.graphhopper.search.KVStorage: com.graphhopper.storage.DataAccess vals>;
+
+        $stack16 = interfaceinvoke $stack15.<com.graphhopper.storage.DataAccess: byte getByte(long)>(entryPointer);
+
+        $s0 = (short) $stack16;
+
+        keyCount = $s0 & 255;
+
+        if keyCount != 0 goto label3;
+
+        $stack30 = staticinvoke <java.util.Collections: java.util.Map emptyMap()>();
+
+        return $stack30;
+
+     label3:
+        $u1 = new java.util.HashMap;
+
+        $i1 = (int) keyCount;
+
+        specialinvoke $u1.<java.util.HashMap: void <init>(int)>($i1);
+
+        tmpPointer = entryPointer + 1L;
+
+        $u2 = new java.util.concurrent.atomic.AtomicInteger;
+
+        specialinvoke $u2.<java.util.concurrent.atomic.AtomicInteger: void <init>()>();
+
+        i = 0;
+
+     label4:
+        $i2 = (int) keyCount;
+
+        if i >= $i2 goto label5;
+
+        $stack19 = this.<com.graphhopper.search.KVStorage: com.graphhopper.storage.DataAccess vals>;
+
+        currentKeyIndexRaw = interfaceinvoke $stack19.<com.graphhopper.storage.DataAccess: short getShort(long)>(tmpPointer);
+
+        $i3 = (int) currentKeyIndexRaw;
+
+        currentKeyIndex = $i3 >>> 2;
+
+        tmpPointer = tmpPointer + 2L;
+
+        $stack20 = this.<com.graphhopper.search.KVStorage: java.util.List indexToClass>;
+
+        $stack21 = interfaceinvoke $stack20.<java.util.List: java.lang.Object get(int)>(currentKeyIndex);
+
+        $stack22 = (java.lang.Class) $stack21;
+
+        object = virtualinvoke this.<com.graphhopper.search.KVStorage: java.lang.Object deserializeObj(java.util.concurrent.atomic.AtomicInteger,long,java.lang.Class)>($u2, tmpPointer, $stack22);
+
+        $stack23 = virtualinvoke $u2.<java.util.concurrent.atomic.AtomicInteger: int get()>();
+
+        $stack24 = (long) $stack23;
+
+        tmpPointer = tmpPointer + $stack24;
+
+        $stack25 = this.<com.graphhopper.search.KVStorage: java.util.List indexToKey>;
+
+        $stack26 = interfaceinvoke $stack25.<java.util.List: java.lang.Object get(int)>(currentKeyIndex);
+
+        key = (java.lang.String) $stack26;
+
+        virtualinvoke $u1.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(key, object);
+
+        i = i + 1;
+
+        goto label4;
+
+     label5:
+        return $u1;
+    }

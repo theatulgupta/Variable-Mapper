@@ -1,0 +1,101 @@
+    public void rollbackToSavepoint(long)
+    {
+        java.lang.Throwable $stack32;
+        java.lang.Object[] $stack20;
+        long lastState, logId, savepointId, expectedState_1, newState_1, $stack25, expectedState_2, newState_2, $stack36;
+        java.lang.Integer $stack22;
+        org.h2.mvstore.tx.Transaction this;
+        byte $stack26, $stack37;
+        int $stack21;
+        boolean $stack18, $stack30, $stack33, $stack41;
+        java.util.concurrent.atomic.AtomicLong $stack19, $stack24, $stack34, $stack35;
+        org.h2.mvstore.MVStoreException $stack23;
+        org.h2.mvstore.tx.TransactionStore $stack17;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        savepointId := @parameter0: long;
+
+        lastState = virtualinvoke this.<org.h2.mvstore.tx.Transaction: long setStatus(int)>(4);
+
+        logId = staticinvoke <org.h2.mvstore.tx.Transaction: long getLogId(long)>(lastState);
+
+     label01:
+        $stack17 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        virtualinvoke $stack17.<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>(this, logId, savepointId);
+
+     label02:
+        $stack18 = staticinvoke <org.h2.mvstore.tx.Transaction: boolean hasRollback(long)>(lastState);
+
+        expectedState_1 = staticinvoke <org.h2.mvstore.tx.Transaction: long composeState(int,long,boolean)>(4, logId, $stack18);
+
+        newState_1 = staticinvoke <org.h2.mvstore.tx.Transaction: long composeState(int,long,boolean)>(1, savepointId, 1);
+
+     label03:
+        $stack19 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack30 = virtualinvoke $stack19.<java.util.concurrent.atomic.AtomicLong: boolean compareAndSet(long,long)>(expectedState_1, newState_1);
+
+        if $stack30 != 0 goto label04;
+
+        $stack24 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack25 = virtualinvoke $stack24.<java.util.concurrent.atomic.AtomicLong: long get()>();
+
+        $stack26 = $stack25 cmp expectedState_1;
+
+        if $stack26 == false goto label03;
+
+     label04:
+        goto label09;
+
+     label05:
+        $stack32 := @caughtexception;
+
+     label06:
+        $stack33 = staticinvoke <org.h2.mvstore.tx.Transaction: boolean hasRollback(long)>(lastState);
+
+        expectedState_2 = staticinvoke <org.h2.mvstore.tx.Transaction: long composeState(int,long,boolean)>(4, logId, $stack33);
+
+        newState_2 = staticinvoke <org.h2.mvstore.tx.Transaction: long composeState(int,long,boolean)>(1, savepointId, 1);
+
+     label07:
+        $stack34 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack41 = virtualinvoke $stack34.<java.util.concurrent.atomic.AtomicLong: boolean compareAndSet(long,long)>(expectedState_2, newState_2);
+
+        if $stack41 != 0 goto label08;
+
+        $stack35 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack36 = virtualinvoke $stack35.<java.util.concurrent.atomic.AtomicLong: long get()>();
+
+        $stack37 = $stack36 cmp expectedState_2;
+
+        if $stack37 == false goto label07;
+
+     label08:
+        throw $stack32;
+
+     label09:
+        if $stack30 != 0 goto label10;
+
+        $stack20 = newarray (java.lang.Object)[1];
+
+        $stack21 = this.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack22 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack21);
+
+        $stack20[0] = $stack22;
+
+        $stack23 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(103, "Transaction {0} concurrently modified while rollback to savepoint was in progress", $stack20);
+
+        throw $stack23;
+
+     label10:
+        return;
+
+        catch java.lang.Throwable from label01 to label02 with label05;
+        catch java.lang.Throwable from label05 to label06 with label05;
+    }

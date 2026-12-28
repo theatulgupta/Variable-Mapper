@@ -1,0 +1,159 @@
+    public boolean lock(org.h2.engine.SessionLocal, int)
+    {
+        java.lang.Throwable $stack42, $stack44;
+        org.h2.mvstore.db.MVTable this;
+        org.h2.engine.Database $stack6;
+        java.lang.Thread $stack10;
+        int $stack7, lockType;
+        java.lang.String $stack21;
+        boolean $stack11, $stack13, $stack31, $stack36, $stack45;
+        java.util.concurrent.ConcurrentHashMap $stack30, $stack35;
+        org.h2.engine.SessionLocal session, $stack8, $stack39;
+        java.util.ArrayDeque $stack12, $stack14, $stack46;
+        org.h2.util.DebuggingThreadLocal $stack17, $stack20, $stack48;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        lockType := @parameter1: int;
+
+        $stack6 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        $stack7 = virtualinvoke $stack6.<org.h2.engine.Database: int getLockMode()>();
+
+        if $stack7 != 0 goto label01;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void registerTableAsUpdated(org.h2.table.Table)>(this);
+
+        return 0;
+
+     label01:
+        if lockType != 0 goto label02;
+
+        $stack39 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>;
+
+        if $stack39 != null goto label02;
+
+        return 0;
+
+     label02:
+        $stack8 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>;
+
+        if $stack8 != session goto label03;
+
+        return 1;
+
+     label03:
+        if lockType == 2 goto label04;
+
+        $stack35 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>;
+
+        $stack36 = virtualinvoke $stack35.<java.util.concurrent.ConcurrentHashMap: boolean containsKey(java.lang.Object)>(session);
+
+        if $stack36 == false goto label04;
+
+        return 1;
+
+     label04:
+        entermonitor this;
+
+     label05:
+        if lockType == 2 goto label07;
+
+        $stack30 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>;
+
+        $stack31 = virtualinvoke $stack30.<java.util.concurrent.ConcurrentHashMap: boolean containsKey(java.lang.Object)>(session);
+
+        if $stack31 == false goto label07;
+
+        exitmonitor this;
+
+     label06:
+        return 1;
+
+     label07:
+        $stack10 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setWaitForLock(org.h2.table.Table,java.lang.Thread)>(this, $stack10);
+
+        $stack11 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>;
+
+        if $stack11 == false goto label08;
+
+        $stack20 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal WAITING_FOR_LOCK>;
+
+        $stack21 = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        virtualinvoke $stack20.<org.h2.util.DebuggingThreadLocal: void set(java.lang.Object)>($stack21);
+
+     label08:
+        $stack12 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>;
+
+        virtualinvoke $stack12.<java.util.ArrayDeque: void addLast(java.lang.Object)>(session);
+
+     label09:
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void doLock1(org.h2.engine.SessionLocal,int)>(session, lockType);
+
+     label10:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setWaitForLock(org.h2.table.Table,java.lang.Thread)>(null, null);
+
+        $stack13 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>;
+
+        if $stack13 == false goto label11;
+
+        $stack17 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal WAITING_FOR_LOCK>;
+
+        virtualinvoke $stack17.<org.h2.util.DebuggingThreadLocal: void remove()>();
+
+     label11:
+        $stack14 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>;
+
+        virtualinvoke $stack14.<java.util.ArrayDeque: boolean remove(java.lang.Object)>(session);
+
+        goto label15;
+
+     label12:
+        $stack44 := @caughtexception;
+
+     label13:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setWaitForLock(org.h2.table.Table,java.lang.Thread)>(null, null);
+
+        $stack45 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>;
+
+        if $stack45 == false goto label14;
+
+        $stack48 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal WAITING_FOR_LOCK>;
+
+        virtualinvoke $stack48.<org.h2.util.DebuggingThreadLocal: void remove()>();
+
+     label14:
+        $stack46 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>;
+
+        virtualinvoke $stack46.<java.util.ArrayDeque: boolean remove(java.lang.Object)>(session);
+
+        throw $stack44;
+
+     label15:
+        exitmonitor this;
+
+     label16:
+        goto label19;
+
+     label17:
+        $stack42 := @caughtexception;
+
+        exitmonitor this;
+
+     label18:
+        throw $stack42;
+
+     label19:
+        return 0;
+
+        catch java.lang.Throwable from label09 to label10 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+        catch java.lang.Throwable from label05 to label06 with label17;
+        catch java.lang.Throwable from label07 to label16 with label17;
+        catch java.lang.Throwable from label17 to label18 with label17;
+    }

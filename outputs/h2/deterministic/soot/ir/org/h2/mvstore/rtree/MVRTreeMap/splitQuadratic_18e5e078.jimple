@@ -1,0 +1,209 @@
+    private org.h2.mvstore.Page splitQuadratic(org.h2.mvstore.Page)
+    {
+        byte $stack30, $stack42, $stack61;
+        org.h2.mvstore.rtree.Spatial $stack23, $stack26, $stack33, $stack37, o, $stack51, $stack55, objA, objB;
+        boolean $stack19, $stack20;
+        float incA, incB, $stack41, d, largest, area, b#16, objB#17;
+        org.h2.mvstore.Page p, splitA, splitB;
+        org.h2.mvstore.rtree.SpatialDataType $stack21, $stack24, $stack31, $stack35, $stack39, $stack40, $stack60;
+        org.h2.mvstore.rtree.MVRTreeMap this;
+        int $stack28, ia, ib, keyCount, a, b, $stack27, best, i, $i0, $i1, $i2, $i3;
+        java.lang.Object $stack22, $stack25, $stack32, $stack36, $stack38, $stack56, $stack59;
+
+        this := @this: org.h2.mvstore.rtree.MVRTreeMap;
+
+        p := @parameter0: org.h2.mvstore.Page;
+
+        $stack19 = virtualinvoke p.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        splitA = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.Page newPage(boolean)>($stack19);
+
+        $stack20 = virtualinvoke p.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        splitB = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.Page newPage(boolean)>($stack20);
+
+        largest = 1.4E-45F;
+
+        ia = 0;
+
+        ib = 0;
+
+        keyCount = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        a = 0;
+
+     label01:
+        if a >= keyCount goto label06;
+
+        $stack56 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(a);
+
+        objA = (org.h2.mvstore.rtree.Spatial) $stack56;
+
+        b = 0;
+
+     label02:
+        if b >= keyCount goto label05;
+
+        if a != b goto label03;
+
+        goto label04;
+
+     label03:
+        $stack59 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(b);
+
+        objB = (org.h2.mvstore.rtree.Spatial) $stack59;
+
+        $stack60 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.SpatialDataType keyType>;
+
+        area = virtualinvoke $stack60.<org.h2.mvstore.rtree.SpatialDataType: float getCombinedArea(org.h2.mvstore.rtree.Spatial,org.h2.mvstore.rtree.Spatial)>(objA, objB);
+
+        $stack61 = area cmpl largest;
+
+        $i0 = (int) $stack61;
+
+        if $i0 <= 0 goto label04;
+
+        largest = area;
+
+        ia = a;
+
+        ib = b;
+
+     label04:
+        b = b + 1;
+
+        goto label02;
+
+     label05:
+        a = a + 1;
+
+        goto label01;
+
+     label06:
+        staticinvoke <org.h2.mvstore.rtree.MVRTreeMap: void move(org.h2.mvstore.Page,org.h2.mvstore.Page,int)>(p, splitA, ia);
+
+        if ia >= ib goto label07;
+
+        $i1 = (int) -1;
+
+        ib = ib + $i1;
+
+     label07:
+        staticinvoke <org.h2.mvstore.rtree.MVRTreeMap: void move(org.h2.mvstore.Page,org.h2.mvstore.Page,int)>(p, splitB, ib);
+
+        $stack21 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.SpatialDataType keyType>;
+
+        $stack22 = virtualinvoke splitA.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(0);
+
+        $stack23 = (org.h2.mvstore.rtree.Spatial) $stack22;
+
+        $stack51 = virtualinvoke $stack21.<org.h2.mvstore.rtree.SpatialDataType: org.h2.mvstore.rtree.Spatial createBoundingBox(org.h2.mvstore.rtree.Spatial)>($stack23);
+
+        $stack24 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.SpatialDataType keyType>;
+
+        $stack25 = virtualinvoke splitB.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(0);
+
+        $stack26 = (org.h2.mvstore.rtree.Spatial) $stack25;
+
+        $stack55 = virtualinvoke $stack24.<org.h2.mvstore.rtree.SpatialDataType: org.h2.mvstore.rtree.Spatial createBoundingBox(org.h2.mvstore.rtree.Spatial)>($stack26);
+
+     label08:
+        $stack27 = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack27 <= 0 goto label14;
+
+        b#16 = 0.0F;
+
+        objB#17 = 0.0F;
+
+        area = 0.0F;
+
+        best = 0;
+
+        keyCount = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        i = 0;
+
+     label09:
+        if i >= keyCount goto label11;
+
+        $stack38 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(i);
+
+        o = (org.h2.mvstore.rtree.Spatial) $stack38;
+
+        $stack39 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.SpatialDataType keyType>;
+
+        incA = virtualinvoke $stack39.<org.h2.mvstore.rtree.SpatialDataType: float getAreaIncrease(org.h2.mvstore.rtree.Spatial,org.h2.mvstore.rtree.Spatial)>($stack51, o);
+
+        $stack40 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.SpatialDataType keyType>;
+
+        incB = virtualinvoke $stack40.<org.h2.mvstore.rtree.SpatialDataType: float getAreaIncrease(org.h2.mvstore.rtree.Spatial,org.h2.mvstore.rtree.Spatial)>($stack55, o);
+
+        $stack41 = incA - incB;
+
+        d = staticinvoke <java.lang.Math: float abs(float)>($stack41);
+
+        $stack42 = d cmpl b#16;
+
+        $i2 = (int) $stack42;
+
+        if $i2 <= 0 goto label10;
+
+        b#16 = d;
+
+        objB#17 = incA;
+
+        area = incB;
+
+        best = i;
+
+     label10:
+        i = i + 1;
+
+        goto label09;
+
+     label11:
+        $stack30 = objB#17 cmpg area;
+
+        $i3 = (int) $stack30;
+
+        if $i3 >= 0 goto label12;
+
+        $stack35 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.SpatialDataType keyType>;
+
+        $stack36 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(best);
+
+        $stack37 = (org.h2.mvstore.rtree.Spatial) $stack36;
+
+        virtualinvoke $stack35.<org.h2.mvstore.rtree.SpatialDataType: void increaseBounds(org.h2.mvstore.rtree.Spatial,org.h2.mvstore.rtree.Spatial)>($stack51, $stack37);
+
+        staticinvoke <org.h2.mvstore.rtree.MVRTreeMap: void move(org.h2.mvstore.Page,org.h2.mvstore.Page,int)>(p, splitA, best);
+
+        goto label13;
+
+     label12:
+        $stack31 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.SpatialDataType keyType>;
+
+        $stack32 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(best);
+
+        $stack33 = (org.h2.mvstore.rtree.Spatial) $stack32;
+
+        virtualinvoke $stack31.<org.h2.mvstore.rtree.SpatialDataType: void increaseBounds(org.h2.mvstore.rtree.Spatial,org.h2.mvstore.rtree.Spatial)>($stack55, $stack33);
+
+        staticinvoke <org.h2.mvstore.rtree.MVRTreeMap: void move(org.h2.mvstore.Page,org.h2.mvstore.Page,int)>(p, splitB, best);
+
+     label13:
+        goto label08;
+
+     label14:
+        $stack28 = virtualinvoke splitB.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack28 <= 0 goto label15;
+
+        staticinvoke <org.h2.mvstore.rtree.MVRTreeMap: void move(org.h2.mvstore.Page,org.h2.mvstore.Page,int)>(splitB, p, 0);
+
+        goto label14;
+
+     label15:
+        return splitA;
+    }

@@ -1,0 +1,86 @@
+    private void endTransaction()
+    {
+        java.util.HashMap $stack3, $stack14, $stack19;
+        long $stack8;
+        org.h2.mvstore.tx.Transaction $stack12;
+        org.h2.engine.Database $stack7, $stack10;
+        org.h2.value.ValueLob v;
+        boolean $stack6, $stack15, $stack21;
+        java.util.Iterator tx;
+        java.util.Collection $stack20;
+        java.util.Set $stack4;
+        org.h2.engine.SessionLocal this;
+        java.lang.Object $stack22;
+        java.util.BitSet $stack9, $stack5;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        $stack3 = this.<org.h2.engine.SessionLocal: java.util.HashMap removeLobMap>;
+
+        if $stack3 == null goto label3;
+
+        $stack14 = this.<org.h2.engine.SessionLocal: java.util.HashMap removeLobMap>;
+
+        $stack15 = virtualinvoke $stack14.<java.util.HashMap: boolean isEmpty()>();
+
+        if $stack15 != 0 goto label3;
+
+        $stack19 = this.<org.h2.engine.SessionLocal: java.util.HashMap removeLobMap>;
+
+        $stack20 = virtualinvoke $stack19.<java.util.HashMap: java.util.Collection values()>();
+
+        tx = interfaceinvoke $stack20.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label1:
+        $stack21 = interfaceinvoke tx.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label2;
+
+        $stack22 = interfaceinvoke tx.<java.util.Iterator: java.lang.Object next()>();
+
+        v = (org.h2.value.ValueLob) $stack22;
+
+        virtualinvoke v.<org.h2.value.ValueLob: void remove()>();
+
+        goto label1;
+
+     label2:
+        this.<org.h2.engine.SessionLocal: java.util.HashMap removeLobMap> = null;
+
+     label3:
+        $stack4 = this.<org.h2.engine.SessionLocal: java.util.Set updates>;
+
+        interfaceinvoke $stack4.<java.util.Set: void clear()>();
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void unlockAll()>();
+
+        $stack5 = this.<org.h2.engine.SessionLocal: java.util.BitSet idsToRelease>;
+
+        if $stack5 == null goto label4;
+
+        $stack10 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack9 = this.<org.h2.engine.SessionLocal: java.util.BitSet idsToRelease>;
+
+        virtualinvoke $stack10.<org.h2.engine.Database: void releaseDatabaseObjectIds(java.util.BitSet)>($stack9);
+
+        this.<org.h2.engine.SessionLocal: java.util.BitSet idsToRelease> = null;
+
+     label4:
+        $stack12 = this.<org.h2.engine.SessionLocal: org.h2.mvstore.tx.Transaction transaction>;
+
+        if $stack12 == null goto label5;
+
+        $stack6 = virtualinvoke $stack12.<org.h2.mvstore.tx.Transaction: boolean allowNonRepeatableRead()>();
+
+        if $stack6 != 0 goto label5;
+
+        $stack7 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack8 = virtualinvoke $stack7.<org.h2.engine.Database: long getNextModificationDataId()>();
+
+        this.<org.h2.engine.SessionLocal: long snapshotDataModificationId> = $stack8;
+
+     label5:
+        return;
+    }

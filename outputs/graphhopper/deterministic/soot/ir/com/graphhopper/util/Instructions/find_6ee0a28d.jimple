@@ -1,0 +1,142 @@
+    public static com.graphhopper.util.Instruction find(com.graphhopper.util.InstructionList, double, double, double)
+    {
+        com.graphhopper.util.Instruction $stack26, $stack31, $stack38;
+        com.graphhopper.util.InstructionList instructions;
+        byte $stack29, $stack43;
+        int $stack25, $stack27, $stack30, $stack34, $stack39, foundInstruction, instructionIndex, pointIndex, index, $i0, $i1, $i2;
+        double lat, lon, maxDistance, $stack28, currLat, currLon, prevLat, prevLon, foundMinDistance, distance;
+        boolean $stack42;
+        com.graphhopper.util.PointList points;
+        com.graphhopper.util.DistanceCalcEarth distCalc;
+
+        instructions := @parameter0: com.graphhopper.util.InstructionList;
+
+        lat := @parameter1: double;
+
+        lon := @parameter2: double;
+
+        maxDistance := @parameter3: double;
+
+        $stack25 = virtualinvoke instructions.<com.graphhopper.util.InstructionList: int size()>();
+
+        if $stack25 != 0 goto label01;
+
+        return null;
+
+     label01:
+        $stack26 = virtualinvoke instructions.<com.graphhopper.util.InstructionList: com.graphhopper.util.Instruction get(int)>(0);
+
+        points = virtualinvoke $stack26.<com.graphhopper.util.Instruction: com.graphhopper.util.PointList getPoints()>();
+
+        prevLat = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(0);
+
+        prevLon = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(0);
+
+        distCalc = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        foundMinDistance = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: double calcNormalizedDist(double,double,double,double)>(lat, lon, prevLat, prevLon);
+
+        foundInstruction = 0;
+
+        $stack27 = virtualinvoke instructions.<com.graphhopper.util.InstructionList: int size()>();
+
+        if $stack27 <= 1 goto label09;
+
+        instructionIndex = 0;
+
+     label02:
+        $stack34 = virtualinvoke instructions.<com.graphhopper.util.InstructionList: int size()>();
+
+        if instructionIndex >= $stack34 goto label09;
+
+        $stack38 = virtualinvoke instructions.<com.graphhopper.util.InstructionList: com.graphhopper.util.Instruction get(int)>(instructionIndex);
+
+        points = virtualinvoke $stack38.<com.graphhopper.util.Instruction: com.graphhopper.util.PointList getPoints()>();
+
+        pointIndex = 0;
+
+     label03:
+        $stack39 = virtualinvoke points.<com.graphhopper.util.PointList: int size()>();
+
+        if pointIndex >= $stack39 goto label08;
+
+        currLat = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(pointIndex);
+
+        currLon = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(pointIndex);
+
+        if instructionIndex != 0 goto label04;
+
+        if pointIndex == false goto label07;
+
+     label04:
+        index = instructionIndex;
+
+        $stack42 = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: boolean validEdgeDistance(double,double,double,double,double,double)>(lat, lon, currLat, currLon, prevLat, prevLon);
+
+        if $stack42 == false goto label05;
+
+        distance = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: double calcNormalizedEdgeDistance(double,double,double,double,double,double)>(lat, lon, currLat, currLon, prevLat, prevLon);
+
+        if pointIndex <= 0 goto label06;
+
+        index = instructionIndex + 1;
+
+        goto label06;
+
+     label05:
+        distance = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: double calcNormalizedDist(double,double,double,double)>(lat, lon, currLat, currLon);
+
+        if pointIndex <= 0 goto label06;
+
+        index = instructionIndex + 1;
+
+     label06:
+        $stack43 = distance cmpg foundMinDistance;
+
+        $i0 = (int) $stack43;
+
+        if $i0 >= 0 goto label07;
+
+        foundMinDistance = distance;
+
+        foundInstruction = index;
+
+     label07:
+        prevLat = currLat;
+
+        prevLon = currLon;
+
+        pointIndex = pointIndex + 1;
+
+        goto label03;
+
+     label08:
+        instructionIndex = instructionIndex + 1;
+
+        goto label02;
+
+     label09:
+        $stack28 = interfaceinvoke distCalc.<com.graphhopper.util.DistanceCalc: double calcDenormalizedDist(double)>(foundMinDistance);
+
+        $stack29 = $stack28 cmpl maxDistance;
+
+        $i1 = (int) $stack29;
+
+        if $i1 <= 0 goto label10;
+
+        return null;
+
+     label10:
+        $stack30 = virtualinvoke instructions.<com.graphhopper.util.InstructionList: int size()>();
+
+        if foundInstruction != $stack30 goto label11;
+
+        $i2 = (int) -1;
+
+        foundInstruction = foundInstruction + $i2;
+
+     label11:
+        $stack31 = virtualinvoke instructions.<com.graphhopper.util.InstructionList: com.graphhopper.util.Instruction get(int)>(foundInstruction);
+
+        return $stack31;
+    }

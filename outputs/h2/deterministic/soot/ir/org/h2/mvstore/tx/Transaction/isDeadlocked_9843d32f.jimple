@@ -1,0 +1,77 @@
+    private boolean isDeadlocked(org.h2.mvstore.tx.Transaction)
+    {
+        long $stack11, $stack12;
+        org.h2.mvstore.tx.Transaction toWaitFor, this, $stack8, btx, youngest, tx;
+        byte $stack13;
+        int $stack9, backstop, $i0, $i1;
+        org.h2.mvstore.tx.TransactionStore $stack7;
+        boolean $stack16;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        toWaitFor := @parameter0: org.h2.mvstore.tx.Transaction;
+
+        youngest = toWaitFor;
+
+        $stack7 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        backstop = virtualinvoke $stack7.<org.h2.mvstore.tx.TransactionStore: int getMaxTransactionId()>();
+
+        tx = toWaitFor;
+
+     label1:
+        $stack8 = tx.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.Transaction blockingTransaction>;
+
+        if $stack8 == null goto label6;
+
+        $stack9 = virtualinvoke tx.<org.h2.mvstore.tx.Transaction: int getStatus()>();
+
+        if $stack9 != 1 goto label6;
+
+        if backstop <= 0 goto label6;
+
+        $stack12 = $stack8.<org.h2.mvstore.tx.Transaction: long sequenceNum>;
+
+        $stack11 = youngest.<org.h2.mvstore.tx.Transaction: long sequenceNum>;
+
+        $stack13 = $stack12 cmp $stack11;
+
+        $i0 = (int) $stack13;
+
+        if $i0 <= 0 goto label2;
+
+        youngest = $stack8;
+
+     label2:
+        if $stack8 != this goto label5;
+
+        if youngest != this goto label3;
+
+        return 1;
+
+     label3:
+        btx = youngest.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.Transaction blockingTransaction>;
+
+        if btx == null goto label5;
+
+        $stack16 = virtualinvoke youngest.<org.h2.mvstore.tx.Transaction: boolean markAsDeadlockVictim()>();
+
+        if $stack16 == false goto label4;
+
+        virtualinvoke btx.<org.h2.mvstore.tx.Transaction: void notifyAllWaitingTransactions()>();
+
+     label4:
+        return 0;
+
+     label5:
+        tx = $stack8;
+
+        $i1 = (int) -1;
+
+        backstop = backstop + $i1;
+
+        goto label1;
+
+     label6:
+        return 0;
+    }

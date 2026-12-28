@@ -1,0 +1,46 @@
+%ci0 = 0
+%ci1 = 1
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[2@L45] remaining = invokeinterface buffer.remaining()
+%v13 = this.<org.apache.qpid.proton.codec.AbstractSymbolDecoder: int _maxCachedSymbolSize>
+if (remaining > %v13) goto 7
+canCache = %ci1
+goto 8
+canCache = %ci0
+if (canCache == %ci0) goto 13
+%v17 = this.<org.apache.qpid.proton.codec.AbstractSymbolDecoder: java.util.concurrent.ConcurrentMap _symbolCache>
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[10@L48] %v18 = invokeinterface %v17.get(buffer)
+symbol = (org.apache.qpid.proton.amqp.Symbol) %v18
+goto 14
+symbol = null
+if (symbol == $null) goto 18
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[15@L51] %v21 = invokeinterface buffer.limit()
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[16@L51] invokeinterface buffer.position(%v21)
+return symbol
+bytes = newarray byte[remaining]
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[19@L56] invokeinterface buffer.get(bytes)
+symString = new java.lang.String
+%v24 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset US_ASCII>
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[22@L58] invokespecial symString.<init>(bytes, %v24)
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[23@L59] symbol#1 = invokevirtual this.createSymbol(symString)
+if (canCache == %ci0) goto 45
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[25@L63] keyBuffer = invokestatic org.apache.qpid.proton.codec.ReadableBuffer$ByteBufferReader.wrap(bytes)
+%v27 = this.<org.apache.qpid.proton.codec.AbstractSymbolDecoder: java.util.concurrent.ConcurrentMap _symbolCache>
+monitorenter %v27
+%v28 = this.<org.apache.qpid.proton.codec.AbstractSymbolDecoder: java.util.concurrent.ConcurrentMap _symbolCache>
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[29@L66] %v29 = invokeinterface %v28.get(keyBuffer)
+existing = (org.apache.qpid.proton.amqp.Symbol) %v29
+if (existing == $null) goto 34
+monitorexit %v27
+return existing
+%v31 = this.<org.apache.qpid.proton.codec.AbstractSymbolDecoder: java.util.concurrent.ConcurrentMap _symbolCache>
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[35@L72] %v32 = invokeinterface %v31.size()
+%v33 = this.<org.apache.qpid.proton.codec.AbstractSymbolDecoder: int _maxCacheSize>
+if (%v32 >= %v33) goto 40
+%v34 = this.<org.apache.qpid.proton.codec.AbstractSymbolDecoder: java.util.concurrent.ConcurrentMap _symbolCache>
+<org.apache.qpid.proton.codec.AbstractSymbolDecoder: org.apache.qpid.proton.amqp.Symbol decode(org.apache.qpid.proton.codec.DecoderImpl,org.apache.qpid.proton.codec.ReadableBuffer)>[39@L74] invokeinterface %v34.put(keyBuffer, symbol#1)
+monitorexit %v27
+goto 45
+catch %v35
+monitorexit %v27
+throw %v35
+return symbol#1

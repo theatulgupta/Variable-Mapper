@@ -1,0 +1,77 @@
+    private void checkPowerOff2()
+    {
+        org.h2.message.TraceSystem $stack7, $stack10;
+        org.h2.message.DbException $stack15, $stack5;
+        org.h2.store.FileLock $stack6, $stack11;
+        org.h2.engine.Database this;
+        int $stack2, $stack3, $stack13, $stack14, $i0, $i1;
+        java.lang.String $stack4;
+
+        this := @this: org.h2.engine.Database;
+
+        $stack2 = this.<org.h2.engine.Database: int powerOffCount>;
+
+        if $stack2 <= 1 goto label1;
+
+        $stack13 = this.<org.h2.engine.Database: int powerOffCount>;
+
+        $stack14 = $stack13 - 1;
+
+        this.<org.h2.engine.Database: int powerOffCount> = $stack14;
+
+        return;
+
+     label1:
+        $stack3 = this.<org.h2.engine.Database: int powerOffCount>;
+
+        $i0 = (int) -1;
+
+        if $stack3 == $i0 goto label6;
+
+     label2:
+        $i1 = (int) -1;
+
+        this.<org.h2.engine.Database: int powerOffCount> = $i1;
+
+        virtualinvoke this.<org.h2.engine.Database: void closeFiles()>();
+
+        $stack6 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>;
+
+        if $stack6 == null goto label3;
+
+        virtualinvoke this.<org.h2.engine.Database: void stopServer()>();
+
+        $stack11 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>;
+
+        virtualinvoke $stack11.<org.h2.store.FileLock: void unlock()>();
+
+        this.<org.h2.engine.Database: org.h2.store.FileLock lock> = null;
+
+     label3:
+        $stack7 = this.<org.h2.engine.Database: org.h2.message.TraceSystem traceSystem>;
+
+        if $stack7 == null goto label4;
+
+        $stack10 = this.<org.h2.engine.Database: org.h2.message.TraceSystem traceSystem>;
+
+        virtualinvoke $stack10.<org.h2.message.TraceSystem: void close()>();
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack15 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack15);
+
+     label6:
+        $stack4 = this.<org.h2.engine.Database: java.lang.String databaseName>;
+
+        staticinvoke <org.h2.engine.Engine: void close(java.lang.String)>($stack4);
+
+        $stack5 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90098);
+
+        throw $stack5;
+
+        catch org.h2.message.DbException from label2 to label4 with label5;
+    }

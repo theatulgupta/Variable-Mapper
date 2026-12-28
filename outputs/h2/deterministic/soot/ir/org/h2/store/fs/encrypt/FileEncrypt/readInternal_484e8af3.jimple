@@ -1,0 +1,56 @@
+    private void readInternal(java.nio.ByteBuffer, long, int, org.h2.store.fs.encrypt.XTS) throws java.io.IOException
+    {
+        byte[] $stack14;
+        long position, $stack9, $stack11, block;
+        java.nio.ByteBuffer dst;
+        org.h2.store.fs.encrypt.FileEncrypt this;
+        org.h2.store.fs.encrypt.XTS xts;
+        int $stack12, $stack13, len, x, $i0;
+        java.nio.channels.FileChannel $stack10;
+
+        this := @this: org.h2.store.fs.encrypt.FileEncrypt;
+
+        dst := @parameter0: java.nio.ByteBuffer;
+
+        position := @parameter1: long;
+
+        len := @parameter2: int;
+
+        xts := @parameter3: org.h2.store.fs.encrypt.XTS;
+
+        x = virtualinvoke dst.<java.nio.ByteBuffer: int position()>();
+
+        $stack10 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        $stack9 = position + 4096L;
+
+        staticinvoke <org.h2.store.fs.encrypt.FileEncrypt: void readFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>($stack10, $stack9, dst);
+
+        block = position / 4096L;
+
+     label1:
+        if len <= 0 goto label2;
+
+        $stack11 = block;
+
+        block = block + 1L;
+
+        $stack14 = virtualinvoke dst.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack12 = virtualinvoke dst.<java.nio.ByteBuffer: int arrayOffset()>();
+
+        $stack13 = $stack12 + x;
+
+        virtualinvoke xts.<org.h2.store.fs.encrypt.XTS: void decrypt(long,int,byte[],int)>($stack11, 4096, $stack14, $stack13);
+
+        x = x + 4096;
+
+        $i0 = (int) -4096;
+
+        len = len + $i0;
+
+        goto label1;
+
+     label2:
+        return;
+    }

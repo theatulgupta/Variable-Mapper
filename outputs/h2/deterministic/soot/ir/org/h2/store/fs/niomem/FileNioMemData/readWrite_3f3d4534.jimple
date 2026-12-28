@@ -1,0 +1,160 @@
+    long readWrite(long, java.nio.ByteBuffer, int, int, boolean)
+    {
+        org.h2.store.fs.niomem.FileNioMemData this;
+        java.nio.ByteBuffer block, b, srcTmp, dstTmp;
+        byte $stack20;
+        boolean write, $stack33;
+        java.lang.Throwable $stack61;
+        long $stack18, $stack19, $stack21, $stack22, $stack23, $stack24, $stack25, $stack26, $stack34, $stack51, $stack52, $stack58, pos;
+        java.util.concurrent.locks.ReentrantReadWriteLock $stack17, $stack53;
+        int page, blockOffset, $stack28, $stack46, off, len, l, dstTmp#11, $i0;
+        java.util.concurrent.locks.Lock lock, $stack54;
+
+        this := @this: org.h2.store.fs.niomem.FileNioMemData;
+
+        pos := @parameter0: long;
+
+        b := @parameter1: java.nio.ByteBuffer;
+
+        off := @parameter2: int;
+
+        len := @parameter3: int;
+
+        write := @parameter4: boolean;
+
+        if write == false goto label01;
+
+        $stack53 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>;
+
+        $stack54 = virtualinvoke $stack53.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock writeLock()>();
+
+        goto label02;
+
+     label01:
+        $stack17 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>;
+
+        $stack54 = virtualinvoke $stack17.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock readLock()>();
+
+     label02:
+        lock = $stack54;
+
+        interfaceinvoke $stack54.<java.util.concurrent.locks.Lock: void lock()>();
+
+     label03:
+        $stack18 = (long) len;
+
+        $stack58 = pos + $stack18;
+
+        $stack19 = this.<org.h2.store.fs.niomem.FileNioMemData: long length>;
+
+        $stack20 = $stack58 cmp $stack19;
+
+        $i0 = (int) $stack20;
+
+        if $i0 <= 0 goto label05;
+
+        if write == false goto label04;
+
+        virtualinvoke this.<org.h2.store.fs.niomem.FileNioMemData: void changeLength(long)>($stack58);
+
+        goto label05;
+
+     label04:
+        $stack51 = this.<org.h2.store.fs.niomem.FileNioMemData: long length>;
+
+        $stack52 = $stack51 - pos;
+
+        len = (int) $stack52;
+
+     label05:
+        if len <= 0 goto label09;
+
+        $stack23 = (long) len;
+
+        $stack21 = pos & 65535L;
+
+        $stack22 = 65536L - $stack21;
+
+        $stack24 = staticinvoke <java.lang.Math: long min(long,long)>($stack23, $stack22);
+
+        l = (int) $stack24;
+
+        $stack25 = pos >>> 16;
+
+        page = (int) $stack25;
+
+        block = virtualinvoke this.<org.h2.store.fs.niomem.FileNioMemData: java.nio.ByteBuffer expandPage(int)>(page);
+
+        $stack26 = pos & 65535L;
+
+        blockOffset = (int) $stack26;
+
+        if write == false goto label06;
+
+        srcTmp = virtualinvoke b.<java.nio.ByteBuffer: java.nio.ByteBuffer slice()>();
+
+        dstTmp = virtualinvoke block.<java.nio.ByteBuffer: java.nio.ByteBuffer duplicate()>();
+
+        virtualinvoke srcTmp.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(off);
+
+        $stack46 = off + l;
+
+        virtualinvoke srcTmp.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack46);
+
+        virtualinvoke dstTmp.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(blockOffset);
+
+        virtualinvoke dstTmp.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(srcTmp);
+
+        goto label07;
+
+     label06:
+        srcTmp = virtualinvoke block.<java.nio.ByteBuffer: java.nio.ByteBuffer duplicate()>();
+
+        virtualinvoke srcTmp.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(blockOffset);
+
+        $stack28 = l + blockOffset;
+
+        virtualinvoke srcTmp.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack28);
+
+        dstTmp#11 = virtualinvoke b.<java.nio.ByteBuffer: int position()>();
+
+        virtualinvoke b.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(off);
+
+        virtualinvoke b.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(srcTmp);
+
+        virtualinvoke b.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(dstTmp#11);
+
+     label07:
+        $stack33 = this.<org.h2.store.fs.niomem.FileNioMemData: boolean compress>;
+
+        if $stack33 == false goto label08;
+
+        virtualinvoke this.<org.h2.store.fs.niomem.FileNioMemData: void addToCompressLaterCache(int)>(page);
+
+     label08:
+        off = off + l;
+
+        $stack34 = (long) l;
+
+        pos = pos + $stack34;
+
+        len = len - l;
+
+        goto label05;
+
+     label09:
+        interfaceinvoke lock.<java.util.concurrent.locks.Lock: void unlock()>();
+
+        return pos;
+
+     label10:
+        $stack61 := @caughtexception;
+
+     label11:
+        interfaceinvoke lock.<java.util.concurrent.locks.Lock: void unlock()>();
+
+        throw $stack61;
+
+        catch java.lang.Throwable from label03 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+    }

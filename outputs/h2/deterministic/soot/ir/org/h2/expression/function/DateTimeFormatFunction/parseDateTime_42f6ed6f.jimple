@@ -1,0 +1,196 @@
+    public static org.h2.value.ValueTimestampTimeZone parseDateTime(org.h2.engine.SessionLocal, java.lang.String, java.lang.String, java.lang.String, java.lang.String)
+    {
+        java.time.ZonedDateTime $stack28, $stack29, $stack34, $stack44;
+        java.time.temporal.TemporalQuery $stack13, $stack19, $stack21;
+        org.h2.message.DbException $stack49;
+        java.time.LocalTime localTime;
+        org.h2.expression.function.DateTimeFormatFunction$CacheValue formatAndZone;
+        java.time.ZoneOffset $stack42;
+        boolean $stack16, $stack18;
+        org.h2.engine.SessionLocal session;
+        java.time.Instant $stack27, instant;
+        java.time.ZoneId parsedZoneId;
+        java.time.OffsetDateTime $stack43, $stack46;
+        java.time.LocalDate instant#4;
+        java.time.temporal.ChronoField $stack15, $stack17;
+        java.time.LocalDateTime $stack36;
+        long $stack23, $stack39;
+        java.lang.String[] $stack48;
+        java.time.temporal.TemporalAccessor parsed;
+        org.h2.util.TimeZoneProvider $stack40;
+        int $stack41;
+        java.lang.String format, locale, timeZone, date;
+        org.h2.value.ValueTimestampTimeZone $stack26, result, $stack35, $stack30;
+        org.h2.value.Value $stack25, $stack33;
+        java.lang.RuntimeException $stack47;
+        java.time.format.DateTimeFormatter $stack12;
+        java.lang.Object $stack14, $stack20, $stack22;
+        org.h2.value.ValueTimestamp $stack32;
+        org.h2.value.ValueTime $stack24;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        date := @parameter1: java.lang.String;
+
+        format := @parameter2: java.lang.String;
+
+        locale := @parameter3: java.lang.String;
+
+        timeZone := @parameter4: java.lang.String;
+
+        formatAndZone = staticinvoke <org.h2.expression.function.DateTimeFormatFunction: org.h2.expression.function.DateTimeFormatFunction$CacheValue getDateFormat(java.lang.String,java.lang.String,java.lang.String)>(format, locale, timeZone);
+
+     label01:
+        $stack12 = formatAndZone.<org.h2.expression.function.DateTimeFormatFunction$CacheValue: java.time.format.DateTimeFormatter formatter>;
+
+        parsed = virtualinvoke $stack12.<java.time.format.DateTimeFormatter: java.time.temporal.TemporalAccessor parse(java.lang.CharSequence)>(date);
+
+        $stack13 = staticinvoke <java.time.temporal.TemporalQueries: java.time.temporal.TemporalQuery zoneId()>();
+
+        $stack14 = interfaceinvoke parsed.<java.time.temporal.TemporalAccessor: java.lang.Object query(java.time.temporal.TemporalQuery)>($stack13);
+
+        parsedZoneId = (java.time.ZoneId) $stack14;
+
+        $stack15 = <java.time.temporal.ChronoField: java.time.temporal.ChronoField OFFSET_SECONDS>;
+
+        $stack16 = interfaceinvoke parsed.<java.time.temporal.TemporalAccessor: boolean isSupported(java.time.temporal.TemporalField)>($stack15);
+
+        if $stack16 == false goto label02;
+
+        $stack46 = staticinvoke <java.time.OffsetDateTime: java.time.OffsetDateTime 'from'(java.time.temporal.TemporalAccessor)>(parsed);
+
+        result = staticinvoke <org.h2.util.JSR310Utils: org.h2.value.ValueTimestampTimeZone offsetDateTimeToValue(java.time.OffsetDateTime)>($stack46);
+
+        goto label15;
+
+     label02:
+        $stack17 = <java.time.temporal.ChronoField: java.time.temporal.ChronoField INSTANT_SECONDS>;
+
+        $stack18 = interfaceinvoke parsed.<java.time.temporal.TemporalAccessor: boolean isSupported(java.time.temporal.TemporalField)>($stack17);
+
+        if $stack18 == false goto label06;
+
+        instant = staticinvoke <java.time.Instant: java.time.Instant 'from'(java.time.temporal.TemporalAccessor)>(parsed);
+
+        if parsedZoneId != null goto label03;
+
+        parsedZoneId = formatAndZone.<org.h2.expression.function.DateTimeFormatFunction$CacheValue: java.time.ZoneId zoneId>;
+
+     label03:
+        if parsedZoneId == null goto label04;
+
+        $stack44 = virtualinvoke instant.<java.time.Instant: java.time.ZonedDateTime atZone(java.time.ZoneId)>(parsedZoneId);
+
+        result = staticinvoke <org.h2.util.JSR310Utils: org.h2.value.ValueTimestampTimeZone zonedDateTimeToValue(java.time.ZonedDateTime)>($stack44);
+
+        goto label05;
+
+     label04:
+        $stack40 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        $stack39 = virtualinvoke instant.<java.time.Instant: long getEpochSecond()>();
+
+        $stack41 = virtualinvoke $stack40.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>($stack39);
+
+        $stack42 = staticinvoke <java.time.ZoneOffset: java.time.ZoneOffset ofTotalSeconds(int)>($stack41);
+
+        $stack43 = virtualinvoke instant.<java.time.Instant: java.time.OffsetDateTime atOffset(java.time.ZoneOffset)>($stack42);
+
+        result = staticinvoke <org.h2.util.JSR310Utils: org.h2.value.ValueTimestampTimeZone offsetDateTimeToValue(java.time.OffsetDateTime)>($stack43);
+
+     label05:
+        goto label15;
+
+     label06:
+        $stack19 = staticinvoke <java.time.temporal.TemporalQueries: java.time.temporal.TemporalQuery localDate()>();
+
+        $stack20 = interfaceinvoke parsed.<java.time.temporal.TemporalAccessor: java.lang.Object query(java.time.temporal.TemporalQuery)>($stack19);
+
+        instant#4 = (java.time.LocalDate) $stack20;
+
+        $stack21 = staticinvoke <java.time.temporal.TemporalQueries: java.time.temporal.TemporalQuery localTime()>();
+
+        $stack22 = interfaceinvoke parsed.<java.time.temporal.TemporalAccessor: java.lang.Object query(java.time.temporal.TemporalQuery)>($stack21);
+
+        localTime = (java.time.LocalTime) $stack22;
+
+        if parsedZoneId != null goto label07;
+
+        parsedZoneId = formatAndZone.<org.h2.expression.function.DateTimeFormatFunction$CacheValue: java.time.ZoneId zoneId>;
+
+     label07:
+        if instant#4 == null goto label12;
+
+        if localTime == null goto label08;
+
+        $stack36 = staticinvoke <java.time.LocalDateTime: java.time.LocalDateTime of(java.time.LocalDate,java.time.LocalTime)>(instant#4, localTime);
+
+        goto label09;
+
+     label08:
+        $stack36 = virtualinvoke instant#4.<java.time.LocalDate: java.time.LocalDateTime atStartOfDay()>();
+
+     label09:
+        if parsedZoneId == null goto label10;
+
+        $stack34 = virtualinvoke $stack36.<java.time.LocalDateTime: java.time.ZonedDateTime atZone(java.time.ZoneId)>(parsedZoneId);
+
+        $stack35 = staticinvoke <org.h2.util.JSR310Utils: org.h2.value.ValueTimestampTimeZone zonedDateTimeToValue(java.time.ZonedDateTime)>($stack34);
+
+        goto label11;
+
+     label10:
+        $stack32 = staticinvoke <org.h2.util.JSR310Utils: org.h2.value.ValueTimestamp localDateTimeToValue(java.time.LocalDateTime)>($stack36);
+
+        $stack33 = virtualinvoke $stack32.<org.h2.value.ValueTimestamp: org.h2.value.Value convertTo(int,org.h2.engine.CastDataProvider)>(21, session);
+
+        $stack35 = (org.h2.value.ValueTimestampTimeZone) $stack33;
+
+     label11:
+        result = $stack35;
+
+        goto label15;
+
+     label12:
+        if parsedZoneId == null goto label13;
+
+        $stack26 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.ValueTimestampTimeZone currentTimestamp()>();
+
+        $stack27 = staticinvoke <org.h2.util.JSR310Utils: java.time.Instant valueToInstant(org.h2.value.Value,org.h2.engine.CastDataProvider)>($stack26, session);
+
+        $stack28 = virtualinvoke $stack27.<java.time.Instant: java.time.ZonedDateTime atZone(java.time.ZoneId)>(parsedZoneId);
+
+        $stack29 = virtualinvoke $stack28.<java.time.ZonedDateTime: java.time.ZonedDateTime 'with'(java.time.temporal.TemporalAdjuster)>(localTime);
+
+        $stack30 = staticinvoke <org.h2.util.JSR310Utils: org.h2.value.ValueTimestampTimeZone zonedDateTimeToValue(java.time.ZonedDateTime)>($stack29);
+
+        goto label14;
+
+     label13:
+        $stack23 = virtualinvoke localTime.<java.time.LocalTime: long toNanoOfDay()>();
+
+        $stack24 = staticinvoke <org.h2.value.ValueTime: org.h2.value.ValueTime fromNanos(long)>($stack23);
+
+        $stack25 = virtualinvoke $stack24.<org.h2.value.ValueTime: org.h2.value.Value convertTo(int,org.h2.engine.CastDataProvider)>(21, session);
+
+        $stack30 = (org.h2.value.ValueTimestampTimeZone) $stack25;
+
+     label14:
+        result = $stack30;
+
+     label15:
+        return result;
+
+     label16:
+        $stack47 := @caughtexception;
+
+        $stack48 = newarray (java.lang.String)[1];
+
+        $stack48[0] = date;
+
+        $stack49 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90014, $stack47, $stack48);
+
+        throw $stack49;
+
+        catch java.lang.RuntimeException from label01 to label15 with label16;
+    }

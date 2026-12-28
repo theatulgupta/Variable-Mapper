@@ -1,0 +1,178 @@
+    private org.h2.command.Prepared parseAlterTableDrop(org.h2.schema.Schema, java.lang.String, boolean)
+    {
+        org.h2.index.Index constraintName#7;
+        org.h2.command.Parser this;
+        org.h2.constraint.ConstraintActionType dropAction;
+        org.h2.schema.Schema schema, $stack52;
+        org.h2.engine.Database $stack12;
+        org.h2.command.dml.NoOperation $stack21, $stack47;
+        boolean $stack10, $stack11, $stack14, ifTableExists, $stack23, $stack35, $stack43, ifExists, $stack17;
+        org.h2.engine.SessionLocal $stack22, $stack25, $stack45, $stack48, $stack51;
+        org.h2.command.ddl.AlterTableAlterColumn $stack24;
+        java.util.ArrayList $stack16;
+        org.h2.table.Column column;
+        org.h2.engine.Mode $stack13;
+        java.lang.String tableName, $stack46, $stack49, constraintName, $stack19;
+        org.h2.table.Table $stack40, ifExists#6;
+        org.h2.command.ddl.AlterTableDropConstraint $stack50;
+        org.h2.command.ddl.DropIndex $stack44;
+        org.h2.command.Prepared ifExists#9;
+
+        this := @this: org.h2.command.Parser;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        tableName := @parameter1: java.lang.String;
+
+        ifTableExists := @parameter2: boolean;
+
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(14);
+
+        if $stack10 == false goto label02;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        $stack49 = virtualinvoke schema.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        constraintName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema(java.lang.String)>($stack49);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke this.<org.h2.command.Parser: void checkSchema(org.h2.schema.Schema)>(schema);
+
+        $stack50 = new org.h2.command.ddl.AlterTableDropConstraint;
+
+        $stack51 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack52 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack50.<org.h2.command.ddl.AlterTableDropConstraint: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema,boolean)>($stack51, $stack52, ifExists);
+
+        virtualinvoke $stack50.<org.h2.command.ddl.AlterTableDropConstraint: void setTableName(java.lang.String)>(tableName);
+
+        virtualinvoke $stack50.<org.h2.command.ddl.AlterTableDropConstraint: void setIfTableExists(boolean)>(ifTableExists);
+
+        virtualinvoke $stack50.<org.h2.command.ddl.AlterTableDropConstraint: void setConstraintName(java.lang.String)>(constraintName);
+
+        dropAction = virtualinvoke this.<org.h2.command.Parser: org.h2.constraint.ConstraintActionType parseCascadeOrRestrict()>();
+
+        if dropAction == null goto label01;
+
+        virtualinvoke $stack50.<org.h2.command.ddl.AlterTableDropConstraint: void setDropAction(org.h2.constraint.ConstraintActionType)>(dropAction);
+
+     label01:
+        return $stack50;
+
+     label02:
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,int)>(63, 47);
+
+        if $stack11 == false goto label04;
+
+        ifExists#6 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table tableIfTableExists(org.h2.schema.Schema,java.lang.String,boolean)>(schema, tableName, ifTableExists);
+
+        if ifExists#6 != null goto label03;
+
+        $stack47 = new org.h2.command.dml.NoOperation;
+
+        $stack48 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack47.<org.h2.command.dml.NoOperation: void <init>(org.h2.engine.SessionLocal)>($stack48);
+
+        return $stack47;
+
+     label03:
+        constraintName#7 = virtualinvoke ifExists#6.<org.h2.table.Table: org.h2.index.Index getPrimaryKey()>();
+
+        $stack44 = new org.h2.command.ddl.DropIndex;
+
+        $stack45 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack44.<org.h2.command.ddl.DropIndex: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack45, schema);
+
+        $stack46 = virtualinvoke constraintName#7.<org.h2.index.Index: java.lang.String getName()>();
+
+        virtualinvoke $stack44.<org.h2.command.ddl.DropIndex: void setIndexName(java.lang.String)>($stack46);
+
+        return $stack44;
+
+     label04:
+        $stack12 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack13 = virtualinvoke $stack12.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack14 = $stack13.<org.h2.engine.Mode: boolean alterTableExtensionsMySQL>;
+
+        if $stack14 == false goto label05;
+
+        ifExists#9 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Prepared parseAlterTableDropCompatibility(org.h2.schema.Schema,java.lang.String,boolean)>(schema, tableName, ifTableExists);
+
+        if ifExists#9 == null goto label05;
+
+        return ifExists#9;
+
+     label05:
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLUMN");
+
+        $stack35 = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        $stack16 = new java.util.ArrayList;
+
+        specialinvoke $stack16.<java.util.ArrayList: void <init>()>();
+
+        $stack40 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table tableIfTableExists(org.h2.schema.Schema,java.lang.String,boolean)>(schema, tableName, ifTableExists);
+
+        $stack43 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+     label06:
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        if $stack40 == null goto label07;
+
+        column = virtualinvoke $stack40.<org.h2.table.Table: org.h2.table.Column getColumn(java.lang.String,boolean)>($stack19, $stack35);
+
+        if column == null goto label07;
+
+        virtualinvoke $stack16.<java.util.ArrayList: boolean add(java.lang.Object)>(column);
+
+     label07:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack17 != 0 goto label06;
+
+        if $stack43 == false goto label08;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+     label08:
+        if $stack40 == null goto label09;
+
+        $stack23 = virtualinvoke $stack16.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack23 == false goto label10;
+
+     label09:
+        $stack21 = new org.h2.command.dml.NoOperation;
+
+        $stack22 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack21.<org.h2.command.dml.NoOperation: void <init>(org.h2.engine.SessionLocal)>($stack22);
+
+        return $stack21;
+
+     label10:
+        $stack24 = new org.h2.command.ddl.AlterTableAlterColumn;
+
+        $stack25 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack24.<org.h2.command.ddl.AlterTableAlterColumn: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack25, schema);
+
+        virtualinvoke $stack24.<org.h2.command.ddl.AlterTableAlterColumn: void setType(int)>(12);
+
+        virtualinvoke $stack24.<org.h2.command.ddl.AlterTableAlterColumn: void setTableName(java.lang.String)>(tableName);
+
+        virtualinvoke $stack24.<org.h2.command.ddl.AlterTableAlterColumn: void setIfTableExists(boolean)>(ifTableExists);
+
+        virtualinvoke $stack24.<org.h2.command.ddl.AlterTableAlterColumn: void setColumnsToRemove(java.util.ArrayList)>($stack16);
+
+        return $stack24;
+    }

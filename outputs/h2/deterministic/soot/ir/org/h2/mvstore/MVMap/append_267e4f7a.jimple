@@ -1,0 +1,93 @@
+    public void append(java.lang.Object, java.lang.Object)
+    {
+        java.lang.Throwable $stack22;
+        java.lang.Object[] $stack12, $stack10, $stack11;
+        java.lang.AssertionError $stack21;
+        org.h2.mvstore.MVMap this;
+        int $stack9, $stack20, appendCounter, appendCounter#16;
+        boolean $stack6, $stack15;
+        org.h2.mvstore.RootReference $stack8, rootReference;
+        java.lang.Object key, value;
+
+        this := @this: org.h2.mvstore.MVMap;
+
+        key := @parameter0: java.lang.Object;
+
+        value := @parameter1: java.lang.Object;
+
+        $stack6 = this.<org.h2.mvstore.MVMap: boolean singleWriter>;
+
+        if $stack6 == false goto label8;
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: void beforeWrite()>();
+
+        $stack8 = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference getRoot()>();
+
+        rootReference = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference lockRoot(org.h2.mvstore.RootReference,int)>($stack8, 1);
+
+        appendCounter = virtualinvoke rootReference.<org.h2.mvstore.RootReference: int getAppendCounter()>();
+
+     label1:
+        $stack9 = this.<org.h2.mvstore.MVMap: int keysPerPage>;
+
+        if appendCounter < $stack9 goto label2;
+
+        rootReference = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>(rootReference, 0);
+
+        appendCounter = virtualinvoke rootReference.<org.h2.mvstore.RootReference: int getAppendCounter()>();
+
+        $stack15 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack15 != 0 goto label2;
+
+        $stack20 = this.<org.h2.mvstore.MVMap: int keysPerPage>;
+
+        if appendCounter < $stack20 goto label2;
+
+        $stack21 = new java.lang.AssertionError;
+
+        specialinvoke $stack21.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack21;
+
+     label2:
+        $stack10 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>;
+
+        $stack10[appendCounter] = key;
+
+        $stack11 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        if $stack11 == null goto label3;
+
+        $stack12 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        $stack12[appendCounter] = value;
+
+     label3:
+        appendCounter#16 = appendCounter + 1;
+
+     label4:
+        virtualinvoke this.<org.h2.mvstore.MVMap: void unlockRoot(int)>(appendCounter#16);
+
+        goto label7;
+
+     label5:
+        $stack22 := @caughtexception;
+
+     label6:
+        virtualinvoke this.<org.h2.mvstore.MVMap: void unlockRoot(int)>(appendCounter);
+
+        throw $stack22;
+
+     label7:
+        goto label9;
+
+     label8:
+        virtualinvoke this.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(key, value);
+
+     label9:
+        return;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

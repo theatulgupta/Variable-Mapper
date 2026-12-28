@@ -1,0 +1,142 @@
+    private static java.lang.String toHex(java.math.BigDecimal, java.lang.String)
+    {
+        long $stack22;
+        java.math.BigDecimal number, $stack14;
+        int $stack16, $stack17, $stack21, $stack26, digits, i, $stack12, c#13, $stack15, $i0, $i1, $i2;
+        java.math.BigInteger i#12;
+        java.lang.String format, $stack9, $stack23, hex;
+        boolean $stack10, fillMode, $stack11, uppercase, $stack32, $stack35, $stack29;
+        java.math.RoundingMode $stack13;
+        char c;
+
+        number := @parameter0: java.math.BigDecimal;
+
+        format := @parameter1: java.lang.String;
+
+        $stack9 = staticinvoke <org.h2.util.StringUtils: java.lang.String toUpperEnglish(java.lang.String)>(format);
+
+        $stack10 = virtualinvoke $stack9.<java.lang.String: boolean startsWith(java.lang.String)>("FM");
+
+        if $stack10 != 0 goto label01;
+
+        $stack35 = 1;
+
+        goto label02;
+
+     label01:
+        $stack35 = 0;
+
+     label02:
+        fillMode = $stack35;
+
+        $stack11 = virtualinvoke format.<java.lang.String: boolean contains(java.lang.CharSequence)>("x");
+
+        if $stack11 != 0 goto label03;
+
+        $stack29 = 1;
+
+        goto label04;
+
+     label03:
+        $stack29 = 0;
+
+     label04:
+        uppercase = $stack29;
+
+        $stack32 = virtualinvoke format.<java.lang.String: boolean startsWith(java.lang.String)>("0");
+
+        digits = 0;
+
+        i = 0;
+
+     label05:
+        $stack12 = virtualinvoke format.<java.lang.String: int length()>();
+
+        if i >= $stack12 goto label08;
+
+        c = virtualinvoke format.<java.lang.String: char charAt(int)>(i);
+
+        $i0 = (int) c;
+
+        if $i0 == 48 goto label06;
+
+        $i1 = (int) c;
+
+        if $i1 == 88 goto label06;
+
+        $i2 = (int) c;
+
+        if $i2 != 120 goto label07;
+
+     label06:
+        digits = digits + 1;
+
+     label07:
+        i = i + 1;
+
+        goto label05;
+
+     label08:
+        $stack13 = <java.math.RoundingMode: java.math.RoundingMode HALF_UP>;
+
+        $stack14 = virtualinvoke number.<java.math.BigDecimal: java.math.BigDecimal setScale(int,java.math.RoundingMode)>(0, $stack13);
+
+        i#12 = virtualinvoke $stack14.<java.math.BigDecimal: java.math.BigInteger toBigInteger()>();
+
+        c#13 = virtualinvoke i#12.<java.math.BigInteger: int bitLength()>();
+
+        if c#13 > 32 goto label09;
+
+        $stack26 = virtualinvoke i#12.<java.math.BigInteger: int intValue()>();
+
+        $stack23 = staticinvoke <java.lang.Integer: java.lang.String toHexString(int)>($stack26);
+
+        goto label11;
+
+     label09:
+        if c#13 > 64 goto label10;
+
+        $stack22 = virtualinvoke i#12.<java.math.BigInteger: long longValue()>();
+
+        $stack23 = staticinvoke <java.lang.Long: java.lang.String toHexString(long)>($stack22);
+
+        goto label11;
+
+     label10:
+        $stack23 = virtualinvoke i#12.<java.math.BigInteger: java.lang.String toString(int)>(16);
+
+     label11:
+        hex = $stack23;
+
+        $stack15 = virtualinvoke $stack23.<java.lang.String: int length()>();
+
+        if digits >= $stack15 goto label12;
+
+        $stack21 = digits + 1;
+
+        hex = staticinvoke <org.h2.util.StringUtils: java.lang.String pad(java.lang.String,int,java.lang.String,boolean)>("", $stack21, "#", 1);
+
+        goto label15;
+
+     label12:
+        if uppercase == false goto label13;
+
+        hex = staticinvoke <org.h2.util.StringUtils: java.lang.String toUpperEnglish(java.lang.String)>($stack23);
+
+     label13:
+        if $stack32 == false goto label14;
+
+        hex = staticinvoke <org.h2.util.StringUtils: java.lang.String pad(java.lang.String,int,java.lang.String,boolean)>(hex, digits, "0", 0);
+
+     label14:
+        if fillMode == false goto label15;
+
+        $stack16 = virtualinvoke format.<java.lang.String: int length()>();
+
+        $stack17 = $stack16 + 1;
+
+        hex = staticinvoke <org.h2.util.StringUtils: java.lang.String pad(java.lang.String,int,java.lang.String,boolean)>(hex, $stack17, " ", 0);
+
+     label15:
+        return hex;
+    }

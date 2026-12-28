@@ -1,0 +1,39 @@
+%ci0 = 0
+%ci1 = 1
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[2@L64] invokevirtual connection.connect()
+if (readErrorStreamNoException == %ci0) goto 11
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[4@L67] %v7 = invokevirtual connection.getResponseCode()
+%c6 = 400
+if (%v7 < %c6) goto 11
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[7@L67] %v8 = invokevirtual connection.getErrorStream()
+if (%v8 == $null) goto 11
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[9@L68] is = invokevirtual connection.getErrorStream()
+goto 12
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[11@L70] is = invokevirtual connection.getInputStream()
+if (is != $null) goto 18
+%v10 = new java.io.IOException
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[14@L73] %v11 = invokevirtual connection.getResponseMessage()
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[15@L73] %v12 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Stream is null. Message:"](%v11)
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[16@L73] invokespecial %v10.<init>(%v12)
+throw %v10
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[18@L77] encoding = invokevirtual connection.getContentEncoding()
+if (encoding == $null) goto 27
+%c14 = "gzip"
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[21@L78] %v15 = invokevirtual encoding.equalsIgnoreCase(%c14)
+if (%v15 == %ci0) goto 27
+%v16 = new java.util.zip.GZIPInputStream
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[24@L79] invokespecial %v16.<init>(is)
+is = %v16
+goto 36
+if (encoding == $null) goto 36
+%c17 = "deflate"
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[29@L80] %v18 = invokevirtual encoding.equalsIgnoreCase(%c17)
+if (%v18 == %ci0) goto 36
+%v19 = new java.util.zip.InflaterInputStream
+%v20 = new java.util.zip.Inflater
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[33@L81] invokespecial %v20.<init>(%ci1)
+<com.graphhopper.util.Downloader: java.io.InputStream fetch(java.net.HttpURLConnection,boolean)>[34@L81] invokespecial %v19.<init>(is, %v20)
+is = %v19
+goto 38
+catch %v22
+return is

@@ -1,0 +1,206 @@
+    public org.h2.value.Value[] getCurrentValueList(org.h2.engine.SessionLocal, int[])
+    {
+        int[] sortTypes;
+        boolean $stack11, $stack21, $stack30, $stack32, $stack36, $stack40, $stack48;
+        org.h2.result.SortOrder sortOrder;
+        org.h2.engine.SessionLocal session;
+        java.util.List $stack31, $stack39;
+        org.h2.value.ValueRow v;
+        org.h2.index.IndexCondition this;
+        java.lang.Object[] $stack24;
+        java.util.TreeSet $stack14;
+        org.h2.table.Column $stack47, columns#21;
+        int $stack12, $stack13, $stack16, $stack17, $stack43, $stack15, i, e#28, v#29, $stack22;
+        java.lang.String $stack18;
+        org.h2.value.Value $stack42, $stack46, v#24, columns#26, values#30;
+        org.h2.value.ValueArray $stack26;
+        java.util.Iterator l6;
+        org.h2.value.Value[] values, l6#27, $stack23, $stack25;
+        java.lang.RuntimeException $stack19;
+        java.lang.Object $stack35, $stack41;
+        org.h2.expression.Expression $stack20, e;
+        java.util.Comparator comparator;
+        org.h2.table.Column[] columns;
+
+        this := @this: org.h2.index.IndexCondition;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        sortTypes := @parameter1: int[];
+
+        $stack11 = this.<org.h2.index.IndexCondition: boolean compoundColumns>;
+
+        if $stack11 == false goto label01;
+
+        sortOrder = staticinvoke <org.h2.result.SortOrder: org.h2.result.SortOrder ofSortTypes(org.h2.engine.SessionLocal,int[])>(session, sortTypes);
+
+        comparator = staticinvoke <org.h2.index.IndexCondition$lambda_getCurrentValueList_0__992: java.util.Comparator bootstrap$(org.h2.result.SortOrder)>(sortOrder);
+
+        goto label02;
+
+     label01:
+        comparator = session;
+
+        $stack12 = sortTypes[0];
+
+        $stack13 = $stack12 & 1;
+
+        if $stack13 == false goto label02;
+
+        comparator = interfaceinvoke session.<java.util.Comparator: java.util.Comparator reversed()>();
+
+     label02:
+        $stack14 = new java.util.TreeSet;
+
+        specialinvoke $stack14.<java.util.TreeSet: void <init>(java.util.Comparator)>(comparator);
+
+        $stack15 = this.<org.h2.index.IndexCondition: int compareType>;
+
+        if $stack15 != 10 goto label12;
+
+        $stack30 = this.<org.h2.index.IndexCondition: boolean compoundColumns>;
+
+        if $stack30 == false goto label08;
+
+        columns = virtualinvoke this.<org.h2.index.IndexCondition: org.h2.table.Column[] getColumns()>();
+
+        $stack39 = this.<org.h2.index.IndexCondition: java.util.List expressionList>;
+
+        l6 = interfaceinvoke $stack39.<java.util.List: java.util.Iterator iterator()>();
+
+     label03:
+        $stack40 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack40 == false goto label07;
+
+        $stack41 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        e = (org.h2.expression.Expression) $stack41;
+
+        $stack42 = virtualinvoke e.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        v = (org.h2.value.ValueRow) $stack42;
+
+        values = virtualinvoke v.<org.h2.value.ValueRow: org.h2.value.Value[] getList()>();
+
+        i = 0;
+
+     label04:
+        $stack43 = lengthof values;
+
+        if i >= $stack43 goto label06;
+
+        $stack47 = columns[i];
+
+        $stack46 = values[i];
+
+        $stack48 = staticinvoke <org.h2.index.IndexCondition: boolean isSafeValue(org.h2.table.Column,org.h2.value.Value)>($stack47, $stack46);
+
+        if $stack48 != 0 goto label05;
+
+        return null;
+
+     label05:
+        i = i + 1;
+
+        goto label04;
+
+     label06:
+        v = staticinvoke <org.h2.table.Column: org.h2.value.ValueRow convert(org.h2.engine.CastDataProvider,org.h2.table.Column[],org.h2.value.ValueRow)>(session, columns, v);
+
+        virtualinvoke $stack14.<java.util.TreeSet: boolean add(java.lang.Object)>(v);
+
+        goto label03;
+
+     label07:
+        goto label16;
+
+     label08:
+        columns#21 = virtualinvoke this.<org.h2.index.IndexCondition: org.h2.table.Column getColumn()>();
+
+        $stack31 = this.<org.h2.index.IndexCondition: java.util.List expressionList>;
+
+        l6 = interfaceinvoke $stack31.<java.util.List: java.util.Iterator iterator()>();
+
+     label09:
+        $stack32 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack32 == false goto label11;
+
+        $stack35 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        e = (org.h2.expression.Expression) $stack35;
+
+        v#24 = virtualinvoke e.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack36 = staticinvoke <org.h2.index.IndexCondition: boolean isSafeValue(org.h2.table.Column,org.h2.value.Value)>(columns#21, v#24);
+
+        if $stack36 != 0 goto label10;
+
+        return null;
+
+     label10:
+        v#24 = virtualinvoke columns#21.<org.h2.table.Column: org.h2.value.Value convert(org.h2.engine.CastDataProvider,org.h2.value.Value)>(session, v#24);
+
+        virtualinvoke $stack14.<java.util.TreeSet: boolean add(java.lang.Object)>(v#24);
+
+        goto label09;
+
+     label11:
+        goto label16;
+
+     label12:
+        $stack16 = this.<org.h2.index.IndexCondition: int compareType>;
+
+        if $stack16 != 11 goto label15;
+
+        $stack20 = this.<org.h2.index.IndexCondition: org.h2.expression.Expression expression>;
+
+        columns#26 = virtualinvoke $stack20.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack21 = columns#26 instanceof org.h2.value.ValueArray;
+
+        if $stack21 == false goto label14;
+
+        $stack26 = (org.h2.value.ValueArray) columns#26;
+
+        l6#27 = virtualinvoke $stack26.<org.h2.value.ValueArray: org.h2.value.Value[] getList()>();
+
+        e#28 = lengthof l6#27;
+
+        v#29 = 0;
+
+     label13:
+        if v#29 >= e#28 goto label14;
+
+        values#30 = l6#27[v#29];
+
+        virtualinvoke $stack14.<java.util.TreeSet: boolean add(java.lang.Object)>(values#30);
+
+        v#29 = v#29 + 1;
+
+        goto label13;
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack17 = this.<org.h2.index.IndexCondition: int compareType>;
+
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack17) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("compareType = \u0001");
+
+        $stack19 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack18);
+
+        throw $stack19;
+
+     label16:
+        $stack22 = virtualinvoke $stack14.<java.util.TreeSet: int size()>();
+
+        $stack23 = newarray (org.h2.value.Value)[$stack22];
+
+        $stack24 = virtualinvoke $stack14.<java.util.TreeSet: java.lang.Object[] toArray(java.lang.Object[])>($stack23);
+
+        $stack25 = (org.h2.value.Value[]) $stack24;
+
+        return $stack25;
+    }

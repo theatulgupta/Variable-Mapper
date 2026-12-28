@@ -1,0 +1,52 @@
+    private static java.net.InetAddress getBindAddress() throws java.net.UnknownHostException
+    {
+        java.net.InetAddress $stack4, $stack6, $stack7;
+        java.lang.Throwable $stack9;
+        java.lang.String host;
+        boolean $stack3;
+
+        host = <org.h2.engine.SysProperties: java.lang.String BIND_ADDRESS>;
+
+        if host == null goto label1;
+
+        $stack3 = virtualinvoke host.<java.lang.String: boolean isEmpty()>();
+
+        if $stack3 == false goto label2;
+
+     label1:
+        return null;
+
+     label2:
+        entermonitor class "Lorg/h2/util/NetUtils;";
+
+     label3:
+        $stack4 = <org.h2.util.NetUtils: java.net.InetAddress cachedBindAddress>;
+
+        if $stack4 != null goto label4;
+
+        $stack7 = staticinvoke <java.net.InetAddress: java.net.InetAddress getByName(java.lang.String)>(host);
+
+        <org.h2.util.NetUtils: java.net.InetAddress cachedBindAddress> = $stack7;
+
+     label4:
+        exitmonitor class "Lorg/h2/util/NetUtils;";
+
+     label5:
+        goto label8;
+
+     label6:
+        $stack9 := @caughtexception;
+
+        exitmonitor class "Lorg/h2/util/NetUtils;";
+
+     label7:
+        throw $stack9;
+
+     label8:
+        $stack6 = <org.h2.util.NetUtils: java.net.InetAddress cachedBindAddress>;
+
+        return $stack6;
+
+        catch java.lang.Throwable from label3 to label5 with label6;
+        catch java.lang.Throwable from label6 to label7 with label6;
+    }

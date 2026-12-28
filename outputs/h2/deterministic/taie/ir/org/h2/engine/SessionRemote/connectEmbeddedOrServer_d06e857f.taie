@@ -1,0 +1,35 @@
+%ci0 = 0
+ci = this.<org.h2.engine.SessionRemote: org.h2.engine.ConnectionInfo connectionInfo>
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[2@L336] %v9 = invokevirtual ci.isRemote()
+if (%v9 == %ci0) goto 6
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[4@L337] invokevirtual this.connectServer(ci)
+return this
+%c11 = "AUTO_SERVER"
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[7@L340] autoServerMode = invokevirtual ci.getProperty(%c11, %ci0)
+backup = null
+if (autoServerMode == %ci0) goto 13
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[10@L344] backup = invokevirtual ci.clone()
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[11@L345] %v13 = invokevirtual ci.clone()
+this.<org.h2.engine.SessionRemote: org.h2.engine.ConnectionInfo connectionInfo> = %v13
+if (openNew == %ci0) goto 17
+%c15 = "OPEN_NEW"
+%c14 = "true"
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[16@L348] invokevirtual ci.setProperty(%c15, %c14)
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[17@L350] %v16 = invokestatic org.h2.engine.Engine.createSession(ci)
+return %v16
+catch re
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[20@L352] e = invokestatic org.h2.message.DbException.convert(re)
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[21@L353] %v20 = invokevirtual e.getErrorCode()
+%c19 = 90020
+if (%v20 != %c19) goto 34
+if (autoServerMode == %ci0) goto 34
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[25@L355] %v21 = invokevirtual e.getSQLException()
+%v22 = (org.h2.jdbc.JdbcException) %v21
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[27@L355] serverKey = invokeinterface %v22.getSQL()
+if (serverKey == $null) goto 34
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[29@L357] invokevirtual backup.setServerKey(serverKey)
+%c25 = "OPEN_NEW"
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[31@L361] invokevirtual backup.removeProperty(%c25, $null)
+<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>[32@L362] invokevirtual this.connectServer(backup)
+return this
+throw e

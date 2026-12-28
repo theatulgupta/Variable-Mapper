@@ -1,0 +1,228 @@
+    boolean chooseActiveLandmarks(int, int, int[], boolean)
+    {
+        java.lang.IllegalStateException $u0;
+        java.lang.Integer $stack25, $stack42, $stack54, $stack55;
+        com.graphhopper.routing.subnetwork.SubnetworkStorage $stack14, $stack15;
+        com.graphhopper.routing.lm.LandmarkStorage this;
+        int[] activeLandmarkIndices;
+        boolean $stack45, reverse;
+        com.graphhopper.coll.MapEntry $u4;
+        java.lang.Throwable $r0;
+        java.util.HashMap $u1;
+        java.util.ArrayList $u3;
+        int fromNode, toNode, subnetworkFrom, subnetworkTo, $stack17, $stack18, $stack20, $stack21, $stack26, $stack30, $stack32, $stack33, $stack34, $stack36, $stack37, $stack38, $stack43, $stack44, $stack48, $stack49, $stack50, $stack51, $stack59, $stack60, lmIndex, fromWeight, toWeight, $stack53, i;
+        com.graphhopper.util.exceptions.ConnectionNotFoundException $u2;
+        java.lang.String $stack13, $stack65;
+        java.util.Map$Entry $stack23, $stack40;
+        com.carrotsearch.hppc.IntHashSet $u5;
+        java.lang.Object $stack22, $stack24, $stack39, $stack41;
+        java.util.Comparator $stack19;
+
+        this := @this: com.graphhopper.routing.lm.LandmarkStorage;
+
+        fromNode := @parameter0: int;
+
+        toNode := @parameter1: int;
+
+        activeLandmarkIndices := @parameter2: int[];
+
+        reverse := @parameter3: boolean;
+
+        if fromNode < 0 goto label01;
+
+        if toNode >= 0 goto label02;
+
+     label01:
+        $u0 = new java.lang.IllegalStateException;
+
+        $stack13 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(fromNode, toNode) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("from \u0001 and to \u0001 nodes have to be 0 or positive to init landmarks");
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack13);
+
+        throw $u0;
+
+     label02:
+        $stack14 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.subnetwork.SubnetworkStorage subnetworkStorage>;
+
+        subnetworkFrom = virtualinvoke $stack14.<com.graphhopper.routing.subnetwork.SubnetworkStorage: int getSubnetwork(int)>(fromNode);
+
+        $stack15 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.subnetwork.SubnetworkStorage subnetworkStorage>;
+
+        subnetworkTo = virtualinvoke $stack15.<com.graphhopper.routing.subnetwork.SubnetworkStorage: int getSubnetwork(int)>(toNode);
+
+        if subnetworkFrom <= 0 goto label03;
+
+        if subnetworkTo > 0 goto label04;
+
+     label03:
+        return 0;
+
+     label04:
+        if subnetworkFrom == subnetworkTo goto label05;
+
+        $u2 = new com.graphhopper.util.exceptions.ConnectionNotFoundException;
+
+        $stack65 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(subnetworkFrom, subnetworkTo) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Connection between locations not found. Different subnetworks \u0001 vs. \u0001");
+
+        $u1 = new java.util.HashMap;
+
+        specialinvoke $u1.<java.util.HashMap: void <init>()>();
+
+        specialinvoke $u2.<com.graphhopper.util.exceptions.ConnectionNotFoundException: void <init>(java.lang.String,java.util.Map)>($stack65, $u1);
+
+        $r0 = (java.lang.Throwable) $u2;
+
+        throw $r0;
+
+     label05:
+        $u3 = new java.util.ArrayList;
+
+        $stack17 = this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks>;
+
+        specialinvoke $u3.<java.util.ArrayList: void <init>(int)>($stack17);
+
+        lmIndex = 0;
+
+     label06:
+        $stack18 = this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks>;
+
+        if lmIndex >= $stack18 goto label09;
+
+        $stack49 = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: int getFromWeight(int,int)>(lmIndex, toNode);
+
+        $stack48 = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: int getFromWeight(int,int)>(lmIndex, fromNode);
+
+        fromWeight = $stack49 - $stack48;
+
+        $stack51 = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: int getToWeight(int,int)>(lmIndex, fromNode);
+
+        $stack50 = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: int getToWeight(int,int)>(lmIndex, toNode);
+
+        toWeight = $stack51 - $stack50;
+
+        $u4 = new com.graphhopper.coll.MapEntry;
+
+        if reverse == false goto label07;
+
+        $stack60 = neg fromWeight;
+
+        $stack59 = neg toWeight;
+
+        $stack53 = staticinvoke <java.lang.Math: int max(int,int)>($stack60, $stack59);
+
+        goto label08;
+
+     label07:
+        $stack53 = staticinvoke <java.lang.Math: int max(int,int)>(fromWeight, toWeight);
+
+     label08:
+        $stack55 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack53);
+
+        $stack54 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(lmIndex);
+
+        specialinvoke $u4.<com.graphhopper.coll.MapEntry: void <init>(java.lang.Object,java.lang.Object)>($stack55, $stack54);
+
+        interfaceinvoke $u3.<java.util.List: boolean add(java.lang.Object)>($u4);
+
+        lmIndex = lmIndex + 1;
+
+        goto label06;
+
+     label09:
+        $stack19 = <com.graphhopper.routing.lm.LandmarkStorage: java.util.Comparator SORT_BY_WEIGHT>;
+
+        staticinvoke <java.util.Collections: void sort(java.util.List,java.util.Comparator)>($u3, $stack19);
+
+        $stack20 = activeLandmarkIndices[0];
+
+        if $stack20 < 0 goto label14;
+
+        $u5 = new com.carrotsearch.hppc.IntHashSet;
+
+        $stack30 = lengthof activeLandmarkIndices;
+
+        specialinvoke $u5.<com.carrotsearch.hppc.IntHashSet: void <init>(int)>($stack30);
+
+        virtualinvoke $u5.<com.carrotsearch.hppc.IntHashSet: int addAll(int[])>(activeLandmarkIndices);
+
+        fromWeight = 0;
+
+        $stack32 = lengthof activeLandmarkIndices;
+
+        $stack33 = $stack32 - 2;
+
+        toWeight = staticinvoke <java.lang.Math: int min(int,int)>($stack33, 2);
+
+        i = 0;
+
+     label10:
+        $stack34 = lengthof activeLandmarkIndices;
+
+        if i >= $stack34 goto label13;
+
+        $stack36 = lengthof activeLandmarkIndices;
+
+        $stack37 = $stack36 - toWeight;
+
+        $stack38 = $stack37 + fromWeight;
+
+        if i < $stack38 goto label11;
+
+        goto label13;
+
+     label11:
+        $stack39 = interfaceinvoke $u3.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack40 = (java.util.Map$Entry) $stack39;
+
+        $stack41 = interfaceinvoke $stack40.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack42 = (java.lang.Integer) $stack41;
+
+        $stack43 = virtualinvoke $stack42.<java.lang.Integer: int intValue()>();
+
+        activeLandmarkIndices[i] = $stack43;
+
+        $stack44 = activeLandmarkIndices[i];
+
+        $stack45 = virtualinvoke $u5.<com.carrotsearch.hppc.IntHashSet: boolean contains(int)>($stack44);
+
+        if $stack45 == false goto label12;
+
+        fromWeight = fromWeight + 1;
+
+     label12:
+        i = i + 1;
+
+        goto label10;
+
+     label13:
+        goto label16;
+
+     label14:
+        lmIndex = 0;
+
+     label15:
+        $stack21 = lengthof activeLandmarkIndices;
+
+        if lmIndex >= $stack21 goto label16;
+
+        $stack22 = interfaceinvoke $u3.<java.util.List: java.lang.Object get(int)>(lmIndex);
+
+        $stack23 = (java.util.Map$Entry) $stack22;
+
+        $stack24 = interfaceinvoke $stack23.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack25 = (java.lang.Integer) $stack24;
+
+        $stack26 = virtualinvoke $stack25.<java.lang.Integer: int intValue()>();
+
+        activeLandmarkIndices[lmIndex] = $stack26;
+
+        lmIndex = lmIndex + 1;
+
+        goto label15;
+
+     label16:
+        return 1;
+    }

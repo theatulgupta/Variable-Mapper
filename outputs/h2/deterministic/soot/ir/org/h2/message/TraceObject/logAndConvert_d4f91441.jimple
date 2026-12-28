@@ -1,0 +1,81 @@
+    protected java.sql.SQLException logAndConvert(java.lang.Throwable)
+    {
+        java.lang.Throwable ex, $stack13;
+        org.h2.message.Trace $stack5, $stack6, $stack10;
+        java.lang.Error $stack11;
+        java.sql.SQLException $stack12, e, $u0;
+        org.h2.message.TraceObject this;
+        int errorCode, $i0;
+
+        this := @this: org.h2.message.TraceObject;
+
+        ex := @parameter0: java.lang.Throwable;
+
+        e = null;
+
+     label01:
+        e = staticinvoke <org.h2.message.DbException: java.sql.SQLException toSQLException(java.lang.Throwable)>(ex);
+
+        $stack5 = this.<org.h2.message.TraceObject: org.h2.message.Trace trace>;
+
+        if $stack5 != null goto label02;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>(e);
+
+        goto label04;
+
+     label02:
+        errorCode = virtualinvoke e.<java.sql.SQLException: int getErrorCode()>();
+
+        if errorCode < 23000 goto label03;
+
+        if errorCode >= 24000 goto label03;
+
+        $stack10 = this.<org.h2.message.TraceObject: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack10.<org.h2.message.Trace: void info(java.lang.Throwable,java.lang.String)>(e, "exception");
+
+        goto label04;
+
+     label03:
+        $stack6 = this.<org.h2.message.TraceObject: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack6.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>(e, "exception");
+
+     label04:
+        goto label10;
+
+     label05:
+        $stack13 := @caughtexception;
+
+        if e != null goto label09;
+
+     label06:
+        $u0 = new java.sql.SQLException;
+
+        $i0 = (int) 50000;
+
+        specialinvoke $u0.<java.sql.SQLException: void <init>(java.lang.String,java.lang.String,int,java.lang.Throwable)>("GeneralError", "HY000", $i0, ex);
+
+        e = $u0;
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack11 := @caughtexception;
+
+        $stack12 = <org.h2.message.TraceObject: java.sql.SQLException SQL_OOME>;
+
+        return $stack12;
+
+     label09:
+        virtualinvoke e.<java.sql.SQLException: void addSuppressed(java.lang.Throwable)>($stack13);
+
+     label10:
+        return e;
+
+        catch java.lang.Throwable from label01 to label04 with label05;
+        catch java.lang.OutOfMemoryError from label06 to label07 with label08;
+        catch java.lang.NoClassDefFoundError from label06 to label07 with label08;
+    }

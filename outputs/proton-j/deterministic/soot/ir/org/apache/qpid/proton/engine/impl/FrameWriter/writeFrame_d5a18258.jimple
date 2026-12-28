@@ -1,0 +1,113 @@
+    void writeFrame(int, java.lang.Object, org.apache.qpid.proton.codec.ReadableBuffer, java.lang.Runnable)
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl $stack13;
+        long $stack15, $stack16;
+        java.lang.Runnable onPayloadTooLarge;
+        org.apache.qpid.proton.codec.ReadableBuffer payload;
+        org.apache.qpid.proton.engine.impl.FrameWriterBuffer $stack9, $stack20, $stack35;
+        int $stack10, $stack11, capacity, channel, oldLimit, $stack17, $stack18, $stack28, $stack30, $stack34, performativeSize, $stack31, $stack12;
+        boolean $stack14;
+        org.apache.qpid.proton.engine.impl.FrameWriter this;
+        java.lang.Exception $stack33;
+        java.lang.Object frameBody;
+
+        this := @this: org.apache.qpid.proton.engine.impl.FrameWriter;
+
+        channel := @parameter0: int;
+
+        frameBody := @parameter1: java.lang.Object;
+
+        payload := @parameter2: org.apache.qpid.proton.codec.ReadableBuffer;
+
+        onPayloadTooLarge := @parameter3: java.lang.Runnable;
+
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: org.apache.qpid.proton.engine.impl.FrameWriterBuffer frameBuffer>;
+
+        $stack10 = virtualinvoke $stack9.<org.apache.qpid.proton.engine.impl.FrameWriterBuffer: int position()>();
+
+        this.<org.apache.qpid.proton.engine.impl.FrameWriter: int frameStart> = $stack10;
+
+     label01:
+        performativeSize = specialinvoke this.<org.apache.qpid.proton.engine.impl.FrameWriter: int writePerformative(java.lang.Object,org.apache.qpid.proton.codec.ReadableBuffer,java.lang.Runnable)>(frameBody, payload, onPayloadTooLarge);
+
+        $stack11 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: int maxFrameSize>;
+
+        if $stack11 <= 0 goto label02;
+
+        $stack30 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: int maxFrameSize>;
+
+        $stack31 = $stack30 - performativeSize;
+
+        goto label03;
+
+     label02:
+        $stack31 = 2147483647;
+
+     label03:
+        capacity = $stack31;
+
+        if payload != null goto label04;
+
+        $stack12 = 0;
+
+        goto label05;
+
+     label04:
+        $stack12 = interfaceinvoke payload.<org.apache.qpid.proton.codec.ReadableBuffer: int remaining()>();
+
+     label05:
+        $stack28 = staticinvoke <java.lang.Math: int min(int,int)>($stack12, capacity);
+
+        $stack13 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: org.apache.qpid.proton.engine.impl.TransportImpl transport>;
+
+        $stack14 = virtualinvoke $stack13.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean isFrameTracingEnabled()>();
+
+        if $stack14 == false goto label06;
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.FrameWriter: void logFrame(int,java.lang.Object,org.apache.qpid.proton.codec.ReadableBuffer,int)>(channel, frameBody, payload, $stack28);
+
+     label06:
+        if $stack28 <= 0 goto label07;
+
+        oldLimit = interfaceinvoke payload.<org.apache.qpid.proton.codec.ReadableBuffer: int limit()>();
+
+        $stack17 = interfaceinvoke payload.<org.apache.qpid.proton.codec.ReadableBuffer: int position()>();
+
+        $stack18 = $stack17 + $stack28;
+
+        interfaceinvoke payload.<org.apache.qpid.proton.codec.ReadableBuffer: org.apache.qpid.proton.codec.ReadableBuffer limit(int)>($stack18);
+
+        $stack20 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: org.apache.qpid.proton.engine.impl.FrameWriterBuffer frameBuffer>;
+
+        virtualinvoke $stack20.<org.apache.qpid.proton.engine.impl.FrameWriterBuffer: void put(org.apache.qpid.proton.codec.ReadableBuffer)>(payload);
+
+        interfaceinvoke payload.<org.apache.qpid.proton.codec.ReadableBuffer: org.apache.qpid.proton.codec.ReadableBuffer limit(int)>(oldLimit);
+
+     label07:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.FrameWriter: void endFrame(int)>(channel);
+
+        $stack15 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: long framesOutput>;
+
+        $stack16 = $stack15 + 1L;
+
+        this.<org.apache.qpid.proton.engine.impl.FrameWriter: long framesOutput> = $stack16;
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack33 := @caughtexception;
+
+        $stack35 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: org.apache.qpid.proton.engine.impl.FrameWriterBuffer frameBuffer>;
+
+        $stack34 = this.<org.apache.qpid.proton.engine.impl.FrameWriter: int frameStart>;
+
+        virtualinvoke $stack35.<org.apache.qpid.proton.engine.impl.FrameWriterBuffer: void position(int)>($stack34);
+
+        throw $stack33;
+
+     label10:
+        return;
+
+        catch java.lang.Exception from label01 to label08 with label09;
+    }

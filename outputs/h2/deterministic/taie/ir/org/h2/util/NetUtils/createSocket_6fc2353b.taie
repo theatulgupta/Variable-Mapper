@@ -1,0 +1,37 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[2@L127] start = invokestatic java.lang.System.nanoTime()
+i = %ci0
+if (ssl == %ci0) goto 7
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[5@L131] %v12 = invokestatic org.h2.security.CipherFactory.createSocket(address, port)
+return %v12
+socket = new java.net.Socket
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[8@L133] invokespecial socket.<init>()
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[9@L134] invokevirtual socket.setSoTimeout(networkTimeout)
+%v14 = new java.net.InetSocketAddress
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[11@L135] invokespecial %v14.<init>(address, port)
+%v15 = <org.h2.engine.SysProperties: int SOCKET_CONNECT_TIMEOUT>
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[13@L135] invokevirtual socket.connect(%v14, %v15)
+return socket
+catch e
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[16@L139] %v17 = invokestatic java.lang.System.nanoTime()
+%v18 = %v17 - start
+%v19 = <org.h2.engine.SysProperties: int SOCKET_CONNECT_TIMEOUT>
+%v21 = (long) %v19
+%c20 = 1000000L
+%v22 = %v21 * %c20
+%v23 = %v18 cmp %v22
+if (%v23 < %ci0) goto 25
+throw e
+%v24 = <org.h2.engine.SysProperties: int SOCKET_CONNECT_RETRY>
+if (i < %v24) goto 28
+throw e
+%c26 = 256
+%v25 = i * i
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[30@L150] %v27 = invokestatic java.lang.Math.min(%c26, %v25)
+sleep = (long) %v27
+<org.h2.util.NetUtils: java.net.Socket createSocket(java.net.InetAddress,int,boolean,int)>[32@L151] invokestatic java.lang.Thread.sleep(sleep)
+goto 35
+catch %v29
+i = i + %ci1
+goto 4

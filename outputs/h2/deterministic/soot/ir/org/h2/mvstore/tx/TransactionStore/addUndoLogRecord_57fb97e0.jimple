@@ -1,0 +1,54 @@
+    long addUndoLogRecord(int, long, org.h2.mvstore.tx.Record)
+    {
+        java.lang.Object[] $stack16;
+        org.h2.mvstore.MVMap[] $stack8;
+        long logId, undoKey;
+        java.lang.Integer $stack17;
+        org.h2.mvstore.tx.Record record;
+        org.h2.mvstore.MVStoreException $stack18;
+        byte $stack9;
+        java.lang.Long $stack10;
+        org.h2.mvstore.MVMap undoLog;
+        int transactionId;
+        org.h2.mvstore.tx.TransactionStore this;
+        boolean $stack11;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        transactionId := @parameter0: int;
+
+        logId := @parameter1: long;
+
+        record := @parameter2: org.h2.mvstore.tx.Record;
+
+        $stack8 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        undoLog = $stack8[transactionId];
+
+        undoKey = staticinvoke <org.h2.mvstore.tx.TransactionStore: long getOperationId(int,long)>(transactionId, logId);
+
+        $stack9 = logId cmp 0L;
+
+        if $stack9 != 0 goto label1;
+
+        $stack11 = virtualinvoke undoLog.<org.h2.mvstore.MVMap: boolean isEmpty()>();
+
+        if $stack11 != 0 goto label1;
+
+        $stack16 = newarray (java.lang.Object)[1];
+
+        $stack17 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(transactionId);
+
+        $stack16[0] = $stack17;
+
+        $stack18 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(102, "An old transaction with the same id is still open: {0}", $stack16);
+
+        throw $stack18;
+
+     label1:
+        $stack10 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(undoKey);
+
+        virtualinvoke undoLog.<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>($stack10, record);
+
+        return undoKey;
+    }

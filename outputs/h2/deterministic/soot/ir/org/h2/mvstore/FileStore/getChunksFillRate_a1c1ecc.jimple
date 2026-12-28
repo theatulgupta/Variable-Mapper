@@ -1,0 +1,85 @@
+    private int getChunksFillRate(boolean)
+    {
+        long time, $stack13, $stack14, $stack17, $stack18, $stack20, maxLengthSum, maxLengthLiveSum;
+        java.lang.AssertionError $u0;
+        org.h2.mvstore.Chunk c;
+        byte $stack21;
+        int fillRate#4, $i0;
+        boolean $stack12, all, $stack16, $stack29;
+        org.h2.mvstore.FileStore this;
+        java.util.Iterator fillRate;
+        java.util.Collection $stack11;
+        java.util.concurrent.ConcurrentHashMap $stack10;
+        java.lang.Object $stack15;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        all := @parameter0: boolean;
+
+        maxLengthSum = 1L;
+
+        maxLengthLiveSum = 1L;
+
+        time = virtualinvoke this.<org.h2.mvstore.FileStore: long getTimeSinceCreation()>();
+
+        $stack10 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        fillRate = interfaceinvoke $stack11.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label1:
+        $stack12 = interfaceinvoke fillRate.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label5;
+
+        $stack15 = interfaceinvoke fillRate.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.mvstore.Chunk) $stack15;
+
+        if all != 0 goto label2;
+
+        $stack29 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean isRewritable(org.h2.mvstore.Chunk,long)>(c, time);
+
+        if $stack29 == false goto label4;
+
+     label2:
+        $stack16 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack16 != 0 goto label3;
+
+        $stack20 = c.<org.h2.mvstore.Chunk: long maxLen>;
+
+        $stack21 = $stack20 cmp 0L;
+
+        $i0 = (int) $stack21;
+
+        if $i0 >= 0 goto label3;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label3:
+        $stack17 = c.<org.h2.mvstore.Chunk: long maxLen>;
+
+        maxLengthSum = maxLengthSum + $stack17;
+
+        $stack18 = c.<org.h2.mvstore.Chunk: long maxLenLive>;
+
+        maxLengthLiveSum = maxLengthLiveSum + $stack18;
+
+     label4:
+        goto label1;
+
+     label5:
+        $stack13 = 100L * maxLengthLiveSum;
+
+        $stack14 = $stack13 / maxLengthSum;
+
+        fillRate#4 = (int) $stack14;
+
+        return fillRate#4;
+    }

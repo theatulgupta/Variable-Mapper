@@ -1,0 +1,172 @@
+    private org.jsoup.safety.Cleaner$ElementMeta createSafeElement(org.jsoup.nodes.Element)
+    {
+        org.jsoup.safety.Safelist $stack14, $stack37, $stack40;
+        java.net.URL $stack30, $stack32;
+        org.jsoup.safety.Cleaner this;
+        org.jsoup.nodes.Element sourceEl, dest;
+        boolean $stack13, $stack15, $stack26, $stack29, $stack33, $stack35, $stack38, $stack41, $stack43, $stack16;
+        org.jsoup.nodes.Attributes destAttrs, sourceAttrs, $stack17, enforcedAttrs#25;
+        org.jsoup.safety.Cleaner$ElementMeta $stack18;
+        int numDiscarded;
+        java.lang.String sourceTag, $stack20, $stack21, $stack22, $stack25, $stack31, $stack34, key, value, sourceAttr#26, range;
+        java.util.Iterator enforcedAttrs, $stack28;
+        java.net.MalformedURLException $stack53;
+        org.jsoup.nodes.Attribute sourceAttr, key#40;
+        org.jsoup.nodes.Range$AttributeRange $stack46;
+        java.lang.Object $stack19, $stack36;
+
+        this := @this: org.jsoup.safety.Cleaner;
+
+        sourceEl := @parameter0: org.jsoup.nodes.Element;
+
+        dest = virtualinvoke sourceEl.<org.jsoup.nodes.Element: org.jsoup.nodes.Element shallowClone()>();
+
+        sourceTag = virtualinvoke sourceEl.<org.jsoup.nodes.Element: java.lang.String tagName()>();
+
+        destAttrs = virtualinvoke dest.<org.jsoup.nodes.Element: org.jsoup.nodes.Attributes attributes()>();
+
+        virtualinvoke dest.<org.jsoup.nodes.Element: org.jsoup.nodes.Element clearAttributes()>();
+
+        numDiscarded = 0;
+
+        sourceAttrs = virtualinvoke sourceEl.<org.jsoup.nodes.Element: org.jsoup.nodes.Attributes attributes()>();
+
+        enforcedAttrs = virtualinvoke sourceAttrs.<org.jsoup.nodes.Attributes: java.util.Iterator iterator()>();
+
+     label01:
+        $stack13 = interfaceinvoke enforcedAttrs.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack13 == false goto label05;
+
+        $stack36 = interfaceinvoke enforcedAttrs.<java.util.Iterator: java.lang.Object next()>();
+
+        sourceAttr = (org.jsoup.nodes.Attribute) $stack36;
+
+        $stack37 = this.<org.jsoup.safety.Cleaner: org.jsoup.safety.Safelist safelist>;
+
+        $stack38 = virtualinvoke $stack37.<org.jsoup.safety.Safelist: boolean isSafeAttribute(java.lang.String,org.jsoup.nodes.Element,org.jsoup.nodes.Attribute)>(sourceTag, sourceEl, sourceAttr);
+
+        if $stack38 == false goto label03;
+
+        key = virtualinvoke sourceAttr.<org.jsoup.nodes.Attribute: java.lang.String getKey()>();
+
+        value = virtualinvoke sourceAttr.<org.jsoup.nodes.Attribute: java.lang.String getValue()>();
+
+        $stack40 = this.<org.jsoup.safety.Cleaner: org.jsoup.safety.Safelist safelist>;
+
+        $stack41 = virtualinvoke $stack40.<org.jsoup.safety.Safelist: boolean shouldAbsUrl(java.lang.String,java.lang.String)>(sourceTag, key);
+
+        if $stack41 == false goto label02;
+
+        value = virtualinvoke sourceEl.<org.jsoup.nodes.Element: java.lang.String absUrl(java.lang.String)>(key);
+
+        $stack43 = virtualinvoke value.<java.lang.String: boolean isEmpty()>();
+
+        if $stack43 == false goto label02;
+
+        value = virtualinvoke sourceAttr.<org.jsoup.nodes.Attribute: java.lang.String getValue()>();
+
+     label02:
+        $stack46 = virtualinvoke sourceAttrs.<org.jsoup.nodes.Attributes: org.jsoup.nodes.Range$AttributeRange sourceRange(java.lang.String)>(key);
+
+        virtualinvoke destAttrs.<org.jsoup.nodes.Attributes: org.jsoup.nodes.Attributes put(java.lang.String,java.lang.String)>(key, value);
+
+        staticinvoke <org.jsoup.nodes.NodeInternals: void attributeRange(org.jsoup.nodes.Attributes,java.lang.String,org.jsoup.nodes.Range$AttributeRange)>(destAttrs, key, $stack46);
+
+        goto label04;
+
+     label03:
+        numDiscarded = numDiscarded + 1;
+
+     label04:
+        goto label01;
+
+     label05:
+        $stack14 = this.<org.jsoup.safety.Cleaner: org.jsoup.safety.Safelist safelist>;
+
+        enforcedAttrs#25 = virtualinvoke $stack14.<org.jsoup.safety.Safelist: org.jsoup.nodes.Attributes getEnforcedAttributes(java.lang.String)>(sourceTag);
+
+        $stack15 = virtualinvoke sourceEl.<org.jsoup.nodes.Element: boolean nameIs(java.lang.String)>("a");
+
+        if $stack15 == false goto label09;
+
+        $stack25 = virtualinvoke enforcedAttrs#25.<org.jsoup.nodes.Attributes: java.lang.String get(java.lang.String)>("rel");
+
+        $stack26 = virtualinvoke $stack25.<java.lang.String: boolean equals(java.lang.Object)>("nofollow");
+
+        if $stack26 == false goto label09;
+
+        sourceAttr#26 = virtualinvoke sourceEl.<org.jsoup.nodes.Element: java.lang.String absUrl(java.lang.String)>("href");
+
+        $stack29 = virtualinvoke sourceAttr#26.<java.lang.String: boolean isEmpty()>();
+
+        if $stack29 != 0 goto label09;
+
+     label06:
+        $stack30 = new java.net.URL;
+
+        $stack31 = virtualinvoke sourceEl.<org.jsoup.nodes.Element: java.lang.String baseUri()>();
+
+        specialinvoke $stack30.<java.net.URL: void <init>(java.lang.String)>($stack31);
+
+        $stack32 = new java.net.URL;
+
+        specialinvoke $stack32.<java.net.URL: void <init>(java.lang.String)>(sourceAttr#26);
+
+        range = virtualinvoke $stack30.<java.net.URL: java.lang.String getHost()>();
+
+        $stack33 = virtualinvoke range.<java.lang.String: boolean isEmpty()>();
+
+        if $stack33 != 0 goto label07;
+
+        $stack34 = virtualinvoke $stack32.<java.net.URL: java.lang.String getHost()>();
+
+        $stack35 = virtualinvoke range.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack34);
+
+        if $stack35 == false goto label07;
+
+        virtualinvoke enforcedAttrs#25.<org.jsoup.nodes.Attributes: void remove(java.lang.String)>("rel");
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack53 := @caughtexception;
+
+     label09:
+        $stack28 = virtualinvoke enforcedAttrs#25.<org.jsoup.nodes.Attributes: java.util.Iterator iterator()>();
+
+     label10:
+        $stack16 = interfaceinvoke $stack28.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label11;
+
+        $stack19 = interfaceinvoke $stack28.<java.util.Iterator: java.lang.Object next()>();
+
+        key#40 = (org.jsoup.nodes.Attribute) $stack19;
+
+        $stack20 = virtualinvoke key#40.<org.jsoup.nodes.Attribute: java.lang.String getKey()>();
+
+        virtualinvoke destAttrs.<org.jsoup.nodes.Attributes: void removeIgnoreCase(java.lang.String)>($stack20);
+
+        $stack22 = virtualinvoke key#40.<org.jsoup.nodes.Attribute: java.lang.String getKey()>();
+
+        $stack21 = virtualinvoke key#40.<org.jsoup.nodes.Attribute: java.lang.String getValue()>();
+
+        virtualinvoke destAttrs.<org.jsoup.nodes.Attributes: org.jsoup.nodes.Attributes put(java.lang.String,java.lang.String)>($stack22, $stack21);
+
+        goto label10;
+
+     label11:
+        $stack17 = virtualinvoke dest.<org.jsoup.nodes.Element: org.jsoup.nodes.Attributes attributes()>();
+
+        virtualinvoke $stack17.<org.jsoup.nodes.Attributes: void addAll(org.jsoup.nodes.Attributes)>(destAttrs);
+
+        $stack18 = new org.jsoup.safety.Cleaner$ElementMeta;
+
+        specialinvoke $stack18.<org.jsoup.safety.Cleaner$ElementMeta: void <init>(org.jsoup.nodes.Element,int)>(dest, numDiscarded);
+
+        return $stack18;
+
+        catch java.net.MalformedURLException from label06 to label07 with label08;
+    }

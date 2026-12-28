@@ -1,0 +1,53 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%v7 = this.<org.h2.security.auth.DefaultAuthenticator: boolean skipDefaultInitialization>
+if (%v7 == %ci0) goto 6
+return
+%v9 = this.<org.h2.security.auth.DefaultAuthenticator: boolean initialized>
+if (%v9 == %ci0) goto 9
+return
+monitorenter this
+%v10 = this.<org.h2.security.auth.DefaultAuthenticator: boolean initialized>
+if (%v10 == %ci0) goto 14
+monitorexit this
+return
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[14@L205] trace = invokevirtual database.getTrace(%ci2)
+h2AuthenticatorConfigurationUrl = null
+configFile = <org.h2.engine.SysProperties: java.lang.String AUTH_CONFIG_FILE>
+if (configFile == $null) goto 27
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[18@L210] %v15 = invokevirtual trace.isDebugEnabled()
+if (%v15 == %ci0) goto 24
+%c18 = "DefaultAuthenticator.config: configuration read from system property h2auth.configurationfile={0}"
+%v17 = newarray java.lang.Object[%ci1]
+%v17[%ci0] = configFile
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[23@L211] invokevirtual trace.debug(%c18, %v17)
+%v19 = new java.net.URL
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[25@L214] invokespecial %v19.<init>(configFile)
+h2AuthenticatorConfigurationUrl = %v19
+if (h2AuthenticatorConfigurationUrl != $null) goto 34
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[28@L217] %v20 = invokevirtual trace.isDebugEnabled()
+if (%v20 == %ci0) goto 32
+%c21 = "DefaultAuthenticator.config: default configuration"
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[31@L218] invokevirtual trace.debug(%c21)
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[32@L220] invokevirtual this.defaultConfiguration()
+goto 35
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[34@L222] invokevirtual this.configureFromUrl(h2AuthenticatorConfigurationUrl)
+goto 46
+catch e
+%c24 = "DefaultAuthenticator.config: an error occurred during configuration from {0} "
+%v23 = newarray java.lang.Object[%ci1]
+%v23[%ci0] = h2AuthenticatorConfigurationUrl
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[40@L225] invokevirtual trace.error(e, %c24, %v23)
+%v25 = new org.h2.security.auth.AuthConfigException
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[42@L227] %v26 = invokestatic java.lang.String.valueOf(h2AuthenticatorConfigurationUrl)
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[43@L227] %v27 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Failed to configure authentication from "](%v26)
+<org.h2.security.auth.DefaultAuthenticator: void init(org.h2.engine.Database)>[44@L227] invokespecial %v25.<init>(%v27, e)
+throw %v25
+this.<org.h2.security.auth.DefaultAuthenticator: boolean initialized> = %ci1
+monitorexit this
+goto 52
+catch %v28
+monitorexit this
+throw %v28
+return

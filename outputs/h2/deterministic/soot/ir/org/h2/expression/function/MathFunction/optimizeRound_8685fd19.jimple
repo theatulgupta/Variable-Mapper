@@ -1,0 +1,161 @@
+    private org.h2.expression.Expression optimizeRound(int, boolean, boolean, boolean)
+    {
+        org.h2.message.DbException $stack39;
+        long $stack23, $stack22, $stack25, $stack24, $stack29, precision;
+        int $stack10, originalScale, scale;
+        java.lang.String $stack36, $stack38;
+        boolean scaleIsNull, scaleIsKnown, possibleRoundUp;
+        org.h2.expression.function.MathFunction this;
+        org.h2.value.TypeInfo leftType, $stack11, $stack35, $stack14;
+        org.h2.value.ValueNull $stack12;
+        org.h2.expression.ValueExpression $stack13;
+        org.h2.expression.Expression $stack9, $stack31, $stack34, $stack37;
+
+        this := @this: org.h2.expression.function.MathFunction;
+
+        scale := @parameter0: int;
+
+        scaleIsKnown := @parameter1: boolean;
+
+        scaleIsNull := @parameter2: boolean;
+
+        possibleRoundUp := @parameter3: boolean;
+
+        $stack9 = this.<org.h2.expression.function.MathFunction: org.h2.expression.Expression left>;
+
+        leftType = virtualinvoke $stack9.<org.h2.expression.Expression: org.h2.value.TypeInfo getType()>();
+
+        $stack10 = virtualinvoke leftType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        tableswitch($stack10)
+        {
+            case 0: goto label01;
+            case 1: goto label12;
+            case 2: goto label12;
+            case 3: goto label12;
+            case 4: goto label12;
+            case 5: goto label12;
+            case 6: goto label12;
+            case 7: goto label12;
+            case 8: goto label12;
+            case 9: goto label02;
+            case 10: goto label02;
+            case 11: goto label02;
+            case 12: goto label02;
+            case 13: goto label05;
+            case 14: goto label04;
+            case 15: goto label04;
+            case 16: goto label04;
+            default: goto label12;
+        };
+
+     label01:
+        $stack35 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_NUMERIC_SCALE_0>;
+
+        this.<org.h2.expression.function.MathFunction: org.h2.value.TypeInfo type> = $stack35;
+
+        goto label13;
+
+     label02:
+        if scaleIsKnown == false goto label03;
+
+        if scale < 0 goto label03;
+
+        $stack34 = this.<org.h2.expression.function.MathFunction: org.h2.expression.Expression left>;
+
+        return $stack34;
+
+     label03:
+        this.<org.h2.expression.function.MathFunction: org.h2.value.TypeInfo type> = leftType;
+
+        goto label13;
+
+     label04:
+        this.<org.h2.expression.function.MathFunction: org.h2.value.TypeInfo type> = leftType;
+
+        goto label13;
+
+     label05:
+        originalScale = virtualinvoke leftType.<org.h2.value.TypeInfo: int getScale()>();
+
+        if scaleIsKnown == false goto label09;
+
+        if originalScale > scale goto label06;
+
+        $stack31 = this.<org.h2.expression.function.MathFunction: org.h2.expression.Expression left>;
+
+        return $stack31;
+
+     label06:
+        if scale >= 0 goto label07;
+
+        scale = 0;
+
+        goto label08;
+
+     label07:
+        if scale <= 100000 goto label08;
+
+        scale = 100000;
+
+     label08:
+        $stack23 = virtualinvoke leftType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack22 = (long) originalScale;
+
+        $stack25 = $stack23 - $stack22;
+
+        $stack24 = (long) scale;
+
+        $stack29 = $stack25 + $stack24;
+
+        precision = $stack29;
+
+        if possibleRoundUp == false goto label11;
+
+        precision = $stack29 + 1L;
+
+        goto label11;
+
+     label09:
+        precision = virtualinvoke leftType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        if possibleRoundUp == false goto label10;
+
+        precision = precision + 1L;
+
+     label10:
+        scale = originalScale;
+
+     label11:
+        $stack14 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(13, precision, scale, null);
+
+        this.<org.h2.expression.function.MathFunction: org.h2.value.TypeInfo type> = $stack14;
+
+        goto label13;
+
+     label12:
+        $stack36 = virtualinvoke this.<org.h2.expression.function.MathFunction: java.lang.String getName()>();
+
+        $stack38 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack36) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 argument");
+
+        $stack37 = this.<org.h2.expression.function.MathFunction: org.h2.expression.Expression left>;
+
+        $stack39 = staticinvoke <org.h2.mvstore.db.Store: org.h2.message.DbException getInvalidExpressionTypeException(java.lang.String,org.h2.value.Typed)>($stack38, $stack37);
+
+        throw $stack39;
+
+     label13:
+        if scaleIsNull == false goto label14;
+
+        $stack12 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        $stack11 = this.<org.h2.expression.function.MathFunction: org.h2.value.TypeInfo type>;
+
+        $stack13 = staticinvoke <org.h2.expression.TypedValueExpression: org.h2.expression.ValueExpression get(org.h2.value.Value,org.h2.value.TypeInfo)>($stack12, $stack11);
+
+        return $stack13;
+
+     label14:
+        return null;
+    }

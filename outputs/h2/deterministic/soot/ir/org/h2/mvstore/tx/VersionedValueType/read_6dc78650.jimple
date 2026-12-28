@@ -1,0 +1,148 @@
+    public org.h2.value.VersionedValue read(java.nio.ByteBuffer)
+    {
+        java.nio.ByteBuffer buff;
+        byte $stack9, $stack10, $stack11, $stack12, $stack13, $stack33, $stack34, flags;
+        org.h2.value.VersionedValue $stack14, $stack15, $stack35, $stack48;
+        long operationId, $stack27, $stack24, value_1#10;
+        org.h2.mvstore.tx.VersionedValueType this;
+        org.h2.mvstore.type.DataType $stack16, $stack20, $stack36, $stack42, $stack46;
+        int $stack30, $stack31, $i0;
+        java.lang.Object value_2, $stack47, $stack43, value_1, $stack37, $stack21, $stack17;
+
+        this := @this: org.h2.mvstore.tx.VersionedValueType;
+
+        buff := @parameter0: java.nio.ByteBuffer;
+
+        flags = virtualinvoke buff.<java.nio.ByteBuffer: byte get()>();
+
+        if flags != 0 goto label01;
+
+        $stack46 = this.<org.h2.mvstore.tx.VersionedValueType: org.h2.mvstore.type.DataType valueType>;
+
+        $stack47 = interfaceinvoke $stack46.<org.h2.mvstore.type.DataType: java.lang.Object read(java.nio.ByteBuffer)>(buff);
+
+        $stack48 = staticinvoke <org.h2.mvstore.tx.VersionedValueCommitted: org.h2.value.VersionedValue getInstance(java.lang.Object)>($stack47);
+
+        return $stack48;
+
+     label01:
+        $i0 = (int) flags;
+
+        if $i0 >= 0 goto label06;
+
+        $stack30 = virtualinvoke buff.<java.nio.ByteBuffer: int position()>();
+
+        $stack31 = $stack30 - 1;
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>($stack31);
+
+        operationId = staticinvoke <org.h2.mvstore.DataUtils: long readVarLong(java.nio.ByteBuffer)>(buff);
+
+        flags = virtualinvoke buff.<java.nio.ByteBuffer: byte get()>();
+
+        $stack33 = flags & 1;
+
+        if $stack33 == false goto label02;
+
+        $stack42 = this.<org.h2.mvstore.tx.VersionedValueType: org.h2.mvstore.type.DataType valueType>;
+
+        $stack43 = interfaceinvoke $stack42.<org.h2.mvstore.type.DataType: java.lang.Object read(java.nio.ByteBuffer)>(buff);
+
+        goto label03;
+
+     label02:
+        $stack43 = null;
+
+     label03:
+        value_1 = $stack43;
+
+        $stack34 = flags & 2;
+
+        if $stack34 == false goto label04;
+
+        $stack36 = this.<org.h2.mvstore.tx.VersionedValueType: org.h2.mvstore.type.DataType valueType>;
+
+        $stack37 = interfaceinvoke $stack36.<org.h2.mvstore.type.DataType: java.lang.Object read(java.nio.ByteBuffer)>(buff);
+
+        goto label05;
+
+     label04:
+        $stack37 = null;
+
+     label05:
+        $stack35 = staticinvoke <org.h2.mvstore.tx.VersionedValueUncommitted: org.h2.value.VersionedValue getInstance(long,java.lang.Object,java.lang.Object,long)>(operationId, value_1, $stack37, -1L);
+
+        return $stack35;
+
+     label06:
+        $stack9 = flags & 1;
+
+        if $stack9 == false goto label07;
+
+        $stack27 = staticinvoke <org.h2.mvstore.DataUtils: long readVarLong(java.nio.ByteBuffer)>(buff);
+
+        goto label08;
+
+     label07:
+        $stack27 = 0L;
+
+     label08:
+        operationId = $stack27;
+
+        $stack10 = flags & 2;
+
+        if $stack10 == false goto label09;
+
+        $stack24 = staticinvoke <org.h2.mvstore.DataUtils: long readVarLong(java.nio.ByteBuffer)>(buff);
+
+        goto label10;
+
+     label09:
+        $stack24 = -1L;
+
+     label10:
+        value_1#10 = $stack24;
+
+        $stack11 = flags & 4;
+
+        if $stack11 == false goto label11;
+
+        $stack20 = this.<org.h2.mvstore.tx.VersionedValueType: org.h2.mvstore.type.DataType valueType>;
+
+        $stack21 = interfaceinvoke $stack20.<org.h2.mvstore.type.DataType: java.lang.Object read(java.nio.ByteBuffer)>(buff);
+
+        goto label12;
+
+     label11:
+        $stack21 = null;
+
+     label12:
+        value_2 = $stack21;
+
+        $stack12 = flags & 8;
+
+        if $stack12 == false goto label13;
+
+        $stack16 = this.<org.h2.mvstore.tx.VersionedValueType: org.h2.mvstore.type.DataType valueType>;
+
+        $stack17 = interfaceinvoke $stack16.<org.h2.mvstore.type.DataType: java.lang.Object read(java.nio.ByteBuffer)>(buff);
+
+        goto label14;
+
+     label13:
+        $stack17 = null;
+
+     label14:
+        $stack13 = operationId cmp 0L;
+
+        if $stack13 != 0 goto label15;
+
+        $stack15 = staticinvoke <org.h2.mvstore.tx.VersionedValueCommitted: org.h2.value.VersionedValue getInstance(java.lang.Object,long)>(value_2, value_1#10);
+
+        return $stack15;
+
+     label15:
+        $stack14 = staticinvoke <org.h2.mvstore.tx.VersionedValueUncommitted: org.h2.value.VersionedValue getInstance(long,java.lang.Object,java.lang.Object,long)>(operationId, value_2, $stack17, value_1#10);
+
+        return $stack14;
+    }

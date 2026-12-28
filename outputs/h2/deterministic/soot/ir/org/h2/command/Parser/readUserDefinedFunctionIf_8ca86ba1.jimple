@@ -1,0 +1,96 @@
+    private org.h2.expression.Expression readUserDefinedFunctionIf(org.h2.schema.Schema, java.lang.String)
+    {
+        org.h2.expression.Expression[] $stack16, list, $stack22, $stack24;
+        java.lang.Object[] $stack17, $stack23;
+        org.h2.command.query.Select $stack19;
+        java.util.ArrayList params, argList;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema schema;
+        java.lang.String functionName;
+        org.h2.expression.aggregate.JavaAggregate $stack18;
+        org.h2.schema.UserAggregate functionAlias#3;
+        boolean $stack9, $stack12, $stack20, $stack27, argList#4;
+        org.h2.expression.function.JavaFunction $stack21;
+        org.h2.expression.Expression $stack10, $stack25;
+        org.h2.schema.UserDefinedFunction userDefinedFunction;
+        org.h2.schema.FunctionAlias functionAlias;
+
+        this := @this: org.h2.command.Parser;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        functionName := @parameter1: java.lang.String;
+
+        userDefinedFunction = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.UserDefinedFunction findUserDefinedFunctionWithinPath(org.h2.schema.Schema,java.lang.String)>(schema, functionName);
+
+        if userDefinedFunction != null goto label1;
+
+        return null;
+
+     label1:
+        $stack9 = userDefinedFunction instanceof org.h2.schema.FunctionAlias;
+
+        if $stack9 == false goto label4;
+
+        functionAlias = (org.h2.schema.FunctionAlias) userDefinedFunction;
+
+        argList = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(106);
+
+        if $stack20 != 0 goto label3;
+
+     label2:
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke argList.<java.util.ArrayList: boolean add(java.lang.Object)>($stack25);
+
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: boolean readIfMore()>();
+
+        if $stack27 != 0 goto label2;
+
+     label3:
+        $stack21 = new org.h2.expression.function.JavaFunction;
+
+        $stack22 = newarray (org.h2.expression.Expression)[0];
+
+        $stack23 = virtualinvoke argList.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack22);
+
+        $stack24 = (org.h2.expression.Expression[]) $stack23;
+
+        specialinvoke $stack21.<org.h2.expression.function.JavaFunction: void <init>(org.h2.schema.FunctionAlias,org.h2.expression.Expression[])>(functionAlias, $stack24);
+
+        return $stack21;
+
+     label4:
+        functionAlias#3 = (org.h2.schema.UserAggregate) userDefinedFunction;
+
+        argList#4 = virtualinvoke this.<org.h2.command.Parser: boolean readDistinctAgg()>();
+
+        params = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label5:
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke params.<java.util.ArrayList: boolean add(java.lang.Object)>($stack10);
+
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: boolean readIfMore()>();
+
+        if $stack12 != 0 goto label5;
+
+        $stack16 = newarray (org.h2.expression.Expression)[0];
+
+        $stack17 = virtualinvoke params.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack16);
+
+        list = (org.h2.expression.Expression[]) $stack17;
+
+        $stack18 = new org.h2.expression.aggregate.JavaAggregate;
+
+        $stack19 = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        specialinvoke $stack18.<org.h2.expression.aggregate.JavaAggregate: void <init>(org.h2.schema.UserAggregate,org.h2.expression.Expression[],org.h2.command.query.Select,boolean)>(functionAlias#3, list, $stack19, argList#4);
+
+        virtualinvoke this.<org.h2.command.Parser: void readFilterAndOver(org.h2.expression.aggregate.AbstractAggregate)>($stack18);
+
+        return $stack18;
+    }

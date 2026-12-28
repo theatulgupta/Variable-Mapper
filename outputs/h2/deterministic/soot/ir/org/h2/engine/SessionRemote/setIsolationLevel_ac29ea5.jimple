@@ -1,0 +1,111 @@
+    public void setIsolationLevel(org.h2.engine.IsolationLevel)
+    {
+        java.lang.Throwable $stack15, $stack16, $stack18, $stack19;
+        org.h2.command.CommandInterface command;
+        org.h2.engine.SessionRemote this;
+        org.h2.engine.IsolationLevel isolationLevel;
+        java.util.ArrayList $stack6;
+        org.h2.value.ValueInteger $stack9;
+        int $stack5, $stack8;
+        java.lang.Object $stack7;
+        java.lang.String $stack12, $stack13;
+        org.h2.expression.ParameterInterface $stack10;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        isolationLevel := @parameter0: org.h2.engine.IsolationLevel;
+
+        $stack5 = this.<org.h2.engine.SessionRemote: int clientVersion>;
+
+        if $stack5 < 19 goto label09;
+
+        $stack12 = virtualinvoke isolationLevel.<org.h2.engine.IsolationLevel: java.lang.String getSQL()>();
+
+        $stack13 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SET SESSION CHARACTERISTICS AS TRANSACTION ISOLATION LEVEL \u0001");
+
+        command = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.command.CommandInterface prepareCommand(java.lang.String)>($stack13);
+
+     label01:
+        interfaceinvoke command.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label02:
+        if command == null goto label08;
+
+        interfaceinvoke command.<org.h2.command.CommandInterface: void close()>();
+
+        goto label08;
+
+     label03:
+        $stack19 := @caughtexception;
+
+        if command == null goto label07;
+
+     label04:
+        interfaceinvoke command.<org.h2.command.CommandInterface: void close()>();
+
+     label05:
+        goto label07;
+
+     label06:
+        $stack18 := @caughtexception;
+
+        virtualinvoke $stack19.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack18);
+
+     label07:
+        throw $stack19;
+
+     label08:
+        goto label17;
+
+     label09:
+        command = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.command.CommandInterface prepareCommand(java.lang.String)>("SET LOCK_MODE ?");
+
+     label10:
+        $stack6 = interfaceinvoke command.<org.h2.command.CommandInterface: java.util.ArrayList getParameters()>();
+
+        $stack7 = virtualinvoke $stack6.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        $stack10 = (org.h2.expression.ParameterInterface) $stack7;
+
+        $stack8 = virtualinvoke isolationLevel.<org.h2.engine.IsolationLevel: int getLockMode()>();
+
+        $stack9 = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>($stack8);
+
+        interfaceinvoke $stack10.<org.h2.expression.ParameterInterface: void setValue(org.h2.value.Value,boolean)>($stack9, 0);
+
+        interfaceinvoke command.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label11:
+        if command == null goto label17;
+
+        interfaceinvoke command.<org.h2.command.CommandInterface: void close()>();
+
+        goto label17;
+
+     label12:
+        $stack16 := @caughtexception;
+
+        if command == null goto label16;
+
+     label13:
+        interfaceinvoke command.<org.h2.command.CommandInterface: void close()>();
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack15 := @caughtexception;
+
+        virtualinvoke $stack16.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack15);
+
+     label16:
+        throw $stack16;
+
+     label17:
+        return;
+
+        catch java.lang.Throwable from label01 to label02 with label03;
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch java.lang.Throwable from label10 to label11 with label12;
+        catch java.lang.Throwable from label13 to label14 with label15;
+    }

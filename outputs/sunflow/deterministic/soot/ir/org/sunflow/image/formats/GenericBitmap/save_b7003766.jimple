@@ -1,0 +1,90 @@
+    public void save(java.lang.String)
+    {
+        java.lang.Object[] $stack16, $stack19;
+        org.sunflow.image.BitmapWriter writer;
+        float[] $stack12;
+        int $stack7, $stack8, $stack9, $stack10, $stack11, $stack14, $stack15;
+        org.sunflow.system.UI$Module $stack17, $stack20;
+        java.lang.String filename, extension, $stack21;
+        java.io.IOException $stack18;
+        org.sunflow.system.Plugins $stack5;
+        java.lang.Object $stack6;
+        org.sunflow.image.Color[] $stack13;
+        org.sunflow.image.formats.GenericBitmap this;
+
+        this := @this: org.sunflow.image.formats.GenericBitmap;
+
+        filename := @parameter0: java.lang.String;
+
+        extension = staticinvoke <org.sunflow.system.FileUtils: java.lang.String getExtension(java.lang.String)>(filename);
+
+        $stack5 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins bitmapWriterPlugins>;
+
+        $stack6 = virtualinvoke $stack5.<org.sunflow.system.Plugins: java.lang.Object createObject(java.lang.String)>(extension);
+
+        writer = (org.sunflow.image.BitmapWriter) $stack6;
+
+        if writer != null goto label1;
+
+        $stack17 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module IMG>;
+
+        $stack16 = newarray (java.lang.Object)[2];
+
+        $stack16[0] = filename;
+
+        $stack16[1] = extension;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack17, "Unable to save file \"%s\" - unknown file format: %s", $stack16);
+
+        return;
+
+     label1:
+        interfaceinvoke writer.<org.sunflow.image.BitmapWriter: void openFile(java.lang.String)>(filename);
+
+        $stack9 = this.<org.sunflow.image.formats.GenericBitmap: int w>;
+
+        $stack10 = this.<org.sunflow.image.formats.GenericBitmap: int h>;
+
+        $stack8 = this.<org.sunflow.image.formats.GenericBitmap: int w>;
+
+        $stack7 = this.<org.sunflow.image.formats.GenericBitmap: int h>;
+
+        $stack11 = staticinvoke <java.lang.Math: int max(int,int)>($stack8, $stack7);
+
+        interfaceinvoke writer.<org.sunflow.image.BitmapWriter: void writeHeader(int,int,int)>($stack9, $stack10, $stack11);
+
+        $stack15 = this.<org.sunflow.image.formats.GenericBitmap: int w>;
+
+        $stack14 = this.<org.sunflow.image.formats.GenericBitmap: int h>;
+
+        $stack13 = this.<org.sunflow.image.formats.GenericBitmap: org.sunflow.image.Color[] color>;
+
+        $stack12 = this.<org.sunflow.image.formats.GenericBitmap: float[] alpha>;
+
+        interfaceinvoke writer.<org.sunflow.image.BitmapWriter: void writeTile(int,int,int,int,org.sunflow.image.Color[],float[])>(0, 0, $stack15, $stack14, $stack13, $stack12);
+
+        interfaceinvoke writer.<org.sunflow.image.BitmapWriter: void closeFile()>();
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack18 := @caughtexception;
+
+        $stack20 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module IMG>;
+
+        $stack19 = newarray (java.lang.Object)[2];
+
+        $stack19[0] = filename;
+
+        $stack21 = virtualinvoke $stack18.<java.io.IOException: java.lang.String getLocalizedMessage()>();
+
+        $stack19[1] = $stack21;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack20, "Unable to save file \"%s\" - %s", $stack19);
+
+     label4:
+        return;
+
+        catch java.io.IOException from label1 to label2 with label3;
+    }

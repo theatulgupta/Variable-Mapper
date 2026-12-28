@@ -1,0 +1,96 @@
+    void readTranslations(org.h2.server.web.WebSession, java.lang.String)
+    {
+        byte[] trans;
+        java.util.HashMap $stack17;
+        org.h2.server.web.WebSession session;
+        java.nio.charset.Charset $stack13;
+        java.lang.String language, $stack10, $stack11, $stack12, $stack14, value, $stack22;
+        boolean $stack16, $stack20;
+        org.h2.server.web.WebServer this;
+        java.util.Map$Entry entry;
+        java.util.Properties $stack9, text;
+        java.util.Iterator l6;
+        java.util.Set $stack15;
+        java.io.IOException $stack24;
+        java.lang.Object $stack18, $stack19;
+
+        this := @this: org.h2.server.web.WebServer;
+
+        session := @parameter0: org.h2.server.web.WebSession;
+
+        language := @parameter1: java.lang.String;
+
+        $stack9 = new java.util.Properties;
+
+        specialinvoke $stack9.<java.util.Properties: void <init>()>();
+
+        text = $stack9;
+
+     label1:
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(language) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("translation: \u0001");
+
+        virtualinvoke this.<org.h2.server.web.WebServer: void trace(java.lang.String)>($stack10);
+
+        $stack11 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(language) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("_text_\u0001.prop");
+
+        trans = virtualinvoke this.<org.h2.server.web.WebServer: byte[] getFile(java.lang.String)>($stack11);
+
+        $stack12 = new java.lang.String;
+
+        $stack13 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        specialinvoke $stack12.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>(trans, $stack13);
+
+        $stack14 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("  \u0001");
+
+        virtualinvoke this.<org.h2.server.web.WebServer: void trace(java.lang.String)>($stack14);
+
+        text = staticinvoke <org.h2.util.SortedProperties: org.h2.util.SortedProperties fromLines(java.lang.String)>($stack12);
+
+        $stack15 = virtualinvoke text.<java.util.Properties: java.util.Set entrySet()>();
+
+        l6 = interfaceinvoke $stack15.<java.util.Set: java.util.Iterator iterator()>();
+
+     label2:
+        $stack16 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label4;
+
+        $stack18 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        entry = (java.util.Map$Entry) $stack18;
+
+        $stack19 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        value = (java.lang.String) $stack19;
+
+        $stack20 = virtualinvoke value.<java.lang.String: boolean startsWith(java.lang.String)>("#");
+
+        if $stack20 == false goto label3;
+
+        $stack22 = virtualinvoke value.<java.lang.String: java.lang.String substring(int)>(1);
+
+        interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object setValue(java.lang.Object)>($stack22);
+
+     label3:
+        goto label2;
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack24 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack24);
+
+     label6:
+        $stack17 = new java.util.HashMap;
+
+        specialinvoke $stack17.<java.util.HashMap: void <init>(java.util.Map)>(text);
+
+        virtualinvoke session.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("text", $stack17);
+
+        return;
+
+        catch java.io.IOException from label1 to label4 with label5;
+    }

@@ -1,0 +1,51 @@
+    public void configure(org.h2.security.auth.ConfigProperties)
+    {
+        byte[] $stack7, $stack8, $stack9, $stack10;
+        org.h2.security.auth.impl.StaticUserCredentialsValidator this;
+        org.h2.security.auth.ConfigProperties configProperties;
+        java.lang.String userNamePatternString, $stack5, $stack6, $stack14, $stack24;
+        java.util.regex.Pattern $stack16;
+
+        this := @this: org.h2.security.auth.impl.StaticUserCredentialsValidator;
+
+        configProperties := @parameter0: org.h2.security.auth.ConfigProperties;
+
+        userNamePatternString = virtualinvoke configProperties.<org.h2.security.auth.ConfigProperties: java.lang.String getStringValue(java.lang.String,java.lang.String)>("userNamePattern", null);
+
+        if userNamePatternString == null goto label1;
+
+        $stack16 = staticinvoke <java.util.regex.Pattern: java.util.regex.Pattern compile(java.lang.String)>(userNamePatternString);
+
+        this.<org.h2.security.auth.impl.StaticUserCredentialsValidator: java.util.regex.Pattern userNamePattern> = $stack16;
+
+     label1:
+        $stack5 = this.<org.h2.security.auth.impl.StaticUserCredentialsValidator: java.lang.String password>;
+
+        $stack6 = virtualinvoke configProperties.<org.h2.security.auth.ConfigProperties: java.lang.String getStringValue(java.lang.String,java.lang.String)>("password", $stack5);
+
+        this.<org.h2.security.auth.impl.StaticUserCredentialsValidator: java.lang.String password> = $stack6;
+
+        $stack24 = virtualinvoke configProperties.<org.h2.security.auth.ConfigProperties: java.lang.String getStringValue(java.lang.String,java.lang.String)>("salt", null);
+
+        if $stack24 == null goto label2;
+
+        $stack10 = staticinvoke <org.h2.util.StringUtils: byte[] convertHexToBytes(java.lang.String)>($stack24);
+
+        this.<org.h2.security.auth.impl.StaticUserCredentialsValidator: byte[] salt> = $stack10;
+
+     label2:
+        $stack14 = virtualinvoke configProperties.<org.h2.security.auth.ConfigProperties: java.lang.String getStringValue(java.lang.String,java.lang.String)>("hash", null);
+
+        if $stack14 == null goto label3;
+
+        $stack8 = staticinvoke <org.h2.util.StringUtils: byte[] convertHexToBytes(java.lang.String)>($stack14);
+
+        $stack7 = this.<org.h2.security.auth.impl.StaticUserCredentialsValidator: byte[] salt>;
+
+        $stack9 = staticinvoke <org.h2.security.SHA256: byte[] getHashWithSalt(byte[],byte[])>($stack8, $stack7);
+
+        this.<org.h2.security.auth.impl.StaticUserCredentialsValidator: byte[] hashWithSalt> = $stack9;
+
+     label3:
+        return;
+    }

@@ -1,0 +1,53 @@
+    private void revokeRight(org.h2.engine.DbObject)
+    {
+        org.h2.engine.DbObject object;
+        org.h2.command.ddl.GrantRevoke this;
+        org.h2.engine.Right right;
+        org.h2.engine.SessionLocal $stack9, $stack10;
+        org.h2.engine.Database db;
+        int mask, $stack7, $stack8, newRight, $i0;
+        org.h2.engine.RightOwner $stack6;
+
+        this := @this: org.h2.command.ddl.GrantRevoke;
+
+        object := @parameter0: org.h2.engine.DbObject;
+
+        $stack6 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.RightOwner grantee>;
+
+        right = virtualinvoke $stack6.<org.h2.engine.RightOwner: org.h2.engine.Right getRightForObject(org.h2.engine.DbObject)>(object);
+
+        if right != null goto label1;
+
+        return;
+
+     label1:
+        mask = virtualinvoke right.<org.h2.engine.Right: int getRightMask()>();
+
+        $stack7 = this.<org.h2.command.ddl.GrantRevoke: int rightMask>;
+
+        $i0 = (int) -1;
+
+        $stack8 = $stack7 ^ $i0;
+
+        newRight = mask & $stack8;
+
+        db = virtualinvoke this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.Database getDatabase()>();
+
+        if newRight != 0 goto label2;
+
+        $stack10 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack10, right);
+
+        goto label3;
+
+     label2:
+        virtualinvoke right.<org.h2.engine.Right: void setRightMask(int)>(newRight);
+
+        $stack9 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack9, right);
+
+     label3:
+        return;
+    }

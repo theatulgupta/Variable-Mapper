@@ -1,0 +1,182 @@
+    private java.lang.String getCreateSQL(boolean)
+    {
+        org.h2.table.Column $stack49;
+        org.h2.engine.Database db;
+        int $stack66, i, l;
+        java.lang.String $stack16, $stack29, $stack39, $stack42, $stack50, $stack60, $stack12, i#21, $stack20;
+        boolean $stack7, $stack8, $stack19, $stack21, $stack43, forMeta, $stack74, $stack18;
+        java.util.List $stack25, $stack27, $stack17;
+        java.lang.StringBuilder $stack6;
+        java.lang.Object $stack28;
+        org.h2.engine.DbSettings $stack37;
+        org.h2.table.TableBase this;
+        org.h2.table.Column[] $stack14, $stack48;
+
+        this := @this: org.h2.table.TableBase;
+
+        forMeta := @parameter0: boolean;
+
+        db = virtualinvoke this.<org.h2.table.TableBase: org.h2.engine.Database getDatabase()>();
+
+        if db != null goto label01;
+
+        return null;
+
+     label01:
+        $stack6 = new java.lang.StringBuilder;
+
+        specialinvoke $stack6.<java.lang.StringBuilder: void <init>(java.lang.String)>("CREATE ");
+
+        $stack7 = virtualinvoke this.<org.h2.table.TableBase: boolean isTemporary()>();
+
+        if $stack7 == false goto label04;
+
+        $stack74 = virtualinvoke this.<org.h2.table.TableBase: boolean isGlobalTemporary()>();
+
+        if $stack74 == false goto label02;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("GLOBAL ");
+
+        goto label03;
+
+     label02:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("LOCAL ");
+
+     label03:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("TEMPORARY ");
+
+        goto label06;
+
+     label04:
+        $stack8 = virtualinvoke this.<org.h2.table.TableBase: boolean isPersistIndexes()>();
+
+        if $stack8 == false goto label05;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("CACHED ");
+
+        goto label06;
+
+     label05:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("MEMORY ");
+
+     label06:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("TABLE ");
+
+        virtualinvoke this.<org.h2.table.TableBase: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack6, 0);
+
+        $stack12 = this.<org.h2.table.TableBase: java.lang.String comment>;
+
+        if $stack12 == null goto label07;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" COMMENT ");
+
+        $stack60 = this.<org.h2.table.TableBase: java.lang.String comment>;
+
+        staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>($stack6, $stack60);
+
+     label07:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("(\n    ");
+
+        i = 0;
+
+        $stack14 = this.<org.h2.table.TableBase: org.h2.table.Column[] columns>;
+
+        $stack66 = lengthof $stack14;
+
+     label08:
+        if i >= $stack66 goto label10;
+
+        if i <= 0 goto label09;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",\n    ");
+
+     label09:
+        $stack48 = this.<org.h2.table.TableBase: org.h2.table.Column[] columns>;
+
+        $stack49 = $stack48[i];
+
+        $stack50 = virtualinvoke $stack49.<org.h2.table.Column: java.lang.String getCreateSQL(boolean)>(forMeta);
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack50);
+
+        i = i + 1;
+
+        goto label08;
+
+     label10:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\n)");
+
+        $stack16 = this.<org.h2.table.TableBase: java.lang.String tableEngine>;
+
+        if $stack16 == null goto label12;
+
+        $stack37 = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        i#21 = $stack37.<org.h2.engine.DbSettings: java.lang.String defaultTableEngine>;
+
+        if i#21 == null goto label11;
+
+        $stack42 = this.<org.h2.table.TableBase: java.lang.String tableEngine>;
+
+        $stack43 = virtualinvoke $stack42.<java.lang.String: boolean endsWith(java.lang.String)>(i#21);
+
+        if $stack43 != 0 goto label12;
+
+     label11:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nENGINE ");
+
+        $stack39 = this.<org.h2.table.TableBase: java.lang.String tableEngine>;
+
+        staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteIdentifier(java.lang.StringBuilder,java.lang.String)>($stack6, $stack39);
+
+     label12:
+        $stack17 = this.<org.h2.table.TableBase: java.util.List tableEngineParams>;
+
+        $stack18 = interfaceinvoke $stack17.<java.util.List: boolean isEmpty()>();
+
+        if $stack18 != 0 goto label15;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nWITH ");
+
+        i = 0;
+
+        $stack25 = this.<org.h2.table.TableBase: java.util.List tableEngineParams>;
+
+        l = interfaceinvoke $stack25.<java.util.List: int size()>();
+
+     label13:
+        if i >= l goto label15;
+
+        if i <= 0 goto label14;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label14:
+        $stack27 = this.<org.h2.table.TableBase: java.util.List tableEngineParams>;
+
+        $stack28 = interfaceinvoke $stack27.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack29 = (java.lang.String) $stack28;
+
+        staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteIdentifier(java.lang.StringBuilder,java.lang.String)>($stack6, $stack29);
+
+        i = i + 1;
+
+        goto label13;
+
+     label15:
+        $stack19 = virtualinvoke this.<org.h2.table.TableBase: boolean isPersistIndexes()>();
+
+        if $stack19 != 0 goto label16;
+
+        $stack21 = virtualinvoke this.<org.h2.table.TableBase: boolean isPersistData()>();
+
+        if $stack21 != 0 goto label16;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nNOT PERSISTENT");
+
+     label16:
+        $stack20 = virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $stack20;
+    }

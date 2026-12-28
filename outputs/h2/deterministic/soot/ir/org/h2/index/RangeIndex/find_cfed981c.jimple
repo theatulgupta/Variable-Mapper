@@ -1,0 +1,170 @@
+    public org.h2.index.Cursor find(org.h2.engine.SessionLocal, org.h2.result.SearchRow, org.h2.result.SearchRow, boolean)
+    {
+        org.h2.message.DbException $stack41, $stack54, $stack55;
+        org.h2.table.RangeTable $stack14, $stack15, $stack16;
+        byte $stack17, $stack20, $stack21, $stack30, $stack32, $stack33, $stack35;
+        boolean $stack13, reverse;
+        org.h2.engine.SessionLocal session;
+        long $stack25, $stack26, $stack27, $stack28, $stack29, $stack36, $stack37, $stack38, $stack39, $stack40, $stack44, $stack47, $stack50, min, max, v;
+        org.h2.index.RangeIndex this;
+        java.lang.AssertionError $u0;
+        org.h2.index.RangeCursor $u1;
+        int $i0, $i1, $i2, $i3, $i4, $i5;
+        org.h2.result.SearchRow first, last;
+        org.h2.value.Value $stack19, $stack31;
+
+        this := @this: org.h2.index.RangeIndex;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        first := @parameter1: org.h2.result.SearchRow;
+
+        last := @parameter2: org.h2.result.SearchRow;
+
+        reverse := @parameter3: boolean;
+
+        $stack13 = <org.h2.index.RangeIndex: boolean $assertionsDisabled>;
+
+        if $stack13 != 0 goto label01;
+
+        if reverse == false goto label01;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label01:
+        $stack14 = this.<org.h2.index.RangeIndex: org.h2.table.RangeTable rangeTable>;
+
+        $stack44 = virtualinvoke $stack14.<org.h2.table.RangeTable: long getMin(org.h2.engine.SessionLocal)>(session);
+
+        min = $stack44;
+
+        $stack15 = this.<org.h2.index.RangeIndex: org.h2.table.RangeTable rangeTable>;
+
+        $stack47 = virtualinvoke $stack15.<org.h2.table.RangeTable: long getMax(org.h2.engine.SessionLocal)>(session);
+
+        max = $stack47;
+
+        $stack16 = this.<org.h2.index.RangeIndex: org.h2.table.RangeTable rangeTable>;
+
+        $stack50 = virtualinvoke $stack16.<org.h2.table.RangeTable: long getStep(org.h2.engine.SessionLocal)>(session);
+
+        $stack17 = $stack50 cmp 0L;
+
+        if $stack17 != 0 goto label02;
+
+        $stack41 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90142);
+
+        throw $stack41;
+
+     label02:
+        if first == null goto label07;
+
+     label03:
+        $stack31 = virtualinvoke first.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(0);
+
+        v = virtualinvoke $stack31.<org.h2.value.Value: long getLong()>();
+
+        $stack32 = $stack50 cmp 0L;
+
+        $i0 = (int) $stack32;
+
+        if $i0 <= 0 goto label04;
+
+        $stack35 = v cmp $stack44;
+
+        $i1 = (int) $stack35;
+
+        if $i1 <= 0 goto label05;
+
+        $stack36 = v - $stack44;
+
+        $stack37 = $stack36 + $stack50;
+
+        $stack38 = $stack37 - 1L;
+
+        $stack39 = $stack38 / $stack50;
+
+        $stack40 = $stack39 * $stack50;
+
+        min = $stack44 + $stack40;
+
+        goto label05;
+
+     label04:
+        $stack33 = v cmp $stack47;
+
+        $i2 = (int) $stack33;
+
+        if $i2 <= 0 goto label05;
+
+        max = v;
+
+     label05:
+        goto label07;
+
+     label06:
+        $stack55 := @caughtexception;
+
+     label07:
+        if last == null goto label12;
+
+     label08:
+        $stack19 = virtualinvoke last.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(0);
+
+        v = virtualinvoke $stack19.<org.h2.value.Value: long getLong()>();
+
+        $stack20 = $stack50 cmp 0L;
+
+        $i3 = (int) $stack20;
+
+        if $i3 <= 0 goto label09;
+
+        $stack30 = v cmp max;
+
+        $i4 = (int) $stack30;
+
+        if $i4 >= 0 goto label10;
+
+        max = v;
+
+        goto label10;
+
+     label09:
+        $stack21 = v cmp min;
+
+        $i5 = (int) $stack21;
+
+        if $i5 >= 0 goto label10;
+
+        $stack25 = min - v;
+
+        $stack26 = $stack25 - $stack50;
+
+        $stack27 = $stack26 - 1L;
+
+        $stack28 = $stack27 / $stack50;
+
+        $stack29 = $stack28 * $stack50;
+
+        min = min - $stack29;
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack54 := @caughtexception;
+
+     label12:
+        $u1 = new org.h2.index.RangeCursor;
+
+        specialinvoke $u1.<org.h2.index.RangeCursor: void <init>(long,long,long)>(min, max, $stack50);
+
+        return $u1;
+
+        catch org.h2.message.DbException from label03 to label05 with label06;
+        catch org.h2.message.DbException from label08 to label10 with label11;
+    }

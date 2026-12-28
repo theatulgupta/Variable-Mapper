@@ -1,0 +1,176 @@
+    public java.lang.String format(org.h2.value.Value)
+    {
+        org.h2.message.DbException $stack23, $stack25, $stack27, $stack33, $stack40;
+        long dateValue, nanoOfDay;
+        org.h2.util.DateTimeTemplate this;
+        org.h2.value.ValueTimeTimeZone vt;
+        org.h2.util.DateTimeTemplate$Part part;
+        int $stack12, offsetSeconds, $stack21, l10;
+        org.h2.value.ValueDate $stack35;
+        java.lang.String $stack14, $stack39;
+        org.h2.value.ValueTimestampTimeZone vt#6;
+        org.h2.value.Value value;
+        boolean $stack17, $stack24, $stack26, $stack28, $stack32, $stack34;
+        org.h2.util.DateTimeTemplate$Part[] $stack19;
+        org.h2.value.TypeInfo $stack38;
+        java.lang.StringBuilder $stack13;
+        org.h2.value.ValueTimestamp vt#5;
+        org.h2.value.ValueTime $stack29;
+
+        this := @this: org.h2.util.DateTimeTemplate;
+
+        value := @parameter0: org.h2.value.Value;
+
+        $stack12 = virtualinvoke value.<org.h2.value.Value: int getValueType()>();
+
+        lookupswitch($stack12)
+        {
+            case 0: goto label01;
+            case 17: goto label02;
+            case 18: goto label05;
+            case 19: goto label08;
+            case 20: goto label10;
+            case 21: goto label12;
+            default: goto label13;
+        };
+
+     label01:
+        return null;
+
+     label02:
+        $stack32 = this.<org.h2.util.DateTimeTemplate: boolean containsTime>;
+
+        if $stack32 != 0 goto label03;
+
+        $stack34 = this.<org.h2.util.DateTimeTemplate: boolean containsTimeZone>;
+
+        if $stack34 == false goto label04;
+
+     label03:
+        $stack33 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90014, "time or time zone fields with DATE");
+
+        throw $stack33;
+
+     label04:
+        $stack35 = (org.h2.value.ValueDate) value;
+
+        dateValue = virtualinvoke $stack35.<org.h2.value.ValueDate: long getDateValue()>();
+
+        nanoOfDay = 0L;
+
+        offsetSeconds = 0;
+
+        goto label14;
+
+     label05:
+        $stack26 = this.<org.h2.util.DateTimeTemplate: boolean containsDate>;
+
+        if $stack26 != 0 goto label06;
+
+        $stack28 = this.<org.h2.util.DateTimeTemplate: boolean containsTimeZone>;
+
+        if $stack28 == false goto label07;
+
+     label06:
+        $stack27 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90014, "date or time zone fields with TIME");
+
+        throw $stack27;
+
+     label07:
+        dateValue = 0L;
+
+        $stack29 = (org.h2.value.ValueTime) value;
+
+        nanoOfDay = virtualinvoke $stack29.<org.h2.value.ValueTime: long getNanos()>();
+
+        offsetSeconds = 0;
+
+        goto label14;
+
+     label08:
+        $stack24 = this.<org.h2.util.DateTimeTemplate: boolean containsDate>;
+
+        if $stack24 == false goto label09;
+
+        $stack25 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90014, "date fields with TIME WITH TIME ZONE");
+
+        throw $stack25;
+
+     label09:
+        vt = (org.h2.value.ValueTimeTimeZone) value;
+
+        dateValue = 0L;
+
+        nanoOfDay = virtualinvoke vt.<org.h2.value.ValueTimeTimeZone: long getNanos()>();
+
+        offsetSeconds = virtualinvoke vt.<org.h2.value.ValueTimeTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        goto label14;
+
+     label10:
+        $stack17 = this.<org.h2.util.DateTimeTemplate: boolean containsTimeZone>;
+
+        if $stack17 == false goto label11;
+
+        $stack23 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90014, "time zone fields with TIMESTAMP");
+
+        throw $stack23;
+
+     label11:
+        vt#5 = (org.h2.value.ValueTimestamp) value;
+
+        dateValue = virtualinvoke vt#5.<org.h2.value.ValueTimestamp: long getDateValue()>();
+
+        nanoOfDay = virtualinvoke vt#5.<org.h2.value.ValueTimestamp: long getTimeNanos()>();
+
+        offsetSeconds = 0;
+
+        goto label14;
+
+     label12:
+        vt#6 = (org.h2.value.ValueTimestampTimeZone) value;
+
+        dateValue = virtualinvoke vt#6.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        nanoOfDay = virtualinvoke vt#6.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        offsetSeconds = virtualinvoke vt#6.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        goto label14;
+
+     label13:
+        $stack38 = virtualinvoke value.<org.h2.value.Value: org.h2.value.TypeInfo getType()>();
+
+        $stack39 = virtualinvoke $stack38.<org.h2.value.TypeInfo: java.lang.String getTraceSQL()>();
+
+        $stack40 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>($stack39);
+
+        throw $stack40;
+
+     label14:
+        $stack13 = new java.lang.StringBuilder;
+
+        specialinvoke $stack13.<java.lang.StringBuilder: void <init>()>();
+
+        $stack19 = this.<org.h2.util.DateTimeTemplate: org.h2.util.DateTimeTemplate$Part[] parts>;
+
+        $stack21 = lengthof $stack19;
+
+        l10 = 0;
+
+     label15:
+        if l10 >= $stack21 goto label16;
+
+        part = $stack19[l10];
+
+        virtualinvoke part.<org.h2.util.DateTimeTemplate$Part: void format(java.lang.StringBuilder,long,long,int)>($stack13, dateValue, nanoOfDay, offsetSeconds);
+
+        l10 = l10 + 1;
+
+        goto label15;
+
+     label16:
+        $stack14 = virtualinvoke $stack13.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $stack14;
+    }

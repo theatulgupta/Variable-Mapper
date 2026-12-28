@@ -1,0 +1,110 @@
+    private java.util.List calcPaths(int, int, com.graphhopper.routing.EdgeRestrictions, com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm)
+    {
+        java.lang.Throwable $r0;
+        java.lang.IllegalStateException $u1;
+        com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm algo;
+        long $stack19;
+        com.graphhopper.util.StopWatch sw, $stack18, $u0;
+        com.graphhopper.routing.CHPathCalculator this;
+        com.graphhopper.routing.EdgeRestrictions edgeRestrictions;
+        int $stack9, 'from', 'to', $stack10, $stack11, maxVisitedNodes, $stack15, $stack16, $stack26, $i0, $i1;
+        java.lang.String $stack17, $stack20, $stack21, $stack23, $stack25;
+        boolean $stack13;
+        com.graphhopper.util.PMap $stack14;
+        com.graphhopper.routing.Path $stack12;
+        com.graphhopper.util.exceptions.MaximumNodesExceededException $u2;
+        java.util.List paths;
+
+        this := @this: com.graphhopper.routing.CHPathCalculator;
+
+        'from' := @parameter0: int;
+
+        'to' := @parameter1: int;
+
+        edgeRestrictions := @parameter2: com.graphhopper.routing.EdgeRestrictions;
+
+        algo := @parameter3: com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm;
+
+        $u0 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $u0.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        sw = virtualinvoke $u0.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack9 = virtualinvoke edgeRestrictions.<com.graphhopper.routing.EdgeRestrictions: int getSourceOutEdge()>();
+
+        $i0 = (int) -2;
+
+        if $stack9 != $i0 goto label1;
+
+        $stack26 = virtualinvoke edgeRestrictions.<com.graphhopper.routing.EdgeRestrictions: int getTargetInEdge()>();
+
+        $i1 = (int) -2;
+
+        if $stack26 == $i1 goto label2;
+
+     label1:
+        $stack11 = virtualinvoke edgeRestrictions.<com.graphhopper.routing.EdgeRestrictions: int getSourceOutEdge()>();
+
+        $stack10 = virtualinvoke edgeRestrictions.<com.graphhopper.routing.EdgeRestrictions: int getTargetInEdge()>();
+
+        $stack12 = interfaceinvoke algo.<com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm: com.graphhopper.routing.Path calcPath(int,int,int,int)>('from', 'to', $stack11, $stack10);
+
+        paths = staticinvoke <java.util.Collections: java.util.List singletonList(java.lang.Object)>($stack12);
+
+        goto label3;
+
+     label2:
+        paths = interfaceinvoke algo.<com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm: java.util.List calcPaths(int,int)>('from', 'to');
+
+     label3:
+        $stack13 = interfaceinvoke paths.<java.util.List: boolean isEmpty()>();
+
+        if $stack13 == false goto label4;
+
+        $u1 = new java.lang.IllegalStateException;
+
+        $stack25 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>('from', 'to') <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Path list was empty for \u0001 -> \u0001");
+
+        specialinvoke $u1.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack25);
+
+        throw $u1;
+
+     label4:
+        $stack14 = this.<com.graphhopper.routing.CHPathCalculator: com.graphhopper.util.PMap algoOpts>;
+
+        maxVisitedNodes = virtualinvoke $stack14.<com.graphhopper.util.PMap: int getInt(java.lang.String,int)>("max_visited_nodes", 2147483647);
+
+        $stack15 = interfaceinvoke algo.<com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm: int getVisitedNodes()>();
+
+        if $stack15 < maxVisitedNodes goto label5;
+
+        $u2 = new com.graphhopper.util.exceptions.MaximumNodesExceededException;
+
+        $stack23 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(maxVisitedNodes) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("No path found due to maximum nodes exceeded \u0001");
+
+        specialinvoke $u2.<com.graphhopper.util.exceptions.MaximumNodesExceededException: void <init>(java.lang.String,int)>($stack23, maxVisitedNodes);
+
+        $r0 = (java.lang.Throwable) $u2;
+
+        throw $r0;
+
+     label5:
+        $stack16 = interfaceinvoke algo.<com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm: int getVisitedNodes()>();
+
+        this.<com.graphhopper.routing.CHPathCalculator: int visitedNodes> = $stack16;
+
+        $stack17 = this.<com.graphhopper.routing.CHPathCalculator: java.lang.String debug>;
+
+        $stack20 = interfaceinvoke algo.<com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm: java.lang.String getName()>();
+
+        $stack18 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack19 = virtualinvoke $stack18.<com.graphhopper.util.StopWatch: long getMillis()>();
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,long)>($stack17, $stack20, $stack19) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001, \u0001-routing:\u0001 ms");
+
+        this.<com.graphhopper.routing.CHPathCalculator: java.lang.String debug> = $stack21;
+
+        return paths;
+    }

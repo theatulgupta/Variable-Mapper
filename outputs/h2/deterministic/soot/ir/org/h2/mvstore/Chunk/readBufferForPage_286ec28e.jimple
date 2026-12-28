@@ -1,0 +1,179 @@
+    java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore, int, long)
+    {
+        java.lang.Integer $stack43;
+        java.nio.ByteBuffer $stack52, $stack59, buff;
+        byte $stack25, $stack64, $stack18;
+        java.lang.Long $stack44, $stack45, $stack55, $stack56;
+        boolean $stack13, $stack60;
+        org.h2.mvstore.FileStore fileStore;
+        java.lang.Object[] $stack42, $stack54;
+        long pos, $stack24, $stack63, $stack27, $stack30, $stack15, $stack16, $stack34, $stack17, $stack37, $stack20, $stack19, $stack21;
+        java.lang.AssertionError $u0;
+        org.h2.mvstore.Chunk this;
+        int offset, $stack14, length, $stack53, $stack50, $i0;
+        java.lang.String $stack57;
+        org.h2.mvstore.MVStoreException $stack46, $stack58, $stack62;
+
+        this := @this: org.h2.mvstore.Chunk;
+
+        fileStore := @parameter0: org.h2.mvstore.FileStore;
+
+        offset := @parameter1: int;
+
+        pos := @parameter2: long;
+
+        $stack13 = <org.h2.mvstore.Chunk: boolean $assertionsDisabled>;
+
+        if $stack13 != 0 goto label01;
+
+        $stack59 = this.<org.h2.mvstore.Chunk: java.nio.ByteBuffer buffer>;
+
+        if $stack59 != null goto label01;
+
+        $stack60 = virtualinvoke this.<org.h2.mvstore.Chunk: boolean isAllocated()>();
+
+        if $stack60 != 0 goto label01;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>(java.lang.Object)>(this);
+
+        throw $u0;
+
+     label01:
+        $stack27 = this.<org.h2.mvstore.Chunk: long block>;
+
+     label02:
+        $stack30 = $stack27 * 4096L;
+
+        $stack14 = this.<org.h2.mvstore.Chunk: int len>;
+
+        $stack15 = (long) $stack14;
+
+        $stack16 = $stack15 * 4096L;
+
+        $stack34 = $stack30 + $stack16;
+
+        $stack17 = (long) offset;
+
+        $stack37 = $stack30 + $stack17;
+
+        $stack18 = $stack37 cmp 0L;
+
+        $i0 = (int) $stack18;
+
+        if $i0 >= 0 goto label03;
+
+        $stack54 = newarray (java.lang.Object)[3];
+
+        $stack55 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack37);
+
+        $stack54[0] = $stack55;
+
+        $stack56 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack54[1] = $stack56;
+
+        $stack57 = virtualinvoke this.<org.h2.mvstore.Chunk: java.lang.String toString()>();
+
+        $stack54[2] = $stack57;
+
+        $stack58 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Negative position {0}; p={1}, c={2}", $stack54);
+
+        throw $stack58;
+
+     label03:
+        buff = this.<org.h2.mvstore.Chunk: java.nio.ByteBuffer buffer>;
+
+        length = staticinvoke <org.h2.mvstore.DataUtils: int getPageMaxLength(long)>(pos);
+
+        if length != 2097152 goto label06;
+
+        if buff != null goto label04;
+
+        $stack52 = virtualinvoke this.<org.h2.mvstore.Chunk: java.nio.ByteBuffer readFully(org.h2.mvstore.FileStore,long,int)>(fileStore, $stack37, 128);
+
+        $stack53 = virtualinvoke $stack52.<java.nio.ByteBuffer: int getInt()>();
+
+        goto label05;
+
+     label04:
+        $stack53 = virtualinvoke buff.<java.nio.ByteBuffer: int getInt(int)>(offset);
+
+     label05:
+        length = $stack53 + 4;
+
+     label06:
+        $stack20 = $stack34 - $stack37;
+
+        $stack19 = (long) length;
+
+        $stack21 = staticinvoke <java.lang.Math: long min(long,long)>($stack20, $stack19);
+
+        $stack50 = (int) $stack21;
+
+        if $stack50 >= 0 goto label07;
+
+        $stack42 = newarray (java.lang.Object)[3];
+
+        $stack43 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack50);
+
+        $stack42[0] = $stack43;
+
+        $stack44 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack37);
+
+        $stack42[1] = $stack44;
+
+        $stack45 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack34);
+
+        $stack42[2] = $stack45;
+
+        $stack46 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Illegal page length {0} reading at {1}; max pos {2} ", $stack42);
+
+        throw $stack46;
+
+     label07:
+        if buff != null goto label08;
+
+        buff = virtualinvoke this.<org.h2.mvstore.Chunk: java.nio.ByteBuffer readFully(org.h2.mvstore.FileStore,long,int)>(fileStore, $stack37, $stack50);
+
+        goto label09;
+
+     label08:
+        buff = virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer duplicate()>();
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>(offset);
+
+        buff = virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer slice()>();
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack50);
+
+     label09:
+        $stack24 = this.<org.h2.mvstore.Chunk: long block>;
+
+        $stack25 = $stack27 cmp $stack24;
+
+        if $stack25 != 0 goto label11;
+
+     label10:
+        return buff;
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack62 := @caughtexception;
+
+        $stack63 = this.<org.h2.mvstore.Chunk: long block>;
+
+        $stack64 = $stack27 cmp $stack63;
+
+        if $stack64 != 0 goto label13;
+
+        throw $stack62;
+
+     label13:
+        goto label01;
+
+        catch org.h2.mvstore.MVStoreException from label02 to label10 with label12;
+    }

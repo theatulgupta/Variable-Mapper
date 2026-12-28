@@ -1,0 +1,178 @@
+    public static java.sql.Connection getConnection(java.lang.String, java.lang.String, java.lang.String, java.lang.String, org.h2.util.NetworkConnectionInfo, boolean) throws java.sql.SQLException
+    {
+        java.sql.Connection $stack16, $stack24, $stack29, $stack42;
+        org.h2.util.NetworkConnectionInfo networkConnectionInfo;
+        org.h2.jdbc.JdbcConnection $stack49;
+        boolean $stack10, $stack11, $stack13, $stack15, $stack17, $stack23, $stack25, forbidCreation;
+        java.lang.Exception $stack52;
+        java.lang.Object[] $stack19, $stack32;
+        java.lang.reflect.Constructor $stack20, $stack33;
+        java.sql.SQLException $stack30, $stack36, $stack53;
+        org.h2.engine.Session $stack50;
+        javax.sql.DataSource prop;
+        java.lang.String url, driver, user, password, $stack37;
+        javax.naming.Context driverInstance#5;
+        java.util.Properties $stack35;
+        java.lang.Class[] $stack18, $stack31;
+        java.sql.Driver driverInstance;
+        java.lang.Class $stack12, $stack14, connection_1;
+        java.lang.Object $stack21, $stack22, $stack34;
+
+        driver := @parameter0: java.lang.String;
+
+        url := @parameter1: java.lang.String;
+
+        user := @parameter2: java.lang.String;
+
+        password := @parameter3: java.lang.String;
+
+        networkConnectionInfo := @parameter4: org.h2.util.NetworkConnectionInfo;
+
+        forbidCreation := @parameter5: boolean;
+
+        $stack10 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("jdbc:h2:");
+
+        if $stack10 == false goto label02;
+
+        $stack49 = new org.h2.jdbc.JdbcConnection;
+
+        specialinvoke $stack49.<org.h2.jdbc.JdbcConnection: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object,boolean)>(url, null, user, password, forbidCreation);
+
+        if networkConnectionInfo == null goto label01;
+
+        $stack50 = virtualinvoke $stack49.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session getSession()>();
+
+        virtualinvoke $stack50.<org.h2.engine.Session: void setNetworkConnectionInfo(org.h2.util.NetworkConnectionInfo)>(networkConnectionInfo);
+
+     label01:
+        return $stack49;
+
+     label02:
+        $stack11 = staticinvoke <org.h2.util.StringUtils: boolean isNullOrEmpty(java.lang.String)>(driver);
+
+        if $stack11 == false goto label03;
+
+        staticinvoke <org.h2.util.JdbcUtils: void load(java.lang.String)>(url);
+
+        goto label16;
+
+     label03:
+        connection_1 = staticinvoke <org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>(driver);
+
+     label04:
+        $stack12 = class "Ljava/sql/Driver;";
+
+        $stack13 = virtualinvoke $stack12.<java.lang.Class: boolean isAssignableFrom(java.lang.Class)>(connection_1);
+
+        if $stack13 == false goto label09;
+
+        $stack31 = newarray (java.lang.Class)[0];
+
+        $stack33 = virtualinvoke connection_1.<java.lang.Class: java.lang.reflect.Constructor getDeclaredConstructor(java.lang.Class[])>($stack31);
+
+        $stack32 = newarray (java.lang.Object)[0];
+
+        $stack34 = virtualinvoke $stack33.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack32);
+
+        driverInstance = (java.sql.Driver) $stack34;
+
+        $stack35 = new java.util.Properties;
+
+        specialinvoke $stack35.<java.util.Properties: void <init>()>();
+
+        if user == null goto label05;
+
+        virtualinvoke $stack35.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("user", user);
+
+     label05:
+        if password == null goto label06;
+
+        virtualinvoke $stack35.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("password", password);
+
+     label06:
+        $stack42 = interfaceinvoke driverInstance.<java.sql.Driver: java.sql.Connection connect(java.lang.String,java.util.Properties)>(url, $stack35);
+
+        if $stack42 == null goto label08;
+
+     label07:
+        return $stack42;
+
+     label08:
+        $stack36 = new java.sql.SQLException;
+
+        $stack37 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(driver, url) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Driver \u0001 is not suitable for \u0001");
+
+        specialinvoke $stack36.<java.sql.SQLException: void <init>(java.lang.String,java.lang.String)>($stack37, "08001");
+
+        throw $stack36;
+
+     label09:
+        $stack14 = class "Ljavax/naming/Context;";
+
+        $stack15 = virtualinvoke $stack14.<java.lang.Class: boolean isAssignableFrom(java.lang.Class)>(connection_1);
+
+        if $stack15 == false goto label14;
+
+        $stack17 = virtualinvoke url.<java.lang.String: boolean startsWith(java.lang.String)>("java:");
+
+        if $stack17 != 0 goto label10;
+
+        $stack30 = new java.sql.SQLException;
+
+        specialinvoke $stack30.<java.sql.SQLException: void <init>(java.lang.String,java.lang.String)>("Only java scheme is supported for JNDI lookups", "08001");
+
+        throw $stack30;
+
+     label10:
+        $stack18 = newarray (java.lang.Class)[0];
+
+        $stack20 = virtualinvoke connection_1.<java.lang.Class: java.lang.reflect.Constructor getDeclaredConstructor(java.lang.Class[])>($stack18);
+
+        $stack19 = newarray (java.lang.Object)[0];
+
+        $stack21 = virtualinvoke $stack20.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack19);
+
+        driverInstance#5 = (javax.naming.Context) $stack21;
+
+        $stack22 = interfaceinvoke driverInstance#5.<javax.naming.Context: java.lang.Object lookup(java.lang.String)>(url);
+
+        prop = (javax.sql.DataSource) $stack22;
+
+        $stack23 = staticinvoke <org.h2.util.StringUtils: boolean isNullOrEmpty(java.lang.String)>(user);
+
+        if $stack23 == false goto label12;
+
+        $stack25 = staticinvoke <org.h2.util.StringUtils: boolean isNullOrEmpty(java.lang.String)>(password);
+
+        if $stack25 == false goto label12;
+
+        $stack29 = interfaceinvoke prop.<javax.sql.DataSource: java.sql.Connection getConnection()>();
+
+     label11:
+        return $stack29;
+
+     label12:
+        $stack24 = interfaceinvoke prop.<javax.sql.DataSource: java.sql.Connection getConnection(java.lang.String,java.lang.String)>(user, password);
+
+     label13:
+        return $stack24;
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack52 := @caughtexception;
+
+        $stack53 = staticinvoke <org.h2.message.DbException: java.sql.SQLException toSQLException(java.lang.Throwable)>($stack52);
+
+        throw $stack53;
+
+     label16:
+        $stack16 = staticinvoke <java.sql.DriverManager: java.sql.Connection getConnection(java.lang.String,java.lang.String,java.lang.String)>(url, user, password);
+
+        return $stack16;
+
+        catch java.lang.Exception from label04 to label07 with label15;
+        catch java.lang.Exception from label08 to label11 with label15;
+        catch java.lang.Exception from label12 to label13 with label15;
+    }

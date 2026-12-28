@@ -1,0 +1,248 @@
+    private boolean inBodyEndTagAdoption(org.jsoup.parser.Token, org.jsoup.parser.HtmlTreeBuilder)
+    {
+        org.jsoup.nodes.Element formatEl, $stack20, replacement, $stack52, $stack67, furthestBlock, el, bookmark, lastNode, node, nodePos#22;
+        boolean $stack18, $stack19, $stack28, $stack58, $stack66, $stack68;
+        org.jsoup.parser.Token t;
+        java.util.List $stack38;
+        org.jsoup.parser.Token$EndTag $stack17;
+        org.jsoup.parser.HtmlTreeBuilder tb;
+        java.lang.Object[] $stack24, $stack50;
+        java.util.ArrayList stack;
+        int formatPos, $stack22, $stack26, outer, blockPos, $stack21, inner, nodePos, $i0, $i1;
+        java.lang.String subject, $stack25, $stack51;
+        java.lang.Object $stack23, $stack27, $stack57;
+        org.jsoup.parser.HtmlTreeBuilderState$6 this;
+
+        this := @this: org.jsoup.parser.HtmlTreeBuilderState$6;
+
+        t := @parameter0: org.jsoup.parser.Token;
+
+        tb := @parameter1: org.jsoup.parser.HtmlTreeBuilder;
+
+        $stack17 = virtualinvoke t.<org.jsoup.parser.Token: org.jsoup.parser.Token$EndTag asEndTag()>();
+
+        subject = $stack17.<org.jsoup.parser.Token$EndTag: java.lang.String normalName>;
+
+        $stack18 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: boolean currentElementIs(java.lang.String)>(subject);
+
+        if $stack18 == false goto label01;
+
+        $stack67 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element currentElement()>();
+
+        $stack68 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: boolean isInActiveFormattingElements(org.jsoup.nodes.Element)>($stack67);
+
+        if $stack68 != 0 goto label01;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element pop()>();
+
+        return 1;
+
+     label01:
+        outer = 0;
+
+     label02:
+        if outer >= 8 goto label23;
+
+        formatEl = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element getActiveFormattingElement(java.lang.String)>(subject);
+
+        if formatEl != null goto label03;
+
+        $stack66 = virtualinvoke this.<org.jsoup.parser.HtmlTreeBuilderState$6: boolean anyOtherEndTag(org.jsoup.parser.Token,org.jsoup.parser.HtmlTreeBuilder)>(t, tb);
+
+        return $stack66;
+
+     label03:
+        stack = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: java.util.ArrayList getStack()>();
+
+        formatPos = virtualinvoke stack.<java.util.ArrayList: int lastIndexOf(java.lang.Object)>(formatEl);
+
+        $i0 = (int) -1;
+
+        if formatPos != $i0 goto label04;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void error(org.jsoup.parser.HtmlTreeBuilderState)>(this);
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void removeFromActiveFormattingElements(org.jsoup.nodes.Element)>(formatEl);
+
+        return 1;
+
+     label04:
+        $stack19 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: boolean inScope(org.jsoup.nodes.Element)>(formatEl);
+
+        if $stack19 != 0 goto label05;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void error(org.jsoup.parser.HtmlTreeBuilderState)>(this);
+
+        return 0;
+
+     label05:
+        $stack20 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element currentElement()>();
+
+        if $stack20 == formatEl goto label06;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void error(org.jsoup.parser.HtmlTreeBuilderState)>(this);
+
+     label06:
+        furthestBlock = null;
+
+        blockPos = formatPos + 1;
+
+     label07:
+        $stack21 = virtualinvoke stack.<java.util.ArrayList: int size()>();
+
+        if blockPos >= $stack21 goto label09;
+
+        $stack57 = virtualinvoke stack.<java.util.ArrayList: java.lang.Object get(int)>(blockPos);
+
+        el = (org.jsoup.nodes.Element) $stack57;
+
+        $stack58 = staticinvoke <org.jsoup.parser.HtmlTreeBuilder: boolean isSpecial(org.jsoup.nodes.Element)>(el);
+
+        if $stack58 == false goto label08;
+
+        furthestBlock = el;
+
+        goto label09;
+
+     label08:
+        blockPos = blockPos + 1;
+
+        goto label07;
+
+     label09:
+        if furthestBlock != null goto label12;
+
+     label10:
+        $stack52 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element currentElement()>();
+
+        if $stack52 == formatEl goto label11;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element pop()>();
+
+        goto label10;
+
+     label11:
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element pop()>();
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void removeFromActiveFormattingElements(org.jsoup.nodes.Element)>(formatEl);
+
+        return 1;
+
+     label12:
+        if formatPos != 0 goto label13;
+
+        $stack50 = newarray (java.lang.Object)[1];
+
+        $stack51 = virtualinvoke formatEl.<org.jsoup.nodes.Element: java.lang.String tagName()>();
+
+        $stack50[0] = $stack51;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void error(java.lang.String,java.lang.Object[])>("No open parent element for misnested <%s>", $stack50);
+
+        return 1;
+
+     label13:
+        $stack22 = formatPos - 1;
+
+        $stack23 = virtualinvoke stack.<java.util.ArrayList: java.lang.Object get(int)>($stack22);
+
+        el = (org.jsoup.nodes.Element) $stack23;
+
+        bookmark = formatEl;
+
+        lastNode = furthestBlock;
+
+        inner = 0;
+
+        nodePos = blockPos - 1;
+
+     label14:
+        inner = inner + 1;
+
+        if nodePos < 0 goto label15;
+
+        $stack26 = virtualinvoke stack.<java.util.ArrayList: int size()>();
+
+        if nodePos < $stack26 goto label16;
+
+     label15:
+        $stack24 = newarray (java.lang.Object)[1];
+
+        $stack25 = virtualinvoke formatEl.<org.jsoup.nodes.Element: java.lang.String tagName()>();
+
+        $stack24[0] = $stack25;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void error(java.lang.String,java.lang.Object[])>("Formatting element <%s> is no longer open during recovery", $stack24);
+
+        return 1;
+
+     label16:
+        $stack27 = virtualinvoke stack.<java.util.ArrayList: java.lang.Object get(int)>(nodePos);
+
+        node = (org.jsoup.nodes.Element) $stack27;
+
+        if node != formatEl goto label17;
+
+        goto label22;
+
+     label17:
+        if inner <= 3 goto label18;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void removeFromActiveFormattingElements(org.jsoup.nodes.Element)>(node);
+
+     label18:
+        $stack28 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: boolean isInActiveFormattingElements(org.jsoup.nodes.Element)>(node);
+
+        if $stack28 != 0 goto label19;
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: boolean removeFromStack(org.jsoup.nodes.Element)>(node);
+
+        goto label21;
+
+     label19:
+        replacement = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element recreateElement(org.jsoup.nodes.Element)>(node);
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void replaceActiveFormattingElement(org.jsoup.nodes.Element,org.jsoup.nodes.Element)>(node, replacement);
+
+        virtualinvoke stack.<java.util.ArrayList: java.lang.Object set(int,java.lang.Object)>(nodePos, replacement);
+
+        if lastNode != furthestBlock goto label20;
+
+        bookmark = replacement;
+
+     label20:
+        virtualinvoke replacement.<org.jsoup.nodes.Element: org.jsoup.nodes.Element appendChild(org.jsoup.nodes.Node)>(lastNode);
+
+        lastNode = replacement;
+
+     label21:
+        $i1 = (int) -1;
+
+        nodePos = nodePos + $i1;
+
+        goto label14;
+
+     label22:
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void insertAdopted(org.jsoup.nodes.Node,org.jsoup.nodes.Element)>(lastNode, el);
+
+        nodePos#22 = virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: org.jsoup.nodes.Element recreateElement(org.jsoup.nodes.Element)>(formatEl);
+
+        $stack38 = virtualinvoke furthestBlock.<org.jsoup.nodes.Element: java.util.List childNodes()>();
+
+        virtualinvoke nodePos#22.<org.jsoup.nodes.Element: org.jsoup.nodes.Element appendChildren(java.util.Collection)>($stack38);
+
+        virtualinvoke furthestBlock.<org.jsoup.nodes.Element: org.jsoup.nodes.Element appendChild(org.jsoup.nodes.Node)>(nodePos#22);
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void replaceFormattingElement(org.jsoup.nodes.Element,org.jsoup.nodes.Element,org.jsoup.nodes.Element)>(formatEl, nodePos#22, bookmark);
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: boolean removeFromStack(org.jsoup.nodes.Element)>(formatEl);
+
+        virtualinvoke tb.<org.jsoup.parser.HtmlTreeBuilder: void insertOnStackAfter(org.jsoup.nodes.Element,org.jsoup.nodes.Element)>(furthestBlock, nodePos#22);
+
+        outer = outer + 1;
+
+        goto label02;
+
+     label23:
+        return 1;
+    }

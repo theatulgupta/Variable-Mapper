@@ -1,0 +1,73 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+if (result != $null) goto 6
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[4@L1422] invokevirtual this.sendNoData()
+goto 72
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[6@L1424] columns = invokeinterface result.getVisibleColumnCount()
+oids = newarray int[columns]
+attnums = newarray int[columns]
+types = newarray int[columns]
+precision = newarray int[columns]
+names = newarray java.lang.String[columns]
+%v23 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[13@L1430] database = invokevirtual %v23.getDatabase()
+i = %ci0
+if (i >= columns) goto 43
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[16@L1432] name = invokeinterface result.getColumnName(i)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[17@L1433] %v27 = invokeinterface result.getSchemaName(i)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[18@L1433] schema = invokevirtual database.findSchema(%v27)
+if (schema == $null) goto 31
+%v29 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[21@L1435] %v30 = invokeinterface result.getTableName(i)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[22@L1435] table = invokevirtual schema.findTableOrView(%v29, %v30)
+if (table == $null) goto 31
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[24@L1437] %v32 = invokevirtual table.getId()
+oids[i] = %v32
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[26@L1438] column = invokevirtual table.findColumn(name)
+if (column == $null) goto 31
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[28@L1440] %v35 = invokevirtual column.getColumnId()
+%v36 = %v35 + %ci1
+attnums[i] = %v36
+names[i] = name
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[32@L1445] type = invokeinterface result.getColumnType(i)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[33@L1446] pgType = invokestatic org.h2.server.pg.PgServer.convertType(type)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[34@L1454] %v39 = invokevirtual type.getDisplaySize()
+precision[i] = %v39
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[36@L1455] %v40 = invokevirtual type.getValueType()
+if (%v40 == %ci0) goto 40
+%v41 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[39@L1456] invokevirtual %v41.checkType(pgType)
+types[i] = pgType
+i = i + %ci1
+goto 15
+%c42 = 84
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[44@L1460] invokevirtual this.startMessage(%c42)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[45@L1461] invokevirtual this.writeShort(columns)
+i#1 = %ci0
+if (i#1 >= columns) goto 71
+%v43 = names[i#1]
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[49@L1463] %v44 = invokestatic org.h2.util.StringUtils.toLowerEnglish(%v43)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[50@L1463] invokevirtual this.writeString(%v44)
+%v45 = oids[i#1]
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[52@L1465] invokevirtual this.writeInt(%v45)
+%v46 = attnums[i#1]
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[54@L1467] invokevirtual this.writeShort(%v46)
+%v47 = types[i#1]
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[56@L1469] invokevirtual this.writeInt(%v47)
+%v48 = types[i#1]
+%v49 = precision[i#1]
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[59@L1471] %v50 = invokestatic org.h2.server.pg.PgServerThread.getTypeSize(%v48, %v49)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[60@L1471] invokevirtual this.writeShort(%v50)
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[61@L1473] invokevirtual this.writeInt(%ci-1)
+%v52 = types[i#1]
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[63@L1475] %v53 = invokestatic org.h2.server.pg.PgServerThread.formatAsText(%v52, formatCodes, i#1)
+if (%v53 == %ci0) goto 67
+%v54 = %ci0
+goto 68
+%v54 = %ci1
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[68@L1475] invokevirtual this.writeShort(%v54)
+i#1 = i#1 + %ci1
+goto 47
+<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>[71@L1477] invokevirtual this.sendMessage()
+return

@@ -1,0 +1,198 @@
+    public int read(byte[], int, int) throws java.io.IOException
+    {
+        byte[] b;
+        org.jsoup.internal.ControllableInputStream this;
+        byte $stack42;
+        java.lang.Thread $stack9;
+        boolean capped, $stack8, $stack10, $stack34, $stack40, $stack36, $stack12, $stack36#2_2;
+        long $stack41;
+        org.jsoup.internal.SimpleBufferedInput $stack11, $stack28;
+        java.net.SocketTimeoutException $stack39, $u0;
+        int $stack6, $stack7, off, $stack15, $stack23, $stack24, $stack25, $stack27, $stack30, $stack32, $stack35, len, read, $stack13, $stack14, $stack16, $i0, $i1, $i2, $i3, $i4;
+
+        this := @this: org.jsoup.internal.ControllableInputStream;
+
+        b := @parameter0: byte[];
+
+        off := @parameter1: int;
+
+        len := @parameter2: int;
+
+        $stack6 = this.<org.jsoup.internal.ControllableInputStream: int readPos>;
+
+        if $stack6 != 0 goto label01;
+
+        specialinvoke this.<org.jsoup.internal.ControllableInputStream: void emitProgress()>();
+
+     label01:
+        $stack7 = this.<org.jsoup.internal.ControllableInputStream: int maxSize>;
+
+        if $stack7 == false goto label02;
+
+        $stack36#2_2 = 1;
+
+        $stack36 = 1;
+
+        goto label03;
+
+     label02:
+        $stack36#2_2 = 0;
+
+        $stack36 = 0;
+
+     label03:
+        capped = $stack36;
+
+        $stack8 = this.<org.jsoup.internal.ControllableInputStream: boolean interrupted>;
+
+        if $stack8 == false goto label04;
+
+        $i0 = (int) -1;
+
+        return $i0;
+
+     label04:
+        $stack9 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        $stack10 = virtualinvoke $stack9.<java.lang.Thread: boolean isInterrupted()>();
+
+        if $stack10 == false goto label05;
+
+        this.<org.jsoup.internal.ControllableInputStream: boolean interrupted> = 1;
+
+        $i1 = (int) -1;
+
+        return $i1;
+
+     label05:
+        if $stack36#2_2 == false goto label07;
+
+        $stack32 = this.<org.jsoup.internal.ControllableInputStream: int remaining>;
+
+        if $stack32 > 0 goto label07;
+
+        $stack34 = virtualinvoke this.<org.jsoup.internal.ControllableInputStream: boolean checkTruncated()>();
+
+        if $stack34 == false goto label06;
+
+        $i2 = (int) -1;
+
+        return $i2;
+
+     label06:
+        $stack35 = this.<org.jsoup.internal.ControllableInputStream: int readPos>;
+
+        this.<org.jsoup.internal.ControllableInputStream: int contentLength> = $stack35;
+
+        specialinvoke this.<org.jsoup.internal.ControllableInputStream: void emitProgress()>();
+
+        $i3 = (int) -1;
+
+        return $i3;
+
+     label07:
+        if capped == false goto label08;
+
+        $stack30 = this.<org.jsoup.internal.ControllableInputStream: int remaining>;
+
+        if len <= $stack30 goto label08;
+
+        len = this.<org.jsoup.internal.ControllableInputStream: int remaining>;
+
+     label08:
+        if capped == false goto label09;
+
+        $stack28 = this.<org.jsoup.internal.ControllableInputStream: org.jsoup.internal.SimpleBufferedInput buff>;
+
+        $stack27 = this.<org.jsoup.internal.ControllableInputStream: int remaining>;
+
+        virtualinvoke $stack28.<org.jsoup.internal.SimpleBufferedInput: void capRemaining(int)>($stack27);
+
+        goto label10;
+
+     label09:
+        $stack11 = this.<org.jsoup.internal.ControllableInputStream: org.jsoup.internal.SimpleBufferedInput buff>;
+
+        virtualinvoke $stack11.<org.jsoup.internal.SimpleBufferedInput: void uncap()>();
+
+     label10:
+        $stack12 = specialinvoke this.<org.jsoup.internal.ControllableInputStream: boolean expired()>();
+
+        if $stack12 == false goto label11;
+
+        $u0 = new java.net.SocketTimeoutException;
+
+        specialinvoke $u0.<java.net.SocketTimeoutException: void <init>(java.lang.String)>("Read timeout");
+
+        throw $u0;
+
+     label11:
+        read = specialinvoke this.<java.io.FilterInputStream: int read(byte[],int,int)>(b, off, len);
+
+        $i4 = (int) -1;
+
+        if read != $i4 goto label12;
+
+        $stack25 = this.<org.jsoup.internal.ControllableInputStream: int readPos>;
+
+        this.<org.jsoup.internal.ControllableInputStream: int contentLength> = $stack25;
+
+        goto label16;
+
+     label12:
+        if capped == false goto label13;
+
+        if read <= 0 goto label13;
+
+        $stack23 = this.<org.jsoup.internal.ControllableInputStream: int remaining>;
+
+        $stack24 = $stack23 - read;
+
+        this.<org.jsoup.internal.ControllableInputStream: int remaining> = $stack24;
+
+     label13:
+        $stack13 = this.<org.jsoup.internal.ControllableInputStream: int readPos>;
+
+        $stack14 = 2147483647 - $stack13;
+
+        if read <= $stack14 goto label14;
+
+        $stack16 = 2147483647;
+
+        goto label15;
+
+     label14:
+        $stack15 = this.<org.jsoup.internal.ControllableInputStream: int readPos>;
+
+        $stack16 = $stack15 + read;
+
+     label15:
+        this.<org.jsoup.internal.ControllableInputStream: int readPos> = $stack16;
+
+     label16:
+        specialinvoke this.<org.jsoup.internal.ControllableInputStream: void emitProgress()>();
+
+     label17:
+        return read;
+
+     label18:
+        $stack39 := @caughtexception;
+
+        $stack40 = specialinvoke this.<org.jsoup.internal.ControllableInputStream: boolean expired()>();
+
+        if $stack40 != 0 goto label19;
+
+        $stack41 = this.<org.jsoup.internal.ControllableInputStream: long timeout>;
+
+        $stack42 = $stack41 cmp 0L;
+
+        if $stack42 != 0 goto label20;
+
+     label19:
+        throw $stack39;
+
+     label20:
+        goto label10;
+
+        catch java.net.SocketTimeoutException from label11 to label17 with label18;
+    }

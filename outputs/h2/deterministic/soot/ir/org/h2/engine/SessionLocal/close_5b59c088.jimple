@@ -1,0 +1,96 @@
+    public void close()
+    {
+        java.lang.Throwable $stack24;
+        org.h2.engine.SessionLocal$State $stack2, $stack4;
+        org.h2.engine.SessionLocal this;
+        org.h2.util.SmallLRUCache $stack6, $stack20;
+        java.util.concurrent.atomic.AtomicReference $stack3;
+        org.h2.engine.Database $stack7, $stack8, $stack10, $stack11, $stack25;
+        java.lang.Object $stack5;
+        boolean $stack9;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        $stack3 = this.<org.h2.engine.SessionLocal: java.util.concurrent.atomic.AtomicReference state>;
+
+        $stack2 = <org.h2.engine.SessionLocal$State: org.h2.engine.SessionLocal$State CLOSED>;
+
+        $stack5 = virtualinvoke $stack3.<java.util.concurrent.atomic.AtomicReference: java.lang.Object getAndSet(java.lang.Object)>($stack2);
+
+        $stack4 = <org.h2.engine.SessionLocal$State: org.h2.engine.SessionLocal$State CLOSED>;
+
+        if $stack5 == $stack4 goto label7;
+
+     label1:
+        $stack6 = this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache>;
+
+        if $stack6 == null goto label2;
+
+        $stack20 = this.<org.h2.engine.SessionLocal: org.h2.util.SmallLRUCache queryCache>;
+
+        virtualinvoke $stack20.<org.h2.util.SmallLRUCache: void clear()>();
+
+     label2:
+        $stack7 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        virtualinvoke $stack7.<org.h2.engine.Database: void throwLastBackgroundException()>();
+
+        $stack8 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        virtualinvoke $stack8.<org.h2.engine.Database: void checkPowerOff()>();
+
+        $stack9 = virtualinvoke this.<org.h2.engine.SessionLocal: boolean hasPreparedTransaction()>();
+
+        if $stack9 == false goto label3;
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void unlockAll()>();
+
+        this.<org.h2.engine.SessionLocal: java.util.HashMap removeLobMap> = null;
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void endTransaction()>();
+
+        goto label4;
+
+     label3:
+        virtualinvoke this.<org.h2.engine.SessionLocal: void rollback()>();
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void removeTemporaryLobs(boolean)>(0);
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void cleanTempTables(boolean)>(1);
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void commit(boolean)>(1);
+
+     label4:
+        $stack10 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        virtualinvoke $stack10.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>(this);
+
+     label5:
+        $stack11 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        virtualinvoke $stack11.<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>(this);
+
+        this.<org.h2.engine.SessionLocal: org.h2.engine.Database database> = null;
+
+        this.<org.h2.engine.SessionLocal: org.h2.engine.User user> = null;
+
+        goto label7;
+
+     label6:
+        $stack24 := @caughtexception;
+
+        $stack25 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        virtualinvoke $stack25.<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>(this);
+
+        this.<org.h2.engine.SessionLocal: org.h2.engine.Database database> = null;
+
+        this.<org.h2.engine.SessionLocal: org.h2.engine.User user> = null;
+
+        throw $stack24;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label5 with label6;
+    }

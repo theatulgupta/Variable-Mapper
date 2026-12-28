@@ -1,0 +1,120 @@
+    private org.h2.api.Trigger loadFromSource()
+    {
+        java.lang.Throwable $stack23;
+        java.lang.IllegalStateException $u0;
+        java.lang.Object[] $stack14;
+        java.lang.String[] $stack26;
+        org.h2.message.DbException $stack28, $stack29;
+        org.h2.api.Trigger $stack17, $stack22;
+        org.h2.engine.Database $stack6;
+        org.h2.schema.TriggerObject this;
+        int $stack13, $i0;
+        java.lang.String $stack8, fullClassName, $stack9, $stack10, $stack27;
+        java.lang.reflect.Method m;
+        boolean $stack11;
+        java.lang.Class[] $stack12;
+        java.lang.Exception $stack25;
+        javax.script.CompiledScript $stack19;
+        java.lang.Object $stack15, $stack20;
+        org.h2.util.SourceCompiler compiler;
+
+        this := @this: org.h2.schema.TriggerObject;
+
+        $stack6 = this.<org.h2.schema.TriggerObject: org.h2.engine.Database database>;
+
+        compiler = virtualinvoke $stack6.<org.h2.engine.Database: org.h2.util.SourceCompiler getCompiler()>();
+
+        entermonitor compiler;
+
+     label01:
+        $stack8 = virtualinvoke this.<org.h2.schema.TriggerObject: java.lang.String getName()>();
+
+        fullClassName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack8) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("org.h2.dynamic.trigger.\u0001");
+
+        $stack9 = this.<org.h2.schema.TriggerObject: java.lang.String triggerSource>;
+
+        virtualinvoke compiler.<org.h2.util.SourceCompiler: void setSource(java.lang.String,java.lang.String)>(fullClassName, $stack9);
+
+     label02:
+        $stack10 = this.<org.h2.schema.TriggerObject: java.lang.String triggerSource>;
+
+        $stack11 = staticinvoke <org.h2.util.SourceCompiler: boolean isJavaxScriptSource(java.lang.String)>($stack10);
+
+        if $stack11 == false goto label05;
+
+        $stack19 = virtualinvoke compiler.<org.h2.util.SourceCompiler: javax.script.CompiledScript getCompiledScript(java.lang.String)>(fullClassName);
+
+        $stack20 = virtualinvoke $stack19.<javax.script.CompiledScript: java.lang.Object eval()>();
+
+        $stack22 = (org.h2.api.Trigger) $stack20;
+
+     label03:
+        exitmonitor compiler;
+
+     label04:
+        return $stack22;
+
+     label05:
+        m = virtualinvoke compiler.<org.h2.util.SourceCompiler: java.lang.reflect.Method getMethod(java.lang.String)>(fullClassName);
+
+        $stack12 = virtualinvoke m.<java.lang.reflect.Method: java.lang.Class[] getParameterTypes()>();
+
+        $stack13 = lengthof $stack12;
+
+        if $stack13 <= 0 goto label06;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>("No parameters are allowed for a trigger");
+
+        throw $u0;
+
+     label06:
+        $stack14 = newarray (java.lang.Object)[0];
+
+        $stack15 = virtualinvoke m.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(null, $stack14);
+
+        $stack17 = (org.h2.api.Trigger) $stack15;
+
+     label07:
+        exitmonitor compiler;
+
+     label08:
+        return $stack17;
+
+     label09:
+        $stack29 := @caughtexception;
+
+        throw $stack29;
+
+     label10:
+        $stack25 := @caughtexception;
+
+        $stack26 = newarray (java.lang.String)[1];
+
+        $stack27 = this.<org.h2.schema.TriggerObject: java.lang.String triggerSource>;
+
+        $stack26[0] = $stack27;
+
+        $i0 = (int) 42000;
+
+        $stack28 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>($i0, $stack25, $stack26);
+
+        throw $stack28;
+
+     label11:
+        $stack23 := @caughtexception;
+
+        exitmonitor compiler;
+
+     label12:
+        throw $stack23;
+
+        catch org.h2.message.DbException from label02 to label03 with label09;
+        catch org.h2.message.DbException from label05 to label07 with label09;
+        catch java.lang.Exception from label02 to label03 with label10;
+        catch java.lang.Exception from label05 to label07 with label10;
+        catch java.lang.Throwable from label01 to label04 with label11;
+        catch java.lang.Throwable from label05 to label08 with label11;
+        catch java.lang.Throwable from label09 to label12 with label11;
+    }

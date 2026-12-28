@@ -1,0 +1,65 @@
+    private void reLock() throws java.io.IOException
+    {
+        long $stack10, $stack11;
+        java.io.IOException $stack13, $stack14;
+        java.nio.channels.FileLock $stack4, $stack19;
+        org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry $stack2, $stack3, $stack5, $stack7, $stack8, $stack12;
+        org.h2.store.fs.retry.FileRetryOnInterrupt this;
+        java.nio.channels.FileChannel $stack6;
+        boolean $stack9;
+
+        this := @this: org.h2.store.fs.retry.FileRetryOnInterrupt;
+
+        $stack2 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry lock>;
+
+        if $stack2 != null goto label1;
+
+        return;
+
+     label1:
+        $stack3 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry lock>;
+
+        $stack4 = $stack3.<org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry: java.nio.channels.FileLock base>;
+
+        virtualinvoke $stack4.<java.nio.channels.FileLock: void release()>();
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack14 := @caughtexception;
+
+     label4:
+        $stack6 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: java.nio.channels.FileChannel channel>;
+
+        $stack5 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry lock>;
+
+        $stack11 = virtualinvoke $stack5.<org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry: long position()>();
+
+        $stack7 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry lock>;
+
+        $stack10 = virtualinvoke $stack7.<org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry: long size()>();
+
+        $stack8 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry lock>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry: boolean isShared()>();
+
+        $stack19 = virtualinvoke $stack6.<java.nio.channels.FileChannel: java.nio.channels.FileLock tryLock(long,long,boolean)>($stack11, $stack10, $stack9);
+
+        if $stack19 != null goto label5;
+
+        $stack13 = new java.io.IOException;
+
+        specialinvoke $stack13.<java.io.IOException: void <init>(java.lang.String)>("Re-locking failed");
+
+        throw $stack13;
+
+     label5:
+        $stack12 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry lock>;
+
+        $stack12.<org.h2.store.fs.retry.FileRetryOnInterrupt$FileLockRetry: java.nio.channels.FileLock base> = $stack19;
+
+        return;
+
+        catch java.io.IOException from label1 to label2 with label3;
+    }

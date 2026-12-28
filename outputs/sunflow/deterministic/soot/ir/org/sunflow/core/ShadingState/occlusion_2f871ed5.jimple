@@ -1,0 +1,123 @@
+    public final org.sunflow.image.Color occlusion(int, float, org.sunflow.image.Color, org.sunflow.image.Color)
+    {
+        org.sunflow.core.ShadingState this;
+        org.sunflow.math.Point3 $stack39;
+        org.sunflow.image.Color result, $stack21, bright, dark, $stack40, $stack41;
+        float $stack19, $stack20, xi, xj, phi, cosPhi, sinPhi, sinTheta, $stack32, cosTheta, $stack35, $stack36, maxDist;
+        org.sunflow.core.Ray $stack38;
+        org.sunflow.math.OrthoNormalBasis onb;
+        int samples, i;
+        double $stack22, $stack23, $stack24, $stack25, $stack26, $stack27, $stack28, $stack29, $stack30, $stack31, $stack33, $stack34;
+        org.sunflow.math.Vector3 $stack17, $stack18;
+
+        this := @this: org.sunflow.core.ShadingState;
+
+        samples := @parameter0: int;
+
+        maxDist := @parameter1: float;
+
+        bright := @parameter2: org.sunflow.image.Color;
+
+        dark := @parameter3: org.sunflow.image.Color;
+
+        $stack17 = this.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 n>;
+
+        if $stack17 != null goto label1;
+
+        return bright;
+
+     label1:
+        virtualinvoke this.<org.sunflow.core.ShadingState: void faceforward()>();
+
+        onb = virtualinvoke this.<org.sunflow.core.ShadingState: org.sunflow.math.OrthoNormalBasis getBasis()>();
+
+        $stack18 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack18.<org.sunflow.math.Vector3: void <init>()>();
+
+        result = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color black()>();
+
+        i = 0;
+
+     label2:
+        if i >= samples goto label3;
+
+        $stack22 = virtualinvoke this.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 0, samples);
+
+        xi = (float) $stack22;
+
+        $stack23 = virtualinvoke this.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 1, samples);
+
+        xj = (float) $stack23;
+
+        $stack24 = (double) xi;
+
+        $stack25 = 6.283185307179586 * $stack24;
+
+        phi = (float) $stack25;
+
+        $stack26 = (double) phi;
+
+        $stack27 = staticinvoke <java.lang.Math: double cos(double)>($stack26);
+
+        cosPhi = (float) $stack27;
+
+        $stack28 = (double) phi;
+
+        $stack29 = staticinvoke <java.lang.Math: double sin(double)>($stack28);
+
+        sinPhi = (float) $stack29;
+
+        $stack30 = (double) xj;
+
+        $stack31 = staticinvoke <java.lang.Math: double sqrt(double)>($stack30);
+
+        sinTheta = (float) $stack31;
+
+        $stack32 = 1.0F - xj;
+
+        $stack33 = (double) $stack32;
+
+        $stack34 = staticinvoke <java.lang.Math: double sqrt(double)>($stack33);
+
+        cosTheta = (float) $stack34;
+
+        $stack35 = cosPhi * sinTheta;
+
+        $stack18.<org.sunflow.math.Vector3: float x> = $stack35;
+
+        $stack36 = sinPhi * sinTheta;
+
+        $stack18.<org.sunflow.math.Vector3: float y> = $stack36;
+
+        $stack18.<org.sunflow.math.Vector3: float z> = cosTheta;
+
+        virtualinvoke onb.<org.sunflow.math.OrthoNormalBasis: org.sunflow.math.Vector3 transform(org.sunflow.math.Vector3)>($stack18);
+
+        $stack38 = new org.sunflow.core.Ray;
+
+        $stack39 = this.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 p>;
+
+        specialinvoke $stack38.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack39, $stack18);
+
+        virtualinvoke $stack38.<org.sunflow.core.Ray: void setMax(float)>(maxDist);
+
+        $stack40 = virtualinvoke this.<org.sunflow.core.ShadingState: org.sunflow.image.Color traceShadow(org.sunflow.core.Ray)>($stack38);
+
+        $stack41 = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color blend(org.sunflow.image.Color,org.sunflow.image.Color,org.sunflow.image.Color)>(bright, dark, $stack40);
+
+        virtualinvoke result.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>($stack41);
+
+        i = i + 1;
+
+        goto label2;
+
+     label3:
+        $stack19 = (float) samples;
+
+        $stack20 = 1.0F / $stack19;
+
+        $stack21 = virtualinvoke result.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack20);
+
+        return $stack21;
+    }

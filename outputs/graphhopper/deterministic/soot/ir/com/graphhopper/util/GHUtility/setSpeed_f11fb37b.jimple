@@ -1,0 +1,116 @@
+    public static void setSpeed(double, double, com.graphhopper.routing.ev.BooleanEncodedValue, com.graphhopper.routing.ev.DecimalEncodedValue, java.util.Collection)
+    {
+        byte $stack9, $stack12, $stack16, $stack17, $stack21, $stack18;
+        com.graphhopper.routing.ev.DecimalEncodedValue speedEnc;
+        int $i0, $i1, $i2, $i3, $i4;
+        java.lang.String $stack11, $stack27, $stack28;
+        double fwdSpeed, bwdSpeed;
+        boolean $stack13, $stack22, $stack29;
+        java.util.Iterator l7;
+        com.graphhopper.util.EdgeIteratorState edge;
+        java.util.Collection edges;
+        com.graphhopper.routing.ev.BooleanEncodedValue accessEnc;
+        java.lang.IllegalArgumentException $u0, $u1;
+        java.lang.Object $stack14;
+
+        fwdSpeed := @parameter0: double;
+
+        bwdSpeed := @parameter1: double;
+
+        accessEnc := @parameter2: com.graphhopper.routing.ev.BooleanEncodedValue;
+
+        speedEnc := @parameter3: com.graphhopper.routing.ev.DecimalEncodedValue;
+
+        edges := @parameter4: java.util.Collection;
+
+        $stack9 = fwdSpeed cmpg 0.0;
+
+        $i0 = (int) $stack9;
+
+        if $i0 < 0 goto label1;
+
+        $stack12 = bwdSpeed cmpg 0.0;
+
+        $i1 = (int) $stack12;
+
+        if $i1 >= 0 goto label2;
+
+     label1:
+        $u0 = new java.lang.IllegalArgumentException;
+
+        $stack11 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (double,double)>(fwdSpeed, bwdSpeed) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Speed must be positive but wasn\'t! fwdSpeed:\u0001, bwdSpeed:\u0001");
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack11);
+
+        throw $u0;
+
+     label2:
+        l7 = interfaceinvoke edges.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label3:
+        $stack13 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack13 == false goto label9;
+
+        $stack14 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        edge = (com.graphhopper.util.EdgeIteratorState) $stack14;
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.DecimalEncodedValue,double)>(speedEnc, fwdSpeed);
+
+        $stack16 = fwdSpeed cmpl 0.0;
+
+        $i2 = (int) $stack16;
+
+        if $i2 <= 0 goto label4;
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.BooleanEncodedValue,boolean)>(accessEnc, 1);
+
+     label4:
+        $stack17 = bwdSpeed cmpl 0.0;
+
+        $i3 = (int) $stack17;
+
+        if $i3 <= 0 goto label7;
+
+        $stack21 = fwdSpeed cmpl bwdSpeed;
+
+        if $stack21 != 0 goto label5;
+
+        $stack29 = interfaceinvoke speedEnc.<com.graphhopper.routing.ev.DecimalEncodedValue: boolean isStoreTwoDirections()>();
+
+        if $stack29 == false goto label7;
+
+     label5:
+        $stack22 = interfaceinvoke speedEnc.<com.graphhopper.routing.ev.DecimalEncodedValue: boolean isStoreTwoDirections()>();
+
+        if $stack22 != 0 goto label6;
+
+        $u1 = new java.lang.IllegalArgumentException;
+
+        $stack27 = interfaceinvoke speedEnc.<com.graphhopper.routing.ev.DecimalEncodedValue: java.lang.String getName()>();
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double,double)>($stack27, fwdSpeed, bwdSpeed) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("EncodedValue \u0001 supports only one direction but two different speeds were specified \u0001 \u0001");
+
+        specialinvoke $u1.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack28);
+
+        throw $u1;
+
+     label6:
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setReverse(com.graphhopper.routing.ev.DecimalEncodedValue,double)>(speedEnc, bwdSpeed);
+
+     label7:
+        $stack18 = bwdSpeed cmpl 0.0;
+
+        $i4 = (int) $stack18;
+
+        if $i4 <= 0 goto label8;
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setReverse(com.graphhopper.routing.ev.BooleanEncodedValue,boolean)>(accessEnc, 1);
+
+     label8:
+        goto label3;
+
+     label9:
+        return;
+    }

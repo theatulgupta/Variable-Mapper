@@ -1,0 +1,122 @@
+    public void run()
+    {
+        java.lang.Throwable $stack30;
+        java.net.Socket s;
+        long $stack17, $stack18, $stack14;
+        java.net.ServerSocket $stack6;
+        byte $stack19;
+        org.h2.store.FileLock this;
+        int $stack13;
+        java.lang.String $stack9, $stack10, $stack16;
+        boolean $stack11, $stack3;
+        org.h2.message.Trace $stack4, $stack8, $stack23, $stack27, $stack29;
+        java.lang.Exception $stack22, $stack26, $stack28;
+
+        this := @this: org.h2.store.FileLock;
+
+     label01:
+        $stack3 = this.<org.h2.store.FileLock: boolean locked>;
+
+        if $stack3 == false goto label08;
+
+        $stack9 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        if $stack9 == null goto label08;
+
+     label02:
+        $stack10 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack11 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>($stack10);
+
+        if $stack11 == false goto label03;
+
+        $stack16 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack18 = staticinvoke <org.h2.store.FileLock: long aggressiveLastModified(java.lang.String)>($stack16);
+
+        $stack17 = this.<org.h2.store.FileLock: long lastWrite>;
+
+        $stack19 = $stack18 cmp $stack17;
+
+        if $stack19 == false goto label04;
+
+     label03:
+        virtualinvoke this.<org.h2.store.FileLock: java.util.Properties save()>();
+
+     label04:
+        $stack13 = this.<org.h2.store.FileLock: int sleep>;
+
+        $stack14 = (long) $stack13;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>($stack14);
+
+     label05:
+        goto label01;
+
+     label06:
+        $stack30 := @caughtexception;
+
+        goto label01;
+
+     label07:
+        $stack28 := @caughtexception;
+
+        $stack29 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack29.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack28, "watchdog");
+
+        goto label01;
+
+     label08:
+        $stack6 = this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket>;
+
+        if $stack6 != null goto label09;
+
+        goto label13;
+
+     label09:
+        $stack4 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack4.<org.h2.message.Trace: void debug(java.lang.String)>("watchdog accept");
+
+        s = virtualinvoke $stack6.<java.net.ServerSocket: java.net.Socket accept()>();
+
+        virtualinvoke s.<java.net.Socket: void close()>();
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack26 := @caughtexception;
+
+        $stack27 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack27.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack26, "watchdog");
+
+     label12:
+        goto label08;
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack22 := @caughtexception;
+
+        $stack23 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack23.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack22, "watchdog");
+
+     label15:
+        $stack8 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack8.<org.h2.message.Trace: void debug(java.lang.String)>("watchdog end");
+
+        return;
+
+        catch java.lang.OutOfMemoryError from label02 to label05 with label06;
+        catch java.lang.NullPointerException from label02 to label05 with label06;
+        catch java.lang.InterruptedException from label02 to label05 with label06;
+        catch java.lang.Exception from label02 to label05 with label07;
+        catch java.lang.Exception from label09 to label10 with label11;
+        catch java.lang.Exception from label01 to label13 with label14;
+    }

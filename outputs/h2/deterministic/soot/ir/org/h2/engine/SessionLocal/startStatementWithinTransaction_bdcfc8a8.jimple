@@ -1,0 +1,177 @@
+    public void startStatementWithinTransaction(org.h2.command.Command)
+    {
+        org.h2.engine.DbObject schema#9, dependency#12;
+        org.h2.mvstore.tx.Transaction transaction;
+        org.h2.schema.Schema schema;
+        org.h2.mvstore.db.MVTable $stack28, $stack33, $stack47;
+        int[] $stack15;
+        org.h2.engine.Database $stack37, $stack10;
+        org.h2.command.Command command;
+        boolean $stack20, $stack26, $stack31, $stack34, $stack39, $stack42, $stack45, $stack29;
+        java.util.Collection $stack38, $stack41;
+        java.util.Set dependencies;
+        org.h2.engine.SessionLocal this;
+        long $stack11;
+        java.util.HashSet $stack9, $stack19;
+        int $stack17, $stack18;
+        org.h2.table.Table table;
+        java.util.Iterator $stack36, processed, dependency, schema#11;
+        org.h2.engine.IsolationLevel $stack16;
+        java.lang.Object $stack25, $stack30, $stack40, $stack44;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        command := @parameter0: org.h2.command.Command;
+
+        transaction = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.mvstore.tx.Transaction getTransaction()>();
+
+        if transaction == null goto label15;
+
+        $stack9 = new java.util.HashSet;
+
+        specialinvoke $stack9.<java.util.HashSet: void <init>()>();
+
+        if command == null goto label14;
+
+        dependencies = virtualinvoke command.<org.h2.command.Command: java.util.Set getDependencies()>();
+
+        $stack15 = <org.h2.engine.SessionLocal$1: int[] $SwitchMap$org$h2$engine$IsolationLevel>;
+
+        $stack16 = virtualinvoke transaction.<org.h2.mvstore.tx.Transaction: org.h2.engine.IsolationLevel getIsolationLevel()>();
+
+        $stack17 = virtualinvoke $stack16.<org.h2.engine.IsolationLevel: int ordinal()>();
+
+        $stack18 = $stack15[$stack17];
+
+        tableswitch($stack18)
+        {
+            case 1: goto label01;
+            case 2: goto label01;
+            case 3: goto label07;
+            case 4: goto label07;
+            case 5: goto label11;
+            default: goto label14;
+        };
+
+     label01:
+        $stack34 = virtualinvoke transaction.<org.h2.mvstore.tx.Transaction: boolean hasStatementDependencies()>();
+
+        if $stack34 != 0 goto label07;
+
+        $stack37 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack38 = virtualinvoke $stack37.<org.h2.engine.Database: java.util.Collection getAllSchemasNoMeta()>();
+
+        processed = interfaceinvoke $stack38.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label02:
+        $stack39 = interfaceinvoke processed.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack39 == false goto label06;
+
+        $stack40 = interfaceinvoke processed.<java.util.Iterator: java.lang.Object next()>();
+
+        schema = (org.h2.schema.Schema) $stack40;
+
+        $stack41 = virtualinvoke schema.<org.h2.schema.Schema: java.util.Collection getAllTablesAndViews(org.h2.engine.SessionLocal)>(null);
+
+        dependency = interfaceinvoke $stack41.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label03:
+        $stack42 = interfaceinvoke dependency.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack42 == false goto label05;
+
+        $stack44 = interfaceinvoke dependency.<java.util.Iterator: java.lang.Object next()>();
+
+        table = (org.h2.table.Table) $stack44;
+
+        $stack45 = table instanceof org.h2.mvstore.db.MVTable;
+
+        if $stack45 == false goto label04;
+
+        $stack47 = (org.h2.mvstore.db.MVTable) table;
+
+        staticinvoke <org.h2.engine.SessionLocal: void addTableToDependencies(org.h2.mvstore.db.MVTable,java.util.HashSet)>($stack47, $stack9);
+
+     label04:
+        goto label03;
+
+     label05:
+        goto label02;
+
+     label06:
+        goto label14;
+
+     label07:
+        $stack36 = interfaceinvoke dependencies.<java.util.Set: java.util.Iterator iterator()>();
+
+     label08:
+        $stack29 = interfaceinvoke $stack36.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack29 == false goto label10;
+
+        $stack30 = interfaceinvoke $stack36.<java.util.Iterator: java.lang.Object next()>();
+
+        schema#9 = (org.h2.engine.DbObject) $stack30;
+
+        $stack31 = schema#9 instanceof org.h2.mvstore.db.MVTable;
+
+        if $stack31 == false goto label09;
+
+        $stack33 = (org.h2.mvstore.db.MVTable) schema#9;
+
+        staticinvoke <org.h2.engine.SessionLocal: void addTableToDependencies(org.h2.mvstore.db.MVTable,java.util.HashSet)>($stack33, $stack9);
+
+     label09:
+        goto label08;
+
+     label10:
+        goto label14;
+
+     label11:
+        $stack19 = new java.util.HashSet;
+
+        specialinvoke $stack19.<java.util.HashSet: void <init>()>();
+
+        schema#11 = interfaceinvoke dependencies.<java.util.Set: java.util.Iterator iterator()>();
+
+     label12:
+        $stack20 = interfaceinvoke schema#11.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack20 == false goto label14;
+
+        $stack25 = interfaceinvoke schema#11.<java.util.Iterator: java.lang.Object next()>();
+
+        dependency#12 = (org.h2.engine.DbObject) $stack25;
+
+        $stack26 = dependency#12 instanceof org.h2.mvstore.db.MVTable;
+
+        if $stack26 == false goto label13;
+
+        $stack28 = (org.h2.mvstore.db.MVTable) dependency#12;
+
+        staticinvoke <org.h2.engine.SessionLocal: void addTableToDependencies(org.h2.mvstore.db.MVTable,java.util.HashSet,java.util.HashSet)>($stack28, $stack9, $stack19);
+
+     label13:
+        goto label12;
+
+     label14:
+        $stack10 = this.<org.h2.engine.SessionLocal: org.h2.engine.Database database>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.engine.Database: long getModificationDataId()>();
+
+        this.<org.h2.engine.SessionLocal: long statementModificationDataId> = $stack11;
+
+        virtualinvoke transaction.<org.h2.mvstore.tx.Transaction: void markStatementStart(java.util.HashSet)>($stack9);
+
+     label15:
+        this.<org.h2.engine.SessionLocal: long startStatement> = -1L;
+
+        if command == null goto label16;
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void setCurrentCommand(org.h2.command.Command)>(command);
+
+     label16:
+        return;
+    }

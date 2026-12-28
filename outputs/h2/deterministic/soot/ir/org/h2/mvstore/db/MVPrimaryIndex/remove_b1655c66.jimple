@@ -1,0 +1,102 @@
+    public void remove(org.h2.engine.SessionLocal, org.h2.result.Row)
+    {
+        org.h2.mvstore.tx.TransactionMap $stack20;
+        org.h2.mvstore.db.MVPrimaryIndex this;
+        long $stack8, $stack13;
+        org.h2.message.DbException $stack17, $stack31;
+        org.h2.mvstore.db.MVTable $stack6, $stack30;
+        java.lang.Long $stack9;
+        org.h2.result.Row row, $stack23;
+        int i, len;
+        java.lang.String $stack16;
+        org.h2.value.ValueLob $stack28;
+        org.h2.value.Value v;
+        boolean $stack7, $stack25;
+        org.h2.engine.SessionLocal session;
+        org.h2.mvstore.MVStoreException $stack29;
+        java.lang.Object $stack10;
+        java.lang.StringBuilder $stack11, $stack12, $stack14;
+
+        this := @this: org.h2.mvstore.db.MVPrimaryIndex;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        row := @parameter1: org.h2.result.Row;
+
+        $stack6 = this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.db.MVTable mvTable>;
+
+        $stack7 = virtualinvoke $stack6.<org.h2.mvstore.db.MVTable: boolean getContainsLargeObject()>();
+
+        if $stack7 == false goto label3;
+
+        i = 0;
+
+        len = virtualinvoke row.<org.h2.result.Row: int getColumnCount()>();
+
+     label1:
+        if i >= len goto label3;
+
+        v = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i);
+
+        $stack25 = v instanceof org.h2.value.ValueLob;
+
+        if $stack25 == false goto label2;
+
+        $stack28 = (org.h2.value.ValueLob) v;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void removeAtCommit(org.h2.value.ValueLob)>($stack28);
+
+     label2:
+        i = i + 1;
+
+        goto label1;
+
+     label3:
+        $stack20 = virtualinvoke this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.tx.TransactionMap getMap(org.h2.engine.SessionLocal)>(session);
+
+     label4:
+        $stack8 = virtualinvoke row.<org.h2.result.Row: long getKey()>();
+
+        $stack9 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack8);
+
+        $stack10 = virtualinvoke $stack20.<org.h2.mvstore.tx.TransactionMap: java.lang.Object remove(java.lang.Object)>($stack9);
+
+        $stack23 = (org.h2.result.Row) $stack10;
+
+        if $stack23 != null goto label5;
+
+        $stack11 = new java.lang.StringBuilder;
+
+        specialinvoke $stack11.<java.lang.StringBuilder: void <init>()>();
+
+        $stack12 = virtualinvoke this.<org.h2.mvstore.db.MVPrimaryIndex: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack11, 3);
+
+        $stack14 = virtualinvoke $stack12.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": ");
+
+        $stack13 = virtualinvoke row.<org.h2.result.Row: long getKey()>();
+
+        virtualinvoke $stack14.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack13);
+
+        $stack16 = virtualinvoke $stack11.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack17 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90112, $stack16);
+
+        throw $stack17;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack29 := @caughtexception;
+
+        $stack30 = this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.db.MVTable mvTable>;
+
+        $stack31 = virtualinvoke $stack30.<org.h2.mvstore.db.MVTable: org.h2.message.DbException convertException(org.h2.mvstore.MVStoreException)>($stack29);
+
+        throw $stack31;
+
+     label7:
+        return;
+
+        catch org.h2.mvstore.MVStoreException from label4 to label5 with label6;
+    }

@@ -1,0 +1,71 @@
+    private static int parseTimeZone(org.h2.value.Value, long, long, int, boolean)
+    {
+        long dateValue, timeNanos, $stack13;
+        org.h2.message.DbException $stack21, $stack24;
+        org.h2.util.TimeZoneProvider timeZone;
+        int $stack9, $stack11, offsetSeconds, $stack14;
+        java.lang.String $stack12, $stack20, $stack23;
+        org.h2.value.Value b;
+        boolean $stack10, allowTimeZoneName, $stack15;
+        java.lang.RuntimeException $stack22;
+
+        b := @parameter0: org.h2.value.Value;
+
+        dateValue := @parameter1: long;
+
+        timeNanos := @parameter2: long;
+
+        offsetSeconds := @parameter3: int;
+
+        allowTimeZoneName := @parameter4: boolean;
+
+        $stack9 = virtualinvoke b.<org.h2.value.Value: int getValueType()>();
+
+        $stack10 = staticinvoke <org.h2.value.DataType: boolean isCharacterStringType(int)>($stack9);
+
+        if $stack10 == false goto label6;
+
+     label1:
+        $stack12 = virtualinvoke b.<org.h2.value.Value: java.lang.String getString()>();
+
+        timeZone = staticinvoke <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider ofId(java.lang.String)>($stack12);
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack22 := @caughtexception;
+
+        $stack23 = virtualinvoke b.<org.h2.value.Value: java.lang.String getTraceSQL()>();
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("time zone", $stack23);
+
+        throw $stack24;
+
+     label4:
+        if allowTimeZoneName != 0 goto label5;
+
+        $stack15 = virtualinvoke timeZone.<org.h2.util.TimeZoneProvider: boolean hasFixedOffset()>();
+
+        if $stack15 != 0 goto label5;
+
+        $stack20 = virtualinvoke b.<org.h2.value.Value: java.lang.String getTraceSQL()>();
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("time zone", $stack20);
+
+        throw $stack21;
+
+     label5:
+        $stack13 = staticinvoke <org.h2.util.DateTimeUtils: long getEpochSeconds(long,long,int)>(dateValue, timeNanos, offsetSeconds);
+
+        $stack14 = virtualinvoke timeZone.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>($stack13);
+
+        return $stack14;
+
+     label6:
+        $stack11 = staticinvoke <org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>(b);
+
+        return $stack11;
+
+        catch java.lang.RuntimeException from label1 to label2 with label3;
+    }

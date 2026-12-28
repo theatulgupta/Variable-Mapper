@@ -1,0 +1,72 @@
+    public void handleWayTags(int, com.graphhopper.routing.ev.EdgeIntAccess, com.graphhopper.reader.ReaderWay, com.graphhopper.storage.IntsRef)
+    {
+        com.graphhopper.routing.util.parsers.OSMMaxWeightParser this;
+        com.graphhopper.reader.ReaderWay way;
+        com.graphhopper.routing.ev.DecimalEncodedValue $stack11, $stack20;
+        int edgeId, $stack18;
+        java.lang.String restriction, value;
+        com.graphhopper.routing.ev.EdgeIntAccess edgeIntAccess;
+        com.graphhopper.storage.IntsRef relationFlags;
+        boolean $stack13, $stack16, $stack19;
+        double dec;
+        java.util.Iterator l5;
+        java.util.List $stack10, $stack12;
+        java.lang.Object $stack14, $stack15;
+
+        this := @this: com.graphhopper.routing.util.parsers.OSMMaxWeightParser;
+
+        edgeId := @parameter0: int;
+
+        edgeIntAccess := @parameter1: com.graphhopper.routing.ev.EdgeIntAccess;
+
+        way := @parameter2: com.graphhopper.reader.ReaderWay;
+
+        relationFlags := @parameter3: com.graphhopper.storage.IntsRef;
+
+        $stack11 = this.<com.graphhopper.routing.util.parsers.OSMMaxWeightParser: com.graphhopper.routing.ev.DecimalEncodedValue weightEncoder>;
+
+        $stack10 = <com.graphhopper.routing.util.parsers.OSMMaxWeightParser: java.util.List MAX_WEIGHT_TAGS>;
+
+        staticinvoke <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: void extractTons(int,com.graphhopper.routing.ev.EdgeIntAccess,com.graphhopper.reader.ReaderWay,com.graphhopper.routing.ev.DecimalEncodedValue,java.util.List)>(edgeId, edgeIntAccess, way, $stack11, $stack10);
+
+        $stack12 = <com.graphhopper.routing.util.parsers.OSMMaxWeightParser: java.util.List HGV_RESTRICTIONS>;
+
+        l5 = interfaceinvoke $stack12.<java.util.List: java.util.Iterator iterator()>();
+
+     label1:
+        $stack13 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack13 == false goto label3;
+
+        $stack14 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        restriction = (java.lang.String) $stack14;
+
+        $stack15 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.Object getTag(java.lang.String,java.lang.Object)>(restriction, "");
+
+        value = (java.lang.String) $stack15;
+
+        $stack16 = virtualinvoke value.<java.lang.String: boolean startsWith(java.lang.String)>("no");
+
+        if $stack16 == false goto label2;
+
+        $stack18 = virtualinvoke value.<java.lang.String: int indexOf(java.lang.String)>("@");
+
+        if $stack18 >= 6 goto label2;
+
+        dec = staticinvoke <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: double conditionalWeightToTons(java.lang.String)>(value);
+
+        $stack19 = staticinvoke <java.lang.Double: boolean isNaN(double)>(dec);
+
+        if $stack19 != 0 goto label2;
+
+        $stack20 = this.<com.graphhopper.routing.util.parsers.OSMMaxWeightParser: com.graphhopper.routing.ev.DecimalEncodedValue weightEncoder>;
+
+        interfaceinvoke $stack20.<com.graphhopper.routing.ev.DecimalEncodedValue: void setDecimal(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(0, edgeId, edgeIntAccess, dec);
+
+     label2:
+        goto label1;
+
+     label3:
+        return;
+    }

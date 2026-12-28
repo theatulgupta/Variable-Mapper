@@ -1,0 +1,64 @@
+    org.h2.value.ValueClob convertPrecision(long)
+    {
+        org.h2.value.ValueClob this, lob;
+        org.h2.value.lob.LobData $stack8;
+        long precision, $stack6;
+        java.io.IOException $stack14;
+        org.h2.message.DbException $stack15;
+        java.io.Reader $stack10, $stack12;
+        byte $stack7;
+        org.h2.store.DataHandler handler;
+        int $stack9, $i0;
+        java.lang.String $stack11;
+
+        this := @this: org.h2.value.ValueClob;
+
+        precision := @parameter0: long;
+
+        $stack6 = this.<org.h2.value.ValueClob: long charLength>;
+
+        $stack7 = $stack6 cmp precision;
+
+        $i0 = (int) $stack7;
+
+        if $i0 > 0 goto label1;
+
+        return this;
+
+     label1:
+        $stack8 = this.<org.h2.value.ValueClob: org.h2.value.lob.LobData lobData>;
+
+        handler = virtualinvoke $stack8.<org.h2.value.lob.LobData: org.h2.store.DataHandler getDataHandler()>();
+
+        if handler == null goto label2;
+
+        $stack12 = virtualinvoke this.<org.h2.value.ValueClob: java.io.Reader getReader()>();
+
+        lob = staticinvoke <org.h2.value.ValueClob: org.h2.value.ValueClob createTempClob(java.io.Reader,long,org.h2.store.DataHandler)>($stack12, precision, handler);
+
+        goto label5;
+
+     label2:
+        $stack10 = virtualinvoke this.<org.h2.value.ValueClob: java.io.Reader getReader()>();
+
+        $stack9 = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>(precision);
+
+        $stack11 = staticinvoke <org.h2.util.IOUtils: java.lang.String readStringAndClose(java.io.Reader,int)>($stack10, $stack9);
+
+        lob = staticinvoke <org.h2.value.ValueClob: org.h2.value.ValueClob createSmall(java.lang.String)>($stack11);
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack14 := @caughtexception;
+
+        $stack15 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack14, null);
+
+        throw $stack15;
+
+     label5:
+        return lob;
+
+        catch java.io.IOException from label2 to label3 with label4;
+    }

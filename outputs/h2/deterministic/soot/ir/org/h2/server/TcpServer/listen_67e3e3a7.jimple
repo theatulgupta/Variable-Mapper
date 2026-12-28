@@ -1,0 +1,104 @@
+    public void listen()
+    {
+        java.net.Socket s;
+        org.h2.server.TcpServerThread $stack15;
+        java.net.ServerSocket $stack9, $stack10, $stack11;
+        java.lang.Thread $stack6, $stack7, $stack19, thread;
+        int $stack13, $stack14;
+        java.lang.String threadName, $stack21;
+        boolean $stack8, $stack18, $stack20, $stack30;
+        org.h2.server.TcpServer this;
+        java.util.Set $stack16;
+        java.lang.Exception $stack29;
+
+        this := @this: org.h2.server.TcpServer;
+
+        $stack6 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        this.<org.h2.server.TcpServer: java.lang.Thread listenerThread> = $stack6;
+
+        $stack7 = this.<org.h2.server.TcpServer: java.lang.Thread listenerThread>;
+
+        threadName = virtualinvoke $stack7.<java.lang.Thread: java.lang.String getName()>();
+
+     label1:
+        $stack8 = this.<org.h2.server.TcpServer: boolean stop>;
+
+        if $stack8 != 0 goto label4;
+
+        $stack11 = this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket>;
+
+        s = virtualinvoke $stack11.<java.net.ServerSocket: java.net.Socket accept()>();
+
+        staticinvoke <org.h2.util.Utils10: boolean setTcpQuickack(java.net.Socket,boolean)>(s, 1);
+
+        $stack13 = this.<org.h2.server.TcpServer: int nextThreadId>;
+
+        $stack14 = $stack13 + 1;
+
+        this.<org.h2.server.TcpServer: int nextThreadId> = $stack14;
+
+        $stack15 = new org.h2.server.TcpServerThread;
+
+        specialinvoke $stack15.<org.h2.server.TcpServerThread: void <init>(java.net.Socket,org.h2.server.TcpServer,int)>(s, this, $stack13);
+
+        $stack16 = this.<org.h2.server.TcpServer: java.util.Set running>;
+
+        interfaceinvoke $stack16.<java.util.Set: boolean add(java.lang.Object)>($stack15);
+
+        $stack18 = this.<org.h2.server.TcpServer: boolean virtualThreads>;
+
+        if $stack18 == false goto label2;
+
+        thread = staticinvoke <org.h2.util.Utils21: java.lang.Thread newVirtualThread(java.lang.Runnable)>($stack15);
+
+        goto label3;
+
+     label2:
+        $stack19 = new java.lang.Thread;
+
+        specialinvoke $stack19.<java.lang.Thread: void <init>(java.lang.Runnable)>($stack15);
+
+        thread = $stack19;
+
+        $stack20 = this.<org.h2.server.TcpServer: boolean isDaemon>;
+
+        virtualinvoke $stack19.<java.lang.Thread: void setDaemon(boolean)>($stack20);
+
+     label3:
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>(threadName, $stack13) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 thread-\u0001");
+
+        virtualinvoke thread.<java.lang.Thread: void setName(java.lang.String)>($stack21);
+
+        virtualinvoke $stack15.<org.h2.server.TcpServerThread: void setThread(java.lang.Thread)>(thread);
+
+        virtualinvoke thread.<java.lang.Thread: void start()>();
+
+        goto label1;
+
+     label4:
+        $stack9 = this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket>;
+
+        $stack10 = staticinvoke <org.h2.util.NetUtils: java.net.ServerSocket closeSilently(java.net.ServerSocket)>($stack9);
+
+        this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket> = $stack10;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack29 := @caughtexception;
+
+        $stack30 = this.<org.h2.server.TcpServer: boolean stop>;
+
+        if $stack30 != 0 goto label7;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack29);
+
+     label7:
+        virtualinvoke this.<org.h2.server.TcpServer: void stopManagementDb()>();
+
+        return;
+
+        catch java.lang.Exception from label1 to label5 with label6;
+    }

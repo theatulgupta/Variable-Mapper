@@ -1,0 +1,38 @@
+    public static void reindex(java.sql.Connection) throws java.sql.SQLException
+    {
+        java.sql.Connection conn;
+        java.sql.ResultSet rs;
+        java.sql.Statement stat;
+        java.lang.String schema, table;
+        boolean $stack5;
+
+        conn := @parameter0: java.sql.Connection;
+
+        staticinvoke <org.h2.fulltext.FullTextLucene: void init(java.sql.Connection)>(conn);
+
+        staticinvoke <org.h2.fulltext.FullTextLucene: void removeAllTriggers(java.sql.Connection,java.lang.String)>(conn, "FTL_");
+
+        staticinvoke <org.h2.fulltext.FullTextLucene: void removeIndexFiles(java.sql.Connection)>(conn);
+
+        stat = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+        rs = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("SELECT * FROM FTL.INDEXES");
+
+     label1:
+        $stack5 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack5 == false goto label2;
+
+        schema = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("SCHEMA");
+
+        table = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TABLE");
+
+        staticinvoke <org.h2.fulltext.FullTextLucene: void createTrigger(java.sql.Connection,java.lang.String,java.lang.String)>(conn, schema, table);
+
+        staticinvoke <org.h2.fulltext.FullTextLucene: void indexExistingRows(java.sql.Connection,java.lang.String,java.lang.String)>(conn, schema, table);
+
+        goto label1;
+
+     label2:
+        return;
+    }

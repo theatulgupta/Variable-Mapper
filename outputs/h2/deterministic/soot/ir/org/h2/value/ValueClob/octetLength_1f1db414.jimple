@@ -1,0 +1,113 @@
+    public long octetLength()
+    {
+        java.lang.Throwable $stack25, $stack26;
+        byte[] $stack19;
+        org.h2.value.ValueClob this;
+        org.h2.value.lob.LobData $stack7, $stack17;
+        long $stack9, $stack14, p;
+        org.h2.message.DbException $stack24;
+        byte $stack6;
+        int $stack10, $stack20, $i0;
+        boolean $stack8;
+        java.io.IOException $stack23;
+        org.h2.value.lob.LobDataInMemory $stack18;
+        java.io.InputStream is;
+
+        this := @this: org.h2.value.ValueClob;
+
+        p = this.<org.h2.value.ValueClob: long octetLength>;
+
+        $stack6 = p cmp 0L;
+
+        $i0 = (int) $stack6;
+
+        if $i0 >= 0 goto label14;
+
+        $stack7 = this.<org.h2.value.ValueClob: org.h2.value.lob.LobData lobData>;
+
+        $stack8 = $stack7 instanceof org.h2.value.lob.LobDataInMemory;
+
+        if $stack8 == false goto label01;
+
+        $stack17 = this.<org.h2.value.ValueClob: org.h2.value.lob.LobData lobData>;
+
+        $stack18 = (org.h2.value.lob.LobDataInMemory) $stack17;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.value.lob.LobDataInMemory: byte[] getSmall()>();
+
+        $stack20 = lengthof $stack19;
+
+        p = (long) $stack20;
+
+        goto label13;
+
+     label01:
+        is = virtualinvoke this.<org.h2.value.ValueClob: java.io.InputStream getInputStream()>();
+
+     label02:
+        p = 0L;
+
+     label03:
+        $stack9 = virtualinvoke is.<java.io.InputStream: long skip(long)>(9223372036854775807L);
+
+        $stack14 = p + $stack9;
+
+        p = $stack14;
+
+        $stack10 = virtualinvoke is.<java.io.InputStream: int read()>();
+
+        if $stack10 >= 0 goto label04;
+
+        goto label05;
+
+     label04:
+        p = $stack14 + 1L;
+
+        goto label03;
+
+     label05:
+        if is == null goto label11;
+
+        virtualinvoke is.<java.io.InputStream: void close()>();
+
+        goto label11;
+
+     label06:
+        $stack26 := @caughtexception;
+
+        if is == null goto label10;
+
+     label07:
+        virtualinvoke is.<java.io.InputStream: void close()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack25 := @caughtexception;
+
+        virtualinvoke $stack26.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack25);
+
+     label10:
+        throw $stack26;
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack23 := @caughtexception;
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack23, null);
+
+        throw $stack24;
+
+     label13:
+        this.<org.h2.value.ValueClob: long octetLength> = p;
+
+     label14:
+        return p;
+
+        catch java.lang.Throwable from label02 to label05 with label06;
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.io.IOException from label01 to label11 with label12;
+    }

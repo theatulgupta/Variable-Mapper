@@ -1,0 +1,88 @@
+    void encrypt(long, int, byte[], int)
+    {
+        byte[] tweak, data;
+        long id;
+        int len, $stack8, offset, $stack9, $stack10, $stack11, $stack12, $stack13, $stack14, $stack15, $stack16, $stack18, $stack19, $stack20, $stack21, $stack23, i;
+        org.h2.security.BlockCipher $stack17, $stack22;
+        org.h2.store.fs.encrypt.XTS this;
+
+        this := @this: org.h2.store.fs.encrypt.XTS;
+
+        id := @parameter0: long;
+
+        len := @parameter1: int;
+
+        data := @parameter2: byte[];
+
+        offset := @parameter3: int;
+
+        tweak = virtualinvoke this.<org.h2.store.fs.encrypt.XTS: byte[] initTweak(long)>(id);
+
+        i = 0;
+
+     label1:
+        $stack8 = i + 16;
+
+        if $stack8 > len goto label3;
+
+        if i <= 0 goto label2;
+
+        staticinvoke <org.h2.store.fs.encrypt.XTS: void updateTweak(byte[])>(tweak);
+
+     label2:
+        $stack20 = i + offset;
+
+        staticinvoke <org.h2.store.fs.encrypt.XTS: void xorTweak(byte[],int,byte[])>(data, $stack20, tweak);
+
+        $stack22 = this.<org.h2.store.fs.encrypt.XTS: org.h2.security.BlockCipher cipher>;
+
+        $stack21 = i + offset;
+
+        interfaceinvoke $stack22.<org.h2.security.BlockCipher: void encrypt(byte[],int,int)>(data, $stack21, 16);
+
+        $stack23 = i + offset;
+
+        staticinvoke <org.h2.store.fs.encrypt.XTS: void xorTweak(byte[],int,byte[])>(data, $stack23, tweak);
+
+        i = i + 16;
+
+        goto label1;
+
+     label3:
+        if i >= len goto label4;
+
+        staticinvoke <org.h2.store.fs.encrypt.XTS: void updateTweak(byte[])>(tweak);
+
+        $stack12 = i + offset;
+
+        $stack9 = i - 16;
+
+        $stack11 = $stack9 + offset;
+
+        $stack10 = len - i;
+
+        staticinvoke <org.h2.store.fs.encrypt.XTS: void swap(byte[],int,int,int)>(data, $stack12, $stack11, $stack10);
+
+        $stack13 = i - 16;
+
+        $stack14 = $stack13 + offset;
+
+        staticinvoke <org.h2.store.fs.encrypt.XTS: void xorTweak(byte[],int,byte[])>(data, $stack14, tweak);
+
+        $stack17 = this.<org.h2.store.fs.encrypt.XTS: org.h2.security.BlockCipher cipher>;
+
+        $stack15 = i - 16;
+
+        $stack16 = $stack15 + offset;
+
+        interfaceinvoke $stack17.<org.h2.security.BlockCipher: void encrypt(byte[],int,int)>(data, $stack16, 16);
+
+        $stack18 = i - 16;
+
+        $stack19 = $stack18 + offset;
+
+        staticinvoke <org.h2.store.fs.encrypt.XTS: void xorTweak(byte[],int,byte[])>(data, $stack19, tweak);
+
+     label4:
+        return;
+    }

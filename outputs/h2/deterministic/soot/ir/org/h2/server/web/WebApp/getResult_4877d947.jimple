@@ -1,0 +1,755 @@
+    private java.lang.String getResult(java.sql.Connection, int, java.lang.String, boolean, boolean)
+    {
+        byte[] $stack169;
+        java.lang.Integer $stack187;
+        byte $stack86;
+        java.sql.PreparedStatement offset#78;
+        java.lang.StringBuilder $stack60, $stack63, $stack64, $stack89, $stack105, $stack106, $stack108, $stack110, $stack112, $stack114, $stack116, $stack26, $stack27, $u0;
+        java.lang.Object[] $stack98;
+        long $stack62, $stack143, $stack264, $stack224, c#112, $stack51, $stack68;
+        java.sql.Connection conn;
+        int[] $stack49;
+        org.h2.server.web.WebApp this;
+        org.h2.bnf.context.DbContents $stack255, $stack247;
+        int $stack102, $stack103, $stack104, $stack140, $stack141, $stack142, $stack165, $stack172, $stack178, $stack185, $stack201, $stack205, $stack209, id, $stack259, offset, length, $i0;
+        java.lang.Boolean $stack83;
+        org.h2.command.ParserBase $u1;
+        java.lang.Object generatedKeys;
+        java.sql.ParameterMetaData $stack173;
+        java.sql.ResultSet rs;
+        java.lang.Throwable $stack251, $stack253;
+        org.h2.tools.SimpleResultSet $u3;
+        java.lang.String $stack56, $stack85, $stack100, $stack101, $stack139, $stack164, $stack166, $stack167, $stack171, $stack174, $stack177, $stack179, $stack182, $stack184, $stack186, $stack189, $stack192, $stack200, $stack204, $stack208, $stack218, $stack271, sql, sql#2, sqlUpper, $stack241, offset#69, c#74, length#79, $stack52;
+        java.lang.UnsupportedOperationException $stack258;
+        java.util.Properties $stack25;
+        java.sql.Statement $stack87, sessionId;
+        char[] $stack168;
+        org.h2.server.web.WebSession $stack46, $stack54, $stack66, $stack91, $stack144, $stack155, $stack170, $stack176, $stack181, $stack183, $stack188, $stack191, $stack210, $stack213, $stack215, $stack222, $stack223, $stack252, $stack254, $stack257, $stack29, $stack50;
+        boolean $stack24, forceEdit, $stack31, $stack32, $stack33, $stack34, $stack35, $stack36, $stack37, $stack38, $stack39, $stack40, $stack41, $stack42, $stack43, $stack44, $stack47, $stack48, allowEdit, $stack84, $stack92, $stack193, $stack231, $stack238, $stack249, $stack250, $stack256, metadata, edit, list, $stack30, $stack45, length#101, edit#46_2;
+        java.lang.String[] $stack79, offset#81;
+        org.h2.util.Profiler $stack94, $stack95, $stack99, $stack151, $stack153, $stack156, $u2;
+        double $stack180;
+        char c;
+
+        this := @this: org.h2.server.web.WebApp;
+
+        conn := @parameter0: java.sql.Connection;
+
+        id := @parameter1: int;
+
+        sql := @parameter2: java.lang.String;
+
+        allowEdit := @parameter3: boolean;
+
+        forceEdit := @parameter4: boolean;
+
+     label01:
+        sql#2 = virtualinvoke sql.<java.lang.String: java.lang.String trim()>();
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        sqlUpper = staticinvoke <org.h2.util.StringUtils: java.lang.String toUpperEnglish(java.lang.String)>(sql#2);
+
+        $stack24 = virtualinvoke sqlUpper.<java.lang.String: boolean contains(java.lang.CharSequence)>("CREATE");
+
+        if $stack24 != 0 goto label02;
+
+        $stack238 = virtualinvoke sqlUpper.<java.lang.String: boolean contains(java.lang.CharSequence)>("DROP");
+
+        if $stack238 != 0 goto label02;
+
+        $stack249 = virtualinvoke sqlUpper.<java.lang.String: boolean contains(java.lang.CharSequence)>("ALTER");
+
+        if $stack249 != 0 goto label02;
+
+        $stack250 = virtualinvoke sqlUpper.<java.lang.String: boolean contains(java.lang.CharSequence)>("RUNSCRIPT");
+
+        if $stack250 == false goto label03;
+
+     label02:
+        $stack25 = this.<org.h2.server.web.WebApp: java.util.Properties attributes>;
+
+        $stack241 = virtualinvoke $stack25.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("jsessionid");
+
+        $stack26 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("<script type=\"text/javascript\">parent[\'h2menu\'].location=\'tables.do?jsessionid=");
+
+        $stack27 = virtualinvoke $stack26.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack241);
+
+        virtualinvoke $stack27.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\';</script>");
+
+     label03:
+        $stack29 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack247 = virtualinvoke $stack29.<org.h2.server.web.WebSession: org.h2.bnf.context.DbContents getContents()>();
+
+        if forceEdit != 0 goto label04;
+
+        if allowEdit == false goto label05;
+
+        $stack231 = virtualinvoke $stack247.<org.h2.bnf.context.DbContents: boolean isH2()>();
+
+        if $stack231 == false goto label05;
+
+     label04:
+        sessionId = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement(int,int)>(1004, 1008);
+
+        goto label06;
+
+     label05:
+        sessionId = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+     label06:
+        $stack224 = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        metadata = 0;
+
+        generatedKeys = null;
+
+        edit = 0;
+
+        edit#46_2 = 0;
+
+        edit = 0;
+
+        list = 0;
+
+        $stack30 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@autocommit_true");
+
+        if $stack30 == false goto label08;
+
+        interfaceinvoke conn.<java.sql.Connection: void setAutoCommit(boolean)>(1);
+
+     label07:
+        $stack223 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack223.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return "${text.result.autoCommitOn}";
+
+     label08:
+        $stack31 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@autocommit_false");
+
+        if $stack31 == false goto label10;
+
+        interfaceinvoke conn.<java.sql.Connection: void setAutoCommit(boolean)>(0);
+
+     label09:
+        $stack222 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack222.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return "${text.result.autoCommitOff}";
+
+     label10:
+        $stack32 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@cancel");
+
+        if $stack32 == false goto label14;
+
+        $stack213 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        sessionId = $stack213.<org.h2.server.web.WebSession: java.sql.Statement executingStatement>;
+
+        if sessionId == null goto label11;
+
+        interfaceinvoke sessionId.<java.sql.Statement: void cancel()>();
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("${text.result.statementWasCanceled}");
+
+        goto label12;
+
+     label11:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("${text.result.noRunningStatement}");
+
+     label12:
+        $stack218 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label13:
+        $stack215 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack215.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return $stack218;
+
+     label14:
+        $stack33 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@edit");
+
+        if $stack33 == false goto label15;
+
+        edit = 1;
+
+        edit#46_2 = 1;
+
+        edit = 1;
+
+        $stack208 = "@edit";
+
+        $stack209 = virtualinvoke $stack208.<java.lang.String: int length()>();
+
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack209);
+
+        $stack210 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack210.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("resultSetSQL", sql#2);
+
+     label15:
+        $stack34 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@list");
+
+        if $stack34 == false goto label16;
+
+        list = 1;
+
+        $stack204 = "@list";
+
+        $stack205 = virtualinvoke $stack204.<java.lang.String: int length()>();
+
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack205);
+
+     label16:
+        $stack35 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@meta");
+
+        if $stack35 == false goto label17;
+
+        metadata = 1;
+
+        $stack200 = "@meta";
+
+        $stack201 = virtualinvoke $stack200.<java.lang.String: int length()>();
+
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack201);
+
+     label17:
+        $stack36 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@generated");
+
+        if $stack36 == false goto label22;
+
+        generatedKeys = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>(1);
+
+        $stack192 = "@generated";
+
+        offset = virtualinvoke $stack192.<java.lang.String: int length()>();
+
+        length = virtualinvoke sql#2.<java.lang.String: int length()>();
+
+     label18:
+        if offset >= length goto label21;
+
+        c = virtualinvoke sql#2.<java.lang.String: char charAt(int)>(offset);
+
+        $i0 = (int) c;
+
+        if $i0 != 40 goto label19;
+
+        $u1 = new org.h2.command.ParserBase;
+
+        specialinvoke $u1.<org.h2.command.ParserBase: void <init>()>();
+
+        generatedKeys = virtualinvoke $u1.<org.h2.command.ParserBase: java.lang.Object parseColumnList(java.lang.String,int)>(sql#2, offset);
+
+        offset = virtualinvoke $u1.<org.h2.command.ParserBase: int getLastParseIndex()>();
+
+        goto label21;
+
+     label19:
+        $stack193 = staticinvoke <java.lang.Character: boolean isWhitespace(char)>(c);
+
+        if $stack193 != 0 goto label20;
+
+        goto label21;
+
+     label20:
+        offset = offset + 1;
+
+        goto label18;
+
+     label21:
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, offset);
+
+        goto label40;
+
+     label22:
+        $stack37 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@history");
+
+        if $stack37 == false goto label24;
+
+        $stack189 = virtualinvoke this.<org.h2.server.web.WebApp: java.lang.String getCommandHistoryString()>();
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack189);
+
+        offset#69 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label23:
+        $stack191 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack191.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return offset#69;
+
+     label24:
+        $stack38 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@loop");
+
+        if $stack38 == false goto label26;
+
+        $stack184 = "@loop";
+
+        $stack185 = virtualinvoke $stack184.<java.lang.String: int length()>();
+
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack185);
+
+        offset = virtualinvoke sql#2.<java.lang.String: int indexOf(int)>(32);
+
+        $stack186 = virtualinvoke sql#2.<java.lang.String: java.lang.String substring(int,int)>(0, offset);
+
+        $stack187 = staticinvoke <java.lang.Integer: java.lang.Integer decode(java.lang.String)>($stack186);
+
+        length = virtualinvoke $stack187.<java.lang.Integer: int intValue()>();
+
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, offset);
+
+        c#74 = virtualinvoke this.<org.h2.server.web.WebApp: java.lang.String executeLoop(java.sql.Connection,int,java.lang.String)>(conn, length, sql#2);
+
+     label25:
+        $stack188 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack188.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return c#74;
+
+     label26:
+        $stack39 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@maxrows");
+
+        if $stack39 == false goto label28;
+
+        $stack177 = "@maxrows";
+
+        $stack178 = virtualinvoke $stack177.<java.lang.String: int length()>();
+
+        $stack179 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack178);
+
+        $stack180 = staticinvoke <java.lang.Double: double parseDouble(java.lang.String)>($stack179);
+
+        offset = (int) $stack180;
+
+        $stack181 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack182 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>(offset);
+
+        virtualinvoke $stack181.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("maxrows", $stack182);
+
+     label27:
+        $stack183 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack183.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return "${text.result.maxrowsSet}";
+
+     label28:
+        $stack40 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@parameter_meta");
+
+        if $stack40 == false goto label30;
+
+        $stack171 = "@parameter_meta";
+
+        $stack172 = virtualinvoke $stack171.<java.lang.String: int length()>();
+
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack172);
+
+        offset#78 = interfaceinvoke conn.<java.sql.Connection: java.sql.PreparedStatement prepareStatement(java.lang.String)>(sql#2);
+
+        $stack173 = interfaceinvoke offset#78.<java.sql.PreparedStatement: java.sql.ParameterMetaData getParameterMetaData()>();
+
+        $stack174 = staticinvoke <org.h2.server.web.WebApp: java.lang.String getParameterResultSet(java.sql.ParameterMetaData)>($stack173);
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack174);
+
+        length#79 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label29:
+        $stack176 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack176.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return length#79;
+
+     label30:
+        $stack41 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@password_hash");
+
+        if $stack41 == false goto label32;
+
+        $stack164 = "@password_hash";
+
+        $stack165 = virtualinvoke $stack164.<java.lang.String: int length()>();
+
+        sql#2 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack165);
+
+        offset#81 = staticinvoke <org.h2.util.JdbcUtils: java.lang.String[] split(java.lang.String)>(sql#2);
+
+        $stack167 = offset#81[0];
+
+        $stack166 = offset#81[1];
+
+        $stack168 = virtualinvoke $stack166.<java.lang.String: char[] toCharArray()>();
+
+        $stack169 = staticinvoke <org.h2.security.SHA256: byte[] getKeyPasswordHash(java.lang.String,char[])>($stack167, $stack168);
+
+        length#79 = staticinvoke <org.h2.util.StringUtils: java.lang.String convertBytesToHex(byte[])>($stack169);
+
+     label31:
+        $stack170 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack170.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return length#79;
+
+     label32:
+        $stack42 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@prof_start");
+
+        if $stack42 == false goto label35;
+
+        $stack151 = this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler>;
+
+        if $stack151 == null goto label33;
+
+        $stack156 = this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler>;
+
+        virtualinvoke $stack156.<org.h2.util.Profiler: org.h2.util.Profiler stopCollecting()>();
+
+     label33:
+        $u2 = new org.h2.util.Profiler;
+
+        specialinvoke $u2.<org.h2.util.Profiler: void <init>()>();
+
+        this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler> = $u2;
+
+        $stack153 = this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler>;
+
+        virtualinvoke $stack153.<org.h2.util.Profiler: org.h2.util.Profiler startCollecting()>();
+
+     label34:
+        $stack155 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack155.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return "Ok";
+
+     label35:
+        $stack43 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@sleep");
+
+        if $stack43 == false goto label38;
+
+        $stack139 = "@sleep";
+
+        $stack140 = virtualinvoke $stack139.<java.lang.String: int length()>();
+
+        offset#69 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack140);
+
+        length = 1;
+
+        $stack141 = virtualinvoke offset#69.<java.lang.String: int length()>();
+
+        if $stack141 <= 0 goto label36;
+
+        length = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(offset#69);
+
+     label36:
+        $stack142 = length * 1000;
+
+        $stack143 = (long) $stack142;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>($stack143);
+
+     label37:
+        $stack144 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack144.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return "Ok";
+
+     label38:
+        $stack44 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@transaction_isolation");
+
+        if $stack44 == false goto label40;
+
+        $stack101 = "@transaction_isolation";
+
+        $stack102 = virtualinvoke $stack101.<java.lang.String: int length()>();
+
+        offset#69 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>(sql#2, $stack102);
+
+        $stack103 = virtualinvoke offset#69.<java.lang.String: int length()>();
+
+        if $stack103 <= 0 goto label39;
+
+        length = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(offset#69);
+
+        interfaceinvoke conn.<java.sql.Connection: void setTransactionIsolation(int)>(length);
+
+     label39:
+        $stack105 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Transaction Isolation: ");
+
+        $stack104 = interfaceinvoke conn.<java.sql.Connection: int getTransactionIsolation()>();
+
+        $stack106 = virtualinvoke $stack105.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack104);
+
+        virtualinvoke $stack106.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("<br />");
+
+        $stack108 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(1);
+
+        virtualinvoke $stack108.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": read_uncommitted<br />");
+
+        $stack110 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(2);
+
+        virtualinvoke $stack110.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": read_committed<br />");
+
+        $stack112 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(4);
+
+        virtualinvoke $stack112.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": repeatable_read<br />");
+
+        $stack114 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(6);
+
+        virtualinvoke $stack114.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": snapshot<br />");
+
+        $stack116 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(8);
+
+        virtualinvoke $stack116.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": serializable");
+
+     label40:
+        $stack45 = virtualinvoke sql#2.<java.lang.String: boolean startsWith(java.lang.String)>("@");
+
+        if $stack45 == false goto label43;
+
+        rs = staticinvoke <org.h2.util.JdbcUtils: java.sql.ResultSet getMetaResultSet(java.sql.Connection,java.lang.String)>(conn, sql#2);
+
+        if rs != null goto label41;
+
+        $stack92 = staticinvoke <org.h2.util.JdbcUtils: boolean isBuiltIn(java.lang.String,java.lang.String)>(sql#2, "@prof_stop");
+
+        if $stack92 == false goto label41;
+
+        $stack94 = this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler>;
+
+        if $stack94 == null goto label41;
+
+        $stack95 = this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler>;
+
+        virtualinvoke $stack95.<org.h2.util.Profiler: org.h2.util.Profiler stopCollecting()>();
+
+        $u3 = new org.h2.tools.SimpleResultSet;
+
+        specialinvoke $u3.<org.h2.tools.SimpleResultSet: void <init>()>();
+
+        virtualinvoke $u3.<org.h2.tools.SimpleResultSet: void addColumn(java.lang.String,int,int,int)>("Top Stack Trace(s)", 12, 0, 0);
+
+        $stack98 = newarray (java.lang.Object)[1];
+
+        $stack99 = this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler>;
+
+        $stack100 = virtualinvoke $stack99.<org.h2.util.Profiler: java.lang.String getTop(int)>(3);
+
+        $stack98[0] = $stack100;
+
+        virtualinvoke $u3.<org.h2.tools.SimpleResultSet: void addRow(java.lang.Object[])>($stack98);
+
+        rs = $u3;
+
+        this.<org.h2.server.web.WebApp: org.h2.util.Profiler profiler> = null;
+
+     label41:
+        if rs != null goto label57;
+
+        $stack89 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("?: ");
+
+        virtualinvoke $stack89.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(sql#2);
+
+        offset#69 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label42:
+        $stack91 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack91.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return offset#69;
+
+     label43:
+        offset = virtualinvoke this.<org.h2.server.web.WebApp: int getMaxrows()>();
+
+        interfaceinvoke sessionId.<java.sql.Statement: void setMaxRows(int)>(offset);
+
+        $stack46 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack46.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = sessionId;
+
+        if generatedKeys != null goto label44;
+
+        length#101 = interfaceinvoke sessionId.<java.sql.Statement: boolean execute(java.lang.String)>(sql#2);
+
+        goto label49;
+
+     label44:
+        $stack47 = generatedKeys instanceof java.lang.Boolean;
+
+        if $stack47 == false goto label47;
+
+        $stack87 = sessionId;
+
+        $stack85 = sql#2;
+
+        $stack83 = (java.lang.Boolean) generatedKeys;
+
+        $stack84 = virtualinvoke $stack83.<java.lang.Boolean: boolean booleanValue()>();
+
+        if $stack84 == false goto label45;
+
+        $stack86 = 1;
+
+        goto label46;
+
+     label45:
+        $stack86 = 2;
+
+     label46:
+        length#101 = interfaceinvoke $stack87.<java.sql.Statement: boolean execute(java.lang.String,int)>($stack85, $stack86);
+
+        goto label49;
+
+     label47:
+        $stack48 = generatedKeys instanceof java.lang.String[];
+
+        if $stack48 == false goto label48;
+
+        $stack79 = (java.lang.String[]) generatedKeys;
+
+        length#101 = interfaceinvoke sessionId.<java.sql.Statement: boolean execute(java.lang.String,java.lang.String[])>(sql#2, $stack79);
+
+        goto label49;
+
+     label48:
+        $stack49 = (int[]) generatedKeys;
+
+        length#101 = interfaceinvoke sessionId.<java.sql.Statement: boolean execute(java.lang.String,int[])>(sql#2, $stack49);
+
+     label49:
+        $stack50 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack50.<org.h2.server.web.WebSession: void addCommand(java.lang.String)>(sql#2);
+
+        if generatedKeys == null goto label50;
+
+        rs = interfaceinvoke sessionId.<java.sql.Statement: java.sql.ResultSet getGeneratedKeys()>();
+
+        goto label57;
+
+     label50:
+        if length#101 != 0 goto label56;
+
+     label51:
+        c#112 = interfaceinvoke sessionId.<java.sql.Statement: long getLargeUpdateCount()>();
+
+     label52:
+        goto label54;
+
+     label53:
+        $stack258 := @caughtexception;
+
+        $stack259 = interfaceinvoke sessionId.<java.sql.Statement: int getUpdateCount()>();
+
+        c#112 = (long) $stack259;
+
+     label54:
+        $stack60 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("${text.result.updateCount}: ");
+
+        virtualinvoke $stack60.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>(c#112);
+
+        $stack62 = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        $stack264 = $stack62 - $stack224;
+
+        $stack63 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("<br />(");
+
+        $stack64 = virtualinvoke $stack63.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack264);
+
+        virtualinvoke $stack64.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" ms)");
+
+        interfaceinvoke sessionId.<java.sql.Statement: void close()>();
+
+        $stack271 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label55:
+        $stack66 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack66.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return $stack271;
+
+     label56:
+        rs = interfaceinvoke sessionId.<java.sql.Statement: java.sql.ResultSet getResultSet()>();
+
+     label57:
+        $stack51 = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        $stack68 = $stack51 - $stack224;
+
+        $stack52 = virtualinvoke this.<org.h2.server.web.WebApp: java.lang.String getResultSet(java.lang.String,java.sql.ResultSet,boolean,boolean,boolean,long,boolean)>(sql#2, rs, metadata, list, edit#46_2, $stack68, allowEdit);
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack52);
+
+        if edit != 0 goto label58;
+
+        interfaceinvoke sessionId.<java.sql.Statement: void close()>();
+
+     label58:
+        $stack56 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label59:
+        $stack54 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack54.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return $stack56;
+
+     label60:
+        $stack253 := @caughtexception;
+
+        $stack254 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack255 = virtualinvoke $stack254.<org.h2.server.web.WebSession: org.h2.bnf.context.DbContents getContents()>();
+
+        $stack256 = virtualinvoke $stack255.<org.h2.bnf.context.DbContents: boolean isH2()>();
+
+        sqlUpper = virtualinvoke this.<org.h2.server.web.WebApp: java.lang.String getStackTrace(int,java.lang.Throwable,boolean)>(id, $stack253, $stack256);
+
+     label61:
+        $stack257 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack257.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        return sqlUpper;
+
+     label62:
+        $stack251 := @caughtexception;
+
+     label63:
+        $stack252 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack252.<org.h2.server.web.WebSession: java.sql.Statement executingStatement> = null;
+
+        throw $stack251;
+
+        catch java.lang.UnsupportedOperationException from label51 to label52 with label53;
+        catch java.lang.Throwable from label01 to label07 with label60;
+        catch java.lang.Throwable from label08 to label09 with label60;
+        catch java.lang.Throwable from label10 to label13 with label60;
+        catch java.lang.Throwable from label14 to label23 with label60;
+        catch java.lang.Throwable from label24 to label25 with label60;
+        catch java.lang.Throwable from label26 to label27 with label60;
+        catch java.lang.Throwable from label28 to label29 with label60;
+        catch java.lang.Throwable from label30 to label31 with label60;
+        catch java.lang.Throwable from label32 to label34 with label60;
+        catch java.lang.Throwable from label35 to label37 with label60;
+        catch java.lang.Throwable from label38 to label42 with label60;
+        catch java.lang.Throwable from label43 to label55 with label60;
+        catch java.lang.Throwable from label56 to label59 with label60;
+        catch java.lang.Throwable from label60 to label61 with label62;
+        catch java.lang.Throwable from label62 to label63 with label62;
+    }

@@ -1,0 +1,84 @@
+    public int read() throws java.io.IOException
+    {
+        org.h2.command.dml.ScriptCommand$1 this;
+        java.io.BufferedInputStream $u0;
+        java.io.IOException $stack16;
+        java.sql.SQLException $stack15;
+        java.sql.ResultSet $stack6, $stack8;
+        int $stack13, $i0, $i1;
+        java.io.InputStream $stack2, $stack3, $stack9, $stack11;
+        boolean $stack5, $stack7;
+
+        this := @this: org.h2.command.dml.ScriptCommand$1;
+
+     label01:
+        $stack2 = this.<org.h2.command.dml.ScriptCommand$1: java.io.InputStream current>;
+
+        if $stack2 != null goto label06;
+
+        $stack5 = this.<org.h2.command.dml.ScriptCommand$1: boolean closed>;
+
+        if $stack5 == false goto label03;
+
+     label02:
+        $i0 = (int) -1;
+
+        return $i0;
+
+     label03:
+        $stack6 = this.<org.h2.command.dml.ScriptCommand$1: java.sql.ResultSet val$rs>;
+
+        $stack7 = interfaceinvoke $stack6.<java.sql.ResultSet: boolean next()>();
+
+        if $stack7 != 0 goto label05;
+
+        virtualinvoke this.<org.h2.command.dml.ScriptCommand$1: void close()>();
+
+     label04:
+        $i1 = (int) -1;
+
+        return $i1;
+
+     label05:
+        $stack8 = this.<org.h2.command.dml.ScriptCommand$1: java.sql.ResultSet val$rs>;
+
+        $stack9 = interfaceinvoke $stack8.<java.sql.ResultSet: java.io.InputStream getBinaryStream(int)>(1);
+
+        this.<org.h2.command.dml.ScriptCommand$1: java.io.InputStream current> = $stack9;
+
+        $u0 = new java.io.BufferedInputStream;
+
+        $stack11 = this.<org.h2.command.dml.ScriptCommand$1: java.io.InputStream current>;
+
+        specialinvoke $u0.<java.io.BufferedInputStream: void <init>(java.io.InputStream)>($stack11);
+
+        this.<org.h2.command.dml.ScriptCommand$1: java.io.InputStream current> = $u0;
+
+     label06:
+        $stack3 = this.<org.h2.command.dml.ScriptCommand$1: java.io.InputStream current>;
+
+        $stack13 = virtualinvoke $stack3.<java.io.InputStream: int read()>();
+
+        if $stack13 < 0 goto label08;
+
+     label07:
+        return $stack13;
+
+     label08:
+        this.<org.h2.command.dml.ScriptCommand$1: java.io.InputStream current> = null;
+
+     label09:
+        goto label01;
+
+     label10:
+        $stack15 := @caughtexception;
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: java.io.IOException convertToIOException(java.lang.Throwable)>($stack15);
+
+        throw $stack16;
+
+        catch java.sql.SQLException from label01 to label02 with label10;
+        catch java.sql.SQLException from label03 to label04 with label10;
+        catch java.sql.SQLException from label05 to label07 with label10;
+        catch java.sql.SQLException from label08 to label09 with label10;
+    }

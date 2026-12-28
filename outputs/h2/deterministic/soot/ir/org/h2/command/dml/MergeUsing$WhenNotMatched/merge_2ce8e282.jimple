@@ -1,0 +1,125 @@
+    void merge(org.h2.engine.SessionLocal, org.h2.result.ResultTarget, org.h2.table.DataChangeDeltaTable$ResultOption)
+    {
+        org.h2.expression.Expression[] expr;
+        org.h2.message.DbException $stack31;
+        org.h2.table.TableFilter $stack14;
+        org.h2.table.Column c;
+        org.h2.result.Row newRow;
+        int len, index, i;
+        java.lang.Boolean $stack16;
+        java.lang.String $stack32, $stack33;
+        org.h2.table.Table table;
+        org.h2.value.Value $stack30;
+        boolean $stack18;
+        org.h2.command.dml.MergeUsing $stack13;
+        org.h2.result.ResultTarget deltaChangeCollector;
+        org.h2.value.Value[] $stack19, $stack21;
+        org.h2.engine.SessionLocal session;
+        org.h2.table.DataChangeDeltaTable$ResultOption deltaChangeCollectionMode, $stack17;
+        org.h2.command.dml.MergeUsing$WhenNotMatched this;
+        java.lang.Object $stack20;
+        org.h2.expression.ValueExpression $stack27;
+        org.h2.expression.Expression e;
+        org.h2.table.Column[] $stack15, $stack26;
+
+        this := @this: org.h2.command.dml.MergeUsing$WhenNotMatched;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        deltaChangeCollector := @parameter1: org.h2.result.ResultTarget;
+
+        deltaChangeCollectionMode := @parameter2: org.h2.table.DataChangeDeltaTable$ResultOption;
+
+        $stack13 = this.<org.h2.command.dml.MergeUsing$WhenNotMatched: org.h2.command.dml.MergeUsing this$0>;
+
+        $stack14 = $stack13.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        table = virtualinvoke $stack14.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        newRow = virtualinvoke table.<org.h2.table.Table: org.h2.result.Row getTemplateRow()>();
+
+        expr = this.<org.h2.command.dml.MergeUsing$WhenNotMatched: org.h2.expression.Expression[] values>;
+
+        i = 0;
+
+        $stack15 = this.<org.h2.command.dml.MergeUsing$WhenNotMatched: org.h2.table.Column[] columns>;
+
+        len = lengthof $stack15;
+
+     label1:
+        if i >= len goto label6;
+
+        $stack26 = this.<org.h2.command.dml.MergeUsing$WhenNotMatched: org.h2.table.Column[] columns>;
+
+        c = $stack26[i];
+
+        index = virtualinvoke c.<org.h2.table.Column: int getColumnId()>();
+
+        e = expr[i];
+
+        $stack27 = <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression DEFAULT>;
+
+        if e == $stack27 goto label5;
+
+     label2:
+        $stack30 = virtualinvoke e.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        virtualinvoke newRow.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(index, $stack30);
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack31 := @caughtexception;
+
+        $stack32 = staticinvoke <org.h2.command.Prepared: java.lang.String getSimpleSQL(org.h2.expression.Expression[])>(expr);
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack32) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("INSERT -- \u0001");
+
+        virtualinvoke $stack31.<org.h2.message.DbException: org.h2.message.DbException addSQL(java.lang.String)>($stack33);
+
+        throw $stack31;
+
+     label5:
+        i = i + 1;
+
+        goto label1;
+
+     label6:
+        $stack16 = this.<org.h2.command.dml.MergeUsing$WhenNotMatched: java.lang.Boolean overridingSystem>;
+
+        virtualinvoke table.<org.h2.table.Table: void convertInsertRow(org.h2.engine.SessionLocal,org.h2.result.Row,java.lang.Boolean)>(session, newRow, $stack16);
+
+        $stack17 = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption NEW>;
+
+        if deltaChangeCollectionMode != $stack17 goto label7;
+
+        $stack19 = virtualinvoke newRow.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        $stack20 = virtualinvoke $stack19.<java.lang.Object: java.lang.Object clone()>();
+
+        $stack21 = (org.h2.value.Value[]) $stack20;
+
+        interfaceinvoke deltaChangeCollector.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack21);
+
+     label7:
+        $stack18 = virtualinvoke table.<org.h2.table.Table: boolean fireBeforeRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row)>(session, null, newRow);
+
+        if $stack18 != 0 goto label8;
+
+        virtualinvoke table.<org.h2.table.Table: void addRow(org.h2.engine.SessionLocal,org.h2.result.Row)>(session, newRow);
+
+        staticinvoke <org.h2.table.DataChangeDeltaTable: void collectInsertedFinalRow(org.h2.engine.SessionLocal,org.h2.table.Table,org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption,org.h2.result.Row)>(session, table, deltaChangeCollector, deltaChangeCollectionMode, newRow);
+
+        virtualinvoke table.<org.h2.table.Table: void fireAfterRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row,boolean)>(session, null, newRow, 0);
+
+        goto label9;
+
+     label8:
+        staticinvoke <org.h2.table.DataChangeDeltaTable: void collectInsertedFinalRow(org.h2.engine.SessionLocal,org.h2.table.Table,org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption,org.h2.result.Row)>(session, table, deltaChangeCollector, deltaChangeCollectionMode, newRow);
+
+     label9:
+        return;
+
+        catch org.h2.message.DbException from label2 to label3 with label4;
+    }

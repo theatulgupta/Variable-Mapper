@@ -1,0 +1,158 @@
+    private static org.h2.value.Value readArrayBinaryElement(java.io.DataInputStream, int) throws java.io.IOException
+    {
+        java.io.DataInputStream in;
+        byte[] d;
+        long $stack15;
+        org.h2.message.DbException $stack22, $stack24;
+        org.h2.value.ValueBigint $stack16;
+        java.lang.Integer $stack21, $stack23;
+        short $stack13;
+        org.h2.value.ValueSmallint $stack14;
+        java.nio.charset.Charset $stack9;
+        byte $stack18;
+        org.h2.value.ValueVarbinary $stack17;
+        int len, elementOid, $stack11, $i0;
+        java.lang.String $u0;
+        org.h2.value.Value $stack10;
+        double $stack4;
+        boolean $stack20;
+        org.h2.value.ValueReal $stack7;
+        org.h2.value.ValueDouble $stack5;
+        org.h2.value.ValueInteger $stack12;
+        org.h2.value.ValueNull $stack25;
+        float $stack6;
+        org.h2.value.ValueBoolean $stack19;
+
+        in := @parameter0: java.io.DataInputStream;
+
+        elementOid := @parameter1: int;
+
+        len = virtualinvoke in.<java.io.DataInputStream: int readInt()>();
+
+        $i0 = (int) -1;
+
+        if len != $i0 goto label01;
+
+        $stack25 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack25;
+
+     label01:
+        if len >= 0 goto label02;
+
+        $stack23 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(len);
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("array element length", $stack23);
+
+        throw $stack24;
+
+     label02:
+        lookupswitch(elementOid)
+        {
+            case 16: goto label03;
+            case 17: goto label11;
+            case 20: goto label08;
+            case 21: goto label06;
+            case 23: goto label07;
+            case 25: goto label12;
+            case 700: goto label09;
+            case 701: goto label10;
+            case 1043: goto label12;
+            default: goto label13;
+        };
+
+     label03:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(1, len);
+
+        $stack18 = virtualinvoke in.<java.io.DataInputStream: byte readByte()>();
+
+        if $stack18 == false goto label04;
+
+        $stack20 = 1;
+
+        goto label05;
+
+     label04:
+        $stack20 = 0;
+
+     label05:
+        $stack19 = staticinvoke <org.h2.value.ValueBoolean: org.h2.value.ValueBoolean get(boolean)>($stack20);
+
+        return $stack19;
+
+     label06:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(2, len);
+
+        $stack13 = virtualinvoke in.<java.io.DataInputStream: short readShort()>();
+
+        $stack14 = staticinvoke <org.h2.value.ValueSmallint: org.h2.value.ValueSmallint get(short)>($stack13);
+
+        return $stack14;
+
+     label07:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(4, len);
+
+        $stack11 = virtualinvoke in.<java.io.DataInputStream: int readInt()>();
+
+        $stack12 = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>($stack11);
+
+        return $stack12;
+
+     label08:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(8, len);
+
+        $stack15 = virtualinvoke in.<java.io.DataInputStream: long readLong()>();
+
+        $stack16 = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack15);
+
+        return $stack16;
+
+     label09:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(4, len);
+
+        $stack6 = virtualinvoke in.<java.io.DataInputStream: float readFloat()>();
+
+        $stack7 = staticinvoke <org.h2.value.ValueReal: org.h2.value.ValueReal get(float)>($stack6);
+
+        return $stack7;
+
+     label10:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(8, len);
+
+        $stack4 = virtualinvoke in.<java.io.DataInputStream: double readDouble()>();
+
+        $stack5 = staticinvoke <org.h2.value.ValueDouble: org.h2.value.ValueDouble get(double)>($stack4);
+
+        return $stack5;
+
+     label11:
+        d = newarray (byte)[len];
+
+        virtualinvoke in.<java.io.DataInputStream: void readFully(byte[])>(d);
+
+        $stack17 = staticinvoke <org.h2.value.ValueVarbinary: org.h2.value.ValueVarbinary getNoCopy(byte[])>(d);
+
+        return $stack17;
+
+     label12:
+        d = newarray (byte)[len];
+
+        virtualinvoke in.<java.io.DataInputStream: void readFully(byte[])>(d);
+
+        $u0 = new java.lang.String;
+
+        $stack9 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        specialinvoke $u0.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>(d, $stack9);
+
+        $stack10 = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String)>($u0);
+
+        return $stack10;
+
+     label13:
+        $stack21 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(elementOid);
+
+        $stack22 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("array element type OID", $stack21);
+
+        throw $stack22;
+    }

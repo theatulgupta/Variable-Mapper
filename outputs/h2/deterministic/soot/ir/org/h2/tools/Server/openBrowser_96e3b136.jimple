@@ -1,0 +1,299 @@
+    public static void openBrowser(java.lang.String) throws java.lang.Exception
+    {
+        java.lang.SecurityException $stack71;
+        java.net.URI $stack16;
+        java.lang.reflect.Method $stack14, $stack38, $stack41;
+        boolean $stack17, $stack18, $stack19, $stack23, $stack43, $stack44, $stack45, i#15;
+        java.lang.Runtime rt, $stack21;
+        java.lang.Exception $stack25, $stack61, $stack62, $stack65, $stack68;
+        java.lang.Object[] $stack13, $stack37, $stack40, $stack58;
+        java.lang.String[] $stack20, $stack24, $stack26, $stack34, $stack46, $stack48, args;
+        int $stack50, $stack57, i, desktop#17, l8;
+        java.lang.Boolean i#10;
+        java.lang.String $stack11, url, b, $stack52, $stack53, $stack56, $stack63, $stack64, osName, browser;
+        java.lang.Class[] $stack12, $stack36, $stack39;
+        java.lang.Object $stack15, desktop;
+        java.lang.Class args#9;
+
+        url := @parameter0: java.lang.String;
+
+     label01:
+        $stack11 = staticinvoke <org.h2.util.Utils: java.lang.String getProperty(java.lang.String,java.lang.String)>("os.name", "linux");
+
+        osName = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>($stack11);
+
+        rt = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        browser = staticinvoke <org.h2.util.Utils: java.lang.String getProperty(java.lang.String,java.lang.String)>("h2.browser", null);
+
+        if browser != null goto label05;
+
+     label02:
+        browser = staticinvoke <java.lang.System: java.lang.String getenv(java.lang.String)>("BROWSER");
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack71 := @caughtexception;
+
+     label05:
+        if browser == null goto label12;
+
+        $stack43 = virtualinvoke browser.<java.lang.String: boolean startsWith(java.lang.String)>("call:");
+
+        if $stack43 == false goto label06;
+
+        $stack56 = "call:";
+
+        $stack57 = virtualinvoke $stack56.<java.lang.String: int length()>();
+
+        browser = virtualinvoke browser.<java.lang.String: java.lang.String substring(int)>($stack57);
+
+        $stack58 = newarray (java.lang.Object)[1];
+
+        $stack58[0] = url;
+
+        staticinvoke <org.h2.util.Utils: java.lang.Object callStaticMethod(java.lang.String,java.lang.Object[])>(browser, $stack58);
+
+        goto label11;
+
+     label06:
+        $stack44 = virtualinvoke browser.<java.lang.String: boolean contains(java.lang.CharSequence)>("%url");
+
+        if $stack44 == false goto label09;
+
+        args = staticinvoke <org.h2.util.StringUtils: java.lang.String[] arraySplit(java.lang.String,char,boolean)>(browser, 44, 0);
+
+        i = 0;
+
+     label07:
+        $stack50 = lengthof args;
+
+        if i >= $stack50 goto label08;
+
+        $stack52 = args[i];
+
+        $stack53 = staticinvoke <org.h2.util.StringUtils: java.lang.String replaceAll(java.lang.String,java.lang.String,java.lang.String)>($stack52, "%url", url);
+
+        args[i] = $stack53;
+
+        i = i + 1;
+
+        goto label07;
+
+     label08:
+        virtualinvoke rt.<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>(args);
+
+        goto label11;
+
+     label09:
+        $stack45 = virtualinvoke osName.<java.lang.String: boolean contains(java.lang.CharSequence)>("windows");
+
+        if $stack45 == false goto label10;
+
+        $stack48 = newarray (java.lang.String)[4];
+
+        $stack48[0] = "cmd.exe";
+
+        $stack48[1] = "/C";
+
+        $stack48[2] = browser;
+
+        $stack48[3] = url;
+
+        virtualinvoke rt.<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>($stack48);
+
+        goto label11;
+
+     label10:
+        $stack46 = newarray (java.lang.String)[2];
+
+        $stack46[0] = browser;
+
+        $stack46[1] = url;
+
+        virtualinvoke rt.<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>($stack46);
+
+     label11:
+        return;
+
+     label12:
+        args#9 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>("java.awt.Desktop");
+
+        $stack12 = newarray (java.lang.Class)[0];
+
+        $stack14 = virtualinvoke args#9.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("isDesktopSupported", $stack12);
+
+        $stack13 = newarray (java.lang.Object)[0];
+
+        $stack15 = virtualinvoke $stack14.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(null, $stack13);
+
+        i#10 = (java.lang.Boolean) $stack15;
+
+        $stack16 = new java.net.URI;
+
+        specialinvoke $stack16.<java.net.URI: void <init>(java.lang.String)>(url);
+
+        $stack17 = virtualinvoke i#10.<java.lang.Boolean: boolean booleanValue()>();
+
+        if $stack17 == false goto label14;
+
+        $stack36 = newarray (java.lang.Class)[0];
+
+        $stack38 = virtualinvoke args#9.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("getDesktop", $stack36);
+
+        $stack37 = newarray (java.lang.Object)[0];
+
+        desktop = virtualinvoke $stack38.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(null, $stack37);
+
+        $stack39 = newarray (java.lang.Class)[1];
+
+        $stack39[0] = class "Ljava/net/URI;";
+
+        $stack41 = virtualinvoke args#9.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("browse", $stack39);
+
+        $stack40 = newarray (java.lang.Object)[1];
+
+        $stack40[0] = $stack16;
+
+        virtualinvoke $stack41.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(desktop, $stack40);
+
+     label13:
+        return;
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack68 := @caughtexception;
+
+     label16:
+        $stack18 = virtualinvoke osName.<java.lang.String: boolean contains(java.lang.CharSequence)>("windows");
+
+        if $stack18 == false goto label17;
+
+        $stack34 = newarray (java.lang.String)[3];
+
+        $stack34[0] = "rundll32";
+
+        $stack34[1] = "url.dll,FileProtocolHandler";
+
+        $stack34[2] = url;
+
+        virtualinvoke rt.<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>($stack34);
+
+        goto label25;
+
+     label17:
+        $stack19 = virtualinvoke osName.<java.lang.String: boolean contains(java.lang.CharSequence)>("mac");
+
+        if $stack19 != 0 goto label18;
+
+        $stack23 = virtualinvoke osName.<java.lang.String: boolean contains(java.lang.CharSequence)>("darwin");
+
+        if $stack23 == false goto label19;
+
+     label18:
+        $stack21 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        $stack20 = newarray (java.lang.String)[2];
+
+        $stack20[0] = "open";
+
+        $stack20[1] = url;
+
+        virtualinvoke $stack21.<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>($stack20);
+
+        goto label25;
+
+     label19:
+        $stack24 = newarray (java.lang.String)[10];
+
+        $stack24[0] = "xdg-open";
+
+        $stack24[1] = "chromium";
+
+        $stack24[2] = "google-chrome";
+
+        $stack24[3] = "firefox";
+
+        $stack24[4] = "mozilla-firefox";
+
+        $stack24[5] = "mozilla";
+
+        $stack24[6] = "konqueror";
+
+        $stack24[7] = "netscape";
+
+        $stack24[8] = "opera";
+
+        $stack24[9] = "midori";
+
+        i#15 = 0;
+
+        desktop#17 = lengthof $stack24;
+
+        l8 = 0;
+
+     label20:
+        if l8 >= desktop#17 goto label24;
+
+        b = $stack24[l8];
+
+     label21:
+        $stack26 = newarray (java.lang.String)[2];
+
+        $stack26[0] = b;
+
+        $stack26[1] = url;
+
+        virtualinvoke rt.<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>($stack26);
+
+        i#15 = 1;
+
+     label22:
+        goto label24;
+
+     label23:
+        $stack65 := @caughtexception;
+
+        l8 = l8 + 1;
+
+        goto label20;
+
+     label24:
+        if i#15 != 0 goto label25;
+
+        $stack25 = new java.lang.Exception;
+
+        specialinvoke $stack25.<java.lang.Exception: void <init>(java.lang.String)>("Browser detection failed, and java property \'h2.browser\' and environment variable BROWSER are not set to a browser executable.");
+
+        throw $stack25;
+
+     label25:
+        goto label27;
+
+     label26:
+        $stack61 := @caughtexception;
+
+        $stack62 = new java.lang.Exception;
+
+        $stack63 = virtualinvoke $stack61.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack64 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(url, $stack63) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Failed to start a browser to open the URL \u0001: \u0001");
+
+        specialinvoke $stack62.<java.lang.Exception: void <init>(java.lang.String)>($stack64);
+
+        throw $stack62;
+
+     label27:
+        return;
+
+        catch java.lang.SecurityException from label02 to label03 with label04;
+        catch java.lang.Exception from label12 to label13 with label15;
+        catch java.lang.Exception from label21 to label22 with label23;
+        catch java.lang.Exception from label01 to label11 with label26;
+        catch java.lang.Exception from label12 to label13 with label26;
+        catch java.lang.Exception from label14 to label25 with label26;
+    }

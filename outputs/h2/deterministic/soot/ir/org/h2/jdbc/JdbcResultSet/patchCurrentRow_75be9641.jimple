@@ -1,0 +1,88 @@
+    private void patchCurrentRow(org.h2.value.Value[])
+    {
+        org.h2.value.CompareMode compareMode;
+        java.util.HashMap $stack9, $stack12, $stack14, $stack16;
+        long $stack11;
+        java.lang.Long $stack18;
+        int $stack8, $stack23, i;
+        org.h2.jdbc.JdbcConnection $stack7, $stack20;
+        org.h2.value.Value $stack21, $stack22;
+        boolean changed;
+        org.h2.value.Value[] current, row;
+        org.h2.jdbc.JdbcResultSet this;
+        org.h2.result.ResultInterface $stack6, $stack10;
+
+        this := @this: org.h2.jdbc.JdbcResultSet;
+
+        row := @parameter0: org.h2.value.Value[];
+
+        changed = 0;
+
+        $stack6 = this.<org.h2.jdbc.JdbcResultSet: org.h2.result.ResultInterface result>;
+
+        current = interfaceinvoke $stack6.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        $stack7 = this.<org.h2.jdbc.JdbcResultSet: org.h2.jdbc.JdbcConnection conn>;
+
+        compareMode = virtualinvoke $stack7.<org.h2.jdbc.JdbcConnection: org.h2.value.CompareMode getCompareMode()>();
+
+        i = 0;
+
+     label1:
+        $stack8 = lengthof row;
+
+        if i >= $stack8 goto label3;
+
+        $stack22 = row[i];
+
+        $stack21 = current[i];
+
+        $stack20 = this.<org.h2.jdbc.JdbcResultSet: org.h2.jdbc.JdbcConnection conn>;
+
+        $stack23 = virtualinvoke $stack22.<org.h2.value.Value: int compareTo(org.h2.value.Value,org.h2.engine.CastDataProvider,org.h2.value.CompareMode)>($stack21, $stack20, compareMode);
+
+        if $stack23 == false goto label2;
+
+        changed = 1;
+
+        goto label3;
+
+     label2:
+        i = i + 1;
+
+        goto label1;
+
+     label3:
+        $stack9 = this.<org.h2.jdbc.JdbcResultSet: java.util.HashMap patchedRows>;
+
+        if $stack9 != null goto label4;
+
+        $stack16 = new java.util.HashMap;
+
+        specialinvoke $stack16.<java.util.HashMap: void <init>()>();
+
+        this.<org.h2.jdbc.JdbcResultSet: java.util.HashMap patchedRows> = $stack16;
+
+     label4:
+        $stack10 = this.<org.h2.jdbc.JdbcResultSet: org.h2.result.ResultInterface result>;
+
+        $stack11 = interfaceinvoke $stack10.<org.h2.result.ResultInterface: long getRowId()>();
+
+        $stack18 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack11);
+
+        if changed != 0 goto label5;
+
+        $stack14 = this.<org.h2.jdbc.JdbcResultSet: java.util.HashMap patchedRows>;
+
+        virtualinvoke $stack14.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>($stack18);
+
+        goto label6;
+
+     label5:
+        $stack12 = this.<org.h2.jdbc.JdbcResultSet: java.util.HashMap patchedRows>;
+
+        virtualinvoke $stack12.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack18, row);
+
+     label6:
+        return;
+    }

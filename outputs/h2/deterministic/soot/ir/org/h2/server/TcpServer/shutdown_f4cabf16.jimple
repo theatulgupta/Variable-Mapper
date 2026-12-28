@@ -1,0 +1,159 @@
+    public static synchronized void shutdown(java.lang.String, java.lang.String, boolean, boolean) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack36, $stack37;
+        java.lang.Integer $stack32;
+        java.sql.SQLException $stack34, $stack35, $stack39;
+        byte $stack15;
+        int idx, $stack25, $stack40, port, i, $stack19;
+        org.h2.jdbc.JdbcConnection $stack11;
+        java.lang.String url, password, $stack12, p, $stack28;
+        boolean all, force, $stack26;
+        java.sql.PreparedStatement prep;
+        java.lang.Exception $stack33;
+
+        url := @parameter0: java.lang.String;
+
+        password := @parameter1: java.lang.String;
+
+        force := @parameter2: boolean;
+
+        all := @parameter3: boolean;
+
+     label01:
+        port = 9092;
+
+        idx = virtualinvoke url.<java.lang.String: int lastIndexOf(int)>(58);
+
+        if idx < 0 goto label02;
+
+        $stack25 = idx + 1;
+
+        p = virtualinvoke url.<java.lang.String: java.lang.String substring(int)>($stack25);
+
+        $stack26 = staticinvoke <org.h2.util.StringUtils: boolean isNumber(java.lang.String)>(p);
+
+        if $stack26 == false goto label02;
+
+        $stack32 = staticinvoke <java.lang.Integer: java.lang.Integer decode(java.lang.String)>(p);
+
+        port = virtualinvoke $stack32.<java.lang.Integer: int intValue()>();
+
+     label02:
+        $stack28 = staticinvoke <org.h2.server.TcpServer: java.lang.String getManagementDbName(int)>(port);
+
+        i = 0;
+
+     label03:
+        if i >= 2 goto label23;
+
+     label04:
+        $stack11 = new org.h2.jdbc.JdbcConnection;
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(url, $stack28) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("jdbc:h2:\u0001/\u0001");
+
+        specialinvoke $stack11.<org.h2.jdbc.JdbcConnection: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object,boolean)>($stack12, null, "", password, 1);
+
+     label05:
+        prep = virtualinvoke $stack11.<org.h2.jdbc.JdbcConnection: java.sql.PreparedStatement prepareStatement(java.lang.String)>("CALL STOP_SERVER(?, ?, ?)");
+
+        if all == false goto label06;
+
+        $stack19 = 0;
+
+        goto label07;
+
+     label06:
+        $stack19 = port;
+
+     label07:
+        interfaceinvoke prep.<java.sql.PreparedStatement: void setInt(int,int)>(1, $stack19);
+
+        interfaceinvoke prep.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(2, password);
+
+        if force == false goto label08;
+
+        $stack15 = 1;
+
+        goto label09;
+
+     label08:
+        $stack15 = 0;
+
+     label09:
+        interfaceinvoke prep.<java.sql.PreparedStatement: void setInt(int,int)>(3, $stack15);
+
+     label10:
+        interfaceinvoke prep.<java.sql.PreparedStatement: boolean execute()>();
+
+     label11:
+        goto label14;
+
+     label12:
+        $stack39 := @caughtexception;
+
+        if force == false goto label13;
+
+        goto label14;
+
+     label13:
+        $stack40 = virtualinvoke $stack39.<java.sql.SQLException: int getErrorCode()>();
+
+        if $stack40 == 90067 goto label14;
+
+        throw $stack39;
+
+     label14:
+        virtualinvoke $stack11.<org.h2.jdbc.JdbcConnection: void close()>();
+
+     label15:
+        goto label23;
+
+     label16:
+        $stack37 := @caughtexception;
+
+     label17:
+        virtualinvoke $stack11.<org.h2.jdbc.JdbcConnection: void close()>();
+
+     label18:
+        goto label20;
+
+     label19:
+        $stack36 := @caughtexception;
+
+        virtualinvoke $stack37.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack36);
+
+     label20:
+        throw $stack37;
+
+     label21:
+        $stack35 := @caughtexception;
+
+        if i != 1 goto label22;
+
+        throw $stack35;
+
+     label22:
+        i = i + 1;
+
+        goto label03;
+
+     label23:
+        goto label25;
+
+     label24:
+        $stack33 := @caughtexception;
+
+        $stack34 = staticinvoke <org.h2.message.DbException: java.sql.SQLException toSQLException(java.lang.Throwable)>($stack33);
+
+        throw $stack34;
+
+     label25:
+        return;
+
+        catch java.sql.SQLException from label10 to label11 with label12;
+        catch java.lang.Throwable from label05 to label14 with label16;
+        catch java.lang.Throwable from label17 to label18 with label19;
+        catch java.sql.SQLException from label04 to label15 with label21;
+        catch java.sql.SQLException from label16 to label21 with label21;
+        catch java.lang.Exception from label01 to label23 with label24;
+    }

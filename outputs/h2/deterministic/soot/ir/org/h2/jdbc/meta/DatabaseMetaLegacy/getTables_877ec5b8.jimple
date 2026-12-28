@@ -1,0 +1,148 @@
+    public org.h2.result.ResultInterface getTables(java.lang.String, java.lang.String, java.lang.String, java.lang.String[])
+    {
+        java.lang.String[] types;
+        int typesLength, $stack12, $stack22, $stack47, $stack66, i_1, i_2;
+        java.lang.String catalog, schemaPattern, tableNamePattern, $stack18, $stack20;
+        org.h2.value.Value $stack13, $stack14, $stack15, $stack16, $stack21;
+        boolean includeSynonyms, $stack62, $stack63, $stack63#2_2;
+        org.h2.value.Value[] $stack28;
+        org.h2.result.ResultInterface $stack19;
+        org.h2.jdbc.meta.DatabaseMetaLegacy this;
+        java.util.List $stack61;
+        java.lang.StringBuilder $stack10, $stack17, $stack48;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLegacy;
+
+        catalog := @parameter0: java.lang.String;
+
+        schemaPattern := @parameter1: java.lang.String;
+
+        tableNamePattern := @parameter2: java.lang.String;
+
+        types := @parameter3: java.lang.String[];
+
+        if types == null goto label01;
+
+        $stack66 = lengthof types;
+
+        goto label02;
+
+     label01:
+        $stack66 = 0;
+
+     label02:
+        typesLength = $stack66;
+
+        if types == null goto label03;
+
+        $stack61 = staticinvoke <java.util.Arrays: java.util.List asList(java.lang.Object[])>(types);
+
+        $stack62 = interfaceinvoke $stack61.<java.util.List: boolean contains(java.lang.Object)>("SYNONYM");
+
+        if $stack62 == false goto label04;
+
+     label03:
+        $stack63#2_2 = 1;
+
+        $stack63 = 1;
+
+        goto label05;
+
+     label04:
+        $stack63#2_2 = 0;
+
+        $stack63 = 0;
+
+     label05:
+        includeSynonyms = $stack63;
+
+        $stack10 = new java.lang.StringBuilder;
+
+        specialinvoke $stack10.<java.lang.StringBuilder: void <init>(int)>(1008);
+
+        if $stack63#2_2 == false goto label06;
+
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("SELECT TABLE_CAT, TABLE_SCHEM, TABLE_NAME, TABLE_TYPE, REMARKS, TYPE_CAT, TYPE_SCHEM, TYPE_NAME, SELF_REFERENCING_COL_NAME, REF_GENERATION, SQL FROM (SELECT SYNONYM_CATALOG TABLE_CAT, SYNONYM_SCHEMA TABLE_SCHEM, SYNONYM_NAME as TABLE_NAME, TYPE_NAME AS TABLE_TYPE, REMARKS, TYPE_NAME TYPE_CAT, TYPE_NAME TYPE_SCHEM, TYPE_NAME AS TYPE_NAME, TYPE_NAME SELF_REFERENCING_COL_NAME, TYPE_NAME REF_GENERATION, NULL AS SQL FROM INFORMATION_SCHEMA.SYNONYMS WHERE SYNONYM_CATALOG LIKE ?1 ESCAPE ?4 AND SYNONYM_SCHEMA LIKE ?2 ESCAPE ?4 AND SYNONYM_NAME LIKE ?3 ESCAPE ?4 UNION ");
+
+     label06:
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("SELECT TABLE_CATALOG TABLE_CAT, TABLE_SCHEMA TABLE_SCHEM, TABLE_NAME, TABLE_TYPE, REMARKS, TYPE_NAME TYPE_CAT, TYPE_NAME TYPE_SCHEM, TYPE_NAME, TYPE_NAME SELF_REFERENCING_COL_NAME, TYPE_NAME REF_GENERATION, SQL FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_CATALOG LIKE ?1 ESCAPE ?4 AND TABLE_SCHEMA LIKE ?2 ESCAPE ?4 AND TABLE_NAME LIKE ?3 ESCAPE ?4");
+
+        if typesLength <= 0 goto label10;
+
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" AND TABLE_TYPE IN(");
+
+        i_1 = 0;
+
+     label07:
+        if i_1 >= typesLength goto label09;
+
+        if i_1 <= 0 goto label08;
+
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label08:
+        $stack48 = virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(63);
+
+        $stack47 = i_1 + 5;
+
+        virtualinvoke $stack48.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack47);
+
+        i_1 = i_1 + 1;
+
+        goto label07;
+
+     label09:
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+     label10:
+        if includeSynonyms == false goto label11;
+
+        virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+     label11:
+        $stack12 = typesLength + 4;
+
+        $stack28 = newarray (org.h2.value.Value)[$stack12];
+
+        $stack13 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.value.Value getCatalogPattern(java.lang.String)>(catalog);
+
+        $stack28[0] = $stack13;
+
+        $stack14 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.value.Value getSchemaPattern(java.lang.String)>(schemaPattern);
+
+        $stack28[1] = $stack14;
+
+        $stack15 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.value.Value getPattern(java.lang.String)>(tableNamePattern);
+
+        $stack28[2] = $stack15;
+
+        $stack16 = <org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.value.Value BACKSLASH>;
+
+        $stack28[3] = $stack16;
+
+        i_2 = 0;
+
+     label12:
+        if i_2 >= typesLength goto label13;
+
+        $stack22 = i_2 + 4;
+
+        $stack20 = types[i_2];
+
+        $stack21 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.value.Value getString(java.lang.String)>($stack20);
+
+        $stack28[$stack22] = $stack21;
+
+        i_2 = i_2 + 1;
+
+        goto label12;
+
+     label13:
+        $stack17 = virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" ORDER BY TABLE_TYPE, TABLE_SCHEM, TABLE_NAME");
+
+        $stack18 = virtualinvoke $stack17.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack19 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.result.ResultInterface executeQuery(java.lang.String,org.h2.value.Value[])>($stack18, $stack28);
+
+        return $stack19;
+    }

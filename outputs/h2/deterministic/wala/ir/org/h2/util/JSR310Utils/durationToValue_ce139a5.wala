@@ -1,0 +1,65 @@
+< Application, Lorg/h2/util/JSR310Utils, durationToValue(Ljava/time/Duration;)Lorg/h2/value/ValueInterval; >
+CFG:
+BB0[-1..-2]
+    -> BB1
+BB1[0..1]
+    -> BB2
+    -> BB12
+BB2[2..4]
+    -> BB3
+    -> BB12
+BB3[5..10]
+    -> BB5
+    -> BB4
+BB4[11..12]
+    -> BB6
+BB5[13..13]
+    -> BB6
+BB6[14..16]
+    -> BB7
+    -> BB12
+BB7[17..20]
+    -> BB10
+    -> BB8
+BB8[21..23]
+    -> BB10
+    -> BB9
+BB9[24..31]
+    -> BB10
+BB10[32..37]
+    -> BB11
+    -> BB12
+BB11[38..38]
+    -> BB12
+BB12[-1..-2]
+Instructions:
+BB0
+BB1
+1   v4 = invokevirtual < Application, Ljava/time/Duration, getSeconds()J > v1 @1 exception:v3(line 413) [1=[duration]]
+BB2
+4   v6 = invokevirtual < Application, Ljava/time/Duration, getNano()I > v1 @6 exception:v5(line 414) [1=[duration]]
+BB3
+8   v8 = compare v4,v7:#0 opcode=cmp         (line 415) [4=[seconds]]
+10   conditional branch(ge, to iindex=13) v8,v9:#0(line 415)
+BB4
+12   goto (from iindex= 12 to iindex = 14)   (line 415)
+BB5
+BB6
+           v11 = phi  v10:#1,v9:#0
+16   v13 = invokestatic < Application, Ljava/lang/Math, abs(J)J > v4 @24 exception:v12(line 416) [4=[seconds]]
+BB7
+20   conditional branch(eq, to iindex=32) v11,v9:#0(line 417) [11=[negative]]
+BB8
+23   conditional branch(eq, to iindex=32) v6,v9:#0(line 417) [6=[nano]]
+BB9
+26   v15 = binaryop(sub) v14:#1000000000 , v6(line 418) [15=[nano]]
+30   v17 = binaryop(sub) v13 , v16:#1        (line 419) [13=[seconds]]
+BB10
+           v18 = phi  v13,v13,v17
+           v19 = phi  v6,v6,v15
+32   v20 = getstatic < Application, Lorg/h2/api/IntervalQualifier, SECOND, <Application,Lorg/h2/api/IntervalQualifier> >(line 421)
+36   v21 = conversion(J) v19                 (line 421) [19=[nano]]
+37   v23 = invokestatic < Application, Lorg/h2/value/ValueInterval, from(Lorg/h2/api/IntervalQualifier;ZJJ)Lorg/h2/value/ValueInterval; > v20,v11,v18,v21 @55 exception:v22(line 421) [11=[negative]18=[seconds]]
+BB11
+38   return v23                              (line 421)
+BB12

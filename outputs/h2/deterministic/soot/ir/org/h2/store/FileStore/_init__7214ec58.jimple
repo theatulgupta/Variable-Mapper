@@ -1,0 +1,77 @@
+    protected void <init>(org.h2.store.DataHandler, java.lang.String, java.lang.String)
+    {
+        org.h2.store.FileStore this;
+        long $stack8;
+        java.io.IOException $stack15;
+        org.h2.message.DbException $stack17;
+        org.h2.store.DataHandler handler;
+        java.lang.String name, $stack5, $stack16, mode;
+        java.nio.channels.FileChannel $stack7, $stack6;
+        boolean $stack9, exists;
+
+        this := @this: org.h2.store.FileStore;
+
+        handler := @parameter0: org.h2.store.DataHandler;
+
+        name := @parameter1: java.lang.String;
+
+        mode := @parameter2: java.lang.String;
+
+        specialinvoke this.<java.lang.Object: void <init>()>();
+
+        this.<org.h2.store.FileStore: boolean checkedWriting> = 1;
+
+        this.<org.h2.store.FileStore: org.h2.store.DataHandler handler> = handler;
+
+        this.<org.h2.store.FileStore: java.lang.String name> = name;
+
+     label1:
+        exists = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(name);
+
+        if exists == false goto label2;
+
+        $stack9 = staticinvoke <org.h2.store.fs.FileUtils: boolean canWrite(java.lang.String)>(name);
+
+        if $stack9 != 0 goto label2;
+
+        mode = "r";
+
+        goto label3;
+
+     label2:
+        $stack5 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getParent(java.lang.String)>(name);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void createDirectories(java.lang.String)>($stack5);
+
+     label3:
+        $stack6 = staticinvoke <org.h2.store.fs.FileUtils: java.nio.channels.FileChannel open(java.lang.String,java.lang.String)>(name, mode);
+
+        this.<org.h2.store.FileStore: java.nio.channels.FileChannel file> = $stack6;
+
+        if exists == false goto label4;
+
+        $stack7 = this.<org.h2.store.FileStore: java.nio.channels.FileChannel file>;
+
+        $stack8 = virtualinvoke $stack7.<java.nio.channels.FileChannel: long size()>();
+
+        this.<org.h2.store.FileStore: long fileLength> = $stack8;
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack15 := @caughtexception;
+
+        $stack16 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(name, mode) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("name: \u0001 mode: \u0001");
+
+        $stack17 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack15, $stack16);
+
+        throw $stack17;
+
+     label6:
+        this.<org.h2.store.FileStore: java.lang.String mode> = mode;
+
+        return;
+
+        catch java.io.IOException from label1 to label4 with label5;
+    }

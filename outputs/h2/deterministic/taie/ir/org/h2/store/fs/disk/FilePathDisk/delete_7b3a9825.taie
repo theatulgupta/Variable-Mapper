@@ -1,0 +1,49 @@
+%ci0 = 0
+%ci1 = 1
+%v7 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>
+%v8 = newarray java.lang.String[%ci0]
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[4@L217] file = invokestatic java.nio.file.Paths.get(%v7, %v8)
+cause = null
+i = %ci0
+%v10 = <org.h2.engine.SysProperties: int MAX_FILE_RETRY>
+if (i >= %v10) goto 43
+%c13 = "delete"
+%v12 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[11@L220] invokestatic org.h2.util.IOUtils.trace(%c13, %v12, $null)
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[12@L222] invokestatic java.nio.file.Files.deleteIfExists(file)
+return
+catch e
+%c18 = 90025
+%v16 = newarray java.lang.String[%ci1]
+%v17 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>
+%v16[%ci0] = %v17
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[19@L225] %v19 = invokestatic org.h2.message.DbException.get(%c18, e, %v16)
+throw %v19
+catch %v20
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[22@L230] fileStore = invokestatic java.nio.file.Files.getFileStore(file)
+%c22 = java.nio.file.attribute.PosixFileAttributeView.class
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[24@L231] %v23 = invokevirtual fileStore.supportsFileAttributeView(%c22)
+if (%v23 != %ci0) goto 34
+%c24 = java.nio.file.attribute.DosFileAttributeView.class
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[27@L232] %v25 = invokevirtual fileStore.supportsFileAttributeView(%c24)
+if (%v25 == %ci0) goto 34
+%c28 = "dos:readonly"
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[30@L233] %v26 = invokestatic java.lang.Boolean.valueOf(%ci0)
+%v27 = newarray java.nio.file.LinkOption[%ci0]
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[32@L233] invokestatic java.nio.file.Files.setAttribute(file, %c28, %v26, %v27)
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[33@L234] invokestatic java.nio.file.Files.delete(file)
+goto 37
+catch ioe
+cause = ioe
+goto 40
+catch e#1
+cause = e#1
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[40@L242] invokestatic org.h2.store.fs.disk.FilePathDisk.wait(i)
+i = i + %ci1
+goto 7
+%c33 = 90025
+%v31 = newarray java.lang.String[%ci1]
+%v32 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>
+%v31[%ci0] = %v32
+<org.h2.store.fs.disk.FilePathDisk: void delete()>[47@L244] %v34 = invokestatic org.h2.message.DbException.get(%c33, cause, %v31)
+throw %v34

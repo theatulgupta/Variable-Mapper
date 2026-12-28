@@ -1,0 +1,222 @@
+    public void prepare()
+    {
+        org.h2.index.Index $stack34, $stack39, $stack43, $stack46, $stack49;
+        boolean $stack29, $stack32, $stack45, $stack48, compoundIndexConditionFound;
+        org.h2.engine.SessionLocal $stack12, $stack15;
+        org.h2.index.IndexCondition condition, fixedCondition;
+        org.h2.table.TableFilter this, $stack8, $stack9, $stack19, $stack20, $stack23, $stack24;
+        java.util.ArrayList $stack6, $stack27, $stack35, $stack38, $stack50, $stack52, $stack54, $stack56;
+        org.h2.table.Column fixedCondition#4;
+        org.h2.index.IndexType $stack44;
+        int $stack7, $stack33, columnIndex, $stack37, $stack40, i, $i0, $i1, $i2, $i3;
+        java.lang.RuntimeException $stack22, $stack26;
+        java.lang.Object $stack28;
+        org.h2.expression.Expression $stack10, $stack11, $stack13, $stack14, $stack16, $stack17;
+        org.h2.table.Column[] $stack47;
+
+        this := @this: org.h2.table.TableFilter;
+
+        compoundIndexConditionFound = 0;
+
+        i = 0;
+
+     label01:
+        $stack6 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.ArrayList: int size()>();
+
+        if i >= $stack7 goto label10;
+
+        $stack27 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack28 = virtualinvoke $stack27.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        condition = (org.h2.index.IndexCondition) $stack28;
+
+        $stack29 = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isAlwaysFalse()>();
+
+        if $stack29 != 0 goto label09;
+
+        if compoundIndexConditionFound == false goto label02;
+
+        $stack56 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        virtualinvoke $stack56.<java.util.ArrayList: java.lang.Object remove(int)>(i);
+
+        $i0 = (int) -1;
+
+        i = i + $i0;
+
+        goto label09;
+
+     label02:
+        $stack32 = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isCompoundColumns()>();
+
+        if $stack32 == false goto label06;
+
+        $stack43 = this.<org.h2.table.TableFilter: org.h2.index.Index index>;
+
+        $stack44 = virtualinvoke $stack43.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack45 = virtualinvoke $stack44.<org.h2.index.IndexType: boolean isScan()>();
+
+        if $stack45 == false goto label03;
+
+        $stack54 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        virtualinvoke $stack54.<java.util.ArrayList: java.lang.Object remove(int)>(i);
+
+        $i1 = (int) -1;
+
+        i = i + $i1;
+
+        goto label09;
+
+     label03:
+        $stack46 = this.<org.h2.table.TableFilter: org.h2.index.Index index>;
+
+        $stack47 = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.table.Column[] getColumns()>();
+
+        $stack48 = staticinvoke <org.h2.index.IndexCursor: boolean canUseIndexForIn(org.h2.index.Index,org.h2.table.Column[])>($stack46, $stack47);
+
+        if $stack48 == false goto label04;
+
+        compoundIndexConditionFound = 1;
+
+        goto label09;
+
+     label04:
+        $stack49 = this.<org.h2.table.TableFilter: org.h2.index.Index index>;
+
+        fixedCondition = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.index.IndexCondition cloneWithIndexColumns(org.h2.index.Index)>($stack49);
+
+        if fixedCondition == null goto label05;
+
+        $stack52 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        virtualinvoke $stack52.<java.util.ArrayList: java.lang.Object set(int,java.lang.Object)>(i, fixedCondition);
+
+        compoundIndexConditionFound = 1;
+
+        goto label09;
+
+     label05:
+        $stack50 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        virtualinvoke $stack50.<java.util.ArrayList: java.lang.Object remove(int)>(i);
+
+        $i2 = (int) -1;
+
+        i = i + $i2;
+
+        goto label09;
+
+     label06:
+        fixedCondition#4 = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.table.Column getColumn()>();
+
+        $stack33 = virtualinvoke fixedCondition#4.<org.h2.table.Column: int getColumnId()>();
+
+        if $stack33 < 0 goto label09;
+
+        $stack34 = this.<org.h2.table.TableFilter: org.h2.index.Index index>;
+
+        columnIndex = virtualinvoke $stack34.<org.h2.index.Index: int getColumnIndex(org.h2.table.Column)>(fixedCondition#4);
+
+        if columnIndex != 0 goto label07;
+
+        goto label09;
+
+     label07:
+        if columnIndex < 0 goto label08;
+
+        $stack37 = virtualinvoke condition.<org.h2.index.IndexCondition: int getCompareType()>();
+
+        if $stack37 != 10 goto label09;
+
+        $stack39 = this.<org.h2.table.TableFilter: org.h2.index.Index index>;
+
+        $stack38 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack40 = staticinvoke <org.h2.index.IndexCursor: int getInColumnPosition(org.h2.index.Index,org.h2.table.Column,java.util.ArrayList)>($stack39, fixedCondition#4, $stack38);
+
+        if $stack40 >= 0 goto label09;
+
+     label08:
+        $stack35 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        virtualinvoke $stack35.<java.util.ArrayList: java.lang.Object remove(int)>(i);
+
+        $i3 = (int) -1;
+
+        i = i + $i3;
+
+     label09:
+        i = i + 1;
+
+        goto label01;
+
+     label10:
+        $stack8 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter nestedJoin>;
+
+        if $stack8 == null goto label12;
+
+        $stack23 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter nestedJoin>;
+
+        if $stack23 != this goto label11;
+
+        $stack26 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>("self join");
+
+        throw $stack26;
+
+     label11:
+        $stack24 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter nestedJoin>;
+
+        virtualinvoke $stack24.<org.h2.table.TableFilter: void prepare()>();
+
+     label12:
+        $stack9 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter join>;
+
+        if $stack9 == null goto label14;
+
+        $stack19 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter join>;
+
+        if $stack19 != this goto label13;
+
+        $stack22 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>("self join");
+
+        throw $stack22;
+
+     label13:
+        $stack20 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter join>;
+
+        virtualinvoke $stack20.<org.h2.table.TableFilter: void prepare()>();
+
+     label14:
+        $stack10 = this.<org.h2.table.TableFilter: org.h2.expression.Expression filterCondition>;
+
+        if $stack10 == null goto label15;
+
+        $stack16 = this.<org.h2.table.TableFilter: org.h2.expression.Expression filterCondition>;
+
+        $stack15 = this.<org.h2.table.TableFilter: org.h2.engine.SessionLocal session>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.expression.Expression: org.h2.expression.Expression optimizeCondition(org.h2.engine.SessionLocal)>($stack15);
+
+        this.<org.h2.table.TableFilter: org.h2.expression.Expression filterCondition> = $stack17;
+
+     label15:
+        $stack11 = this.<org.h2.table.TableFilter: org.h2.expression.Expression joinCondition>;
+
+        if $stack11 == null goto label16;
+
+        $stack13 = this.<org.h2.table.TableFilter: org.h2.expression.Expression joinCondition>;
+
+        $stack12 = this.<org.h2.table.TableFilter: org.h2.engine.SessionLocal session>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.expression.Expression: org.h2.expression.Expression optimizeCondition(org.h2.engine.SessionLocal)>($stack12);
+
+        this.<org.h2.table.TableFilter: org.h2.expression.Expression joinCondition> = $stack14;
+
+     label16:
+        return;
+    }

@@ -1,0 +1,131 @@
+    public void init(com.graphhopper.GraphHopperConfig)
+    {
+        java.lang.IllegalStateException $u0;
+        com.graphhopper.GraphHopperConfig ghConfig;
+        java.util.stream.Collector $stack22;
+        boolean $stack6, $stack13, $stack16, $stack18, $stack27;
+        com.graphhopper.routing.util.AreaIndex $u1;
+        java.util.List $stack9, $stack17, $stack19, $stack30, splitAreas#6;
+        java.util.stream.Stream $stack21, $stack23;
+        java.lang.String[] splitAreaLocation;
+        java.util.function.Function $stack20;
+        int $stack7, $stack8, $stack11, $stack12, $stack14, landmarkSplittingFeatureCollection, splitAreas, $i0;
+        java.lang.String $stack15, loc, $stack26, $stack31, splitAreaLocation#4;
+        com.graphhopper.util.JsonFeatureCollection landmarkSplittingFeatureCollection#5;
+        com.graphhopper.routing.lm.LMPreparationHandler this;
+        java.lang.Object $stack24;
+
+        this := @this: com.graphhopper.routing.lm.LMPreparationHandler;
+
+        ghConfig := @parameter0: com.graphhopper.GraphHopperConfig;
+
+        $stack6 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("prepare.lm.weightings");
+
+        if $stack6 == false goto label1;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Use profiles_lm instead of prepare.lm.weightings, see #1922 and docs/core/profiles.md");
+
+        throw $u0;
+
+     label1:
+        $stack7 = virtualinvoke this.<com.graphhopper.routing.lm.LMPreparationHandler: int getPreparationThreads()>();
+
+        $stack8 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("prepare.lm.threads", $stack7);
+
+        virtualinvoke this.<com.graphhopper.routing.lm.LMPreparationHandler: void setPreparationThreads(int)>($stack8);
+
+        $stack9 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.util.List getLMProfiles()>();
+
+        virtualinvoke this.<com.graphhopper.routing.lm.LMPreparationHandler: com.graphhopper.routing.lm.LMPreparationHandler setLMProfiles(java.util.Collection)>($stack9);
+
+        $stack11 = this.<com.graphhopper.routing.lm.LMPreparationHandler: int landmarkCount>;
+
+        $stack12 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("prepare.lm.landmarks", $stack11);
+
+        this.<com.graphhopper.routing.lm.LMPreparationHandler: int landmarkCount> = $stack12;
+
+        $stack13 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean getBool(java.lang.String,boolean)>("prepare.lm.log_details", 0);
+
+        this.<com.graphhopper.routing.lm.LMPreparationHandler: boolean logDetails> = $stack13;
+
+        $i0 = (int) -1;
+
+        $stack14 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("prepare.lm.min_network_size", $i0);
+
+        this.<com.graphhopper.routing.lm.LMPreparationHandler: int minNodes> = $stack14;
+
+        $stack15 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("prepare.lm.suggestions_location", "");
+
+        splitAreaLocation = virtualinvoke $stack15.<java.lang.String: java.lang.String[] split(java.lang.String)>(",");
+
+        landmarkSplittingFeatureCollection = lengthof splitAreaLocation;
+
+        splitAreas = 0;
+
+     label2:
+        if splitAreas >= landmarkSplittingFeatureCollection goto label4;
+
+        loc = splitAreaLocation[splitAreas];
+
+        $stack26 = virtualinvoke loc.<java.lang.String: java.lang.String trim()>();
+
+        $stack27 = virtualinvoke $stack26.<java.lang.String: boolean isEmpty()>();
+
+        if $stack27 != 0 goto label3;
+
+        $stack30 = this.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List lmSuggestionsLocations>;
+
+        $stack31 = virtualinvoke loc.<java.lang.String: java.lang.String trim()>();
+
+        interfaceinvoke $stack30.<java.util.List: boolean add(java.lang.Object)>($stack31);
+
+     label3:
+        splitAreas = splitAreas + 1;
+
+        goto label2;
+
+     label4:
+        $stack16 = virtualinvoke this.<com.graphhopper.routing.lm.LMPreparationHandler: boolean isEnabled()>();
+
+        if $stack16 != 0 goto label5;
+
+        return;
+
+     label5:
+        splitAreaLocation#4 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("prepare.lm.split_area_location", "");
+
+        landmarkSplittingFeatureCollection#5 = virtualinvoke this.<com.graphhopper.routing.lm.LMPreparationHandler: com.graphhopper.util.JsonFeatureCollection loadLandmarkSplittingFeatureCollection(java.lang.String)>(splitAreaLocation#4);
+
+        if landmarkSplittingFeatureCollection#5 == null goto label6;
+
+        $stack17 = virtualinvoke landmarkSplittingFeatureCollection#5.<com.graphhopper.util.JsonFeatureCollection: java.util.List getFeatures()>();
+
+        $stack18 = interfaceinvoke $stack17.<java.util.List: boolean isEmpty()>();
+
+        if $stack18 != 0 goto label6;
+
+        $stack19 = virtualinvoke landmarkSplittingFeatureCollection#5.<com.graphhopper.util.JsonFeatureCollection: java.util.List getFeatures()>();
+
+        $stack21 = interfaceinvoke $stack19.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack20 = staticinvoke <com.graphhopper.routing.lm.LMPreparationHandler$fromJsonFeature__184: java.util.function.Function bootstrap$()>();
+
+        $stack23 = interfaceinvoke $stack21.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack20);
+
+        $stack22 = staticinvoke <java.util.stream.Collectors: java.util.stream.Collector toList()>();
+
+        $stack24 = interfaceinvoke $stack23.<java.util.stream.Stream: java.lang.Object collect(java.util.stream.Collector)>($stack22);
+
+        splitAreas#6 = (java.util.List) $stack24;
+
+        $u1 = new com.graphhopper.routing.util.AreaIndex;
+
+        specialinvoke $u1.<com.graphhopper.routing.util.AreaIndex: void <init>(java.util.List)>(splitAreas#6);
+
+        this.<com.graphhopper.routing.lm.LMPreparationHandler: com.graphhopper.routing.util.AreaIndex areaIndex> = $u1;
+
+     label6:
+        return;
+    }

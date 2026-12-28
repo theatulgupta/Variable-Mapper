@@ -1,0 +1,37 @@
+%ci0 = 0
+%ci1 = 1
+%v6 = this.<org.h2.engine.SessionLocal: java.util.HashSet tablesToAnalyze>
+if (%v6 == $null) goto 36
+<org.h2.engine.SessionLocal: void analyzeTables()>[4@L779] %v8 = invokevirtual this.isLockedByCurrentThread()
+if (%v8 == %ci0) goto 36
+tablesToAnalyzeLocal = this.<org.h2.engine.SessionLocal: java.util.HashSet tablesToAnalyze>
+this.<org.h2.engine.SessionLocal: java.util.HashSet tablesToAnalyze> = $null
+<org.h2.engine.SessionLocal: void analyzeTables()>[8@L784] %v11 = invokevirtual this.getDatabase()
+<org.h2.engine.SessionLocal: void analyzeTables()>[9@L784] %v12 = invokevirtual %v11.getSettings()
+%v14 = %v12.<org.h2.engine.DbSettings: int analyzeSample>
+%c13 = 10
+rowCount = %v14 / %c13
+<org.h2.engine.SessionLocal: void analyzeTables()>[13@L786] %v16 = invokevirtual tablesToAnalyzeLocal.iterator()
+<org.h2.engine.SessionLocal: void analyzeTables()>[14@L786] %v17 = invokeinterface %v16.hasNext()
+if (%v17 == %ci0) goto 20
+<org.h2.engine.SessionLocal: void analyzeTables()>[16@L786] %v18 = invokeinterface %v16.next()
+table = (org.h2.table.Table) %v18
+<org.h2.engine.SessionLocal: void analyzeTables()>[18@L787] invokestatic org.h2.command.ddl.Analyze.analyzeTable(this, table, rowCount, %ci0)
+goto 14
+<org.h2.engine.SessionLocal: void analyzeTables()>[20@L791] invokevirtual this.commit(%ci1)
+<org.h2.engine.SessionLocal: void analyzeTables()>[21@L798] %v21 = invokevirtual this.getDatabase()
+<org.h2.engine.SessionLocal: void analyzeTables()>[22@L798] invokevirtual %v21.unlockMeta(this)
+goto 36
+catch t
+<org.h2.engine.SessionLocal: void analyzeTables()>[25@L794] %v24 = invokevirtual this.getTrace()
+%c23 = "Error analyzing tables"
+<org.h2.engine.SessionLocal: void analyzeTables()>[27@L794] invokevirtual %v24.error(t, %c23)
+<org.h2.engine.SessionLocal: void analyzeTables()>[28@L795] invokevirtual this.rollback()
+<org.h2.engine.SessionLocal: void analyzeTables()>[29@L798] %v25 = invokevirtual this.getDatabase()
+<org.h2.engine.SessionLocal: void analyzeTables()>[30@L798] invokevirtual %v25.unlockMeta(this)
+goto 36
+catch %v26
+<org.h2.engine.SessionLocal: void analyzeTables()>[33@L798] %v27 = invokevirtual this.getDatabase()
+<org.h2.engine.SessionLocal: void analyzeTables()>[34@L798] invokevirtual %v27.unlockMeta(this)
+throw %v26
+return

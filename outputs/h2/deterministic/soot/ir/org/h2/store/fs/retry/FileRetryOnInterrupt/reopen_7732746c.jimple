@@ -1,0 +1,66 @@
+    private void reopen(int, java.io.IOException) throws java.io.IOException
+    {
+        java.lang.Throwable $stack16;
+        java.io.IOException e;
+        int i;
+        org.h2.store.fs.retry.FileRetryOnInterrupt this;
+        java.nio.channels.FileChannel $stack9, $stack13;
+        boolean $stack6, $stack11;
+
+        this := @this: org.h2.store.fs.retry.FileRetryOnInterrupt;
+
+        i := @parameter0: int;
+
+        e := @parameter1: java.io.IOException;
+
+        if i <= 20 goto label1;
+
+        throw e;
+
+     label1:
+        $stack6 = e instanceof java.nio.channels.ClosedByInterruptException;
+
+        if $stack6 != 0 goto label2;
+
+        $stack11 = e instanceof java.nio.channels.ClosedChannelException;
+
+        if $stack11 != 0 goto label2;
+
+        throw e;
+
+     label2:
+        staticinvoke <java.lang.Thread: boolean interrupted()>();
+
+        $stack13 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: java.nio.channels.FileChannel channel>;
+
+        entermonitor this;
+
+     label3:
+        $stack9 = this.<org.h2.store.fs.retry.FileRetryOnInterrupt: java.nio.channels.FileChannel channel>;
+
+        if $stack13 != $stack9 goto label4;
+
+        virtualinvoke this.<org.h2.store.fs.retry.FileRetryOnInterrupt: void open()>();
+
+        virtualinvoke this.<org.h2.store.fs.retry.FileRetryOnInterrupt: void reLock()>();
+
+     label4:
+        exitmonitor this;
+
+     label5:
+        goto label8;
+
+     label6:
+        $stack16 := @caughtexception;
+
+        exitmonitor this;
+
+     label7:
+        throw $stack16;
+
+     label8:
+        return;
+
+        catch java.lang.Throwable from label3 to label5 with label6;
+        catch java.lang.Throwable from label6 to label7 with label6;
+    }

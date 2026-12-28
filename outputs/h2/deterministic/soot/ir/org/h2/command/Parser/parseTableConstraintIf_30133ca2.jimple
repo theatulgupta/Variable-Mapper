@@ -1,0 +1,384 @@
+    private org.h2.command.ddl.DefineCommand parseTableConstraintIf(java.lang.String, org.h2.schema.Schema, boolean)
+    {
+        org.h2.message.DbException $stack98;
+        org.h2.command.Parser this;
+        org.h2.engine.Database $stack13, $stack16, $stack67, $stack101;
+        org.h2.engine.SessionLocal $stack40, $stack63, $stack72, $stack83, $stack86, $stack95, $stack108, $stack19;
+        org.h2.value.DataType $stack105;
+        java.util.ArrayList $stack97;
+        org.h2.engine.Mode $stack14, $stack17, $stack68, indexName_1#38;
+        java.lang.String tableName, $stack104, $stack113, $stack121, constraintName, comment, indexName_1, indexName_2;
+        org.h2.expression.Expression $stack96;
+        org.h2.index.Index $stack42, $stack74, $stack87;
+        org.h2.schema.Schema schema, $stack41, $stack73;
+        int[] $stack99;
+        boolean $stack11, $stack22, ifTableExists, $stack24, $stack36, $stack46, $stack47, $stack64, $stack66, $stack69, $stack70, $stack85, $stack102, $stack103, $stack109, $stack111, $stack118, ifNotExists, compatibility, $stack20;
+        org.h2.table.IndexColumn[] $stack21, $stack65, $stack84, $stack110;
+        int $stack12, compatibility#39, $stack23;
+        org.h2.command.ddl.AlterTableAddConstraint $stack62, $stack82, $stack94, command, $stack18;
+        org.h2.command.ddl.CreateIndex $stack107;
+        org.h2.engine.NullsDistinct $stack15, indexName_1#6;
+
+        this := @this: org.h2.command.Parser;
+
+        tableName := @parameter0: java.lang.String;
+
+        schema := @parameter1: org.h2.schema.Schema;
+
+        ifTableExists := @parameter2: boolean;
+
+        constraintName = null;
+
+        comment = null;
+
+        ifNotExists = 0;
+
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(14);
+
+        if $stack11 == false goto label01;
+
+        ifNotExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfNotExists()>();
+
+        $stack121 = virtualinvoke schema.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        constraintName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema(java.lang.String)>($stack121);
+
+        virtualinvoke this.<org.h2.command.Parser: void checkSchema(org.h2.schema.Schema)>(schema);
+
+        comment = virtualinvoke this.<org.h2.command.Parser: java.lang.String readCommentIf()>();
+
+     label01:
+        $stack12 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        lookupswitch($stack12)
+        {
+            case 13: goto label13;
+            case 34: goto label11;
+            case 63: goto label02;
+            case 80: goto label05;
+            default: goto label14;
+        };
+
+     label02:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(47);
+
+        $stack62 = new org.h2.command.ddl.AlterTableAddConstraint;
+
+        $stack63 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack62.<org.h2.command.ddl.AlterTableAddConstraint: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema,int,boolean)>($stack63, schema, 6, ifNotExists);
+
+        command = $stack62;
+
+        $stack64 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("HASH");
+
+        if $stack64 == false goto label03;
+
+        virtualinvoke $stack62.<org.h2.command.ddl.AlterTableAddConstraint: void setPrimaryKeyHash(boolean)>(1);
+
+     label03:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        $stack65 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.IndexColumn[] parseIndexColumnList()>();
+
+        virtualinvoke $stack62.<org.h2.command.ddl.AlterTableAddConstraint: void setIndexColumns(org.h2.table.IndexColumn[])>($stack65);
+
+        $stack66 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("INDEX");
+
+        if $stack66 == false goto label04;
+
+        indexName_1 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack73 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        $stack72 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack74 = virtualinvoke $stack73.<org.h2.schema.Schema: org.h2.index.Index findIndex(org.h2.engine.SessionLocal,java.lang.String)>($stack72, indexName_1);
+
+        virtualinvoke $stack62.<org.h2.command.ddl.AlterTableAddConstraint: void setIndex(org.h2.index.Index)>($stack74);
+
+     label04:
+        $stack67 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack68 = virtualinvoke $stack67.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack69 = $stack68.<org.h2.engine.Mode: boolean indexDefinitionInCreateTable>;
+
+        if $stack69 == false goto label22;
+
+        $stack70 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("COMMENT");
+
+        if $stack70 == false goto label22;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(45);
+
+        comment = virtualinvoke this.<org.h2.command.Parser: java.lang.String readString()>();
+
+        goto label22;
+
+     label05:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack13 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack15 = $stack14.<org.h2.engine.Mode: org.h2.engine.NullsDistinct nullsDistinct>;
+
+        indexName_1#6 = virtualinvoke this.<org.h2.command.Parser: org.h2.engine.NullsDistinct readNullsDistinct(org.h2.engine.NullsDistinct)>($stack15);
+
+        $stack16 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        compatibility = $stack17.<org.h2.engine.Mode: boolean indexDefinitionInCreateTable>;
+
+        if compatibility == false goto label07;
+
+        $stack46 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(47);
+
+        if $stack46 != 0 goto label06;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("INDEX");
+
+     label06:
+        $stack47 = virtualinvoke this.<org.h2.command.Parser: boolean isToken(int)>(105);
+
+        if $stack47 != 0 goto label07;
+
+        constraintName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+     label07:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        $stack18 = new org.h2.command.ddl.AlterTableAddConstraint;
+
+        $stack19 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack18.<org.h2.command.ddl.AlterTableAddConstraint: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema,int,boolean)>($stack19, schema, 4, ifNotExists);
+
+        command = $stack18;
+
+        virtualinvoke $stack18.<org.h2.command.ddl.AlterTableAddConstraint: void setNullsDistinct(org.h2.engine.NullsDistinct)>(indexName_1#6);
+
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,int)>(84, 106);
+
+        if $stack20 == false goto label08;
+
+        virtualinvoke $stack18.<org.h2.command.ddl.AlterTableAddConstraint: void setIndexColumns(org.h2.table.IndexColumn[])>(null);
+
+        goto label09;
+
+     label08:
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.IndexColumn[] parseIndexColumnList()>();
+
+        virtualinvoke $stack18.<org.h2.command.ddl.AlterTableAddConstraint: void setIndexColumns(org.h2.table.IndexColumn[])>($stack21);
+
+     label09:
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("INDEX");
+
+        if $stack22 == false goto label10;
+
+        indexName_2 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack41 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        $stack40 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack42 = virtualinvoke $stack41.<org.h2.schema.Schema: org.h2.index.Index findIndex(org.h2.engine.SessionLocal,java.lang.String)>($stack40, indexName_2);
+
+        virtualinvoke $stack18.<org.h2.command.ddl.AlterTableAddConstraint: void setIndex(org.h2.index.Index)>($stack42);
+
+     label10:
+        if compatibility == false goto label22;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int,java.lang.String)>(83, "BTREE");
+
+        $stack36 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("COMMENT");
+
+        if $stack36 == false goto label22;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(45);
+
+        comment = virtualinvoke this.<org.h2.command.Parser: java.lang.String readString()>();
+
+        goto label22;
+
+     label11:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(47);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        $stack82 = new org.h2.command.ddl.AlterTableAddConstraint;
+
+        $stack83 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack82.<org.h2.command.ddl.AlterTableAddConstraint: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema,int,boolean)>($stack83, schema, 5, ifNotExists);
+
+        command = $stack82;
+
+        $stack84 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.IndexColumn[] parseIndexColumnList()>();
+
+        virtualinvoke $stack82.<org.h2.command.ddl.AlterTableAddConstraint: void setIndexColumns(org.h2.table.IndexColumn[])>($stack84);
+
+        $stack85 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("INDEX");
+
+        if $stack85 == false goto label12;
+
+        indexName_1 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack86 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack87 = virtualinvoke schema.<org.h2.schema.Schema: org.h2.index.Index findIndex(org.h2.engine.SessionLocal,java.lang.String)>($stack86, indexName_1);
+
+        virtualinvoke $stack82.<org.h2.command.ddl.AlterTableAddConstraint: void setIndex(org.h2.index.Index)>($stack87);
+
+     label12:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("REFERENCES");
+
+        virtualinvoke this.<org.h2.command.Parser: void parseReferences(org.h2.command.ddl.AlterTableAddConstraint,org.h2.schema.Schema,java.lang.String)>($stack82, schema, tableName);
+
+        goto label22;
+
+     label13:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack94 = new org.h2.command.ddl.AlterTableAddConstraint;
+
+        $stack95 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack94.<org.h2.command.ddl.AlterTableAddConstraint: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema,int,boolean)>($stack95, schema, 3, ifNotExists);
+
+        command = $stack94;
+
+        $stack96 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack94.<org.h2.command.ddl.AlterTableAddConstraint: void setCheckExpression(org.h2.expression.Expression)>($stack96);
+
+        goto label22;
+
+     label14:
+        if constraintName != null goto label20;
+
+        $stack101 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        indexName_1#38 = virtualinvoke $stack101.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack102 = indexName_1#38.<org.h2.engine.Mode: boolean indexDefinitionInCreateTable>;
+
+        if $stack102 == false goto label19;
+
+        compatibility#39 = this.<org.h2.command.Parser: int tokenIndex>;
+
+        $stack103 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(47);
+
+        if $stack103 != 0 goto label15;
+
+        $stack118 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("INDEX");
+
+        if $stack118 == false goto label19;
+
+     label15:
+        $stack104 = this.<org.h2.command.Parser: java.lang.String currentToken>;
+
+        $stack105 = staticinvoke <org.h2.value.DataType: org.h2.value.DataType getTypeByName(java.lang.String,org.h2.engine.Mode)>($stack104, indexName_1#38);
+
+        if $stack105 != null goto label18;
+
+        $stack107 = new org.h2.command.ddl.CreateIndex;
+
+        $stack108 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack107.<org.h2.command.ddl.CreateIndex: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack108, schema);
+
+        virtualinvoke $stack107.<org.h2.command.ddl.CreateIndex: void setComment(java.lang.String)>(comment);
+
+        virtualinvoke $stack107.<org.h2.command.ddl.CreateIndex: void setTableName(java.lang.String)>(tableName);
+
+        virtualinvoke $stack107.<org.h2.command.ddl.CreateIndex: void setIfTableExists(boolean)>(ifTableExists);
+
+        $stack109 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack109 != 0 goto label16;
+
+        $stack113 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke $stack107.<org.h2.command.ddl.CreateIndex: void setIndexName(java.lang.String)>($stack113);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+     label16:
+        $stack110 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.IndexColumn[] parseIndexColumnList()>();
+
+        virtualinvoke $stack107.<org.h2.command.ddl.CreateIndex: void setIndexColumns(org.h2.table.IndexColumn[])>($stack110);
+
+        $stack111 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(83);
+
+        if $stack111 == false goto label17;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("BTREE");
+
+     label17:
+        return $stack107;
+
+     label18:
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>(compatibility#39);
+
+     label19:
+        return null;
+
+     label20:
+        $stack97 = this.<org.h2.command.Parser: java.util.ArrayList expectedList>;
+
+        if $stack97 == null goto label21;
+
+        $stack99 = newarray (int)[4];
+
+        $stack99[0] = 63;
+
+        $stack99[1] = 80;
+
+        $stack99[2] = 34;
+
+        $stack99[3] = 13;
+
+        virtualinvoke this.<org.h2.command.Parser: void addMultipleExpected(int[])>($stack99);
+
+     label21:
+        $stack98 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack98;
+
+     label22:
+        $stack23 = virtualinvoke command.<org.h2.command.ddl.AlterTableAddConstraint: int getType()>();
+
+        if $stack23 == 6 goto label24;
+
+        $stack24 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("NOCHECK");
+
+        if $stack24 == false goto label23;
+
+        virtualinvoke command.<org.h2.command.ddl.AlterTableAddConstraint: void setCheckExisting(boolean)>(0);
+
+        goto label24;
+
+     label23:
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(13);
+
+        virtualinvoke command.<org.h2.command.ddl.AlterTableAddConstraint: void setCheckExisting(boolean)>(1);
+
+     label24:
+        virtualinvoke command.<org.h2.command.ddl.AlterTableAddConstraint: void setTableName(java.lang.String)>(tableName);
+
+        virtualinvoke command.<org.h2.command.ddl.AlterTableAddConstraint: void setIfTableExists(boolean)>(ifTableExists);
+
+        virtualinvoke command.<org.h2.command.ddl.AlterTableAddConstraint: void setConstraintName(java.lang.String)>(constraintName);
+
+        virtualinvoke command.<org.h2.command.ddl.AlterTableAddConstraint: void setComment(java.lang.String)>(comment);
+
+        return command;
+    }

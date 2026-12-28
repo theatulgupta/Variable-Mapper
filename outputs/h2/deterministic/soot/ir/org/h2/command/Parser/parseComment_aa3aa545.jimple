@@ -1,0 +1,270 @@
+    private org.h2.command.Prepared parseComment()
+    {
+        org.h2.message.DbException $stack19, $stack65;
+        org.h2.command.Parser this;
+        byte type;
+        org.h2.engine.Database $stack13;
+        boolean $stack8, allowEmpty, $stack53, $stack54, $stack55, $stack56, $stack57, $stack58, $stack59, $stack60, $stack61, $stack62, $stack63, $stack64, column, $stack15, $stack41;
+        org.h2.command.Token $stack16;
+        org.h2.engine.SessionLocal $stack20, $stack10;
+        org.h2.engine.Mode $stack14;
+        int $stack18, $stack43, $stack48;
+        java.lang.String $stack11, $stack17, objectName, tmpSchemaName, $stack50, columnName, $stack45, $stack21;
+        org.h2.command.ddl.SetComment $stack9;
+        org.h2.expression.Expression $stack12;
+
+        this := @this: org.h2.command.Parser;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(60);
+
+        column = 0;
+
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(75);
+
+        if $stack8 != 0 goto label01;
+
+        $stack53 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VIEW");
+
+        if $stack53 == false goto label02;
+
+     label01:
+        type = 0;
+
+        goto label14;
+
+     label02:
+        $stack54 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLUMN");
+
+        if $stack54 == false goto label03;
+
+        column = 1;
+
+        type = 0;
+
+        goto label14;
+
+     label03:
+        $stack55 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CONSTANT");
+
+        if $stack55 == false goto label04;
+
+        type = 11;
+
+        goto label14;
+
+     label04:
+        $stack56 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(14);
+
+        if $stack56 == false goto label05;
+
+        type = 5;
+
+        goto label14;
+
+     label05:
+        $stack57 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ALIAS");
+
+        if $stack57 == false goto label06;
+
+        type = 9;
+
+        goto label14;
+
+     label06:
+        $stack58 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("INDEX");
+
+        if $stack58 == false goto label07;
+
+        type = 1;
+
+        goto label14;
+
+     label07:
+        $stack59 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ROLE");
+
+        if $stack59 == false goto label08;
+
+        type = 7;
+
+        goto label14;
+
+     label08:
+        $stack60 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SCHEMA");
+
+        if $stack60 == false goto label09;
+
+        type = 10;
+
+        goto label14;
+
+     label09:
+        $stack61 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SEQUENCE");
+
+        if $stack61 == false goto label10;
+
+        type = 3;
+
+        goto label14;
+
+     label10:
+        $stack62 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("TRIGGER");
+
+        if $stack62 == false goto label11;
+
+        type = 4;
+
+        goto label14;
+
+     label11:
+        $stack63 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(82);
+
+        if $stack63 == false goto label12;
+
+        type = 2;
+
+        goto label14;
+
+     label12:
+        $stack64 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DOMAIN");
+
+        if $stack64 == false goto label13;
+
+        type = 12;
+
+        goto label14;
+
+     label13:
+        $stack65 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack65;
+
+     label14:
+        $stack9 = new org.h2.command.ddl.SetComment;
+
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack9.<org.h2.command.ddl.SetComment: void <init>(org.h2.engine.SessionLocal)>($stack10);
+
+        if column == false goto label24;
+
+        objectName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        tmpSchemaName = null;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(110);
+
+        $stack13 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        allowEmpty = $stack14.<org.h2.engine.Mode: boolean allowEmptySchemaValuesAsDefaultSchema>;
+
+        if allowEmpty == false goto label15;
+
+        $stack48 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack48 != 110 goto label15;
+
+        $stack50 = null;
+
+        goto label16;
+
+     label15:
+        $stack50 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+     label16:
+        columnName = $stack50;
+
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(110);
+
+        if $stack15 == false goto label19;
+
+        tmpSchemaName = objectName;
+
+        objectName = $stack50;
+
+        if allowEmpty == false goto label17;
+
+        $stack43 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack43 != 110 goto label17;
+
+        $stack45 = null;
+
+        goto label18;
+
+     label17:
+        $stack45 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+     label18:
+        columnName = $stack45;
+
+        $stack41 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(110);
+
+        if $stack41 == false goto label19;
+
+        virtualinvoke this.<org.h2.command.Parser: void checkDatabaseName(java.lang.String)>(tmpSchemaName);
+
+        tmpSchemaName = objectName;
+
+        objectName = $stack45;
+
+        columnName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+     label19:
+        if columnName == null goto label20;
+
+        if objectName != null goto label21;
+
+     label20:
+        $stack17 = this.<org.h2.command.Parser: java.lang.String sqlCommand>;
+
+        $stack16 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack18 = virtualinvoke $stack16.<org.h2.command.Token: int start()>();
+
+        $stack19 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>($stack17, $stack18, "table.column");
+
+        throw $stack19;
+
+     label21:
+        if tmpSchemaName == null goto label22;
+
+        $stack21 = tmpSchemaName;
+
+        goto label23;
+
+     label22:
+        $stack20 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack21 = virtualinvoke $stack20.<org.h2.engine.SessionLocal: java.lang.String getCurrentSchemaName()>();
+
+     label23:
+        this.<org.h2.command.Parser: java.lang.String schemaName> = $stack21;
+
+        virtualinvoke $stack9.<org.h2.command.ddl.SetComment: void setColumn(boolean)>(1);
+
+        virtualinvoke $stack9.<org.h2.command.ddl.SetComment: void setColumnName(java.lang.String)>(columnName);
+
+        goto label25;
+
+     label24:
+        objectName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+     label25:
+        $stack11 = this.<org.h2.command.Parser: java.lang.String schemaName>;
+
+        virtualinvoke $stack9.<org.h2.command.ddl.SetComment: void setSchemaName(java.lang.String)>($stack11);
+
+        virtualinvoke $stack9.<org.h2.command.ddl.SetComment: void setObjectName(java.lang.String)>(objectName);
+
+        virtualinvoke $stack9.<org.h2.command.ddl.SetComment: void setObjectType(int)>(type);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(45);
+
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack9.<org.h2.command.ddl.SetComment: void setCommentExpression(org.h2.expression.Expression)>($stack12);
+
+        return $stack9;
+    }

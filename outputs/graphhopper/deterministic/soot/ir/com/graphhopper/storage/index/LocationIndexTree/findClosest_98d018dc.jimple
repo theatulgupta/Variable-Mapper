@@ -1,0 +1,107 @@
+    public com.graphhopper.storage.index.Snap findClosest(double, double, com.graphhopper.routing.util.EdgeFilter)
+    {
+        java.lang.IllegalStateException $u0;
+        com.graphhopper.routing.util.EdgeFilter edgeFilter;
+        com.graphhopper.util.shapes.GHPoint3D $stack20, $stack22;
+        java.util.function.IntConsumer $stack27;
+        com.graphhopper.storage.index.LocationIndexTree this;
+        com.graphhopper.util.DistancePlaneProjection $stack18, $stack19, $stack31;
+        byte $stack33;
+        int $stack16, iteration, $i0;
+        boolean $stack13, $stack17, $stack28;
+        double queryLat, queryLon, $stack21, $stack23, $stack24, rMin, $stack32, minDistance;
+        com.carrotsearch.hppc.IntHashSet $u2;
+        com.graphhopper.storage.index.LineIntIndex $stack26;
+        com.graphhopper.storage.index.Snap $u1;
+
+        this := @this: com.graphhopper.storage.index.LocationIndexTree;
+
+        queryLat := @parameter0: double;
+
+        queryLon := @parameter1: double;
+
+        edgeFilter := @parameter2: com.graphhopper.routing.util.EdgeFilter;
+
+        $stack13 = virtualinvoke this.<com.graphhopper.storage.index.LocationIndexTree: boolean isClosed()>();
+
+        if $stack13 == false goto label1;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>("You need to create a new LocationIndex instance as it is already closed");
+
+        throw $u0;
+
+     label1:
+        $u1 = new com.graphhopper.storage.index.Snap;
+
+        specialinvoke $u1.<com.graphhopper.storage.index.Snap: void <init>(double,double)>(queryLat, queryLon);
+
+        $u2 = new com.carrotsearch.hppc.IntHashSet;
+
+        specialinvoke $u2.<com.carrotsearch.hppc.IntHashSet: void <init>()>();
+
+        iteration = 0;
+
+     label2:
+        $stack16 = this.<com.graphhopper.storage.index.LocationIndexTree: int maxRegionSearch>;
+
+        if iteration >= $stack16 goto label4;
+
+        $stack26 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.index.LineIntIndex lineIntIndex>;
+
+        $stack27 = staticinvoke <com.graphhopper.storage.index.LocationIndexTree$lambda_findClosest_1__73: java.util.function.IntConsumer bootstrap$(com.graphhopper.storage.index.LocationIndexTree,com.carrotsearch.hppc.IntHashSet,com.graphhopper.routing.util.EdgeFilter,double,double,com.graphhopper.storage.index.Snap)>(this, $u2, edgeFilter, queryLat, queryLon, $u1);
+
+        virtualinvoke $stack26.<com.graphhopper.storage.index.LineIntIndex: void findEdgeIdsInNeighborhood(double,double,int,java.util.function.IntConsumer)>(queryLat, queryLon, iteration, $stack27);
+
+        $stack28 = virtualinvoke $u1.<com.graphhopper.storage.index.Snap: boolean isValid()>();
+
+        if $stack28 == false goto label3;
+
+        rMin = virtualinvoke this.<com.graphhopper.storage.index.LocationIndexTree: double calculateRMin(double,double,int)>(queryLat, queryLon, iteration);
+
+        $stack31 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        $stack32 = virtualinvoke $u1.<com.graphhopper.storage.index.Snap: double getQueryDistance()>();
+
+        minDistance = virtualinvoke $stack31.<com.graphhopper.util.DistancePlaneProjection: double calcDenormalizedDist(double)>($stack32);
+
+        $stack33 = minDistance cmpg rMin;
+
+        $i0 = (int) $stack33;
+
+        if $i0 >= 0 goto label3;
+
+        goto label4;
+
+     label3:
+        iteration = iteration + 1;
+
+        goto label2;
+
+     label4:
+        $stack17 = virtualinvoke $u1.<com.graphhopper.storage.index.Snap: boolean isValid()>();
+
+        if $stack17 == false goto label5;
+
+        $stack18 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        virtualinvoke $u1.<com.graphhopper.storage.index.Snap: void calcSnappedPoint(com.graphhopper.util.DistanceCalc)>($stack18);
+
+        $stack19 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        $stack20 = virtualinvoke $u1.<com.graphhopper.storage.index.Snap: com.graphhopper.util.shapes.GHPoint3D getSnappedPoint()>();
+
+        $stack21 = $stack20.<com.graphhopper.util.shapes.GHPoint3D: double lat>;
+
+        $stack22 = virtualinvoke $u1.<com.graphhopper.storage.index.Snap: com.graphhopper.util.shapes.GHPoint3D getSnappedPoint()>();
+
+        $stack23 = $stack22.<com.graphhopper.util.shapes.GHPoint3D: double lon>;
+
+        $stack24 = virtualinvoke $stack19.<com.graphhopper.util.DistancePlaneProjection: double calcDist(double,double,double,double)>($stack21, $stack23, queryLat, queryLon);
+
+        virtualinvoke $u1.<com.graphhopper.storage.index.Snap: void setQueryDistance(double)>($stack24);
+
+     label5:
+        return $u1;
+    }

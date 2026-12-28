@@ -1,0 +1,126 @@
+    public void stop()
+    {
+        org.h2.server.TcpServerThread c;
+        java.lang.Integer $stack6;
+        java.lang.NullPointerException $stack24;
+        java.util.ArrayList $stack9;
+        java.net.ServerSocket $stack15, $stack20;
+        java.lang.Thread $stack14, $stack19, $stack16;
+        int $stack4;
+        boolean $stack8, $stack11;
+        org.h2.server.TcpServer this;
+        java.util.Iterator $stack18;
+        java.util.concurrent.ConcurrentHashMap $stack5;
+        java.util.Set $stack10;
+        java.io.IOException $stack27;
+        java.lang.Exception $stack22;
+        java.lang.InterruptedException $stack23;
+        java.lang.Object $stack12;
+
+        this := @this: org.h2.server.TcpServer;
+
+        $stack5 = <org.h2.server.TcpServer: java.util.concurrent.ConcurrentHashMap SERVERS>;
+
+        $stack4 = this.<org.h2.server.TcpServer: int port>;
+
+        $stack6 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack4);
+
+        virtualinvoke $stack5.<java.util.concurrent.ConcurrentHashMap: java.lang.Object remove(java.lang.Object)>($stack6);
+
+        $stack8 = this.<org.h2.server.TcpServer: boolean stop>;
+
+        if $stack8 != 0 goto label10;
+
+        virtualinvoke this.<org.h2.server.TcpServer: void stopManagementDb()>();
+
+        this.<org.h2.server.TcpServer: boolean stop> = 1;
+
+        $stack15 = this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket>;
+
+        if $stack15 == null goto label06;
+
+     label01:
+        $stack20 = this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket>;
+
+        virtualinvoke $stack20.<java.net.ServerSocket: void close()>();
+
+     label02:
+        goto label05;
+
+     label03:
+        $stack27 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack27);
+
+        goto label05;
+
+     label04:
+        $stack24 := @caughtexception;
+
+     label05:
+        this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket> = null;
+
+     label06:
+        $stack16 = this.<org.h2.server.TcpServer: java.lang.Thread listenerThread>;
+
+        if $stack16 == null goto label10;
+
+     label07:
+        $stack19 = this.<org.h2.server.TcpServer: java.lang.Thread listenerThread>;
+
+        virtualinvoke $stack19.<java.lang.Thread: void join(long)>(1000L);
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack23 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack23);
+
+     label10:
+        $stack9 = new java.util.ArrayList;
+
+        $stack10 = this.<org.h2.server.TcpServer: java.util.Set running>;
+
+        specialinvoke $stack9.<java.util.ArrayList: void <init>(java.util.Collection)>($stack10);
+
+        $stack18 = virtualinvoke $stack9.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label11:
+        $stack11 = interfaceinvoke $stack18.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label16;
+
+        $stack12 = interfaceinvoke $stack18.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.server.TcpServerThread) $stack12;
+
+        if c == null goto label15;
+
+        virtualinvoke c.<org.h2.server.TcpServerThread: void close()>();
+
+     label12:
+        $stack14 = virtualinvoke c.<org.h2.server.TcpServerThread: java.lang.Thread getThread()>();
+
+        virtualinvoke $stack14.<java.lang.Thread: void join(long)>(100L);
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack22 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack22);
+
+     label15:
+        goto label11;
+
+     label16:
+        return;
+
+        catch java.io.IOException from label01 to label02 with label03;
+        catch java.lang.NullPointerException from label01 to label02 with label04;
+        catch java.lang.InterruptedException from label07 to label08 with label09;
+        catch java.lang.Exception from label12 to label13 with label14;
+    }

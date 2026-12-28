@@ -1,0 +1,115 @@
+    public void addSearchPath(java.lang.String)
+    {
+        java.lang.Object[] $stack7, $stack19, $stack28;
+        org.sunflow.system.SearchPath this;
+        org.sunflow.system.UI$Module $stack9, $stack21, $stack30;
+        java.lang.String $stack8, $stack20, prefix, $stack29, $stack31, path;
+        java.util.LinkedList $stack17, $stack22;
+        boolean $stack6, $stack10, $stack18, $stack25;
+        java.util.Iterator e;
+        java.io.IOException $stack27;
+        java.io.File $stack5;
+        java.lang.Object $stack24;
+
+        this := @this: org.sunflow.system.SearchPath;
+
+        path := @parameter0: java.lang.String;
+
+        $stack5 = new java.io.File;
+
+        specialinvoke $stack5.<java.io.File: void <init>(java.lang.String)>(path);
+
+        $stack6 = virtualinvoke $stack5.<java.io.File: boolean exists()>();
+
+        if $stack6 == false goto label8;
+
+        $stack10 = virtualinvoke $stack5.<java.io.File: boolean isDirectory()>();
+
+        if $stack10 == false goto label8;
+
+     label1:
+        path = virtualinvoke $stack5.<java.io.File: java.lang.String getCanonicalPath()>();
+
+        $stack17 = this.<org.sunflow.system.SearchPath: java.util.LinkedList searchPath>;
+
+        e = virtualinvoke $stack17.<java.util.LinkedList: java.util.Iterator iterator()>();
+
+     label2:
+        $stack18 = interfaceinvoke e.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack18 == false goto label5;
+
+        $stack24 = interfaceinvoke e.<java.util.Iterator: java.lang.Object next()>();
+
+        prefix = (java.lang.String) $stack24;
+
+        $stack25 = virtualinvoke prefix.<java.lang.String: boolean equals(java.lang.Object)>(path);
+
+        if $stack25 == false goto label4;
+
+     label3:
+        return;
+
+     label4:
+        goto label2;
+
+     label5:
+        $stack21 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module SYS>;
+
+        $stack19 = newarray (java.lang.Object)[2];
+
+        $stack20 = this.<org.sunflow.system.SearchPath: java.lang.String type>;
+
+        $stack19[0] = $stack20;
+
+        $stack19[1] = path;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack21, "Adding %s search path: \"%s\"", $stack19);
+
+        $stack22 = this.<org.sunflow.system.SearchPath: java.util.LinkedList searchPath>;
+
+        virtualinvoke $stack22.<java.util.LinkedList: boolean add(java.lang.Object)>(path);
+
+     label6:
+        goto label9;
+
+     label7:
+        $stack27 := @caughtexception;
+
+        $stack30 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module SYS>;
+
+        $stack28 = newarray (java.lang.Object)[3];
+
+        $stack29 = this.<org.sunflow.system.SearchPath: java.lang.String type>;
+
+        $stack28[0] = $stack29;
+
+        $stack28[1] = path;
+
+        $stack31 = virtualinvoke $stack27.<java.io.IOException: java.lang.String getMessage()>();
+
+        $stack28[2] = $stack31;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack30, "Invalid %s search path specification: \"%s\" - %s", $stack28);
+
+        goto label9;
+
+     label8:
+        $stack9 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module SYS>;
+
+        $stack7 = newarray (java.lang.Object)[2];
+
+        $stack8 = this.<org.sunflow.system.SearchPath: java.lang.String type>;
+
+        $stack7[0] = $stack8;
+
+        $stack7[1] = path;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack9, "Invalid %s search path specification: \"%s\" - invalid directory", $stack7);
+
+     label9:
+        return;
+
+        catch java.io.IOException from label1 to label3 with label7;
+        catch java.io.IOException from label4 to label6 with label7;
+    }

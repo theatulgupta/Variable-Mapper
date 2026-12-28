@@ -1,0 +1,68 @@
+    void rollbackTo(org.h2.mvstore.tx.Transaction, long, long)
+    {
+        org.h2.mvstore.MVMap[] $stack12;
+        long toLogId, $stack15, maxLogId, $stack18, $stack19, logId;
+        org.h2.mvstore.tx.Transaction t;
+        byte $stack16;
+        java.lang.Long undoKey;
+        org.h2.mvstore.MVMap undoLog;
+        int transactionId, $i0;
+        org.h2.mvstore.tx.RollbackDecisionMaker $u0;
+        org.h2.mvstore.tx.TransactionStore$RollbackListener $stack14;
+        java.util.concurrent.atomic.AtomicLong $stack17;
+        org.h2.mvstore.tx.TransactionStore this;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        t := @parameter0: org.h2.mvstore.tx.Transaction;
+
+        maxLogId := @parameter1: long;
+
+        toLogId := @parameter2: long;
+
+        transactionId = virtualinvoke t.<org.h2.mvstore.tx.Transaction: int getId()>();
+
+        $stack12 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>;
+
+        undoLog = $stack12[transactionId];
+
+        $u0 = new org.h2.mvstore.tx.RollbackDecisionMaker;
+
+        $stack15 = (long) transactionId;
+
+        $stack14 = t.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore$RollbackListener listener>;
+
+        specialinvoke $u0.<org.h2.mvstore.tx.RollbackDecisionMaker: void <init>(org.h2.mvstore.tx.TransactionStore,long,long,org.h2.mvstore.tx.TransactionStore$RollbackListener)>(this, $stack15, toLogId, $stack14);
+
+        logId = maxLogId - 1L;
+
+     label1:
+        $stack16 = logId cmp toLogId;
+
+        $i0 = (int) $stack16;
+
+        if $i0 < 0 goto label2;
+
+        $stack19 = staticinvoke <org.h2.mvstore.tx.TransactionStore: long getOperationId(int,long)>(transactionId, logId);
+
+        undoKey = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack19);
+
+        virtualinvoke undoLog.<org.h2.mvstore.MVMap: java.lang.Object operate(java.lang.Object,java.lang.Object,org.h2.mvstore.MVMap$DecisionMaker)>(undoKey, null, $u0);
+
+        virtualinvoke $u0.<org.h2.mvstore.tx.RollbackDecisionMaker: void reset()>();
+
+        logId = logId - 1L;
+
+        goto label1;
+
+     label2:
+        $stack17 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicLong rollbackCounter>;
+
+        $stack18 = virtualinvoke $stack17.<java.util.concurrent.atomic.AtomicLong: long incrementAndGet()>();
+
+        t.<org.h2.mvstore.tx.Transaction: long lastRollback> = $stack18;
+
+        virtualinvoke t.<org.h2.mvstore.tx.Transaction: void notifyAllWaitingTransactions()>();
+
+        return;
+    }

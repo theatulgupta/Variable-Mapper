@@ -1,0 +1,80 @@
+    private org.h2.value.ValueBinary convertToBinary(org.h2.value.TypeInfo, int, java.lang.Object)
+    {
+        byte[] $stack9, $stack12, e;
+        long $stack10;
+        org.h2.message.DbException $stack16, $stack18, $stack20;
+        int $stack8, conversionMode, length, p, $stack19;
+        org.h2.value.ValueBinary v;
+        org.h2.value.Value this;
+        org.h2.value.TypeInfo targetType;
+        java.lang.Object column;
+
+        this := @this: org.h2.value.Value;
+
+        targetType := @parameter0: org.h2.value.TypeInfo;
+
+        conversionMode := @parameter1: int;
+
+        column := @parameter2: java.lang.Object;
+
+        $stack8 = virtualinvoke this.<org.h2.value.Value: int getValueType()>();
+
+        if $stack8 != 5 goto label1;
+
+        v = (org.h2.value.ValueBinary) this;
+
+        goto label5;
+
+     label1:
+        $stack9 = virtualinvoke this.<org.h2.value.Value: byte[] getBytesNoCopy()>();
+
+        v = staticinvoke <org.h2.value.ValueBinary: org.h2.value.ValueBinary getNoCopy(byte[])>($stack9);
+
+     label2:
+        goto label5;
+
+     label3:
+        $stack18 := @caughtexception;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack19 != 22018 goto label4;
+
+        $stack20 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getDataConversionError(int)>(5);
+
+        throw $stack20;
+
+     label4:
+        throw $stack18;
+
+     label5:
+        if conversionMode == false goto label7;
+
+        e = virtualinvoke v.<org.h2.value.ValueBinary: byte[] getBytesNoCopy()>();
+
+        length = lengthof e;
+
+        $stack10 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        p = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>($stack10);
+
+        if length == p goto label7;
+
+        if conversionMode != 2 goto label6;
+
+        if length <= p goto label6;
+
+        $stack16 = virtualinvoke v.<org.h2.value.ValueBinary: org.h2.message.DbException getValueTooLongException(org.h2.value.TypeInfo,java.lang.Object)>(targetType, column);
+
+        throw $stack16;
+
+     label6:
+        $stack12 = staticinvoke <java.util.Arrays: byte[] copyOf(byte[],int)>(e, p);
+
+        v = staticinvoke <org.h2.value.ValueBinary: org.h2.value.ValueBinary getNoCopy(byte[])>($stack12);
+
+     label7:
+        return v;
+
+        catch org.h2.message.DbException from label1 to label2 with label3;
+    }

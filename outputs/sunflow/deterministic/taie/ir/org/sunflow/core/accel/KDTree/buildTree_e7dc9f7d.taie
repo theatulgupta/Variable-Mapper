@@ -1,0 +1,414 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%v67 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+%v68 = this.<org.sunflow.core.accel.KDTree: int maxPrims>
+if (%v67 <= %v68) goto 375
+%c69 = 64
+if (depth >= %c69) goto 375
+dx = maxx - minx
+dy = maxy - miny
+dz = maxz - minz
+%c75 = 0.5F
+%v73 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+%v74 = (float) %v73
+bestCost = %c75 * %v74
+bestAxis = %ci-1
+bestOffsetStart = %ci-1
+bestOffsetEnd = %ci-1
+bestSplit = 0.0F
+bestPlanarLeft = %ci0
+bnl = %ci0
+bnr = %ci0
+%v78 = dx * dy
+%v79 = dy * dz
+%v80 = %v78 + %v79
+%v81 = dz * dx
+area = %v80 + %v81
+%c83 = 0.5F
+ISECT_COST = %c83 / area
+nl = newarray int[%ci3]
+nl[%ci0] = %ci0
+nl[%ci1] = %ci0
+nl[%ci2] = %ci0
+nr = newarray int[%ci3]
+%v90 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+nr[%ci0] = %v90
+%v91 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+nr[%ci1] = %v91
+%v92 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+nr[%ci2] = %v92
+dp = newarray float[%ci3]
+%v94 = dy * dz
+dp[%ci0] = %v94
+%v95 = dz * dx
+dp[%ci1] = %v95
+%v96 = dx * dy
+dp[%ci2] = %v96
+ds = newarray float[%ci3]
+%v98 = dy + dz
+ds[%ci0] = %v98
+%v99 = dz + dx
+ds[%ci1] = %v99
+%v100 = dx + dy
+ds[%ci2] = %v100
+nodeMin = newarray float[%ci3]
+nodeMin[%ci0] = minx
+nodeMin[%ci1] = miny
+nodeMin[%ci2] = minz
+nodeMax = newarray float[%ci3]
+nodeMax[%ci0] = maxx
+nodeMax[%ci1] = maxy
+nodeMax[%ci2] = maxz
+nSplits = task.<org.sunflow.core.accel.KDTree$BuildTask: int n>
+splits = task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>
+lrtable = task.<org.sunflow.core.accel.KDTree$BuildTask: byte[] leftRightTable>
+i = %ci0
+if (i >= nSplits) goto 200
+ptr = splits[i]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[71@L460] split = invokestatic org.sunflow.core.accel.KDTree.unpackSplit(ptr)
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[72@L461] axis = invokestatic org.sunflow.core.accel.KDTree.unpackAxis(ptr)
+currentOffset = i
+pClosed = %ci0
+pPlanar = %ci0
+pOpened = %ci0
+%c110 = -3489660928L
+ptrMasked = ptr & %c110
+%c112 = 0L
+ptrClosed = ptrMasked | %c112
+%c114 = 1073741824L
+ptrPlanar = ptrMasked | %c114
+%c116 = 2147483648L
+ptrOpened = ptrMasked | %c116
+if (i >= nSplits) goto 98
+%v119 = splits[i]
+%c118 = -268435456L
+%v120 = %v119 & %c118
+%v121 = %v120 cmp ptrClosed
+if (%v121 != %ci0) goto 98
+%v122 = splits[i]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[92@L472] obj = invokestatic org.sunflow.core.accel.KDTree.unpackObject(%v122)
+%v124 = obj >>> %ci2
+lrtable[%v124] = %ci0
+pClosed = pClosed + %ci1
+i = i + %ci1
+goto 85
+if (i >= nSplits) goto 111
+%v126 = splits[i]
+%c125 = -268435456L
+%v127 = %v126 & %c125
+%v128 = %v127 cmp ptrPlanar
+if (%v128 != %ci0) goto 111
+%v129 = splits[i]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[105@L478] obj#1 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(%v129)
+%v131 = obj#1 >>> %ci2
+lrtable[%v131] = %ci0
+pPlanar = pPlanar + %ci1
+i = i + %ci1
+goto 98
+if (i >= nSplits) goto 124
+%v133 = splits[i]
+%c132 = -268435456L
+%v134 = %v133 & %c132
+%v135 = %v134 cmp ptrOpened
+if (%v135 != %ci0) goto 124
+%v136 = splits[i]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[118@L484] obj#2 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(%v136)
+%v138 = obj#2 >>> %ci2
+lrtable[%v138] = %ci0
+pOpened = pOpened + %ci1
+i = i + %ci1
+goto 111
+%v139 = nr[axis]
+%v140 = pPlanar + pClosed
+%v141 = %v139 - %v140
+nr[axis] = %v141
+%v142 = nodeMin[axis]
+%v143 = split cmpl %v142
+if (%v143 < %ci0) goto 195
+%v144 = nodeMax[axis]
+%v145 = split cmpg %v144
+if (%v145 > %ci0) goto 195
+%v146 = nodeMin[axis]
+dl = split - %v146
+%v148 = nodeMax[axis]
+dr = %v148 - split
+%v150 = dp[axis]
+%v151 = ds[axis]
+%v152 = dl * %v151
+lp = %v150 + %v152
+%v154 = dp[axis]
+%v155 = ds[axis]
+%v156 = dr * %v155
+rp = %v154 + %v156
+%v158 = dl cmpg dr
+if (%v158 >= %ci0) goto 150
+planarLeft = %ci1
+goto 151
+planarLeft = %ci0
+%v161 = nl[axis]
+if (planarLeft == %ci0) goto 155
+%v160 = pPlanar
+goto 156
+%v160 = %ci0
+numLeft = %v161 + %v160
+%v164 = nr[axis]
+if (planarLeft == %ci0) goto 161
+%v163 = %ci0
+goto 162
+%v163 = pPlanar
+numRight = %v164 + %v163
+if (numLeft != %ci0) goto 167
+%c166 = 0.0F
+%v167 = dl cmpl %c166
+if (%v167 > %ci0) goto 171
+if (numRight != %ci0) goto 173
+%c168 = 0.0F
+%v169 = dr cmpl %c168
+if (%v169 <= %ci0) goto 173
+eb = 0.2F
+goto 174
+eb = 0.0F
+%c180 = 1.0F
+%c171 = 1.0F
+%v172 = %c171 - eb
+%v173 = ISECT_COST * %v172
+%v174 = (float) numLeft
+%v175 = lp * %v174
+%v176 = (float) numRight
+%v177 = rp * %v176
+%v178 = %v175 + %v177
+%v179 = %v173 * %v178
+cost = %c180 + %v179
+%v182 = cost cmpg bestCost
+if (%v182 >= %ci0) goto 195
+bestCost = cost
+bestAxis = axis
+bestSplit = split
+bestOffsetStart = currentOffset
+bestOffsetEnd = i
+bnl = numLeft
+bnr = numRight
+bestPlanarLeft = planarLeft
+%v183 = nl[axis]
+%v184 = pOpened + pPlanar
+%v185 = %v183 + %v184
+nl[axis] = %v185
+goto 69
+axis#1 = %ci0
+if (axis#1 >= %ci3) goto 221
+numLeft#1 = nl[axis#1]
+numRight#1 = nr[axis#1]
+%v188 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+if (numLeft#1 != %v188) goto 207
+if (numRight#1 == %ci0) goto 219
+%v190 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>
+%c196 = "Didn't scan full range of objects @depth=%d. Left overs for axis %d: [L: %d] [R: %d]"
+%v191 = newarray java.lang.Object[%ci4]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[210@L523] %v192 = invokestatic java.lang.Integer.valueOf(depth)
+%v191[%ci0] = %v192
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[212@L523] %v193 = invokestatic java.lang.Integer.valueOf(axis#1)
+%v191[%ci1] = %v193
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[214@L523] %v194 = invokestatic java.lang.Integer.valueOf(numLeft#1)
+%v191[%ci2] = %v194
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[216@L523] %v195 = invokestatic java.lang.Integer.valueOf(numRight#1)
+%v191[%ci3] = %v195
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[218@L523] invokestatic org.sunflow.system.UI.printError(%v190, %c196, %v191)
+axis#1 = axis#1 + %ci1
+goto 201
+if (bestAxis == %ci-1) goto 375
+taskL = new org.sunflow.core.accel.KDTree$BuildTask
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[223@L528] invokespecial taskL.<init>(bnl, task)
+taskR = new org.sunflow.core.accel.KDTree$BuildTask
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[225@L529] invokespecial taskR.<init>(bnr, task)
+lk = %ci0
+rk = %ci0
+i#1 = %ci0
+if (i#1 >= bestOffsetStart) goto 249
+ptr#1 = splits[i#1]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[231@L533] %v200 = invokestatic org.sunflow.core.accel.KDTree.unpackAxis(ptr#1)
+if (%v200 != bestAxis) goto 247
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[233@L534] %v202 = invokestatic org.sunflow.core.accel.KDTree.unpackSplitType(ptr#1)
+%c201 = 0L
+%v203 = %v202 cmp %c201
+if (%v203 == %ci0) goto 247
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[237@L535] obj#3 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(ptr#1)
+%v205 = obj#3 >>> %ci2
+%v206 = lrtable[%v205]
+%v207 = obj#3 & %ci3
+%v208 = %v207 << %ci1
+%v209 = %ci1 << %v208
+%v210 = %v206 | %v209
+%v211 = (byte) %v210
+lrtable[%v205] = %v211
+lk = lk + %ci1
+i#1 = i#1 + %ci1
+goto 229
+i#2 = bestOffsetStart
+if (i#2 >= bestOffsetEnd) goto 287
+ptr#2 = splits[i#2]
+%v213 = <org.sunflow.core.accel.KDTree: boolean $assertionsDisabled>
+if (%v213 != %ci0) goto 259
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[254@L543] %v214 = invokestatic org.sunflow.core.accel.KDTree.unpackAxis(ptr#2)
+if (%v214 == bestAxis) goto 259
+%v215 = new java.lang.AssertionError
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[257@L543] invokespecial %v215.<init>()
+throw %v215
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[259@L544] %v217 = invokestatic org.sunflow.core.accel.KDTree.unpackSplitType(ptr#2)
+%c216 = 1073741824L
+%v218 = %v217 cmp %c216
+if (%v218 != %ci0) goto 285
+if (bestPlanarLeft == %ci0) goto 275
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[264@L546] obj#4 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(ptr#2)
+%v220 = obj#4 >>> %ci2
+%v221 = lrtable[%v220]
+%v222 = obj#4 & %ci3
+%v223 = %v222 << %ci1
+%v224 = %ci1 << %v223
+%v225 = %v221 | %v224
+%v226 = (byte) %v225
+lrtable[%v220] = %v226
+lk = lk + %ci1
+goto 285
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[275@L550] obj#5 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(ptr#2)
+%v228 = obj#5 >>> %ci2
+%v229 = lrtable[%v228]
+%v230 = obj#5 & %ci3
+%v231 = %v230 << %ci1
+%v232 = %ci2 << %v231
+%v233 = %v229 | %v232
+%v234 = (byte) %v233
+lrtable[%v228] = %v234
+rk = rk + %ci1
+i#2 = i#2 + %ci1
+goto 250
+i#3 = bestOffsetEnd
+if (i#3 >= nSplits) goto 308
+ptr#3 = splits[i#3]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[290@L558] %v236 = invokestatic org.sunflow.core.accel.KDTree.unpackAxis(ptr#3)
+if (%v236 != bestAxis) goto 306
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[292@L559] %v238 = invokestatic org.sunflow.core.accel.KDTree.unpackSplitType(ptr#3)
+%c237 = 2147483648L
+%v239 = %v238 cmp %c237
+if (%v239 == %ci0) goto 306
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[296@L560] obj#6 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(ptr#3)
+%v241 = obj#6 >>> %ci2
+%v242 = lrtable[%v241]
+%v243 = obj#6 & %ci3
+%v244 = %v243 << %ci1
+%v245 = %ci2 << %v244
+%v246 = %v242 | %v245
+%v247 = (byte) %v246
+lrtable[%v241] = %v247
+rk = rk + %ci1
+i#3 = i#3 + %ci1
+goto 288
+splitsL = taskL.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>
+splitsR = taskR.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>
+nsl = %ci0
+nsr = %ci0
+i#4 = %ci0
+if (i#4 >= nSplits) goto 333
+ptr#4 = splits[i#4]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[315@L572] obj#7 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(ptr#4)
+idx = obj#7 >>> %ci2
+%v253 = obj#7 & %ci3
+%v254 = %v253 << %ci1
+mask = %ci1 << %v254
+%v256 = lrtable[idx]
+%v257 = %v256 & mask
+if (%v257 == %ci0) goto 325
+splitsL[nsl] = ptr#4
+nsl = nsl + %ci1
+%v258 = lrtable[idx]
+%v259 = mask << %ci1
+%v260 = %v258 & %v259
+if (%v260 == %ci0) goto 331
+splitsR[nsr] = ptr#4
+nsr = nsr + %ci1
+i#4 = i#4 + %ci1
+goto 313
+taskL.<org.sunflow.core.accel.KDTree$BuildTask: int n> = nsl
+taskR.<org.sunflow.core.accel.KDTree$BuildTask: int n> = nsr
+task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits> = $null
+task = null
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[337@L590] nextOffset = invokevirtual tempTree.getSize()
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[338@L591] invokevirtual tempTree.add(%ci0)
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[339@L592] invokevirtual tempTree.add(%ci0)
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[340@L593] invokevirtual tempTree.add(%ci0)
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[341@L594] invokevirtual tempTree.add(%ci0)
+%v264 = offset + %ci0
+%c263 = 30
+%v265 = bestAxis << %c263
+%v266 = %v265 | nextOffset
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[346@L596] invokevirtual tempTree.set(%v264, %v266)
+%v267 = offset + %ci1
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[348@L597] %v268 = invokestatic java.lang.Float.floatToRawIntBits(bestSplit)
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[349@L597] invokevirtual tempTree.set(%v267, %v268)
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[350@L599] invokevirtual stats.updateInner()
+tableswitch (bestAxis) {0->352, 1->358, 2->364, default->370}
+%v269 = depth + %ci1
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[353@L602] invokespecial this.buildTree(minx, bestSplit, miny, maxy, minz, maxz, taskL, %v269, tempTree, nextOffset, tempList, stats)
+%v270 = depth + %ci1
+%v271 = nextOffset + %ci2
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[356@L604] invokespecial this.buildTree(bestSplit, maxx, miny, maxy, minz, maxz, taskR, %v270, tempTree, %v271, tempList, stats)
+return
+%v272 = depth + %ci1
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[359@L608] invokespecial this.buildTree(minx, maxx, miny, bestSplit, minz, maxz, taskL, %v272, tempTree, nextOffset, tempList, stats)
+%v273 = depth + %ci1
+%v274 = nextOffset + %ci2
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[362@L610] invokespecial this.buildTree(minx, maxx, bestSplit, maxy, minz, maxz, taskR, %v273, tempTree, %v274, tempList, stats)
+return
+%v275 = depth + %ci1
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[365@L614] invokespecial this.buildTree(minx, maxx, miny, maxy, minz, bestSplit, taskL, %v275, tempTree, nextOffset, tempList, stats)
+%v276 = depth + %ci1
+%v277 = nextOffset + %ci2
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[368@L616] invokespecial this.buildTree(minx, maxx, miny, maxy, bestSplit, maxz, taskR, %v276, tempTree, %v277, tempList, stats)
+return
+%v278 = <org.sunflow.core.accel.KDTree: boolean $assertionsDisabled>
+if (%v278 != %ci0) goto 375
+%v279 = new java.lang.AssertionError
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[373@L620] invokespecial %v279.<init>()
+throw %v279
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[375@L625] listOffset = invokevirtual tempList.getSize()
+n = %ci0
+i#5 = %ci0
+%v281 = task.<org.sunflow.core.accel.KDTree$BuildTask: int n>
+if (i#5 >= %v281) goto 393
+%v282 = task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>
+ptr#5 = %v282[i#5]
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[382@L629] %v284 = invokestatic org.sunflow.core.accel.KDTree.unpackAxis(ptr#5)
+if (%v284 != %ci0) goto 391
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[384@L629] %v286 = invokestatic org.sunflow.core.accel.KDTree.unpackSplitType(ptr#5)
+%c285 = 0L
+%v287 = %v286 cmp %c285
+if (%v287 == %ci0) goto 391
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[388@L630] %v288 = invokestatic org.sunflow.core.accel.KDTree.unpackObject(ptr#5)
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[389@L630] invokevirtual tempList.add(%v288)
+n = n + %ci1
+i#5 = i#5 + %ci1
+goto 378
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[393@L634] invokevirtual stats.updateLeaf(depth, n)
+%v289 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+if (n == %v289) goto 405
+%v290 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>
+%c295 = "Error creating leaf node - expecting %d found %d"
+%v291 = newarray java.lang.Object[%ci2]
+%v292 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[400@L636] %v293 = invokestatic java.lang.Integer.valueOf(%v292)
+%v291[%ci0] = %v293
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[402@L636] %v294 = invokestatic java.lang.Integer.valueOf(n)
+%v291[%ci1] = %v294
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[404@L636] invokestatic org.sunflow.system.UI.printError(%v290, %c295, %v291)
+%v297 = offset + %ci0
+%c296 = -1073741824
+%v298 = %c296 | listOffset
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[408@L637] invokevirtual tempTree.set(%v297, %v298)
+%v299 = offset + %ci1
+%v300 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>
+<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>[411@L638] invokevirtual tempTree.set(%v299, %v300)
+task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits> = $null
+return

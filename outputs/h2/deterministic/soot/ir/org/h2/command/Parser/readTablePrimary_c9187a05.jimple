@@ -1,0 +1,300 @@
+    private org.h2.table.TableFilter readTablePrimary()
+    {
+        org.h2.message.DbException $stack56;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema mainSchema, $stack69, schema;
+        org.h2.table.RangeTable $stack34, $stack38;
+        org.h2.engine.Database $stack31, $stack58, $stack67;
+        boolean $stack13, $stack14, $stack15, $stack17, $stack21, $stack32, $stack33, $stack39, $stack51, $stack54, $stack61, $stack63, $stack81, $stack78, tableFilter#9, foundLeftParen, $stack20;
+        org.h2.command.Token $stack16;
+        org.h2.command.query.TableValueConstructor query;
+        org.h2.table.TableSynonym synonym;
+        org.h2.engine.SessionLocal $stack41, $stack68, $stack71;
+        org.h2.expression.function.table.TableFunction $stack42;
+        org.h2.command.query.Select $stack73;
+        org.h2.table.TableFilter $stack82, $stack83, tableFilter, $stack27;
+        java.util.ArrayList $stack74, tableFilter#22;
+        org.h2.table.FunctionTable $stack40, $stack66;
+        int backupIndex;
+        java.lang.String $stack19, $stack55, $stack65, $stack70, $stack76, alias, query#10, $stack18;
+        org.h2.table.Table table;
+        org.h2.table.IndexHints query#25;
+        org.h2.command.ddl.CreateView $stack72;
+        org.h2.expression.function.table.ArrayTableFunction tableFilter#8;
+        org.h2.table.DualTable $stack57;
+        java.util.BitSet tableFilter#4;
+        org.h2.expression.Expression step, $stack44, $stack48;
+
+        this := @this: org.h2.command.Parser;
+
+        alias = null;
+
+        synonym = null;
+
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack13 == false goto label02;
+
+        $stack81 = virtualinvoke this.<org.h2.command.Parser: boolean isDerivedTable()>();
+
+        if $stack81 == false goto label01;
+
+        $stack83 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.TableFilter readDerivedTableWithCorrelation()>();
+
+        return $stack83;
+
+     label01:
+        tableFilter = virtualinvoke this.<org.h2.command.Parser: org.h2.table.TableFilter readTableReference()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        $stack82 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.TableFilter readCorrelation(org.h2.table.TableFilter)>(tableFilter);
+
+        return $stack82;
+
+     label02:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(85);
+
+        if $stack14 == false goto label05;
+
+        tableFilter#4 = virtualinvoke this.<org.h2.command.Parser: java.util.BitSet openParametersScope()>();
+
+        query = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.TableValueConstructor parseValues()>();
+
+        $stack71 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack70 = this.<org.h2.command.Parser: java.lang.String sqlCommand>;
+
+        alias = virtualinvoke $stack71.<org.h2.engine.SessionLocal: java.lang.String getNextSystemIdentifier(java.lang.String)>($stack70);
+
+        $stack76 = alias;
+
+        $stack74 = virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList closeParametersScope(java.util.BitSet)>(tableFilter#4);
+
+        $stack72 = this.<org.h2.command.Parser: org.h2.command.ddl.CreateView createView>;
+
+        if $stack72 == null goto label03;
+
+        $stack78 = 1;
+
+        goto label04;
+
+     label03:
+        $stack78 = 0;
+
+     label04:
+        $stack73 = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        table = virtualinvoke query.<org.h2.command.query.TableValueConstructor: org.h2.table.Table toTable(java.lang.String,org.h2.table.Column[],java.util.ArrayList,boolean,org.h2.command.query.Query)>($stack76, null, $stack74, $stack78, $stack73);
+
+        goto label19;
+
+     label05:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,int)>(75, 105);
+
+        if $stack15 == false goto label06;
+
+        tableFilter#8 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.function.table.ArrayTableFunction readTableFunction(int)>(1);
+
+        $stack66 = new org.h2.table.FunctionTable;
+
+        $stack67 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack69 = virtualinvoke $stack67.<org.h2.engine.Database: org.h2.schema.Schema getMainSchema()>();
+
+        $stack68 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack66.<org.h2.table.FunctionTable: void <init>(org.h2.schema.Schema,org.h2.engine.SessionLocal,org.h2.expression.function.table.TableFunction)>($stack69, $stack68, tableFilter#8);
+
+        table = $stack66;
+
+        goto label19;
+
+     label06:
+        $stack16 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        tableFilter#9 = virtualinvoke $stack16.<org.h2.command.Token: boolean isQuoted()>();
+
+        query#10 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        backupIndex = this.<org.h2.command.Parser: int tokenIndex>;
+
+        this.<org.h2.command.Parser: java.lang.String schemaName> = null;
+
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(110);
+
+        if $stack17 == false goto label07;
+
+        query#10 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema2(java.lang.String)>(query#10);
+
+        goto label08;
+
+     label07:
+        if tableFilter#9 != 0 goto label08;
+
+        $stack63 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,int)>(75, 105);
+
+        if $stack63 == false goto label08;
+
+        $stack65 = virtualinvoke this.<org.h2.command.Parser: java.lang.String upperName(java.lang.String)>(query#10);
+
+        table = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table readDataChangeDeltaTable(java.lang.String,int)>($stack65, backupIndex);
+
+        goto label19;
+
+     label08:
+        $stack18 = this.<org.h2.command.Parser: java.lang.String schemaName>;
+
+        if $stack18 != null goto label09;
+
+        schema = null;
+
+        goto label11;
+
+     label09:
+        $stack19 = this.<org.h2.command.Parser: java.lang.String schemaName>;
+
+        schema = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema findSchema(java.lang.String)>($stack19);
+
+        if schema != null goto label11;
+
+        $stack54 = virtualinvoke this.<org.h2.command.Parser: boolean isDualTable(java.lang.String)>(query#10);
+
+        if $stack54 == false goto label10;
+
+        $stack57 = new org.h2.table.DualTable;
+
+        $stack58 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        specialinvoke $stack57.<org.h2.table.DualTable: void <init>(org.h2.engine.Database)>($stack58);
+
+        table = $stack57;
+
+        goto label19;
+
+     label10:
+        $stack55 = this.<org.h2.command.Parser: java.lang.String schemaName>;
+
+        $stack56 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90079, $stack55);
+
+        throw $stack56;
+
+     label11:
+        $stack61 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        foundLeftParen = $stack61;
+
+        if $stack61 == false goto label12;
+
+        $stack51 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("INDEX");
+
+        if $stack51 == false goto label12;
+
+        virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema(java.lang.String)>(null);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        foundLeftParen = 0;
+
+     label12:
+        if foundLeftParen == false goto label18;
+
+        $stack31 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        mainSchema = virtualinvoke $stack31.<org.h2.engine.Database: org.h2.schema.Schema getMainSchema()>();
+
+        $stack32 = virtualinvoke this.<org.h2.command.Parser: boolean equalsToken(java.lang.String,java.lang.String)>(query#10, "SYSTEM_RANGE");
+
+        if $stack32 != 0 goto label13;
+
+        $stack39 = virtualinvoke this.<org.h2.command.Parser: boolean equalsToken(java.lang.String,java.lang.String)>(query#10, "GENERATE_SERIES");
+
+        if $stack39 == false goto label16;
+
+     label13:
+        $stack44 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(109);
+
+        $stack48 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        $stack33 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack33 == false goto label14;
+
+        step = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        $stack38 = new org.h2.table.RangeTable;
+
+        specialinvoke $stack38.<org.h2.table.RangeTable: void <init>(org.h2.schema.Schema,org.h2.expression.Expression,org.h2.expression.Expression,org.h2.expression.Expression)>(mainSchema, $stack44, $stack48, step);
+
+        table = $stack38;
+
+        goto label15;
+
+     label14:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        $stack34 = new org.h2.table.RangeTable;
+
+        specialinvoke $stack34.<org.h2.table.RangeTable: void <init>(org.h2.schema.Schema,org.h2.expression.Expression,org.h2.expression.Expression)>(mainSchema, $stack44, $stack48);
+
+        table = $stack34;
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack40 = new org.h2.table.FunctionTable;
+
+        $stack41 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack42 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.function.table.TableFunction readTableFunction(java.lang.String,org.h2.schema.Schema)>(query#10, schema);
+
+        specialinvoke $stack40.<org.h2.table.FunctionTable: void <init>(org.h2.schema.Schema,org.h2.engine.SessionLocal,org.h2.expression.function.table.TableFunction)>(mainSchema, $stack41, $stack42);
+
+        table = $stack40;
+
+     label17:
+        goto label19;
+
+     label18:
+        table = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Table readTableOrView(java.lang.String,boolean)>(query#10, 1);
+
+        synonym = this.<org.h2.command.Parser: org.h2.table.TableSynonym lastTableSynonym>;
+
+     label19:
+        tableFilter#22 = null;
+
+        query#25 = null;
+
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIfUseIndex()>();
+
+        if $stack20 == false goto label20;
+
+        query#25 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.IndexHints parseIndexHints(org.h2.table.Table)>(table);
+
+        goto label21;
+
+     label20:
+        alias = virtualinvoke this.<org.h2.command.Parser: java.lang.String readFromAlias(java.lang.String)>(alias);
+
+        if alias == null goto label21;
+
+        tableFilter#22 = virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList readDerivedColumnNames()>();
+
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: boolean readIfUseIndex()>();
+
+        if $stack21 == false goto label21;
+
+        query#25 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.IndexHints parseIndexHints(org.h2.table.Table)>(table);
+
+     label21:
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.TableFilter buildTableFilter(org.h2.table.Table,java.lang.String,java.util.ArrayList,org.h2.table.IndexHints)>(table, alias, tableFilter#22, query#25);
+
+        virtualinvoke $stack27.<org.h2.table.TableFilter: void setSynonym(org.h2.table.TableSynonym)>(synonym);
+
+        return $stack27;
+    }

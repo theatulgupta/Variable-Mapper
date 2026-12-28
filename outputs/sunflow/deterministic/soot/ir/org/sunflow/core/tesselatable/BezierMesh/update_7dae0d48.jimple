@@ -1,0 +1,269 @@
+    public boolean update(org.sunflow.core.ParameterList, org.sunflow.SunflowAPI)
+    {
+        org.sunflow.core.tesselatable.BezierMesh this;
+        org.sunflow.core.ParameterList$InterpolationType $stack33, $stack34;
+        org.sunflow.core.ParameterList$FloatParameter points;
+        java.lang.Object[] $stack29, $stack31, $stack41;
+        float[] $stack47, $stack62, $stack72, $stack82;
+        org.sunflow.system.UI$Module $stack30, $stack32, $stack42;
+        boolean $stack22, $stack23, $stack24, $stack25, uwrap, vwrap;
+        org.sunflow.core.ParameterList pl;
+        float $stack63, $stack73, $stack83;
+        org.sunflow.SunflowAPI api;
+        int $stack20, $stack21, nu, nv, $stack26, $stack37, $stack38, numUPatches, $stack39, $stack40, numVPatches, $stack43, up, vp, $stack53, meshU, $stack54, meshV, $stack55, $stack56, $stack57, $stack58, $stack59, $stack60, $stack61, $stack64, $stack65, $stack66, $stack67, $stack68, $stack69, $stack70, $stack71, $stack74, $stack75, $stack76, $stack77, $stack78, $stack79, $stack80, $stack81, $stack84, $stack93, $stack90, v, p, u, pv, pu, $stack27;
+        float[][] $stack28, $stack44, $stack48;
+
+        this := @this: org.sunflow.core.tesselatable.BezierMesh;
+
+        pl := @parameter0: org.sunflow.core.ParameterList;
+
+        api := @parameter1: org.sunflow.SunflowAPI;
+
+        $stack20 = this.<org.sunflow.core.tesselatable.BezierMesh: int subdivs>;
+
+        $stack21 = virtualinvoke pl.<org.sunflow.core.ParameterList: int getInt(java.lang.String,int)>("subdivs", $stack20);
+
+        this.<org.sunflow.core.tesselatable.BezierMesh: int subdivs> = $stack21;
+
+        $stack22 = this.<org.sunflow.core.tesselatable.BezierMesh: boolean smooth>;
+
+        $stack23 = virtualinvoke pl.<org.sunflow.core.ParameterList: boolean getBoolean(java.lang.String,boolean)>("smooth", $stack22);
+
+        this.<org.sunflow.core.tesselatable.BezierMesh: boolean smooth> = $stack23;
+
+        $stack24 = this.<org.sunflow.core.tesselatable.BezierMesh: boolean quads>;
+
+        $stack25 = virtualinvoke pl.<org.sunflow.core.ParameterList: boolean getBoolean(java.lang.String,boolean)>("quads", $stack24);
+
+        this.<org.sunflow.core.tesselatable.BezierMesh: boolean quads> = $stack25;
+
+        nu = virtualinvoke pl.<org.sunflow.core.ParameterList: int getInt(java.lang.String,int)>("nu", 0);
+
+        nv = virtualinvoke pl.<org.sunflow.core.ParameterList: int getInt(java.lang.String,int)>("nv", 0);
+
+        $stack26 = nu * nv;
+
+        virtualinvoke pl.<org.sunflow.core.ParameterList: void setVertexCount(int)>($stack26);
+
+        uwrap = virtualinvoke pl.<org.sunflow.core.ParameterList: boolean getBoolean(java.lang.String,boolean)>("uwrap", 0);
+
+        vwrap = virtualinvoke pl.<org.sunflow.core.ParameterList: boolean getBoolean(java.lang.String,boolean)>("vwrap", 0);
+
+        points = virtualinvoke pl.<org.sunflow.core.ParameterList: org.sunflow.core.ParameterList$FloatParameter getPointArray(java.lang.String)>("points");
+
+        if points == null goto label14;
+
+        $stack34 = points.<org.sunflow.core.ParameterList$FloatParameter: org.sunflow.core.ParameterList$InterpolationType interp>;
+
+        $stack33 = <org.sunflow.core.ParameterList$InterpolationType: org.sunflow.core.ParameterList$InterpolationType VERTEX>;
+
+        if $stack34 != $stack33 goto label14;
+
+        if uwrap == false goto label01;
+
+        $stack93 = nu / 3;
+
+        goto label02;
+
+     label01:
+        $stack37 = nu - 4;
+
+        $stack38 = $stack37 / 3;
+
+        $stack93 = $stack38 + 1;
+
+     label02:
+        numUPatches = $stack93;
+
+        if vwrap == false goto label03;
+
+        $stack90 = nv / 3;
+
+        goto label04;
+
+     label03:
+        $stack39 = nv - 4;
+
+        $stack40 = $stack39 / 3;
+
+        $stack90 = $stack40 + 1;
+
+     label04:
+        numVPatches = $stack90;
+
+        if numUPatches < 1 goto label05;
+
+        if $stack90 >= 1 goto label06;
+
+     label05:
+        $stack42 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module GEOM>;
+
+        $stack41 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack42, "Invalid number of patches for bezier mesh - ignoring", $stack41);
+
+        return 0;
+
+     label06:
+        $stack43 = numUPatches * $stack90;
+
+        $stack44 = newarray (float[])[$stack43];
+
+        this.<org.sunflow.core.tesselatable.BezierMesh: float[][] patches> = $stack44;
+
+        v = 0;
+
+        p = 0;
+
+     label07:
+        if v >= numVPatches goto label14;
+
+        u = 0;
+
+     label08:
+        if u >= numUPatches goto label13;
+
+        $stack48 = this.<org.sunflow.core.tesselatable.BezierMesh: float[][] patches>;
+
+        $stack47 = newarray (float)[48];
+
+        $stack48[p] = $stack47;
+
+        up = u * 3;
+
+        vp = v * 3;
+
+        pv = 0;
+
+     label09:
+        if pv >= 4 goto label12;
+
+        pu = 0;
+
+     label10:
+        if pu >= 4 goto label11;
+
+        $stack53 = up + pu;
+
+        meshU = $stack53 % nu;
+
+        $stack54 = vp + pv;
+
+        meshV = $stack54 % nv;
+
+        $stack55 = pv * 4;
+
+        $stack56 = $stack55 + pu;
+
+        $stack57 = 3 * $stack56;
+
+        $stack64 = $stack57 + 0;
+
+        $stack62 = points.<org.sunflow.core.ParameterList$FloatParameter: float[] data>;
+
+        $stack58 = nu * meshV;
+
+        $stack59 = meshU + $stack58;
+
+        $stack60 = 3 * $stack59;
+
+        $stack61 = $stack60 + 0;
+
+        $stack63 = $stack62[$stack61];
+
+        $stack47[$stack64] = $stack63;
+
+        $stack65 = pv * 4;
+
+        $stack66 = $stack65 + pu;
+
+        $stack67 = 3 * $stack66;
+
+        $stack74 = $stack67 + 1;
+
+        $stack72 = points.<org.sunflow.core.ParameterList$FloatParameter: float[] data>;
+
+        $stack68 = nu * meshV;
+
+        $stack69 = meshU + $stack68;
+
+        $stack70 = 3 * $stack69;
+
+        $stack71 = $stack70 + 1;
+
+        $stack73 = $stack72[$stack71];
+
+        $stack47[$stack74] = $stack73;
+
+        $stack75 = pv * 4;
+
+        $stack76 = $stack75 + pu;
+
+        $stack77 = 3 * $stack76;
+
+        $stack84 = $stack77 + 2;
+
+        $stack82 = points.<org.sunflow.core.ParameterList$FloatParameter: float[] data>;
+
+        $stack78 = nu * meshV;
+
+        $stack79 = meshU + $stack78;
+
+        $stack80 = 3 * $stack79;
+
+        $stack81 = $stack80 + 2;
+
+        $stack83 = $stack82[$stack81];
+
+        $stack47[$stack84] = $stack83;
+
+        pu = pu + 1;
+
+        goto label10;
+
+     label11:
+        pv = pv + 1;
+
+        goto label09;
+
+     label12:
+        u = u + 1;
+
+        p = p + 1;
+
+        goto label08;
+
+     label13:
+        v = v + 1;
+
+        goto label07;
+
+     label14:
+        $stack27 = this.<org.sunflow.core.tesselatable.BezierMesh: int subdivs>;
+
+        if $stack27 >= 1 goto label15;
+
+        $stack32 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module GEOM>;
+
+        $stack31 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack32, "Invalid subdivisions for bezier mesh - ignoring", $stack31);
+
+        return 0;
+
+     label15:
+        $stack28 = this.<org.sunflow.core.tesselatable.BezierMesh: float[][] patches>;
+
+        if $stack28 != null goto label16;
+
+        $stack30 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module GEOM>;
+
+        $stack29 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack30, "No patch data present in bezier mesh - ignoring", $stack29);
+
+        return 0;
+
+     label16:
+        return 1;
+    }

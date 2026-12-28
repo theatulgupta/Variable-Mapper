@@ -1,0 +1,89 @@
+    private void waitUntilOld()
+    {
+        org.h2.message.DbException $stack7;
+        long last, $stack9, dist, $stack15, $stack16;
+        byte $stack10, $stack11;
+        org.h2.store.FileLock this;
+        int $stack14, i, $i0, $i1;
+        java.lang.String $stack8;
+        org.h2.message.Trace $stack18, $stack20;
+        java.lang.Exception $stack17, $stack19;
+
+        this := @this: org.h2.store.FileLock;
+
+        i = 0;
+
+     label01:
+        if i >= 160 goto label11;
+
+        $stack8 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        last = staticinvoke <org.h2.store.FileLock: long aggressiveLastModified(java.lang.String)>($stack8);
+
+        $stack9 = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        dist = $stack9 - last;
+
+        $stack10 = dist cmp -2000L;
+
+        $i0 = (int) $stack10;
+
+        if $i0 >= 0 goto label06;
+
+     label02:
+        $stack14 = this.<org.h2.store.FileLock: int sleep>;
+
+        $stack15 = (long) $stack14;
+
+        $stack16 = 2L * $stack15;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>($stack16);
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack19 := @caughtexception;
+
+        $stack20 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack20.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack19, "sleep");
+
+     label05:
+        return;
+
+     label06:
+        $stack11 = dist cmp 2000L;
+
+        $i1 = (int) $stack11;
+
+        if $i1 <= 0 goto label07;
+
+        return;
+
+     label07:
+        staticinvoke <java.lang.Thread: void sleep(long)>(25L);
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack17 := @caughtexception;
+
+        $stack18 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack18.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack17, "sleep");
+
+     label10:
+        i = i + 1;
+
+        goto label01;
+
+     label11:
+        $stack7 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>("Lock file recently modified", null);
+
+        throw $stack7;
+
+        catch java.lang.Exception from label02 to label03 with label04;
+        catch java.lang.Exception from label07 to label08 with label09;
+    }

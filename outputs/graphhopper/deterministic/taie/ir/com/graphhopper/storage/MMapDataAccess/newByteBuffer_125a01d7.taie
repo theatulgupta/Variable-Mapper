@@ -1,0 +1,36 @@
+%ci0 = 0
+%ci1 = 1
+buf = null
+ioex = null
+trial = %ci0
+if (trial >= %ci1) goto 26
+%v12 = this.<com.graphhopper.storage.MMapDataAccess: java.io.RandomAccessFile raFile>
+<com.graphhopper.storage.MMapDataAccess: java.nio.MappedByteBuffer newByteBuffer(long,long)>[7@L164] %v13 = invokevirtual %v12.getChannel()
+%v14 = this.<com.graphhopper.storage.MMapDataAccess: boolean allowWrites>
+if (%v14 == %ci0) goto 12
+%v15 = <java.nio.channels.FileChannel$MapMode: java.nio.channels.FileChannel$MapMode READ_WRITE>
+goto 13
+%v15 = <java.nio.channels.FileChannel$MapMode: java.nio.channels.FileChannel$MapMode READ_ONLY>
+<com.graphhopper.storage.MMapDataAccess: java.nio.MappedByteBuffer newByteBuffer(long,long)>[13@L163] buf = invokevirtual %v13.map(%v15, offset, byteCount)
+goto 26
+catch tmpex
+ioex = tmpex
+trial = trial + %ci1
+%c17 = 5L
+<com.graphhopper.storage.MMapDataAccess: java.nio.MappedByteBuffer newByteBuffer(long,long)>[19@L171] invokestatic java.lang.Thread.sleep(%c17)
+goto 25
+catch iex
+%v19 = new java.io.IOException
+<com.graphhopper.storage.MMapDataAccess: java.nio.MappedByteBuffer newByteBuffer(long,long)>[23@L173] invokespecial %v19.<init>(iex)
+throw %v19
+goto 5
+if (buf != $null) goto 33
+if (ioex != $null) goto 32
+%v21 = new java.lang.AssertionError
+%c22 = "internal problem as the exception 'ioex' shouldn't be null"
+<com.graphhopper.storage.MMapDataAccess: java.nio.MappedByteBuffer newByteBuffer(long,long)>[30@L179] invokespecial %v21.<init>(%c22)
+throw %v21
+throw ioex
+%v23 = this.<com.graphhopper.storage.MMapDataAccess: java.nio.ByteOrder byteOrder>
+<com.graphhopper.storage.MMapDataAccess: java.nio.MappedByteBuffer newByteBuffer(long,long)>[34@L184] invokevirtual buf.order(%v23)
+return buf

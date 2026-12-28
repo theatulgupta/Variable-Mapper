@@ -1,0 +1,74 @@
+    private org.h2.schema.UserDefinedFunction findUserDefinedFunctionWithinPath(org.h2.schema.Schema, java.lang.String)
+    {
+        java.lang.String[] schemaNames;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema schemaFromPath, schema, schema#2;
+        org.h2.engine.Database $stack11, $stack15;
+        int l6, l7;
+        java.lang.String $stack12, name, schemaName;
+        org.h2.engine.SessionLocal $stack10, $stack13;
+        org.h2.schema.UserDefinedFunction $stack18, userDefinedFunction;
+
+        this := @this: org.h2.command.Parser;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        name := @parameter1: java.lang.String;
+
+        if schema == null goto label1;
+
+        $stack18 = virtualinvoke schema.<org.h2.schema.Schema: org.h2.schema.UserDefinedFunction findFunctionOrAggregate(java.lang.String)>(name);
+
+        return $stack18;
+
+     label1:
+        $stack11 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack12 = virtualinvoke $stack10.<org.h2.engine.SessionLocal: java.lang.String getCurrentSchemaName()>();
+
+        schema#2 = virtualinvoke $stack11.<org.h2.engine.Database: org.h2.schema.Schema getSchema(java.lang.String)>($stack12);
+
+        userDefinedFunction = virtualinvoke schema#2.<org.h2.schema.Schema: org.h2.schema.UserDefinedFunction findFunctionOrAggregate(java.lang.String)>(name);
+
+        if userDefinedFunction == null goto label2;
+
+        return userDefinedFunction;
+
+     label2:
+        $stack13 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        schemaNames = virtualinvoke $stack13.<org.h2.engine.SessionLocal: java.lang.String[] getSchemaSearchPath()>();
+
+        if schemaNames == null goto label5;
+
+        l6 = lengthof schemaNames;
+
+        l7 = 0;
+
+     label3:
+        if l7 >= l6 goto label5;
+
+        schemaName = schemaNames[l7];
+
+        $stack15 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        schemaFromPath = virtualinvoke $stack15.<org.h2.engine.Database: org.h2.schema.Schema getSchema(java.lang.String)>(schemaName);
+
+        if schemaFromPath == schema#2 goto label4;
+
+        userDefinedFunction = virtualinvoke schemaFromPath.<org.h2.schema.Schema: org.h2.schema.UserDefinedFunction findFunctionOrAggregate(java.lang.String)>(name);
+
+        if userDefinedFunction == null goto label4;
+
+        return userDefinedFunction;
+
+     label4:
+        l7 = l7 + 1;
+
+        goto label3;
+
+     label5:
+        return null;
+    }

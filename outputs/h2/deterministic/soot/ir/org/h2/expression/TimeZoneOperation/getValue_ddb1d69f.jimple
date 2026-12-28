@@ -1,0 +1,142 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal)
+    {
+        org.h2.expression.TimeZoneOperation this;
+        org.h2.value.ValueTimeTimeZone t#8;
+        org.h2.value.TypeInfo $stack13;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNull $stack14, $stack17, $stack36, $stack40;
+        long $stack20, $stack21, $stack24, $stack25, $stack26, $stack31, dateValue, timeNanos;
+        org.h2.util.TimeZoneProvider $stack22, $stack32;
+        int $stack18, $stack23, offsetSeconds, t, $stack33, timeNanos#10, $stack28;
+        org.h2.value.ValueTimestampTimeZone $stack19, t#4;
+        org.h2.value.Value l, a, b;
+        org.h2.expression.Expression $stack12, $stack15, $stack16;
+
+        this := @this: org.h2.expression.TimeZoneOperation;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack12 = this.<org.h2.expression.TimeZoneOperation: org.h2.expression.Expression left>;
+
+        l = virtualinvoke $stack12.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack13 = this.<org.h2.expression.TimeZoneOperation: org.h2.value.TypeInfo type>;
+
+        a = virtualinvoke l.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack13, session);
+
+        $stack14 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if a != $stack14 goto label01;
+
+        $stack40 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack40;
+
+     label01:
+        $stack15 = this.<org.h2.expression.TimeZoneOperation: org.h2.expression.Expression right>;
+
+        if $stack15 != null goto label04;
+
+        t = virtualinvoke l.<org.h2.value.Value: int getValueType()>();
+
+        if t == 18 goto label02;
+
+        if t != 20 goto label03;
+
+     label02:
+        return a;
+
+     label03:
+        b = null;
+
+        goto label05;
+
+     label04:
+        $stack16 = this.<org.h2.expression.TimeZoneOperation: org.h2.expression.Expression right>;
+
+        b = virtualinvoke $stack16.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack17 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if b != $stack17 goto label05;
+
+        $stack36 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack36;
+
+     label05:
+        $stack18 = virtualinvoke a.<org.h2.value.Value: int getValueType()>();
+
+        if $stack18 != 21 goto label09;
+
+        t#4 = (org.h2.value.ValueTimestampTimeZone) a;
+
+        dateValue = virtualinvoke t#4.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        timeNanos = virtualinvoke t#4.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        offsetSeconds = virtualinvoke t#4.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        if b == null goto label06;
+
+        $stack33 = staticinvoke <org.h2.expression.TimeZoneOperation: int parseTimeZone(org.h2.value.Value,long,long,int,boolean)>(b, dateValue, timeNanos, offsetSeconds, 1);
+
+        goto label07;
+
+     label06:
+        $stack32 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        $stack31 = staticinvoke <org.h2.util.DateTimeUtils: long getEpochSeconds(long,long,int)>(dateValue, timeNanos, offsetSeconds);
+
+        $stack33 = virtualinvoke $stack32.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>($stack31);
+
+     label07:
+        if offsetSeconds == $stack33 goto label08;
+
+        a = staticinvoke <org.h2.util.DateTimeUtils: org.h2.value.ValueTimestampTimeZone timestampTimeZoneAtOffset(long,long,int,int)>(dateValue, timeNanos, offsetSeconds, $stack33);
+
+     label08:
+        goto label12;
+
+     label09:
+        t#8 = (org.h2.value.ValueTimeTimeZone) a;
+
+        dateValue = virtualinvoke t#8.<org.h2.value.ValueTimeTimeZone: long getNanos()>();
+
+        timeNanos#10 = virtualinvoke t#8.<org.h2.value.ValueTimeTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        if b == null goto label10;
+
+        $stack28 = staticinvoke <org.h2.expression.TimeZoneOperation: int parseTimeZone(org.h2.value.Value,long,long,int,boolean)>(b, 1008673L, dateValue, timeNanos#10, 0);
+
+        goto label11;
+
+     label10:
+        $stack22 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        $stack19 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.ValueTimestampTimeZone currentTimestamp()>();
+
+        $stack20 = virtualinvoke $stack19.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        $stack21 = staticinvoke <org.h2.util.DateTimeUtils: long getEpochSeconds(long,long,int)>($stack20, dateValue, timeNanos#10);
+
+        $stack28 = virtualinvoke $stack22.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>($stack21);
+
+     label11:
+        if timeNanos#10 == $stack28 goto label12;
+
+        $stack23 = $stack28 - timeNanos#10;
+
+        $stack24 = (long) $stack23;
+
+        $stack25 = $stack24 * 1000000000L;
+
+        dateValue = dateValue + $stack25;
+
+        $stack26 = staticinvoke <org.h2.util.DateTimeUtils: long normalizeNanosOfDay(long)>(dateValue);
+
+        a = staticinvoke <org.h2.value.ValueTimeTimeZone: org.h2.value.ValueTimeTimeZone fromNanos(long,int)>($stack26, $stack28);
+
+     label12:
+        return a;
+    }

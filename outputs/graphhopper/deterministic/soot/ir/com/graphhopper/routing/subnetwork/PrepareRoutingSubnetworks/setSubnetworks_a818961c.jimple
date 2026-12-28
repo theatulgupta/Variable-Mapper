@@ -1,0 +1,226 @@
+    private int setSubnetworks(com.graphhopper.routing.weighting.Weighting, java.lang.String, com.carrotsearch.hppc.BitSet)
+    {
+        byte $stack33;
+        com.carrotsearch.hppc.IntArrayList $stack31, $stack39, $stack60, component;
+        com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks this;
+        com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents ccs;
+        long numSingleEdgeComponents;
+        com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$EdgeTransitionFilter $stack21;
+        java.lang.String jobName, $stack28, $stack44, $stack50;
+        java.lang.IllegalStateException $u2;
+        com.carrotsearch.hppc.cursors.IntCursor cursor;
+        boolean $stack64, $stack32;
+        com.carrotsearch.hppc.BitSetIterator iter#13;
+        java.util.List components;
+        float $stack24, $stack41;
+        com.graphhopper.storage.BaseGraph $stack20, $stack46, $stack34;
+        com.graphhopper.util.StopWatch $stack23, $stack40, sw, $u0, $u1;
+        int $stack25, $stack26, $stack27, $stack29, minNetworkSizeEdgeKeys, $stack38, $stack42, $stack43, $stack47, $stack48, $stack49, $stack57, $stack61, $stack62, $stack65, $stack67, $stack68, subnetworks, markedEdges, smallestNonSubnetwork, biggestSubnetwork, component#14, $stack35, $stack53, $stack36, $i0;
+        org.slf4j.Logger $stack22, $stack37;
+        java.util.Iterator l17, iter;
+        com.carrotsearch.hppc.BitSet singleEdgeComponents, subnetworkFlags;
+        com.graphhopper.routing.weighting.Weighting weighting;
+        java.lang.Object $stack59, $stack66;
+
+        this := @this: com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks;
+
+        weighting := @parameter0: com.graphhopper.routing.weighting.Weighting;
+
+        jobName := @parameter1: java.lang.String;
+
+        subnetworkFlags := @parameter2: com.carrotsearch.hppc.BitSet;
+
+        $u0 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $u0.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        sw = virtualinvoke $u0.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack20 = this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack21 = staticinvoke <com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks$lambda_setSubnetworks_3__139: com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$EdgeTransitionFilter bootstrap$(com.graphhopper.routing.weighting.Weighting)>(weighting);
+
+        ccs = staticinvoke <com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC: com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents findComponents(com.graphhopper.storage.Graph,com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$EdgeTransitionFilter,boolean)>($stack20, $stack21, 0);
+
+        components = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: java.util.List getComponents()>();
+
+        singleEdgeComponents = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: com.carrotsearch.hppc.BitSet getSingleEdgeComponents()>();
+
+        numSingleEdgeComponents = virtualinvoke singleEdgeComponents.<com.carrotsearch.hppc.BitSet: long cardinality()>();
+
+        $stack22 = this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: org.slf4j.Logger logger>;
+
+        $stack27 = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: int getTotalComponents()>();
+
+        $stack26 = interfaceinvoke components.<java.util.List: int size()>();
+
+        $stack25 = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: int getEdgeKeys()>();
+
+        $stack23 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack24 = virtualinvoke $stack23.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int,long,int,int,float)>(jobName, $stack27, numSingleEdgeComponents, $stack26, $stack25, $stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 - Found \u0001 subnetworks (\u0001 single edges and \u0001 components with more than one edge, total nodes: \u0001), took: \u0001s");
+
+        interfaceinvoke $stack22.<org.slf4j.Logger: void info(java.lang.String)>($stack28);
+
+        $stack29 = this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: int minNetworkSize>;
+
+        minNetworkSizeEdgeKeys = 2 * $stack29;
+
+        $u1 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $u1.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        sw = virtualinvoke $u1.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        subnetworks = 0;
+
+        markedEdges = 0;
+
+        $stack31 = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: com.carrotsearch.hppc.IntArrayList getBiggestComponent()>();
+
+        smallestNonSubnetwork = virtualinvoke $stack31.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        biggestSubnetwork = 0;
+
+        iter = interfaceinvoke components.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack32 = interfaceinvoke iter.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack32 == false goto label07;
+
+        $stack59 = interfaceinvoke iter.<java.util.Iterator: java.lang.Object next()>();
+
+        component = (com.carrotsearch.hppc.IntArrayList) $stack59;
+
+        $stack60 = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: com.carrotsearch.hppc.IntArrayList getBiggestComponent()>();
+
+        if component != $stack60 goto label02;
+
+        goto label01;
+
+     label02:
+        $stack61 = virtualinvoke component.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        if $stack61 >= minNetworkSizeEdgeKeys goto label05;
+
+        l17 = virtualinvoke component.<com.carrotsearch.hppc.IntArrayList: java.util.Iterator iterator()>();
+
+     label03:
+        $stack64 = interfaceinvoke l17.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack64 == false goto label04;
+
+        $stack66 = interfaceinvoke l17.<java.util.Iterator: java.lang.Object next()>();
+
+        cursor = (com.carrotsearch.hppc.cursors.IntCursor) $stack66;
+
+        $stack67 = cursor.<com.carrotsearch.hppc.cursors.IntCursor: int value>;
+
+        $stack68 = virtualinvoke this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: int setSubnetworkEdge(int,com.graphhopper.routing.weighting.Weighting,com.carrotsearch.hppc.BitSet)>($stack67, weighting, subnetworkFlags);
+
+        markedEdges = markedEdges + $stack68;
+
+        goto label03;
+
+     label04:
+        subnetworks = subnetworks + 1;
+
+        $stack65 = virtualinvoke component.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        biggestSubnetwork = staticinvoke <java.lang.Math: int max(int,int)>(biggestSubnetwork, $stack65);
+
+        goto label06;
+
+     label05:
+        $stack62 = virtualinvoke component.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        smallestNonSubnetwork = staticinvoke <java.lang.Math: int min(int,int)>(smallestNonSubnetwork, $stack62);
+
+     label06:
+        goto label01;
+
+     label07:
+        if minNetworkSizeEdgeKeys <= 0 goto label10;
+
+        iter#13 = virtualinvoke singleEdgeComponents.<com.carrotsearch.hppc.BitSet: com.carrotsearch.hppc.BitSetIterator iterator()>();
+
+        component#14 = virtualinvoke iter#13.<com.carrotsearch.hppc.BitSetIterator: int nextSetBit()>();
+
+     label08:
+        if component#14 < 0 goto label09;
+
+        $stack57 = virtualinvoke this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: int setSubnetworkEdge(int,com.graphhopper.routing.weighting.Weighting,com.carrotsearch.hppc.BitSet)>(component#14, weighting, subnetworkFlags);
+
+        markedEdges = markedEdges + $stack57;
+
+        subnetworks = subnetworks + 1;
+
+        biggestSubnetwork = staticinvoke <java.lang.Math: int max(int,int)>(biggestSubnetwork, 1);
+
+        component#14 = virtualinvoke iter#13.<com.carrotsearch.hppc.BitSetIterator: int nextSetBit()>();
+
+        goto label08;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack33 = numSingleEdgeComponents cmp 0L;
+
+        $i0 = (int) $stack33;
+
+        if $i0 <= 0 goto label11;
+
+        smallestNonSubnetwork = staticinvoke <java.lang.Math: int min(int,int)>(smallestNonSubnetwork, 1);
+
+     label11:
+        $stack34 = this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack35 = virtualinvoke $stack34.<com.graphhopper.storage.BaseGraph: int getEdges()>();
+
+        $stack53 = $stack35 / 2;
+
+        $stack36 = markedEdges / 2;
+
+        if $stack36 <= $stack53 goto label12;
+
+        $u2 = new java.lang.IllegalStateException;
+
+        $stack46 = this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack47 = virtualinvoke $stack46.<com.graphhopper.storage.BaseGraph: int getEdges()>();
+
+        $stack49 = 2 * $stack47;
+
+        $stack48 = 2 * $stack53;
+
+        $stack50 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,int)>(markedEdges, $stack49, $stack48) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Too many total (directed) edges were marked as subnetwork edges: \u0001 out of \u0001\nThe maximum number of subnetwork edges is: \u0001");
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack50);
+
+        throw $u2;
+
+     label12:
+        $stack37 = this.<com.graphhopper.routing.subnetwork.PrepareRoutingSubnetworks: org.slf4j.Logger logger>;
+
+        $stack38 = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: int getTotalComponents()>();
+
+        $stack43 = $stack38 - subnetworks;
+
+        $stack39 = virtualinvoke ccs.<com.graphhopper.routing.subnetwork.EdgeBasedTarjanSCC$ConnectedComponents: com.carrotsearch.hppc.IntArrayList getBiggestComponent()>();
+
+        $stack42 = virtualinvoke $stack39.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack40 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack41 = virtualinvoke $stack40.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack44 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int,int,int,int,int,int,float)>(jobName, subnetworks, biggestSubnetwork, $stack43, smallestNonSubnetwork, $stack42, markedEdges, $stack41) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 - Marked \u0001 subnetworks (biggest: \u0001 edges) -> \u0001 components(s) remain (smallest: \u0001, biggest: \u0001 edges), total marked edges: \u0001, took: \u0001s");
+
+        interfaceinvoke $stack37.<org.slf4j.Logger: void info(java.lang.String)>($stack44);
+
+        return markedEdges;
+    }

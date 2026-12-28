@@ -1,0 +1,80 @@
+    private org.h2.mvstore.Chunk getChunk(long)
+    {
+        java.lang.Object[] $stack18, $stack21;
+        long pos;
+        org.h2.mvstore.Chunk c;
+        java.lang.Integer $stack7, $stack15, $stack19, $stack22;
+        org.h2.mvstore.MVMap $stack9;
+        int chunkId, $stack13;
+        java.lang.String $stack10, s;
+        boolean $stack12;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.ConcurrentHashMap $stack6, $stack14;
+        org.h2.mvstore.MVStoreException $stack20, $stack23;
+        java.lang.Object $stack8, $stack11;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        pos := @parameter0: long;
+
+        chunkId = staticinvoke <org.h2.mvstore.DataUtils: int getPageChunkId(long)>(pos);
+
+        $stack6 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack7 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack8 = virtualinvoke $stack6.<java.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($stack7);
+
+        c = (org.h2.mvstore.Chunk) $stack8;
+
+        if c != null goto label3;
+
+        $stack9 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack10 = staticinvoke <org.h2.mvstore.Chunk: java.lang.String getMetaKey(int)>(chunkId);
+
+        $stack11 = virtualinvoke $stack9.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>($stack10);
+
+        s = (java.lang.String) $stack11;
+
+        if s != null goto label1;
+
+        $stack21 = newarray (java.lang.Object)[1];
+
+        $stack22 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack21[0] = $stack22;
+
+        $stack23 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(9, "Chunk {0} not found", $stack21);
+
+        throw $stack23;
+
+     label1:
+        c = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk createChunk(java.lang.String)>(s);
+
+        $stack12 = virtualinvoke c.<org.h2.mvstore.Chunk: boolean isSaved()>();
+
+        if $stack12 != 0 goto label2;
+
+        $stack18 = newarray (java.lang.Object)[1];
+
+        $stack19 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack18[0] = $stack19;
+
+        $stack20 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Chunk {0} is invalid", $stack18);
+
+        throw $stack20;
+
+     label2:
+        $stack14 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack13 = c.<org.h2.mvstore.Chunk: int id>;
+
+        $stack15 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack13);
+
+        virtualinvoke $stack14.<java.util.concurrent.ConcurrentHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack15, c);
+
+     label3:
+        return c;
+    }

@@ -1,0 +1,187 @@
+    public org.h2.value.ValueClob createClob(java.io.Reader, long)
+    {
+        java.lang.IllegalStateException $stack60, $u0, $u2;
+        byte[] utf8;
+        org.h2.value.ValueClob l8, $u4;
+        org.h2.message.DbException $stack59, $stack62;
+        byte $stack11, $stack12, $stack35, $stack41;
+        org.h2.engine.Database $stack31, $stack44, $stack50;
+        org.h2.mvstore.db.LobStorageMap this;
+        org.h2.value.ValueBlob $stack22;
+        java.io.Reader reader;
+        java.lang.Throwable $stack56;
+        org.h2.value.lob.LobData $stack24;
+        long $stack15, $stack16, $stack33, $stack34, $stack40, $stack47, maxLength;
+        java.lang.String[] $stack61;
+        org.h2.mvstore.MVStore $stack10, $stack17, $stack48, $stack57;
+        java.nio.charset.Charset $stack43;
+        int $stack32, $stack38, $stack39, $stack45, $stack46, $stack51, $stack52, len, $i0, $i1, $i2;
+        org.h2.store.CountingReaderInputStream $u3;
+        java.lang.String $stack53, $stack55, $u1;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+        java.io.IOException $stack58;
+        char[] small;
+
+        this := @this: org.h2.mvstore.db.LobStorageMap;
+
+        reader := @parameter0: java.io.Reader;
+
+        maxLength := @parameter1: long;
+
+        $stack10 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        txCounter = virtualinvoke $stack10.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter registerVersionUsage()>();
+
+     label01:
+        $stack11 = maxLength cmp -1L;
+
+        if $stack11 == false goto label05;
+
+        $stack34 = maxLength * 3L;
+
+        $stack31 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.engine.Database database>;
+
+        $stack32 = virtualinvoke $stack31.<org.h2.engine.Database: int getMaxLengthInplaceLob()>();
+
+        $stack33 = (long) $stack32;
+
+        $stack35 = $stack34 cmp $stack33;
+
+        $i0 = (int) $stack35;
+
+        if $i0 > 0 goto label05;
+
+        $stack38 = (int) maxLength;
+
+        small = newarray (char)[$stack38];
+
+        $stack39 = (int) maxLength;
+
+        len = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.Reader,char[],int)>(reader, small, $stack39);
+
+        $stack40 = (long) len;
+
+        $stack41 = $stack40 cmp maxLength;
+
+        $i1 = (int) $stack41;
+
+        if $i1 <= 0 goto label02;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        $stack55 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,long)>(len, maxLength) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("len > blobLength, \u0001 > \u0001");
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack55);
+
+        throw $u0;
+
+     label02:
+        $u1 = new java.lang.String;
+
+        specialinvoke $u1.<java.lang.String: void <init>(char[],int,int)>(small, 0, len);
+
+        $stack43 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        utf8 = virtualinvoke $u1.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack43);
+
+        $stack46 = lengthof utf8;
+
+        $stack44 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.engine.Database database>;
+
+        $stack45 = virtualinvoke $stack44.<org.h2.engine.Database: int getMaxLengthInplaceLob()>();
+
+        if $stack46 <= $stack45 goto label03;
+
+        $u2 = new java.lang.IllegalStateException;
+
+        $stack52 = lengthof utf8;
+
+        $stack50 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.engine.Database database>;
+
+        $stack51 = virtualinvoke $stack50.<org.h2.engine.Database: int getMaxLengthInplaceLob()>();
+
+        $stack53 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack52, $stack51) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("len > maxinplace, \u0001 > \u0001");
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack53);
+
+        throw $u2;
+
+     label03:
+        $stack47 = (long) len;
+
+        l8 = staticinvoke <org.h2.value.ValueClob: org.h2.value.ValueClob createSmall(byte[],long)>(utf8, $stack47);
+
+     label04:
+        $stack48 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack48.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        return l8;
+
+     label05:
+        $stack12 = maxLength cmp 0L;
+
+        $i2 = (int) $stack12;
+
+        if $i2 >= 0 goto label06;
+
+        maxLength = 9223372036854775807L;
+
+     label06:
+        $u3 = new org.h2.store.CountingReaderInputStream;
+
+        specialinvoke $u3.<org.h2.store.CountingReaderInputStream: void <init>(java.io.Reader,long)>(reader, maxLength);
+
+        $stack22 = virtualinvoke this.<org.h2.mvstore.db.LobStorageMap: org.h2.value.ValueBlob createBlob(java.io.InputStream)>($u3);
+
+        $stack24 = virtualinvoke $stack22.<org.h2.value.ValueBlob: org.h2.value.lob.LobData getLobData()>();
+
+        $u4 = new org.h2.value.ValueClob;
+
+        $stack16 = virtualinvoke $stack22.<org.h2.value.ValueBlob: long octetLength()>();
+
+        $stack15 = virtualinvoke $u3.<org.h2.store.CountingReaderInputStream: long getLength()>();
+
+        specialinvoke $u4.<org.h2.value.ValueClob: void <init>(org.h2.value.lob.LobData,long,long)>($stack24, $stack16, $stack15);
+
+     label07:
+        $stack17 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack17.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        return $u4;
+
+     label08:
+        $stack60 := @caughtexception;
+
+        $stack61 = newarray (java.lang.String)[0];
+
+        $stack62 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90007, $stack60, $stack61);
+
+        throw $stack62;
+
+     label09:
+        $stack58 := @caughtexception;
+
+        $stack59 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack58, null);
+
+        throw $stack59;
+
+     label10:
+        $stack56 := @caughtexception;
+
+     label11:
+        $stack57 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack57.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        throw $stack56;
+
+        catch java.lang.IllegalStateException from label01 to label04 with label08;
+        catch java.lang.IllegalStateException from label05 to label07 with label08;
+        catch java.io.IOException from label01 to label04 with label09;
+        catch java.io.IOException from label05 to label07 with label09;
+        catch java.lang.Throwable from label01 to label04 with label10;
+        catch java.lang.Throwable from label05 to label07 with label10;
+        catch java.lang.Throwable from label08 to label11 with label10;
+    }

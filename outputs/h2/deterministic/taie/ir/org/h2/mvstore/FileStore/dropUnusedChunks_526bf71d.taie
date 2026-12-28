@@ -1,0 +1,72 @@
+%ci0 = 0
+%ci1 = 1
+%v16 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>
+if (%v16 != %ci0) goto 10
+%v18 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[5@L699] %v19 = invokevirtual %v18.isLockedByCurrentThread()
+if (%v19 != %ci0) goto 10
+%v20 = new java.lang.AssertionError
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[8@L699] invokespecial %v20.<init>()
+throw %v20
+%v21 = this.<org.h2.mvstore.FileStore: java.util.Deque deadChunks>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[11@L700] %v22 = invokeinterface %v21.isEmpty()
+if (%v22 != %ci0) goto 71
+%v23 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[14@L701] oldestVersionToKeep = invokevirtual %v23.getOldestVersionToKeep()
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[15@L702] time = invokevirtual this.getTimeSinceCreation()
+toBeFreed = new java.util.ArrayList
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[17@L703] invokespecial toBeFreed.<init>()
+%v27 = this.<org.h2.mvstore.FileStore: java.util.Deque deadChunks>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[19@L705] %v28 = invokeinterface %v27.poll()
+chunk = (org.h2.mvstore.Chunk) %v28
+if (chunk == $null) goto 59
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[22@L708] %v31 = invokevirtual chunk.isAllocated()
+if (%v31 == %ci0) goto 28
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[24@L709] %v32 = invokevirtual this.isUnusedForRetentionTime(chunk, time)
+if (%v32 == %ci0) goto 28
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[26@L710] %v33 = invokestatic org.h2.mvstore.FileStore.canOverwriteChunk(chunk, oldestVersionToKeep)
+if (%v33 != %ci0) goto 31
+%v34 = this.<org.h2.mvstore.FileStore: java.util.Deque deadChunks>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[29@L713] %v35 = invokeinterface %v34.offerFirst(chunk)
+if (%v35 != %ci0) goto 59
+%v36 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>
+%v37 = chunk.<org.h2.mvstore.Chunk: int id>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[33@L715] %v38 = invokestatic java.lang.Integer.valueOf(%v37)
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[34@L715] %v39 = invokevirtual %v36.remove(%v38)
+if (%v39 == $null) goto 18
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[36@L717] toc = invokevirtual this.cleanToCCache(chunk)
+if (toc == $null) goto 50
+%v41 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.cache.CacheLongKeyLIRS cache>
+if (%v41 == $null) goto 50
+%v42 = toc.length
+$10 = %ci0
+if ($10 >= %v42) goto 50
+tocElement = toc[$10]
+%v44 = chunk.<org.h2.mvstore.Chunk: int id>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[45@L720] pagePos = invokestatic org.h2.mvstore.DataUtils.composePagePos(%v44, tocElement)
+%v46 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.cache.CacheLongKeyLIRS cache>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[47@L721] invokevirtual %v46.remove(pagePos)
+$10 = $10 + %ci1
+goto 42
+%v48 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>
+%v49 = chunk.<org.h2.mvstore.Chunk: int id>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[52@L725] %v50 = invokestatic org.h2.mvstore.Chunk.getMetaKey(%v49)
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[53@L725] %v51 = invokevirtual %v48.remove(%v50)
+if (%v51 == $null) goto 57
+%v52 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[56@L726] invokevirtual %v52.markMetaChanged()
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[57@L728] invokeinterface toBeFreed.add(chunk)
+goto 18
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[59@L731] %v53 = invokeinterface toBeFreed.isEmpty()
+if (%v53 != %ci0) goto 71
+%v54 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[62@L732] invokevirtual %v54.lock()
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[63@L734] invokevirtual this.freeChunkSpace(toBeFreed)
+%v55 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[65@L736] invokevirtual %v55.unlock()
+goto 71
+catch %v56
+%v57 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.FileStore: void dropUnusedChunks()>[69@L736] invokevirtual %v57.unlock()
+throw %v56
+return

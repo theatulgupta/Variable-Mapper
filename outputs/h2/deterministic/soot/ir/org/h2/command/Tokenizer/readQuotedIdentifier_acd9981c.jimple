@@ -1,0 +1,106 @@
+    private int readQuotedIdentifier(java.lang.String, int, int, int, char, boolean, java.util.ArrayList)
+    {
+        org.h2.message.DbException $stack34, $stack35;
+        java.util.ArrayList tokens;
+        int end, tokenStart, $stack23, $stack30, i, i#2, identifierEnd, $i0, $i1, $i2, $i3, $i4, $i5, $i6;
+        java.lang.String sql, s;
+        org.h2.command.Token$IdentifierToken $u1;
+        boolean unicode;
+        char c, $stack19, $stack25;
+        org.h2.command.Tokenizer this;
+        java.lang.StringBuilder $u0;
+
+        this := @this: org.h2.command.Tokenizer;
+
+        sql := @parameter0: java.lang.String;
+
+        end := @parameter1: int;
+
+        tokenStart := @parameter2: int;
+
+        i := @parameter3: int;
+
+        c := @parameter4: char;
+
+        unicode := @parameter5: boolean;
+
+        tokens := @parameter6: java.util.ArrayList;
+
+        i#2 = i + 1;
+
+        $i0 = (int) c;
+
+        identifierEnd = virtualinvoke sql.<java.lang.String: int indexOf(int,int)>($i0, i#2);
+
+        if identifierEnd >= 0 goto label1;
+
+        $stack35 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int)>(sql, tokenStart);
+
+        throw $stack35;
+
+     label1:
+        s = virtualinvoke sql.<java.lang.String: java.lang.String substring(int,int)>(i#2, identifierEnd);
+
+        i#2 = identifierEnd + 1;
+
+        if i#2 > end goto label5;
+
+        $stack19 = virtualinvoke sql.<java.lang.String: char charAt(int)>(i#2);
+
+        $i1 = (int) $stack19;
+
+        $i2 = (int) c;
+
+        if $i1 != $i2 goto label5;
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>(java.lang.String)>(s);
+
+     label2:
+        $stack23 = i#2 + 1;
+
+        $i3 = (int) c;
+
+        $stack30 = virtualinvoke sql.<java.lang.String: int indexOf(int,int)>($i3, $stack23);
+
+        if $stack30 >= 0 goto label3;
+
+        $stack34 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int)>(sql, tokenStart);
+
+        throw $stack34;
+
+     label3:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.CharSequence,int,int)>(sql, i#2, $stack30);
+
+        i#2 = $stack30 + 1;
+
+        if i#2 > end goto label4;
+
+        $stack25 = virtualinvoke sql.<java.lang.String: char charAt(int)>(i#2);
+
+        $i4 = (int) $stack25;
+
+        $i5 = (int) c;
+
+        if $i4 == $i5 goto label2;
+
+     label4:
+        s = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label5:
+        $i6 = (int) c;
+
+        if $i6 != 96 goto label6;
+
+        s = virtualinvoke this.<org.h2.command.Tokenizer: java.lang.String convertCase(java.lang.String)>(s);
+
+     label6:
+        $u1 = new org.h2.command.Token$IdentifierToken;
+
+        specialinvoke $u1.<org.h2.command.Token$IdentifierToken: void <init>(int,java.lang.String,boolean,boolean)>(tokenStart, s, 1, unicode);
+
+        virtualinvoke tokens.<java.util.ArrayList: boolean add(java.lang.Object)>($u1);
+
+        return i#2;
+    }

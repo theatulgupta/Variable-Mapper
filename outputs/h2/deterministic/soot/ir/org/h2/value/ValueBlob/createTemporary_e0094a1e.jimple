@@ -1,0 +1,105 @@
+    private static org.h2.value.ValueBlob createTemporary(org.h2.store.DataHandler, byte[], int, java.io.InputStream, long) throws java.io.IOException
+    {
+        java.lang.Throwable $stack32, $stack33;
+        byte[] buff;
+        org.h2.store.FileStore tempFile;
+        long $stack14, $stack15, $stack19, $stack26, remaining, tmpPrecision;
+        org.h2.store.FileStoreOutputStream $u0;
+        byte $stack16;
+        org.h2.store.DataHandler handler;
+        int len, len#4, $i0;
+        java.lang.String fileName;
+        org.h2.value.ValueBlob $u2;
+        org.h2.value.lob.LobDataFile $u1;
+        java.io.InputStream in;
+
+        handler := @parameter0: org.h2.store.DataHandler;
+
+        buff := @parameter1: byte[];
+
+        len := @parameter2: int;
+
+        in := @parameter3: java.io.InputStream;
+
+        remaining := @parameter4: long;
+
+        fileName = staticinvoke <org.h2.value.ValueLob: java.lang.String createTempLobFileName(org.h2.store.DataHandler)>(handler);
+
+        tempFile = interfaceinvoke handler.<org.h2.store.DataHandler: org.h2.store.FileStore openFile(java.lang.String,java.lang.String,boolean)>(fileName, "rw", 0);
+
+        virtualinvoke tempFile.<org.h2.store.FileStore: void autoDelete()>();
+
+        tmpPrecision = 0L;
+
+        $u0 = new org.h2.store.FileStoreOutputStream;
+
+        specialinvoke $u0.<org.h2.store.FileStoreOutputStream: void <init>(org.h2.store.FileStore,java.lang.String)>(tempFile, null);
+
+     label1:
+        $stack14 = (long) len;
+
+        $stack19 = tmpPrecision + $stack14;
+
+        tmpPrecision = $stack19;
+
+        virtualinvoke $u0.<org.h2.store.FileStoreOutputStream: void write(byte[],int,int)>(buff, 0, len);
+
+        $stack15 = (long) len;
+
+        $stack26 = remaining - $stack15;
+
+        remaining = $stack26;
+
+        $stack16 = $stack26 cmp 0L;
+
+        $i0 = (int) $stack16;
+
+        if $i0 > 0 goto label2;
+
+        goto label3;
+
+     label2:
+        len#4 = staticinvoke <org.h2.value.ValueLob: int getBufferSize(org.h2.store.DataHandler,long)>(handler, $stack26);
+
+        len = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.InputStream,byte[],int)>(in, buff, len#4);
+
+        if len > 0 goto label1;
+
+        goto label3;
+
+     label3:
+        virtualinvoke $u0.<org.h2.store.FileStoreOutputStream: void close()>();
+
+        goto label9;
+
+     label4:
+        $stack33 := @caughtexception;
+
+     label5:
+        virtualinvoke $u0.<org.h2.store.FileStoreOutputStream: void close()>();
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack32 := @caughtexception;
+
+        virtualinvoke $stack33.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack32);
+
+     label8:
+        throw $stack33;
+
+     label9:
+        $u2 = new org.h2.value.ValueBlob;
+
+        $u1 = new org.h2.value.lob.LobDataFile;
+
+        specialinvoke $u1.<org.h2.value.lob.LobDataFile: void <init>(org.h2.store.DataHandler,java.lang.String,org.h2.store.FileStore)>(handler, fileName, tempFile);
+
+        specialinvoke $u2.<org.h2.value.ValueBlob: void <init>(org.h2.value.lob.LobData,long)>($u1, $stack19);
+
+        return $u2;
+
+        catch java.lang.Throwable from label1 to label3 with label4;
+        catch java.lang.Throwable from label5 to label6 with label7;
+    }

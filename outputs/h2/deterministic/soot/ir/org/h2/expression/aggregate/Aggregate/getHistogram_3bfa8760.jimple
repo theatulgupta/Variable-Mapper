@@ -1,0 +1,110 @@
+    private org.h2.value.Value getHistogram(org.h2.engine.SessionLocal, org.h2.expression.aggregate.AggregateData)
+    {
+        org.h2.value.CompareMode entry#5;
+        long $stack23;
+        org.h2.value.ValueBigint $stack24;
+        org.h2.engine.Database db#4;
+        int $stack13, i;
+        org.h2.expression.aggregate.Aggregate this;
+        org.h2.value.Value $stack22;
+        boolean $stack15;
+        org.h2.value.ValueArray $stack17, $stack28;
+        java.util.Map$Entry entry;
+        java.util.Iterator db;
+        org.h2.value.TypeInfo $stack11, rowType;
+        java.util.Set $stack14;
+        org.h2.value.Value[] $stack20, $stack27;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ExtTypeInfo $stack12;
+        org.h2.value.ValueRow[] values;
+        org.h2.expression.aggregate.AggregateDataDistinctWithCounts $stack10;
+        java.util.TreeMap distinctValues;
+        org.h2.expression.aggregate.LongDataCounter d;
+        org.h2.expression.aggregate.AggregateData data;
+        java.lang.Object $stack18, $stack19, $stack21;
+        java.util.Comparator $stack16;
+        org.h2.value.ValueRow $stack25;
+
+        this := @this: org.h2.expression.aggregate.Aggregate;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        data := @parameter1: org.h2.expression.aggregate.AggregateData;
+
+        $stack10 = (org.h2.expression.aggregate.AggregateDataDistinctWithCounts) data;
+
+        distinctValues = virtualinvoke $stack10.<org.h2.expression.aggregate.AggregateDataDistinctWithCounts: java.util.TreeMap getValues()>();
+
+        $stack11 = this.<org.h2.expression.aggregate.Aggregate: org.h2.value.TypeInfo type>;
+
+        $stack12 = virtualinvoke $stack11.<org.h2.value.TypeInfo: org.h2.value.ExtTypeInfo getExtTypeInfo()>();
+
+        rowType = (org.h2.value.TypeInfo) $stack12;
+
+        if distinctValues != null goto label1;
+
+        $stack27 = <org.h2.value.Value: org.h2.value.Value[] EMPTY_VALUES>;
+
+        $stack28 = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.TypeInfo,org.h2.value.Value[],org.h2.engine.CastDataProvider)>(rowType, $stack27, session);
+
+        return $stack28;
+
+     label1:
+        $stack13 = virtualinvoke distinctValues.<java.util.TreeMap: int size()>();
+
+        values = newarray (org.h2.value.ValueRow)[$stack13];
+
+        i = 0;
+
+        $stack14 = virtualinvoke distinctValues.<java.util.TreeMap: java.util.Set entrySet()>();
+
+        db = interfaceinvoke $stack14.<java.util.Set: java.util.Iterator iterator()>();
+
+     label2:
+        $stack15 = interfaceinvoke db.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label3;
+
+        $stack18 = interfaceinvoke db.<java.util.Iterator: java.lang.Object next()>();
+
+        entry = (java.util.Map$Entry) $stack18;
+
+        $stack19 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        d = (org.h2.expression.aggregate.LongDataCounter) $stack19;
+
+        $stack20 = newarray (org.h2.value.Value)[2];
+
+        $stack21 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack22 = (org.h2.value.Value) $stack21;
+
+        $stack20[0] = $stack22;
+
+        $stack23 = d.<org.h2.expression.aggregate.LongDataCounter: long count>;
+
+        $stack24 = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack23);
+
+        $stack20[1] = $stack24;
+
+        $stack25 = staticinvoke <org.h2.value.ValueRow: org.h2.value.ValueRow get(org.h2.value.TypeInfo,org.h2.value.Value[])>(rowType, $stack20);
+
+        values[i] = $stack25;
+
+        i = i + 1;
+
+        goto label2;
+
+     label3:
+        db#4 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        entry#5 = virtualinvoke db#4.<org.h2.engine.Database: org.h2.value.CompareMode getCompareMode()>();
+
+        $stack16 = staticinvoke <org.h2.expression.aggregate.Aggregate$lambda_getHistogram_1__885: java.util.Comparator bootstrap$(org.h2.engine.SessionLocal,org.h2.value.CompareMode)>(session, entry#5);
+
+        staticinvoke <java.util.Arrays: void sort(java.lang.Object[],java.util.Comparator)>(values, $stack16);
+
+        $stack17 = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.TypeInfo,org.h2.value.Value[],org.h2.engine.CastDataProvider)>(rowType, values, session);
+
+        return $stack17;
+    }

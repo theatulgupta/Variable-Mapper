@@ -1,0 +1,100 @@
+    public void truncate(long)
+    {
+        java.lang.Object[] $stack23;
+        long size, pos, $stack20;
+        java.nio.ByteBuffer buff;
+        byte $stack9, $stack15, $stack21;
+        java.lang.Long $stack14, $stack17, $stack24;
+        int $stack19, $i0, $i1;
+        boolean $stack12;
+        java.util.Iterator it;
+        java.util.Set $stack11;
+        java.util.concurrent.atomic.AtomicLong $stack7;
+        org.h2.mvstore.MVStoreException $stack25;
+        org.h2.mvstore.OffHeapStore this;
+        java.util.TreeMap $stack10, $stack16, $stack26;
+        java.lang.Object $stack13, $stack18;
+
+        this := @this: org.h2.mvstore.OffHeapStore;
+
+        size := @parameter0: long;
+
+        $stack7 = this.<org.h2.mvstore.OffHeapStore: java.util.concurrent.atomic.AtomicLong writeCount>;
+
+        virtualinvoke $stack7.<java.util.concurrent.atomic.AtomicLong: long incrementAndGet()>();
+
+        virtualinvoke this.<org.h2.mvstore.OffHeapStore: void setSize(long)>(size);
+
+        $stack9 = size cmp 0L;
+
+        if $stack9 != 0 goto label1;
+
+        $stack26 = this.<org.h2.mvstore.OffHeapStore: java.util.TreeMap memory>;
+
+        virtualinvoke $stack26.<java.util.TreeMap: void clear()>();
+
+        goto label5;
+
+     label1:
+        $stack10 = this.<org.h2.mvstore.OffHeapStore: java.util.TreeMap memory>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.TreeMap: java.util.Set keySet()>();
+
+        it = interfaceinvoke $stack11.<java.util.Set: java.util.Iterator iterator()>();
+
+     label2:
+        $stack12 = interfaceinvoke it.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label5;
+
+        $stack13 = interfaceinvoke it.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack14 = (java.lang.Long) $stack13;
+
+        pos = virtualinvoke $stack14.<java.lang.Long: long longValue()>();
+
+        $stack15 = pos cmp size;
+
+        $i0 = (int) $stack15;
+
+        if $i0 >= 0 goto label3;
+
+        goto label5;
+
+     label3:
+        $stack16 = this.<org.h2.mvstore.OffHeapStore: java.util.TreeMap memory>;
+
+        $stack17 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack18 = virtualinvoke $stack16.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>($stack17);
+
+        buff = (java.nio.ByteBuffer) $stack18;
+
+        $stack19 = virtualinvoke buff.<java.nio.ByteBuffer: int capacity()>();
+
+        $stack20 = (long) $stack19;
+
+        $stack21 = $stack20 cmp size;
+
+        $i1 = (int) $stack21;
+
+        if $i1 <= 0 goto label4;
+
+        $stack23 = newarray (java.lang.Object)[1];
+
+        $stack24 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack23[0] = $stack24;
+
+        $stack25 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(1, "Could not truncate to {0}; partial truncate is not supported", $stack23);
+
+        throw $stack25;
+
+     label4:
+        interfaceinvoke it.<java.util.Iterator: void remove()>();
+
+        goto label2;
+
+     label5:
+        return;
+    }

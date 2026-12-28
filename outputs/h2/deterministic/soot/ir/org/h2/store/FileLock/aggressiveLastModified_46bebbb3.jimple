@@ -1,0 +1,66 @@
+    private static long aggressiveLastModified(java.lang.String)
+    {
+        java.lang.Throwable $stack10, $stack11;
+        byte[] $stack5;
+        org.h2.store.fs.FilePath $stack4;
+        long $stack7;
+        java.io.IOException $stack8;
+        java.nio.ByteBuffer b;
+        java.lang.String fileName;
+        java.nio.channels.FileChannel f;
+
+        fileName := @parameter0: java.lang.String;
+
+     label01:
+        $stack4 = staticinvoke <org.h2.store.fs.FilePath: org.h2.store.fs.FilePath get(java.lang.String)>(fileName);
+
+        f = virtualinvoke $stack4.<org.h2.store.fs.FilePath: java.nio.channels.FileChannel open(java.lang.String)>("rws");
+
+     label02:
+        $stack5 = newarray (byte)[1];
+
+        b = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[])>($stack5);
+
+        virtualinvoke f.<java.nio.channels.FileChannel: int read(java.nio.ByteBuffer)>(b);
+
+     label03:
+        if f == null goto label09;
+
+        virtualinvoke f.<java.nio.channels.FileChannel: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack11 := @caughtexception;
+
+        if f == null goto label08;
+
+     label05:
+        virtualinvoke f.<java.nio.channels.FileChannel: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack10 := @caughtexception;
+
+        virtualinvoke $stack11.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack10);
+
+     label08:
+        throw $stack11;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack8 := @caughtexception;
+
+     label11:
+        $stack7 = staticinvoke <org.h2.store.fs.FileUtils: long lastModified(java.lang.String)>(fileName);
+
+        return $stack7;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.io.IOException from label01 to label09 with label10;
+    }

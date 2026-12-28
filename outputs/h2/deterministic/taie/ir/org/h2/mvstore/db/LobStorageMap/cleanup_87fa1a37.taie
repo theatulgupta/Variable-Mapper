@@ -1,0 +1,25 @@
+%ci0 = 0
+%v6 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void cleanup(long)>[2@L441] txCounter = invokevirtual %v6.registerVersionUsage()
+%v8 = this.<org.h2.mvstore.db.LobStorageMap: java.util.Queue pendingLobRemovals>
+<org.h2.mvstore.db.LobStorageMap: void cleanup(long)>[4@L444] %v9 = invokeinterface %v8.poll()
+lobRemovalInfo = (org.h2.mvstore.db.LobStorageMap$LobRemovalInfo) %v9
+if (lobRemovalInfo == $null) goto 14
+%v12 = lobRemovalInfo.<org.h2.mvstore.db.LobStorageMap$LobRemovalInfo: long version>
+%v13 = %v12 cmp oldestVersionToKeep
+if (%v13 >= %ci0) goto 14
+%v15 = lobRemovalInfo.<org.h2.mvstore.db.LobStorageMap$LobRemovalInfo: int mapId>
+%v16 = lobRemovalInfo.<org.h2.mvstore.db.LobStorageMap$LobRemovalInfo: long lobId>
+<org.h2.mvstore.db.LobStorageMap: void cleanup(long)>[12@L446] invokevirtual this.doRemoveLob(%v15, %v16)
+goto 3
+if (lobRemovalInfo == $null) goto 17
+%v17 = this.<org.h2.mvstore.db.LobStorageMap: java.util.Queue pendingLobRemovals>
+<org.h2.mvstore.db.LobStorageMap: void cleanup(long)>[16@L449] invokeinterface %v17.offer(lobRemovalInfo)
+%v18 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void cleanup(long)>[18@L453] invokevirtual %v18.decrementVersionUsageCounter(txCounter)
+goto 24
+catch %v19
+%v20 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void cleanup(long)>[22@L453] invokevirtual %v20.decrementVersionUsageCounter(txCounter)
+throw %v19
+return

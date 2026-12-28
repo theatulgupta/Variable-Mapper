@@ -1,0 +1,69 @@
+    protected void postProcessing(boolean)
+    {
+        com.graphhopper.storage.index.LocationIndex $stack7;
+        java.util.function.Predicate $stack12;
+        com.graphhopper.storage.BaseGraph $stack15;
+        java.util.Collection $stack11;
+        java.util.stream.Stream $stack13;
+        com.graphhopper.routing.lm.LMPreparationHandler $stack3;
+        com.graphhopper.routing.ch.CHPreparationHandler $stack5;
+        java.util.Map $stack10;
+        com.graphhopper.GraphHopper this;
+        boolean closeEarly, $stack6, includesCustomProfiles, $stack4;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        closeEarly := @parameter0: boolean;
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void calcChecksums()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void initLocationIndex()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void importPublicTransit()>();
+
+        if closeEarly == false goto label1;
+
+        $stack10 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack11 = interfaceinvoke $stack10.<java.util.Map: java.util.Collection values()>();
+
+        $stack13 = interfaceinvoke $stack11.<java.util.Collection: java.util.stream.Stream stream()>();
+
+        $stack12 = staticinvoke <com.graphhopper.GraphHopper$lambda_postProcessing_23__104: java.util.function.Predicate bootstrap$()>();
+
+        includesCustomProfiles = interfaceinvoke $stack13.<java.util.stream.Stream: boolean anyMatch(java.util.function.Predicate)>($stack12);
+
+        if includesCustomProfiles != 0 goto label1;
+
+        $stack15 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        virtualinvoke $stack15.<com.graphhopper.storage.BaseGraph: void flushAndCloseGeometryAndNameStorage()>();
+
+     label1:
+        $stack3 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack4 = virtualinvoke $stack3.<com.graphhopper.routing.lm.LMPreparationHandler: boolean isEnabled()>();
+
+        if $stack4 == false goto label2;
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void loadOrPrepareLM(boolean)>(closeEarly);
+
+     label2:
+        if closeEarly == false goto label3;
+
+        $stack7 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.index.LocationIndex locationIndex>;
+
+        interfaceinvoke $stack7.<com.graphhopper.storage.index.LocationIndex: void close()>();
+
+     label3:
+        $stack5 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.ch.CHPreparationHandler chPreparationHandler>;
+
+        $stack6 = virtualinvoke $stack5.<com.graphhopper.routing.ch.CHPreparationHandler: boolean isEnabled()>();
+
+        if $stack6 == false goto label4;
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void loadOrPrepareCH(boolean)>(closeEarly);
+
+     label4:
+        return;
+    }

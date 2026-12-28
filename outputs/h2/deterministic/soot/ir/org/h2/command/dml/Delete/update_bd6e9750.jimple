@@ -1,0 +1,222 @@
+    public long update(org.h2.result.ResultTarget, org.h2.table.DataChangeDeltaTable$ResultOption)
+    {
+        org.h2.message.DbException $stack66;
+        byte $stack41, $stack68;
+        org.h2.result.Row $stack37, $stack45, row_1;
+        boolean $stack25, $stack26, $stack29, $stack53, $stack55, $stack24;
+        org.h2.result.ResultTarget deltaChangeCollector;
+        org.h2.engine.SessionLocal $stack13, $stack17, $stack19, $stack20, $stack23, $stack27, $stack36, $stack42, $stack54, $stack63;
+        org.h2.table.DataChangeDeltaTable$ResultOption deltaChangeCollectionMode, $stack52;
+        org.h2.value.ValueNull $stack65;
+        java.lang.Throwable $stack77, $stack78;
+        long $stack39, $stack40, $stack67, limitRows, count, row_1#20, row_2;
+        org.h2.table.TableFilter $stack14, $stack15, $stack16;
+        org.h2.command.dml.Delete this;
+        int $i0;
+        org.h2.table.Table table;
+        org.h2.value.Value v;
+        org.h2.value.Value[] $stack61;
+        org.h2.result.LocalResult $stack71;
+        org.h2.engine.User $stack18;
+        org.h2.expression.Expression $stack22, $stack64;
+
+        this := @this: org.h2.command.dml.Delete;
+
+        deltaChangeCollector := @parameter0: org.h2.result.ResultTarget;
+
+        deltaChangeCollectionMode := @parameter1: org.h2.table.DataChangeDeltaTable$ResultOption;
+
+        $stack14 = this.<org.h2.command.dml.Delete: org.h2.table.TableFilter targetTableFilter>;
+
+        $stack13 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack14.<org.h2.table.TableFilter: void startQuery(org.h2.engine.SessionLocal)>($stack13);
+
+        $stack15 = this.<org.h2.command.dml.Delete: org.h2.table.TableFilter targetTableFilter>;
+
+        virtualinvoke $stack15.<org.h2.table.TableFilter: void reset()>();
+
+        $stack16 = this.<org.h2.command.dml.Delete: org.h2.table.TableFilter targetTableFilter>;
+
+        table = virtualinvoke $stack16.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack17 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack18.<org.h2.engine.User: void checkTableRight(org.h2.table.Table,int)>(table, 2);
+
+        $stack19 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke table.<org.h2.table.Table: void fire(org.h2.engine.SessionLocal,int,boolean)>($stack19, 4, 1);
+
+        $stack20 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke table.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>($stack20, 1);
+
+        limitRows = -1L;
+
+        $stack22 = this.<org.h2.command.dml.Delete: org.h2.expression.Expression fetchExpr>;
+
+        if $stack22 == null goto label02;
+
+        $stack64 = this.<org.h2.command.dml.Delete: org.h2.expression.Expression fetchExpr>;
+
+        $stack63 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        v = virtualinvoke $stack64.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>($stack63);
+
+        $stack65 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v == $stack65 goto label01;
+
+        $stack67 = virtualinvoke v.<org.h2.value.Value: long getLong()>();
+
+        limitRows = $stack67;
+
+        $stack68 = $stack67 cmp 0L;
+
+        $i0 = (int) $stack68;
+
+        if $i0 >= 0 goto label02;
+
+     label01:
+        $stack66 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("FETCH", v);
+
+        throw $stack66;
+
+     label02:
+        $stack23 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        $stack71 = staticinvoke <org.h2.result.LocalResult: org.h2.result.LocalResult forTable(org.h2.engine.SessionLocal,org.h2.table.Table)>($stack23, table);
+
+     label03:
+        virtualinvoke this.<org.h2.command.dml.Delete: void setCurrentRowNumber(long)>(0L);
+
+        count = 0L;
+
+     label04:
+        $stack24 = virtualinvoke this.<org.h2.command.dml.Delete: boolean nextRow(long,long)>(limitRows, count);
+
+        if $stack24 == false goto label09;
+
+        row_1 = virtualinvoke this.<org.h2.command.dml.Delete: org.h2.result.Row lockAndRecheckCondition()>();
+
+        if row_1 == null goto label08;
+
+        $stack52 = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption OLD>;
+
+        if deltaChangeCollectionMode != $stack52 goto label05;
+
+        $stack61 = virtualinvoke row_1.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        interfaceinvoke deltaChangeCollector.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack61);
+
+     label05:
+        $stack53 = virtualinvoke table.<org.h2.table.Table: boolean fireRow()>();
+
+        if $stack53 == false goto label06;
+
+        $stack54 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        $stack55 = virtualinvoke table.<org.h2.table.Table: boolean fireBeforeRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row)>($stack54, row_1, null);
+
+        if $stack55 != 0 goto label07;
+
+     label06:
+        virtualinvoke $stack71.<org.h2.result.LocalResult: void addRowForTable(org.h2.result.Row)>(row_1);
+
+     label07:
+        count = count + 1L;
+
+     label08:
+        goto label04;
+
+     label09:
+        virtualinvoke $stack71.<org.h2.result.LocalResult: void done()>();
+
+        row_1#20 = 0L;
+
+     label10:
+        $stack25 = virtualinvoke $stack71.<org.h2.result.LocalResult: boolean next()>();
+
+        if $stack25 == false goto label12;
+
+        $stack39 = row_1#20 + 1L;
+
+        row_1#20 = $stack39;
+
+        $stack40 = $stack39 & 127L;
+
+        $stack41 = $stack40 cmp 0L;
+
+        if $stack41 != 0 goto label11;
+
+        virtualinvoke this.<org.h2.command.dml.Delete: void checkCanceled()>();
+
+     label11:
+        $stack45 = virtualinvoke $stack71.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+        $stack42 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke table.<org.h2.table.Table: void removeRow(org.h2.engine.SessionLocal,org.h2.result.Row)>($stack42, $stack45);
+
+        goto label10;
+
+     label12:
+        $stack26 = virtualinvoke table.<org.h2.table.Table: boolean fireRow()>();
+
+        if $stack26 == false goto label14;
+
+        virtualinvoke $stack71.<org.h2.result.LocalResult: void reset()>();
+
+     label13:
+        $stack29 = virtualinvoke $stack71.<org.h2.result.LocalResult: boolean next()>();
+
+        if $stack29 == false goto label14;
+
+        $stack36 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        $stack37 = virtualinvoke $stack71.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+        virtualinvoke table.<org.h2.table.Table: void fireAfterRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row,boolean)>($stack36, $stack37, null, 0);
+
+        goto label13;
+
+     label14:
+        $stack27 = this.<org.h2.command.dml.Delete: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke table.<org.h2.table.Table: void fire(org.h2.engine.SessionLocal,int,boolean)>($stack27, 4, 0);
+
+        row_2 = count;
+
+     label15:
+        if $stack71 == null goto label16;
+
+        virtualinvoke $stack71.<org.h2.result.LocalResult: void close()>();
+
+     label16:
+        return row_2;
+
+     label17:
+        $stack78 := @caughtexception;
+
+        if $stack71 == null goto label21;
+
+     label18:
+        virtualinvoke $stack71.<org.h2.result.LocalResult: void close()>();
+
+     label19:
+        goto label21;
+
+     label20:
+        $stack77 := @caughtexception;
+
+        virtualinvoke $stack78.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack77);
+
+     label21:
+        throw $stack78;
+
+        catch java.lang.Throwable from label03 to label15 with label17;
+        catch java.lang.Throwable from label18 to label19 with label20;
+    }

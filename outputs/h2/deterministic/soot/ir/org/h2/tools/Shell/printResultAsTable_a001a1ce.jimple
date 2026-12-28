@@ -1,0 +1,90 @@
+    private int printResultAsTable(java.sql.ResultSet) throws java.sql.SQLException
+    {
+        java.lang.String[] columns;
+        java.util.ArrayList $stack9;
+        org.h2.tools.Shell this;
+        java.sql.ResultSet rs;
+        int len, $stack17, $stack21, i;
+        java.lang.String s, $stack20;
+        java.sql.ResultSetMetaData meta;
+        boolean $stack14, truncated, $stack11;
+
+        this := @this: org.h2.tools.Shell;
+
+        rs := @parameter0: java.sql.ResultSet;
+
+        meta = interfaceinvoke rs.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        len = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getColumnCount()>();
+
+        truncated = 0;
+
+        $stack9 = new java.util.ArrayList;
+
+        specialinvoke $stack9.<java.util.ArrayList: void <init>()>();
+
+        columns = newarray (java.lang.String)[len];
+
+        i = 0;
+
+     label1:
+        if i >= len goto label4;
+
+        $stack17 = i + 1;
+
+        s = interfaceinvoke meta.<java.sql.ResultSetMetaData: java.lang.String getColumnLabel(int)>($stack17);
+
+        $stack21 = i;
+
+        if s != null goto label2;
+
+        $stack20 = "";
+
+        goto label3;
+
+     label2:
+        $stack20 = s;
+
+     label3:
+        columns[$stack21] = $stack20;
+
+        i = i + 1;
+
+        goto label1;
+
+     label4:
+        virtualinvoke $stack9.<java.util.ArrayList: boolean add(java.lang.Object)>(columns);
+
+        i = 0;
+
+     label5:
+        $stack11 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack11 == false goto label6;
+
+        i = i + 1;
+
+        $stack14 = virtualinvoke this.<org.h2.tools.Shell: boolean loadRow(java.sql.ResultSet,int,java.util.ArrayList)>(rs, len, $stack9);
+
+        truncated = truncated | $stack14;
+
+        if i <= 5000 goto label5;
+
+        virtualinvoke this.<org.h2.tools.Shell: int[] printRows(java.util.ArrayList,int)>($stack9, len);
+
+        virtualinvoke $stack9.<java.util.ArrayList: void clear()>();
+
+        goto label5;
+
+     label6:
+        virtualinvoke this.<org.h2.tools.Shell: int[] printRows(java.util.ArrayList,int)>($stack9, len);
+
+        virtualinvoke $stack9.<java.util.ArrayList: void clear()>();
+
+        if truncated == false goto label7;
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("(data is partially truncated)");
+
+     label7:
+        return i;
+    }

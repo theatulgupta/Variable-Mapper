@@ -1,0 +1,181 @@
+    public void <init>(org.h2.engine.Database, byte[])
+    {
+        org.h2.mvstore.type.MetaType $stack16;
+        byte[] key;
+        org.h2.message.DbException $stack68;
+        org.h2.engine.Database db;
+        boolean $stack13, $stack36, exists, $stack39, $stack58, encrypted;
+        java.util.concurrent.ConcurrentHashMap $stack9;
+        org.h2.mvstore.db.ValueDataType $stack20;
+        org.h2.mvstore.MVStore $stack11, $stack14, $stack17, $stack19, $stack22;
+        java.lang.Thread$UncaughtExceptionHandler $stack18, $stack40;
+        int $stack21, $stack34, $stack63;
+        java.lang.String dbPath, $stack60, fileName;
+        org.h2.mvstore.MVStore$Builder $stack10;
+        org.h2.mvstore.db.Store this;
+        org.h2.mvstore.MVStoreException $stack67;
+        char[] $stack53;
+        org.h2.mvstore.tx.TransactionStore $stack15;
+        org.h2.engine.DbSettings $stack12, $stack38, $stack37;
+
+        this := @this: org.h2.mvstore.db.Store;
+
+        db := @parameter0: org.h2.engine.Database;
+
+        key := @parameter1: byte[];
+
+        specialinvoke this.<java.lang.Object: void <init>()>();
+
+        $stack9 = new java.util.concurrent.ConcurrentHashMap;
+
+        specialinvoke $stack9.<java.util.concurrent.ConcurrentHashMap: void <init>()>();
+
+        this.<org.h2.mvstore.db.Store: java.util.concurrent.ConcurrentHashMap tableMap> = $stack9;
+
+        dbPath = virtualinvoke db.<org.h2.engine.Database: java.lang.String getDatabasePath()>();
+
+        $stack10 = new org.h2.mvstore.MVStore$Builder;
+
+        specialinvoke $stack10.<org.h2.mvstore.MVStore$Builder: void <init>()>();
+
+        encrypted = 0;
+
+        if dbPath == null goto label07;
+
+        fileName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(dbPath) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.mv.db");
+
+        this.<org.h2.mvstore.db.Store: java.lang.String fileName> = fileName;
+
+        staticinvoke <org.h2.mvstore.MVStoreTool: void compactCleanUp(java.lang.String)>(fileName);
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder fileName(java.lang.String)>(fileName);
+
+        $stack34 = virtualinvoke db.<org.h2.engine.Database: int getPageSize()>();
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder pageSplitSize(int)>($stack34);
+
+        $stack36 = virtualinvoke db.<org.h2.engine.Database: boolean isReadOnly()>();
+
+        if $stack36 == false goto label01;
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder readOnly()>();
+
+        goto label04;
+
+     label01:
+        exists = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(fileName);
+
+        if exists == false goto label02;
+
+        $stack58 = staticinvoke <org.h2.store.fs.FileUtils: boolean canWrite(java.lang.String)>(fileName);
+
+        if $stack58 != 0 goto label02;
+
+        goto label03;
+
+     label02:
+        $stack60 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getParent(java.lang.String)>(fileName);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void createDirectories(java.lang.String)>($stack60);
+
+     label03:
+        $stack37 = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack63 = $stack37.<org.h2.engine.DbSettings: int autoCompactFillRate>;
+
+        if $stack63 > 100 goto label04;
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder autoCompactFillRate(int)>($stack63);
+
+     label04:
+        if key == null goto label05;
+
+        encrypted = 1;
+
+        $stack53 = staticinvoke <org.h2.mvstore.db.Store: char[] decodePassword(byte[])>(key);
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder encryptionKey(char[])>($stack53);
+
+     label05:
+        $stack38 = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack39 = $stack38.<org.h2.engine.DbSettings: boolean compressData>;
+
+        if $stack39 == false goto label06;
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder compress()>();
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder pageSplitSize(int)>(65536);
+
+     label06:
+        $stack40 = staticinvoke <org.h2.mvstore.db.Store$lambda_new_0__115: java.lang.Thread$UncaughtExceptionHandler bootstrap$(org.h2.engine.Database)>(db);
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder backgroundExceptionHandler(java.lang.Thread$UncaughtExceptionHandler)>($stack40);
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder autoCommitDisabled()>();
+
+        goto label08;
+
+     label07:
+        this.<org.h2.mvstore.db.Store: java.lang.String fileName> = null;
+
+     label08:
+        this.<org.h2.mvstore.db.Store: boolean encrypted> = encrypted;
+
+     label09:
+        $stack11 = virtualinvoke $stack10.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore open()>();
+
+        this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore> = $stack11;
+
+        $stack12 = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack13 = $stack12.<org.h2.engine.DbSettings: boolean reuseSpace>;
+
+        if $stack13 != 0 goto label10;
+
+        $stack22 = this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack22.<org.h2.mvstore.MVStore: boolean setReuseSpace(boolean)>(0);
+
+     label10:
+        $stack14 = this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack14.<org.h2.mvstore.MVStore: void setVersionsToKeep(int)>(0);
+
+        $stack15 = new org.h2.mvstore.tx.TransactionStore;
+
+        $stack19 = this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore>;
+
+        $stack16 = new org.h2.mvstore.type.MetaType;
+
+        $stack17 = this.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore mvStore>;
+
+        $stack18 = $stack17.<org.h2.mvstore.MVStore: java.lang.Thread$UncaughtExceptionHandler backgroundExceptionHandler>;
+
+        specialinvoke $stack16.<org.h2.mvstore.type.MetaType: void <init>(java.lang.Object,java.lang.Thread$UncaughtExceptionHandler)>(db, $stack18);
+
+        $stack20 = new org.h2.mvstore.db.ValueDataType;
+
+        specialinvoke $stack20.<org.h2.mvstore.db.ValueDataType: void <init>(org.h2.engine.Database,int[])>(db, null);
+
+        $stack21 = virtualinvoke db.<org.h2.engine.Database: int getLockTimeout()>();
+
+        specialinvoke $stack15.<org.h2.mvstore.tx.TransactionStore: void <init>(org.h2.mvstore.MVStore,org.h2.mvstore.type.MetaType,org.h2.mvstore.type.DataType,int)>($stack19, $stack16, $stack20, $stack21);
+
+        this.<org.h2.mvstore.db.Store: org.h2.mvstore.tx.TransactionStore transactionStore> = $stack15;
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack67 := @caughtexception;
+
+        $stack68 = virtualinvoke this.<org.h2.mvstore.db.Store: org.h2.message.DbException convertMVStoreException(org.h2.mvstore.MVStoreException)>($stack67);
+
+        throw $stack68;
+
+     label13:
+        return;
+
+        catch org.h2.mvstore.MVStoreException from label09 to label11 with label12;
+    }

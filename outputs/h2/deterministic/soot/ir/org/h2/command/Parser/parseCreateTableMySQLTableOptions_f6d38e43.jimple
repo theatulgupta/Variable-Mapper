@@ -1,0 +1,195 @@
+    private void parseCreateTableMySQLTableOptions(org.h2.command.ddl.CreateTable)
+    {
+        org.h2.message.DbException $stack21, $stack38;
+        org.h2.command.Parser this;
+        org.h2.command.ddl.CreateTable command;
+        org.h2.engine.Database $stack46;
+        boolean $stack13, $stack14, $stack15, $stack16, $stack17, $stack18, $stack19, $stack20, $stack33, $stack42, $stack48, requireNext;
+        org.h2.table.IndexColumn[] l5;
+        org.h2.table.IndexColumn ic;
+        org.h2.command.ddl.SequenceOptions options;
+        java.util.ArrayList $stack41;
+        org.h2.table.Column column;
+        int l6, l7, $i0;
+        java.lang.String $stack32, columnName, $stack47;
+        org.h2.command.ddl.AlterTableAddConstraint primaryKey;
+        java.util.Iterator l10;
+        java.lang.Object $stack45;
+        org.h2.expression.Expression value;
+
+        this := @this: org.h2.command.Parser;
+
+        command := @parameter0: org.h2.command.ddl.CreateTable;
+
+        requireNext = 0;
+
+     label01:
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("AUTO_INCREMENT");
+
+        if $stack13 == false goto label08;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(95);
+
+        value = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        primaryKey = virtualinvoke command.<org.h2.command.ddl.CreateTable: org.h2.command.ddl.AlterTableAddConstraint getPrimaryKey()>();
+
+        if primaryKey == null goto label06;
+
+        l5 = virtualinvoke primaryKey.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        l6 = lengthof l5;
+
+        l7 = 0;
+
+     label02:
+        if l7 >= l6 goto label06;
+
+        ic = l5[l7];
+
+        columnName = ic.<org.h2.table.IndexColumn: java.lang.String columnName>;
+
+        $stack41 = virtualinvoke command.<org.h2.command.ddl.CreateTable: java.util.ArrayList getColumns()>();
+
+        l10 = virtualinvoke $stack41.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label03:
+        $stack42 = interfaceinvoke l10.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack42 == false goto label05;
+
+        $stack45 = interfaceinvoke l10.<java.util.Iterator: java.lang.Object next()>();
+
+        column = (org.h2.table.Column) $stack45;
+
+        $stack46 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack47 = virtualinvoke column.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack48 = virtualinvoke $stack46.<org.h2.engine.Database: boolean equalsIdentifiers(java.lang.String,java.lang.String)>($stack47, columnName);
+
+        if $stack48 == false goto label04;
+
+        options = virtualinvoke column.<org.h2.table.Column: org.h2.command.ddl.SequenceOptions getIdentityOptions()>();
+
+        if options == null goto label04;
+
+        virtualinvoke options.<org.h2.command.ddl.SequenceOptions: void setStartValue(org.h2.expression.Expression)>(value);
+
+        goto label07;
+
+     label04:
+        goto label03;
+
+     label05:
+        l7 = l7 + 1;
+
+        goto label02;
+
+     label06:
+        $i0 = (int) 42122;
+
+        $stack38 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, "AUTO_INCREMENT PRIMARY KEY");
+
+        throw $stack38;
+
+     label07:
+        goto label17;
+
+     label08:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(25);
+
+        if $stack14 == false goto label10;
+
+        $stack33 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String,int)>("CHARACTER", 71);
+
+        if $stack33 != 0 goto label09;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CHARSET");
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLLATE");
+
+     label09:
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+        goto label17;
+
+     label10:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("CHARACTER");
+
+        if $stack15 == false goto label11;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(71);
+
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+        goto label17;
+
+     label11:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("COLLATE");
+
+        if $stack16 == false goto label12;
+
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+        goto label17;
+
+     label12:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("CHARSET");
+
+        if $stack17 == false goto label13;
+
+        virtualinvoke this.<org.h2.command.Parser: void readMySQLCharset()>();
+
+        goto label17;
+
+     label13:
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("COMMENT");
+
+        if $stack18 == false goto label14;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(95);
+
+        $stack32 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readString()>();
+
+        virtualinvoke command.<org.h2.command.ddl.CreateTable: void setComment(java.lang.String)>($stack32);
+
+        goto label17;
+
+     label14:
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("ENGINE");
+
+        if $stack19 == false goto label15;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(95);
+
+        virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        goto label17;
+
+     label15:
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("ROW_FORMAT");
+
+        if $stack20 == false goto label16;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(95);
+
+        virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        goto label17;
+
+     label16:
+        if requireNext == false goto label18;
+
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack21;
+
+     label17:
+        requireNext = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        goto label01;
+
+     label18:
+        return;
+    }

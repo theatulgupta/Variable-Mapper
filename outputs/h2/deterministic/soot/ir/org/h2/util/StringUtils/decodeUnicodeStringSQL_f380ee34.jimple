@@ -1,0 +1,116 @@
+    public static java.lang.String decodeUnicodeStringSQL(java.lang.String, int)
+    {
+        org.h2.message.DbException $stack22, $stack23, $stack25, $stack27;
+        int l, $stack10, uencode, $stack14, $stack15, $stack19, $stack20, $stack24, i, cp, $i0;
+        java.lang.String s, $stack9, $stack16, $stack21;
+        char ch;
+        java.lang.NumberFormatException $stack26;
+        java.lang.StringBuilder $u0;
+
+        s := @parameter0: java.lang.String;
+
+        uencode := @parameter1: int;
+
+        l = virtualinvoke s.<java.lang.String: int length()>();
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>(int)>(l);
+
+        i = 0;
+
+     label01:
+        if i >= l goto label11;
+
+        cp = virtualinvoke s.<java.lang.String: int codePointAt(int)>(i);
+
+        $stack10 = staticinvoke <java.lang.Character: int charCount(int)>(cp);
+
+        i = i + $stack10;
+
+        if cp != uencode goto label10;
+
+        if i < l goto label02;
+
+        $stack25 = staticinvoke <org.h2.util.StringUtils: org.h2.message.DbException getFormatException(java.lang.String,int)>(s, i);
+
+        throw $stack25;
+
+     label02:
+        cp = virtualinvoke s.<java.lang.String: int codePointAt(int)>(i);
+
+        if cp != uencode goto label03;
+
+        $stack24 = staticinvoke <java.lang.Character: int charCount(int)>(cp);
+
+        i = i + $stack24;
+
+        goto label10;
+
+     label03:
+        $stack14 = i + 4;
+
+        if $stack14 <= l goto label04;
+
+        $stack23 = staticinvoke <org.h2.util.StringUtils: org.h2.message.DbException getFormatException(java.lang.String,int)>(s, i);
+
+        throw $stack23;
+
+     label04:
+        ch = virtualinvoke s.<java.lang.String: char charAt(int)>(i);
+
+     label05:
+        $i0 = (int) ch;
+
+        if $i0 != 43 goto label07;
+
+        $stack19 = i + 7;
+
+        if $stack19 <= l goto label06;
+
+        $stack22 = staticinvoke <org.h2.util.StringUtils: org.h2.message.DbException getFormatException(java.lang.String,int)>(s, i);
+
+        throw $stack22;
+
+     label06:
+        $stack20 = i + 1;
+
+        i = i + 7;
+
+        $stack21 = virtualinvoke s.<java.lang.String: java.lang.String substring(int,int)>($stack20, i);
+
+        cp = staticinvoke <java.lang.Integer: int parseUnsignedInt(java.lang.String,int)>($stack21, 16);
+
+        goto label08;
+
+     label07:
+        $stack15 = i;
+
+        i = i + 4;
+
+        $stack16 = virtualinvoke s.<java.lang.String: java.lang.String substring(int,int)>($stack15, i);
+
+        cp = staticinvoke <java.lang.Integer: int parseUnsignedInt(java.lang.String,int)>($stack16, 16);
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack26 := @caughtexception;
+
+        $stack27 = staticinvoke <org.h2.util.StringUtils: org.h2.message.DbException getFormatException(java.lang.String,int)>(s, i);
+
+        throw $stack27;
+
+     label10:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder appendCodePoint(int)>(cp);
+
+        goto label01;
+
+     label11:
+        $stack9 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $stack9;
+
+        catch java.lang.NumberFormatException from label05 to label08 with label09;
+    }

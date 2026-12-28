@@ -1,0 +1,129 @@
+    public static java.io.OutputStream wrapOutputStream(java.io.OutputStream, java.lang.String, java.lang.String, java.util.concurrent.ExecutorService)
+    {
+        java.util.zip.ZipOutputStream $stack13;
+        org.h2.message.DbException $stack17, $stack20;
+        java.lang.String[] $stack19;
+        java.util.zip.DeflaterOutputStream $stack10;
+        org.h2.tools.CompressionType compressionType;
+        int[] $stack6;
+        int $stack7, $stack8;
+        java.lang.String compressionAlgorithm, entryName;
+        org.h2.compress.LZFOutputStream $stack9;
+        java.util.zip.ZipEntry $stack14;
+        java.util.concurrent.ExecutorService executor;
+        java.io.OutputStream out, $stack11, $stack12;
+        java.io.IOException $stack16;
+        java.lang.IllegalArgumentException $stack18;
+        java.util.zip.GZIPOutputStream $stack15;
+
+        out := @parameter0: java.io.OutputStream;
+
+        compressionAlgorithm := @parameter1: java.lang.String;
+
+        entryName := @parameter2: java.lang.String;
+
+        executor := @parameter3: java.util.concurrent.ExecutorService;
+
+     label01:
+        compressionType = staticinvoke <org.h2.tools.CompressionType: org.h2.tools.CompressionType 'from'(java.lang.String)>(compressionAlgorithm);
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack18 := @caughtexception;
+
+        $stack19 = newarray (java.lang.String)[1];
+
+        $stack19[0] = compressionAlgorithm;
+
+        $stack20 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90103, $stack18, $stack19);
+
+        throw $stack20;
+
+     label04:
+        $stack6 = <org.h2.tools.CompressTool$1: int[] $SwitchMap$org$h2$tools$CompressionType>;
+
+        $stack7 = virtualinvoke compressionType.<org.h2.tools.CompressionType: int ordinal()>();
+
+        $stack8 = $stack6[$stack7];
+
+        tableswitch($stack8)
+        {
+            case 1: goto label05;
+            case 2: goto label07;
+            case 3: goto label09;
+            case 4: goto label11;
+            case 5: goto label13;
+            case 6: goto label15;
+            default: goto label17;
+        };
+
+     label05:
+        $stack15 = new java.util.zip.GZIPOutputStream;
+
+        specialinvoke $stack15.<java.util.zip.GZIPOutputStream: void <init>(java.io.OutputStream)>(out);
+
+     label06:
+        return $stack15;
+
+     label07:
+        $stack13 = new java.util.zip.ZipOutputStream;
+
+        specialinvoke $stack13.<java.util.zip.ZipOutputStream: void <init>(java.io.OutputStream)>(out);
+
+        $stack14 = new java.util.zip.ZipEntry;
+
+        specialinvoke $stack14.<java.util.zip.ZipEntry: void <init>(java.lang.String)>(entryName);
+
+        virtualinvoke $stack13.<java.util.zip.ZipOutputStream: void putNextEntry(java.util.zip.ZipEntry)>($stack14);
+
+     label08:
+        return $stack13;
+
+     label09:
+        $stack12 = staticinvoke <org.h2.tools.CompressTool: java.io.OutputStream createBZip2OutputStream(java.io.OutputStream)>(out);
+
+     label10:
+        return $stack12;
+
+     label11:
+        $stack11 = staticinvoke <org.h2.tools.CompressTool: java.io.OutputStream createKanziOutputStream(java.io.OutputStream,java.util.concurrent.ExecutorService)>(out, executor);
+
+     label12:
+        return $stack11;
+
+     label13:
+        $stack10 = new java.util.zip.DeflaterOutputStream;
+
+        specialinvoke $stack10.<java.util.zip.DeflaterOutputStream: void <init>(java.io.OutputStream)>(out);
+
+     label14:
+        return $stack10;
+
+     label15:
+        $stack9 = new org.h2.compress.LZFOutputStream;
+
+        specialinvoke $stack9.<org.h2.compress.LZFOutputStream: void <init>(java.io.OutputStream)>(out);
+
+     label16:
+        return $stack9;
+
+     label17:
+        return out;
+
+     label18:
+        $stack16 := @caughtexception;
+
+        $stack17 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack16, entryName);
+
+        throw $stack17;
+
+        catch java.lang.IllegalArgumentException from label01 to label02 with label03;
+        catch java.io.IOException from label04 to label06 with label18;
+        catch java.io.IOException from label07 to label08 with label18;
+        catch java.io.IOException from label09 to label10 with label18;
+        catch java.io.IOException from label11 to label12 with label18;
+        catch java.io.IOException from label13 to label14 with label18;
+        catch java.io.IOException from label15 to label16 with label18;
+    }

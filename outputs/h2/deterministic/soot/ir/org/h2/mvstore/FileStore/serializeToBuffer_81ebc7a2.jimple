@@ -1,0 +1,173 @@
+    private void serializeToBuffer(org.h2.mvstore.WriteBuffer, java.util.ArrayList, org.h2.mvstore.Chunk)
+    {
+        org.h2.mvstore.WriteBuffer buff;
+        java.nio.ByteBuffer $stack30;
+        byte $stack32, $stack66;
+        org.h2.mvstore.MVMap $stack18, $stack67, $stack71;
+        boolean $stack16, $stack19, $stack20;
+        org.h2.mvstore.FileStore this;
+        org.h2.mvstore.RootReference layoutRootReference#5;
+        org.h2.mvstore.FileStore$PageSerializationManager $stack15;
+        org.h2.mvstore.Page $stack34, p;
+        long $stack14, version, $stack17, $stack21, $stack31, $stack60, $stack65, root;
+        java.lang.AssertionError $stack59, $stack62;
+        org.h2.mvstore.Chunk c;
+        java.util.ArrayList changed;
+        org.h2.mvstore.MVStore $stack23;
+        int headerLength, $stack24, $stack25, $stack26, $stack28, $stack29, $stack47, $stack51, $stack64;
+        java.lang.String $stack61, $stack68, key;
+        java.util.Iterator layoutRootReference;
+        java.lang.Object $stack63;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        buff := @parameter0: org.h2.mvstore.WriteBuffer;
+
+        changed := @parameter1: java.util.ArrayList;
+
+        c := @parameter2: org.h2.mvstore.Chunk;
+
+        headerLength = virtualinvoke c.<org.h2.mvstore.Chunk: int estimateHeaderSize()>();
+
+        virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer position(int)>(headerLength);
+
+        $stack14 = (long) headerLength;
+
+        c.<org.h2.mvstore.Chunk: long next> = $stack14;
+
+        version = c.<org.h2.mvstore.Chunk: long version>;
+
+        $stack15 = new org.h2.mvstore.FileStore$PageSerializationManager;
+
+        specialinvoke $stack15.<org.h2.mvstore.FileStore$PageSerializationManager: void <init>(org.h2.mvstore.FileStore,org.h2.mvstore.Chunk,org.h2.mvstore.WriteBuffer)>(this, c, buff);
+
+        layoutRootReference = virtualinvoke changed.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label1:
+        $stack16 = interfaceinvoke layoutRootReference.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label4;
+
+        $stack63 = interfaceinvoke layoutRootReference.<java.util.Iterator: java.lang.Object next()>();
+
+        p = (org.h2.mvstore.Page) $stack63;
+
+        $stack64 = virtualinvoke p.<org.h2.mvstore.Page: int getMapId()>();
+
+        key = staticinvoke <org.h2.mvstore.MVMap: java.lang.String getMapRootKey(int)>($stack64);
+
+        $stack65 = virtualinvoke p.<org.h2.mvstore.Page: long getTotalCount()>();
+
+        $stack66 = $stack65 cmp 0L;
+
+        if $stack66 != 0 goto label2;
+
+        $stack71 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        virtualinvoke $stack71.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>(key);
+
+        goto label3;
+
+     label2:
+        virtualinvoke p.<org.h2.mvstore.Page: void writeUnsavedRecursive(org.h2.mvstore.FileStore$PageSerializationManager)>($stack15);
+
+        root = virtualinvoke p.<org.h2.mvstore.Page: long getPos()>();
+
+        $stack67 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack68 = staticinvoke <java.lang.Long: java.lang.String toHexString(long)>(root);
+
+        virtualinvoke $stack67.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(key, $stack68);
+
+     label3:
+        goto label1;
+
+     label4:
+        $stack17 = c.<org.h2.mvstore.Chunk: long time>;
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void acceptChunkOccupancyChanges(long,long)>($stack17, version);
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void saveRecentChunksInLayout(long)>(version);
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void saveChunkMetadataChanges(org.h2.mvstore.Chunk)>(c);
+
+        $stack18 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        layoutRootReference#5 = virtualinvoke $stack18.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>(version);
+
+        $stack19 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack19 != 0 goto label5;
+
+        if layoutRootReference#5 != null goto label5;
+
+        $stack62 = new java.lang.AssertionError;
+
+        specialinvoke $stack62.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack62;
+
+     label5:
+        $stack20 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack20 != 0 goto label6;
+
+        $stack31 = layoutRootReference#5.<org.h2.mvstore.RootReference: long version>;
+
+        $stack32 = $stack31 cmp version;
+
+        if $stack32 == false goto label6;
+
+        $stack59 = new java.lang.AssertionError;
+
+        $stack60 = layoutRootReference#5.<org.h2.mvstore.RootReference: long version>;
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,long)>($stack60, version) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 != \u0001");
+
+        specialinvoke $stack59.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack61);
+
+        throw $stack59;
+
+     label6:
+        $stack34 = layoutRootReference#5.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        virtualinvoke $stack34.<org.h2.mvstore.Page: void writeUnsavedRecursive(org.h2.mvstore.FileStore$PageSerializationManager)>($stack15);
+
+        $stack21 = virtualinvoke $stack34.<org.h2.mvstore.Page: long getPos()>();
+
+        c.<org.h2.mvstore.Chunk: long layoutRootPos> = $stack21;
+
+        virtualinvoke changed.<java.util.ArrayList: boolean add(java.lang.Object)>($stack34);
+
+        $stack23 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack24 = virtualinvoke $stack23.<org.h2.mvstore.MVStore: int getLastMapId()>();
+
+        c.<org.h2.mvstore.Chunk: int mapId> = $stack24;
+
+        $stack25 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        c.<org.h2.mvstore.Chunk: int tocPos> = $stack25;
+
+        virtualinvoke $stack15.<org.h2.mvstore.FileStore$PageSerializationManager: void serializeToC()>();
+
+        $stack47 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack26 = $stack47 + 128;
+
+        $stack51 = staticinvoke <org.h2.util.MathUtils: int roundUpInt(int,int)>($stack26, 4096);
+
+        virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer limit(int)>($stack51);
+
+        $stack28 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int limit()>();
+
+        $stack29 = $stack28 / 4096;
+
+        c.<org.h2.mvstore.Chunk: int len> = $stack29;
+
+        $stack30 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer getBuffer()>();
+
+        c.<org.h2.mvstore.Chunk: java.nio.ByteBuffer buffer> = $stack30;
+
+        return;
+    }

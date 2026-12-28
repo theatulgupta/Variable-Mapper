@@ -1,0 +1,61 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.tools.Shell: void execute(java.lang.String)>[2@L469] %v9 = invokestatic org.h2.util.StringUtils.isWhitespaceOrEmpty(sql)
+if (%v9 == %ci0) goto 5
+return
+<org.h2.tools.Shell: void execute(java.lang.String)>[5@L472] time = invokestatic java.lang.System.nanoTime()
+rs = null
+%c12 = "@"
+<org.h2.tools.Shell: void execute(java.lang.String)>[8@L476] %v13 = invokevirtual sql.startsWith(%c12)
+if (%v13 == %ci0) goto 15
+%v14 = this.<org.h2.tools.Shell: java.sql.Connection conn>
+<org.h2.tools.Shell: void execute(java.lang.String)>[11@L477] rs = invokestatic org.h2.util.JdbcUtils.getMetaResultSet(%v14, sql)
+%v15 = this.<org.h2.tools.Shell: boolean listMode>
+<org.h2.tools.Shell: void execute(java.lang.String)>[13@L478] invokevirtual this.printResult(rs, %v15)
+goto 46
+%v16 = this.<org.h2.tools.Shell: java.sql.Statement stat>
+<org.h2.tools.Shell: void execute(java.lang.String)>[16@L479] %v17 = invokeinterface %v16.execute(sql)
+if (%v17 == %ci0) goto 33
+%v18 = this.<org.h2.tools.Shell: java.sql.Statement stat>
+<org.h2.tools.Shell: void execute(java.lang.String)>[19@L480] rs = invokeinterface %v18.getResultSet()
+%v19 = this.<org.h2.tools.Shell: boolean listMode>
+<org.h2.tools.Shell: void execute(java.lang.String)>[21@L481] rowCount = invokevirtual this.printResult(rs, %v19)
+<org.h2.tools.Shell: void execute(java.lang.String)>[22@L482] %v21 = invokestatic java.lang.System.nanoTime()
+time#1 = %v21 - time
+if (rowCount != %ci1) goto 27
+%v24 = " row, "
+goto 28
+%v24 = " rows, "
+%v25 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit NANOSECONDS>
+<org.h2.tools.Shell: void execute(java.lang.String)>[29@L484] %v26 = invokevirtual %v25.toMillis(time#1)
+<org.h2.tools.Shell: void execute(java.lang.String)>[30@L483] %v27 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int,java.lang.String,long)>["( ms)"](rowCount, %v24, %v26)
+<org.h2.tools.Shell: void execute(java.lang.String)>[31@L483] invokevirtual this.println(%v27)
+goto 46
+%v28 = this.<org.h2.tools.Shell: java.sql.Statement stat>
+<org.h2.tools.Shell: void execute(java.lang.String)>[34@L488] updateCount = invokeinterface %v28.getLargeUpdateCount()
+goto 40
+catch %v29
+%v30 = this.<org.h2.tools.Shell: java.sql.Statement stat>
+<org.h2.tools.Shell: void execute(java.lang.String)>[38@L490] %v31 = invokeinterface %v30.getUpdateCount()
+updateCount = (long) %v31
+<org.h2.tools.Shell: void execute(java.lang.String)>[40@L492] %v32 = invokestatic java.lang.System.nanoTime()
+time#2 = %v32 - time
+%v34 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit NANOSECONDS>
+<org.h2.tools.Shell: void execute(java.lang.String)>[43@L494] %v35 = invokevirtual %v34.toMillis(time#2)
+<org.h2.tools.Shell: void execute(java.lang.String)>[44@L493] %v36 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (long,long)>["(Update count: ,  ms)"](updateCount, %v35)
+<org.h2.tools.Shell: void execute(java.lang.String)>[45@L493] invokevirtual this.println(%v36)
+<org.h2.tools.Shell: void execute(java.lang.String)>[46@L497] invokestatic org.h2.util.JdbcUtils.closeSilently(rs)
+goto 51
+catch %v37
+<org.h2.tools.Shell: void execute(java.lang.String)>[49@L497] invokestatic org.h2.util.JdbcUtils.closeSilently(rs)
+throw %v37
+goto 60
+catch e
+<org.h2.tools.Shell: void execute(java.lang.String)>[53@L500] %v39 = invokevirtual e.toString()
+<org.h2.tools.Shell: void execute(java.lang.String)>[54@L500] %v40 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error: "](%v39)
+<org.h2.tools.Shell: void execute(java.lang.String)>[55@L500] invokevirtual this.println(%v40)
+%v41 = this.<org.h2.tools.Shell: boolean listMode>
+if (%v41 == %ci0) goto 60
+%v42 = this.<org.h2.tools.Shell: java.io.PrintStream err>
+<org.h2.tools.Shell: void execute(java.lang.String)>[59@L502] invokevirtual e.printStackTrace(%v42)
+return

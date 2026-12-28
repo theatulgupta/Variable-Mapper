@@ -1,0 +1,151 @@
+    private boolean parseSequenceOptions(org.h2.command.ddl.SequenceOptions, org.h2.command.ddl.CreateSequence, boolean, boolean)
+    {
+        org.h2.command.ddl.SequenceOptions options;
+        org.h2.message.DbException $stack39;
+        org.h2.command.ddl.CreateSequence command;
+        org.h2.command.Parser this;
+        org.h2.engine.Mode $stack11;
+        org.h2.engine.Database $stack10;
+        int $stack34, dataType#4;
+        java.lang.String $stack38;
+        boolean allowDataType, $stack7, $stack14, forAlterColumn, $stack15, $stack17, $stack19, $stack20, $stack22, $stack25, $stack30, $stack35, result;
+        org.h2.value.TypeInfo dataType;
+        java.lang.StringBuilder $stack36, $stack37;
+        org.h2.expression.Expression $stack8, $stack23;
+        org.h2.engine.Mode$ModeEnum $stack12, $stack13;
+
+        this := @this: org.h2.command.Parser;
+
+        options := @parameter0: org.h2.command.ddl.SequenceOptions;
+
+        command := @parameter1: org.h2.command.ddl.CreateSequence;
+
+        allowDataType := @parameter2: boolean;
+
+        forAlterColumn := @parameter3: boolean;
+
+        result = 0;
+
+     label01:
+        if allowDataType == false goto label03;
+
+        $stack30 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(7);
+
+        if $stack30 == false goto label03;
+
+        dataType = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo parseDataType()>();
+
+        $stack34 = virtualinvoke dataType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack35 = staticinvoke <org.h2.value.DataType: boolean isNumericType(int)>($stack34);
+
+        if $stack35 != 0 goto label02;
+
+        $stack36 = new java.lang.StringBuilder;
+
+        specialinvoke $stack36.<java.lang.StringBuilder: void <init>(java.lang.String)>("CREATE SEQUENCE AS ");
+
+        $stack37 = virtualinvoke dataType.<org.h2.value.TypeInfo: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack36, 3);
+
+        $stack38 = virtualinvoke $stack37.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack39 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>($stack38);
+
+        throw $stack39;
+
+     label02:
+        virtualinvoke options.<org.h2.command.ddl.SequenceOptions: void setDataType(org.h2.value.TypeInfo)>(dataType);
+
+        goto label12;
+
+     label03:
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String,int)>("START", 89);
+
+        if $stack7 != 0 goto label04;
+
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack13 = virtualinvoke $stack11.<org.h2.engine.Mode: org.h2.engine.Mode$ModeEnum getEnum()>();
+
+        $stack12 = <org.h2.engine.Mode$ModeEnum: org.h2.engine.Mode$ModeEnum PostgreSQL>;
+
+        if $stack13 != $stack12 goto label05;
+
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("START");
+
+        if $stack25 == false goto label05;
+
+     label04:
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke options.<org.h2.command.ddl.SequenceOptions: void setStartValue(org.h2.expression.Expression)>($stack8);
+
+        goto label12;
+
+     label05:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("RESTART");
+
+        if $stack14 == false goto label08;
+
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(89);
+
+        if $stack22 == false goto label06;
+
+        $stack23 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        goto label07;
+
+     label06:
+        $stack23 = <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression DEFAULT>;
+
+     label07:
+        virtualinvoke options.<org.h2.command.ddl.SequenceOptions: void setRestartValue(org.h2.expression.Expression)>($stack23);
+
+        goto label12;
+
+     label08:
+        if command == null goto label09;
+
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean parseCreateSequenceOption(org.h2.command.ddl.CreateSequence)>(command);
+
+        if $stack20 == false goto label09;
+
+        goto label12;
+
+     label09:
+        if forAlterColumn == false goto label11;
+
+        dataType#4 = this.<org.h2.command.Parser: int tokenIndex>;
+
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(71);
+
+        if $stack17 == false goto label13;
+
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: boolean parseBasicSequenceOption(org.h2.command.ddl.SequenceOptions)>(options);
+
+        if $stack19 != 0 goto label10;
+
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>(dataType#4);
+
+        goto label13;
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean parseBasicSequenceOption(org.h2.command.ddl.SequenceOptions)>(options);
+
+        if $stack15 != 0 goto label12;
+
+        goto label13;
+
+     label12:
+        result = 1;
+
+        goto label01;
+
+     label13:
+        return result;
+    }

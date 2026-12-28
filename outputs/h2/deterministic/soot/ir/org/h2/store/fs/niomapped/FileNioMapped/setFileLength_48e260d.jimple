@@ -1,0 +1,97 @@
+    public synchronized void setFileLength(long) throws java.io.IOException
+    {
+        byte[] $stack10;
+        org.h2.store.fs.niomapped.FileNioMapped this;
+        long newLength, $stack12, $stack22;
+        java.nio.channels.FileChannel$MapMode $stack6, $stack7;
+        java.nio.ByteBuffer $stack13;
+        byte $stack9;
+        int i, $i0;
+        java.lang.String $stack19;
+        boolean $stack20;
+        java.io.IOException $stack18;
+        java.nio.channels.NonWritableChannelException $u0;
+        java.nio.channels.FileChannel $stack8, $stack11, $stack15;
+
+        this := @this: org.h2.store.fs.niomapped.FileNioMapped;
+
+        newLength := @parameter0: long;
+
+        $stack7 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.channels.FileChannel$MapMode mode>;
+
+        $stack6 = <java.nio.channels.FileChannel$MapMode: java.nio.channels.FileChannel$MapMode READ_ONLY>;
+
+        if $stack7 != $stack6 goto label1;
+
+        $u0 = new java.nio.channels.NonWritableChannelException;
+
+        specialinvoke $u0.<java.nio.channels.NonWritableChannelException: void <init>()>();
+
+        throw $u0;
+
+     label1:
+        staticinvoke <org.h2.store.fs.niomapped.FileNioMapped: void checkFileSizeLimit(long)>(newLength);
+
+        virtualinvoke this.<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>();
+
+        i = 0;
+
+     label2:
+        $stack8 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.channels.FileChannel channel>;
+
+        $stack22 = virtualinvoke $stack8.<java.nio.channels.FileChannel: long size()>();
+
+        $stack9 = $stack22 cmp newLength;
+
+        $i0 = (int) $stack9;
+
+        if $i0 < 0 goto label3;
+
+        $stack15 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.channels.FileChannel channel>;
+
+        virtualinvoke $stack15.<java.nio.channels.FileChannel: java.nio.channels.FileChannel truncate(long)>(newLength);
+
+        goto label4;
+
+     label3:
+        $stack11 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.channels.FileChannel channel>;
+
+        $stack10 = newarray (byte)[1];
+
+        $stack13 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[])>($stack10);
+
+        $stack12 = newLength - 1L;
+
+        virtualinvoke $stack11.<java.nio.channels.FileChannel: int write(java.nio.ByteBuffer,long)>($stack13, $stack12);
+
+     label4:
+        goto label8;
+
+     label5:
+        $stack18 := @caughtexception;
+
+        if i > 16 goto label6;
+
+        $stack19 = virtualinvoke $stack18.<java.io.IOException: java.lang.String toString()>();
+
+        $stack20 = virtualinvoke $stack19.<java.lang.String: boolean contains(java.lang.CharSequence)>("user-mapped section open");
+
+        if $stack20 != 0 goto label7;
+
+     label6:
+        throw $stack18;
+
+     label7:
+        staticinvoke <java.lang.System: void gc()>();
+
+        i = i + 1;
+
+        goto label2;
+
+     label8:
+        virtualinvoke this.<org.h2.store.fs.niomapped.FileNioMapped: void reMap()>();
+
+        return;
+
+        catch java.io.IOException from label2 to label4 with label5;
+    }

@@ -1,0 +1,148 @@
+    long update(org.h2.schema.Schema)
+    {
+        org.h2.message.DbException $stack34;
+        org.h2.schema.Schema schema;
+        org.h2.engine.Database db;
+        org.h2.command.ddl.CreateTable $stack11;
+        boolean $stack31, $stack32, $stack39, $stack23;
+        org.h2.engine.SessionLocal $stack10, $stack14, $stack24, $stack25, $stack40;
+        org.h2.command.ddl.CreateMaterializedView this;
+        org.h2.table.MaterializedView $stack16, oldView;
+        java.util.HashSet $stack22, $stack38;
+        int $stack42;
+        java.lang.String $stack9, $stack13, $stack15, $stack17, $stack19, $stack20, $stack28, $stack33;
+        org.h2.table.Table old, table_2, $stack47, table_1;
+        java.util.Iterator $stack30, underlyingTable;
+        org.h2.table.TableType $stack35, $stack36;
+        org.h2.command.query.Query $stack18, $stack21, $stack37;
+        java.lang.Object $stack26, $stack55;
+
+        this := @this: org.h2.command.ddl.CreateMaterializedView;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        db = virtualinvoke this.<org.h2.command.ddl.CreateMaterializedView: org.h2.engine.Database getDatabase()>();
+
+        $stack10 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.engine.SessionLocal session>;
+
+        $stack9 = this.<org.h2.command.ddl.CreateMaterializedView: java.lang.String viewName>;
+
+        old = virtualinvoke schema.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack10, $stack9);
+
+        if old == null goto label6;
+
+        $stack31 = this.<org.h2.command.ddl.CreateMaterializedView: boolean ifNotExists>;
+
+        if $stack31 == false goto label1;
+
+        return 0L;
+
+     label1:
+        $stack32 = this.<org.h2.command.ddl.CreateMaterializedView: boolean orReplace>;
+
+        if $stack32 == false goto label2;
+
+        $stack35 = <org.h2.table.TableType: org.h2.table.TableType MATERIALIZED_VIEW>;
+
+        $stack36 = virtualinvoke old.<org.h2.table.Table: org.h2.table.TableType getTableType()>();
+
+        if $stack35 == $stack36 goto label3;
+
+     label2:
+        $stack33 = this.<org.h2.command.ddl.CreateMaterializedView: java.lang.String viewName>;
+
+        $stack34 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90038, $stack33);
+
+        throw $stack34;
+
+     label3:
+        oldView = (org.h2.table.MaterializedView) old;
+
+        $stack37 = virtualinvoke oldView.<org.h2.table.MaterializedView: org.h2.command.query.Query getSelect()>();
+
+        $stack38 = virtualinvoke $stack37.<org.h2.command.query.Query: java.util.HashSet getTables()>();
+
+        underlyingTable = virtualinvoke $stack38.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label4:
+        $stack39 = interfaceinvoke underlyingTable.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack39 == false goto label5;
+
+        $stack55 = interfaceinvoke underlyingTable.<java.util.Iterator: java.lang.Object next()>();
+
+        table_1 = (org.h2.table.Table) $stack55;
+
+        virtualinvoke table_1.<org.h2.table.Table: void removeDependentMaterializedView(org.h2.table.MaterializedView)>(oldView);
+
+        goto label4;
+
+     label5:
+        $stack40 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>($stack40, old);
+
+     label6:
+        $stack42 = virtualinvoke this.<org.h2.command.ddl.CreateMaterializedView: int getObjectId()>();
+
+        $stack11 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.command.ddl.CreateTable createTable>;
+
+        virtualinvoke $stack11.<org.h2.command.ddl.CreateTable: long update()>();
+
+        $stack14 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.engine.SessionLocal session>;
+
+        $stack13 = this.<org.h2.command.ddl.CreateMaterializedView: java.lang.String viewName>;
+
+        $stack15 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack13) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001$1");
+
+        $stack47 = virtualinvoke schema.<org.h2.schema.Schema: org.h2.table.Table getTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack14, $stack15);
+
+        $stack16 = new org.h2.table.MaterializedView;
+
+        $stack19 = this.<org.h2.command.ddl.CreateMaterializedView: java.lang.String viewName>;
+
+        $stack18 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.command.query.Query select>;
+
+        $stack17 = this.<org.h2.command.ddl.CreateMaterializedView: java.lang.String selectSQL>;
+
+        specialinvoke $stack16.<org.h2.table.MaterializedView: void <init>(org.h2.schema.Schema,int,java.lang.String,org.h2.table.Table,org.h2.command.query.Query,java.lang.String)>(schema, $stack42, $stack19, $stack47, $stack18, $stack17);
+
+        $stack20 = this.<org.h2.command.ddl.CreateMaterializedView: java.lang.String comment>;
+
+        if $stack20 == null goto label7;
+
+        $stack28 = this.<org.h2.command.ddl.CreateMaterializedView: java.lang.String comment>;
+
+        virtualinvoke $stack16.<org.h2.table.MaterializedView: void setComment(java.lang.String)>($stack28);
+
+     label7:
+        $stack21 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.command.query.Query select>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.command.query.Query: java.util.HashSet getTables()>();
+
+        $stack30 = virtualinvoke $stack22.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label8:
+        $stack23 = interfaceinvoke $stack30.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack23 == false goto label9;
+
+        $stack26 = interfaceinvoke $stack30.<java.util.Iterator: java.lang.Object next()>();
+
+        table_2 = (org.h2.table.Table) $stack26;
+
+        virtualinvoke table_2.<org.h2.table.Table: void addDependentMaterializedView(org.h2.table.MaterializedView)>($stack16);
+
+        goto label8;
+
+     label9:
+        $stack24 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void addSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>($stack24, $stack16);
+
+        $stack25 = this.<org.h2.command.ddl.CreateMaterializedView: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>($stack25);
+
+        return 0L;
+    }

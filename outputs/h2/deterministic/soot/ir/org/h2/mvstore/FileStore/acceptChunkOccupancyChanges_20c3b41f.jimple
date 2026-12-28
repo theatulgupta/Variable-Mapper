@@ -1,0 +1,214 @@
+    private void acceptChunkOccupancyChanges(long, long)
+    {
+        org.h2.mvstore.FileStore$RemovedPageInfo $stack16, rpi;
+        java.lang.Integer $stack33;
+        byte $stack26, $stack49;
+        boolean $stack10, $stack11, $stack17, $stack18, $stack30, $stack31, $stack35, $stack36, $stack40, $stack43, $stack45, $stack60;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.ConcurrentHashMap $stack32;
+        java.util.Queue $stack22, $stack28, $stack14;
+        long version, $stack25, time, $stack39, $stack48;
+        java.lang.AssertionError $u0, $u3, $u4, $u5;
+        org.h2.mvstore.Chunk $stack54, chunk;
+        java.util.ArrayList $u2;
+        java.util.HashSet $u1;
+        org.h2.mvstore.MVStore $stack44;
+        int $stack41, $stack42, $stack51, $i0, $i1;
+        java.lang.String $stack56, $stack57;
+        java.util.concurrent.locks.ReentrantLock $stack59;
+        java.util.Iterator chunkId;
+        java.util.function.Consumer $stack24;
+        java.lang.Object $stack20, $stack29, $stack34, $stack15;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        time := @parameter0: long;
+
+        version := @parameter1: long;
+
+        $stack10 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack10 != 0 goto label01;
+
+        $stack59 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        $stack60 = virtualinvoke $stack59.<java.util.concurrent.locks.ReentrantLock: boolean isHeldByCurrentThread()>();
+
+        if $stack60 != 0 goto label01;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label01:
+        $stack11 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean hasPersistentData()>();
+
+        if $stack11 == false goto label12;
+
+        $u1 = new java.util.HashSet;
+
+        specialinvoke $u1.<java.util.HashSet: void <init>()>();
+
+        $u2 = new java.util.ArrayList;
+
+        specialinvoke $u2.<java.util.ArrayList: void <init>()>();
+
+     label02:
+        $stack14 = this.<org.h2.mvstore.FileStore: java.util.Queue removedPages>;
+
+        $stack15 = interfaceinvoke $stack14.<java.util.Queue: java.lang.Object peek()>();
+
+        $stack16 = (org.h2.mvstore.FileStore$RemovedPageInfo) $stack15;
+
+        if $stack16 == null goto label08;
+
+        $stack25 = $stack16.<org.h2.mvstore.FileStore$RemovedPageInfo: long version>;
+
+        $stack26 = $stack25 cmp version;
+
+        $i0 = (int) $stack26;
+
+        if $i0 >= 0 goto label08;
+
+        $stack28 = this.<org.h2.mvstore.FileStore: java.util.Queue removedPages>;
+
+        $stack29 = interfaceinvoke $stack28.<java.util.Queue: java.lang.Object poll()>();
+
+        rpi = (org.h2.mvstore.FileStore$RemovedPageInfo) $stack29;
+
+        $stack30 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack30 != 0 goto label03;
+
+        if rpi != null goto label03;
+
+        $u3 = new java.lang.AssertionError;
+
+        specialinvoke $u3.<java.lang.AssertionError: void <init>()>();
+
+        throw $u3;
+
+     label03:
+        $stack31 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack31 != 0 goto label04;
+
+        $stack48 = rpi.<org.h2.mvstore.FileStore$RemovedPageInfo: long version>;
+
+        $stack49 = $stack48 cmp version;
+
+        $i1 = (int) $stack49;
+
+        if $i1 < 0 goto label04;
+
+        $u4 = new java.lang.AssertionError;
+
+        $stack56 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(rpi);
+
+        $stack57 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,long)>($stack56, version) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 < \u0001");
+
+        specialinvoke $u4.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack57);
+
+        throw $u4;
+
+     label04:
+        $stack51 = virtualinvoke rpi.<org.h2.mvstore.FileStore$RemovedPageInfo: int getPageChunkId()>();
+
+        $stack32 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack33 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack51);
+
+        $stack34 = virtualinvoke $stack32.<java.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($stack33);
+
+        $stack54 = (org.h2.mvstore.Chunk) $stack34;
+
+        $stack35 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack35 != 0 goto label05;
+
+        $stack44 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack45 = virtualinvoke $stack44.<org.h2.mvstore.MVStore: boolean isOpen()>();
+
+        if $stack45 == false goto label05;
+
+        if $stack54 != null goto label05;
+
+        $u5 = new java.lang.AssertionError;
+
+        specialinvoke $u5.<java.lang.AssertionError: void <init>(int)>($stack51);
+
+        throw $u5;
+
+     label05:
+        if $stack54 == null goto label07;
+
+        $stack36 = virtualinvoke $stack54.<org.h2.mvstore.Chunk: boolean isAllocated()>();
+
+        if $stack36 == false goto label06;
+
+        interfaceinvoke $u1.<java.util.Set: boolean add(java.lang.Object)>($stack54);
+
+        $stack42 = virtualinvoke rpi.<org.h2.mvstore.FileStore$RemovedPageInfo: int getPageNo()>();
+
+        $stack41 = virtualinvoke rpi.<org.h2.mvstore.FileStore$RemovedPageInfo: int getPageLength()>();
+
+        $stack40 = virtualinvoke rpi.<org.h2.mvstore.FileStore$RemovedPageInfo: boolean isPinned()>();
+
+        $stack39 = rpi.<org.h2.mvstore.FileStore$RemovedPageInfo: long version>;
+
+        $stack43 = virtualinvoke $stack54.<org.h2.mvstore.Chunk: boolean accountForRemovedPage(int,int,boolean,long,long)>($stack42, $stack41, $stack40, time, $stack39);
+
+        if $stack43 == false goto label07;
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void registerDeadChunk(org.h2.mvstore.Chunk)>($stack54);
+
+        goto label07;
+
+     label06:
+        interfaceinvoke $u2.<java.util.List: boolean add(java.lang.Object)>(rpi);
+
+     label07:
+        goto label02;
+
+     label08:
+        $stack17 = interfaceinvoke $u1.<java.util.Set: boolean isEmpty()>();
+
+        if $stack17 == false goto label09;
+
+        $stack22 = this.<org.h2.mvstore.FileStore: java.util.Queue removedPages>;
+
+        staticinvoke <java.util.Objects: java.lang.Object requireNonNull(java.lang.Object)>($stack22);
+
+        $stack24 = staticinvoke <org.h2.mvstore.FileStore$offer__984: java.util.function.Consumer bootstrap$(java.util.Queue)>($stack22);
+
+        interfaceinvoke $u2.<java.util.List: void forEach(java.util.function.Consumer)>($stack24);
+
+        return;
+
+     label09:
+        chunkId = interfaceinvoke $u1.<java.util.Set: java.util.Iterator iterator()>();
+
+     label10:
+        $stack18 = interfaceinvoke chunkId.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack18 == false goto label11;
+
+        $stack20 = interfaceinvoke chunkId.<java.util.Iterator: java.lang.Object next()>();
+
+        chunk = (org.h2.mvstore.Chunk) $stack20;
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void saveChunkMetadataChanges(org.h2.mvstore.Chunk)>(chunk);
+
+        goto label10;
+
+     label11:
+        interfaceinvoke $u1.<java.util.Set: void clear()>();
+
+        goto label02;
+
+     label12:
+        return;
+    }

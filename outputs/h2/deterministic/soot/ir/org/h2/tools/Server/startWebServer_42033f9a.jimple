@@ -1,0 +1,83 @@
+    public static void startWebServer(java.sql.Connection, boolean) throws java.sql.SQLException
+    {
+        org.h2.tools.Server $stack10, $stack12;
+        org.h2.server.web.WebServer $stack8;
+        java.sql.Connection conn;
+        java.lang.String[] $stack9, $stack15, args;
+        java.lang.Exception $stack27;
+        java.lang.String $stack25;
+        boolean ignoreProperties, $stack13;
+
+        conn := @parameter0: java.sql.Connection;
+
+        ignoreProperties := @parameter1: boolean;
+
+        $stack8 = new org.h2.server.web.WebServer;
+
+        specialinvoke $stack8.<org.h2.server.web.WebServer: void <init>()>();
+
+        if ignoreProperties == false goto label1;
+
+        $stack15 = newarray (java.lang.String)[4];
+
+        $stack15[0] = "-webPort";
+
+        $stack15[1] = "0";
+
+        $stack15[2] = "-properties";
+
+        $stack15[3] = "null";
+
+        args = $stack15;
+
+        goto label2;
+
+     label1:
+        $stack9 = newarray (java.lang.String)[2];
+
+        $stack9[0] = "-webPort";
+
+        $stack9[1] = "0";
+
+        args = $stack9;
+
+     label2:
+        $stack10 = new org.h2.tools.Server;
+
+        specialinvoke $stack10.<org.h2.tools.Server: void <init>(org.h2.server.Service,java.lang.String[])>($stack8, args);
+
+        virtualinvoke $stack10.<org.h2.tools.Server: org.h2.tools.Server start()>();
+
+        $stack12 = new org.h2.tools.Server;
+
+        specialinvoke $stack12.<org.h2.tools.Server: void <init>()>();
+
+        $stack12.<org.h2.tools.Server: org.h2.tools.Server web> = $stack10;
+
+        virtualinvoke $stack8.<org.h2.server.web.WebServer: void setShutdownHandler(org.h2.server.ShutdownHandler)>($stack12);
+
+        $stack25 = virtualinvoke $stack8.<org.h2.server.web.WebServer: java.lang.String addSession(java.sql.Connection)>(conn);
+
+     label3:
+        staticinvoke <org.h2.tools.Server: void openBrowser(java.lang.String)>($stack25);
+
+     label4:
+        $stack13 = virtualinvoke $stack8.<org.h2.server.web.WebServer: boolean isStopped()>();
+
+        if $stack13 != 0 goto label5;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>(1000L);
+
+        goto label4;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack27 := @caughtexception;
+
+     label7:
+        return;
+
+        catch java.lang.Exception from label3 to label5 with label6;
+    }

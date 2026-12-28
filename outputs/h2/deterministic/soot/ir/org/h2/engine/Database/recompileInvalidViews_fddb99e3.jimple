@@ -1,0 +1,79 @@
+    private void recompileInvalidViews()
+    {
+        org.h2.schema.Schema schema;
+        org.h2.engine.Database this;
+        org.h2.table.Table obj;
+        org.h2.table.TableView view;
+        boolean $stack16, $stack18, $stack20, $stack23, atLeastOneRecompiledSuccessfully, $stack9;
+        java.util.Iterator $stack12, l4;
+        java.util.Collection $stack8, $stack15;
+        java.util.concurrent.ConcurrentHashMap $stack7;
+        org.h2.engine.SessionLocal $stack21;
+        java.lang.Object $stack14, $stack17;
+
+        this := @this: org.h2.engine.Database;
+
+     label1:
+        atLeastOneRecompiledSuccessfully = 0;
+
+        $stack7 = this.<org.h2.engine.Database: java.util.concurrent.ConcurrentHashMap schemas>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        $stack12 = interfaceinvoke $stack8.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label2:
+        $stack9 = interfaceinvoke $stack12.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label6;
+
+        $stack14 = interfaceinvoke $stack12.<java.util.Iterator: java.lang.Object next()>();
+
+        schema = (org.h2.schema.Schema) $stack14;
+
+        $stack15 = virtualinvoke schema.<org.h2.schema.Schema: java.util.Collection getAllTablesAndViews(org.h2.engine.SessionLocal)>(null);
+
+        l4 = interfaceinvoke $stack15.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label3:
+        $stack16 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label5;
+
+        $stack17 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        obj = (org.h2.table.Table) $stack17;
+
+        $stack18 = obj instanceof org.h2.table.TableView;
+
+        if $stack18 == false goto label4;
+
+        view = (org.h2.table.TableView) obj;
+
+        $stack20 = virtualinvoke view.<org.h2.table.TableView: boolean isInvalid()>();
+
+        if $stack20 == false goto label4;
+
+        $stack21 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>;
+
+        virtualinvoke view.<org.h2.table.TableView: org.h2.message.DbException recompile(org.h2.engine.SessionLocal,boolean,boolean)>($stack21, 1, 0);
+
+        $stack23 = virtualinvoke view.<org.h2.table.TableView: boolean isInvalid()>();
+
+        if $stack23 != 0 goto label4;
+
+        atLeastOneRecompiledSuccessfully = 1;
+
+     label4:
+        goto label3;
+
+     label5:
+        goto label2;
+
+     label6:
+        if atLeastOneRecompiledSuccessfully != 0 goto label1;
+
+        staticinvoke <org.h2.table.TableView: void clearIndexCaches(org.h2.engine.Database)>(this);
+
+        return;
+    }

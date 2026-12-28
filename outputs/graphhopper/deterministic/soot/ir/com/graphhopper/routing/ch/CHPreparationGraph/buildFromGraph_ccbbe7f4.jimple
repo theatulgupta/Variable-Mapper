@@ -1,0 +1,82 @@
+    public static void buildFromGraph(com.graphhopper.routing.ch.CHPreparationGraph, com.graphhopper.storage.Graph, com.graphhopper.routing.weighting.Weighting)
+    {
+        com.graphhopper.routing.ch.CHPreparationGraph prepareGraph;
+        int $stack8, $stack9, $stack10, $stack11, $stack13, $stack14, $stack15, $stack18, $stack19, $stack22, $stack23;
+        com.graphhopper.storage.Graph graph;
+        java.lang.String $stack20, $stack24;
+        boolean $stack12;
+        double weightFwd, weightBwd;
+        java.lang.IllegalArgumentException $stack17, $stack21;
+        com.graphhopper.routing.weighting.Weighting weighting;
+        com.graphhopper.routing.util.AllEdgesIterator iter;
+
+        prepareGraph := @parameter0: com.graphhopper.routing.ch.CHPreparationGraph;
+
+        graph := @parameter1: com.graphhopper.storage.Graph;
+
+        weighting := @parameter2: com.graphhopper.routing.weighting.Weighting;
+
+        $stack9 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getNodes()>();
+
+        $stack8 = virtualinvoke prepareGraph.<com.graphhopper.routing.ch.CHPreparationGraph: int getNodes()>();
+
+        if $stack9 == $stack8 goto label1;
+
+        $stack21 = new java.lang.IllegalArgumentException;
+
+        $stack23 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getNodes()>();
+
+        $stack22 = virtualinvoke prepareGraph.<com.graphhopper.routing.ch.CHPreparationGraph: int getNodes()>();
+
+        $stack24 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack23, $stack22) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot initialize from given graph. The number of nodes does not match: \u0001 vs. \u0001");
+
+        specialinvoke $stack21.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack24);
+
+        throw $stack21;
+
+     label1:
+        $stack11 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getEdges()>();
+
+        $stack10 = virtualinvoke prepareGraph.<com.graphhopper.routing.ch.CHPreparationGraph: int getOriginalEdges()>();
+
+        if $stack11 == $stack10 goto label2;
+
+        $stack17 = new java.lang.IllegalArgumentException;
+
+        $stack19 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getEdges()>();
+
+        $stack18 = virtualinvoke prepareGraph.<com.graphhopper.routing.ch.CHPreparationGraph: int getOriginalEdges()>();
+
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack19, $stack18) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot initialize from given graph. The number of edges does not match: \u0001 vs. \u0001");
+
+        specialinvoke $stack17.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack20);
+
+        throw $stack17;
+
+     label2:
+        iter = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.routing.util.AllEdgesIterator getAllEdges()>();
+
+     label3:
+        $stack12 = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: boolean next()>();
+
+        if $stack12 == false goto label4;
+
+        weightFwd = interfaceinvoke weighting.<com.graphhopper.routing.weighting.Weighting: double calcEdgeWeight(com.graphhopper.util.EdgeIteratorState,boolean)>(iter, 0);
+
+        weightBwd = interfaceinvoke weighting.<com.graphhopper.routing.weighting.Weighting: double calcEdgeWeight(com.graphhopper.util.EdgeIteratorState,boolean)>(iter, 1);
+
+        $stack15 = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: int getBaseNode()>();
+
+        $stack14 = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: int getAdjNode()>();
+
+        $stack13 = interfaceinvoke iter.<com.graphhopper.routing.util.AllEdgesIterator: int getEdge()>();
+
+        virtualinvoke prepareGraph.<com.graphhopper.routing.ch.CHPreparationGraph: void addEdge(int,int,int,double,double)>($stack15, $stack14, $stack13, weightFwd, weightBwd);
+
+        goto label3;
+
+     label4:
+        virtualinvoke prepareGraph.<com.graphhopper.routing.ch.CHPreparationGraph: void prepareForContraction()>();
+
+        return;
+    }

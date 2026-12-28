@@ -1,0 +1,73 @@
+    private void storeNow(boolean, long)
+    {
+        java.lang.Throwable $stack24;
+        org.h2.mvstore.FileStore $stack6;
+        long version;
+        java.lang.AssertionError $stack23;
+        java.util.ArrayList $stack7;
+        org.h2.mvstore.MVStore this;
+        org.h2.mvstore.MVStoreException $stack25;
+        int $stack8, $stack9, $stack10, currentUnsavedMemory;
+        boolean $stack5, syncWrite, $stack11;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        syncWrite := @parameter0: boolean;
+
+        version := @parameter1: long;
+
+     label1:
+        currentUnsavedMemory = this.<org.h2.mvstore.MVStore: int unsavedMemory>;
+
+        $stack5 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>;
+
+        if $stack5 != 0 goto label2;
+
+        $stack11 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isLockedByCurrentThread()>();
+
+        if $stack11 != 0 goto label2;
+
+        $stack23 = new java.lang.AssertionError;
+
+        specialinvoke $stack23.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack23;
+
+     label2:
+        $stack6 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>;
+
+        $stack7 = virtualinvoke this.<org.h2.mvstore.MVStore: java.util.ArrayList collectChangedMapRoots(long)>(version);
+
+        virtualinvoke $stack6.<org.h2.mvstore.FileStore: void storeIt(java.util.ArrayList,long,boolean)>($stack7, version, syncWrite);
+
+        this.<org.h2.mvstore.MVStore: boolean saveNeeded> = 0;
+
+        $stack8 = this.<org.h2.mvstore.MVStore: int unsavedMemory>;
+
+        $stack9 = $stack8 - currentUnsavedMemory;
+
+        $stack10 = staticinvoke <java.lang.Math: int max(int,int)>(0, $stack9);
+
+        this.<org.h2.mvstore.MVStore: int unsavedMemory> = $stack10;
+
+     label3:
+        goto label6;
+
+     label4:
+        $stack25 := @caughtexception;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void panic(org.h2.mvstore.MVStoreException)>($stack25);
+
+        goto label6;
+
+     label5:
+        $stack24 := @caughtexception;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void panic(java.lang.Throwable)>($stack24);
+
+     label6:
+        return;
+
+        catch org.h2.mvstore.MVStoreException from label1 to label3 with label4;
+        catch java.lang.Throwable from label1 to label3 with label5;
+    }

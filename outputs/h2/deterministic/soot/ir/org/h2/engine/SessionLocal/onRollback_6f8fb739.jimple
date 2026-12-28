@@ -1,0 +1,122 @@
+    public void onRollback(org.h2.mvstore.MVMap, java.lang.Object, org.h2.value.VersionedValue, org.h2.value.VersionedValue)
+    {
+        org.h2.mvstore.db.MVTable table;
+        org.h2.mvstore.MVMap map;
+        org.h2.engine.Database $stack12;
+        org.h2.result.Row oldRow, newRow, $stack33, $stack26;
+        int i, len;
+        java.lang.String $stack13;
+        org.h2.value.ValueLob $stack20, $stack25;
+        org.h2.value.Value v;
+        boolean $stack16, $stack17, $stack22;
+        org.h2.mvstore.db.Store store;
+        org.h2.engine.SessionLocal this;
+        java.lang.Object $stack14, $stack15, key;
+        org.h2.value.VersionedValue existingValue, restoredValue;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        map := @parameter0: org.h2.mvstore.MVMap;
+
+        key := @parameter1: java.lang.Object;
+
+        existingValue := @parameter2: org.h2.value.VersionedValue;
+
+        restoredValue := @parameter3: org.h2.value.VersionedValue;
+
+        $stack12 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        store = virtualinvoke $stack12.<org.h2.engine.Database: org.h2.mvstore.db.Store getStore()>();
+
+        $stack13 = virtualinvoke map.<org.h2.mvstore.MVMap: java.lang.String getName()>();
+
+        table = virtualinvoke store.<org.h2.mvstore.db.Store: org.h2.mvstore.db.MVTable getTable(java.lang.String)>($stack13);
+
+        if table == null goto label10;
+
+        if existingValue != null goto label01;
+
+        $stack33 = null;
+
+        goto label02;
+
+     label01:
+        $stack14 = virtualinvoke existingValue.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+        $stack33 = (org.h2.result.Row) $stack14;
+
+     label02:
+        oldRow = $stack33;
+
+        if restoredValue != null goto label03;
+
+        $stack26 = null;
+
+        goto label04;
+
+     label03:
+        $stack15 = virtualinvoke restoredValue.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+        $stack26 = (org.h2.result.Row) $stack15;
+
+     label04:
+        newRow = $stack26;
+
+        virtualinvoke table.<org.h2.mvstore.db.MVTable: void fireAfterRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row,boolean)>(this, oldRow, $stack26, 1);
+
+        $stack16 = virtualinvoke table.<org.h2.mvstore.db.MVTable: boolean getContainsLargeObject()>();
+
+        if $stack16 == false goto label10;
+
+        if oldRow == null goto label07;
+
+        i = 0;
+
+        len = virtualinvoke oldRow.<org.h2.result.Row: int getColumnCount()>();
+
+     label05:
+        if i >= len goto label07;
+
+        v = virtualinvoke oldRow.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i);
+
+        $stack22 = v instanceof org.h2.value.ValueLob;
+
+        if $stack22 == false goto label06;
+
+        $stack25 = (org.h2.value.ValueLob) v;
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void removeAtCommit(org.h2.value.ValueLob)>($stack25);
+
+     label06:
+        i = i + 1;
+
+        goto label05;
+
+     label07:
+        if newRow == null goto label10;
+
+        i = 0;
+
+        len = virtualinvoke newRow.<org.h2.result.Row: int getColumnCount()>();
+
+     label08:
+        if i >= len goto label10;
+
+        v = virtualinvoke newRow.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i);
+
+        $stack17 = v instanceof org.h2.value.ValueLob;
+
+        if $stack17 == false goto label09;
+
+        $stack20 = (org.h2.value.ValueLob) v;
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: void removeAtCommitStop(org.h2.value.ValueLob)>($stack20);
+
+     label09:
+        i = i + 1;
+
+        goto label08;
+
+     label10:
+        return;
+    }

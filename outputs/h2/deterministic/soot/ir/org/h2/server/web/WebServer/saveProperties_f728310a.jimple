@@ -1,0 +1,147 @@
+    synchronized void saveProperties(java.util.Properties)
+    {
+        byte[] $stack32, $stack41;
+        org.h2.util.SortedProperties $stack18;
+        org.h2.server.web.ConnectionInfo info;
+        boolean $stack8, $stack23, $stack24, $stack28, $stack29;
+        org.h2.server.web.WebServer this;
+        java.lang.Exception $stack53;
+        java.util.ArrayList $stack35;
+        int $stack13, $stack14, $stack19, $stack20, $stack37, i;
+        java.lang.String $stack6, $stack7, $stack9, $stack15, $stack16, $stack21, $stack25, $stack27, $stack30, $stack33, $stack39, $stack42, $stack45, i#20;
+        java.io.OutputStream info#21;
+        java.util.Properties prop, old;
+        java.lang.Object $stack10;
+
+        this := @this: org.h2.server.web.WebServer;
+
+        prop := @parameter0: java.util.Properties;
+
+     label01:
+        if prop != null goto label04;
+
+        old = virtualinvoke this.<org.h2.server.web.WebServer: java.util.Properties loadProperties()>();
+
+        $stack18 = new org.h2.util.SortedProperties;
+
+        specialinvoke $stack18.<org.h2.util.SortedProperties: void <init>()>();
+
+        prop = $stack18;
+
+        $stack19 = this.<org.h2.server.web.WebServer: int port>;
+
+        $stack20 = staticinvoke <org.h2.util.SortedProperties: int getIntProperty(java.util.Properties,java.lang.String,int)>(old, "webPort", $stack19);
+
+        $stack21 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack20);
+
+        virtualinvoke $stack18.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("webPort", $stack21);
+
+        $stack23 = this.<org.h2.server.web.WebServer: boolean allowOthers>;
+
+        $stack24 = staticinvoke <org.h2.util.SortedProperties: boolean getBooleanProperty(java.util.Properties,java.lang.String,boolean)>(old, "webAllowOthers", $stack23);
+
+        $stack25 = staticinvoke <java.lang.Boolean: java.lang.String toString(boolean)>($stack24);
+
+        virtualinvoke $stack18.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("webAllowOthers", $stack25);
+
+        $stack27 = this.<org.h2.server.web.WebServer: java.lang.String externalNames>;
+
+        if $stack27 == null goto label02;
+
+        $stack45 = this.<org.h2.server.web.WebServer: java.lang.String externalNames>;
+
+        virtualinvoke $stack18.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("webExternalNames", $stack45);
+
+     label02:
+        $stack28 = this.<org.h2.server.web.WebServer: boolean ssl>;
+
+        $stack29 = staticinvoke <org.h2.util.SortedProperties: boolean getBooleanProperty(java.util.Properties,java.lang.String,boolean)>(old, "webSSL", $stack28);
+
+        $stack30 = staticinvoke <java.lang.Boolean: java.lang.String toString(boolean)>($stack29);
+
+        virtualinvoke $stack18.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("webSSL", $stack30);
+
+        $stack32 = this.<org.h2.server.web.WebServer: byte[] adminPassword>;
+
+        if $stack32 == null goto label03;
+
+        $stack41 = this.<org.h2.server.web.WebServer: byte[] adminPassword>;
+
+        $stack42 = staticinvoke <org.h2.util.StringUtils: java.lang.String convertBytesToHex(byte[])>($stack41);
+
+        virtualinvoke $stack18.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("webAdminPassword", $stack42);
+
+     label03:
+        $stack33 = this.<org.h2.server.web.WebServer: java.lang.String commandHistoryString>;
+
+        if $stack33 == null goto label04;
+
+        $stack39 = this.<org.h2.server.web.WebServer: java.lang.String commandHistoryString>;
+
+        virtualinvoke $stack18.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("commandHistory", $stack39);
+
+     label04:
+        $stack35 = virtualinvoke this.<org.h2.server.web.WebServer: java.util.ArrayList getSettings()>();
+
+        $stack37 = virtualinvoke $stack35.<java.util.ArrayList: int size()>();
+
+        i = 0;
+
+     label05:
+        if i >= $stack37 goto label07;
+
+        $stack10 = virtualinvoke $stack35.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        info = (org.h2.server.web.ConnectionInfo) $stack10;
+
+        if info == null goto label06;
+
+        $stack13 = $stack37 - i;
+
+        $stack14 = $stack13 - 1;
+
+        $stack16 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack14);
+
+        $stack15 = virtualinvoke info.<org.h2.server.web.ConnectionInfo: java.lang.String getString()>();
+
+        virtualinvoke prop.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>($stack16, $stack15);
+
+     label06:
+        i = i + 1;
+
+        goto label05;
+
+     label07:
+        $stack7 = "null";
+
+        $stack6 = this.<org.h2.server.web.WebServer: java.lang.String serverPropertiesDir>;
+
+        $stack8 = virtualinvoke $stack7.<java.lang.String: boolean equals(java.lang.Object)>($stack6);
+
+        if $stack8 != 0 goto label08;
+
+        $stack9 = this.<org.h2.server.web.WebServer: java.lang.String serverPropertiesDir>;
+
+        i#20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack9) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001/.h2.server.properties");
+
+        staticinvoke <org.h2.server.web.WebServer: void restrictToOwner(java.lang.String)>(i#20);
+
+        info#21 = staticinvoke <org.h2.store.fs.FileUtils: java.io.OutputStream newOutputStream(java.lang.String,boolean)>(i#20, 0);
+
+        virtualinvoke prop.<java.util.Properties: void store(java.io.OutputStream,java.lang.String)>(info#21, "H2 Server Properties");
+
+        virtualinvoke info#21.<java.io.OutputStream: void close()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack53 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack53);
+
+     label10:
+        return;
+
+        catch java.lang.Exception from label01 to label08 with label09;
+    }

@@ -1,0 +1,107 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal)
+    {
+        org.h2.engine.SessionLocal[] l4;
+        org.h2.engine.Database $stack12;
+        int targetSessionId, l5, $stack14, $stack17, $stack21, l6;
+        java.lang.String $stack22;
+        org.h2.command.Command c;
+        org.h2.value.Value v;
+        org.h2.engine.SessionLocal session, s;
+        java.lang.RuntimeException $stack23;
+        org.h2.expression.function.SessionControlFunction this;
+        org.h2.value.ValueNull $stack10, $stack24;
+        org.h2.engine.User $stack11;
+        org.h2.value.ValueBoolean $stack13, $stack18, $stack19;
+        org.h2.expression.Expression $stack9;
+
+        this := @this: org.h2.expression.function.SessionControlFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack9 = this.<org.h2.expression.function.SessionControlFunction: org.h2.expression.Expression arg>;
+
+        v = virtualinvoke $stack9.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack10 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v != $stack10 goto label1;
+
+        $stack24 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack24;
+
+     label1:
+        targetSessionId = virtualinvoke v.<org.h2.value.Value: int getInt()>();
+
+        $stack11 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack11.<org.h2.engine.User: void checkAdmin()>();
+
+        $stack12 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        l4 = virtualinvoke $stack12.<org.h2.engine.Database: org.h2.engine.SessionLocal[] getSessions(boolean)>(0);
+
+        l5 = lengthof l4;
+
+        l6 = 0;
+
+     label2:
+        if l6 >= l5 goto label8;
+
+        s = l4[l6];
+
+        $stack14 = virtualinvoke s.<org.h2.engine.SessionLocal: int getId()>();
+
+        if $stack14 != targetSessionId goto label7;
+
+        c = virtualinvoke s.<org.h2.engine.SessionLocal: org.h2.command.Command getCurrentCommand()>();
+
+        $stack17 = this.<org.h2.expression.function.SessionControlFunction: int function>;
+
+        lookupswitch($stack17)
+        {
+            case 0: goto label3;
+            case 1: goto label5;
+            default: goto label6;
+        };
+
+     label3:
+        if c == null goto label4;
+
+        virtualinvoke c.<org.h2.command.Command: void cancel()>();
+
+     label4:
+        virtualinvoke s.<org.h2.engine.SessionLocal: void close()>();
+
+        $stack19 = <org.h2.value.ValueBoolean: org.h2.value.ValueBoolean TRUE>;
+
+        return $stack19;
+
+     label5:
+        if c == null goto label8;
+
+        virtualinvoke c.<org.h2.command.Command: void cancel()>();
+
+        $stack18 = <org.h2.value.ValueBoolean: org.h2.value.ValueBoolean TRUE>;
+
+        return $stack18;
+
+     label6:
+        $stack21 = this.<org.h2.expression.function.SessionControlFunction: int function>;
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack21) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("function=\u0001");
+
+        $stack23 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack22);
+
+        throw $stack23;
+
+     label7:
+        l6 = l6 + 1;
+
+        goto label2;
+
+     label8:
+        $stack13 = <org.h2.value.ValueBoolean: org.h2.value.ValueBoolean FALSE>;
+
+        return $stack13;
+    }

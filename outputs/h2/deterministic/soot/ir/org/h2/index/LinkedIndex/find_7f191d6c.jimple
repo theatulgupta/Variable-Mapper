@@ -1,0 +1,204 @@
+    public org.h2.index.Cursor find(org.h2.engine.SessionLocal, org.h2.result.SearchRow, org.h2.result.SearchRow, boolean)
+    {
+        org.h2.message.DbException $stack79;
+        org.h2.table.TableLink $stack15, $stack17;
+        java.sql.ResultSet $stack28;
+        boolean $stack11, reverse, f, f#1_2;
+        org.h2.engine.SessionLocal session;
+        java.sql.PreparedStatement $stack26;
+        java.lang.Exception $stack78;
+        org.h2.value.ValueNull $stack37, $stack56;
+        java.lang.StringBuilder $stack12, $stack14, $stack74;
+        java.lang.AssertionError $stack77;
+        org.h2.index.LinkedIndex this;
+        java.util.ArrayList $stack70;
+        org.h2.table.Column $stack46, $stack65;
+        int $stack18, $stack51, i;
+        java.lang.String $stack13, $stack20, $stack60, $stack41;
+        org.h2.result.SearchRow first, last;
+        org.h2.table.Table $stack36, $stack55;
+        org.h2.value.Value v;
+        org.h2.index.LinkedCursor $stack16;
+
+        this := @this: org.h2.index.LinkedIndex;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        first := @parameter1: org.h2.result.SearchRow;
+
+        last := @parameter2: org.h2.result.SearchRow;
+
+        reverse := @parameter3: boolean;
+
+        $stack11 = <org.h2.index.LinkedIndex: boolean $assertionsDisabled>;
+
+        if $stack11 != 0 goto label01;
+
+        if reverse == false goto label01;
+
+        $stack77 = new java.lang.AssertionError;
+
+        specialinvoke $stack77.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack77;
+
+     label01:
+        $stack70 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack12 = new java.lang.StringBuilder;
+
+        specialinvoke $stack12.<java.lang.StringBuilder: void <init>(java.lang.String)>("SELECT * FROM ");
+
+        $stack13 = this.<org.h2.index.LinkedIndex: java.lang.String targetTableName>;
+
+        $stack14 = virtualinvoke $stack12.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack13);
+
+        $stack74 = virtualinvoke $stack14.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" T");
+
+        f = 0;
+
+        f#1_2 = 0;
+
+        f = 0;
+
+        i = 0;
+
+     label02:
+        if first == null goto label07;
+
+        $stack51 = virtualinvoke first.<org.h2.result.SearchRow: int getColumnCount()>();
+
+        if i >= $stack51 goto label07;
+
+        v = virtualinvoke first.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(i);
+
+        if v == null goto label06;
+
+        if f == false goto label03;
+
+        $stack60 = " AND ";
+
+        goto label04;
+
+     label03:
+        $stack60 = " WHERE ";
+
+     label04:
+        virtualinvoke $stack74.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack60);
+
+        f = 1;
+
+        f#1_2 = 1;
+
+        f = 1;
+
+        $stack55 = this.<org.h2.index.LinkedIndex: org.h2.table.Table table>;
+
+        $stack65 = virtualinvoke $stack55.<org.h2.table.Table: org.h2.table.Column getColumn(int)>(i);
+
+        virtualinvoke this.<org.h2.index.LinkedIndex: void addColumnName(java.lang.StringBuilder,org.h2.table.Column)>($stack74, $stack65);
+
+        $stack56 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v != $stack56 goto label05;
+
+        virtualinvoke $stack74.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" IS NULL");
+
+        goto label06;
+
+     label05:
+        virtualinvoke $stack74.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(">=");
+
+        virtualinvoke this.<org.h2.index.LinkedIndex: void addParameter(java.lang.StringBuilder,org.h2.table.Column)>($stack74, $stack65);
+
+        virtualinvoke $stack70.<java.util.ArrayList: boolean add(java.lang.Object)>(v);
+
+     label06:
+        i = i + 1;
+
+        goto label02;
+
+     label07:
+        i = 0;
+
+     label08:
+        if last == null goto label13;
+
+        $stack18 = virtualinvoke last.<org.h2.result.SearchRow: int getColumnCount()>();
+
+        if i >= $stack18 goto label13;
+
+        v = virtualinvoke last.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(i);
+
+        if v == null goto label12;
+
+        if f#1_2 == false goto label09;
+
+        $stack41 = " AND ";
+
+        goto label10;
+
+     label09:
+        $stack41 = " WHERE ";
+
+     label10:
+        virtualinvoke $stack74.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack41);
+
+        f = 1;
+
+        f#1_2 = 1;
+
+        $stack36 = this.<org.h2.index.LinkedIndex: org.h2.table.Table table>;
+
+        $stack46 = virtualinvoke $stack36.<org.h2.table.Table: org.h2.table.Column getColumn(int)>(i);
+
+        virtualinvoke this.<org.h2.index.LinkedIndex: void addColumnName(java.lang.StringBuilder,org.h2.table.Column)>($stack74, $stack46);
+
+        $stack37 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v != $stack37 goto label11;
+
+        virtualinvoke $stack74.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" IS NULL");
+
+        goto label12;
+
+     label11:
+        virtualinvoke $stack74.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("<=");
+
+        virtualinvoke this.<org.h2.index.LinkedIndex: void addParameter(java.lang.StringBuilder,org.h2.table.Column)>($stack74, $stack46);
+
+        virtualinvoke $stack70.<java.util.ArrayList: boolean add(java.lang.Object)>(v);
+
+     label12:
+        i = i + 1;
+
+        goto label08;
+
+     label13:
+        $stack20 = virtualinvoke $stack74.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label14:
+        $stack15 = this.<org.h2.index.LinkedIndex: org.h2.table.TableLink link>;
+
+        $stack26 = virtualinvoke $stack15.<org.h2.table.TableLink: java.sql.PreparedStatement execute(java.lang.String,java.util.ArrayList,boolean,org.h2.engine.SessionLocal)>($stack20, $stack70, 0, session);
+
+        $stack28 = interfaceinvoke $stack26.<java.sql.PreparedStatement: java.sql.ResultSet getResultSet()>();
+
+        $stack16 = new org.h2.index.LinkedCursor;
+
+        $stack17 = this.<org.h2.index.LinkedIndex: org.h2.table.TableLink link>;
+
+        specialinvoke $stack16.<org.h2.index.LinkedCursor: void <init>(org.h2.table.TableLink,java.sql.ResultSet,org.h2.engine.SessionLocal,java.lang.String,java.sql.PreparedStatement)>($stack17, $stack28, session, $stack20, $stack26);
+
+     label15:
+        return $stack16;
+
+     label16:
+        $stack78 := @caughtexception;
+
+        $stack79 = staticinvoke <org.h2.table.TableLink: org.h2.message.DbException wrapException(java.lang.String,java.lang.Exception)>($stack20, $stack78);
+
+        throw $stack79;
+
+        catch java.lang.Exception from label14 to label15 with label16;
+    }

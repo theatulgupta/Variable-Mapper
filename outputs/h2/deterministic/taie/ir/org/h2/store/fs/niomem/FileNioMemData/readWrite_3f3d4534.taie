@@ -1,0 +1,65 @@
+%ci0 = 0
+if (write == %ci0) goto 5
+%v18 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[3@L345] lock = invokevirtual %v18.writeLock()
+goto 7
+%v19 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[6@L345] lock = invokevirtual %v19.readLock()
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[7@L301] invokeinterface lock.lock()
+%v21 = (long) len
+end = pos + %v21
+%v23 = this.<org.h2.store.fs.niomem.FileNioMemData: long length>
+%v24 = end cmp %v23
+if (%v24 <= %ci0) goto 19
+if (write == %ci0) goto 16
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[14@L307] invokevirtual this.changeLength(end)
+goto 19
+%v25 = this.<org.h2.store.fs.niomem.FileNioMemData: long length>
+%v26 = %v25 - pos
+len = (int) %v26
+if (len <= %ci0) goto 59
+%v28 = (long) len
+%c30 = 65536L
+%c27 = 65535L
+%v29 = pos & %c27
+%v31 = %c30 - %v29
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[25@L313] %v32 = invokestatic java.lang.Math.min(%v28, %v31)
+l = (int) %v32
+%c34 = 16
+%v35 = pos >>> %c34
+page = (int) %v35
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[30@L315] block = invokevirtual this.expandPage(page)
+%c38 = 65535L
+%v39 = pos & %c38
+blockOffset = (int) %v39
+if (write == %ci0) goto 43
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[35@L318] srcTmp = invokevirtual b.slice()
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[36@L319] dstTmp = invokevirtual block.duplicate()
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[37@L320] invokevirtual srcTmp.position(off)
+%v43 = off + l
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[39@L321] invokevirtual srcTmp.limit(%v43)
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[40@L322] invokevirtual dstTmp.position(blockOffset)
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[41@L323] invokevirtual dstTmp.put(srcTmp)
+goto 51
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[43@L326] tmp = invokevirtual block.duplicate()
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[44@L327] invokevirtual tmp.position(blockOffset)
+%v45 = l + blockOffset
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[46@L328] invokevirtual tmp.limit(%v45)
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[47@L329] oldPosition = invokevirtual b.position()
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[48@L330] invokevirtual b.position(off)
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[49@L331] invokevirtual b.put(tmp)
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[50@L333] invokevirtual b.position(oldPosition)
+%v47 = this.<org.h2.store.fs.niomem.FileNioMemData: boolean compress>
+if (%v47 == %ci0) goto 54
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[53@L336] invokevirtual this.addToCompressLaterCache(page)
+off = off + l
+%v48 = (long) l
+pos = pos + %v48
+len = len - l
+goto 19
+%v49 = pos
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[60@L344] invokeinterface lock.unlock()
+return %v49
+catch %v50
+<org.h2.store.fs.niomem.FileNioMemData: long readWrite(long,java.nio.ByteBuffer,int,int,boolean)>[63@L344] invokeinterface lock.unlock()
+throw %v50

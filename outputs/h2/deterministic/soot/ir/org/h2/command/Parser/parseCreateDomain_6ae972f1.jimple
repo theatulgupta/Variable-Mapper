@@ -1,0 +1,143 @@
+    private org.h2.command.ddl.CreateDomain parseCreateDomain()
+    {
+        java.lang.Throwable $stack51;
+        org.h2.command.ddl.AlterDomainAddConstraint $stack20;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema schema, $stack13;
+        org.h2.command.ddl.CreateDomain $stack10;
+        java.lang.String domainName, $stack40, parentDomainName, constraintName;
+        boolean ifNotExists, $stack15, $stack16, $stack17, $stack19, $stack18;
+        org.h2.value.TypeInfo dataType;
+        org.h2.engine.SessionLocal $stack11, $stack21;
+        org.h2.schema.Domain $stack14;
+        org.h2.expression.Expression $stack22, $stack42, $stack45;
+
+        this := @this: org.h2.command.Parser;
+
+        ifNotExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfNotExists()>();
+
+        domainName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        schema = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        $stack10 = new org.h2.command.ddl.CreateDomain;
+
+        $stack11 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack10.<org.h2.command.ddl.CreateDomain: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack11, schema);
+
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void setIfNotExists(boolean)>(ifNotExists);
+
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void setTypeName(java.lang.String)>(domainName);
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(7);
+
+        dataType = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo readIfDataType()>();
+
+        if dataType == null goto label01;
+
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void setDataType(org.h2.value.TypeInfo)>(dataType);
+
+        goto label02;
+
+     label01:
+        parentDomainName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        $stack14 = virtualinvoke $stack13.<org.h2.schema.Schema: org.h2.schema.Domain getDomain(java.lang.String)>(parentDomainName);
+
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void setParentDomain(org.h2.schema.Domain)>($stack14);
+
+     label02:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(25);
+
+        if $stack15 == false goto label03;
+
+        $stack45 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void setDefaultExpression(org.h2.expression.Expression)>($stack45);
+
+     label03:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(60, "UPDATE");
+
+        if $stack16 == false goto label04;
+
+        $stack42 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void setOnUpdateExpression(org.h2.expression.Expression)>($stack42);
+
+     label04:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("SELECTIVITY");
+
+        if $stack17 == false goto label05;
+
+        virtualinvoke this.<org.h2.command.Parser: int readNonNegativeInt()>();
+
+     label05:
+        $stack40 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readCommentIf()>();
+
+        if $stack40 == null goto label06;
+
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void setComment(java.lang.String)>($stack40);
+
+     label06:
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(14);
+
+        if $stack18 == false goto label07;
+
+        constraintName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(13);
+
+        goto label08;
+
+     label07:
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(13);
+
+        if $stack19 == false goto label14;
+
+        constraintName = null;
+
+     label08:
+        $stack20 = new org.h2.command.ddl.AlterDomainAddConstraint;
+
+        $stack21 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack20.<org.h2.command.ddl.AlterDomainAddConstraint: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema,boolean)>($stack21, schema, ifNotExists);
+
+        virtualinvoke $stack20.<org.h2.command.ddl.AlterDomainAddConstraint: void setConstraintName(java.lang.String)>(constraintName);
+
+        virtualinvoke $stack20.<org.h2.command.ddl.AlterDomainAddConstraint: void setDomainName(java.lang.String)>(domainName);
+
+        this.<org.h2.command.Parser: boolean parseDomainConstraint> = 1;
+
+     label09:
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack20.<org.h2.command.ddl.AlterDomainAddConstraint: void setCheckExpression(org.h2.expression.Expression)>($stack22);
+
+     label10:
+        this.<org.h2.command.Parser: boolean parseDomainConstraint> = 0;
+
+        goto label13;
+
+     label11:
+        $stack51 := @caughtexception;
+
+     label12:
+        this.<org.h2.command.Parser: boolean parseDomainConstraint> = 0;
+
+        throw $stack51;
+
+     label13:
+        virtualinvoke $stack10.<org.h2.command.ddl.CreateDomain: void addConstraintCommand(org.h2.command.ddl.AlterDomainAddConstraint)>($stack20);
+
+        goto label06;
+
+     label14:
+        return $stack10;
+
+        catch java.lang.Throwable from label09 to label10 with label11;
+        catch java.lang.Throwable from label11 to label12 with label11;
+    }

@@ -1,0 +1,273 @@
+    protected void updateBestPath(double, com.graphhopper.routing.SPTEntry, int, int, boolean)
+    {
+        com.graphhopper.routing.SPTEntry entry, entryOther, $stack36, $stack37, $stack68, $stack63, $stack45, $stack43;
+        com.graphhopper.util.EdgeExplorer $stack22;
+        byte $stack33, $stack59;
+        boolean $stack18, reverse, $stack35, $stack81, $stack73, $stack23;
+        com.graphhopper.util.EdgeIterator $stack62;
+        com.graphhopper.routing.ch.CHEntry $u1, $u2;
+        com.graphhopper.storage.RoutingCHGraph $stack27, $stack48;
+        java.lang.AssertionError $u0, $u3;
+        int oppositeNode, oppositeEdge, $stack19, edgeId, key, origEdgeId, $stack28, $stack38, $stack39, $stack49, $stack76, traversalId, $stack79, $stack77, $stack20, $stack21, $i0, $i1, $i2, $i3;
+        com.graphhopper.routing.util.TraversalMode $stack24;
+        double $stack29, $stack30, $stack31, $stack32, $stack54, $stack57, $stack58, $stack64, edgeWeight, $stack50;
+        com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD this;
+        com.carrotsearch.hppc.IntObjectMap $stack25;
+        java.lang.Object $stack26;
+
+        this := @this: com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD;
+
+        edgeWeight := @parameter0: double;
+
+        entry := @parameter1: com.graphhopper.routing.SPTEntry;
+
+        origEdgeId := @parameter2: int;
+
+        traversalId := @parameter3: int;
+
+        reverse := @parameter4: boolean;
+
+        $stack18 = <com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: boolean $assertionsDisabled>;
+
+        if $stack18 != 0 goto label01;
+
+        $stack81 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(edgeWeight);
+
+        if $stack81 != 0 goto label01;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>(java.lang.Object)>("edge-based CH does not use pre-calculated edge weight");
+
+        throw $u0;
+
+     label01:
+        if reverse == false goto label02;
+
+        $stack79 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: int 'from'>;
+
+        goto label03;
+
+     label02:
+        $stack79 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: int 'to'>;
+
+     label03:
+        oppositeNode = $stack79;
+
+        if reverse == false goto label04;
+
+        $stack77 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: int fromOutEdge>;
+
+        goto label05;
+
+     label04:
+        $stack77 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: int toInEdge>;
+
+     label05:
+        oppositeEdge = $stack77;
+
+        if reverse == false goto label07;
+
+        $stack76 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: int fromOutEdge>;
+
+        $i0 = (int) -2;
+
+        if $stack76 == $i0 goto label06;
+
+        $stack73 = 1;
+
+        goto label09;
+
+     label06:
+        $stack73 = 0;
+
+        goto label09;
+
+     label07:
+        $stack19 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: int toInEdge>;
+
+        $i1 = (int) -2;
+
+        if $stack19 == $i1 goto label08;
+
+        $stack73 = 1;
+
+        goto label09;
+
+     label08:
+        $stack73 = 0;
+
+     label09:
+        $stack20 = entry.<com.graphhopper.routing.SPTEntry: int adjNode>;
+
+        if $stack20 != oppositeNode goto label15;
+
+        if $stack73 == false goto label10;
+
+        if origEdgeId != oppositeEdge goto label15;
+
+     label10:
+        $stack58 = virtualinvoke entry.<com.graphhopper.routing.SPTEntry: double getWeightOfVisitedPath()>();
+
+        $stack57 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: double bestWeight>;
+
+        $stack59 = $stack58 cmpg $stack57;
+
+        $i2 = (int) $stack59;
+
+        if $i2 >= 0 goto label15;
+
+        if reverse == false goto label11;
+
+        $u1 = new com.graphhopper.routing.ch.CHEntry;
+
+        $stack68 = $u1;
+
+        specialinvoke $u1.<com.graphhopper.routing.ch.CHEntry: void <init>(int,double)>(oppositeNode, 0.0);
+
+        goto label12;
+
+     label11:
+        $stack68 = entry;
+
+     label12:
+        this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.routing.SPTEntry bestFwdEntry> = $stack68;
+
+        if reverse == false goto label13;
+
+        $stack63 = entry;
+
+        goto label14;
+
+     label13:
+        $u2 = new com.graphhopper.routing.ch.CHEntry;
+
+        $stack63 = $u2;
+
+        specialinvoke $u2.<com.graphhopper.routing.ch.CHEntry: void <init>(int,double)>(oppositeNode, 0.0);
+
+     label14:
+        this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.routing.SPTEntry bestBwdEntry> = $stack63;
+
+        $stack64 = virtualinvoke entry.<com.graphhopper.routing.SPTEntry: double getWeightOfVisitedPath()>();
+
+        this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: double bestWeight> = $stack64;
+
+        return;
+
+     label15:
+        $stack22 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.util.EdgeExplorer innerExplorer>;
+
+        $stack21 = entry.<com.graphhopper.routing.SPTEntry: int adjNode>;
+
+        $stack62 = interfaceinvoke $stack22.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>($stack21);
+
+     label16:
+        $stack23 = interfaceinvoke $stack62.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack23 == false goto label26;
+
+        edgeId = interfaceinvoke $stack62.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack24 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.routing.util.TraversalMode traversalMode>;
+
+        key = virtualinvoke $stack24.<com.graphhopper.routing.util.TraversalMode: int createTraversalId(com.graphhopper.util.EdgeIteratorState,boolean)>($stack62, reverse);
+
+        $stack25 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.carrotsearch.hppc.IntObjectMap bestWeightMapOther>;
+
+        $stack26 = interfaceinvoke $stack25.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object get(int)>(key);
+
+        entryOther = (com.graphhopper.routing.SPTEntry) $stack26;
+
+        if entryOther != null goto label17;
+
+        goto label16;
+
+     label17:
+        if reverse == false goto label18;
+
+        $stack48 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.storage.RoutingCHGraph graph>;
+
+        $stack49 = interfaceinvoke $stack62.<com.graphhopper.util.EdgeIterator: int getBaseNode()>();
+
+        $stack50 = interfaceinvoke $stack48.<com.graphhopper.storage.RoutingCHGraph: double getTurnWeight(int,int,int)>(edgeId, $stack49, origEdgeId);
+
+        goto label19;
+
+     label18:
+        $stack27 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.storage.RoutingCHGraph graph>;
+
+        $stack28 = interfaceinvoke $stack62.<com.graphhopper.util.EdgeIterator: int getBaseNode()>();
+
+        $stack50 = interfaceinvoke $stack27.<com.graphhopper.storage.RoutingCHGraph: double getTurnWeight(int,int,int)>(origEdgeId, $stack28, edgeId);
+
+     label19:
+        $stack30 = virtualinvoke entry.<com.graphhopper.routing.SPTEntry: double getWeightOfVisitedPath()>();
+
+        $stack29 = virtualinvoke entryOther.<com.graphhopper.routing.SPTEntry: double getWeightOfVisitedPath()>();
+
+        $stack31 = $stack30 + $stack29;
+
+        $stack54 = $stack31 + $stack50;
+
+        $stack32 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: double bestWeight>;
+
+        $stack33 = $stack54 cmpg $stack32;
+
+        $i3 = (int) $stack33;
+
+        if $i3 >= 0 goto label25;
+
+        if reverse == false goto label20;
+
+        $stack45 = entryOther;
+
+        goto label21;
+
+     label20:
+        $stack45 = entry;
+
+     label21:
+        this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.routing.SPTEntry bestFwdEntry> = $stack45;
+
+        if reverse == false goto label22;
+
+        $stack43 = entry;
+
+        goto label23;
+
+     label22:
+        $stack43 = entryOther;
+
+     label23:
+        this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.routing.SPTEntry bestBwdEntry> = $stack43;
+
+        $stack35 = <com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: boolean $assertionsDisabled>;
+
+        if $stack35 != 0 goto label24;
+
+        $stack36 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.routing.SPTEntry bestFwdEntry>;
+
+        $stack39 = $stack36.<com.graphhopper.routing.SPTEntry: int adjNode>;
+
+        $stack37 = this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: com.graphhopper.routing.SPTEntry bestBwdEntry>;
+
+        $stack38 = $stack37.<com.graphhopper.routing.SPTEntry: int adjNode>;
+
+        if $stack39 == $stack38 goto label24;
+
+        $u3 = new java.lang.AssertionError;
+
+        specialinvoke $u3.<java.lang.AssertionError: void <init>()>();
+
+        throw $u3;
+
+     label24:
+        this.<com.graphhopper.routing.AbstractBidirectionEdgeCHNoSOD: double bestWeight> = $stack54;
+
+     label25:
+        goto label16;
+
+     label26:
+        return;
+    }

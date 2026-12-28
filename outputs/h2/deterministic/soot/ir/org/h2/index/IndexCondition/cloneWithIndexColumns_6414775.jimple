@@ -1,0 +1,218 @@
+    public org.h2.index.IndexCondition cloneWithIndexColumns(org.h2.index.Index)
+    {
+        org.h2.index.Index index;
+        int[] newOrder;
+        boolean $stack13, $stack18, $stack21, $stack22, $stack42;
+        org.h2.table.IndexColumn[] indexColumns;
+        org.h2.expression.ExpressionList valueExpression#10, currentRow#11;
+        java.util.List $stack17;
+        org.h2.table.IndexColumn $stack37, $stack38, $stack47;
+        org.h2.value.ValueRow newRow, currentRow;
+        org.h2.index.IndexCondition this, $u1;
+        java.util.ArrayList $u0;
+        org.h2.table.Column $stack34, $stack39, $stack48, $stack49;
+        int length, $stack15, $stack32, $stack41, i, match, j, $i0;
+        java.lang.String $stack24, $stack25;
+        org.h2.value.Value $stack29;
+        java.util.Iterator j#7;
+        boolean[] matched;
+        java.lang.RuntimeException $stack26, $stack53;
+        java.lang.Object $stack20;
+        java.lang.Class $stack23;
+        org.h2.expression.ValueExpression $stack30, valueExpression;
+        org.h2.expression.Expression expression;
+        org.h2.table.Column[] $stack14, $stack33, $stack40, $stack46, i#4;
+
+        this := @this: org.h2.index.IndexCondition;
+
+        index := @parameter0: org.h2.index.Index;
+
+        $stack13 = virtualinvoke this.<org.h2.index.IndexCondition: boolean isCompoundColumns()>();
+
+        if $stack13 != 0 goto label01;
+
+        $stack53 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>("The cloneWithColumns() method cannot be with a single column.");
+
+        throw $stack53;
+
+     label01:
+        indexColumns = virtualinvoke index.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        length = lengthof indexColumns;
+
+        $stack14 = this.<org.h2.index.IndexCondition: org.h2.table.Column[] columns>;
+
+        $stack15 = lengthof $stack14;
+
+        if length == $stack15 goto label02;
+
+        return null;
+
+     label02:
+        newOrder = newarray (int)[length];
+
+        matched = newarray (boolean)[length];
+
+        i = 0;
+
+     label03:
+        if i >= length goto label12;
+
+        $stack37 = indexColumns[i];
+
+        if $stack37 == null goto label04;
+
+        $stack38 = indexColumns[i];
+
+        $stack39 = $stack38.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        if $stack39 != null goto label05;
+
+     label04:
+        return null;
+
+     label05:
+        $i0 = (int) -1;
+
+        match = $i0;
+
+        j = 0;
+
+     label06:
+        $stack40 = this.<org.h2.index.IndexCondition: org.h2.table.Column[] columns>;
+
+        $stack41 = lengthof $stack40;
+
+        if j >= $stack41 goto label09;
+
+        $stack46 = this.<org.h2.index.IndexCondition: org.h2.table.Column[] columns>;
+
+        $stack49 = $stack46[j];
+
+        $stack47 = indexColumns[i];
+
+        $stack48 = $stack47.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        if $stack49 != $stack48 goto label08;
+
+        if match < 0 goto label07;
+
+        return null;
+
+     label07:
+        match = j;
+
+     label08:
+        j = j + 1;
+
+        goto label06;
+
+     label09:
+        if match < 0 goto label10;
+
+        $stack42 = matched[match];
+
+        if $stack42 == false goto label11;
+
+     label10:
+        return null;
+
+     label11:
+        matched[match] = 1;
+
+        newOrder[match] = i;
+
+        i = i + 1;
+
+        goto label03;
+
+     label12:
+        i#4 = newarray (org.h2.table.Column)[length];
+
+        match = 0;
+
+     label13:
+        if match >= length goto label14;
+
+        $stack33 = this.<org.h2.index.IndexCondition: org.h2.table.Column[] columns>;
+
+        $stack32 = newOrder[match];
+
+        $stack34 = $stack33[$stack32];
+
+        i#4[match] = $stack34;
+
+        match = match + 1;
+
+        goto label13;
+
+     label14:
+        $u0 = new java.util.ArrayList;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>(int)>(length);
+
+        $stack17 = this.<org.h2.index.IndexCondition: java.util.List expressionList>;
+
+        j#7 = interfaceinvoke $stack17.<java.util.List: java.util.Iterator iterator()>();
+
+     label15:
+        $stack18 = interfaceinvoke j#7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack18 == false goto label19;
+
+        $stack20 = interfaceinvoke j#7.<java.util.Iterator: java.lang.Object next()>();
+
+        expression = (org.h2.expression.Expression) $stack20;
+
+        $stack21 = expression instanceof org.h2.expression.ValueExpression;
+
+        if $stack21 == false goto label16;
+
+        valueExpression = (org.h2.expression.ValueExpression) expression;
+
+        $stack29 = virtualinvoke valueExpression.<org.h2.expression.ValueExpression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(null);
+
+        currentRow = (org.h2.value.ValueRow) $stack29;
+
+        newRow = virtualinvoke currentRow.<org.h2.value.ValueRow: org.h2.value.ValueRow cloneWithOrder(int[])>(newOrder);
+
+        $stack30 = staticinvoke <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression get(org.h2.value.Value)>(newRow);
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack30);
+
+        goto label18;
+
+     label16:
+        $stack22 = expression instanceof org.h2.expression.ExpressionList;
+
+        if $stack22 == false goto label17;
+
+        valueExpression#10 = (org.h2.expression.ExpressionList) expression;
+
+        currentRow#11 = virtualinvoke valueExpression#10.<org.h2.expression.ExpressionList: org.h2.expression.ExpressionList cloneWithOrder(int[])>(newOrder);
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>(currentRow#11);
+
+        goto label18;
+
+     label17:
+        $stack23 = virtualinvoke expression.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack24 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack23);
+
+        $stack25 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unexpected expression type: \u0001");
+
+        $stack26 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack25);
+
+        throw $stack26;
+
+     label18:
+        goto label15;
+
+     label19:
+        $u1 = new org.h2.index.IndexCondition;
+
+        specialinvoke $u1.<org.h2.index.IndexCondition: void <init>(int,org.h2.expression.ExpressionColumn,org.h2.table.Column[],org.h2.expression.Expression,java.util.List,org.h2.command.query.Query)>(10, null, i#4, null, $u0, null);
+
+        return $u1;
+    }

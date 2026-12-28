@@ -1,0 +1,60 @@
+< Application, Lorg/h2/util/JSR310Utils, instantToValue(Ljava/time/Instant;)Lorg/h2/value/ValueTimestampTimeZone; >
+CFG:
+BB0[-1..-2]
+    -> BB1
+BB1[0..1]
+    -> BB2
+    -> BB10
+BB2[2..4]
+    -> BB3
+    -> BB10
+BB3[5..8]
+    -> BB4
+    -> BB10
+BB4[9..14]
+    -> BB7
+    -> BB5
+BB5[15..21]
+    -> BB7
+    -> BB6
+BB6[22..25]
+    -> BB7
+BB7[26..38]
+    -> BB8
+    -> BB10
+BB8[39..41]
+    -> BB9
+    -> BB10
+BB9[42..42]
+    -> BB10
+BB10[-1..-2]
+Instructions:
+BB0
+BB1
+1   v4 = invokevirtual < Application, Ljava/time/Instant, getEpochSecond()J > v1 @1 exception:v3(line 287) [1=[instant]]
+BB2
+4   v6 = invokevirtual < Application, Ljava/time/Instant, getNano()I > v1 @6 exception:v5(line 288) [1=[instant]]
+BB3
+8   v8 = binaryop(div) v4 , v7:#86400        (line 289) [4=[epochSecond]]
+BB4
+12   v10 = compare v4,v9:#0 opcode=cmp       (line 291) [4=[epochSecond]]
+14   conditional branch(ge, to iindex=26) v10,v11:#0(line 291)
+BB5
+17   v12 = binaryop(mul) v8 , v7:#86400      (line 291) [8=[absoluteDay]]
+19   v13 = compare v12,v4 opcode=cmp         (line 291) [4=[epochSecond]]
+21   conditional branch(eq, to iindex=26) v13,v11:#0(line 291)
+BB6
+24   v15 = binaryop(sub) v8 , v14:#1         (line 292) [8=[absoluteDay]]
+BB7
+           v16 = phi  v8,v8,v15
+29   v17 = binaryop(mul) v16 , v7:#86400     (line 294) [16=[absoluteDay]]
+30   v18 = binaryop(sub) v4 , v17            (line 294) [4=[epochSecond]]
+32   v20 = binaryop(mul) v18 , v19:#1000000000(line 294)
+34   v21 = conversion(J) v6                  (line 294) [6=[nano]]
+35   v22 = binaryop(add) v20 , v21           (line 294)
+38   v24 = invokestatic < Application, Lorg/h2/util/DateTimeUtils, dateValueFromAbsoluteDay(J)J > v16 @59 exception:v23(line 295) [16=[absoluteDay]]
+BB8
+41   v26 = invokestatic < Application, Lorg/h2/value/ValueTimestampTimeZone, fromDateValueAndNanos(JJI)Lorg/h2/value/ValueTimestampTimeZone; > v24,v22,v11:#0 @65 exception:v25(line 295) [22=[timeNanos]]
+BB9
+42   return v26                              (line 295)
+BB10

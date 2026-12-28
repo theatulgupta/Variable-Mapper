@@ -1,0 +1,44 @@
+%ci0 = 0
+%c8 = org.h2.util.Utils.class
+%c7 = "data.zip"
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[3@L401] in = invokevirtual %c8.getResourceAsStream(%c7)
+if (in != $null) goto 11
+%c11 = org.h2.util.Utils.class
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[6@L403] in#1 = invokevirtual %c11.getResourceAsStream(name)
+if (in#1 != $null) goto 9
+return $null
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[9@L407] %v14 = invokestatic org.h2.util.IOUtils.readBytesAndClose(in#1, %ci0)
+return %v14
+zipIn = new java.util.zip.ZipInputStream
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[12@L410] invokespecial zipIn.<init>(in)
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[13@L412] entry = invokevirtual zipIn.getNextEntry()
+if (entry != $null) goto 16
+goto 32
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[16@L416] entryName = invokevirtual entry.getName()
+%c17 = "/"
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[18@L417] %v18 = invokevirtual entryName.startsWith(%c17)
+if (%v18 != %ci0) goto 21
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[20@L418] entryName = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["/"](entryName)
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[21@L420] %v19 = invokevirtual entryName.equals(name)
+if (%v19 == %ci0) goto 30
+out = new java.io.ByteArrayOutputStream
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[24@L421] invokespecial out.<init>()
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[25@L422] invokestatic org.h2.util.IOUtils.copy(zipIn, out)
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[26@L423] invokevirtual zipIn.closeEntry()
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[27@L424] %v21 = invokevirtual out.toByteArray()
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[28@L428] invokevirtual zipIn.close()
+return %v21
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[30@L426] invokevirtual zipIn.closeEntry()
+goto 13
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[32@L428] invokevirtual zipIn.close()
+goto 40
+catch %v22
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[35@L410] invokevirtual zipIn.close()
+goto 39
+catch %v23
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[38@L410] invokevirtual %v22.addSuppressed(%v23)
+throw %v22
+goto 43
+catch e
+<org.h2.util.Utils: byte[] loadResource(java.lang.String)>[42@L430] invokevirtual e.printStackTrace()
+return $null

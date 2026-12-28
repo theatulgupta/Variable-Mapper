@@ -1,0 +1,143 @@
+    private boolean isRegularOrDirectory(boolean)
+    {
+        java.lang.Throwable $stack26, $stack27;
+        java.util.Enumeration en;
+        int $stack15, $stack16, $stack17;
+        java.util.zip.ZipFile file;
+        java.lang.String n, $stack18, entryName;
+        java.util.zip.ZipEntry entry;
+        boolean $stack8, $stack9, $stack12, $stack13, $stack19, directory, $stack21, $stack23, l7;
+        java.io.IOException $stack25;
+        org.h2.store.fs.zip.FilePathZip this;
+        java.lang.Object $stack11;
+
+        this := @this: org.h2.store.fs.zip.FilePathZip;
+
+        directory := @parameter0: boolean;
+
+     label01:
+        entryName = virtualinvoke this.<org.h2.store.fs.zip.FilePathZip: java.lang.String getEntryName()>();
+
+        $stack8 = virtualinvoke entryName.<java.lang.String: boolean isEmpty()>();
+
+        if $stack8 == false goto label03;
+
+     label02:
+        return directory;
+
+     label03:
+        file = virtualinvoke this.<org.h2.store.fs.zip.FilePathZip: java.util.zip.ZipFile openZipFile()>();
+
+     label04:
+        en = virtualinvoke file.<java.util.zip.ZipFile: java.util.Enumeration entries()>();
+
+     label05:
+        $stack9 = interfaceinvoke en.<java.util.Enumeration: boolean hasMoreElements()>();
+
+        if $stack9 == false goto label14;
+
+        $stack11 = interfaceinvoke en.<java.util.Enumeration: java.lang.Object nextElement()>();
+
+        entry = (java.util.zip.ZipEntry) $stack11;
+
+        n = virtualinvoke entry.<java.util.zip.ZipEntry: java.lang.String getName()>();
+
+        $stack12 = virtualinvoke n.<java.lang.String: boolean equals(java.lang.Object)>(entryName);
+
+        if $stack12 == false goto label10;
+
+        $stack21 = virtualinvoke entry.<java.util.zip.ZipEntry: boolean isDirectory()>();
+
+        if $stack21 != directory goto label06;
+
+        $stack23 = 1;
+
+        goto label07;
+
+     label06:
+        $stack23 = 0;
+
+     label07:
+        l7 = $stack23;
+
+     label08:
+        if file == null goto label09;
+
+        virtualinvoke file.<java.util.zip.ZipFile: void close()>();
+
+     label09:
+        return l7;
+
+     label10:
+        $stack13 = virtualinvoke n.<java.lang.String: boolean startsWith(java.lang.String)>(entryName);
+
+        if $stack13 == false goto label13;
+
+        $stack17 = virtualinvoke n.<java.lang.String: int length()>();
+
+        $stack15 = virtualinvoke entryName.<java.lang.String: int length()>();
+
+        $stack16 = $stack15 + 1;
+
+        if $stack17 != $stack16 goto label13;
+
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(entryName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001/");
+
+        $stack19 = virtualinvoke n.<java.lang.String: boolean equals(java.lang.Object)>($stack18);
+
+        if $stack19 == false goto label13;
+
+     label11:
+        if file == null goto label12;
+
+        virtualinvoke file.<java.util.zip.ZipFile: void close()>();
+
+     label12:
+        return directory;
+
+     label13:
+        goto label05;
+
+     label14:
+        if file == null goto label20;
+
+        virtualinvoke file.<java.util.zip.ZipFile: void close()>();
+
+        goto label20;
+
+     label15:
+        $stack27 := @caughtexception;
+
+        if file == null goto label19;
+
+     label16:
+        virtualinvoke file.<java.util.zip.ZipFile: void close()>();
+
+     label17:
+        goto label19;
+
+     label18:
+        $stack26 := @caughtexception;
+
+        virtualinvoke $stack27.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack26);
+
+     label19:
+        throw $stack27;
+
+     label20:
+        return 0;
+
+     label21:
+        $stack25 := @caughtexception;
+
+        return 0;
+
+        catch java.lang.Throwable from label04 to label08 with label15;
+        catch java.lang.Throwable from label10 to label11 with label15;
+        catch java.lang.Throwable from label13 to label14 with label15;
+        catch java.lang.Throwable from label16 to label17 with label18;
+        catch java.io.IOException from label01 to label02 with label21;
+        catch java.io.IOException from label03 to label09 with label21;
+        catch java.io.IOException from label10 to label12 with label21;
+        catch java.io.IOException from label13 to label20 with label21;
+    }

@@ -1,0 +1,92 @@
+    private void handleOpen(org.apache.qpid.proton.reactor.Reactor, org.apache.qpid.proton.engine.Event)
+    {
+        java.lang.String[] $stack14;
+        org.apache.qpid.proton.reactor.impl.Address $stack22;
+        int $stack20;
+        org.apache.qpid.proton.engine.Connection connection;
+        java.lang.String vhost, $stack23, conAddr;
+        boolean $stack10, $stack13;
+        org.apache.qpid.proton.reactor.impl.IOHandler this;
+        org.apache.qpid.proton.reactor.ReactorOptions $stack12, $stack11;
+        org.apache.qpid.proton.engine.Sasl sasl;
+        org.apache.qpid.proton.engine.Transport $stack18;
+        org.apache.qpid.proton.reactor.Reactor reactor;
+        org.apache.qpid.proton.engine.Event event;
+        org.apache.qpid.proton.engine.EndpointState $stack8, $stack9;
+
+        this := @this: org.apache.qpid.proton.reactor.impl.IOHandler;
+
+        reactor := @parameter0: org.apache.qpid.proton.reactor.Reactor;
+
+        event := @parameter1: org.apache.qpid.proton.engine.Event;
+
+        connection = interfaceinvoke event.<org.apache.qpid.proton.engine.Event: org.apache.qpid.proton.engine.Connection getConnection()>();
+
+        $stack9 = interfaceinvoke connection.<org.apache.qpid.proton.engine.Connection: org.apache.qpid.proton.engine.EndpointState getRemoteState()>();
+
+        $stack8 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState UNINITIALIZED>;
+
+        if $stack9 == $stack8 goto label1;
+
+        return;
+
+     label1:
+        vhost = interfaceinvoke connection.<org.apache.qpid.proton.engine.Connection: java.lang.String getHostname()>();
+
+        if vhost != null goto label3;
+
+        conAddr = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: java.lang.String getConnectionAddress(org.apache.qpid.proton.engine.Connection)>(connection);
+
+        if conAddr == null goto label2;
+
+        $stack22 = new org.apache.qpid.proton.reactor.impl.Address;
+
+        specialinvoke $stack22.<org.apache.qpid.proton.reactor.impl.Address: void <init>(java.lang.String)>(conAddr);
+
+        $stack23 = virtualinvoke $stack22.<org.apache.qpid.proton.reactor.impl.Address: java.lang.String getHost()>();
+
+        interfaceinvoke connection.<org.apache.qpid.proton.engine.Connection: void setHostname(java.lang.String)>($stack23);
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack10 = virtualinvoke vhost.<java.lang.String: boolean isEmpty()>();
+
+        if $stack10 == false goto label4;
+
+        interfaceinvoke connection.<org.apache.qpid.proton.engine.Connection: void setHostname(java.lang.String)>(null);
+
+     label4:
+        $stack18 = staticinvoke <org.apache.qpid.proton.Proton: org.apache.qpid.proton.engine.Transport transport()>();
+
+        $stack11 = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: org.apache.qpid.proton.reactor.ReactorOptions getOptions()>();
+
+        $stack20 = virtualinvoke $stack11.<org.apache.qpid.proton.reactor.ReactorOptions: int getMaxFrameSize()>();
+
+        if $stack20 == false goto label5;
+
+        interfaceinvoke $stack18.<org.apache.qpid.proton.engine.Transport: void setMaxFrameSize(int)>($stack20);
+
+     label5:
+        $stack12 = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: org.apache.qpid.proton.reactor.ReactorOptions getOptions()>();
+
+        $stack13 = virtualinvoke $stack12.<org.apache.qpid.proton.reactor.ReactorOptions: boolean isEnableSaslByDefault()>();
+
+        if $stack13 == false goto label6;
+
+        sasl = interfaceinvoke $stack18.<org.apache.qpid.proton.engine.Transport: org.apache.qpid.proton.engine.Sasl sasl()>();
+
+        interfaceinvoke sasl.<org.apache.qpid.proton.engine.Sasl: void client()>();
+
+        $stack14 = newarray (java.lang.String)[1];
+
+        $stack14[0] = "ANONYMOUS";
+
+        interfaceinvoke sasl.<org.apache.qpid.proton.engine.Sasl: void setMechanisms(java.lang.String[])>($stack14);
+
+     label6:
+        interfaceinvoke $stack18.<org.apache.qpid.proton.engine.Transport: void bind(org.apache.qpid.proton.engine.Connection)>(connection);
+
+        return;
+    }

@@ -1,0 +1,188 @@
+    public long update()
+    {
+        org.h2.message.DbException $stack45, $stack70, $stack73;
+        org.h2.index.Index $stack43, $stack60;
+        org.h2.schema.Schema $stack8, $stack48, $stack52, $stack59;
+        org.h2.engine.Database db;
+        boolean $stack14, $stack18, $stack19, $stack30, $stack44, $stack46, $stack68, $stack71, persistent, $stack16, $stack22;
+        org.h2.table.IndexColumn[] $stack20, $stack24;
+        org.h2.engine.SessionLocal $stack7, $stack10, $stack12, $stack47, $stack51, $stack58, $stack26;
+        org.h2.index.IndexType indexType;
+        int $stack17, $stack29, $stack55, $stack23, $i0, $i1;
+        java.lang.String $stack6, $stack9, $stack15, $stack49, $stack53, $stack57, $stack69, $stack72, $stack25, $stack21;
+        org.h2.table.Table table;
+        org.h2.command.ddl.CreateIndex this;
+        org.h2.engine.User $stack11;
+        org.h2.engine.NullsDistinct $stack28;
+
+        this := @this: org.h2.command.ddl.CreateIndex;
+
+        db = virtualinvoke this.<org.h2.command.ddl.CreateIndex: org.h2.engine.Database getDatabase()>();
+
+        persistent = virtualinvoke db.<org.h2.engine.Database: boolean isPersistent()>();
+
+        $stack8 = virtualinvoke this.<org.h2.command.ddl.CreateIndex: org.h2.schema.Schema getSchema()>();
+
+        $stack7 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.SessionLocal session>;
+
+        $stack6 = this.<org.h2.command.ddl.CreateIndex: java.lang.String tableName>;
+
+        table = virtualinvoke $stack8.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack7, $stack6);
+
+        if table != null goto label02;
+
+        $stack71 = this.<org.h2.command.ddl.CreateIndex: boolean ifTableExists>;
+
+        if $stack71 == false goto label01;
+
+        return 0L;
+
+     label01:
+        $stack72 = this.<org.h2.command.ddl.CreateIndex: java.lang.String tableName>;
+
+        $i0 = (int) 42102;
+
+        $stack73 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, $stack72);
+
+        throw $stack73;
+
+     label02:
+        $stack9 = this.<org.h2.command.ddl.CreateIndex: java.lang.String indexName>;
+
+        if $stack9 == null goto label04;
+
+        $stack59 = virtualinvoke this.<org.h2.command.ddl.CreateIndex: org.h2.schema.Schema getSchema()>();
+
+        $stack58 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.SessionLocal session>;
+
+        $stack57 = this.<org.h2.command.ddl.CreateIndex: java.lang.String indexName>;
+
+        $stack60 = virtualinvoke $stack59.<org.h2.schema.Schema: org.h2.index.Index findIndex(org.h2.engine.SessionLocal,java.lang.String)>($stack58, $stack57);
+
+        if $stack60 == null goto label04;
+
+        $stack68 = this.<org.h2.command.ddl.CreateIndex: boolean ifNotExists>;
+
+        if $stack68 == false goto label03;
+
+        return 0L;
+
+     label03:
+        $stack69 = this.<org.h2.command.ddl.CreateIndex: java.lang.String indexName>;
+
+        $i1 = (int) 42111;
+
+        $stack70 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i1, $stack69);
+
+        throw $stack70;
+
+     label04:
+        $stack10 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.SessionLocal session>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack11.<org.h2.engine.User: void checkTableRight(org.h2.table.Table,int)>(table, 32);
+
+        $stack12 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke table.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>($stack12, 2);
+
+        $stack14 = virtualinvoke table.<org.h2.table.Table: boolean isPersistIndexes()>();
+
+        if $stack14 != 0 goto label05;
+
+        persistent = 0;
+
+     label05:
+        $stack55 = virtualinvoke this.<org.h2.command.ddl.CreateIndex: int getObjectId()>();
+
+        $stack15 = this.<org.h2.command.ddl.CreateIndex: java.lang.String indexName>;
+
+        if $stack15 != null goto label07;
+
+        $stack46 = this.<org.h2.command.ddl.CreateIndex: boolean primaryKey>;
+
+        if $stack46 == false goto label06;
+
+        $stack52 = virtualinvoke table.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack51 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.SessionLocal session>;
+
+        $stack53 = virtualinvoke $stack52.<org.h2.schema.Schema: java.lang.String getUniqueIndexName(org.h2.engine.SessionLocal,org.h2.table.Table,java.lang.String)>($stack51, table, "PRIMARY_KEY_");
+
+        this.<org.h2.command.ddl.CreateIndex: java.lang.String indexName> = $stack53;
+
+        goto label07;
+
+     label06:
+        $stack48 = virtualinvoke table.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack47 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.SessionLocal session>;
+
+        $stack49 = virtualinvoke $stack48.<org.h2.schema.Schema: java.lang.String getUniqueIndexName(org.h2.engine.SessionLocal,org.h2.table.Table,java.lang.String)>($stack47, table, "INDEX_");
+
+        this.<org.h2.command.ddl.CreateIndex: java.lang.String indexName> = $stack49;
+
+     label07:
+        $stack16 = this.<org.h2.command.ddl.CreateIndex: boolean primaryKey>;
+
+        if $stack16 == false goto label09;
+
+        $stack43 = virtualinvoke table.<org.h2.table.Table: org.h2.index.Index findPrimaryKey()>();
+
+        if $stack43 == null goto label08;
+
+        $stack45 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90017);
+
+        throw $stack45;
+
+     label08:
+        $stack44 = this.<org.h2.command.ddl.CreateIndex: boolean hash>;
+
+        indexType = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createPrimaryKey(boolean,boolean)>(persistent, $stack44);
+
+        goto label11;
+
+     label09:
+        $stack17 = this.<org.h2.command.ddl.CreateIndex: int uniqueColumnCount>;
+
+        if $stack17 <= 0 goto label10;
+
+        $stack30 = this.<org.h2.command.ddl.CreateIndex: boolean hash>;
+
+        $stack29 = this.<org.h2.command.ddl.CreateIndex: int uniqueColumnCount>;
+
+        $stack28 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.NullsDistinct nullsDistinct>;
+
+        indexType = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createUnique(boolean,boolean,int,org.h2.engine.NullsDistinct)>(persistent, $stack30, $stack29, $stack28);
+
+        goto label11;
+
+     label10:
+        $stack19 = this.<org.h2.command.ddl.CreateIndex: boolean hash>;
+
+        $stack18 = this.<org.h2.command.ddl.CreateIndex: boolean spatial>;
+
+        indexType = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createNonUnique(boolean,boolean,boolean)>(persistent, $stack19, $stack18);
+
+     label11:
+        $stack20 = this.<org.h2.command.ddl.CreateIndex: org.h2.table.IndexColumn[] indexColumns>;
+
+        staticinvoke <org.h2.table.IndexColumn: void mapColumns(org.h2.table.IndexColumn[],org.h2.table.Table)>($stack20, table);
+
+        $stack26 = this.<org.h2.command.ddl.CreateIndex: org.h2.engine.SessionLocal session>;
+
+        $stack25 = this.<org.h2.command.ddl.CreateIndex: java.lang.String indexName>;
+
+        $stack24 = this.<org.h2.command.ddl.CreateIndex: org.h2.table.IndexColumn[] indexColumns>;
+
+        $stack23 = this.<org.h2.command.ddl.CreateIndex: int uniqueColumnCount>;
+
+        $stack22 = this.<org.h2.command.ddl.CreateIndex: boolean create>;
+
+        $stack21 = this.<org.h2.command.ddl.CreateIndex: java.lang.String comment>;
+
+        virtualinvoke table.<org.h2.table.Table: org.h2.index.Index addIndex(org.h2.engine.SessionLocal,java.lang.String,int,org.h2.table.IndexColumn[],int,org.h2.index.IndexType,boolean,java.lang.String)>($stack26, $stack25, $stack55, $stack24, $stack23, indexType, $stack22, $stack21);
+
+        return 0L;
+    }

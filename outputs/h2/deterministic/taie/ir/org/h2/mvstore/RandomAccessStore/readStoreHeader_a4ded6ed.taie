@@ -1,0 +1,241 @@
+%ci0 = 0
+%ci1 = 1
+%ci6 = 6
+newest = null
+assumeCleanShutdown = %ci1
+validStoreHeader = %ci0
+%v25 = (org.h2.mvstore.SFChunk) $null
+%c24 = 0L
+%c23 = 8192
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[9@L213] fileHeaderBlocks = invokevirtual this.readFully(%v25, %c24, %c23)
+%c27 = 4096
+buff = newarray byte[%c27]
+i = %ci0
+%c29 = 4096
+if (i > %c29) goto 54
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[15@L216] invokevirtual fileHeaderBlocks.get(buff)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[16@L219] m = invokestatic org.h2.mvstore.DataUtils.parseChecksummedMap(buff)
+if (m != $null) goto 20
+assumeCleanShutdown = %ci0
+goto 51
+%c32 = "version"
+%c31 = 0L
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[22@L224] version = invokestatic org.h2.mvstore.DataUtils.readHexLong(m, %c32, %c31)
+if (assumeCleanShutdown == %ci0) goto 30
+if (newest == $null) goto 28
+%v34 = newest.<org.h2.mvstore.SFChunk: long version>
+%v35 = version cmp %v34
+if (%v35 != %ci0) goto 30
+%v36 = %ci1
+goto 31
+%v36 = %ci0
+assumeCleanShutdown = %v36
+if (newest == $null) goto 36
+%v37 = newest.<org.h2.mvstore.SFChunk: long version>
+%v38 = version cmp %v37
+if (%v38 <= %ci0) goto 48
+validStoreHeader = %ci1
+%v39 = this.<org.h2.mvstore.RandomAccessStore: java.util.HashMap storeHeader>
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[38@L230] invokevirtual %v39.putAll(m)
+%c40 = "chunk"
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[40@L231] chunkId = invokestatic org.h2.mvstore.DataUtils.readHexInt(m, %c40, %ci0)
+%c43 = "block"
+%c42 = 2L
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[43@L232] block = invokestatic org.h2.mvstore.DataUtils.readHexLong(m, %c43, %c42)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[44@L233] %v45 = invokevirtual this.readChunkHeaderAndFooter(block, chunkId)
+test = (org.h2.mvstore.SFChunk) %v45
+if (test == $null) goto 48
+newest = test
+goto 51
+catch %v47
+assumeCleanShutdown = %ci0
+%c48 = 4096
+i = i + %c48
+goto 13
+if (validStoreHeader != %ci0) goto 60
+%c51 = "Store header is corrupt: {0}"
+%v50 = newarray java.lang.Object[%ci1]
+%v50[%ci0] = this
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[58@L244] %v52 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c51, %v50)
+throw %v52
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[60@L249] invokevirtual this.processCommonHeaderAttributes()
+if (assumeCleanShutdown == %ci0) goto 66
+if (newest == $null) goto 66
+if (recoveryMode != %ci0) goto 66
+%v53 = %ci1
+goto 67
+%v53 = %ci0
+assumeCleanShutdown#1 = %v53
+if (assumeCleanShutdown#1 == %ci0) goto 77
+%v55 = this.<org.h2.mvstore.RandomAccessStore: java.util.HashMap storeHeader>
+%c54 = "clean"
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[71@L253] %v56 = invokestatic org.h2.mvstore.DataUtils.readHexInt(%v55, %c54, %ci0)
+if (%v56 == %ci0) goto 75
+%v57 = %ci1
+goto 76
+%v57 = %ci0
+assumeCleanShutdown#1 = %v57
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[77@L256] fileSize = invokevirtual this.size()
+%c59 = 4096L
+blocksInStore = fileSize / %c59
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[80@L259] chunkComparator = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "compare" <MethodType: java.util.Comparator ()>[MethodType: int (java.lang.Object,java.lang.Object),MethodHandle[REF_invokeStatic]: <org.h2.mvstore.RandomAccessStore: int lambda$readStoreHeader$0(org.h2.mvstore.SFChunk,org.h2.mvstore.SFChunk)>,MethodType: int (org.h2.mvstore.SFChunk,org.h2.mvstore.SFChunk)]()
+validChunksByLocation = new java.util.HashMap
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[82@L269] invokespecial validChunksByLocation.<init>()
+if (assumeCleanShutdown#1 == %ci0) goto 123
+chunksToVerify = new java.util.PriorityQueue
+%c64 = 20
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[86@L273] %v63 = invokestatic java.util.Collections.reverseOrder(chunkComparator)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[87@L273] invokespecial chunksToVerify.<init>(%c64, %v63)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[88@L275] invokevirtual this.setLastChunk(newest)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[89@L278] %v65 = invokevirtual this.getChunksFromLayoutMap()
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[90@L278] %v66 = invokeinterface %v65.iterator()
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[91@L278] %v67 = invokeinterface %v66.hasNext()
+if (%v67 == %ci0) goto 101
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[93@L278] %v68 = invokeinterface %v66.next()
+c = (org.h2.mvstore.SFChunk) %v68
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[95@L281] invokeinterface chunksToVerify.offer(c)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[96@L282] %v71 = invokeinterface chunksToVerify.size()
+%c70 = 20
+if (%v71 != %c70) goto 100
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[99@L283] invokeinterface chunksToVerify.poll()
+goto 91
+if (assumeCleanShutdown#1 == %ci0) goto 119
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[102@L287] %v72 = invokeinterface chunksToVerify.poll()
+c#1 = (org.h2.mvstore.SFChunk) %v72
+if (c#1 == $null) goto 119
+%v74 = c#1.<org.h2.mvstore.SFChunk: long block>
+%v75 = c#1.<org.h2.mvstore.SFChunk: int id>
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[107@L288] %v76 = invokevirtual this.readChunkHeaderAndFooter(%v74, %v75)
+test#1 = (org.h2.mvstore.SFChunk) %v76
+if (test#1 == $null) goto 112
+%v78 = %ci1
+goto 113
+%v78 = %ci0
+assumeCleanShutdown#1 = %v78
+if (assumeCleanShutdown#1 == %ci0) goto 118
+%v79 = test#1.<org.h2.mvstore.SFChunk: long block>
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[116@L291] %v80 = invokestatic java.lang.Long.valueOf(%v79)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[117@L291] invokeinterface validChunksByLocation.put(%v80, test#1)
+goto 101
+goto 122
+catch %v81
+assumeCleanShutdown#1 = %ci0
+goto 162
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[123@L298] %v82 = invokevirtual this.discoverChunk(blocksInStore)
+tailChunk = (org.h2.mvstore.SFChunk) %v82
+if (tailChunk == $null) goto 135
+blocksInStore = tailChunk.<org.h2.mvstore.SFChunk: long block>
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[127@L301] %v84 = invokestatic java.lang.Long.valueOf(blocksInStore)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[128@L301] invokeinterface validChunksByLocation.put(%v84, tailChunk)
+if (newest == $null) goto 134
+%v85 = tailChunk.<org.h2.mvstore.SFChunk: long version>
+%v86 = newest.<org.h2.mvstore.SFChunk: long version>
+%v87 = %v85 cmp %v86
+if (%v87 <= %ci0) goto 135
+newest = tailChunk
+if (newest == $null) goto 162
+%v88 = newest.<org.h2.mvstore.SFChunk: long block>
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[137@L310] %v89 = invokestatic java.lang.Long.valueOf(%v88)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[138@L310] invokeinterface validChunksByLocation.put(%v89, newest)
+%v91 = newest.<org.h2.mvstore.SFChunk: long next>
+%c90 = 0L
+%v92 = %v91 cmp %c90
+if (%v92 == %ci0) goto 162
+%v93 = newest.<org.h2.mvstore.SFChunk: long next>
+%v94 = %v93 cmp blocksInStore
+if (%v94 < %ci0) goto 147
+goto 162
+%v95 = newest.<org.h2.mvstore.SFChunk: long next>
+%v96 = newest.<org.h2.mvstore.SFChunk: int id>
+%v98 = %v96 + %ci1
+%c97 = 67108863
+%v99 = %v98 & %c97
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[152@L315] %v100 = invokevirtual this.readChunkHeaderAndFooter(%v95, %v99)
+test#2 = (org.h2.mvstore.SFChunk) %v100
+if (test#2 == $null) goto 162
+%v102 = test#2.<org.h2.mvstore.SFChunk: long version>
+%v103 = newest.<org.h2.mvstore.SFChunk: long version>
+%v104 = %v102 cmp %v103
+if (%v104 > %ci0) goto 160
+goto 162
+newest = test#2
+goto 136
+if (assumeCleanShutdown#1 != %ci0) goto 186
+if (recoveryMode != %ci0) goto 168
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[164@L329] %v105 = invokevirtual this.findLastChunkWithCompleteValidChunkSet(chunkComparator, validChunksByLocation, %ci0)
+if (%v105 == %ci0) goto 168
+quickRecovery = %ci1
+goto 169
+quickRecovery = %ci0
+if (quickRecovery != %ci0) goto 186
+block#1 = blocksInStore
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[171@L335] %v107 = invokevirtual this.discoverChunk(block#1)
+tailChunk#1 = (org.h2.mvstore.SFChunk) %v107
+if (tailChunk#1 == $null) goto 178
+block#1 = tailChunk#1.<org.h2.mvstore.SFChunk: long block>
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[175@L337] %v109 = invokestatic java.lang.Long.valueOf(block#1)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[176@L337] invokeinterface validChunksByLocation.put(%v109, tailChunk#1)
+goto 171
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[178@L340] %v110 = invokevirtual this.findLastChunkWithCompleteValidChunkSet(chunkComparator, validChunksByLocation, %ci1)
+if (%v110 != %ci0) goto 186
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[180@L341] %v111 = invokevirtual this.hasPersistentData()
+if (%v111 == %ci0) goto 186
+%c113 = "File is corrupted - unable to recover a valid set of chunks"
+%v112 = newarray java.lang.Object[%ci0]
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[184@L342] %v114 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c113, %v112)
+throw %v114
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[186@L349] invokevirtual this.clear()
+deadChunks = new java.util.ArrayList
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[188@L353] invokespecial deadChunks.<init>()
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[189@L354] %v116 = invokevirtual this.getChunks()
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[190@L354] %v117 = invokeinterface %v116.values()
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[191@L354] %v118 = invokeinterface %v117.iterator()
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[192@L354] %v119 = invokeinterface %v118.hasNext()
+if (%v119 == %ci0) goto 212
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[194@L354] %v120 = invokeinterface %v118.next()
+chunk = (org.h2.mvstore.SFChunk) %v120
+%v123 = chunk.<org.h2.mvstore.SFChunk: long block>
+%c122 = 4096L
+start = %v123 * %c122
+%v126 = chunk.<org.h2.mvstore.SFChunk: int len>
+%c125 = 4096
+length = %v126 * %c125
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[202@L357] %v128 = invokevirtual chunk.isLive()
+if (%v128 == %ci0) goto 210
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[204@L357] %v129 = invokevirtual chunk.isAllocated()
+if (%v129 == %ci0) goto 210
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[206@L357] %v130 = invokevirtual this.isFree(start, length)
+if (%v130 == %ci0) goto 210
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[208@L358] invokevirtual this.markUsed(start, length)
+goto 211
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[210@L365] invokevirtual deadChunks.add(chunk)
+goto 192
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[212@L369] %v131 = invokevirtual deadChunks.iterator()
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[213@L369] %v132 = invokeinterface %v131.hasNext()
+if (%v132 == %ci0) goto 232
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[215@L369] %v133 = invokeinterface %v131.next()
+chunk#1 = (org.h2.mvstore.SFChunk) %v133
+%v136 = chunk#1.<org.h2.mvstore.SFChunk: long block>
+%c135 = 4096L
+start#1 = %v136 * %c135
+%v139 = chunk#1.<org.h2.mvstore.SFChunk: int len>
+%c138 = 4096
+length#1 = %v139 * %c138
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[223@L372] %v141 = invokevirtual chunk#1.isAllocated()
+if (%v141 == %ci0) goto 230
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[225@L372] %v142 = invokevirtual this.isFree(start#1, length#1)
+if (%v142 == %ci0) goto 230
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[227@L376] invokevirtual this.markUsed(start#1, length#1)
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[228@L377] invokevirtual this.registerDeadChunk(chunk#1)
+goto 231
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[230@L380] invokevirtual this.dropDeadChunk(chunk#1)
+goto 213
+%v143 = <org.h2.mvstore.RandomAccessStore: boolean $assertionsDisabled>
+if (%v143 != %ci0) goto 240
+%c144 = "on open"
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[235@L383] %v145 = invokevirtual this.validateFileLength(%c144)
+if (%v145 != %ci0) goto 240
+%v146 = new java.lang.AssertionError
+<org.h2.mvstore.RandomAccessStore: void readStoreHeader(boolean)>[238@L383] invokespecial %v146.<init>()
+throw %v146
+return

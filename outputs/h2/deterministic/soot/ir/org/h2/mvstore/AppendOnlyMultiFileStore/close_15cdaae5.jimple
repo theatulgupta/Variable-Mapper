@@ -1,0 +1,73 @@
+    public void close()
+    {
+        java.lang.Throwable $stack12;
+        java.lang.Object[] $stack14;
+        org.h2.mvstore.AppendOnlyMultiFileStore this;
+        java.lang.Exception $stack13;
+        java.nio.channels.FileLock $stack5, $stack10;
+        org.h2.mvstore.MVStoreException $stack16;
+        java.lang.String $stack15;
+        java.nio.channels.FileChannel $stack3, $stack6;
+        boolean $stack4;
+
+        this := @this: org.h2.mvstore.AppendOnlyMultiFileStore;
+
+     label1:
+        $stack3 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack4 = virtualinvoke $stack3.<java.nio.channels.FileChannel: boolean isOpen()>();
+
+        if $stack4 == false goto label3;
+
+        $stack5 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock>;
+
+        if $stack5 == null goto label2;
+
+        $stack10 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock>;
+
+        virtualinvoke $stack10.<java.nio.channels.FileLock: void release()>();
+
+     label2:
+        $stack6 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        virtualinvoke $stack6.<java.nio.channels.FileChannel: void close()>();
+
+     label3:
+        this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock> = null;
+
+        specialinvoke this.<org.h2.mvstore.FileStore: void close()>();
+
+        goto label7;
+
+     label4:
+        $stack13 := @caughtexception;
+
+        $stack14 = newarray (java.lang.Object)[2];
+
+        $stack15 = virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.lang.String getFileName()>();
+
+        $stack14[0] = $stack15;
+
+        $stack14[1] = $stack13;
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(2, "Closing failed for file {0}", $stack14);
+
+        throw $stack16;
+
+     label5:
+        $stack12 := @caughtexception;
+
+     label6:
+        this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock> = null;
+
+        specialinvoke this.<org.h2.mvstore.FileStore: void close()>();
+
+        throw $stack12;
+
+     label7:
+        return;
+
+        catch java.lang.Exception from label1 to label3 with label4;
+        catch java.lang.Throwable from label1 to label3 with label5;
+        catch java.lang.Throwable from label4 to label6 with label5;
+    }

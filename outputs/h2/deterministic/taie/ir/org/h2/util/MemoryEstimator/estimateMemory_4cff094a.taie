@@ -1,0 +1,76 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci7 = 7
+<org.h2.util.MemoryEstimator: int estimateMemory(java.util.concurrent.atomic.AtomicLong,org.h2.mvstore.type.DataType,java.lang.Object)>[4@L62] statsData = invokevirtual stats.get()
+<org.h2.util.MemoryEstimator: int estimateMemory(java.util.concurrent.atomic.AtomicLong,org.h2.mvstore.type.DataType,java.lang.Object)>[5@L63] counter = invokestatic org.h2.util.MemoryEstimator.getCounter(statsData)
+<org.h2.util.MemoryEstimator: int estimateMemory(java.util.concurrent.atomic.AtomicLong,org.h2.mvstore.type.DataType,java.lang.Object)>[6@L64] skipSum = invokestatic org.h2.util.MemoryEstimator.getSkipSum(statsData)
+%c19 = 16777216L
+initialized = statsData & %c19
+%c20 = 32
+sum = statsData >>> %c20
+mem = %ci0
+cnt = %ci0
+%c22 = 0L
+%v23 = initialized cmp %c22
+if (%v23 == %ci0) goto 19
+%v25 = counter
+counter = counter + %ci-1
+if (%v25 != %ci0) goto 73
+cnt = %ci1
+if (data != $null) goto 23
+%v28 = %ci0
+goto 24
+<org.h2.util.MemoryEstimator: int estimateMemory(java.util.concurrent.atomic.AtomicLong,org.h2.mvstore.type.DataType,java.lang.Object)>[23@L89] %v28 = invokeinterface dataType.getMemory(data)
+mem = %v28
+%v30 = (long) mem
+%c29 = 8
+%v31 = %v30 << %c29
+delta = %v31 - sum
+%c33 = 0L
+%v34 = initialized cmp %c33
+if (%v34 != %ci0) goto 45
+counter = counter + %ci1
+%c35 = 256
+if (counter != %c35) goto 36
+initialized = 16777216L
+%v36 = (long) counter
+%v37 = sum * %v36
+%v38 = %v37 + delta
+%v39 = counter >> %ci1
+%v40 = (long) %v39
+%v41 = %v38 + %v40
+%v42 = (long) counter
+sum = %v41 / %v42
+goto 73
+%c43 = 0L
+%v44 = delta cmp %c43
+if (%v44 < %ci0) goto 50
+absDelta = delta
+goto 51
+absDelta = -delta
+<org.h2.util.MemoryEstimator: int estimateMemory(java.util.concurrent.atomic.AtomicLong,org.h2.mvstore.type.DataType,java.lang.Object)>[51@L80] magnitude = invokestatic org.h2.util.MemoryEstimator.calculateMagnitude(sum, absDelta)
+%v48 = %ci7 - magnitude
+%v50 = delta >> %v48
+%c49 = 1L
+%v51 = %v50 + %c49
+%v52 = %v51 >> %ci1
+sum = sum + %v52
+%v53 = %ci1 << magnitude
+%v55 = %v53 - %ci1
+%c54 = 255
+counter = %v55 & %c54
+%c56 = 8
+%v57 = counter << %c56
+%v58 = %v57 - skipSum
+delta#1 = (long) %v58
+%v61 = (long) skipSum
+%c60 = 128L
+%v63 = delta#1 + %c60
+%c62 = 8
+%v64 = %v63 >> %c62
+%v65 = %v61 + %v64
+skipSum = (int) %v65
+<org.h2.util.MemoryEstimator: int estimateMemory(java.util.concurrent.atomic.AtomicLong,org.h2.mvstore.type.DataType,java.lang.Object)>[73@L88] updatedStatsData = invokestatic org.h2.util.MemoryEstimator.updateStatsData(stats, statsData, counter, skipSum, initialized, sum, cnt, mem)
+<org.h2.util.MemoryEstimator: int estimateMemory(java.util.concurrent.atomic.AtomicLong,org.h2.mvstore.type.DataType,java.lang.Object)>[74@L89] %v67 = invokestatic org.h2.util.MemoryEstimator.getAverage(updatedStatsData)
+return %v67

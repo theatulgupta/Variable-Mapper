@@ -1,0 +1,123 @@
+    private boolean put(java.io.ByteArrayOutputStream, java.io.InputStream, int) throws java.io.IOException
+    {
+        byte[] $stack24, id2#4;
+        java.io.ByteArrayOutputStream id, $stack27, id2;
+        long $stack12;
+        java.util.concurrent.atomic.AtomicReference $stack8, $stack17;
+        int level, $stack10, $stack11, $stack19, $stack21, $stack28, $stack29, $stack30, $stack31;
+        boolean eof_2, $stack37, $stack14;
+        org.h2.mvstore.StreamStore this;
+        java.lang.Object $stack9;
+        java.io.InputStream in;
+
+        this := @this: org.h2.mvstore.StreamStore;
+
+        id := @parameter0: java.io.ByteArrayOutputStream;
+
+        in := @parameter1: java.io.InputStream;
+
+        level := @parameter2: int;
+
+        if level <= 0 goto label04;
+
+        $stack27 = new java.io.ByteArrayOutputStream;
+
+        specialinvoke $stack27.<java.io.ByteArrayOutputStream: void <init>()>();
+
+     label01:
+        $stack28 = level - 1;
+
+        $stack37 = virtualinvoke this.<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>($stack27, in, $stack28);
+
+        $stack31 = virtualinvoke $stack27.<java.io.ByteArrayOutputStream: int size()>();
+
+        $stack29 = this.<org.h2.mvstore.StreamStore: int maxBlockSize>;
+
+        $stack30 = $stack29 / 2;
+
+        if $stack31 <= $stack30 goto label02;
+
+        id2 = virtualinvoke this.<org.h2.mvstore.StreamStore: java.io.ByteArrayOutputStream putIndirectId(java.io.ByteArrayOutputStream)>($stack27);
+
+        virtualinvoke id2.<java.io.ByteArrayOutputStream: void writeTo(java.io.OutputStream)>(id);
+
+        return $stack37;
+
+     label02:
+        if $stack37 == false goto label03;
+
+        virtualinvoke $stack27.<java.io.ByteArrayOutputStream: void writeTo(java.io.OutputStream)>(id);
+
+        return 1;
+
+     label03:
+        goto label01;
+
+     label04:
+        $stack8 = this.<org.h2.mvstore.StreamStore: java.util.concurrent.atomic.AtomicReference nextBuffer>;
+
+        $stack9 = virtualinvoke $stack8.<java.util.concurrent.atomic.AtomicReference: java.lang.Object getAndSet(java.lang.Object)>(null);
+
+        id2#4 = (byte[]) $stack9;
+
+        if id2#4 != null goto label05;
+
+        $stack21 = this.<org.h2.mvstore.StreamStore: int maxBlockSize>;
+
+        id2#4 = newarray (byte)[$stack21];
+
+     label05:
+        $stack24 = staticinvoke <org.h2.mvstore.StreamStore: byte[] read(java.io.InputStream,byte[])>(in, id2#4);
+
+        if $stack24 == id2#4 goto label06;
+
+        $stack17 = this.<org.h2.mvstore.StreamStore: java.util.concurrent.atomic.AtomicReference nextBuffer>;
+
+        virtualinvoke $stack17.<java.util.concurrent.atomic.AtomicReference: void set(java.lang.Object)>(id2#4);
+
+     label06:
+        $stack19 = lengthof $stack24;
+
+        if $stack19 != 0 goto label07;
+
+        return 1;
+
+     label07:
+        $stack10 = this.<org.h2.mvstore.StreamStore: int maxBlockSize>;
+
+        if $stack19 >= $stack10 goto label08;
+
+        $stack14 = 1;
+
+        goto label09;
+
+     label08:
+        $stack14 = 0;
+
+     label09:
+        eof_2 = $stack14;
+
+        $stack11 = this.<org.h2.mvstore.StreamStore: int minBlockSize>;
+
+        if $stack19 >= $stack11 goto label10;
+
+        virtualinvoke id.<java.io.ByteArrayOutputStream: void write(int)>(0);
+
+        staticinvoke <org.h2.mvstore.DataUtils: void writeVarInt(java.io.OutputStream,int)>(id, $stack19);
+
+        virtualinvoke id.<java.io.ByteArrayOutputStream: void write(byte[])>($stack24);
+
+        goto label11;
+
+     label10:
+        virtualinvoke id.<java.io.ByteArrayOutputStream: void write(int)>(1);
+
+        staticinvoke <org.h2.mvstore.DataUtils: void writeVarInt(java.io.OutputStream,int)>(id, $stack19);
+
+        $stack12 = virtualinvoke this.<org.h2.mvstore.StreamStore: long writeBlock(byte[])>($stack24);
+
+        staticinvoke <org.h2.mvstore.DataUtils: void writeVarLong(java.io.OutputStream,long)>(id, $stack12);
+
+     label11:
+        return eof_2;
+    }

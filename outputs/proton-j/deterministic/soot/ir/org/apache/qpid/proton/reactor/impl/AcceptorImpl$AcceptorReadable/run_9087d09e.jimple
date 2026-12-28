@@ -1,0 +1,145 @@
+    public void run(org.apache.qpid.proton.reactor.Selectable)
+    {
+        java.net.Socket $stack19;
+        java.net.SocketAddress $stack15;
+        org.apache.qpid.proton.reactor.impl.AcceptorImpl$AcceptorReadable this;
+        org.apache.qpid.proton.engine.Sasl$SaslOutcome $stack22;
+        org.apache.qpid.proton.reactor.impl.ReactorInternalException $stack49;
+        java.lang.String[] $stack21;
+        org.apache.qpid.proton.reactor.impl.Address $stack29;
+        org.apache.qpid.proton.engine.Handler handler;
+        org.apache.qpid.proton.reactor.impl.SelectableImpl $stack52;
+        java.nio.channels.SocketChannel socketChannel;
+        int $stack31, $stack35;
+        org.apache.qpid.proton.engine.Connection $stack39;
+        java.lang.String $stack30, $stack32;
+        boolean $stack18;
+        org.apache.qpid.proton.reactor.ReactorOptions $stack16, $stack17;
+        java.io.IOException $stack50;
+        org.apache.qpid.proton.engine.Sasl sasl;
+        java.net.InetSocketAddress $stack47;
+        java.nio.channels.ServerSocketChannel $stack12;
+        org.apache.qpid.proton.engine.Transport $stack33;
+        org.apache.qpid.proton.reactor.Reactor reactor;
+        java.nio.channels.SelectableChannel $stack11;
+        org.apache.qpid.proton.reactor.Selectable selectable;
+        org.apache.qpid.proton.reactor.impl.AcceptorImpl $stack13, $stack14, $stack51;
+        org.apache.qpid.proton.engine.Record $stack41;
+
+        this := @this: org.apache.qpid.proton.reactor.impl.AcceptorImpl$AcceptorReadable;
+
+        selectable := @parameter0: org.apache.qpid.proton.reactor.Selectable;
+
+        reactor = interfaceinvoke selectable.<org.apache.qpid.proton.reactor.Selectable: org.apache.qpid.proton.reactor.Reactor getReactor()>();
+
+     label1:
+        $stack11 = interfaceinvoke selectable.<org.apache.qpid.proton.reactor.Selectable: java.nio.channels.SelectableChannel getChannel()>();
+
+        $stack12 = (java.nio.channels.ServerSocketChannel) $stack11;
+
+        socketChannel = virtualinvoke $stack12.<java.nio.channels.ServerSocketChannel: java.nio.channels.SocketChannel accept()>();
+
+        if socketChannel != null goto label2;
+
+        $stack49 = new org.apache.qpid.proton.reactor.impl.ReactorInternalException;
+
+        specialinvoke $stack49.<org.apache.qpid.proton.reactor.impl.ReactorInternalException: void <init>(java.lang.String)>("Selectable readable, but no socket to accept");
+
+        throw $stack49;
+
+     label2:
+        $stack13 = this.<org.apache.qpid.proton.reactor.impl.AcceptorImpl$AcceptorReadable: org.apache.qpid.proton.reactor.impl.AcceptorImpl this$0>;
+
+        handler = staticinvoke <org.apache.qpid.proton.engine.BaseHandler: org.apache.qpid.proton.engine.Handler getHandler(org.apache.qpid.proton.engine.Extendable)>($stack13);
+
+        if handler != null goto label3;
+
+        handler = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: org.apache.qpid.proton.engine.Handler getHandler()>();
+
+     label3:
+        $stack39 = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: org.apache.qpid.proton.engine.Connection connection(org.apache.qpid.proton.engine.Handler)>(handler);
+
+        $stack41 = interfaceinvoke $stack39.<org.apache.qpid.proton.engine.Connection: org.apache.qpid.proton.engine.Record attachments()>();
+
+        $stack14 = this.<org.apache.qpid.proton.reactor.impl.AcceptorImpl$AcceptorReadable: org.apache.qpid.proton.reactor.impl.AcceptorImpl this$0>;
+
+        interfaceinvoke $stack41.<org.apache.qpid.proton.engine.Record: void set(java.lang.Object,java.lang.Class,java.lang.Object)>("pn_reactor_connection_acceptor", class "Lorg/apache/qpid/proton/reactor/Acceptor;", $stack14);
+
+        $stack15 = virtualinvoke socketChannel.<java.nio.channels.SocketChannel: java.net.SocketAddress getRemoteAddress()>();
+
+        $stack47 = (java.net.InetSocketAddress) $stack15;
+
+        if $stack47 == null goto label4;
+
+        $stack29 = new org.apache.qpid.proton.reactor.impl.Address;
+
+        specialinvoke $stack29.<org.apache.qpid.proton.reactor.impl.Address: void <init>()>();
+
+        $stack30 = virtualinvoke $stack47.<java.net.InetSocketAddress: java.lang.String getHostString()>();
+
+        virtualinvoke $stack29.<org.apache.qpid.proton.reactor.impl.Address: void setHost(java.lang.String)>($stack30);
+
+        $stack31 = virtualinvoke $stack47.<java.net.InetSocketAddress: int getPort()>();
+
+        $stack32 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack31);
+
+        virtualinvoke $stack29.<org.apache.qpid.proton.reactor.impl.Address: void setPort(java.lang.String)>($stack32);
+
+        interfaceinvoke $stack41.<org.apache.qpid.proton.engine.Record: void set(java.lang.Object,java.lang.Class,java.lang.Object)>("pn_reactor_connection_peer_address", class "Lorg/apache/qpid/proton/reactor/impl/Address;", $stack29);
+
+     label4:
+        $stack33 = staticinvoke <org.apache.qpid.proton.Proton: org.apache.qpid.proton.engine.Transport transport()>();
+
+        $stack16 = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: org.apache.qpid.proton.reactor.ReactorOptions getOptions()>();
+
+        $stack35 = virtualinvoke $stack16.<org.apache.qpid.proton.reactor.ReactorOptions: int getMaxFrameSize()>();
+
+        if $stack35 == false goto label5;
+
+        interfaceinvoke $stack33.<org.apache.qpid.proton.engine.Transport: void setMaxFrameSize(int)>($stack35);
+
+     label5:
+        $stack17 = interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: org.apache.qpid.proton.reactor.ReactorOptions getOptions()>();
+
+        $stack18 = virtualinvoke $stack17.<org.apache.qpid.proton.reactor.ReactorOptions: boolean isEnableSaslByDefault()>();
+
+        if $stack18 == false goto label6;
+
+        sasl = interfaceinvoke $stack33.<org.apache.qpid.proton.engine.Transport: org.apache.qpid.proton.engine.Sasl sasl()>();
+
+        interfaceinvoke sasl.<org.apache.qpid.proton.engine.Sasl: void server()>();
+
+        $stack21 = newarray (java.lang.String)[1];
+
+        $stack21[0] = "ANONYMOUS";
+
+        interfaceinvoke sasl.<org.apache.qpid.proton.engine.Sasl: void setMechanisms(java.lang.String[])>($stack21);
+
+        $stack22 = <org.apache.qpid.proton.engine.Sasl$SaslOutcome: org.apache.qpid.proton.engine.Sasl$SaslOutcome PN_SASL_OK>;
+
+        interfaceinvoke sasl.<org.apache.qpid.proton.engine.Sasl: void done(org.apache.qpid.proton.engine.Sasl$SaslOutcome)>($stack22);
+
+     label6:
+        interfaceinvoke $stack33.<org.apache.qpid.proton.engine.Transport: void bind(org.apache.qpid.proton.engine.Connection)>($stack39);
+
+        $stack19 = virtualinvoke socketChannel.<java.nio.channels.SocketChannel: java.net.Socket socket()>();
+
+        staticinvoke <org.apache.qpid.proton.reactor.impl.IOHandler: org.apache.qpid.proton.reactor.Selectable selectableTransport(org.apache.qpid.proton.reactor.Reactor,java.net.Socket,org.apache.qpid.proton.engine.Transport)>(reactor, $stack19, $stack33);
+
+     label7:
+        goto label9;
+
+     label8:
+        $stack50 := @caughtexception;
+
+        $stack51 = this.<org.apache.qpid.proton.reactor.impl.AcceptorImpl$AcceptorReadable: org.apache.qpid.proton.reactor.impl.AcceptorImpl this$0>;
+
+        $stack52 = staticinvoke <org.apache.qpid.proton.reactor.impl.AcceptorImpl: org.apache.qpid.proton.reactor.impl.SelectableImpl access$000(org.apache.qpid.proton.reactor.impl.AcceptorImpl)>($stack51);
+
+        virtualinvoke $stack52.<org.apache.qpid.proton.reactor.impl.SelectableImpl: void error()>();
+
+     label9:
+        return;
+
+        catch java.io.IOException from label1 to label7 with label8;
+    }

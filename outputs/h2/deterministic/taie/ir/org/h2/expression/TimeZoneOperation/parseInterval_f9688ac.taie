@@ -1,0 +1,34 @@
+%ci0 = 0
+%v7 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTERVAL_HOUR_TO_SECOND>
+<org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>[2@L114] %v8 = invokevirtual interval.convertTo(%v7)
+i = (org.h2.value.ValueInterval) %v8
+<org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>[4@L115] h = invokevirtual i.getLeading()
+<org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>[5@L115] seconds = invokevirtual i.getRemaining()
+%c12 = 18L
+%v13 = h cmp %c12
+if (%v13 > %ci0) goto 20
+%c15 = 18L
+%v16 = h cmp %c15
+if (%v16 != %ci0) goto 15
+%c17 = 0L
+%v18 = seconds cmp %c17
+if (%v18 != %ci0) goto 20
+%c19 = 1000000000L
+%v21 = seconds % %c19
+%c20 = 0L
+%v22 = %v21 cmp %c20
+if (%v22 == %ci0) goto 24
+%c30 = "time zone"
+<org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>[21@L117] %v29 = invokevirtual i.getTraceSQL()
+<org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>[22@L117] %v31 = invokestatic org.h2.message.DbException.getInvalidValueException(%c30, %v29)
+throw %v31
+%c23 = 3600L
+%v25 = h * %c23
+%c24 = 1000000000L
+%v26 = seconds / %c24
+%v27 = %v25 + %v26
+newOffset = (int) %v27
+<org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>[30@L120] %v28 = invokevirtual i.isNegative()
+if (%v28 == %ci0) goto 33
+newOffset = -newOffset
+return newOffset

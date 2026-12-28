@@ -1,0 +1,105 @@
+    void readMemory(java.text.CharacterIterator) throws java.io.IOException
+    {
+        edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyState $stack32;
+        long $stack17, $stack26;
+        edu.ucla.cs.compilers.avrora.avrora.monitors.GDBServer$GDBMonitor this;
+        short $stack16, $stack25, $s0, $s1;
+        byte value;
+        java.lang.StringBuffer $u0;
+        int $stack12, $stack13, $stack15, $stack24, addr, length, cntr;
+        java.lang.String $stack14, $stack18, $stack27;
+        boolean $stack8;
+        java.text.CharacterIterator i;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulator $stack9;
+        edu.ucla.cs.compilers.avrora.avrora.sim.State $stack10;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.monitors.GDBServer$GDBMonitor;
+
+        i := @parameter0: java.text.CharacterIterator;
+
+        addr = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: int readHexValue(java.text.CharacterIterator,int)>(i, 8);
+
+        length = 1;
+
+        $stack8 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: boolean peekAndEat(java.text.CharacterIterator,char)>(i, 44);
+
+        if $stack8 == false goto label1;
+
+        length = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: int readHexValue(java.text.CharacterIterator,int)>(i, 8);
+
+     label1:
+        $stack9 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.GDBServer$GDBMonitor: edu.ucla.cs.compilers.avrora.avrora.sim.Simulator simulator>;
+
+        $stack10 = virtualinvoke $stack9.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulator: edu.ucla.cs.compilers.avrora.avrora.sim.State getState()>();
+
+        $stack32 = (edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyState) $stack10;
+
+        $u0 = new java.lang.StringBuffer;
+
+        $stack12 = length * 2;
+
+        specialinvoke $u0.<java.lang.StringBuffer: void <init>(int)>($stack12);
+
+        $stack13 = addr & 15728640;
+
+        if $stack13 != 8388608 goto label4;
+
+        addr = addr & -15728641;
+
+        cntr = 0;
+
+     label2:
+        if cntr >= length goto label3;
+
+        $stack24 = addr + cntr;
+
+        value = interfaceinvoke $stack32.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyState: byte getDataByte(int)>($stack24);
+
+        $s0 = (short) value;
+
+        $stack25 = $s0 & 255;
+
+        $stack26 = (long) $stack25;
+
+        $stack27 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String toLowHex(long,int)>($stack26, 2);
+
+        virtualinvoke $u0.<java.lang.StringBuffer: java.lang.StringBuffer append(java.lang.String)>($stack27);
+
+        cntr = cntr + 1;
+
+        goto label2;
+
+     label3:
+        goto label6;
+
+     label4:
+        cntr = 0;
+
+     label5:
+        if cntr >= length goto label6;
+
+        $stack15 = addr + cntr;
+
+        value = interfaceinvoke $stack32.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyState: byte getProgramByte(int)>($stack15);
+
+        $s1 = (short) value;
+
+        $stack16 = $s1 & 255;
+
+        $stack17 = (long) $stack16;
+
+        $stack18 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String toLowHex(long,int)>($stack17, 2);
+
+        virtualinvoke $u0.<java.lang.StringBuffer: java.lang.StringBuffer append(java.lang.String)>($stack18);
+
+        cntr = cntr + 1;
+
+        goto label5;
+
+     label6:
+        $stack14 = virtualinvoke $u0.<java.lang.StringBuffer: java.lang.String toString()>();
+
+        virtualinvoke this.<edu.ucla.cs.compilers.avrora.avrora.monitors.GDBServer$GDBMonitor: void sendPacketOK(java.lang.String)>($stack14);
+
+        return;
+    }

@@ -1,0 +1,64 @@
+%ci0 = 0
+%ci3 = 3
+%ci4 = 4
+%v8 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>
+if (%v8 != %ci0) goto 14
+%v10 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[6@L726] %v11 = invokevirtual %v10.get()
+%v12 = (org.h2.mvstore.tx.VersionedBitSet) %v11
+%v13 = t.<org.h2.mvstore.tx.Transaction: int transactionId>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[9@L726] %v14 = invokevirtual %v12.get(%v13)
+if (%v14 == %ci0) goto 14
+%v15 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[12@L726] invokespecial %v15.<init>()
+throw %v15
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[14@L727] invokevirtual t.closeIt()
+txId = t.<org.h2.mvstore.tx.Transaction: int transactionId>
+%v18 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReferenceArray transactions>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[17@L729] invokevirtual %v18.set(txId, $null)
+%v19 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[19@L733] %v20 = invokevirtual %v19.get()
+original = (org.h2.mvstore.tx.VersionedBitSet) %v20
+%v22 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>
+if (%v22 != %ci0) goto 28
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[23@L734] %v23 = invokevirtual original.get(txId)
+if (%v23 != %ci0) goto 28
+%v24 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[26@L734] invokespecial %v24.<init>()
+throw %v24
+clone = new org.h2.mvstore.tx.VersionedBitSet
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[29@L735] invokespecial clone.<init>(original, txId)
+%v26 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[31@L736] success = invokevirtual %v26.compareAndSet(original, clone)
+if (success == %ci0) goto 18
+if (hasChanges == %ci0) goto 63
+wasStored = t.<org.h2.mvstore.tx.Transaction: boolean wasStored>
+if (wasStored == %ci0) goto 42
+%v29 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap preparedTransactions>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[37@L741] %v30 = invokevirtual %v29.isClosed()
+if (%v30 != %ci0) goto 42
+%v31 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap preparedTransactions>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[40@L742] %v32 = invokestatic java.lang.Integer.valueOf(txId)
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[41@L742] invokevirtual %v31.remove(%v32)
+%v33 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[43@L745] %v34 = invokevirtual %v33.isVersioningRequired()
+if (%v34 == %ci0) goto 63
+if (wasStored != %ci0) goto 49
+%v35 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[47@L746] %v36 = invokevirtual %v35.getAutoCommitDelay()
+if (%v36 != %ci0) goto 52
+%v47 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[50@L747] invokevirtual %v47.commit()
+goto 63
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[52@L749] %v37 = invokevirtual this.isUndoEmpty()
+if (%v37 == %ci0) goto 63
+%v38 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[55@L753] unsaved = invokevirtual %v38.getUnsavedMemory()
+%v40 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[57@L754] max = invokevirtual %v40.getAutoCommitMemory()
+%v44 = unsaved * %ci4
+%v45 = max * %ci3
+if (%v44 <= %v45) goto 63
+%v46 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.tx.TransactionStore: void endTransaction(org.h2.mvstore.tx.Transaction,boolean)>[62@L757] invokevirtual %v46.tryCommit()
+return

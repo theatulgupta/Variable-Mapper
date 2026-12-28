@@ -1,0 +1,107 @@
+    void checkReadable() throws java.sql.SQLException, java.io.IOException
+    {
+        javax.xml.transform.dom.DOMSource $stack14;
+        javax.xml.transform.Transformer transformer;
+        org.h2.jdbc.JdbcSQLXML this;
+        javax.xml.transform.stream.StreamResult $stack16;
+        org.h2.message.DbException $stack11;
+        java.sql.SQLException $stack22;
+        org.h2.jdbc.JdbcLob$State $stack7, $stack8;
+        org.w3c.dom.Node node;
+        org.h2.jdbc.JdbcConnection $stack18;
+        java.lang.String $stack19;
+        org.h2.value.Value $stack20;
+        java.io.StringWriter $stack15;
+        java.lang.Exception $stack21;
+        java.io.StringReader $stack17;
+        java.io.Closeable $stack10, $stack12;
+        javax.xml.transform.TransformerFactory factory;
+        javax.xml.transform.dom.DOMResult $stack9, $stack13;
+
+        this := @this: org.h2.jdbc.JdbcSQLXML;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcSQLXML: void checkClosed()>();
+
+        $stack8 = this.<org.h2.jdbc.JdbcSQLXML: org.h2.jdbc.JdbcLob$State state>;
+
+        $stack7 = <org.h2.jdbc.JdbcLob$State: org.h2.jdbc.JdbcLob$State SET_CALLED>;
+
+        if $stack8 != $stack7 goto label7;
+
+        $stack9 = this.<org.h2.jdbc.JdbcSQLXML: javax.xml.transform.dom.DOMResult domResult>;
+
+        if $stack9 == null goto label5;
+
+        $stack13 = this.<org.h2.jdbc.JdbcSQLXML: javax.xml.transform.dom.DOMResult domResult>;
+
+        node = virtualinvoke $stack13.<javax.xml.transform.dom.DOMResult: org.w3c.dom.Node getNode()>();
+
+        this.<org.h2.jdbc.JdbcSQLXML: javax.xml.transform.dom.DOMResult domResult> = null;
+
+        factory = staticinvoke <javax.xml.transform.TransformerFactory: javax.xml.transform.TransformerFactory newInstance()>();
+
+     label1:
+        transformer = virtualinvoke factory.<javax.xml.transform.TransformerFactory: javax.xml.transform.Transformer newTransformer()>();
+
+        $stack14 = new javax.xml.transform.dom.DOMSource;
+
+        specialinvoke $stack14.<javax.xml.transform.dom.DOMSource: void <init>(org.w3c.dom.Node)>(node);
+
+        $stack15 = new java.io.StringWriter;
+
+        specialinvoke $stack15.<java.io.StringWriter: void <init>()>();
+
+        $stack16 = new javax.xml.transform.stream.StreamResult;
+
+        specialinvoke $stack16.<javax.xml.transform.stream.StreamResult: void <init>(java.io.Writer)>($stack15);
+
+        virtualinvoke transformer.<javax.xml.transform.Transformer: void transform(javax.xml.transform.Source,javax.xml.transform.Result)>($stack14, $stack16);
+
+        $stack18 = this.<org.h2.jdbc.JdbcSQLXML: org.h2.jdbc.JdbcConnection conn>;
+
+        $stack17 = new java.io.StringReader;
+
+        $stack19 = virtualinvoke $stack15.<java.io.StringWriter: java.lang.String toString()>();
+
+        specialinvoke $stack17.<java.io.StringReader: void <init>(java.lang.String)>($stack19);
+
+        $stack20 = virtualinvoke $stack18.<org.h2.jdbc.JdbcConnection: org.h2.value.Value createClob(java.io.Reader,long)>($stack17, -1L);
+
+        virtualinvoke this.<org.h2.jdbc.JdbcSQLXML: void completeWrite(org.h2.value.Value)>($stack20);
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack21 := @caughtexception;
+
+        $stack22 = virtualinvoke this.<org.h2.jdbc.JdbcSQLXML: java.sql.SQLException logAndConvert(java.lang.Throwable)>($stack21);
+
+        throw $stack22;
+
+     label4:
+        return;
+
+     label5:
+        $stack10 = this.<org.h2.jdbc.JdbcSQLXML: java.io.Closeable closable>;
+
+        if $stack10 == null goto label6;
+
+        $stack12 = this.<org.h2.jdbc.JdbcSQLXML: java.io.Closeable closable>;
+
+        interfaceinvoke $stack12.<java.io.Closeable: void close()>();
+
+        this.<org.h2.jdbc.JdbcSQLXML: java.io.Closeable closable> = null;
+
+        return;
+
+     label6:
+        $stack11 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>("Stream setter is not yet closed.");
+
+        throw $stack11;
+
+     label7:
+        return;
+
+        catch java.lang.Exception from label1 to label2 with label3;
+    }

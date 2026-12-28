@@ -1,0 +1,178 @@
+    void insert(java.lang.Object[], boolean) throws java.sql.SQLException
+    {
+        org.apache.lucene.document.FieldType $stack15, $stack18, $stack43, $stack28;
+        org.apache.lucene.index.IndexableField $r1, $r3, $r5, $r7;
+        org.apache.lucene.document.Document $u0;
+        int[] $stack21, $stack36, $stack38;
+        org.h2.fulltext.FullTextLucene$FullTextTrigger this;
+        boolean $stack22, commitIndex, $stack41;
+        org.h2.fulltext.FullTextLucene$IndexAccess $stack25;
+        org.apache.lucene.index.IndexWriter $stack26;
+        java.lang.StringBuilder $u3;
+        java.lang.Object[] row;
+        long time;
+        java.lang.String[] $stack37;
+        org.apache.lucene.document.DateTools$Resolution $stack17;
+        java.lang.Iterable $r8;
+        java.sql.SQLException $stack55;
+        org.apache.lucene.index.IndexableFieldType $r0, $r2, $r4, $r6;
+        int index, $stack39, i, length;
+        java.lang.String query, $stack19, $stack24, data, columnName;
+        java.io.IOException $stack54;
+        org.apache.lucene.document.Field $u1, $u2, $u4, $u5;
+        java.lang.Object $stack40;
+
+        this := @this: org.h2.fulltext.FullTextLucene$FullTextTrigger;
+
+        row := @parameter0: java.lang.Object[];
+
+        commitIndex := @parameter1: boolean;
+
+        query = virtualinvoke this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: java.lang.String getQuery(java.lang.Object[])>(row);
+
+        $u0 = new org.apache.lucene.document.Document;
+
+        specialinvoke $u0.<org.apache.lucene.document.Document: void <init>()>();
+
+        $u1 = new org.apache.lucene.document.Field;
+
+        $stack15 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: org.apache.lucene.document.FieldType DOC_ID_FIELD_TYPE>;
+
+        $r0 = (org.apache.lucene.index.IndexableFieldType) $stack15;
+
+        specialinvoke $u1.<org.apache.lucene.document.Field: void <init>(java.lang.String,java.lang.CharSequence,org.apache.lucene.index.IndexableFieldType)>("_QUERY", query, $r0);
+
+        $r1 = (org.apache.lucene.index.IndexableField) $u1;
+
+        virtualinvoke $u0.<org.apache.lucene.document.Document: void add(org.apache.lucene.index.IndexableField)>($r1);
+
+        time = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        $u2 = new org.apache.lucene.document.Field;
+
+        $stack17 = <org.apache.lucene.document.DateTools$Resolution: org.apache.lucene.document.DateTools$Resolution SECOND>;
+
+        $stack19 = staticinvoke <org.apache.lucene.document.DateTools: java.lang.String timeToString(long,org.apache.lucene.document.DateTools$Resolution)>(time, $stack17);
+
+        $stack18 = <org.apache.lucene.document.TextField: org.apache.lucene.document.FieldType TYPE_STORED>;
+
+        $r2 = (org.apache.lucene.index.IndexableFieldType) $stack18;
+
+        specialinvoke $u2.<org.apache.lucene.document.Field: void <init>(java.lang.String,java.lang.CharSequence,org.apache.lucene.index.IndexableFieldType)>("_modified", $stack19, $r2);
+
+        $r3 = (org.apache.lucene.index.IndexableField) $u2;
+
+        virtualinvoke $u0.<org.apache.lucene.document.Document: void add(org.apache.lucene.index.IndexableField)>($r3);
+
+        $u3 = new java.lang.StringBuilder;
+
+        specialinvoke $u3.<java.lang.StringBuilder: void <init>()>();
+
+        i = 0;
+
+        $stack21 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] indexColumns>;
+
+        length = lengthof $stack21;
+
+     label01:
+        if i >= length goto label04;
+
+        $stack36 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] indexColumns>;
+
+        index = $stack36[i];
+
+        $stack37 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: java.lang.String[] columns>;
+
+        columnName = $stack37[index];
+
+        $stack40 = row[index];
+
+        $stack38 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: int[] columnTypes>;
+
+        $stack39 = $stack38[index];
+
+        data = staticinvoke <org.h2.fulltext.FullText: java.lang.String asString(java.lang.Object,int)>($stack40, $stack39);
+
+        $stack41 = virtualinvoke columnName.<java.lang.String: boolean startsWith(java.lang.String)>("_");
+
+        if $stack41 == false goto label02;
+
+        columnName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(columnName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("_\u0001");
+
+     label02:
+        $u4 = new org.apache.lucene.document.Field;
+
+        $stack43 = <org.apache.lucene.document.TextField: org.apache.lucene.document.FieldType TYPE_NOT_STORED>;
+
+        $r4 = (org.apache.lucene.index.IndexableFieldType) $stack43;
+
+        specialinvoke $u4.<org.apache.lucene.document.Field: void <init>(java.lang.String,java.lang.CharSequence,org.apache.lucene.index.IndexableFieldType)>(columnName, data, $r4);
+
+        $r5 = (org.apache.lucene.index.IndexableField) $u4;
+
+        virtualinvoke $u0.<org.apache.lucene.document.Document: void add(org.apache.lucene.index.IndexableField)>($r5);
+
+        if i <= 0 goto label03;
+
+        virtualinvoke $u3.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(32);
+
+     label03:
+        virtualinvoke $u3.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(data);
+
+        i = i + 1;
+
+        goto label01;
+
+     label04:
+        $stack22 = <org.h2.fulltext.FullTextLucene: boolean STORE_DOCUMENT_TEXT_IN_INDEX>;
+
+        if $stack22 == false goto label05;
+
+        $stack28 = <org.apache.lucene.document.TextField: org.apache.lucene.document.FieldType TYPE_STORED>;
+
+        goto label06;
+
+     label05:
+        $stack28 = <org.apache.lucene.document.TextField: org.apache.lucene.document.FieldType TYPE_NOT_STORED>;
+
+     label06:
+        $u5 = new org.apache.lucene.document.Field;
+
+        $stack24 = virtualinvoke $u3.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $r6 = (org.apache.lucene.index.IndexableFieldType) $stack28;
+
+        specialinvoke $u5.<org.apache.lucene.document.Field: void <init>(java.lang.String,java.lang.CharSequence,org.apache.lucene.index.IndexableFieldType)>("_DATA", $stack24, $r6);
+
+        $r7 = (org.apache.lucene.index.IndexableField) $u5;
+
+        virtualinvoke $u0.<org.apache.lucene.document.Document: void add(org.apache.lucene.index.IndexableField)>($r7);
+
+     label07:
+        $stack25 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: org.h2.fulltext.FullTextLucene$IndexAccess indexAccess>;
+
+        $stack26 = $stack25.<org.h2.fulltext.FullTextLucene$IndexAccess: org.apache.lucene.index.IndexWriter writer>;
+
+        $r8 = (java.lang.Iterable) $u0;
+
+        virtualinvoke $stack26.<org.apache.lucene.index.IndexWriter: long addDocument(java.lang.Iterable)>($r8);
+
+        if commitIndex == false goto label08;
+
+        virtualinvoke this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: void commitIndex()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack54 := @caughtexception;
+
+        $stack55 = staticinvoke <org.h2.fulltext.FullTextLucene: java.sql.SQLException convertException(java.lang.Throwable)>($stack54);
+
+        throw $stack55;
+
+     label10:
+        return;
+
+        catch java.io.IOException from label07 to label08 with label09;
+    }

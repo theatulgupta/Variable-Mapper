@@ -1,0 +1,292 @@
+    private void connectServer(org.h2.engine.ConnectionInfo)
+    {
+        byte[] $stack31, $stack41;
+        org.h2.message.DbException $stack69, $stack94, $stack101, $stack107, $stack109, $stack111;
+        org.h2.api.DatabaseEventListener $stack65;
+        java.lang.Throwable $stack108;
+        java.lang.Object[] $stack62;
+        java.lang.reflect.Constructor $stack63;
+        java.util.ArrayList $stack30, $stack37;
+        java.lang.String $stack19, server, traceLevelFile, $stack32, s, $stack36, $stack86, $stack91, $stack95, $stack105, $stack106, name, prefix, file, className, $stack28, $stack29;
+        java.lang.Class[] $stack60;
+        java.io.IOException $stack103, $stack110;
+        boolean $stack17, $stack24, $stack25, $stack26, $stack27, $stack77, switchOffCluster;
+        org.h2.message.Trace $stack22;
+        java.lang.String[] $stack45, $stack104;
+        org.h2.engine.SessionRemote this;
+        int $stack18, $stack23, $stack47, $stack54, $stack96, $stack99, level, prefix#7, l14;
+        org.h2.message.TraceSystem $stack20, $stack21, $stack79, $stack87, $stack93, $stack102;
+        org.h2.value.Transfer trans;
+        org.h2.engine.ConnectionInfo ci;
+        java.lang.Class $stack61;
+        java.lang.Object $stack64;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        ci := @parameter0: org.h2.engine.ConnectionInfo;
+
+        name = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getName()>();
+
+        $stack17 = virtualinvoke name.<java.lang.String: boolean startsWith(java.lang.String)>("//");
+
+        if $stack17 == false goto label01;
+
+        $stack95 = "//";
+
+        $stack96 = virtualinvoke $stack95.<java.lang.String: int length()>();
+
+        name = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack96);
+
+     label01:
+        $stack99 = virtualinvoke name.<java.lang.String: int indexOf(int)>(47);
+
+        if $stack99 >= 0 goto label02;
+
+        $stack94 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: org.h2.message.DbException getFormatException()>();
+
+        throw $stack94;
+
+     label02:
+        $stack18 = $stack99 + 1;
+
+        $stack19 = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack18);
+
+        this.<org.h2.engine.SessionRemote: java.lang.String databaseName> = $stack19;
+
+        server = virtualinvoke name.<java.lang.String: java.lang.String substring(int,int)>(0, $stack99);
+
+        $stack20 = new org.h2.message.TraceSystem;
+
+        specialinvoke $stack20.<org.h2.message.TraceSystem: void <init>(java.lang.String)>(null);
+
+        this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem> = $stack20;
+
+        traceLevelFile = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getProperty(int,java.lang.String)>(9, null);
+
+        if traceLevelFile == null goto label06;
+
+        level = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(traceLevelFile);
+
+        $stack86 = <org.h2.engine.SysProperties: java.lang.String CLIENT_TRACE_DIRECTORY>;
+
+        prefix = virtualinvoke this.<org.h2.engine.SessionRemote: java.lang.String getFilePrefix(java.lang.String)>($stack86);
+
+     label03:
+        $stack87 = this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem>;
+
+        virtualinvoke $stack87.<org.h2.message.TraceSystem: void setLevelFile(int)>(level);
+
+        if level <= 0 goto label04;
+
+        if level >= 4 goto label04;
+
+        file = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String createTempFile(java.lang.String,java.lang.String,boolean)>(prefix, ".trace.db", 0);
+
+        $stack93 = this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem>;
+
+        virtualinvoke $stack93.<org.h2.message.TraceSystem: void setFileName(java.lang.String)>(file);
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack110 := @caughtexception;
+
+        $stack111 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack110, prefix);
+
+        throw $stack111;
+
+     label06:
+        $stack91 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getProperty(int,java.lang.String)>(8, null);
+
+        if $stack91 == null goto label07;
+
+        prefix#7 = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack91);
+
+        $stack79 = this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem>;
+
+        virtualinvoke $stack79.<org.h2.message.TraceSystem: void setLevelSystemOut(int)>(prefix#7);
+
+     label07:
+        $stack21 = this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.message.TraceSystem: org.h2.message.Trace getTrace(int)>(6);
+
+        this.<org.h2.engine.SessionRemote: org.h2.message.Trace trace> = $stack22;
+
+        prefix = null;
+
+        $stack23 = virtualinvoke server.<java.lang.String: int indexOf(int)>(44);
+
+        if $stack23 < 0 goto label08;
+
+        prefix = staticinvoke <org.h2.util.StringUtils: java.lang.String quoteStringSQL(java.lang.String)>(server);
+
+        virtualinvoke ci.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("CLUSTER", "TRUE");
+
+     label08:
+        $stack24 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean getProperty(java.lang.String,boolean)>("AUTO_RECONNECT", 0);
+
+        this.<org.h2.engine.SessionRemote: boolean autoReconnect> = $stack24;
+
+        $stack77 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean getProperty(java.lang.String,boolean)>("AUTO_SERVER", 0);
+
+        if $stack77 == false goto label09;
+
+        if prefix == null goto label09;
+
+        $stack69 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>("autoServer && serverList != null");
+
+        throw $stack69;
+
+     label09:
+        $stack25 = this.<org.h2.engine.SessionRemote: boolean autoReconnect>;
+
+        $stack26 = $stack25 | $stack77;
+
+        this.<org.h2.engine.SessionRemote: boolean autoReconnect> = $stack26;
+
+        $stack27 = this.<org.h2.engine.SessionRemote: boolean autoReconnect>;
+
+        if $stack27 == false goto label13;
+
+        className = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getProperty(java.lang.String)>("DATABASE_EVENT_LISTENER");
+
+        if className == null goto label13;
+
+        className = staticinvoke <org.h2.util.StringUtils: java.lang.String trim(java.lang.String,boolean,boolean,char)>(className, 1, 1, 39);
+
+     label10:
+        $stack61 = staticinvoke <org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>(className);
+
+        $stack60 = newarray (java.lang.Class)[0];
+
+        $stack63 = virtualinvoke $stack61.<java.lang.Class: java.lang.reflect.Constructor getDeclaredConstructor(java.lang.Class[])>($stack60);
+
+        $stack62 = newarray (java.lang.Object)[0];
+
+        $stack64 = virtualinvoke $stack63.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack62);
+
+        $stack65 = (org.h2.api.DatabaseEventListener) $stack64;
+
+        this.<org.h2.engine.SessionRemote: org.h2.api.DatabaseEventListener eventListener> = $stack65;
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack108 := @caughtexception;
+
+        $stack109 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack108);
+
+        throw $stack109;
+
+     label13:
+        $stack28 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getProperty(java.lang.String)>("CIPHER");
+
+        this.<org.h2.engine.SessionRemote: java.lang.String cipher> = $stack28;
+
+        $stack29 = this.<org.h2.engine.SessionRemote: java.lang.String cipher>;
+
+        if $stack29 == null goto label14;
+
+        $stack41 = staticinvoke <org.h2.util.MathUtils: byte[] secureRandomBytes(int)>(32);
+
+        this.<org.h2.engine.SessionRemote: byte[] fileEncryptionKey> = $stack41;
+
+     label14:
+        $stack45 = staticinvoke <org.h2.util.StringUtils: java.lang.String[] arraySplit(java.lang.String,char,boolean)>(server, 44, 1);
+
+        $stack47 = lengthof $stack45;
+
+        $stack30 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>;
+
+        virtualinvoke $stack30.<java.util.ArrayList: void clear()>();
+
+        $stack31 = staticinvoke <org.h2.util.MathUtils: byte[] secureRandomBytes(int)>(32);
+
+        $stack32 = staticinvoke <org.h2.util.StringUtils: java.lang.String convertBytesToHex(byte[])>($stack31);
+
+        this.<org.h2.engine.SessionRemote: java.lang.String sessionId> = $stack32;
+
+        switchOffCluster = 0;
+
+     label15:
+        $stack54 = lengthof $stack45;
+
+        l14 = 0;
+
+     label16:
+        if l14 >= $stack54 goto label22;
+
+        s = $stack45[l14];
+
+     label17:
+        $stack36 = this.<org.h2.engine.SessionRemote: java.lang.String databaseName>;
+
+        trans = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.value.Transfer initTransfer(org.h2.engine.ConnectionInfo,java.lang.String,java.lang.String)>(ci, $stack36, s);
+
+        $stack37 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>;
+
+        virtualinvoke $stack37.<java.util.ArrayList: boolean add(java.lang.Object)>(trans);
+
+     label18:
+        goto label21;
+
+     label19:
+        $stack103 := @caughtexception;
+
+        if $stack47 != 1 goto label20;
+
+        $stack104 = newarray (java.lang.String)[1];
+
+        $stack105 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack103);
+
+        $stack106 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack105, s) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001: \u0001");
+
+        $stack104[0] = $stack106;
+
+        $stack107 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90067, $stack103, $stack104);
+
+        throw $stack107;
+
+     label20:
+        switchOffCluster = 1;
+
+     label21:
+        l14 = l14 + 1;
+
+        goto label16;
+
+     label22:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void checkClosed()>();
+
+        if switchOffCluster == false goto label23;
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void switchOffCluster()>();
+
+     label23:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void checkClusterDisableAutoCommit(java.lang.String)>(prefix);
+
+     label24:
+        goto label26;
+
+     label25:
+        $stack101 := @caughtexception;
+
+        $stack102 = this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem>;
+
+        virtualinvoke $stack102.<org.h2.message.TraceSystem: void close()>();
+
+        throw $stack101;
+
+     label26:
+        virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.engine.Session$DynamicSettings getDynamicSettings()>();
+
+        return;
+
+        catch java.io.IOException from label03 to label04 with label05;
+        catch java.lang.Throwable from label10 to label11 with label12;
+        catch java.io.IOException from label17 to label18 with label19;
+        catch org.h2.message.DbException from label15 to label24 with label25;
+    }

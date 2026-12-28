@@ -1,0 +1,361 @@
+    protected void addEdge(int, int, com.graphhopper.util.PointList, com.graphhopper.reader.ReaderWay, java.util.List)
+    {
+        byte $stack67, $stack95, $stack24, $stack26;
+        java.util.Map $stack41, map;
+        com.graphhopper.util.RamerDouglasPeucker $stack91;
+        com.graphhopper.routing.OSMReaderConfig $stack93, $stack96, $stack99, $stack102, $stack108, $stack111, $stack113, $stack116, $stack22;
+        long $stack32, $stack35, $stack47, $stack78, $stack81, $stack82;
+        java.lang.AssertionError $u0, $u1, $u2, $u3;
+        com.graphhopper.reader.osm.OSMReader this;
+        java.lang.String $stack14, $stack15, $stack33, $stack66, $stack79, $stack97, $stack100, $stack103, $stack109, $stack110, $stack125, $stack130;
+        com.graphhopper.routing.ev.EdgeIntAccess $stack39;
+        com.graphhopper.storage.NodeAccess $stack16, $stack127;
+        com.graphhopper.util.shapes.GHPoint $r0, $r1;
+        java.lang.IllegalStateException $u4;
+        com.graphhopper.util.shapes.GHPoint3D $stack48, $stack51;
+        com.graphhopper.util.DistanceCalc $stack118, $stack25;
+        com.graphhopper.reader.dem.ElevationProvider $stack117;
+        com.graphhopper.reader.osm.WayToEdgesMap $stack45;
+        boolean $stack21, $stack27, $stack28, $stack43, $stack98, $stack101, $stack104;
+        com.graphhopper.util.EdgeIteratorState $stack37, edge;
+        com.graphhopper.util.PointList $stack54, pointList;
+        java.util.List nodeTags;
+        com.graphhopper.storage.BaseGraph $stack36;
+        com.graphhopper.reader.ReaderWay way;
+        int fromIndex, toIndex, $stack17, $stack18, $stack19, $stack20, $stack29, $stack30, $stack40, $stack44, $stack46, $stack49, $stack50, $stack52, $stack53, $stack65, $stack75, $stack76, $stack85, $stack114, $stack123, $stack124, $stack128, $stack129, $stack34, $i0, $i1, $i2, $i3;
+        com.graphhopper.storage.IntsRef relationFlags;
+        double $stack94, $stack112, $stack115, $stack119, $stack23, $stack88, distance;
+        org.slf4j.Logger $stack31, $stack77;
+        java.lang.Object $stack42;
+        com.graphhopper.routing.util.OSMParsers $stack38;
+
+        this := @this: com.graphhopper.reader.osm.OSMReader;
+
+        fromIndex := @parameter0: int;
+
+        toIndex := @parameter1: int;
+
+        pointList := @parameter2: com.graphhopper.util.PointList;
+
+        way := @parameter3: com.graphhopper.reader.ReaderWay;
+
+        nodeTags := @parameter4: java.util.List;
+
+        if fromIndex < 0 goto label01;
+
+        if toIndex >= 0 goto label02;
+
+     label01:
+        $u0 = new java.lang.AssertionError;
+
+        $stack14 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(pointList);
+
+        $stack15 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,java.lang.String)>(fromIndex, toIndex, $stack14) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("to or from index is invalid for this edge \u0001->\u0001, points:\u0001");
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack15);
+
+        throw $u0;
+
+     label02:
+        $stack18 = virtualinvoke pointList.<com.graphhopper.util.PointList: int getDimension()>();
+
+        $stack16 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack17 = interfaceinvoke $stack16.<com.graphhopper.storage.NodeAccess: int getDimension()>();
+
+        if $stack18 == $stack17 goto label03;
+
+        $u1 = new java.lang.AssertionError;
+
+        $stack129 = virtualinvoke pointList.<com.graphhopper.util.PointList: int getDimension()>();
+
+        $stack127 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack128 = interfaceinvoke $stack127.<com.graphhopper.storage.NodeAccess: int getDimension()>();
+
+        $stack130 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack129, $stack128) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Dimension does not match for pointList vs. nodeAccess \u0001 <-> \u0001");
+
+        specialinvoke $u1.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack130);
+
+        throw $u1;
+
+     label03:
+        $stack20 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack19 = interfaceinvoke nodeTags.<java.util.List: int size()>();
+
+        if $stack20 == $stack19 goto label04;
+
+        $u2 = new java.lang.AssertionError;
+
+        $stack124 = interfaceinvoke nodeTags.<java.util.List: int size()>();
+
+        $stack123 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack125 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack124, $stack123) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("there should be as many maps of node tags as there are points. node tags: \u0001, points: \u0001");
+
+        specialinvoke $u2.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack125);
+
+        throw $u2;
+
+     label04:
+        $stack21 = virtualinvoke pointList.<com.graphhopper.util.PointList: boolean is3D()>();
+
+        if $stack21 == false goto label08;
+
+        $stack93 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack94 = virtualinvoke $stack93.<com.graphhopper.routing.OSMReaderConfig: double getLongEdgeSamplingDistance()>();
+
+        $stack95 = $stack94 cmpg 1.7976931348623157E308;
+
+        $i0 = (int) $stack95;
+
+        if $i0 >= 0 goto label05;
+
+        $stack116 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack119 = virtualinvoke $stack116.<com.graphhopper.routing.OSMReaderConfig: double getLongEdgeSamplingDistance()>();
+
+        $stack118 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.util.DistanceCalc distCalc>;
+
+        $stack117 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.reader.dem.ElevationProvider eleProvider>;
+
+        pointList = staticinvoke <com.graphhopper.reader.dem.EdgeSampling: com.graphhopper.util.PointList sample(com.graphhopper.util.PointList,double,com.graphhopper.util.DistanceCalc,com.graphhopper.reader.dem.ElevationProvider)>(pointList, $stack119, $stack118, $stack117);
+
+     label05:
+        $stack96 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack97 = virtualinvoke $stack96.<com.graphhopper.routing.OSMReaderConfig: java.lang.String getElevationSmoothing()>();
+
+        $stack98 = virtualinvoke $stack97.<java.lang.String: boolean equals(java.lang.Object)>("ramer");
+
+        if $stack98 == false goto label06;
+
+        $stack113 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack114 = virtualinvoke $stack113.<com.graphhopper.routing.OSMReaderConfig: int getElevationSmoothingRamerMax()>();
+
+        $stack115 = (double) $stack114;
+
+        staticinvoke <com.graphhopper.reader.dem.EdgeElevationSmoothingRamer: void smooth(com.graphhopper.util.PointList,double)>(pointList, $stack115);
+
+        goto label08;
+
+     label06:
+        $stack99 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack100 = virtualinvoke $stack99.<com.graphhopper.routing.OSMReaderConfig: java.lang.String getElevationSmoothing()>();
+
+        $stack101 = virtualinvoke $stack100.<java.lang.String: boolean equals(java.lang.Object)>("moving_average");
+
+        if $stack101 == false goto label07;
+
+        $stack111 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack112 = virtualinvoke $stack111.<com.graphhopper.routing.OSMReaderConfig: double getSmoothElevationAverageWindowSize()>();
+
+        staticinvoke <com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>(pointList, $stack112);
+
+        goto label08;
+
+     label07:
+        $stack102 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack103 = virtualinvoke $stack102.<com.graphhopper.routing.OSMReaderConfig: java.lang.String getElevationSmoothing()>();
+
+        $stack104 = virtualinvoke $stack103.<java.lang.String: boolean isEmpty()>();
+
+        if $stack104 != 0 goto label08;
+
+        $u3 = new java.lang.AssertionError;
+
+        $stack108 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack109 = virtualinvoke $stack108.<com.graphhopper.routing.OSMReaderConfig: java.lang.String getElevationSmoothing()>();
+
+        $stack110 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack109) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unsupported elevation smoothing algorithm: \'\u0001\'");
+
+        specialinvoke $u3.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack110);
+
+        throw $u3;
+
+     label08:
+        $stack22 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack23 = virtualinvoke $stack22.<com.graphhopper.routing.OSMReaderConfig: double getMaxWayPointDistance()>();
+
+        $stack24 = $stack23 cmpl 0.0;
+
+        $i1 = (int) $stack24;
+
+        if $i1 <= 0 goto label09;
+
+        $stack85 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        if $stack85 <= 2 goto label09;
+
+        $stack91 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.util.RamerDouglasPeucker simplifyAlgo>;
+
+        virtualinvoke $stack91.<com.graphhopper.util.RamerDouglasPeucker: int simplify(com.graphhopper.util.PointList)>(pointList);
+
+     label09:
+        $stack25 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.util.DistanceCalc distCalc>;
+
+        $stack88 = interfaceinvoke $stack25.<com.graphhopper.util.DistanceCalc: double calcDistance(com.graphhopper.util.PointList)>(pointList);
+
+        distance = $stack88;
+
+        $stack26 = $stack88 cmpg 0.001;
+
+        $i2 = (int) $stack26;
+
+        if $i2 >= 0 goto label10;
+
+        $stack81 = this.<com.graphhopper.reader.osm.OSMReader: long zeroCounter>;
+
+        $stack82 = $stack81 + 1L;
+
+        this.<com.graphhopper.reader.osm.OSMReader: long zeroCounter> = $stack82;
+
+        distance = 0.001;
+
+     label10:
+        $stack27 = staticinvoke <java.lang.Double: boolean isNaN(double)>(distance);
+
+        if $stack27 == false goto label11;
+
+        $stack77 = <com.graphhopper.reader.osm.OSMReader: org.slf4j.Logger LOGGER>;
+
+        $stack75 = this.<com.graphhopper.reader.osm.OSMReader: int bugCounter>;
+
+        $stack76 = $stack75 + 1;
+
+        this.<com.graphhopper.reader.osm.OSMReader: int bugCounter> = $stack76;
+
+        $stack78 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: long getId()>();
+
+        $stack79 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,double,long)>($stack75, distance, $stack78) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Bug in OSM or GraphHopper (\u0001). Illegal tower node distance \u0001 reset to 1m, osm way \u0001");
+
+        interfaceinvoke $stack77.<org.slf4j.Logger: void warn(java.lang.String)>($stack79);
+
+        distance = 1.0;
+
+     label11:
+        $stack28 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(distance);
+
+        if $stack28 != 0 goto label12;
+
+        $stack67 = distance cmpl 2147483.646;
+
+        $i3 = (int) $stack67;
+
+        if $i3 <= 0 goto label13;
+
+     label12:
+        $stack31 = <com.graphhopper.reader.osm.OSMReader: org.slf4j.Logger LOGGER>;
+
+        $stack29 = this.<com.graphhopper.reader.osm.OSMReader: int bugCounter>;
+
+        $stack30 = $stack29 + 1;
+
+        this.<com.graphhopper.reader.osm.OSMReader: int bugCounter> = $stack30;
+
+        $stack32 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: long getId()>();
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,double,long)>($stack29, distance, $stack32) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Bug in OSM or GraphHopper (\u0001). Too big tower node distance \u0001 reset to large value, osm way \u0001");
+
+        interfaceinvoke $stack31.<org.slf4j.Logger: void warn(java.lang.String)>($stack33);
+
+        distance = 2147483.646;
+
+     label13:
+        $stack34 = this.<com.graphhopper.reader.osm.OSMReader: int bugCounter>;
+
+        if $stack34 <= 30 goto label14;
+
+        $u4 = new java.lang.IllegalStateException;
+
+        $stack65 = this.<com.graphhopper.reader.osm.OSMReader: int bugCounter>;
+
+        $stack66 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack65) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Too many bugs in OSM or GraphHopper encountered \u0001");
+
+        specialinvoke $u4.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack66);
+
+        throw $u4;
+
+     label14:
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: void setArtificialWayTags(com.graphhopper.util.PointList,com.graphhopper.reader.ReaderWay,double,java.util.List)>(pointList, way, distance, nodeTags);
+
+        $stack35 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: long getId()>();
+
+        relationFlags = virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.IntsRef getRelFlagsMap(long)>($stack35);
+
+        $stack36 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack37 = virtualinvoke $stack36.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.EdgeIteratorState edge(int,int)>(fromIndex, toIndex);
+
+        edge = interfaceinvoke $stack37.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setDistance(double)>(distance);
+
+        $stack38 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.OSMParsers osmParsers>;
+
+        $stack40 = interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: int getEdge()>();
+
+        $stack39 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.ev.EdgeIntAccess edgeIntAccess>;
+
+        virtualinvoke $stack38.<com.graphhopper.routing.util.OSMParsers: void handleWayTags(int,com.graphhopper.routing.ev.EdgeIntAccess,com.graphhopper.reader.ReaderWay,com.graphhopper.storage.IntsRef)>($stack40, $stack39, way, relationFlags);
+
+        $stack41 = staticinvoke <java.util.Collections: java.util.Map emptyMap()>();
+
+        $stack42 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.Object getTag(java.lang.String,java.lang.Object)>("key_values", $stack41);
+
+        map = (java.util.Map) $stack42;
+
+        $stack43 = interfaceinvoke map.<java.util.Map: boolean isEmpty()>();
+
+        if $stack43 != 0 goto label15;
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setKeyValues(java.util.Map)>(map);
+
+     label15:
+        $stack44 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        if $stack44 <= 2 goto label16;
+
+        $stack48 = virtualinvoke pointList.<com.graphhopper.util.PointList: com.graphhopper.util.shapes.GHPoint3D get(int)>(0);
+
+        $r0 = (com.graphhopper.util.shapes.GHPoint) $stack48;
+
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: void checkCoordinates(int,com.graphhopper.util.shapes.GHPoint)>(fromIndex, $r0);
+
+        $stack49 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack50 = $stack49 - 1;
+
+        $stack51 = virtualinvoke pointList.<com.graphhopper.util.PointList: com.graphhopper.util.shapes.GHPoint3D get(int)>($stack50);
+
+        $r1 = (com.graphhopper.util.shapes.GHPoint) $stack51;
+
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: void checkCoordinates(int,com.graphhopper.util.shapes.GHPoint)>(toIndex, $r1);
+
+        $stack52 = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack53 = $stack52 - 1;
+
+        $stack54 = virtualinvoke pointList.<com.graphhopper.util.PointList: com.graphhopper.util.PointList shallowCopy(int,int,boolean)>(1, $stack53, 0);
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setWayGeometry(com.graphhopper.util.PointList)>($stack54);
+
+     label16:
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: void checkDistance(com.graphhopper.util.EdgeIteratorState)>(edge);
+
+        $stack45 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.reader.osm.WayToEdgesMap restrictedWaysToEdgesMap>;
+
+        $stack47 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: long getId()>();
+
+        $stack46 = interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: int getEdge()>();
+
+        virtualinvoke $stack45.<com.graphhopper.reader.osm.WayToEdgesMap: void putIfReserved(long,int)>($stack47, $stack46);
+
+        return;
+    }

@@ -1,0 +1,199 @@
+    public void <init>(org.h2.engine.SessionLocal, org.h2.schema.Schema, int, java.lang.String, org.h2.command.ddl.SequenceOptions, boolean)
+    {
+        org.h2.schema.Schema schema;
+        byte $stack29;
+        java.lang.Long $stack63, $stack78, $stack82, $stack86, $stack95, $stack69;
+        boolean belongsToTable, $stack89, mayAdjustCacheSize;
+        org.h2.schema.Sequence$Cycle $stack30, $stack58, cycle;
+        org.h2.value.TypeInfo $stack27, $stack28, $stack90;
+        org.h2.engine.SessionLocal session;
+        org.h2.command.ddl.SequenceOptions options;
+        long increment, minValue, maxValue, startValue, $stack56, $stack75, $stack73, $stack71, $stack65, $stack60, baseValue, cacheSize;
+        long[] $stack92;
+        org.h2.engine.Mode $stack88;
+        org.h2.schema.Sequence this;
+        int id, $i0;
+        java.lang.String name;
+
+        this := @this: org.h2.schema.Sequence;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        schema := @parameter1: org.h2.schema.Schema;
+
+        id := @parameter2: int;
+
+        name := @parameter3: java.lang.String;
+
+        options := @parameter4: org.h2.command.ddl.SequenceOptions;
+
+        belongsToTable := @parameter5: boolean;
+
+        specialinvoke this.<org.h2.schema.SchemaObject: void <init>(org.h2.schema.Schema,int,java.lang.String,int)>(schema, id, name, 9);
+
+        $stack27 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: org.h2.value.TypeInfo getDataType()>();
+
+        this.<org.h2.schema.Sequence: org.h2.value.TypeInfo dataType> = $stack27;
+
+        $stack28 = this.<org.h2.schema.Sequence: org.h2.value.TypeInfo dataType>;
+
+        if $stack28 != null goto label03;
+
+        $stack88 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Mode getMode()>();
+
+        $stack89 = $stack88.<org.h2.engine.Mode: boolean decimalSequences>;
+
+        if $stack89 == false goto label01;
+
+        $stack90 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_NUMERIC_BIGINT>;
+
+        goto label02;
+
+     label01:
+        $stack90 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_BIGINT>;
+
+     label02:
+        this.<org.h2.schema.Sequence: org.h2.value.TypeInfo dataType> = $stack90;
+
+        virtualinvoke options.<org.h2.command.ddl.SequenceOptions: void setDataType(org.h2.value.TypeInfo)>($stack90);
+
+     label03:
+        $stack92 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: long[] getBounds()>();
+
+        $stack95 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: java.lang.Long getIncrement(org.h2.engine.SessionLocal)>(session);
+
+        if $stack95 == null goto label04;
+
+        $stack75 = virtualinvoke $stack95.<java.lang.Long: long longValue()>();
+
+        goto label05;
+
+     label04:
+        $stack75 = 1L;
+
+     label05:
+        increment = $stack75;
+
+        $stack78 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: java.lang.Long getStartValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack82 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: java.lang.Long getMinValue(org.h2.schema.Sequence,org.h2.engine.SessionLocal)>(null, session);
+
+        $stack86 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: java.lang.Long getMaxValue(org.h2.schema.Sequence,org.h2.engine.SessionLocal)>(null, session);
+
+        if $stack82 == null goto label06;
+
+        $stack73 = virtualinvoke $stack82.<java.lang.Long: long longValue()>();
+
+        goto label07;
+
+     label06:
+        $stack73 = staticinvoke <org.h2.schema.Sequence: long getDefaultMinValue(java.lang.Long,long,long[])>($stack78, $stack75, $stack92);
+
+     label07:
+        minValue = $stack73;
+
+        if $stack86 == null goto label08;
+
+        $stack71 = virtualinvoke $stack86.<java.lang.Long: long longValue()>();
+
+        goto label09;
+
+     label08:
+        $stack71 = staticinvoke <org.h2.schema.Sequence: long getDefaultMaxValue(java.lang.Long,long,long[])>($stack78, increment, $stack92);
+
+     label09:
+        maxValue = $stack71;
+
+        if $stack78 == null goto label10;
+
+        $stack65 = virtualinvoke $stack78.<java.lang.Long: long longValue()>();
+
+        goto label12;
+
+     label10:
+        $stack29 = increment cmp 0L;
+
+        $i0 = (int) $stack29;
+
+        if $i0 < 0 goto label11;
+
+        $stack65 = minValue;
+
+        goto label12;
+
+     label11:
+        $stack65 = $stack71;
+
+     label12:
+        startValue = $stack65;
+
+        $stack69 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: java.lang.Long getRestartValue(org.h2.engine.SessionLocal,long)>(session, $stack65);
+
+        if $stack69 == null goto label13;
+
+        $stack60 = virtualinvoke $stack69.<java.lang.Long: long longValue()>();
+
+        goto label14;
+
+     label13:
+        $stack60 = $stack65;
+
+     label14:
+        baseValue = $stack60;
+
+        $stack63 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: java.lang.Long getCacheSize(org.h2.engine.SessionLocal)>(session);
+
+        if $stack63 == null goto label15;
+
+        cacheSize = virtualinvoke $stack63.<java.lang.Long: long longValue()>();
+
+        mayAdjustCacheSize = 0;
+
+        goto label16;
+
+     label15:
+        cacheSize = 32L;
+
+        mayAdjustCacheSize = 1;
+
+     label16:
+        $stack56 = virtualinvoke this.<org.h2.schema.Sequence: long checkOptions(long,long,long,long,long,long,boolean)>(baseValue, startValue, minValue, maxValue, increment, cacheSize, mayAdjustCacheSize);
+
+        $stack58 = virtualinvoke options.<org.h2.command.ddl.SequenceOptions: org.h2.schema.Sequence$Cycle getCycle()>();
+
+        cycle = $stack58;
+
+        if $stack58 != null goto label17;
+
+        cycle = <org.h2.schema.Sequence$Cycle: org.h2.schema.Sequence$Cycle NO_CYCLE>;
+
+        goto label18;
+
+     label17:
+        $stack30 = <org.h2.schema.Sequence$Cycle: org.h2.schema.Sequence$Cycle EXHAUSTED>;
+
+        if $stack58 != $stack30 goto label18;
+
+        baseValue = startValue;
+
+     label18:
+        this.<org.h2.schema.Sequence: long baseValue> = baseValue;
+
+        this.<org.h2.schema.Sequence: long margin> = baseValue;
+
+        this.<org.h2.schema.Sequence: long increment> = increment;
+
+        this.<org.h2.schema.Sequence: long cacheSize> = $stack56;
+
+        this.<org.h2.schema.Sequence: long startValue> = startValue;
+
+        this.<org.h2.schema.Sequence: long minValue> = minValue;
+
+        this.<org.h2.schema.Sequence: long maxValue> = maxValue;
+
+        this.<org.h2.schema.Sequence: org.h2.schema.Sequence$Cycle cycle> = cycle;
+
+        this.<org.h2.schema.Sequence: boolean belongsToTable> = belongsToTable;
+
+        return;
+    }

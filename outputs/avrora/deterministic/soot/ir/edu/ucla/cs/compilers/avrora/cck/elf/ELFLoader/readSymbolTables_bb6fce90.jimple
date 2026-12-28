@@ -1,0 +1,74 @@
+    public static java.util.List readSymbolTables(java.io.RandomAccessFile, edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader, edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable) throws java.io.IOException
+    {
+        java.io.RandomAccessFile fis;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32[] $stack10, $stack12, $stack19;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable sht;
+        int $stack11, $stack18, cntr;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32 e1, strent;
+        java.util.LinkedList $stack9;
+        boolean $stack13, $stack20;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable $stack21;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFSymbolTable $stack16;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header;
+
+        fis := @parameter0: java.io.RandomAccessFile;
+
+        header := @parameter1: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader;
+
+        sht := @parameter2: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable;
+
+        $stack9 = new java.util.LinkedList;
+
+        specialinvoke $stack9.<java.util.LinkedList: void <init>()>();
+
+        cntr = 0;
+
+     label1:
+        $stack10 = sht.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32[] entries>;
+
+        $stack11 = lengthof $stack10;
+
+        if cntr >= $stack11 goto label3;
+
+        $stack12 = sht.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32[] entries>;
+
+        e1 = $stack12[cntr];
+
+        $stack13 = virtualinvoke e1.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32: boolean isSymbolTable()>();
+
+        if $stack13 == false goto label2;
+
+        $stack16 = new edu.ucla.cs.compilers.avrora.cck.elf.ELFSymbolTable;
+
+        specialinvoke $stack16.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSymbolTable: void <init>(edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader,edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32)>(header, e1);
+
+        virtualinvoke $stack16.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSymbolTable: void read(java.io.RandomAccessFile)>(fis);
+
+        interfaceinvoke $stack9.<java.util.List: boolean add(java.lang.Object)>($stack16);
+
+        $stack19 = sht.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32[] entries>;
+
+        $stack18 = e1.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32: int sh_link>;
+
+        strent = $stack19[$stack18];
+
+        $stack20 = virtualinvoke strent.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32: boolean isStringTable()>();
+
+        if $stack20 == false goto label2;
+
+        $stack21 = new edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable;
+
+        specialinvoke $stack21.<edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable: void <init>(edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader,edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable$Entry32)>(header, strent);
+
+        virtualinvoke $stack21.<edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable: void read(java.io.RandomAccessFile)>(fis);
+
+        virtualinvoke $stack16.<edu.ucla.cs.compilers.avrora.cck.elf.ELFSymbolTable: void setStringTable(edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable)>($stack21);
+
+     label2:
+        cntr = cntr + 1;
+
+        goto label1;
+
+     label3:
+        return $stack9;
+    }

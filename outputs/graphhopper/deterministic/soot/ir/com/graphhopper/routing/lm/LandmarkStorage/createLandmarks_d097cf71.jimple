@@ -1,0 +1,555 @@
+    public void createLandmarks()
+    {
+        byte[] subnetworks;
+        byte $stack32, $stack49, $stack71, $stack90, $stack108, $stack119;
+        com.carrotsearch.hppc.IntArrayList subnetworkIds;
+        long $stack26, $stack27, maxBytes, $stack55, $stack56, $stack57, $stack58, $stack75, $stack80, pointer, subnetworkIds#30;
+        short $s0;
+        com.graphhopper.routing.subnetwork.TarjanSCC$ConnectedComponents $stack183;
+        com.graphhopper.routing.subnetwork.SubnetworkStorage $stack78, $stack91;
+        int[] pointer#2, p#32;
+        com.graphhopper.storage.BaseGraph $stack24, $stack36, $stack46, $stack63, $stack77, $stack84, $stack112, $stack124;
+        com.graphhopper.util.StopWatch $stack162, $stack179, $stack186, sw_1, $u2, $u4;
+        int $stack25, $stack33, $stack37, $stack54, $stack65, $stack66, $stack76, $stack79, $stack82, $stack86, l20, lmNodeId, $stack104, $stack105, $stack106, $stack109, $stack113, $stack116, $stack117, $stack134, $stack142, $stack146, $stack147, $stack148, $stack151, $stack165, $stack189, maxWeight#8, index, nextStartNode, subnetworkCount, l21, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8;
+        org.slf4j.Logger $stack85, $stack111, $stack125, $stack152, $stack160, $stack185;
+        com.graphhopper.routing.ev.EncodedValueLookup $stack40, $stack42;
+        com.graphhopper.storage.DataAccess $stack28, $stack30, $stack59, $stack64, $stack67, $stack68, $stack74, $stack100, $stack193;
+        java.lang.Object $stack98, $stack103;
+        com.graphhopper.routing.lm.LandmarkStorage this;
+        com.graphhopper.routing.lm.LMConfig $stack38;
+        com.graphhopper.routing.util.AreaIndex $stack43, $stack126, $stack129, $stack171;
+        com.graphhopper.routing.util.EdgeFilter $stack175, $stack178;
+        java.lang.String $stack39, snKey, $stack87, $stack97, $stack115, $stack118, $stack131, $stack133, $stack135, $stack136, $stack149, $stack153, $stack163, $stack166, $stack187, $stack190, $stack192, additionalInfo, $stack132;
+        java.lang.UnsupportedOperationException $u6;
+        com.graphhopper.routing.ev.BooleanEncodedValue edgeInSubnetworkEnc;
+        com.graphhopper.util.shapes.GHPoint $stack114, p;
+        java.lang.IllegalStateException $u0, $u5;
+        boolean $stack23, $stack41, $stack47, $stack50, $stack62, $stack83, $stack121, $stack172, $stack52, $stack122;
+        java.util.List $stack34, $stack51, $stack53, $stack61, $stack130, $stack145, $stack157, $stack161;
+        float $stack164, $stack188;
+        double $stack48, $stack69, $stack70, $stack72, $stack73, $stack95, $stack96, $stack107, $stack127, $stack128, $stack144, $stack150, maxWeight;
+        java.util.Iterator $stack156, nextStartNode#31;
+        com.carrotsearch.hppc.IntHashSet blockedEdges, $u3;
+        java.lang.IllegalArgumentException $u1;
+
+        this := @this: com.graphhopper.routing.lm.LandmarkStorage;
+
+        $stack23 = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: boolean isInitialized()>();
+
+        if $stack23 == false goto label01;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Initialize the landmark storage only once!");
+
+        throw $u0;
+
+     label01:
+        $stack24 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack25 = virtualinvoke $stack24.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        $stack27 = (long) $stack25;
+
+        $stack26 = this.<com.graphhopper.routing.lm.LandmarkStorage: long LM_ROW_LENGTH>;
+
+        maxBytes = $stack27 * $stack26;
+
+        $stack28 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        interfaceinvoke $stack28.<com.graphhopper.storage.DataAccess: com.graphhopper.storage.DataAccess create(long)>(2000L);
+
+        $stack30 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        interfaceinvoke $stack30.<com.graphhopper.storage.DataAccess: boolean ensureCapacity(long)>(maxBytes);
+
+        pointer = 0L;
+
+     label02:
+        $stack32 = pointer cmp maxBytes;
+
+        $i0 = (int) $stack32;
+
+        if $i0 >= 0 goto label03;
+
+        $stack193 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $s0 = (short) -1;
+
+        interfaceinvoke $stack193.<com.graphhopper.storage.DataAccess: void setShort(long,short)>(pointer, $s0);
+
+        pointer = pointer + 2L;
+
+        goto label02;
+
+     label03:
+        $stack33 = this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks>;
+
+        pointer#2 = newarray (int)[$stack33];
+
+        $i1 = (int) -1;
+
+        staticinvoke <java.util.Arrays: void fill(int[],int)>(pointer#2, $i1);
+
+        $stack34 = this.<com.graphhopper.routing.lm.LandmarkStorage: java.util.List landmarkIDs>;
+
+        interfaceinvoke $stack34.<java.util.List: boolean add(java.lang.Object)>(pointer#2);
+
+        $stack36 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack37 = virtualinvoke $stack36.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        subnetworks = newarray (byte)[$stack37];
+
+        staticinvoke <java.util.Arrays: void fill(byte[],byte)>(subnetworks, -1);
+
+        $stack38 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.lm.LMConfig lmConfig>;
+
+        $stack39 = virtualinvoke $stack38.<com.graphhopper.routing.lm.LMConfig: java.lang.String getName()>();
+
+        snKey = staticinvoke <com.graphhopper.routing.ev.Subnetwork: java.lang.String key(java.lang.String)>($stack39);
+
+        $stack40 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.ev.EncodedValueLookup encodedValueLookup>;
+
+        $stack41 = interfaceinvoke $stack40.<com.graphhopper.routing.ev.EncodedValueLookup: boolean hasEncodedValue(java.lang.String)>(snKey);
+
+        if $stack41 != 0 goto label04;
+
+        $u1 = new java.lang.IllegalArgumentException;
+
+        $stack192 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(snKey) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("EncodedValue \'\u0001\' does not exist. For Landmarks this is currently required (also used in PrepareRoutingSubnetworks). See #2256");
+
+        specialinvoke $u1.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack192);
+
+        throw $u1;
+
+     label04:
+        $stack42 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.ev.EncodedValueLookup encodedValueLookup>;
+
+        edgeInSubnetworkEnc = interfaceinvoke $stack42.<com.graphhopper.routing.ev.EncodedValueLookup: com.graphhopper.routing.ev.BooleanEncodedValue getBooleanEncodedValue(java.lang.String)>(snKey);
+
+        $stack43 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        if $stack43 == null goto label06;
+
+        $u2 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $u2.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        sw_1 = virtualinvoke $u2.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack171 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        blockedEdges = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: com.carrotsearch.hppc.IntHashSet findBorderEdgeIds(com.graphhopper.routing.util.AreaIndex)>($stack171);
+
+        $stack172 = this.<com.graphhopper.routing.lm.LandmarkStorage: boolean logDetails>;
+
+        if $stack172 == false goto label05;
+
+        $stack185 = <com.graphhopper.routing.lm.LandmarkStorage: org.slf4j.Logger LOGGER>;
+
+        $stack189 = virtualinvoke blockedEdges.<com.carrotsearch.hppc.IntHashSet: int size()>();
+
+        $stack186 = virtualinvoke sw_1.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack188 = virtualinvoke $stack186.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack187 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack190 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,float,java.lang.String)>($stack189, $stack188, $stack187) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Made \u0001 edges inaccessible. Calculated country cut in \u0001s, \u0001");
+
+        interfaceinvoke $stack185.<org.slf4j.Logger: void info(java.lang.String)>($stack190);
+
+     label05:
+        goto label07;
+
+     label06:
+        $u3 = new com.carrotsearch.hppc.IntHashSet;
+
+        specialinvoke $u3.<com.carrotsearch.hppc.IntHashSet: void <init>()>();
+
+        blockedEdges = $u3;
+
+     label07:
+        $stack175 = staticinvoke <com.graphhopper.routing.lm.LandmarkStorage$lambda_createLandmarks_0__182: com.graphhopper.routing.util.EdgeFilter bootstrap$(com.graphhopper.routing.ev.BooleanEncodedValue,com.carrotsearch.hppc.IntHashSet)>(edgeInSubnetworkEnc, blockedEdges);
+
+        $stack178 = staticinvoke <com.graphhopper.routing.lm.LandmarkStorage$lambda_createLandmarks_1__183: com.graphhopper.routing.util.EdgeFilter bootstrap$(com.graphhopper.routing.lm.LandmarkStorage,com.graphhopper.routing.util.EdgeFilter)>(this, $stack175);
+
+        $u4 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $u4.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        $stack179 = virtualinvoke $u4.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack46 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack183 = staticinvoke <com.graphhopper.routing.subnetwork.TarjanSCC: com.graphhopper.routing.subnetwork.TarjanSCC$ConnectedComponents findComponents(com.graphhopper.storage.Graph,com.graphhopper.routing.util.EdgeFilter,boolean)>($stack46, $stack178, 1);
+
+        $stack47 = this.<com.graphhopper.routing.lm.LandmarkStorage: boolean logDetails>;
+
+        if $stack47 == false goto label08;
+
+        $stack160 = <com.graphhopper.routing.lm.LandmarkStorage: org.slf4j.Logger LOGGER>;
+
+        $stack161 = virtualinvoke $stack183.<com.graphhopper.routing.subnetwork.TarjanSCC$ConnectedComponents: java.util.List getComponents()>();
+
+        $stack165 = interfaceinvoke $stack161.<java.util.List: int size()>();
+
+        $stack162 = virtualinvoke $stack179.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack164 = virtualinvoke $stack162.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack163 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack166 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,float,java.lang.String)>($stack165, $stack164, $stack163) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Calculated \u0001 subnetworks via tarjan in \u0001s, \u0001");
+
+        interfaceinvoke $stack160.<org.slf4j.Logger: void info(java.lang.String)>($stack166);
+
+     label08:
+        additionalInfo = "";
+
+        $stack48 = this.<com.graphhopper.routing.lm.LandmarkStorage: double factor>;
+
+        $stack49 = $stack48 cmpg 0.0;
+
+        $i2 = (int) $stack49;
+
+        if $i2 > 0 goto label09;
+
+        $stack157 = virtualinvoke $stack183.<com.graphhopper.routing.subnetwork.TarjanSCC$ConnectedComponents: java.util.List getComponents()>();
+
+        maxWeight = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: double estimateMaxWeight(java.util.List,com.graphhopper.routing.util.EdgeFilter)>($stack157, $stack175);
+
+        virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.lm.LandmarkStorage setMaximumWeight(double)>(maxWeight);
+
+        additionalInfo = dynamicinvoke "makeConcatWithConstants" <java.lang.String (double)>(maxWeight) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>(", maxWeight:\u0001 from quick estimation");
+
+     label09:
+        $stack50 = this.<com.graphhopper.routing.lm.LandmarkStorage: boolean logDetails>;
+
+        if $stack50 == false goto label10;
+
+        $stack152 = <com.graphhopper.routing.lm.LandmarkStorage: org.slf4j.Logger LOGGER>;
+
+        $stack151 = this.<com.graphhopper.routing.lm.LandmarkStorage: int minimumNodes>;
+
+        $stack150 = this.<com.graphhopper.routing.lm.LandmarkStorage: double factor>;
+
+        $stack153 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,double,java.lang.String)>($stack151, $stack150, additionalInfo) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("init landmarks for subnetworks with node count greater than \u0001 with factor:\u0001\u0001");
+
+        interfaceinvoke $stack152.<org.slf4j.Logger: void info(java.lang.String)>($stack153);
+
+     label10:
+        maxWeight#8 = 0;
+
+        $stack51 = virtualinvoke $stack183.<com.graphhopper.routing.subnetwork.TarjanSCC$ConnectedComponents: java.util.List getComponents()>();
+
+        $stack156 = interfaceinvoke $stack51.<java.util.List: java.util.Iterator iterator()>();
+
+     label11:
+        $stack52 = interfaceinvoke $stack156.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack52 == false goto label21;
+
+        $stack103 = interfaceinvoke $stack156.<java.util.Iterator: java.lang.Object next()>();
+
+        subnetworkIds = (com.carrotsearch.hppc.IntArrayList) $stack103;
+
+        $stack104 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        maxWeight#8 = maxWeight#8 + $stack104;
+
+        $stack106 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack105 = this.<com.graphhopper.routing.lm.LandmarkStorage: int minimumNodes>;
+
+        if $stack106 >= $stack105 goto label12;
+
+        goto label11;
+
+     label12:
+        $stack107 = this.<com.graphhopper.routing.lm.LandmarkStorage: double factor>;
+
+        $stack108 = $stack107 cmpg 0.0;
+
+        $i3 = (int) $stack108;
+
+        if $i3 > 0 goto label13;
+
+        $u5 = new java.lang.IllegalStateException;
+
+        $stack144 = this.<com.graphhopper.routing.lm.LandmarkStorage: double factor>;
+
+        $stack145 = virtualinvoke $stack183.<com.graphhopper.routing.subnetwork.TarjanSCC$ConnectedComponents: java.util.List getComponents()>();
+
+        $stack148 = interfaceinvoke $stack145.<java.util.List: int size()>();
+
+        $stack146 = this.<com.graphhopper.routing.lm.LandmarkStorage: int minimumNodes>;
+
+        $stack147 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack149 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (double,int,int,int)>($stack144, $stack148, $stack146, $stack147) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("factor wasn\'t initialized \u0001, subnetworks:\u0001, minimumNodes:\u0001, current size:\u0001");
+
+        specialinvoke $u5.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack149);
+
+        throw $u5;
+
+     label13:
+        $stack109 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        index = $stack109 - 1;
+
+     label14:
+        if index < 0 goto label19;
+
+        nextStartNode = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int get(int)>(index);
+
+        $stack119 = subnetworks[nextStartNode];
+
+        $i4 = (int) $stack119;
+
+        $i5 = (int) -1;
+
+        if $i4 != $i5 goto label18;
+
+        $stack121 = this.<com.graphhopper.routing.lm.LandmarkStorage: boolean logDetails>;
+
+        if $stack121 == false goto label17;
+
+        $stack124 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        p = staticinvoke <com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.util.shapes.GHPoint createPoint(com.graphhopper.storage.Graph,int)>($stack124, nextStartNode);
+
+        $stack125 = <com.graphhopper.routing.lm.LandmarkStorage: org.slf4j.Logger LOGGER>;
+
+        $stack135 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(p);
+
+        $stack142 = index;
+
+        $stack134 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack133 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack126 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        if $stack126 != null goto label15;
+
+        $stack132 = "";
+
+        goto label16;
+
+     label15:
+        $stack129 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        $stack128 = p.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack127 = p.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $stack130 = virtualinvoke $stack129.<com.graphhopper.routing.util.AreaIndex: java.util.List query(double,double)>($stack128, $stack127);
+
+        $stack131 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack130);
+
+        $stack132 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack131) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>(" area:\u0001");
+
+     label16:
+        $stack136 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String,int,int,java.lang.String,java.lang.String)>(nextStartNode, $stack135, $stack142, $stack134, $stack133, $stack132) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("start node: \u0001 (\u0001) subnetwork \u0001, subnetwork size: \u0001, \u0001\u0001");
+
+        interfaceinvoke $stack125.<org.slf4j.Logger: void info(java.lang.String)>($stack136);
+
+     label17:
+        $stack122 = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: boolean createLandmarksForSubnetwork(int,byte[],com.graphhopper.routing.util.EdgeFilter)>(nextStartNode, subnetworks, $stack175);
+
+        if $stack122 == false goto label18;
+
+        goto label19;
+
+     label18:
+        $i6 = (int) -1;
+
+        index = index + $i6;
+
+        goto label14;
+
+     label19:
+        if index >= 0 goto label20;
+
+        $stack111 = <com.graphhopper.routing.lm.LandmarkStorage: org.slf4j.Logger LOGGER>;
+
+        $stack117 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int size()>();
+
+        $stack116 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int get(int)>(0);
+
+        $stack112 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack113 = virtualinvoke subnetworkIds.<com.carrotsearch.hppc.IntArrayList: int get(int)>(0);
+
+        $stack114 = staticinvoke <com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.util.shapes.GHPoint createPoint(com.graphhopper.storage.Graph,int)>($stack112, $stack113);
+
+        $stack115 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack114);
+
+        $stack118 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,java.lang.String)>($stack117, $stack116, $stack115) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("next start node not found in big enough network of size \u0001, first element is \u0001, \u0001");
+
+        interfaceinvoke $stack111.<org.slf4j.Logger: void warn(java.lang.String)>($stack118);
+
+     label20:
+        goto label11;
+
+     label21:
+        $stack53 = this.<com.graphhopper.routing.lm.LandmarkStorage: java.util.List landmarkIDs>;
+
+        subnetworkCount = interfaceinvoke $stack53.<java.util.List: int size()>();
+
+        $stack59 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack56 = (long) subnetworkCount;
+
+        $stack54 = this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks>;
+
+        $stack55 = (long) $stack54;
+
+        $stack57 = $stack56 * $stack55;
+
+        $stack58 = maxBytes + $stack57;
+
+        interfaceinvoke $stack59.<com.graphhopper.storage.DataAccess: boolean ensureCapacity(long)>($stack58);
+
+        subnetworkIds#30 = maxBytes;
+
+        $stack61 = this.<com.graphhopper.routing.lm.LandmarkStorage: java.util.List landmarkIDs>;
+
+        nextStartNode#31 = interfaceinvoke $stack61.<java.util.List: java.util.Iterator iterator()>();
+
+     label22:
+        $stack62 = interfaceinvoke nextStartNode#31.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack62 == false goto label25;
+
+        $stack98 = interfaceinvoke nextStartNode#31.<java.util.Iterator: java.lang.Object next()>();
+
+        p#32 = (int[]) $stack98;
+
+        l20 = lengthof p#32;
+
+        l21 = 0;
+
+     label23:
+        if l21 >= l20 goto label24;
+
+        lmNodeId = p#32[l21];
+
+        $stack100 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        interfaceinvoke $stack100.<com.graphhopper.storage.DataAccess: void setInt(long,int)>(subnetworkIds#30, lmNodeId);
+
+        subnetworkIds#30 = subnetworkIds#30 + 4L;
+
+        l21 = l21 + 1;
+
+        goto label23;
+
+     label24:
+        goto label22;
+
+     label25:
+        $stack64 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack63 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack65 = virtualinvoke $stack63.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        interfaceinvoke $stack64.<com.graphhopper.storage.DataAccess: void setHeader(int,int)>(0, $stack65);
+
+        $stack67 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack66 = this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks>;
+
+        interfaceinvoke $stack67.<com.graphhopper.storage.DataAccess: void setHeader(int,int)>(4, $stack66);
+
+        $stack68 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        interfaceinvoke $stack68.<com.graphhopper.storage.DataAccess: void setHeader(int,int)>(8, subnetworkCount);
+
+        $stack69 = this.<com.graphhopper.routing.lm.LandmarkStorage: double factor>;
+
+        $stack70 = $stack69 * 1000000.0;
+
+        $stack71 = $stack70 cmpl 2.147483647E9;
+
+        $i7 = (int) $stack71;
+
+        if $i7 <= 0 goto label26;
+
+        $u6 = new java.lang.UnsupportedOperationException;
+
+        $stack95 = this.<com.graphhopper.routing.lm.LandmarkStorage: double factor>;
+
+        $stack96 = $stack95 * 1000000.0;
+
+        $stack97 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (double)>($stack96) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("landmark weight factor cannot be bigger than Integer.MAX_VALUE \u0001");
+
+        specialinvoke $u6.<java.lang.UnsupportedOperationException: void <init>(java.lang.String)>($stack97);
+
+        throw $u6;
+
+     label26:
+        $stack74 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack72 = this.<com.graphhopper.routing.lm.LandmarkStorage: double factor>;
+
+        $stack73 = $stack72 * 1000000.0;
+
+        $stack75 = staticinvoke <java.lang.Math: long round(double)>($stack73);
+
+        $stack76 = (int) $stack75;
+
+        interfaceinvoke $stack74.<com.graphhopper.storage.DataAccess: void setHeader(int,int)>(12, $stack76);
+
+        $stack78 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.subnetwork.SubnetworkStorage subnetworkStorage>;
+
+        $stack77 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack79 = virtualinvoke $stack77.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        $stack80 = (long) $stack79;
+
+        virtualinvoke $stack78.<com.graphhopper.routing.subnetwork.SubnetworkStorage: com.graphhopper.routing.subnetwork.SubnetworkStorage create(long)>($stack80);
+
+        nextStartNode = 0;
+
+     label27:
+        $stack82 = lengthof subnetworks;
+
+        if nextStartNode >= $stack82 goto label28;
+
+        $stack91 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.subnetwork.SubnetworkStorage subnetworkStorage>;
+
+        $stack90 = subnetworks[nextStartNode];
+
+        $i8 = (int) $stack90;
+
+        virtualinvoke $stack91.<com.graphhopper.routing.subnetwork.SubnetworkStorage: void setSubnetwork(int,int)>(nextStartNode, $i8);
+
+        nextStartNode = nextStartNode + 1;
+
+        goto label27;
+
+     label28:
+        $stack83 = this.<com.graphhopper.routing.lm.LandmarkStorage: boolean logDetails>;
+
+        if $stack83 == false goto label29;
+
+        $stack85 = <com.graphhopper.routing.lm.LandmarkStorage: org.slf4j.Logger LOGGER>;
+
+        $stack84 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack86 = virtualinvoke $stack84.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        $stack87 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(maxWeight#8, $stack86) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Finished landmark creation. Subnetwork node count sum \u0001 vs. nodes \u0001");
+
+        interfaceinvoke $stack85.<org.slf4j.Logger: void info(java.lang.String)>($stack87);
+
+     label29:
+        this.<com.graphhopper.routing.lm.LandmarkStorage: boolean initialized> = 1;
+
+        return;
+    }

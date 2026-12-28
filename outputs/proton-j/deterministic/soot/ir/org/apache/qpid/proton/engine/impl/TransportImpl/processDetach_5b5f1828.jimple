@@ -1,0 +1,146 @@
+    private void processDetach()
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.amqp.UnsignedInteger $stack40;
+        org.apache.qpid.proton.amqp.Symbol $stack25;
+        org.apache.qpid.proton.amqp.transport.Detach $stack23;
+        org.apache.qpid.proton.engine.impl.TransportSession transportSession;
+        int $stack26, $stack38;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack9, $stack11;
+        org.apache.qpid.proton.engine.impl.EndpointImpl endpoint;
+        boolean $stack10, $stack12, $stack16, $stack19, $stack21, $stack22, $stack47, $stack48, $stack49, $stack50, $stack24, $stack33;
+        org.apache.qpid.proton.engine.impl.SessionImpl session;
+        org.apache.qpid.proton.engine.impl.TransportLink transportLink;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $stack36;
+        org.apache.qpid.proton.engine.EndpointState $stack14, $stack15;
+        org.apache.qpid.proton.engine.impl.LinkImpl link;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack9 == null goto label9;
+
+        $stack10 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent>;
+
+        if $stack10 == false goto label9;
+
+        $stack11 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        endpoint = virtualinvoke $stack11.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EndpointImpl getTransportHead()>();
+
+     label1:
+        if endpoint == null goto label9;
+
+        $stack12 = endpoint instanceof org.apache.qpid.proton.engine.impl.LinkImpl;
+
+        if $stack12 == false goto label8;
+
+        link = (org.apache.qpid.proton.engine.impl.LinkImpl) endpoint;
+
+        transportLink = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.TransportLink getTransportState(org.apache.qpid.proton.engine.impl.LinkImpl)>(link);
+
+        session = virtualinvoke link.<org.apache.qpid.proton.engine.impl.LinkImpl: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        transportSession = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.TransportSession getTransportState(org.apache.qpid.proton.engine.impl.SessionImpl)>(session);
+
+        $stack15 = virtualinvoke link.<org.apache.qpid.proton.engine.impl.LinkImpl: org.apache.qpid.proton.engine.EndpointState getLocalState()>();
+
+        $stack14 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>;
+
+        if $stack15 == $stack14 goto label2;
+
+        $stack50 = virtualinvoke link.<org.apache.qpid.proton.engine.impl.LinkImpl: boolean detached()>();
+
+        if $stack50 == false goto label7;
+
+     label2:
+        $stack16 = virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportLink: boolean isLocalHandleSet()>();
+
+        if $stack16 == false goto label7;
+
+        $stack19 = virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: boolean isLocalChannelSet()>();
+
+        if $stack19 == false goto label7;
+
+        $stack21 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>;
+
+        if $stack21 != 0 goto label7;
+
+        $stack22 = link instanceof org.apache.qpid.proton.engine.impl.SenderImpl;
+
+        if $stack22 == false goto label3;
+
+        $stack38 = virtualinvoke link.<org.apache.qpid.proton.engine.impl.LinkImpl: int getQueued()>();
+
+        if $stack38 <= 0 goto label3;
+
+        $stack47 = virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportLink: boolean detachReceived()>();
+
+        if $stack47 != 0 goto label3;
+
+        $stack48 = virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: boolean endReceived()>();
+
+        if $stack48 != 0 goto label3;
+
+        $stack49 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _closeReceived>;
+
+        if $stack49 != 0 goto label3;
+
+        endpoint = virtualinvoke endpoint.<org.apache.qpid.proton.engine.impl.EndpointImpl: org.apache.qpid.proton.engine.impl.EndpointImpl transportNext()>();
+
+        goto label1;
+
+     label3:
+        $stack40 = virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportLink: org.apache.qpid.proton.amqp.UnsignedInteger getLocalHandle()>();
+
+        virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportLink: void clearLocalHandle()>();
+
+        virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: void freeLocalHandle(org.apache.qpid.proton.amqp.UnsignedInteger)>($stack40);
+
+        $stack23 = new org.apache.qpid.proton.amqp.transport.Detach;
+
+        specialinvoke $stack23.<org.apache.qpid.proton.amqp.transport.Detach: void <init>()>();
+
+        virtualinvoke $stack23.<org.apache.qpid.proton.amqp.transport.Detach: void setHandle(org.apache.qpid.proton.amqp.UnsignedInteger)>($stack40);
+
+        $stack24 = virtualinvoke link.<org.apache.qpid.proton.engine.impl.LinkImpl: boolean detached()>();
+
+        if $stack24 != 0 goto label4;
+
+        $stack33 = 1;
+
+        goto label5;
+
+     label4:
+        $stack33 = 0;
+
+     label5:
+        virtualinvoke $stack23.<org.apache.qpid.proton.amqp.transport.Detach: void setClosed(boolean)>($stack33);
+
+        $stack36 = virtualinvoke link.<org.apache.qpid.proton.engine.impl.LinkImpl: org.apache.qpid.proton.amqp.transport.ErrorCondition getCondition()>();
+
+        $stack25 = virtualinvoke $stack36.<org.apache.qpid.proton.amqp.transport.ErrorCondition: org.apache.qpid.proton.amqp.Symbol getCondition()>();
+
+        if $stack25 == null goto label6;
+
+        virtualinvoke $stack23.<org.apache.qpid.proton.amqp.transport.Detach: void setError(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($stack36);
+
+     label6:
+        $stack26 = virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: int getLocalChannel()>();
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFrame(int,org.apache.qpid.proton.amqp.transport.FrameBody,org.apache.qpid.proton.codec.ReadableBuffer,java.lang.Runnable)>($stack26, $stack23, null, null);
+
+        virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportLink: void sentDetach()>();
+
+     label7:
+        virtualinvoke endpoint.<org.apache.qpid.proton.engine.impl.EndpointImpl: void clearModified()>();
+
+     label8:
+        endpoint = virtualinvoke endpoint.<org.apache.qpid.proton.engine.impl.EndpointImpl: org.apache.qpid.proton.engine.impl.EndpointImpl transportNext()>();
+
+        goto label1;
+
+     label9:
+        return;
+    }

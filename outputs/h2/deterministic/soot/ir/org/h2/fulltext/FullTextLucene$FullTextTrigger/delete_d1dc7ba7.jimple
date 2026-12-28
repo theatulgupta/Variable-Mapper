@@ -1,0 +1,55 @@
+    private void delete(java.lang.Object[], boolean) throws java.sql.SQLException
+    {
+        org.h2.fulltext.FullTextLucene$IndexAccess $stack6;
+        java.lang.Object[] row;
+        org.apache.lucene.index.Term $stack5;
+        java.io.IOException $stack10;
+        org.apache.lucene.index.IndexWriter $stack8;
+        java.sql.SQLException $stack11;
+        java.lang.String query;
+        org.apache.lucene.index.Term[] $stack7;
+        org.h2.fulltext.FullTextLucene$FullTextTrigger this;
+        boolean commitIndex;
+
+        this := @this: org.h2.fulltext.FullTextLucene$FullTextTrigger;
+
+        row := @parameter0: java.lang.Object[];
+
+        commitIndex := @parameter1: boolean;
+
+        query = virtualinvoke this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: java.lang.String getQuery(java.lang.Object[])>(row);
+
+     label1:
+        $stack5 = new org.apache.lucene.index.Term;
+
+        specialinvoke $stack5.<org.apache.lucene.index.Term: void <init>(java.lang.String,java.lang.String)>("_QUERY", query);
+
+        $stack6 = this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: org.h2.fulltext.FullTextLucene$IndexAccess indexAccess>;
+
+        $stack8 = $stack6.<org.h2.fulltext.FullTextLucene$IndexAccess: org.apache.lucene.index.IndexWriter writer>;
+
+        $stack7 = newarray (org.apache.lucene.index.Term)[1];
+
+        $stack7[0] = $stack5;
+
+        virtualinvoke $stack8.<org.apache.lucene.index.IndexWriter: long deleteDocuments(org.apache.lucene.index.Term[])>($stack7);
+
+        if commitIndex == false goto label2;
+
+        virtualinvoke this.<org.h2.fulltext.FullTextLucene$FullTextTrigger: void commitIndex()>();
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack10 := @caughtexception;
+
+        $stack11 = staticinvoke <org.h2.fulltext.FullTextLucene: java.sql.SQLException convertException(java.lang.Throwable)>($stack10);
+
+        throw $stack11;
+
+     label4:
+        return;
+
+        catch java.io.IOException from label1 to label2 with label3;
+    }

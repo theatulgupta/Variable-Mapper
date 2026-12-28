@@ -1,0 +1,179 @@
+    private static org.h2.value.ValueNumeric extractEpoch(org.h2.engine.SessionLocal, org.h2.value.Value)
+    {
+        org.h2.value.ValueTimeTimeZone $stack21;
+        org.h2.api.IntervalQualifier $stack39;
+        java.math.BigDecimal $stack12, $stack13, $stack15, $stack16, $stack17, $stack18, $stack24, $stack25, $stack30, $stack31, $stack36, $stack37, $stack38, $stack41, $stack43, $stack44, bi#10;
+        java.math.BigInteger $stack33, $stack34, $stack35, $stack42, $stack48, $stack49, $stack51, $stack52, bi;
+        boolean $stack9, $stack10, $stack11, $stack19, $stack20, $stack40, $stack53;
+        org.h2.value.TypeInfo $stack46;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNumeric $stack45, $stack54, result;
+        org.h2.value.ValueInterval interval;
+        long $stack14, $stack23, $stack29, $stack32, $stack50, leading, remaining;
+        long[] interval#6;
+        int $stack22, $stack28;
+        org.h2.value.ValueTimestampTimeZone $stack27;
+        org.h2.value.Value value, $stack47;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        value := @parameter1: org.h2.value.Value;
+
+        $stack9 = value instanceof org.h2.value.ValueInterval;
+
+        if $stack9 == false goto label3;
+
+        interval = (org.h2.value.ValueInterval) value;
+
+        $stack39 = virtualinvoke interval.<org.h2.value.ValueInterval: org.h2.api.IntervalQualifier getQualifier()>();
+
+        $stack40 = virtualinvoke $stack39.<org.h2.api.IntervalQualifier: boolean isYearMonth()>();
+
+        if $stack40 == false goto label2;
+
+        $stack46 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTERVAL_YEAR_TO_MONTH>;
+
+        $stack47 = virtualinvoke interval.<org.h2.value.ValueInterval: org.h2.value.Value convertTo(org.h2.value.TypeInfo)>($stack46);
+
+        interval = (org.h2.value.ValueInterval) $stack47;
+
+        leading = virtualinvoke interval.<org.h2.value.ValueInterval: long getLeading()>();
+
+        remaining = virtualinvoke interval.<org.h2.value.ValueInterval: long getRemaining()>();
+
+        $stack49 = staticinvoke <java.math.BigInteger: java.math.BigInteger valueOf(long)>(leading);
+
+        $stack48 = staticinvoke <java.math.BigInteger: java.math.BigInteger valueOf(long)>(31557600L);
+
+        $stack52 = virtualinvoke $stack49.<java.math.BigInteger: java.math.BigInteger multiply(java.math.BigInteger)>($stack48);
+
+        $stack50 = remaining * 2592000L;
+
+        $stack51 = staticinvoke <java.math.BigInteger: java.math.BigInteger valueOf(long)>($stack50);
+
+        bi = virtualinvoke $stack52.<java.math.BigInteger: java.math.BigInteger add(java.math.BigInteger)>($stack51);
+
+        $stack53 = virtualinvoke interval.<org.h2.value.ValueInterval: boolean isNegative()>();
+
+        if $stack53 == false goto label1;
+
+        bi = virtualinvoke bi.<java.math.BigInteger: java.math.BigInteger negate()>();
+
+     label1:
+        $stack54 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigInteger)>(bi);
+
+        return $stack54;
+
+     label2:
+        $stack41 = new java.math.BigDecimal;
+
+        $stack42 = staticinvoke <org.h2.util.IntervalUtils: java.math.BigInteger intervalToAbsolute(org.h2.value.ValueInterval)>(interval);
+
+        specialinvoke $stack41.<java.math.BigDecimal: void <init>(java.math.BigInteger)>($stack42);
+
+        $stack43 = <org.h2.expression.function.DateTimeFunction: java.math.BigDecimal BD_NANOS_PER_SECOND>;
+
+        $stack44 = virtualinvoke $stack41.<java.math.BigDecimal: java.math.BigDecimal divide(java.math.BigDecimal)>($stack43);
+
+        $stack45 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($stack44);
+
+        return $stack45;
+
+     label3:
+        interval#6 = staticinvoke <org.h2.util.DateTimeUtils: long[] dateAndTimeFromValue(org.h2.value.Value,org.h2.engine.CastDataProvider)>(value, session);
+
+        leading = interval#6[0];
+
+        remaining = interval#6[1];
+
+        $stack10 = value instanceof org.h2.value.ValueTime;
+
+        if $stack10 == false goto label4;
+
+        $stack37 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>(remaining);
+
+        $stack36 = <org.h2.expression.function.DateTimeFunction: java.math.BigDecimal BD_NANOS_PER_SECOND>;
+
+        $stack38 = virtualinvoke $stack37.<java.math.BigDecimal: java.math.BigDecimal divide(java.math.BigDecimal)>($stack36);
+
+        result = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($stack38);
+
+        goto label8;
+
+     label4:
+        $stack11 = value instanceof org.h2.value.ValueDate;
+
+        if $stack11 == false goto label5;
+
+        $stack32 = staticinvoke <org.h2.util.DateTimeUtils: long absoluteDayFromDateValue(long)>(leading);
+
+        $stack34 = staticinvoke <java.math.BigInteger: java.math.BigInteger valueOf(long)>($stack32);
+
+        $stack33 = <org.h2.expression.function.DateTimeFunction: java.math.BigInteger BI_SECONDS_PER_DAY>;
+
+        $stack35 = virtualinvoke $stack34.<java.math.BigInteger: java.math.BigInteger multiply(java.math.BigInteger)>($stack33);
+
+        result = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigInteger)>($stack35);
+
+        goto label8;
+
+     label5:
+        $stack13 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>(remaining);
+
+        $stack12 = <org.h2.expression.function.DateTimeFunction: java.math.BigDecimal BD_NANOS_PER_SECOND>;
+
+        $stack18 = virtualinvoke $stack13.<java.math.BigDecimal: java.math.BigDecimal divide(java.math.BigDecimal)>($stack12);
+
+        $stack14 = staticinvoke <org.h2.util.DateTimeUtils: long absoluteDayFromDateValue(long)>(leading);
+
+        $stack16 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>($stack14);
+
+        $stack15 = <org.h2.expression.function.DateTimeFunction: java.math.BigDecimal BD_SECONDS_PER_DAY>;
+
+        $stack17 = virtualinvoke $stack16.<java.math.BigDecimal: java.math.BigDecimal multiply(java.math.BigDecimal)>($stack15);
+
+        bi#10 = virtualinvoke $stack18.<java.math.BigDecimal: java.math.BigDecimal add(java.math.BigDecimal)>($stack17);
+
+        $stack19 = value instanceof org.h2.value.ValueTimestampTimeZone;
+
+        if $stack19 == false goto label6;
+
+        $stack27 = (org.h2.value.ValueTimestampTimeZone) value;
+
+        $stack28 = virtualinvoke $stack27.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack29 = (long) $stack28;
+
+        $stack30 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>($stack29);
+
+        $stack31 = virtualinvoke bi#10.<java.math.BigDecimal: java.math.BigDecimal subtract(java.math.BigDecimal)>($stack30);
+
+        result = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($stack31);
+
+        goto label8;
+
+     label6:
+        $stack20 = value instanceof org.h2.value.ValueTimeTimeZone;
+
+        if $stack20 == false goto label7;
+
+        $stack21 = (org.h2.value.ValueTimeTimeZone) value;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.value.ValueTimeTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack23 = (long) $stack22;
+
+        $stack24 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>($stack23);
+
+        $stack25 = virtualinvoke bi#10.<java.math.BigDecimal: java.math.BigDecimal subtract(java.math.BigDecimal)>($stack24);
+
+        result = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($stack25);
+
+        goto label8;
+
+     label7:
+        result = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>(bi#10);
+
+     label8:
+        return result;
+    }

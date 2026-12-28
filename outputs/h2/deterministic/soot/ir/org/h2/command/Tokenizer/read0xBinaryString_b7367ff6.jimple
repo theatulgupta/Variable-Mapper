@@ -1,0 +1,82 @@
+    private static int read0xBinaryString(java.lang.String, int, int, java.util.ArrayList)
+    {
+        byte[] $stack8;
+        org.h2.message.DbException $stack20;
+        java.util.ArrayList tokens;
+        int start, end, $stack10, $stack18, i, $i0, $i1, $i2, $i3;
+        java.lang.String sql, $stack7, $stack19;
+        boolean $stack11;
+        org.h2.command.Token$BinaryStringToken $u0;
+        char $stack21, $stack22, $stack23;
+
+        sql := @parameter0: java.lang.String;
+
+        end := @parameter1: int;
+
+        i := @parameter2: int;
+
+        tokens := @parameter3: java.util.ArrayList;
+
+        start = i;
+
+     label1:
+        if i > end goto label4;
+
+        $stack21 = virtualinvoke sql.<java.lang.String: char charAt(int)>(i);
+
+        $i0 = (int) $stack21;
+
+        if $i0 < 48 goto label2;
+
+        $i1 = (int) $stack21;
+
+        if $i1 <= 57 goto label3;
+
+     label2:
+        $stack22 = $stack21 & 65503;
+
+        $stack23 = (char) $stack22;
+
+        $i2 = (int) $stack23;
+
+        if $i2 < 65 goto label4;
+
+        $i3 = (int) $stack23;
+
+        if $i3 > 70 goto label4;
+
+     label3:
+        i = i + 1;
+
+        goto label1;
+
+     label4:
+        if i > end goto label5;
+
+        $stack10 = virtualinvoke sql.<java.lang.String: int codePointAt(int)>(i);
+
+        $stack11 = staticinvoke <java.lang.Character: boolean isJavaIdentifierPart(int)>($stack10);
+
+        if $stack11 == false goto label5;
+
+        $stack18 = i + 1;
+
+        $stack19 = virtualinvoke sql.<java.lang.String: java.lang.String substring(int,int)>(start, $stack18);
+
+        $stack20 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90004, $stack19);
+
+        throw $stack20;
+
+     label5:
+        $u0 = new org.h2.command.Token$BinaryStringToken;
+
+        $stack7 = virtualinvoke sql.<java.lang.String: java.lang.String substring(int,int)>(start, i);
+
+        $stack8 = staticinvoke <org.h2.util.StringUtils: byte[] convertHexToBytes(java.lang.String)>($stack7);
+
+        specialinvoke $u0.<org.h2.command.Token$BinaryStringToken: void <init>(int,byte[])>(start, $stack8);
+
+        virtualinvoke tokens.<java.util.ArrayList: boolean add(java.lang.Object)>($u0);
+
+        return i;
+    }

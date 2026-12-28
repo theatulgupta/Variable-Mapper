@@ -1,0 +1,116 @@
+    public static byte[] getPBKDF2(byte[], byte[], int, int)
+    {
+        byte[] result, password, salt, message, $stack37, macRes;
+        byte $stack22, $stack23, $stack24, $stack25;
+        int resultLen, $stack13, $stack14, $stack15, iterations, $stack20, $stack21, $stack28, $stack29, $stack31, len, k, offset, i, j;
+        java.lang.invoke.VarHandle $stack30;
+        javax.crypto.Mac mac;
+
+        password := @parameter0: byte[];
+
+        salt := @parameter1: byte[];
+
+        iterations := @parameter2: int;
+
+        resultLen := @parameter3: int;
+
+        result = newarray (byte)[resultLen];
+
+        mac = staticinvoke <org.h2.security.SHA256: javax.crypto.Mac initMac(byte[])>(password);
+
+        $stack13 = lengthof salt;
+
+        $stack14 = $stack13 + 4;
+
+        $stack15 = staticinvoke <java.lang.Math: int max(int,int)>(32, $stack14);
+
+        len = 64 + $stack15;
+
+        message = newarray (byte)[len];
+
+        macRes = null;
+
+        k = 1;
+
+        offset = 0;
+
+     label1:
+        if offset >= resultLen goto label8;
+
+        i = 0;
+
+     label2:
+        if i >= iterations goto label7;
+
+        if i != 0 goto label3;
+
+        $stack28 = lengthof salt;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(salt, 0, message, 0, $stack28);
+
+        $stack30 = <org.h2.util.Bits: java.lang.invoke.VarHandle INT_VH_BE>;
+
+        $stack29 = lengthof salt;
+
+        virtualinvoke $stack30.<java.lang.invoke.VarHandle: void set(byte[],int,int)>(message, $stack29, k);
+
+        $stack31 = lengthof salt;
+
+        len = $stack31 + 4;
+
+        goto label4;
+
+     label3:
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(macRes, 0, message, 0, 32);
+
+        len = 32;
+
+     label4:
+        virtualinvoke mac.<javax.crypto.Mac: void update(byte[],int,int)>(message, 0, len);
+
+        $stack37 = virtualinvoke mac.<javax.crypto.Mac: byte[] doFinal()>();
+
+        macRes = $stack37;
+
+        j = 0;
+
+     label5:
+        if j >= 32 goto label6;
+
+        $stack20 = j + offset;
+
+        if $stack20 >= resultLen goto label6;
+
+        $stack21 = j + offset;
+
+        $stack23 = result[$stack21];
+
+        $stack22 = $stack37[j];
+
+        $stack24 = $stack23 ^ $stack22;
+
+        $stack25 = (byte) $stack24;
+
+        result[$stack21] = $stack25;
+
+        j = j + 1;
+
+        goto label5;
+
+     label6:
+        i = i + 1;
+
+        goto label2;
+
+     label7:
+        k = k + 1;
+
+        offset = offset + 32;
+
+        goto label1;
+
+     label8:
+        staticinvoke <java.util.Arrays: void fill(byte[],byte)>(password, 0);
+
+        return result;
+    }

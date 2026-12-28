@@ -1,0 +1,278 @@
+    private void unwrapInput() throws javax.net.ssl.SSLException
+    {
+        javax.net.ssl.SSLEngineResult$HandshakeStatus $stack27, $stack43;
+        java.nio.ByteBuffer $stack14, $stack23, $stack25, $stack49, $stack57, $stack59, $stack62, $stack64, $stack66, $stack68, $stack79, $stack80, $stack82, $stack84, $stack90, $stack11, $stack10, tail;
+        int[] $stack16, $stack20;
+        org.apache.qpid.proton.engine.impl.TransportInput $stack78, $stack86, $stack87, $stack13;
+        boolean $stack19, $stack28, $stack65, $stack67;
+        org.apache.qpid.proton.engine.impl.ssl.ProtonSslEngine $stack12;
+        org.apache.qpid.proton.engine.TransportException $u0, $u1;
+        org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper this;
+        javax.net.ssl.SSLEngineResult $stack34;
+        int $stack15, $stack24, $stack26, $stack55, $stack56, limit, $stack81, overflow, $stack89, prevInRemaining, $stack45, capacity, $stack17, $stack18, $stack21, $stack22, tail#63, $i0, $i1, $i2;
+        javax.net.ssl.SSLEngineResult$Status $stack29, $stack50, $stack41;
+
+        this := @this: org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper;
+
+        $i0 = (int) -1;
+
+        prevInRemaining = $i0;
+
+     label01:
+        $stack12 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: org.apache.qpid.proton.engine.impl.ssl.ProtonSslEngine _sslEngine>;
+
+        $stack11 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _inputBuffer>;
+
+        $stack10 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        $stack34 = interfaceinvoke $stack12.<org.apache.qpid.proton.engine.impl.ssl.ProtonSslEngine: javax.net.ssl.SSLEngineResult unwrap(java.nio.ByteBuffer,java.nio.ByteBuffer)>($stack11, $stack10);
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: void logEngineClientModeAndResult(javax.net.ssl.SSLEngineResult,java.lang.String)>($stack34, "input");
+
+        virtualinvoke $stack34.<javax.net.ssl.SSLEngineResult: int bytesProduced()>();
+
+        $stack41 = virtualinvoke $stack34.<javax.net.ssl.SSLEngineResult: javax.net.ssl.SSLEngineResult$Status getStatus()>();
+
+        $stack43 = virtualinvoke $stack34.<javax.net.ssl.SSLEngineResult: javax.net.ssl.SSLEngineResult$HandshakeStatus getHandshakeStatus()>();
+
+        $stack13 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: org.apache.qpid.proton.engine.impl.TransportInput _underlyingInput>;
+
+        $stack45 = interfaceinvoke $stack13.<org.apache.qpid.proton.engine.impl.TransportInput: int capacity()>();
+
+        capacity = $stack45;
+
+        $i1 = (int) -1;
+
+        if $stack45 == $i1 goto label02;
+
+        if $stack45 > 0 goto label03;
+
+     label02:
+        this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: boolean _tail_closed> = 1;
+
+        $stack14 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        $stack15 = virtualinvoke $stack14.<java.nio.ByteBuffer: int position()>();
+
+        if $stack15 <= 0 goto label09;
+
+        $u0 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $u0.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String)>("bytes left unconsumed");
+
+        throw $u0;
+
+     label03:
+        $stack62 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        virtualinvoke $stack62.<java.nio.ByteBuffer: java.nio.Buffer flip()>();
+
+     label04:
+        $stack64 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        $stack65 = virtualinvoke $stack64.<java.nio.ByteBuffer: boolean hasRemaining()>();
+
+        if $stack65 == false goto label06;
+
+        if capacity <= 0 goto label06;
+
+        $stack78 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: org.apache.qpid.proton.engine.impl.TransportInput _underlyingInput>;
+
+        tail = interfaceinvoke $stack78.<org.apache.qpid.proton.engine.impl.TransportInput: java.nio.ByteBuffer tail()>();
+
+        $stack79 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        limit = virtualinvoke $stack79.<java.nio.ByteBuffer: int limit()>();
+
+        $stack80 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        $stack81 = virtualinvoke $stack80.<java.nio.ByteBuffer: int remaining()>();
+
+        overflow = $stack81 - capacity;
+
+        if overflow <= 0 goto label05;
+
+        $stack90 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        $stack89 = limit - overflow;
+
+        virtualinvoke $stack90.<java.nio.ByteBuffer: java.nio.Buffer limit(int)>($stack89);
+
+     label05:
+        $stack82 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        virtualinvoke tail.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>($stack82);
+
+        $stack84 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        virtualinvoke $stack84.<java.nio.ByteBuffer: java.nio.Buffer limit(int)>(limit);
+
+        $stack86 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: org.apache.qpid.proton.engine.impl.TransportInput _underlyingInput>;
+
+        interfaceinvoke $stack86.<org.apache.qpid.proton.engine.impl.TransportInput: void process()>();
+
+        $stack87 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: org.apache.qpid.proton.engine.impl.TransportInput _underlyingInput>;
+
+        capacity = interfaceinvoke $stack87.<org.apache.qpid.proton.engine.impl.TransportInput: int capacity()>();
+
+        goto label04;
+
+     label06:
+        $i2 = (int) -1;
+
+        if capacity == $i2 goto label07;
+
+        if capacity > 0 goto label08;
+
+     label07:
+        this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: boolean _tail_closed> = 1;
+
+        $stack66 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        $stack67 = virtualinvoke $stack66.<java.nio.ByteBuffer: boolean hasRemaining()>();
+
+        if $stack67 == false goto label08;
+
+        $u1 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $u1.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String)>("bytes left unconsumed");
+
+        throw $u1;
+
+     label08:
+        $stack68 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        virtualinvoke $stack68.<java.nio.ByteBuffer: java.nio.ByteBuffer compact()>();
+
+     label09:
+        $stack16 = <org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper$1: int[] $SwitchMap$javax$net$ssl$SSLEngineResult$Status>;
+
+        $stack17 = virtualinvoke $stack41.<javax.net.ssl.SSLEngineResult$Status: int ordinal()>();
+
+        $stack18 = $stack16[$stack17];
+
+        tableswitch($stack18)
+        {
+            case 1: goto label10;
+            case 2: goto label11;
+            case 3: goto label12;
+            case 4: goto label13;
+            default: goto label13;
+        };
+
+     label10:
+        this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: boolean _tail_closed> = 1;
+
+        goto label13;
+
+     label11:
+        tail = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        $stack55 = virtualinvoke tail.<java.nio.ByteBuffer: int capacity()>();
+
+        $stack56 = $stack55 * 2;
+
+        $stack57 = staticinvoke <org.apache.qpid.proton.engine.impl.ByteBufferUtils: java.nio.ByteBuffer newWriteableBuffer(int)>($stack56);
+
+        this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer> = $stack57;
+
+        virtualinvoke tail.<java.nio.ByteBuffer: java.nio.Buffer flip()>();
+
+        $stack59 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _decodedInputBuffer>;
+
+        virtualinvoke $stack59.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(tail);
+
+        goto label01;
+
+     label12:
+        $stack19 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: boolean _tail_closed>;
+
+        if $stack19 == false goto label13;
+
+        this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: boolean _head_closed> = 1;
+
+        goto label13;
+
+     label13:
+        $stack20 = <org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper$1: int[] $SwitchMap$javax$net$ssl$SSLEngineResult$HandshakeStatus>;
+
+        $stack21 = virtualinvoke $stack43.<javax.net.ssl.SSLEngineResult$HandshakeStatus: int ordinal()>();
+
+        $stack22 = $stack20[$stack21];
+
+        tableswitch($stack22)
+        {
+            case 1: goto label14;
+            case 2: goto label16;
+            case 3: goto label17;
+            case 4: goto label18;
+            case 5: goto label18;
+            default: goto label20;
+        };
+
+     label14:
+        $stack49 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _inputBuffer>;
+
+        tail#63 = virtualinvoke $stack49.<java.nio.ByteBuffer: int remaining()>();
+
+        if tail#63 <= 0 goto label20;
+
+        $stack50 = <javax.net.ssl.SSLEngineResult$Status: javax.net.ssl.SSLEngineResult$Status OK>;
+
+        if $stack41 != $stack50 goto label20;
+
+        if tail#63 < prevInRemaining goto label15;
+
+        if prevInRemaining >= 0 goto label20;
+
+     label15:
+        prevInRemaining = tail#63;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: int pending()>();
+
+        goto label01;
+
+     label16:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: void runDelegatedTasks(javax.net.ssl.SSLEngineResult)>($stack34);
+
+        goto label01;
+
+     label17:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: void updateCipherAndProtocolName(javax.net.ssl.SSLEngineResult)>($stack34);
+
+     label18:
+        $stack23 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _inputBuffer>;
+
+        $stack24 = virtualinvoke $stack23.<java.nio.ByteBuffer: int position()>();
+
+        if $stack24 <= 0 goto label19;
+
+        $stack29 = <javax.net.ssl.SSLEngineResult$Status: javax.net.ssl.SSLEngineResult$Status OK>;
+
+        if $stack41 != $stack29 goto label19;
+
+        goto label01;
+
+     label19:
+        $stack25 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: java.nio.ByteBuffer _inputBuffer>;
+
+        $stack26 = virtualinvoke $stack25.<java.nio.ByteBuffer: int position()>();
+
+        if $stack26 != 0 goto label20;
+
+        $stack27 = <javax.net.ssl.SSLEngineResult$HandshakeStatus: javax.net.ssl.SSLEngineResult$HandshakeStatus NEED_UNWRAP>;
+
+        if $stack43 != $stack27 goto label20;
+
+        $stack28 = this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: boolean _tail_closed>;
+
+        if $stack28 == false goto label20;
+
+        this.<org.apache.qpid.proton.engine.impl.ssl.SimpleSslTransportWrapper: boolean _head_closed> = 1;
+
+     label20:
+        goto label21;
+
+     label21:
+        return;
+    }

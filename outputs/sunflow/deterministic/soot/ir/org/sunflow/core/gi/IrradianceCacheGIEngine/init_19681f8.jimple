@@ -1,0 +1,193 @@
+    public boolean init(org.sunflow.core.Options, org.sunflow.core.Scene)
+    {
+        java.lang.Float $stack32, $stack36, $stack38;
+        org.sunflow.math.Point3 $stack47;
+        org.sunflow.core.Scene scene;
+        java.lang.Integer $stack26;
+        org.sunflow.math.BoundingBox $stack39, $stack41;
+        byte $stack28;
+        org.sunflow.core.gi.IrradianceCacheGIEngine$Node $u1;
+        boolean $stack50;
+        org.sunflow.core.GlobalPhotonMapInterface $stack14, $stack48, $stack49;
+        float $stack5, $stack6, $stack7, $stack8, $stack9, $stack17, $stack18, $stack19, $stack20, $stack27, $stack30, $stack34, $stack37, $stack42, $stack43, $stack44, $stack45, $stack46;
+        java.lang.Object[] $stack21, $stack23, $stack29, $stack33, $stack51;
+        java.util.concurrent.locks.ReentrantReadWriteLock $u0;
+        int $stack4, $stack15, $stack16, $stack24, $i0;
+        org.sunflow.system.UI$Module $stack22, $stack25, $stack31, $stack35, $stack52;
+        java.lang.String $stack12;
+        org.sunflow.core.gi.IrradianceCacheGIEngine this;
+        org.sunflow.system.Plugins $stack11;
+        org.sunflow.math.Vector3 $stack60;
+        java.lang.Object $stack13;
+        org.sunflow.core.Options options;
+
+        this := @this: org.sunflow.core.gi.IrradianceCacheGIEngine;
+
+        options := @parameter0: org.sunflow.core.Options;
+
+        scene := @parameter1: org.sunflow.core.Scene;
+
+        $stack4 = virtualinvoke options.<org.sunflow.core.Options: int getInt(java.lang.String,int)>("gi.irr-cache.samples", 256);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples> = $stack4;
+
+        $stack5 = virtualinvoke options.<org.sunflow.core.Options: float getFloat(java.lang.String,float)>("gi.irr-cache.tolerance", 0.05F);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float tolerance> = $stack5;
+
+        $stack6 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float tolerance>;
+
+        $stack7 = 1.0F / $stack6;
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float invTolerance> = $stack7;
+
+        $stack8 = virtualinvoke options.<org.sunflow.core.Options: float getFloat(java.lang.String,float)>("gi.irr-cache.min_spacing", 0.05F);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float minSpacing> = $stack8;
+
+        $stack9 = virtualinvoke options.<org.sunflow.core.Options: float getFloat(java.lang.String,float)>("gi.irr-cache.max_spacing", 5.0F);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float maxSpacing> = $stack9;
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.core.gi.IrradianceCacheGIEngine$Node root> = null;
+
+        $u0 = new java.util.concurrent.locks.ReentrantReadWriteLock;
+
+        specialinvoke $u0.<java.util.concurrent.locks.ReentrantReadWriteLock: void <init>()>();
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: java.util.concurrent.locks.ReentrantReadWriteLock rwl> = $u0;
+
+        $stack11 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins globalPhotonMapPlugins>;
+
+        $stack12 = virtualinvoke options.<org.sunflow.core.Options: java.lang.String getString(java.lang.String,java.lang.String)>("gi.irr-cache.gmap", null);
+
+        $stack13 = virtualinvoke $stack11.<org.sunflow.system.Plugins: java.lang.Object createObject(java.lang.String)>($stack12);
+
+        $stack14 = (org.sunflow.core.GlobalPhotonMapInterface) $stack13;
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.core.GlobalPhotonMapInterface globalPhotonMap> = $stack14;
+
+        $stack15 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        $stack16 = staticinvoke <java.lang.Math: int max(int,int)>(0, $stack15);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples> = $stack16;
+
+        $stack17 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float minSpacing>;
+
+        $stack18 = staticinvoke <java.lang.Math: float max(float,float)>(0.001F, $stack17);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float minSpacing> = $stack18;
+
+        $stack19 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float maxSpacing>;
+
+        $stack20 = staticinvoke <java.lang.Math: float max(float,float)>(0.001F, $stack19);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float maxSpacing> = $stack20;
+
+        $stack22 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack21 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack22, "Irradiance cache settings:", $stack21);
+
+        $stack25 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack23 = newarray (java.lang.Object)[1];
+
+        $stack24 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        $stack26 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack24);
+
+        $stack23[0] = $stack26;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack25, "  * Samples: %d", $stack23);
+
+        $stack27 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float tolerance>;
+
+        $stack28 = $stack27 cmpg 0.0F;
+
+        $i0 = (int) $stack28;
+
+        if $i0 > 0 goto label1;
+
+        $stack52 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack51 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack52, "  * Tolerance: off", $stack51);
+
+        goto label2;
+
+     label1:
+        $stack31 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack29 = newarray (java.lang.Object)[1];
+
+        $stack30 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float tolerance>;
+
+        $stack32 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack30);
+
+        $stack29[0] = $stack32;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack31, "  * Tolerance: %.3f", $stack29);
+
+     label2:
+        $stack35 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack33 = newarray (java.lang.Object)[2];
+
+        $stack34 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float minSpacing>;
+
+        $stack36 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack34);
+
+        $stack33[0] = $stack36;
+
+        $stack37 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: float maxSpacing>;
+
+        $stack38 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack37);
+
+        $stack33[1] = $stack38;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack35, "  * Spacing: %.3f to %.3f", $stack33);
+
+        $stack39 = virtualinvoke scene.<org.sunflow.core.Scene: org.sunflow.math.BoundingBox getBounds()>();
+
+        $stack60 = virtualinvoke $stack39.<org.sunflow.math.BoundingBox: org.sunflow.math.Vector3 getExtents()>();
+
+        $u1 = new org.sunflow.core.gi.IrradianceCacheGIEngine$Node;
+
+        $stack41 = virtualinvoke scene.<org.sunflow.core.Scene: org.sunflow.math.BoundingBox getBounds()>();
+
+        $stack47 = virtualinvoke $stack41.<org.sunflow.math.BoundingBox: org.sunflow.math.Point3 getCenter()>();
+
+        $stack44 = $stack60.<org.sunflow.math.Vector3: float x>;
+
+        $stack43 = $stack60.<org.sunflow.math.Vector3: float y>;
+
+        $stack42 = $stack60.<org.sunflow.math.Vector3: float z>;
+
+        $stack45 = staticinvoke <org.sunflow.math.MathUtils: float max(float,float,float)>($stack44, $stack43, $stack42);
+
+        $stack46 = 1.0001F * $stack45;
+
+        specialinvoke $u1.<org.sunflow.core.gi.IrradianceCacheGIEngine$Node: void <init>(org.sunflow.core.gi.IrradianceCacheGIEngine,org.sunflow.math.Point3,float)>(this, $stack47, $stack46);
+
+        this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.core.gi.IrradianceCacheGIEngine$Node root> = $u1;
+
+        $stack48 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.core.GlobalPhotonMapInterface globalPhotonMap>;
+
+        if $stack48 == null goto label3;
+
+        $stack49 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.core.GlobalPhotonMapInterface globalPhotonMap>;
+
+        $stack50 = virtualinvoke scene.<org.sunflow.core.Scene: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>($stack49, "global", 0, options);
+
+        goto label4;
+
+     label3:
+        $stack50 = 1;
+
+     label4:
+        return $stack50;
+    }

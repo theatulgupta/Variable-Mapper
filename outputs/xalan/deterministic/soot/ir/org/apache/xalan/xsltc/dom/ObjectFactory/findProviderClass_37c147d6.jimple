@@ -1,0 +1,93 @@
+    static java.lang.Class findProviderClass(java.lang.String, java.lang.ClassLoader, boolean) throws java.lang.ClassNotFoundException, org.apache.xalan.xsltc.dom.ObjectFactory$ConfigurationError
+    {
+        java.lang.SecurityManager security;
+        int lastDot, $i0;
+        java.lang.ClassNotFoundException $stack10;
+        java.lang.Class $stack11, lastDot#5;
+        java.lang.SecurityException $stack12;
+        java.lang.String className, packageName;
+        java.lang.ClassLoader current, cl;
+        boolean doFallback;
+
+        className := @parameter0: java.lang.String;
+
+        cl := @parameter1: java.lang.ClassLoader;
+
+        doFallback := @parameter2: boolean;
+
+        security = staticinvoke <java.lang.System: java.lang.SecurityManager getSecurityManager()>();
+
+     label01:
+        if security == null goto label03;
+
+        lastDot = virtualinvoke className.<java.lang.String: int lastIndexOf(int)>(46);
+
+        packageName = className;
+
+        $i0 = (int) -1;
+
+        if lastDot == $i0 goto label02;
+
+        packageName = virtualinvoke className.<java.lang.String: java.lang.String substring(int,int)>(0, lastDot);
+
+     label02:
+        virtualinvoke security.<java.lang.SecurityManager: void checkPackageAccess(java.lang.String)>(packageName);
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack12 := @caughtexception;
+
+        throw $stack12;
+
+     label05:
+        if cl != null goto label06;
+
+        lastDot#5 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>(className);
+
+        goto label13;
+
+     label06:
+        lastDot#5 = virtualinvoke cl.<java.lang.ClassLoader: java.lang.Class loadClass(java.lang.String)>(className);
+
+     label07:
+        goto label13;
+
+     label08:
+        $stack10 := @caughtexception;
+
+        if doFallback == false goto label12;
+
+        $stack11 = class "Lorg/apache/xalan/xsltc/dom/ObjectFactory;";
+
+        current = virtualinvoke $stack11.<java.lang.Class: java.lang.ClassLoader getClassLoader()>();
+
+        if current != null goto label09;
+
+        lastDot#5 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>(className);
+
+        goto label11;
+
+     label09:
+        if cl == current goto label10;
+
+        lastDot#5 = virtualinvoke current.<java.lang.ClassLoader: java.lang.Class loadClass(java.lang.String)>(className);
+
+        goto label11;
+
+     label10:
+        throw $stack10;
+
+     label11:
+        goto label13;
+
+     label12:
+        throw $stack10;
+
+     label13:
+        return lastDot#5;
+
+        catch java.lang.SecurityException from label01 to label03 with label04;
+        catch java.lang.ClassNotFoundException from label06 to label07 with label08;
+    }

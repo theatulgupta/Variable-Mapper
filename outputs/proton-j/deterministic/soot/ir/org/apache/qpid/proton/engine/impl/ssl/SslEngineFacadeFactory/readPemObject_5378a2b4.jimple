@@ -1,0 +1,92 @@
+    private java.lang.Object readPemObject(java.lang.String)
+    {
+        java.lang.Throwable $stack12;
+        java.lang.Object[] $stack8, $stack10;
+        org.apache.qpid.proton.engine.TransportException $stack16;
+        java.lang.reflect.Constructor $stack9;
+        org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory this;
+        java.util.logging.Level $stack14;
+        java.lang.String pemFile, $stack20;
+        java.lang.reflect.Method $stack11;
+        java.util.logging.Logger $stack15;
+        java.lang.Exception $stack13;
+        java.lang.StringBuilder $stack17, $stack18, $stack19;
+        java.lang.Object pemParser, pemObject;
+        java.io.FileReader $stack7, reader;
+
+        this := @this: org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory;
+
+        pemFile := @parameter0: java.lang.String;
+
+        reader = null;
+
+     label1:
+        $stack7 = new java.io.FileReader;
+
+        specialinvoke $stack7.<java.io.FileReader: void <init>(java.lang.String)>(pemFile);
+
+        reader = $stack7;
+
+        $stack9 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.lang.reflect.Constructor pemParserCons>;
+
+        $stack8 = newarray (java.lang.Object)[1];
+
+        $stack8[0] = $stack7;
+
+        pemParser = virtualinvoke $stack9.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack8);
+
+        $stack11 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.lang.reflect.Method pemReadMethod>;
+
+        $stack10 = newarray (java.lang.Object)[0];
+
+        pemObject = virtualinvoke $stack11.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(pemParser, $stack10);
+
+     label2:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: void closeSafely(java.io.Closeable)>($stack7);
+
+        goto label6;
+
+     label3:
+        $stack13 := @caughtexception;
+
+        $stack15 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.util.logging.Logger _logger>;
+
+        $stack14 = <java.util.logging.Level: java.util.logging.Level SEVERE>;
+
+        virtualinvoke $stack15.<java.util.logging.Logger: void log(java.util.logging.Level,java.lang.String,java.lang.Throwable)>($stack14, "Unable to read PEM object. Perhaps you need the unlimited strength libraries in <java-home>/jre/lib/security/ ?", $stack13);
+
+        $stack16 = new org.apache.qpid.proton.engine.TransportException;
+
+        $stack17 = new java.lang.StringBuilder;
+
+        specialinvoke $stack17.<java.lang.StringBuilder: void <init>()>();
+
+        $stack18 = virtualinvoke $stack17.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Unable to read PEM object from file ");
+
+        $stack19 = virtualinvoke $stack18.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(pemFile);
+
+        $stack20 = virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $stack16.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String,java.lang.Throwable)>($stack20, $stack13);
+
+        throw $stack16;
+
+     label4:
+        $stack12 := @caughtexception;
+
+     label5:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: void closeSafely(java.io.Closeable)>(reader);
+
+        throw $stack12;
+
+     label6:
+        return pemObject;
+
+        catch java.io.IOException from label1 to label2 with label3;
+        catch java.lang.IllegalAccessException from label1 to label2 with label3;
+        catch java.lang.IllegalArgumentException from label1 to label2 with label3;
+        catch java.lang.reflect.InvocationTargetException from label1 to label2 with label3;
+        catch java.lang.InstantiationException from label1 to label2 with label3;
+        catch java.lang.Throwable from label1 to label2 with label4;
+        catch java.lang.Throwable from label3 to label5 with label4;
+    }

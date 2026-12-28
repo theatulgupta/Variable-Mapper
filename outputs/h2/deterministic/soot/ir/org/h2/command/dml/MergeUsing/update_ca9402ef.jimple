@@ -1,0 +1,240 @@
+    public long update(org.h2.result.ResultTarget, org.h2.table.DataChangeDeltaTable$ResultOption)
+    {
+        org.h2.message.DbException $stack72;
+        java.lang.Long $stack64;
+        org.h2.result.Row $stack35, source, targetRow, $stack82, previousSource, missedSource, backupTarget;
+        boolean hasRowId, $stack65, $stack88, $stack28, $stack77;
+        org.h2.command.dml.MergeUsing this;
+        org.h2.result.ResultTarget deltaChangeCollector;
+        org.h2.engine.SessionLocal $stack18, $stack22, $stack24, $stack31;
+        org.h2.table.DataChangeDeltaTable$ResultOption deltaChangeCollectionMode;
+        long $stack37, targetRowId, $stack84, countUpdatedRows, count, $stack46, $stack49;
+        org.h2.table.TableFilter $stack19, $stack20, $stack21, $stack33, $stack34, $stack45, $stack52, $stack68, $stack79, $stack80, $stack81, $stack85, $stack86, $stack27, $stack47;
+        java.util.ArrayList $stack17, $stack30, $stack66;
+        java.util.HashSet $stack16, $stack29, $stack63;
+        org.h2.table.Column $stack26;
+        int $stack23, $stack32, $stack36, $stack83, $stack48;
+        java.lang.String $stack70, $stack71;
+        org.h2.table.Table table, $stack69;
+        org.h2.expression.Expression $stack51;
+
+        this := @this: org.h2.command.dml.MergeUsing;
+
+        deltaChangeCollector := @parameter0: org.h2.result.ResultTarget;
+
+        deltaChangeCollectionMode := @parameter1: org.h2.table.DataChangeDeltaTable$ResultOption;
+
+        countUpdatedRows = 0L;
+
+        $stack16 = this.<org.h2.command.dml.MergeUsing: java.util.HashSet targetRowidsRemembered>;
+
+        virtualinvoke $stack16.<java.util.HashSet: void clear()>();
+
+        $stack17 = this.<org.h2.command.dml.MergeUsing: java.util.ArrayList affectedTargetRowsBefore>;
+
+        virtualinvoke $stack17.<java.util.ArrayList: void clear()>();
+
+        virtualinvoke this.<org.h2.command.dml.MergeUsing: void checkRights()>();
+
+        virtualinvoke this.<org.h2.command.dml.MergeUsing: void setCurrentRowNumber(long)>(0L);
+
+        $stack19 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter sourceTableFilter>;
+
+        $stack18 = this.<org.h2.command.dml.MergeUsing: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack19.<org.h2.table.TableFilter: void startQuery(org.h2.engine.SessionLocal)>($stack18);
+
+        $stack20 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter sourceTableFilter>;
+
+        virtualinvoke $stack20.<org.h2.table.TableFilter: void reset()>();
+
+        $stack21 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        table = virtualinvoke $stack21.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack22 = this.<org.h2.command.dml.MergeUsing: org.h2.engine.SessionLocal session>;
+
+        $stack23 = virtualinvoke this.<org.h2.command.dml.MergeUsing: int evaluateTriggerMasks()>();
+
+        virtualinvoke table.<org.h2.table.Table: void fire(org.h2.engine.SessionLocal,int,boolean)>($stack22, $stack23, 1);
+
+        $stack24 = this.<org.h2.command.dml.MergeUsing: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke table.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>($stack24, 1);
+
+        virtualinvoke this.<org.h2.command.dml.MergeUsing: void setCurrentRowNumber(long)>(0L);
+
+        count = 0L;
+
+        previousSource = null;
+
+        missedSource = null;
+
+        $stack26 = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column getRowIdColumn()>();
+
+        if $stack26 == null goto label01;
+
+        $stack88 = 1;
+
+        goto label02;
+
+     label01:
+        $stack88 = 0;
+
+     label02:
+        hasRowId = $stack88;
+
+     label03:
+        $stack27 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter sourceTableFilter>;
+
+        $stack28 = virtualinvoke $stack27.<org.h2.table.TableFilter: boolean next()>();
+
+        if $stack28 == false goto label09;
+
+        $stack45 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter sourceTableFilter>;
+
+        source = virtualinvoke $stack45.<org.h2.table.TableFilter: org.h2.result.Row get()>();
+
+        if missedSource == null goto label05;
+
+        if source == missedSource goto label04;
+
+        $stack79 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        backupTarget = virtualinvoke $stack79.<org.h2.table.TableFilter: org.h2.result.Row get()>();
+
+        $stack80 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter sourceTableFilter>;
+
+        virtualinvoke $stack80.<org.h2.table.TableFilter: void set(org.h2.result.Row)>(missedSource);
+
+        $stack81 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        $stack82 = virtualinvoke table.<org.h2.table.Table: org.h2.result.Row getNullRow()>();
+
+        virtualinvoke $stack81.<org.h2.table.TableFilter: void set(org.h2.result.Row)>($stack82);
+
+        $stack83 = virtualinvoke this.<org.h2.command.dml.MergeUsing: int merge(boolean,org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption)>(1, deltaChangeCollector, deltaChangeCollectionMode);
+
+        $stack84 = (long) $stack83;
+
+        countUpdatedRows = countUpdatedRows + $stack84;
+
+        $stack85 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter sourceTableFilter>;
+
+        virtualinvoke $stack85.<org.h2.table.TableFilter: void set(org.h2.result.Row)>(source);
+
+        $stack86 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        virtualinvoke $stack86.<org.h2.table.TableFilter: void set(org.h2.result.Row)>(backupTarget);
+
+        count = count + 1L;
+
+     label04:
+        missedSource = null;
+
+     label05:
+        $stack46 = count + 1L;
+
+        virtualinvoke this.<org.h2.command.dml.MergeUsing: void setCurrentRowNumber(long)>($stack46);
+
+        $stack47 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        $stack77 = virtualinvoke $stack47.<org.h2.table.TableFilter: boolean isNullRow()>();
+
+        if $stack77 != 0 goto label08;
+
+        $stack52 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        $stack51 = this.<org.h2.command.dml.MergeUsing: org.h2.expression.Expression onCondition>;
+
+        targetRow = virtualinvoke this.<org.h2.command.dml.MergeUsing: org.h2.result.Row lockAndRecheckCondition(org.h2.table.TableFilter,org.h2.expression.Expression)>($stack52, $stack51);
+
+        if targetRow == null goto label07;
+
+        if hasRowId == false goto label08;
+
+        targetRowId = virtualinvoke targetRow.<org.h2.result.Row: long getKey()>();
+
+        $stack63 = this.<org.h2.command.dml.MergeUsing: java.util.HashSet targetRowidsRemembered>;
+
+        $stack64 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(targetRowId);
+
+        $stack65 = virtualinvoke $stack63.<java.util.HashSet: boolean add(java.lang.Object)>($stack64);
+
+        if $stack65 != 0 goto label06;
+
+        $stack68 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        $stack69 = virtualinvoke $stack68.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack70 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack69);
+
+        $stack71 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,java.lang.String)>(targetRowId, $stack70) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Merge using ON column expression, duplicate _ROWID_ target record already processed:_ROWID_=\u0001:in:\u0001");
+
+        $stack72 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(23505, $stack71);
+
+        throw $stack72;
+
+     label06:
+        $stack66 = this.<org.h2.command.dml.MergeUsing: java.util.ArrayList affectedTargetRowsBefore>;
+
+        virtualinvoke $stack66.<java.util.ArrayList: boolean add(java.lang.Object)>(targetRow);
+
+        goto label08;
+
+     label07:
+        if previousSource == source goto label03;
+
+        missedSource = source;
+
+        goto label03;
+
+     label08:
+        $stack48 = virtualinvoke this.<org.h2.command.dml.MergeUsing: int merge(boolean,org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption)>($stack77, deltaChangeCollector, deltaChangeCollectionMode);
+
+        $stack49 = (long) $stack48;
+
+        countUpdatedRows = countUpdatedRows + $stack49;
+
+        count = count + 1L;
+
+        previousSource = source;
+
+        goto label03;
+
+     label09:
+        if missedSource == null goto label10;
+
+        $stack33 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter sourceTableFilter>;
+
+        virtualinvoke $stack33.<org.h2.table.TableFilter: void set(org.h2.result.Row)>(missedSource);
+
+        $stack34 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        $stack35 = virtualinvoke table.<org.h2.table.Table: org.h2.result.Row getNullRow()>();
+
+        virtualinvoke $stack34.<org.h2.table.TableFilter: void set(org.h2.result.Row)>($stack35);
+
+        $stack36 = virtualinvoke this.<org.h2.command.dml.MergeUsing: int merge(boolean,org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption)>(1, deltaChangeCollector, deltaChangeCollectionMode);
+
+        $stack37 = (long) $stack36;
+
+        countUpdatedRows = countUpdatedRows + $stack37;
+
+     label10:
+        $stack29 = this.<org.h2.command.dml.MergeUsing: java.util.HashSet targetRowidsRemembered>;
+
+        virtualinvoke $stack29.<java.util.HashSet: void clear()>();
+
+        $stack30 = this.<org.h2.command.dml.MergeUsing: java.util.ArrayList affectedTargetRowsBefore>;
+
+        virtualinvoke $stack30.<java.util.ArrayList: void clear()>();
+
+        $stack31 = this.<org.h2.command.dml.MergeUsing: org.h2.engine.SessionLocal session>;
+
+        $stack32 = virtualinvoke this.<org.h2.command.dml.MergeUsing: int evaluateTriggerMasks()>();
+
+        virtualinvoke table.<org.h2.table.Table: void fire(org.h2.engine.SessionLocal,int,boolean)>($stack31, $stack32, 0);
+
+        return countUpdatedRows;
+    }

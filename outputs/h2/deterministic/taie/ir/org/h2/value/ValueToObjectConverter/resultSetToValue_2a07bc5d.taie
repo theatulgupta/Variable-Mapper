@@ -1,0 +1,40 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[2@L224] meta = invokeinterface rs.getMetaData()
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[3@L225] columnCount = invokeinterface meta.getColumnCount()
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[4@L226] columns = invokestatic org.h2.value.ValueToObjectConverter.readResultSetMeta(session, meta, columnCount)
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[5@L227] %v11 = invokeinterface rs.next()
+if (%v11 != %ci0) goto 11
+%c14 = 22018
+%c13 = "Empty ResultSet to ROW value"
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[9@L228] %v15 = invokestatic org.h2.message.DbException.get(%c14, %c13)
+throw %v15
+list = newarray org.h2.value.Value[columnCount]
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[12@L231] %v17 = invokevirtual columns.entrySet()
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[13@L231] iterator = invokeinterface %v17.iterator()
+j = %ci0
+if (j >= columnCount) goto 27
+%v20 = j + %ci1
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[17@L234] %v21 = invokeinterface rs.getObject(%v20)
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[18@L234] %v22 = invokeinterface iterator.next()
+%v23 = (java.util.Map$Entry) %v22
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[20@L234] %v24 = invokeinterface %v23.getValue()
+%v25 = (org.h2.value.TypeInfo) %v24
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[22@L233] %v26 = invokevirtual %v25.getValueType()
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[23@L233] %v27 = invokestatic org.h2.value.ValueToObjectConverter.objectToValue(session, %v21, %v26)
+list[j] = %v27
+j = j + %ci1
+goto 15
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[27@L236] %v28 = invokeinterface rs.next()
+if (%v28 == %ci0) goto 33
+%c30 = 22018
+%c29 = "Multi-row ResultSet to ROW value"
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[31@L237] %v31 = invokestatic org.h2.message.DbException.get(%c30, %c29)
+throw %v31
+%v32 = new org.h2.value.ExtTypeInfoRow
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[34@L239] invokespecial %v32.<init>(columns)
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[35@L239] %v33 = invokestatic org.h2.value.ValueRow.get(%v32, list)
+return %v33
+catch e
+<org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>[38@L241] %v35 = invokestatic org.h2.message.DbException.convert(e)
+throw %v35

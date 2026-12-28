@@ -1,0 +1,104 @@
+    public void listen()
+    {
+        java.net.Socket s;
+        java.net.ServerSocket $stack8;
+        java.util.concurrent.atomic.AtomicInteger $stack14;
+        java.lang.Thread $stack6, $stack16, thread;
+        int id;
+        java.lang.String threadName, $stack18;
+        boolean $stack7, $stack9, $stack15, $stack17, $stack27;
+        org.h2.server.pg.PgServerThread $stack11;
+        java.util.Set $stack12;
+        java.lang.Exception $stack26;
+        org.h2.server.pg.PgServer this;
+
+        this := @this: org.h2.server.pg.PgServer;
+
+        $stack6 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        threadName = virtualinvoke $stack6.<java.lang.Thread: java.lang.String getName()>();
+
+     label1:
+        $stack7 = this.<org.h2.server.pg.PgServer: boolean stop>;
+
+        if $stack7 != 0 goto label6;
+
+        $stack8 = this.<org.h2.server.pg.PgServer: java.net.ServerSocket serverSocket>;
+
+        s = virtualinvoke $stack8.<java.net.ServerSocket: java.net.Socket accept()>();
+
+        $stack9 = virtualinvoke this.<org.h2.server.pg.PgServer: boolean allow(java.net.Socket)>(s);
+
+        if $stack9 != 0 goto label2;
+
+        virtualinvoke this.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Connection not allowed");
+
+        virtualinvoke s.<java.net.Socket: void close()>();
+
+        goto label5;
+
+     label2:
+        staticinvoke <org.h2.util.Utils10: boolean setTcpQuickack(java.net.Socket,boolean)>(s, 1);
+
+        $stack11 = new org.h2.server.pg.PgServerThread;
+
+        specialinvoke $stack11.<org.h2.server.pg.PgServerThread: void <init>(java.net.Socket,org.h2.server.pg.PgServer)>(s, this);
+
+        $stack12 = this.<org.h2.server.pg.PgServer: java.util.Set running>;
+
+        interfaceinvoke $stack12.<java.util.Set: boolean add(java.lang.Object)>($stack11);
+
+        $stack14 = this.<org.h2.server.pg.PgServer: java.util.concurrent.atomic.AtomicInteger pid>;
+
+        id = virtualinvoke $stack14.<java.util.concurrent.atomic.AtomicInteger: int incrementAndGet()>();
+
+        virtualinvoke $stack11.<org.h2.server.pg.PgServerThread: void setProcessId(int)>(id);
+
+        $stack15 = this.<org.h2.server.pg.PgServer: boolean virtualThreads>;
+
+        if $stack15 == false goto label3;
+
+        thread = staticinvoke <org.h2.util.Utils21: java.lang.Thread newVirtualThread(java.lang.Runnable)>($stack11);
+
+        goto label4;
+
+     label3:
+        $stack16 = new java.lang.Thread;
+
+        specialinvoke $stack16.<java.lang.Thread: void <init>(java.lang.Runnable)>($stack11);
+
+        thread = $stack16;
+
+        $stack17 = this.<org.h2.server.pg.PgServer: boolean isDaemon>;
+
+        virtualinvoke $stack16.<java.lang.Thread: void setDaemon(boolean)>($stack17);
+
+     label4:
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>(threadName, id) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 thread-\u0001");
+
+        virtualinvoke thread.<java.lang.Thread: void setName(java.lang.String)>($stack18);
+
+        virtualinvoke $stack11.<org.h2.server.pg.PgServerThread: void setThread(java.lang.Thread)>(thread);
+
+        virtualinvoke thread.<java.lang.Thread: void start()>();
+
+     label5:
+        goto label1;
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack26 := @caughtexception;
+
+        $stack27 = this.<org.h2.server.pg.PgServer: boolean stop>;
+
+        if $stack27 != 0 goto label8;
+
+        virtualinvoke $stack26.<java.lang.Exception: void printStackTrace()>();
+
+     label8:
+        return;
+
+        catch java.lang.Exception from label1 to label6 with label7;
+    }

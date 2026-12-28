@@ -1,0 +1,104 @@
+    private byte[] createWayGeometryBytes(com.graphhopper.util.PointList, boolean)
+    {
+        byte[] bytes;
+        com.graphhopper.storage.BaseGraph this;
+        com.graphhopper.util.BitUtil $stack15, $stack17, $stack19, $stack24;
+        int len, $stack11, $stack12, $stack13, totalLen, $stack14, $stack18, $stack21, $stack26, tmpOffset, i;
+        java.lang.String $stack32;
+        boolean reverse, $stack29;
+        double lat, $stack20, $stack25;
+        java.lang.IllegalArgumentException $stack31;
+        com.graphhopper.util.PointList pillarNodes;
+        com.graphhopper.storage.NodeAccess $stack16;
+
+        this := @this: com.graphhopper.storage.BaseGraph;
+
+        pillarNodes := @parameter0: com.graphhopper.util.PointList;
+
+        reverse := @parameter1: boolean;
+
+        len = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: int size()>();
+
+        $stack11 = this.<com.graphhopper.storage.BaseGraph: int eleBytesPerCoord>;
+
+        $stack12 = 8 + $stack11;
+
+        $stack13 = len * $stack12;
+
+        totalLen = 3 + $stack13;
+
+        $stack14 = totalLen & -16777216;
+
+        if $stack14 == false goto label1;
+
+        $stack31 = new java.lang.IllegalArgumentException;
+
+        $stack32 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(totalLen, len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("too long way geometry \u0001, \u0001");
+
+        specialinvoke $stack31.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack32);
+
+        throw $stack31;
+
+     label1:
+        bytes = newarray (byte)[totalLen];
+
+        $stack15 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.BitUtil bitUtil>;
+
+        virtualinvoke $stack15.<com.graphhopper.util.BitUtil: void fromUInt3(byte[],int,int)>(bytes, len, 0);
+
+        if reverse == false goto label2;
+
+        virtualinvoke pillarNodes.<com.graphhopper.util.PointList: void reverse()>();
+
+     label2:
+        tmpOffset = 3;
+
+        $stack16 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack29 = interfaceinvoke $stack16.<com.graphhopper.storage.NodeAccess: boolean is3D()>();
+
+        i = 0;
+
+     label3:
+        if i >= len goto label5;
+
+        lat = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        $stack17 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.BitUtil bitUtil>;
+
+        $stack18 = staticinvoke <com.graphhopper.util.Helper: int degreeToInt(double)>(lat);
+
+        virtualinvoke $stack17.<com.graphhopper.util.BitUtil: void fromInt(byte[],int,int)>(bytes, $stack18, tmpOffset);
+
+        tmpOffset = tmpOffset + 4;
+
+        $stack19 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.BitUtil bitUtil>;
+
+        $stack20 = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        $stack21 = staticinvoke <com.graphhopper.util.Helper: int degreeToInt(double)>($stack20);
+
+        virtualinvoke $stack19.<com.graphhopper.util.BitUtil: void fromInt(byte[],int,int)>(bytes, $stack21, tmpOffset);
+
+        tmpOffset = tmpOffset + 4;
+
+        if $stack29 == false goto label4;
+
+        $stack24 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.BitUtil bitUtil>;
+
+        $stack25 = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: double getEle(int)>(i);
+
+        $stack26 = staticinvoke <com.graphhopper.util.Helper: int eleToUInt(double)>($stack25);
+
+        virtualinvoke $stack24.<com.graphhopper.util.BitUtil: void fromUInt3(byte[],int,int)>(bytes, $stack26, tmpOffset);
+
+        tmpOffset = tmpOffset + 3;
+
+     label4:
+        i = i + 1;
+
+        goto label3;
+
+     label5:
+        return bytes;
+    }

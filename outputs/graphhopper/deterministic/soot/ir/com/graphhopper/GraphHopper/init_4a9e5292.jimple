@@ -1,0 +1,744 @@
+    public com.graphhopper.GraphHopper init(com.graphhopper.GraphHopperConfig)
+    {
+        com.graphhopper.GraphHopperConfig ghConfig;
+        byte $stack81;
+        java.util.Map $stack24;
+        com.graphhopper.GraphHopper this;
+        java.util.stream.Collector $stack111;
+        java.util.stream.Stream $stack92, $stack94, $stack99, $stack101, $stack110, $stack112;
+        long $stack156, $stack157;
+        java.util.LinkedHashMap $stack309, $stack318;
+        com.graphhopper.reader.dem.ElevationProvider elevationProvider;
+        java.util.function.Function $stack91, $stack98, $stack109;
+        com.graphhopper.storage.SimpleFSLockFactory $u11;
+        int $stack19, $stack20, $stack61, $stack62, $stack133, $stack134, $stack136, $stack137, $stack138, $stack139, $stack148, $stack149, $stack152, $stack153, $stack160, $stack161, $stack164, $stack165, $stack171, $stack172, $stack174, $stack179, $stack257, $stack312, $stack321, $stack82, $stack83, $stack84, $stack85, $i0;
+        org.slf4j.Logger $stack282;
+        com.graphhopper.storage.DAType $stack22;
+        java.lang.Object $stack113, $stack301, $stack302, $stack305, $stack310, $stack314, $stack319, $stack323;
+        java.util.Set $stack25;
+        com.graphhopper.routing.OSMReaderConfig $stack50, $stack51, $stack55, $stack56, $stack59, $stack60, $stack64, $stack65, $stack69, $stack70, $stack79, $stack103, $stack104, $stack116, $stack117, $stack121, $stack122, $stack126, $stack127, $stack131, $stack132;
+        com.graphhopper.routing.util.countryrules.CountryRuleFactory $stack329, $u4;
+        java.lang.String tmpOsmFile, $stack17, $stack18, $stack21, $stack30, $stack32, $stack34, $stack36, customModelFolder, $stack42, $stack43, $stack44, $stack45, $stack46, $stack52, $stack53, ignoredHighwaysString, $stack106, $stack107, $stack123, $stack124, $stack180, $stack303, $stack306, $stack311, $stack313, $stack315, $stack316, $stack320, $stack322, $stack324, $stack325, $stack344, $stack349, $stack356, $stack358, $stack359, $stack364, graphHopperFolder, customAreasDirectory;
+        java.util.Map$Entry entry;
+        boolean $stack11, $stack12, $stack13, $stack14, $stack15, $stack27, $stack28, $stack29, $stack31, $stack33, $stack35, $stack40, $stack41, $stack47, $stack49, $stack89, $stack95, $stack96, $stack102, $stack118, $stack119, $stack168, $stack169, $stack176, $stack182, $stack262, $stack267, $stack304, $stack307, $stack350, $stack357, $stack16, $stack26, $stack88;
+        com.graphhopper.routing.RouterConfig $stack74, $stack75, $stack150, $stack151, $stack154, $stack155, $stack158, $stack159, $stack162, $stack163, $stack166, $stack167, $stack175;
+        java.util.function.Predicate $stack93, $stack100;
+        com.graphhopper.util.PMap $stack23;
+        java.util.List $stack37, $stack38, $stack90, $stack97, $stack105, $stack114;
+        com.graphhopper.routing.util.MaxSpeedCalculator $u5;
+        java.lang.String[] $stack108;
+        com.graphhopper.routing.ch.CHPreparationHandler $stack86;
+        com.graphhopper.storage.NativeFSLockFactory $u12;
+        double $stack57, $stack58, $stack66, $stack67, $stack71, $stack72, $stack76, $stack77, $stack80, $stack128, $stack129, $stack140, $stack141, $stack142, $stack143, $stack144, $stack145, $stack146, $stack147;
+        de.westnordost.osm_legal_default_speeds.LegalDefaultSpeeds $stack293;
+        java.util.Iterator $stack348;
+        com.graphhopper.util.JsonFeatureCollection entry#22;
+        java.lang.IllegalArgumentException $u0, $u1, $u2, $u3, $u6, $u7, $u8, $u9, $u10, $u13, $u14, $u15, $u16, $u17;
+        com.graphhopper.routing.lm.LMPreparationHandler $stack170, $stack173, $stack178, $stack87;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        ghConfig := @parameter0: com.graphhopper.GraphHopperConfig;
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void ensureNotLoaded()>();
+
+        $stack11 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("routing.ch.disabling_allowed");
+
+        if $stack11 == false goto label01;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("The \'routing.ch.disabling_allowed\' configuration option is no longer supported");
+
+        throw $u0;
+
+     label01:
+        $stack12 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("routing.lm.disabling_allowed");
+
+        if $stack12 == false goto label02;
+
+        $u1 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u1.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("The \'routing.lm.disabling_allowed\' configuration option is no longer supported");
+
+        throw $u1;
+
+     label02:
+        $stack13 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("osmreader.osm");
+
+        if $stack13 == false goto label03;
+
+        $u2 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u2.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Instead of osmreader.osm use datareader.file, for other changes see CHANGELOG.md");
+
+        throw $u2;
+
+     label03:
+        tmpOsmFile = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("datareader.file", "");
+
+        $stack14 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>(tmpOsmFile);
+
+        if $stack14 != 0 goto label04;
+
+        this.<com.graphhopper.GraphHopper: java.lang.String osmFile> = tmpOsmFile;
+
+     label04:
+        $stack364 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("graph.location", "");
+
+        graphHopperFolder = $stack364;
+
+        $stack15 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>($stack364);
+
+        if $stack15 == false goto label06;
+
+        $stack349 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>;
+
+        $stack350 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>($stack349);
+
+        if $stack350 == false goto label06;
+
+        $stack356 = this.<com.graphhopper.GraphHopper: java.lang.String osmFile>;
+
+        $stack357 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>($stack356);
+
+        if $stack357 == false goto label05;
+
+        $u3 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u3.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("If no graph.location is provided you need to specify an OSM file.");
+
+        throw $u3;
+
+     label05:
+        $stack358 = this.<com.graphhopper.GraphHopper: java.lang.String osmFile>;
+
+        $stack359 = staticinvoke <com.graphhopper.util.Helper: java.lang.String pruneFileEnd(java.lang.String)>($stack358);
+
+        graphHopperFolder = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack359) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001-gh");
+
+     label06:
+        this.<com.graphhopper.GraphHopper: java.lang.String ghLocation> = graphHopperFolder;
+
+        $stack16 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean getBool(java.lang.String,boolean)>("country_rules.enabled", 0);
+
+        if $stack16 == false goto label07;
+
+        $u4 = new com.graphhopper.routing.util.countryrules.CountryRuleFactory;
+
+        $stack329 = $u4;
+
+        specialinvoke $u4.<com.graphhopper.routing.util.countryrules.CountryRuleFactory: void <init>()>();
+
+        goto label08;
+
+     label07:
+        $stack329 = null;
+
+     label08:
+        this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.countryrules.CountryRuleFactory countryRuleFactory> = $stack329;
+
+        $stack17 = this.<com.graphhopper.GraphHopper: java.lang.String customAreasDirectory>;
+
+        $stack18 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("custom_areas.directory", $stack17);
+
+        this.<com.graphhopper.GraphHopper: java.lang.String customAreasDirectory> = $stack18;
+
+        $stack19 = this.<com.graphhopper.GraphHopper: int defaultSegmentSize>;
+
+        $stack20 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("graph.dataaccess.segment_size", $stack19);
+
+        this.<com.graphhopper.GraphHopper: int defaultSegmentSize> = $stack20;
+
+        $stack21 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("graph.dataaccess", "RAM_STORE");
+
+        $stack344 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("graph.dataaccess.default_type", $stack21);
+
+        $stack22 = staticinvoke <com.graphhopper.storage.DAType: com.graphhopper.storage.DAType fromString(java.lang.String)>($stack344);
+
+        this.<com.graphhopper.GraphHopper: com.graphhopper.storage.DAType dataAccessDefaultType> = $stack22;
+
+        $stack23 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: com.graphhopper.util.PMap asPMap()>();
+
+        $stack24 = virtualinvoke $stack23.<com.graphhopper.util.PMap: java.util.Map toMap()>();
+
+        $stack25 = interfaceinvoke $stack24.<java.util.Map: java.util.Set entrySet()>();
+
+        $stack348 = interfaceinvoke $stack25.<java.util.Set: java.util.Iterator iterator()>();
+
+     label09:
+        $stack26 = interfaceinvoke $stack348.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack26 == false goto label12;
+
+        $stack301 = interfaceinvoke $stack348.<java.util.Iterator: java.lang.Object next()>();
+
+        entry = (java.util.Map$Entry) $stack301;
+
+        $stack302 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack303 = (java.lang.String) $stack302;
+
+        $stack304 = virtualinvoke $stack303.<java.lang.String: boolean startsWith(java.lang.String)>("graph.dataaccess.type.");
+
+        if $stack304 == false goto label10;
+
+        $stack318 = this.<com.graphhopper.GraphHopper: java.util.LinkedHashMap dataAccessConfig>;
+
+        $stack319 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack322 = (java.lang.String) $stack319;
+
+        $stack320 = "graph.dataaccess.type.";
+
+        $stack321 = virtualinvoke $stack320.<java.lang.String: int length()>();
+
+        $stack325 = virtualinvoke $stack322.<java.lang.String: java.lang.String substring(int)>($stack321);
+
+        $stack323 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack324 = virtualinvoke $stack323.<java.lang.Object: java.lang.String toString()>();
+
+        virtualinvoke $stack318.<java.util.LinkedHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack325, $stack324);
+
+     label10:
+        $stack305 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack306 = (java.lang.String) $stack305;
+
+        $stack307 = virtualinvoke $stack306.<java.lang.String: boolean startsWith(java.lang.String)>("graph.dataaccess.mmap.preload.");
+
+        if $stack307 == false goto label11;
+
+        $stack309 = this.<com.graphhopper.GraphHopper: java.util.LinkedHashMap dataAccessConfig>;
+
+        $stack310 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack313 = (java.lang.String) $stack310;
+
+        $stack311 = "graph.dataaccess.mmap.";
+
+        $stack312 = virtualinvoke $stack311.<java.lang.String: int length()>();
+
+        $stack316 = virtualinvoke $stack313.<java.lang.String: java.lang.String substring(int)>($stack312);
+
+        $stack314 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack315 = virtualinvoke $stack314.<java.lang.Object: java.lang.String toString()>();
+
+        virtualinvoke $stack309.<java.util.LinkedHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack316, $stack315);
+
+     label11:
+        goto label09;
+
+     label12:
+        $stack27 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean getBool(java.lang.String,boolean)>("max_speed_calculator.enabled", 0);
+
+        if $stack27 == false goto label13;
+
+        $u5 = new com.graphhopper.routing.util.MaxSpeedCalculator;
+
+        $stack293 = staticinvoke <com.graphhopper.routing.util.MaxSpeedCalculator: de.westnordost.osm_legal_default_speeds.LegalDefaultSpeeds createLegalDefaultSpeeds()>();
+
+        specialinvoke $u5.<com.graphhopper.routing.util.MaxSpeedCalculator: void <init>(de.westnordost.osm_legal_default_speeds.LegalDefaultSpeeds)>($stack293);
+
+        this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.MaxSpeedCalculator maxSpeedCalculator> = $u5;
+
+     label13:
+        $stack28 = this.<com.graphhopper.GraphHopper: boolean removeZipped>;
+
+        $stack29 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean getBool(java.lang.String,boolean)>("graph.remove_zipped", $stack28);
+
+        this.<com.graphhopper.GraphHopper: boolean removeZipped> = $stack29;
+
+        $stack30 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("spatial_rules.location", "");
+
+        $stack31 = virtualinvoke $stack30.<java.lang.String: boolean isEmpty()>();
+
+        if $stack31 != 0 goto label14;
+
+        $u6 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u6.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("spatial_rules.location has been deprecated. Please use custom_areas.directory instead and read the documentation for custom areas.");
+
+        throw $u6;
+
+     label14:
+        $stack32 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("spatial_rules.borders_directory", "");
+
+        $stack33 = virtualinvoke $stack32.<java.lang.String: boolean isEmpty()>();
+
+        if $stack33 != 0 goto label15;
+
+        $u7 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u7.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("spatial_rules.borders_directory has been deprecated. Please use custom_areas.directory instead and read the documentation for custom areas.");
+
+        throw $u7;
+
+     label15:
+        $stack34 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("spatial_rules.max_bbox", "");
+
+        $stack35 = virtualinvoke $stack34.<java.lang.String: boolean isEmpty()>();
+
+        if $stack35 != 0 goto label16;
+
+        $u8 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u8.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("spatial_rules.max_bbox has been deprecated. There is no replacement, all custom areas will be considered.");
+
+        throw $u8;
+
+     label16:
+        customAreasDirectory = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("custom_areas.directory", "");
+
+        entry#22 = staticinvoke <com.graphhopper.GraphHopper: com.graphhopper.util.JsonFeatureCollection resolveCustomAreas(java.lang.String)>(customAreasDirectory);
+
+        $stack36 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("custom_model_folder", "");
+
+        customModelFolder = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("custom_models.directory", $stack36);
+
+        $stack37 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.util.List getProfiles()>();
+
+        $stack38 = staticinvoke <com.graphhopper.GraphHopper: java.util.List resolveCustomModelFiles(java.lang.String,java.util.List,com.graphhopper.util.JsonFeatureCollection)>(customModelFolder, $stack37, entry#22);
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: com.graphhopper.GraphHopper setProfiles(java.util.List)>($stack38);
+
+        $stack40 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("graph.vehicles");
+
+        if $stack40 == false goto label17;
+
+        $u9 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u9.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("The option graph.vehicles is no longer supported. Use the appropriate turn_costs and custom_model instead, see docs/migration/config-migration-08-09.md");
+
+        throw $u9;
+
+     label17:
+        $stack41 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("graph.flag_encoders");
+
+        if $stack41 == false goto label18;
+
+        $u10 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u10.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("The option graph.flag_encoders is no longer supported.");
+
+        throw $u10;
+
+     label18:
+        $stack42 = this.<com.graphhopper.GraphHopper: java.lang.String encodedValuesString>;
+
+        $stack43 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("graph.encoded_values", $stack42);
+
+        this.<com.graphhopper.GraphHopper: java.lang.String encodedValuesString> = $stack43;
+
+        $stack44 = this.<com.graphhopper.GraphHopper: java.lang.String dateRangeParserString>;
+
+        $stack45 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("datareader.date_range_parser_day", $stack44);
+
+        this.<com.graphhopper.GraphHopper: java.lang.String dateRangeParserString> = $stack45;
+
+        $stack46 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("graph.locktype", "native");
+
+        $stack47 = virtualinvoke $stack46.<java.lang.String: boolean equals(java.lang.Object)>("simple");
+
+        if $stack47 == false goto label19;
+
+        $u11 = new com.graphhopper.storage.SimpleFSLockFactory;
+
+        specialinvoke $u11.<com.graphhopper.storage.SimpleFSLockFactory: void <init>()>();
+
+        this.<com.graphhopper.GraphHopper: com.graphhopper.storage.LockFactory lockFactory> = $u11;
+
+        goto label20;
+
+     label19:
+        $u12 = new com.graphhopper.storage.NativeFSLockFactory;
+
+        specialinvoke $u12.<com.graphhopper.storage.NativeFSLockFactory: void <init>()>();
+
+        this.<com.graphhopper.GraphHopper: com.graphhopper.storage.LockFactory lockFactory> = $u12;
+
+     label20:
+        $stack49 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("graph.elevation.smoothing");
+
+        if $stack49 == false goto label21;
+
+        $u13 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u13.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Use \'graph.elevation.edge_smoothing: moving_average\' or the new \'graph.elevation.edge_smoothing: ramer\'. See #2634.");
+
+        throw $u13;
+
+     label21:
+        $stack51 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack50 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack52 = virtualinvoke $stack50.<com.graphhopper.routing.OSMReaderConfig: java.lang.String getElevationSmoothing()>();
+
+        $stack53 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("graph.elevation.edge_smoothing", $stack52);
+
+        virtualinvoke $stack51.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setElevationSmoothing(java.lang.String)>($stack53);
+
+        $stack56 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack55 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack57 = virtualinvoke $stack55.<com.graphhopper.routing.OSMReaderConfig: double getSmoothElevationAverageWindowSize()>();
+
+        $stack58 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.elevation.edge_smoothing.moving_average.window_size", $stack57);
+
+        virtualinvoke $stack56.<com.graphhopper.routing.OSMReaderConfig: void setSmoothElevationAverageWindowSize(double)>($stack58);
+
+        $stack60 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack59 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack61 = virtualinvoke $stack59.<com.graphhopper.routing.OSMReaderConfig: int getElevationSmoothingRamerMax()>();
+
+        $stack62 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("graph.elevation.edge_smoothing.ramer.max_elevation", $stack61);
+
+        virtualinvoke $stack60.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setElevationSmoothingRamerMax(int)>($stack62);
+
+        $stack65 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack64 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack66 = virtualinvoke $stack64.<com.graphhopper.routing.OSMReaderConfig: double getLongEdgeSamplingDistance()>();
+
+        $stack67 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.elevation.long_edge_sampling_distance", $stack66);
+
+        virtualinvoke $stack65.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setLongEdgeSamplingDistance(double)>($stack67);
+
+        $stack70 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack69 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack71 = virtualinvoke $stack69.<com.graphhopper.routing.OSMReaderConfig: double getElevationMaxWayPointDistance()>();
+
+        $stack72 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.elevation.way_point_max_distance", $stack71);
+
+        virtualinvoke $stack70.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setElevationMaxWayPointDistance(double)>($stack72);
+
+        $stack75 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack74 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack76 = virtualinvoke $stack74.<com.graphhopper.routing.RouterConfig: double getElevationWayPointMaxDistance()>();
+
+        $stack77 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.elevation.way_point_max_distance", $stack76);
+
+        virtualinvoke $stack75.<com.graphhopper.routing.RouterConfig: void setElevationWayPointMaxDistance(double)>($stack77);
+
+        elevationProvider = staticinvoke <com.graphhopper.GraphHopper: com.graphhopper.reader.dem.ElevationProvider createElevationProvider(com.graphhopper.GraphHopperConfig)>(ghConfig);
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: com.graphhopper.GraphHopper setElevationProvider(com.graphhopper.reader.dem.ElevationProvider)>(elevationProvider);
+
+        $stack79 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack80 = virtualinvoke $stack79.<com.graphhopper.routing.OSMReaderConfig: double getLongEdgeSamplingDistance()>();
+
+        $stack81 = $stack80 cmpg 1.7976931348623157E308;
+
+        $i0 = (int) $stack81;
+
+        if $i0 >= 0 goto label22;
+
+        $stack267 = interfaceinvoke elevationProvider.<com.graphhopper.reader.dem.ElevationProvider: boolean canInterpolate()>();
+
+        if $stack267 != 0 goto label22;
+
+        $stack282 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        interfaceinvoke $stack282.<org.slf4j.Logger: void warn(java.lang.String)>("Long edge sampling enabled, but bilinear interpolation disabled. See #1953");
+
+     label22:
+        $stack82 = this.<com.graphhopper.GraphHopper: int minNetworkSize>;
+
+        $stack83 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("prepare.min_network_size", $stack82);
+
+        this.<com.graphhopper.GraphHopper: int minNetworkSize> = $stack83;
+
+        $stack84 = this.<com.graphhopper.GraphHopper: int subnetworksThreads>;
+
+        $stack85 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("prepare.subnetworks.threads", $stack84);
+
+        this.<com.graphhopper.GraphHopper: int subnetworksThreads> = $stack85;
+
+        $stack86 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.ch.CHPreparationHandler chPreparationHandler>;
+
+        virtualinvoke $stack86.<com.graphhopper.routing.ch.CHPreparationHandler: void init(com.graphhopper.GraphHopperConfig)>(ghConfig);
+
+        $stack87 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        virtualinvoke $stack87.<com.graphhopper.routing.lm.LMPreparationHandler: void init(com.graphhopper.GraphHopperConfig)>(ghConfig);
+
+        $stack88 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean has(java.lang.String)>("import.osm.ignored_highways");
+
+        if $stack88 != 0 goto label23;
+
+        $u14 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u14.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Missing \'import.osm.ignored_highways\'. Not using this parameter can decrease performance, see config-example.yml for more details");
+
+        throw $u14;
+
+     label23:
+        ignoredHighwaysString = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("import.osm.ignored_highways", "");
+
+        $stack89 = virtualinvoke ignoredHighwaysString.<java.lang.String: boolean contains(java.lang.CharSequence)>("footway");
+
+        if $stack89 != 0 goto label24;
+
+        $stack262 = virtualinvoke ignoredHighwaysString.<java.lang.String: boolean contains(java.lang.CharSequence)>("path");
+
+        if $stack262 == false goto label25;
+
+     label24:
+        $stack90 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.util.List getProfiles()>();
+
+        $stack92 = interfaceinvoke $stack90.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack91 = staticinvoke <com.graphhopper.GraphHopper$getName__76: java.util.function.Function bootstrap$()>();
+
+        $stack94 = interfaceinvoke $stack92.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack91);
+
+        $stack93 = staticinvoke <com.graphhopper.GraphHopper$lambda_init_0__77: java.util.function.Predicate bootstrap$()>();
+
+        $stack95 = interfaceinvoke $stack94.<java.util.stream.Stream: boolean anyMatch(java.util.function.Predicate)>($stack93);
+
+        if $stack95 == false goto label25;
+
+        $u15 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u15.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("You should not use import.osm.ignored_highways=footway or =path in conjunction with pedestrian profiles. This is probably an error in your configuration.");
+
+        throw $u15;
+
+     label25:
+        $stack96 = virtualinvoke ignoredHighwaysString.<java.lang.String: boolean contains(java.lang.CharSequence)>("cycleway");
+
+        if $stack96 != 0 goto label26;
+
+        $stack182 = virtualinvoke ignoredHighwaysString.<java.lang.String: boolean contains(java.lang.CharSequence)>("path");
+
+        if $stack182 == false goto label27;
+
+     label26:
+        $stack97 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.util.List getProfiles()>();
+
+        $stack99 = interfaceinvoke $stack97.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack98 = staticinvoke <com.graphhopper.GraphHopper$getName__78: java.util.function.Function bootstrap$()>();
+
+        $stack101 = interfaceinvoke $stack99.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack98);
+
+        $stack100 = staticinvoke <com.graphhopper.GraphHopper$lambda_init_1__79: java.util.function.Predicate bootstrap$()>();
+
+        $stack102 = interfaceinvoke $stack101.<java.util.stream.Stream: boolean anyMatch(java.util.function.Predicate)>($stack100);
+
+        if $stack102 == false goto label27;
+
+        $u16 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u16.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("You should not use import.osm.ignored_highways=cycleway or =path in conjunction with bicycle profiles. This is probably an error in your configuration");
+
+        throw $u16;
+
+     label27:
+        $stack104 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack103 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack105 = virtualinvoke $stack103.<com.graphhopper.routing.OSMReaderConfig: java.util.List getIgnoredHighways()>();
+
+        $stack106 = staticinvoke <java.lang.String: java.lang.String join(java.lang.CharSequence,java.lang.Iterable)>(",", $stack105);
+
+        $stack107 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("import.osm.ignored_highways", $stack106);
+
+        $stack108 = virtualinvoke $stack107.<java.lang.String: java.lang.String[] split(java.lang.String)>(",");
+
+        $stack110 = staticinvoke <java.util.Arrays: java.util.stream.Stream stream(java.lang.Object[])>($stack108);
+
+        $stack109 = staticinvoke <com.graphhopper.GraphHopper$trim__80: java.util.function.Function bootstrap$()>();
+
+        $stack112 = interfaceinvoke $stack110.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack109);
+
+        $stack111 = staticinvoke <java.util.stream.Collectors: java.util.stream.Collector toList()>();
+
+        $stack113 = interfaceinvoke $stack112.<java.util.stream.Stream: java.lang.Object collect(java.util.stream.Collector)>($stack111);
+
+        $stack114 = (java.util.List) $stack113;
+
+        virtualinvoke $stack104.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setIgnoredHighways(java.util.List)>($stack114);
+
+        $stack117 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack116 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack118 = virtualinvoke $stack116.<com.graphhopper.routing.OSMReaderConfig: boolean isParseWayNames()>();
+
+        $stack119 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean getBool(java.lang.String,boolean)>("datareader.instructions", $stack118);
+
+        virtualinvoke $stack117.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setParseWayNames(boolean)>($stack119);
+
+        $stack122 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack121 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack123 = virtualinvoke $stack121.<com.graphhopper.routing.OSMReaderConfig: java.lang.String getPreferredLanguage()>();
+
+        $stack124 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: java.lang.String getString(java.lang.String,java.lang.String)>("datareader.preferred_language", $stack123);
+
+        virtualinvoke $stack122.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setPreferredLanguage(java.lang.String)>($stack124);
+
+        $stack127 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack126 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack128 = virtualinvoke $stack126.<com.graphhopper.routing.OSMReaderConfig: double getMaxWayPointDistance()>();
+
+        $stack129 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("routing.way_point_max_distance", $stack128);
+
+        virtualinvoke $stack127.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setMaxWayPointDistance(double)>($stack129);
+
+        $stack132 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack131 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        $stack133 = virtualinvoke $stack131.<com.graphhopper.routing.OSMReaderConfig: int getWorkerThreads()>();
+
+        $stack134 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("datareader.worker_threads", $stack133);
+
+        virtualinvoke $stack132.<com.graphhopper.routing.OSMReaderConfig: com.graphhopper.routing.OSMReaderConfig setWorkerThreads(int)>($stack134);
+
+        $stack136 = this.<com.graphhopper.GraphHopper: int preciseIndexResolution>;
+
+        $stack137 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("index.high_resolution", $stack136);
+
+        this.<com.graphhopper.GraphHopper: int preciseIndexResolution> = $stack137;
+
+        $stack138 = this.<com.graphhopper.GraphHopper: int maxRegionSearch>;
+
+        $stack139 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("index.max_region_search", $stack138);
+
+        this.<com.graphhopper.GraphHopper: int maxRegionSearch> = $stack139;
+
+        $stack140 = this.<com.graphhopper.GraphHopper: double residentialAreaRadius>;
+
+        $stack141 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.urban_density.residential_radius", $stack140);
+
+        this.<com.graphhopper.GraphHopper: double residentialAreaRadius> = $stack141;
+
+        $stack142 = this.<com.graphhopper.GraphHopper: double residentialAreaSensitivity>;
+
+        $stack143 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.urban_density.residential_sensitivity", $stack142);
+
+        this.<com.graphhopper.GraphHopper: double residentialAreaSensitivity> = $stack143;
+
+        $stack144 = this.<com.graphhopper.GraphHopper: double cityAreaRadius>;
+
+        $stack145 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.urban_density.city_radius", $stack144);
+
+        this.<com.graphhopper.GraphHopper: double cityAreaRadius> = $stack145;
+
+        $stack146 = this.<com.graphhopper.GraphHopper: double cityAreaSensitivity>;
+
+        $stack147 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: double getDouble(java.lang.String,double)>("graph.urban_density.city_sensitivity", $stack146);
+
+        this.<com.graphhopper.GraphHopper: double cityAreaSensitivity> = $stack147;
+
+        $stack148 = this.<com.graphhopper.GraphHopper: int urbanDensityCalculationThreads>;
+
+        $stack149 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("graph.urban_density.threads", $stack148);
+
+        this.<com.graphhopper.GraphHopper: int urbanDensityCalculationThreads> = $stack149;
+
+        $stack151 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack150 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack152 = virtualinvoke $stack150.<com.graphhopper.routing.RouterConfig: int getMaxVisitedNodes()>();
+
+        $stack153 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("routing.max_visited_nodes", $stack152);
+
+        virtualinvoke $stack151.<com.graphhopper.routing.RouterConfig: void setMaxVisitedNodes(int)>($stack153);
+
+        $stack155 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack154 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack156 = virtualinvoke $stack154.<com.graphhopper.routing.RouterConfig: long getTimeoutMillis()>();
+
+        $stack157 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: long getLong(java.lang.String,long)>("routing.timeout_ms", $stack156);
+
+        virtualinvoke $stack155.<com.graphhopper.routing.RouterConfig: void setTimeoutMillis(long)>($stack157);
+
+        $stack159 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack158 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack160 = virtualinvoke $stack158.<com.graphhopper.routing.RouterConfig: int getMaxRoundTripRetries()>();
+
+        $stack161 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("routing.round_trip.max_retries", $stack160);
+
+        virtualinvoke $stack159.<com.graphhopper.routing.RouterConfig: void setMaxRoundTripRetries(int)>($stack161);
+
+        $stack163 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack162 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack164 = virtualinvoke $stack162.<com.graphhopper.routing.RouterConfig: int getNonChMaxWaypointDistance()>();
+
+        $stack165 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("routing.non_ch.max_waypoint_distance", $stack164);
+
+        virtualinvoke $stack163.<com.graphhopper.routing.RouterConfig: void setNonChMaxWaypointDistance(int)>($stack165);
+
+        $stack167 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack166 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack168 = virtualinvoke $stack166.<com.graphhopper.routing.RouterConfig: boolean isInstructionsEnabled()>();
+
+        $stack169 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean getBool(java.lang.String,boolean)>("routing.instructions", $stack168);
+
+        virtualinvoke $stack167.<com.graphhopper.routing.RouterConfig: void setInstructionsEnabled(boolean)>($stack169);
+
+        $stack170 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack171 = virtualinvoke $stack170.<com.graphhopper.routing.lm.LMPreparationHandler: int getLandmarks()>();
+
+        $stack172 = staticinvoke <java.lang.Math: int min(int,int)>(8, $stack171);
+
+        $stack257 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: int getInt(java.lang.String,int)>("routing.lm.active_landmarks", $stack172);
+
+        $stack173 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack174 = virtualinvoke $stack173.<com.graphhopper.routing.lm.LMPreparationHandler: int getLandmarks()>();
+
+        if $stack257 <= $stack174 goto label28;
+
+        $u17 = new java.lang.IllegalArgumentException;
+
+        $stack178 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack179 = virtualinvoke $stack178.<com.graphhopper.routing.lm.LMPreparationHandler: int getLandmarks()>();
+
+        $stack180 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack257, $stack179) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Default value for active landmarks \u0001 should be less or equal to landmark count of \u0001");
+
+        specialinvoke $u17.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack180);
+
+        throw $u17;
+
+     label28:
+        $stack175 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        virtualinvoke $stack175.<com.graphhopper.routing.RouterConfig: void setActiveLandmarkCount(int)>($stack257);
+
+        $stack176 = virtualinvoke ghConfig.<com.graphhopper.GraphHopperConfig: boolean getBool(java.lang.String,boolean)>("graph.calc_checksums", 0);
+
+        this.<com.graphhopper.GraphHopper: boolean calcChecksums> = $stack176;
+
+        return this;
+    }

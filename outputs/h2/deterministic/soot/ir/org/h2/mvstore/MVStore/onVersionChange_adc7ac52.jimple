@@ -1,0 +1,64 @@
+    void onVersionChange(long)
+    {
+        org.h2.mvstore.MVStore$TxCounter $stack8, $stack22;
+        long version;
+        java.lang.AssertionError $stack17, $stack23;
+        java.util.Deque $stack6;
+        org.h2.mvstore.MVStore this;
+        int $stack10;
+        boolean $stack4, $stack5, $stack18;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        version := @parameter0: long;
+
+        $stack4 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>;
+
+        if $stack4 != 0 goto label1;
+
+        $stack18 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isLockedByCurrentThread()>();
+
+        if $stack18 != 0 goto label1;
+
+        $stack23 = new java.lang.AssertionError;
+
+        specialinvoke $stack23.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack23;
+
+     label1:
+        this.<org.h2.mvstore.MVStore: boolean metaChanged> = 0;
+
+        $stack22 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter currentTxCounter>;
+
+        $stack5 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>;
+
+        if $stack5 != 0 goto label2;
+
+        $stack10 = virtualinvoke $stack22.<org.h2.mvstore.MVStore$TxCounter: int get()>();
+
+        if $stack10 >= 0 goto label2;
+
+        $stack17 = new java.lang.AssertionError;
+
+        specialinvoke $stack17.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack17;
+
+     label2:
+        $stack6 = this.<org.h2.mvstore.MVStore: java.util.Deque versions>;
+
+        interfaceinvoke $stack6.<java.util.Deque: boolean add(java.lang.Object)>($stack22);
+
+        $stack8 = new org.h2.mvstore.MVStore$TxCounter;
+
+        specialinvoke $stack8.<org.h2.mvstore.MVStore$TxCounter: void <init>(long)>(version);
+
+        this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter currentTxCounter> = $stack8;
+
+        virtualinvoke $stack22.<org.h2.mvstore.MVStore$TxCounter: int decrementAndGet()>();
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void dropUnusedVersions()>();
+
+        return;
+    }

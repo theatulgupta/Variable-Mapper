@@ -1,0 +1,84 @@
+    static org.jsoup.helper.RequestExecutor get(org.jsoup.helper.HttpConnection$Request, org.jsoup.helper.HttpConnection$Response)
+    {
+        java.lang.Object[] $stack11;
+        java.lang.reflect.Constructor $stack8, $stack12;
+        org.jsoup.helper.RequestExecutor $stack14;
+        java.net.Proxy$Type $stack15, $stack16;
+        java.net.Proxy $stack19;
+        java.lang.String $stack5;
+        boolean useHttpClient;
+        java.lang.Exception $stack21;
+        javax.net.ssl.SSLSocketFactory $stack6;
+        org.jsoup.helper.UrlConnectionExecutor $stack7, $stack22;
+        org.jsoup.helper.HttpConnection$Request request;
+        java.lang.Object $stack13;
+        org.jsoup.helper.HttpConnection$Response previousResponse;
+
+        request := @parameter0: org.jsoup.helper.HttpConnection$Request;
+
+        previousResponse := @parameter1: org.jsoup.helper.HttpConnection$Response;
+
+        $stack5 = staticinvoke <java.lang.System: java.lang.String getProperty(java.lang.String,java.lang.String)>("jsoup.useHttpClient", "true");
+
+        useHttpClient = staticinvoke <java.lang.Boolean: boolean parseBoolean(java.lang.String)>($stack5);
+
+        $stack6 = virtualinvoke request.<org.jsoup.helper.HttpConnection$Request: javax.net.ssl.SSLSocketFactory sslSocketFactory()>();
+
+        if $stack6 == null goto label1;
+
+        useHttpClient = 0;
+
+     label1:
+        $stack19 = virtualinvoke request.<org.jsoup.helper.HttpConnection$Request: java.net.Proxy proxy()>();
+
+        if $stack19 == null goto label2;
+
+        $stack16 = virtualinvoke $stack19.<java.net.Proxy: java.net.Proxy$Type type()>();
+
+        $stack15 = <java.net.Proxy$Type: java.net.Proxy$Type SOCKS>;
+
+        if $stack16 != $stack15 goto label2;
+
+        useHttpClient = 0;
+
+     label2:
+        if useHttpClient == false goto label6;
+
+        $stack8 = <org.jsoup.helper.RequestDispatch: java.lang.reflect.Constructor clientConstructor>;
+
+        if $stack8 == null goto label6;
+
+     label3:
+        $stack12 = <org.jsoup.helper.RequestDispatch: java.lang.reflect.Constructor clientConstructor>;
+
+        $stack11 = newarray (java.lang.Object)[2];
+
+        $stack11[0] = request;
+
+        $stack11[1] = previousResponse;
+
+        $stack13 = virtualinvoke $stack12.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack11);
+
+        $stack14 = (org.jsoup.helper.RequestExecutor) $stack13;
+
+     label4:
+        return $stack14;
+
+     label5:
+        $stack21 := @caughtexception;
+
+        $stack22 = new org.jsoup.helper.UrlConnectionExecutor;
+
+        specialinvoke $stack22.<org.jsoup.helper.UrlConnectionExecutor: void <init>(org.jsoup.helper.HttpConnection$Request,org.jsoup.helper.HttpConnection$Response)>(request, previousResponse);
+
+        return $stack22;
+
+     label6:
+        $stack7 = new org.jsoup.helper.UrlConnectionExecutor;
+
+        specialinvoke $stack7.<org.jsoup.helper.UrlConnectionExecutor: void <init>(org.jsoup.helper.HttpConnection$Request,org.jsoup.helper.HttpConnection$Response)>(request, previousResponse);
+
+        return $stack7;
+
+        catch java.lang.Exception from label3 to label4 with label5;
+    }

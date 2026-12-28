@@ -1,0 +1,72 @@
+    private long measureFileLengthInUse()
+    {
+        long $stack9, $stack14, $stack15, $stack16, size;
+        java.lang.AssertionError $stack22;
+        java.util.concurrent.ConcurrentMap $stack6;
+        int $stack13;
+        boolean $stack5, $stack11, $stack18, $stack8;
+        org.h2.mvstore.SFChunk c;
+        java.util.concurrent.locks.ReentrantLock $stack17;
+        java.util.Iterator $stack21;
+        java.util.Collection $stack7;
+        java.lang.Object $stack10;
+        org.h2.mvstore.RandomAccessStore this;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        $stack5 = <org.h2.mvstore.RandomAccessStore: boolean $assertionsDisabled>;
+
+        if $stack5 != 0 goto label1;
+
+        $stack17 = this.<org.h2.mvstore.RandomAccessStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        $stack18 = virtualinvoke $stack17.<java.util.concurrent.locks.ReentrantLock: boolean isHeldByCurrentThread()>();
+
+        if $stack18 != 0 goto label1;
+
+        $stack22 = new java.lang.AssertionError;
+
+        specialinvoke $stack22.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack22;
+
+     label1:
+        size = 2L;
+
+        $stack6 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: java.util.concurrent.ConcurrentMap getChunks()>();
+
+        $stack7 = interfaceinvoke $stack6.<java.util.concurrent.ConcurrentMap: java.util.Collection values()>();
+
+        $stack21 = interfaceinvoke $stack7.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label2:
+        $stack8 = interfaceinvoke $stack21.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack8 == false goto label4;
+
+        $stack10 = interfaceinvoke $stack21.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.mvstore.SFChunk) $stack10;
+
+        $stack11 = virtualinvoke c.<org.h2.mvstore.SFChunk: boolean isAllocated()>();
+
+        if $stack11 == false goto label3;
+
+        $stack15 = c.<org.h2.mvstore.SFChunk: long block>;
+
+        $stack13 = c.<org.h2.mvstore.SFChunk: int len>;
+
+        $stack14 = (long) $stack13;
+
+        $stack16 = $stack15 + $stack14;
+
+        size = staticinvoke <java.lang.Math: long max(long,long)>(size, $stack16);
+
+     label3:
+        goto label2;
+
+     label4:
+        $stack9 = size * 4096L;
+
+        return $stack9;
+    }

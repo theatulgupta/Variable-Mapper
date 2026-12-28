@@ -1,0 +1,88 @@
+    private void findComponentForNode(int)
+    {
+        com.graphhopper.routing.util.EdgeFilter $stack5;
+        com.graphhopper.util.EdgeExplorer explorer;
+        int[] $stack8, $stack13, $stack14, $stack17, $stack19, $stack20, $stack23;
+        int v, w, $stack9, $stack15, $stack16, $stack18, $stack21, $stack22, $stack24, $i0;
+        com.graphhopper.storage.Graph $stack6;
+        boolean $stack7, $stack11;
+        com.graphhopper.util.EdgeIterator iter;
+        com.graphhopper.routing.subnetwork.TarjanSCC this;
+        com.carrotsearch.hppc.BitSet $stack10;
+
+        this := @this: com.graphhopper.routing.subnetwork.TarjanSCC;
+
+        v := @parameter0: int;
+
+        virtualinvoke this.<com.graphhopper.routing.subnetwork.TarjanSCC: void setupNextNode(int)>(v);
+
+        $stack6 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: com.graphhopper.storage.Graph graph>;
+
+        $stack5 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: com.graphhopper.routing.util.EdgeFilter edgeFilter>;
+
+        explorer = interfaceinvoke $stack6.<com.graphhopper.storage.Graph: com.graphhopper.util.EdgeExplorer createEdgeExplorer(com.graphhopper.routing.util.EdgeFilter)>($stack5);
+
+        iter = interfaceinvoke explorer.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(v);
+
+     label1:
+        $stack7 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack7 == false goto label4;
+
+        w = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        $stack8 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: int[] nodeIndex>;
+
+        $stack9 = $stack8[w];
+
+        $i0 = (int) -1;
+
+        if $stack9 != $i0 goto label2;
+
+        virtualinvoke this.<com.graphhopper.routing.subnetwork.TarjanSCC: void findComponentForNode(int)>(w);
+
+        $stack23 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: int[] nodeLowLink>;
+
+        $stack19 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: int[] nodeLowLink>;
+
+        $stack22 = $stack19[v];
+
+        $stack20 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: int[] nodeLowLink>;
+
+        $stack21 = $stack20[w];
+
+        $stack24 = staticinvoke <java.lang.Math: int min(int,int)>($stack22, $stack21);
+
+        $stack23[v] = $stack24;
+
+        goto label3;
+
+     label2:
+        $stack10 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: com.carrotsearch.hppc.BitSet nodeOnStack>;
+
+        $stack11 = virtualinvoke $stack10.<com.carrotsearch.hppc.BitSet: boolean get(int)>(w);
+
+        if $stack11 == false goto label3;
+
+        $stack17 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: int[] nodeLowLink>;
+
+        $stack13 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: int[] nodeLowLink>;
+
+        $stack16 = $stack13[v];
+
+        $stack14 = this.<com.graphhopper.routing.subnetwork.TarjanSCC: int[] nodeIndex>;
+
+        $stack15 = $stack14[w];
+
+        $stack18 = staticinvoke <java.lang.Math: int min(int,int)>($stack16, $stack15);
+
+        $stack17[v] = $stack18;
+
+     label3:
+        goto label1;
+
+     label4:
+        virtualinvoke this.<com.graphhopper.routing.subnetwork.TarjanSCC: void buildComponent(int)>(v);
+
+        return;
+    }

@@ -1,0 +1,76 @@
+    private void cleanup(long)
+    {
+        java.lang.Throwable $stack22;
+        long oldestVersionToKeep, $stack16, $stack19;
+        org.h2.mvstore.db.LobStorageMap$LobRemovalInfo $stack9;
+        org.h2.mvstore.MVStore $stack6, $stack10, $stack23;
+        byte $stack17;
+        int $stack20, $i0;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+        org.h2.mvstore.db.LobStorageMap this;
+        java.lang.Object $stack8;
+        java.util.Queue $stack7, $stack12;
+
+        this := @this: org.h2.mvstore.db.LobStorageMap;
+
+        oldestVersionToKeep := @parameter0: long;
+
+        $stack6 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        txCounter = virtualinvoke $stack6.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter registerVersionUsage()>();
+
+     label1:
+        $stack7 = this.<org.h2.mvstore.db.LobStorageMap: java.util.Queue pendingLobRemovals>;
+
+        $stack8 = interfaceinvoke $stack7.<java.util.Queue: java.lang.Object poll()>();
+
+        $stack9 = (org.h2.mvstore.db.LobStorageMap$LobRemovalInfo) $stack8;
+
+        if $stack9 == null goto label2;
+
+        $stack16 = $stack9.<org.h2.mvstore.db.LobStorageMap$LobRemovalInfo: long version>;
+
+        $stack17 = $stack16 cmp oldestVersionToKeep;
+
+        $i0 = (int) $stack17;
+
+        if $i0 >= 0 goto label2;
+
+        $stack20 = $stack9.<org.h2.mvstore.db.LobStorageMap$LobRemovalInfo: int mapId>;
+
+        $stack19 = $stack9.<org.h2.mvstore.db.LobStorageMap$LobRemovalInfo: long lobId>;
+
+        virtualinvoke this.<org.h2.mvstore.db.LobStorageMap: void doRemoveLob(int,long)>($stack20, $stack19);
+
+        goto label1;
+
+     label2:
+        if $stack9 == null goto label3;
+
+        $stack12 = this.<org.h2.mvstore.db.LobStorageMap: java.util.Queue pendingLobRemovals>;
+
+        interfaceinvoke $stack12.<java.util.Queue: boolean offer(java.lang.Object)>($stack9);
+
+     label3:
+        $stack10 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack10.<org.h2.mvstore.MVStore: boolean decrementVersionUsageCounter(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        goto label6;
+
+     label4:
+        $stack22 := @caughtexception;
+
+     label5:
+        $stack23 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack23.<org.h2.mvstore.MVStore: boolean decrementVersionUsageCounter(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        throw $stack22;
+
+     label6:
+        return;
+
+        catch java.lang.Throwable from label1 to label3 with label4;
+        catch java.lang.Throwable from label4 to label5 with label4;
+    }

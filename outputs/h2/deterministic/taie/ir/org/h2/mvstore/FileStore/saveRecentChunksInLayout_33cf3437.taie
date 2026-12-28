@@ -1,0 +1,19 @@
+%ci0 = 0
+%v4 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>
+if (%v4 != %ci0) goto 9
+%v6 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>
+<org.h2.mvstore.FileStore: void saveRecentChunksInLayout(long)>[4@L1610] %v7 = invokevirtual %v6.isHeldByCurrentThread()
+if (%v7 != %ci0) goto 9
+%v8 = new java.lang.AssertionError
+<org.h2.mvstore.FileStore: void saveRecentChunksInLayout(long)>[7@L1610] invokespecial %v8.<init>()
+throw %v8
+%v9 = this.<org.h2.mvstore.FileStore: java.util.Queue recentlySaved>
+<org.h2.mvstore.FileStore: void saveRecentChunksInLayout(long)>[10@L1612] %v10 = invokeinterface %v9.poll()
+recentlySavedChunk = (org.h2.mvstore.Chunk) %v10
+if (recentlySavedChunk == $null) goto 18
+%v13 = recentlySavedChunk.<org.h2.mvstore.Chunk: long version>
+%v14 = %v13 cmp currentVersion
+if (%v14 >= %ci0) goto 9
+<org.h2.mvstore.FileStore: void saveRecentChunksInLayout(long)>[16@L1615] invokevirtual this.saveChunkMetadataChanges(recentlySavedChunk)
+goto 9
+return

@@ -1,0 +1,115 @@
+    private org.h2.expression.Expression readInterval()
+    {
+        org.h2.value.ValueInterval interval;
+        org.h2.message.DbException $stack6, $stack36;
+        long $stack17;
+        java.lang.String[] $stack35;
+        org.h2.command.Parser this;
+        org.h2.api.IntervalQualifier $stack16;
+        byte $stack18;
+        int $stack5, $stack10, $stack14, $stack15, $stack22, $i0;
+        java.lang.String s;
+        org.h2.value.Value $stack9, $stack13, $stack20;
+        boolean negative;
+        org.h2.command.Token $stack8, $stack12;
+        org.h2.value.TypeInfo typeInfo;
+        org.h2.engine.SessionLocal $stack7, $stack11, $stack19;
+        java.lang.Exception $stack34;
+        org.h2.expression.ValueExpression $stack21, $stack23;
+
+        this := @this: org.h2.command.Parser;
+
+        negative = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(102);
+
+        if negative != 0 goto label1;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(103);
+
+     label1:
+        $stack5 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack5 != 94 goto label2;
+
+        $stack8 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack7 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.command.Token: org.h2.value.Value value(org.h2.engine.CastDataProvider)>($stack7);
+
+        $stack10 = virtualinvoke $stack9.<org.h2.value.Value: int getValueType()>();
+
+        if $stack10 == 2 goto label3;
+
+     label2:
+        virtualinvoke this.<org.h2.command.Parser: void addExpected(java.lang.String)>("string");
+
+        $stack6 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack6;
+
+     label3:
+        $stack12 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack11 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack13 = virtualinvoke $stack12.<org.h2.command.Token: org.h2.value.Value value(org.h2.engine.CastDataProvider)>($stack11);
+
+        s = virtualinvoke $stack13.<org.h2.value.Value: java.lang.String getString()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        typeInfo = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo readIntervalQualifier()>();
+
+     label4:
+        $stack14 = virtualinvoke typeInfo.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack15 = $stack14 - 22;
+
+        $stack16 = staticinvoke <org.h2.api.IntervalQualifier: org.h2.api.IntervalQualifier valueOf(int)>($stack15);
+
+        interval = staticinvoke <org.h2.util.IntervalUtils: org.h2.value.ValueInterval parseInterval(org.h2.api.IntervalQualifier,boolean,java.lang.String)>($stack16, negative, s);
+
+        $stack17 = virtualinvoke typeInfo.<org.h2.value.TypeInfo: long getDeclaredPrecision()>();
+
+        $stack18 = $stack17 cmp -1L;
+
+        if $stack18 != 0 goto label5;
+
+        $stack22 = virtualinvoke typeInfo.<org.h2.value.TypeInfo: int getDeclaredScale()>();
+
+        $i0 = (int) -1;
+
+        if $stack22 == $i0 goto label7;
+
+     label5:
+        $stack19 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack20 = virtualinvoke interval.<org.h2.value.ValueInterval: org.h2.value.Value castTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>(typeInfo, $stack19);
+
+        $stack21 = staticinvoke <org.h2.expression.TypedValueExpression: org.h2.expression.ValueExpression get(org.h2.value.Value,org.h2.value.TypeInfo)>($stack20, typeInfo);
+
+     label6:
+        return $stack21;
+
+     label7:
+        $stack23 = staticinvoke <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression get(org.h2.value.Value)>(interval);
+
+     label8:
+        return $stack23;
+
+     label9:
+        $stack34 := @caughtexception;
+
+        $stack35 = newarray (java.lang.String)[2];
+
+        $stack35[0] = "INTERVAL";
+
+        $stack35[1] = s;
+
+        $stack36 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(22007, $stack34, $stack35);
+
+        throw $stack36;
+
+        catch java.lang.Exception from label4 to label6 with label9;
+        catch java.lang.Exception from label7 to label8 with label9;
+    }

@@ -1,0 +1,58 @@
+    protected void processRelation(com.graphhopper.reader.ReaderRelation, java.util.function.LongToIntFunction)
+    {
+        java.util.function.LongToIntFunction getIdForOSMNodeId;
+        long osmViaNode;
+        com.graphhopper.reader.ReaderRelation relation;
+        java.lang.Integer $stack11;
+        java.util.List $stack9, $stack12;
+        byte $stack8;
+        com.graphhopper.storage.TurnCostStorage $stack6;
+        int viaNode, $i0;
+        com.graphhopper.reader.osm.OSMReader this;
+        boolean $stack7;
+
+        this := @this: com.graphhopper.reader.osm.OSMReader;
+
+        relation := @parameter0: com.graphhopper.reader.ReaderRelation;
+
+        getIdForOSMNodeId := @parameter1: java.util.function.LongToIntFunction;
+
+        $stack6 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.TurnCostStorage turnCostStorage>;
+
+        if $stack6 == null goto label3;
+
+        $stack7 = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: boolean isTurnRestriction(com.graphhopper.reader.ReaderRelation)>(relation);
+
+        if $stack7 == false goto label3;
+
+        osmViaNode = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: long getViaNodeIfViaNodeRestriction(com.graphhopper.reader.ReaderRelation)>(relation);
+
+        $stack8 = osmViaNode cmp 0L;
+
+        $i0 = (int) $stack8;
+
+        if $i0 < 0 goto label2;
+
+        viaNode = interfaceinvoke getIdForOSMNodeId.<java.util.function.LongToIntFunction: int applyAsInt(long)>(osmViaNode);
+
+        if viaNode < 0 goto label1;
+
+        $stack11 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(viaNode);
+
+        virtualinvoke relation.<com.graphhopper.reader.ReaderRelation: void setTag(java.lang.String,java.lang.Object)>("graphhopper:via_node", $stack11);
+
+        $stack12 = this.<com.graphhopper.reader.osm.OSMReader: java.util.List restrictionRelations>;
+
+        interfaceinvoke $stack12.<java.util.List: boolean add(java.lang.Object)>(relation);
+
+     label1:
+        goto label3;
+
+     label2:
+        $stack9 = this.<com.graphhopper.reader.osm.OSMReader: java.util.List restrictionRelations>;
+
+        interfaceinvoke $stack9.<java.util.List: boolean add(java.lang.Object)>(relation);
+
+     label3:
+        return;
+    }

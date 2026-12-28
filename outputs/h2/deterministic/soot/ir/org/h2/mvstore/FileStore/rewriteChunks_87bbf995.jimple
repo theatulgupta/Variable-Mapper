@@ -1,0 +1,181 @@
+    private int rewriteChunks(java.util.Set, boolean)
+    {
+        java.lang.Integer $stack19, $stack21;
+        org.h2.mvstore.MVMap metaMap, $stack28, map, $stack53;
+        boolean $stack17, $stack35, $stack36, secondPass, $stack38, $stack43, $stack50;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.ConcurrentHashMap $stack20;
+        java.util.Set set;
+        java.lang.Throwable $stack55;
+        long tocElement, $stack46;
+        java.lang.AssertionError $stack52;
+        org.h2.mvstore.Chunk chunk;
+        org.h2.mvstore.MVStore $stack27, $stack31, $stack42;
+        long[] toc;
+        int chunkId, $stack25, $stack26, mapId, $stack29, $stack30, $stack40, rewrittenPageCount, pageNo;
+        java.util.Iterator l4;
+        java.util.concurrent.locks.ReentrantLock $stack37, $stack56, $stack39;
+        java.lang.Object $stack18, $stack22;
+        java.util.BitSet $stack24;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        set := @parameter0: java.util.Set;
+
+        secondPass := @parameter1: boolean;
+
+        rewrittenPageCount = 0;
+
+        l4 = interfaceinvoke set.<java.util.Set: java.util.Iterator iterator()>();
+
+     label01:
+        $stack17 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label14;
+
+        $stack18 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack19 = (java.lang.Integer) $stack18;
+
+        chunkId = virtualinvoke $stack19.<java.lang.Integer: int intValue()>();
+
+        $stack20 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack21 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack22 = virtualinvoke $stack20.<java.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($stack21);
+
+        chunk = (org.h2.mvstore.Chunk) $stack22;
+
+        if chunk == null goto label13;
+
+        toc = virtualinvoke this.<org.h2.mvstore.FileStore: long[] getToC(org.h2.mvstore.Chunk)>(chunk);
+
+        if toc == null goto label13;
+
+        pageNo = 0;
+
+     label02:
+        $stack24 = chunk.<org.h2.mvstore.Chunk: java.util.BitSet occupancy>;
+
+        $stack25 = virtualinvoke $stack24.<java.util.BitSet: int nextClearBit(int)>(pageNo);
+
+        $stack26 = chunk.<org.h2.mvstore.Chunk: int pageCount>;
+
+        if $stack25 >= $stack26 goto label13;
+
+        tocElement = toc[$stack25];
+
+        mapId = staticinvoke <org.h2.mvstore.DataUtils: int getPageMapId(long)>(tocElement);
+
+        $stack27 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        metaMap = virtualinvoke $stack27.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap getMetaMap()>();
+
+        $stack28 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack29 = virtualinvoke $stack28.<org.h2.mvstore.MVMap: int getId()>();
+
+        if mapId != $stack29 goto label03;
+
+        $stack53 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        goto label05;
+
+     label03:
+        $stack30 = virtualinvoke metaMap.<org.h2.mvstore.MVMap: int getId()>();
+
+        if mapId != $stack30 goto label04;
+
+        $stack53 = metaMap;
+
+        goto label05;
+
+     label04:
+        $stack31 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack53 = virtualinvoke $stack31.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap getMap(int)>(mapId);
+
+     label05:
+        map = $stack53;
+
+        if $stack53 == null goto label12;
+
+        $stack35 = virtualinvoke $stack53.<org.h2.mvstore.MVMap: boolean isClosed()>();
+
+        if $stack35 != 0 goto label12;
+
+        $stack36 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack36 != 0 goto label06;
+
+        $stack50 = virtualinvoke $stack53.<org.h2.mvstore.MVMap: boolean isSingleWriter()>();
+
+        if $stack50 == false goto label06;
+
+        $stack52 = new java.lang.AssertionError;
+
+        specialinvoke $stack52.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack52;
+
+     label06:
+        if secondPass != 0 goto label07;
+
+        $stack43 = staticinvoke <org.h2.mvstore.DataUtils: boolean isLeafPosition(long)>(tocElement);
+
+        if $stack43 == false goto label12;
+
+     label07:
+        $stack46 = staticinvoke <org.h2.mvstore.DataUtils: long composePagePos(int,long)>(chunkId, tocElement);
+
+        $stack37 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack37.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+     label08:
+        $stack38 = virtualinvoke map.<org.h2.mvstore.MVMap: boolean rewritePage(long)>($stack46);
+
+        if $stack38 == false goto label09;
+
+        rewrittenPageCount = rewrittenPageCount + 1;
+
+        $stack40 = virtualinvoke metaMap.<org.h2.mvstore.MVMap: int getId()>();
+
+        if mapId != $stack40 goto label09;
+
+        $stack42 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack42.<org.h2.mvstore.MVStore: void markMetaChanged()>();
+
+     label09:
+        $stack39 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack39.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+        goto label12;
+
+     label10:
+        $stack55 := @caughtexception;
+
+     label11:
+        $stack56 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack56.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+        throw $stack55;
+
+     label12:
+        pageNo = $stack25 + 1;
+
+        goto label02;
+
+     label13:
+        goto label01;
+
+     label14:
+        return rewrittenPageCount;
+
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+    }

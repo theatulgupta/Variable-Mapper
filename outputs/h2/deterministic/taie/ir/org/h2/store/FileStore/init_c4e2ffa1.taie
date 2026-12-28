@@ -1,0 +1,40 @@
+%ci0 = 0
+%ci1 = 1
+len = 16
+%v6 = <org.h2.store.FileStore: java.lang.String HEADER>
+%v7 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>
+<org.h2.store.FileStore: void init()>[5@L188] magic = invokevirtual %v6.getBytes(%v7)
+<org.h2.store.FileStore: void init()>[6@L189] %v10 = invokevirtual this.length()
+%c9 = 48L
+%v11 = %v10 cmp %c9
+if (%v11 >= %ci0) goto 18
+this.<org.h2.store.FileStore: boolean checkedWriting> = %ci0
+<org.h2.store.FileStore: void init()>[11@L192] invokevirtual this.writeDirect(magic, %ci0, len)
+<org.h2.store.FileStore: void init()>[12@L193] salt = invokevirtual this.generateSalt()
+<org.h2.store.FileStore: void init()>[13@L194] invokevirtual this.writeDirect(salt, %ci0, len)
+<org.h2.store.FileStore: void init()>[14@L195] invokevirtual this.initKey(salt)
+<org.h2.store.FileStore: void init()>[15@L197] invokevirtual this.write(magic, %ci0, len)
+this.<org.h2.store.FileStore: boolean checkedWriting> = %ci1
+goto 39
+%c15 = 0L
+<org.h2.store.FileStore: void init()>[19@L201] invokevirtual this.seek(%c15)
+buff = newarray byte[len]
+<org.h2.store.FileStore: void init()>[21@L203] invokevirtual this.readFullyDirect(buff, %ci0, len)
+<org.h2.store.FileStore: void init()>[22@L204] %v17 = invokestatic java.util.Arrays.equals(buff, magic)
+if (%v17 != %ci0) goto 28
+%c19 = 90048
+%v18 = this.<org.h2.store.FileStore: java.lang.String name>
+<org.h2.store.FileStore: void init()>[26@L205] %v20 = invokestatic org.h2.message.DbException.get(%c19, %v18)
+throw %v20
+salt#1 = newarray byte[len]
+<org.h2.store.FileStore: void init()>[29@L208] invokevirtual this.readFullyDirect(salt#1, %ci0, len)
+<org.h2.store.FileStore: void init()>[30@L209] invokevirtual this.initKey(salt#1)
+%c22 = 16
+<org.h2.store.FileStore: void init()>[32@L211] invokevirtual this.readFully(buff, %ci0, %c22)
+<org.h2.store.FileStore: void init()>[33@L212] %v23 = invokestatic java.util.Arrays.equals(buff, magic)
+if (%v23 != %ci0) goto 39
+%c25 = 90049
+%v24 = this.<org.h2.store.FileStore: java.lang.String name>
+<org.h2.store.FileStore: void init()>[37@L213] %v26 = invokestatic org.h2.message.DbException.get(%c25, %v24)
+throw %v26
+return

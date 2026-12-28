@@ -1,0 +1,76 @@
+    private void setOldestVersionToKeep(long)
+    {
+        long version, $stack9, $stack13, $stack19;
+        java.lang.AssertionError $u0;
+        org.h2.mvstore.MVStore this;
+        byte $stack7, $stack14;
+        int $i0, $i1;
+        java.lang.String $stack20;
+        boolean $stack12, $stack22, $stack23;
+        java.util.function.LongConsumer $stack16;
+        java.util.concurrent.atomic.AtomicLong $stack6, $stack21;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        version := @parameter0: long;
+
+     label1:
+        $stack6 = this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicLong oldestVersionToKeep>;
+
+        $stack9 = virtualinvoke $stack6.<java.util.concurrent.atomic.AtomicLong: long get()>();
+
+        $stack7 = version cmp $stack9;
+
+        $i0 = (int) $stack7;
+
+        if $i0 <= 0 goto label2;
+
+        $stack21 = this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicLong oldestVersionToKeep>;
+
+        $stack22 = virtualinvoke $stack21.<java.util.concurrent.atomic.AtomicLong: boolean compareAndSet(long,long)>($stack9, version);
+
+        if $stack22 == false goto label3;
+
+     label2:
+        $stack23 = 1;
+
+        goto label4;
+
+     label3:
+        $stack23 = 0;
+
+     label4:
+        if $stack23 == false goto label1;
+
+        $stack12 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>;
+
+        if $stack12 != 0 goto label5;
+
+        $stack13 = this.<org.h2.mvstore.MVStore: long currentVersion>;
+
+        $stack14 = version cmp $stack13;
+
+        $i1 = (int) $stack14;
+
+        if $i1 <= 0 goto label5;
+
+        $u0 = new java.lang.AssertionError;
+
+        $stack19 = this.<org.h2.mvstore.MVStore: long currentVersion>;
+
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,long)>(version, $stack19) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 <= \u0001");
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack20);
+
+        throw $u0;
+
+     label5:
+        $stack16 = this.<org.h2.mvstore.MVStore: java.util.function.LongConsumer oldestVersionTracker>;
+
+        if $stack16 == null goto label6;
+
+        interfaceinvoke $stack16.<java.util.function.LongConsumer: void accept(long)>(version);
+
+     label6:
+        return;
+    }

@@ -1,0 +1,43 @@
+%ci0 = 0
+%v10 = <org.h2.mvstore.tx.RollbackDecisionMaker: boolean $assertionsDisabled>
+if (%v10 != %ci0) goto 8
+%v12 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision>
+if (%v12 == $null) goto 8
+%v14 = new java.lang.AssertionError
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[6@L36] invokespecial %v14.<init>()
+throw %v14
+if (existingValue != $null) goto 12
+%v15 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision ABORT>
+this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision> = %v15
+goto 41
+valueToRestore = existingValue.<org.h2.mvstore.tx.Record: org.h2.value.VersionedValue oldValue>
+if (valueToRestore == $null) goto 27
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[14@L45] operationId = invokevirtual valueToRestore.getOperationId()
+%c18 = 0L
+%v19 = operationId cmp %c18
+if (%v19 == %ci0) goto 27
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[18@L46] %v20 = invokestatic org.h2.mvstore.tx.TransactionStore.getTransactionId(operationId)
+%v21 = (long) %v20
+%v22 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: long transactionId>
+%v23 = %v21 cmp %v22
+if (%v23 != %ci0) goto 39
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[23@L47] %v24 = invokestatic org.h2.mvstore.tx.TransactionStore.getLogId(operationId)
+%v25 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: long toLogId>
+%v26 = %v24 cmp %v25
+if (%v26 >= %ci0) goto 39
+mapId = existingValue.<org.h2.mvstore.tx.Record: int mapId>
+%v28 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.tx.TransactionStore store>
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[29@L49] map = invokevirtual %v28.openMap(mapId)
+if (map == $null) goto 39
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[31@L50] %v30 = invokevirtual map.isClosed()
+if (%v30 != %ci0) goto 39
+key = existingValue.<org.h2.mvstore.tx.Record: java.lang.Object key>
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[34@L52] %v32 = invokestatic org.h2.mvstore.MVMap$DecisionMaker.defaultDecision()
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[35@L52] %v33 = invokevirtual map.operate(key, valueToRestore, %v32)
+previousValue = (org.h2.value.VersionedValue) %v33
+%v35 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.tx.TransactionStore$RollbackListener listener>
+<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record,org.h2.mvstore.tx.Record)>[38@L54] invokeinterface %v35.onRollback(map, key, previousValue, valueToRestore)
+%v36 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision REMOVE>
+this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision> = %v36
+%v37 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision>
+return %v37

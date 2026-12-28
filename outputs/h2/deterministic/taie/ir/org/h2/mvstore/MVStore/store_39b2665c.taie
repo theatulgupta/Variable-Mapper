@@ -1,0 +1,44 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%v7 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>
+if (%v7 != %ci0) goto 10
+<org.h2.mvstore.MVStore: long store(boolean)>[5@L944] %v9 = invokevirtual this.isLockedByCurrentThread()
+if (%v9 != %ci0) goto 10
+%v10 = new java.lang.AssertionError
+<org.h2.mvstore.MVStore: long store(boolean)>[8@L944] invokespecial %v10.<init>()
+throw %v10
+<org.h2.mvstore.MVStore: long store(boolean)>[10@L945] %v11 = invokevirtual this.isOpenOrStopping()
+if (%v11 == %ci0) goto 42
+<org.h2.mvstore.MVStore: long store(boolean)>[12@L945] %v12 = invokevirtual this.hasUnsavedChanges()
+if (%v12 == %ci0) goto 42
+%v14 = this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicBoolean storeOperationInProgress>
+<org.h2.mvstore.MVStore: long store(boolean)>[15@L945] %v15 = invokevirtual %v14.compareAndSet(%ci0, %ci1)
+if (%v15 == %ci0) goto 42
+%v17 = this.<org.h2.mvstore.MVStore: long currentVersion>
+%c16 = 1L
+result = %v17 + %c16
+this.<org.h2.mvstore.MVStore: long currentVersion> = result
+%v19 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+if (%v19 != $null) goto 25
+<org.h2.mvstore.MVStore: long store(boolean)>[23@L950] invokevirtual this.setWriteVersion(result)
+goto 35
+%v21 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: long store(boolean)>[26@L952] %v22 = invokevirtual %v21.isReadOnly()
+if (%v22 == %ci0) goto 32
+%c25 = "This store is read-only"
+%v24 = newarray java.lang.Object[%ci0]
+<org.h2.mvstore.MVStore: long store(boolean)>[30@L953] %v26 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci2, %c25, %v24)
+throw %v26
+%v27 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: long store(boolean)>[33@L956] invokevirtual %v27.dropUnusedChunks()
+<org.h2.mvstore.MVStore: long store(boolean)>[34@L957] invokevirtual this.storeNow(syncWrite, result)
+%v28 = this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicBoolean storeOperationInProgress>
+<org.h2.mvstore.MVStore: long store(boolean)>[36@L961] invokevirtual %v28.set(%ci0)
+return result
+catch %v29
+%v30 = this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicBoolean storeOperationInProgress>
+<org.h2.mvstore.MVStore: long store(boolean)>[40@L961] invokevirtual %v30.set(%ci0)
+throw %v29
+%c31 = -1L
+return %c31

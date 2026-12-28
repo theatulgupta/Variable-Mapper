@@ -1,0 +1,219 @@
+    protected com.graphhopper.GHResponse routeAlt(com.graphhopper.GHRequest, com.graphhopper.routing.Router$Solver)
+    {
+        java.lang.Float $stack54;
+        com.graphhopper.routing.PathCalculator pathCalculator;
+        com.graphhopper.routing.util.DirectedEdgeFilter directedEdgeFilter;
+        com.graphhopper.routing.util.EncodingManager $stack21, $stack58;
+        com.graphhopper.util.Translation $stack61;
+        com.graphhopper.ResponsePath responsePath;
+        java.lang.Long $stack45;
+        com.graphhopper.routing.querygraph.QueryGraph queryGraph;
+        com.graphhopper.util.TranslationMap $stack59;
+        com.graphhopper.routing.ViaRouting$Result result;
+        com.graphhopper.GHResponse $stack19;
+        com.graphhopper.routing.util.EdgeFilter $stack26;
+        long $stack44, $stack48;
+        com.graphhopper.routing.Router this;
+        java.lang.String $stack30, curbsideStrictness, $stack70;
+        com.graphhopper.routing.Router$Solver solver;
+        com.graphhopper.storage.index.LocationIndex $stack22;
+        java.lang.RuntimeException $stack64;
+        java.util.Locale $stack60;
+        boolean passThrough, $stack35, $stack40, $stack43;
+        com.graphhopper.util.PMap $stack32, $stack33, $stack46, $stack55;
+        com.graphhopper.util.PointList waypoints;
+        java.util.List $stack17, $stack23, $stack24, $stack25, $stack27, snaps, $stack34, $stack36, $stack37, $stack38, $stack39, $stack42, $stack62, $stack68;
+        float $stack29, $stack51, $stack52, $stack53;
+        com.graphhopper.storage.BaseGraph $stack31;
+        com.graphhopper.util.StopWatch $stack20, sw, $stack28;
+        int $stack18, $stack49, $stack50, $stack69;
+        com.graphhopper.util.PathMerger pathMerger;
+        java.util.Iterator l13;
+        com.graphhopper.routing.Path path;
+        java.lang.IllegalArgumentException $stack65, $stack66, $stack67;
+        com.graphhopper.GHRequest request;
+        com.graphhopper.routing.weighting.Weighting $stack41;
+        java.lang.Object $stack57;
+
+        this := @this: com.graphhopper.routing.Router;
+
+        request := @parameter0: com.graphhopper.GHRequest;
+
+        solver := @parameter1: com.graphhopper.routing.Router$Solver;
+
+        $stack17 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPoints()>();
+
+        $stack18 = interfaceinvoke $stack17.<java.util.List: int size()>();
+
+        if $stack18 <= 2 goto label1;
+
+        $stack67 = new java.lang.IllegalArgumentException;
+
+        $stack68 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPoints()>();
+
+        $stack69 = interfaceinvoke $stack68.<java.util.List: int size()>();
+
+        $stack70 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack69) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Currently alternative routes work only with start and end point. You tried to use: \u0001 points");
+
+        specialinvoke $stack67.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack70);
+
+        throw $stack67;
+
+     label1:
+        $stack19 = new com.graphhopper.GHResponse;
+
+        specialinvoke $stack19.<com.graphhopper.GHResponse: void <init>()>();
+
+        $stack20 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $stack20.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        sw = virtualinvoke $stack20.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        directedEdgeFilter = virtualinvoke solver.<com.graphhopper.routing.Router$Solver: com.graphhopper.routing.util.DirectedEdgeFilter createDirectedEdgeFilter()>();
+
+        $stack21 = this.<com.graphhopper.routing.Router: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        $stack27 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPoints()>();
+
+        $stack26 = virtualinvoke solver.<com.graphhopper.routing.Router$Solver: com.graphhopper.routing.util.EdgeFilter createSnapFilter()>();
+
+        $stack22 = this.<com.graphhopper.routing.Router: com.graphhopper.storage.index.LocationIndex locationIndex>;
+
+        $stack25 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getSnapPreventions()>();
+
+        $stack24 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPointHints()>();
+
+        $stack23 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getHeadings()>();
+
+        snaps = staticinvoke <com.graphhopper.routing.ViaRouting: java.util.List lookup(com.graphhopper.routing.ev.EncodedValueLookup,java.util.List,com.graphhopper.routing.util.EdgeFilter,com.graphhopper.storage.index.LocationIndex,java.util.List,java.util.List,com.graphhopper.routing.util.DirectedEdgeFilter,java.util.List)>($stack21, $stack27, $stack26, $stack22, $stack25, $stack24, directedEdgeFilter, $stack23);
+
+        $stack28 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack29 = virtualinvoke $stack28.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack30 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (float)>($stack29) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("idLookup:\u0001s");
+
+        virtualinvoke $stack19.<com.graphhopper.GHResponse: void addDebugInfo(java.lang.String)>($stack30);
+
+        $stack31 = this.<com.graphhopper.routing.Router: com.graphhopper.storage.BaseGraph graph>;
+
+        queryGraph = staticinvoke <com.graphhopper.routing.querygraph.QueryGraph: com.graphhopper.routing.querygraph.QueryGraph create(com.graphhopper.storage.BaseGraph,java.util.List)>($stack31, snaps);
+
+        pathCalculator = virtualinvoke solver.<com.graphhopper.routing.Router$Solver: com.graphhopper.routing.PathCalculator createPathCalculator(com.graphhopper.routing.querygraph.QueryGraph)>(queryGraph);
+
+        $stack32 = virtualinvoke request.<com.graphhopper.GHRequest: com.graphhopper.util.PMap getHints()>();
+
+        passThrough = staticinvoke <com.graphhopper.routing.Router: boolean getPassThrough(com.graphhopper.util.PMap)>($stack32);
+
+        $stack33 = virtualinvoke request.<com.graphhopper.GHRequest: com.graphhopper.util.PMap getHints()>();
+
+        curbsideStrictness = staticinvoke <com.graphhopper.routing.Router: java.lang.String getCurbsideStrictness(com.graphhopper.util.PMap)>($stack33);
+
+        if passThrough == false goto label2;
+
+        $stack66 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack66.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Alternative paths and pass_through at the same time is currently not supported");
+
+        throw $stack66;
+
+     label2:
+        $stack34 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getCurbsides()>();
+
+        $stack35 = interfaceinvoke $stack34.<java.util.List: boolean isEmpty()>();
+
+        if $stack35 != 0 goto label3;
+
+        $stack65 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack65.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Alternative paths do not support the curbside parameter yet");
+
+        throw $stack65;
+
+     label3:
+        $stack38 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPoints()>();
+
+        $stack37 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getCurbsides()>();
+
+        $stack36 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getHeadings()>();
+
+        result = staticinvoke <com.graphhopper.routing.ViaRouting: com.graphhopper.routing.ViaRouting$Result calcPaths(java.util.List,com.graphhopper.routing.querygraph.QueryGraph,java.util.List,com.graphhopper.routing.util.DirectedEdgeFilter,com.graphhopper.routing.PathCalculator,java.util.List,java.lang.String,java.util.List,boolean)>($stack38, queryGraph, snaps, directedEdgeFilter, pathCalculator, $stack37, curbsideStrictness, $stack36, passThrough);
+
+        $stack39 = result.<com.graphhopper.routing.ViaRouting$Result: java.util.List paths>;
+
+        $stack40 = interfaceinvoke $stack39.<java.util.List: boolean isEmpty()>();
+
+        if $stack40 == false goto label4;
+
+        $stack64 = new java.lang.RuntimeException;
+
+        specialinvoke $stack64.<java.lang.RuntimeException: void <init>(java.lang.String)>("Empty paths for alternative route calculation not expected");
+
+        throw $stack64;
+
+     label4:
+        $stack41 = solver.<com.graphhopper.routing.Router$Solver: com.graphhopper.routing.weighting.Weighting weighting>;
+
+        pathMerger = virtualinvoke this.<com.graphhopper.routing.Router: com.graphhopper.util.PathMerger createPathMerger(com.graphhopper.GHRequest,com.graphhopper.routing.weighting.Weighting,com.graphhopper.storage.Graph)>(request, $stack41, queryGraph);
+
+        $stack42 = result.<com.graphhopper.routing.ViaRouting$Result: java.util.List paths>;
+
+        l13 = interfaceinvoke $stack42.<java.util.List: java.util.Iterator iterator()>();
+
+     label5:
+        $stack43 = interfaceinvoke l13.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack43 == false goto label6;
+
+        $stack57 = interfaceinvoke l13.<java.util.Iterator: java.lang.Object next()>();
+
+        path = (com.graphhopper.routing.Path) $stack57;
+
+        waypoints = virtualinvoke this.<com.graphhopper.routing.Router: com.graphhopper.util.PointList getWaypoints(java.util.List)>(snaps);
+
+        $stack62 = staticinvoke <java.util.Collections: java.util.List singletonList(java.lang.Object)>(path);
+
+        $stack58 = this.<com.graphhopper.routing.Router: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        $stack59 = this.<com.graphhopper.routing.Router: com.graphhopper.util.TranslationMap translationMap>;
+
+        $stack60 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.Locale getLocale()>();
+
+        $stack61 = virtualinvoke $stack59.<com.graphhopper.util.TranslationMap: com.graphhopper.util.Translation getWithFallBack(java.util.Locale)>($stack60);
+
+        responsePath = virtualinvoke pathMerger.<com.graphhopper.util.PathMerger: com.graphhopper.ResponsePath doWork(com.graphhopper.util.PointList,java.util.List,com.graphhopper.routing.ev.EncodedValueLookup,com.graphhopper.util.Translation)>(waypoints, $stack62, $stack58, $stack61);
+
+        virtualinvoke $stack19.<com.graphhopper.GHResponse: void add(com.graphhopper.ResponsePath)>(responsePath);
+
+        goto label5;
+
+     label6:
+        $stack46 = virtualinvoke $stack19.<com.graphhopper.GHResponse: com.graphhopper.util.PMap getHints()>();
+
+        $stack44 = result.<com.graphhopper.routing.ViaRouting$Result: long visitedNodes>;
+
+        $stack45 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack44);
+
+        virtualinvoke $stack46.<com.graphhopper.util.PMap: com.graphhopper.util.PMap putObject(java.lang.String,java.lang.Object)>("visited_nodes.sum", $stack45);
+
+        $stack55 = virtualinvoke $stack19.<com.graphhopper.GHResponse: com.graphhopper.util.PMap getHints()>();
+
+        $stack48 = result.<com.graphhopper.routing.ViaRouting$Result: long visitedNodes>;
+
+        $stack52 = (float) $stack48;
+
+        $stack49 = interfaceinvoke snaps.<java.util.List: int size()>();
+
+        $stack50 = $stack49 - 1;
+
+        $stack51 = (float) $stack50;
+
+        $stack53 = $stack52 / $stack51;
+
+        $stack54 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack53);
+
+        virtualinvoke $stack55.<com.graphhopper.util.PMap: com.graphhopper.util.PMap putObject(java.lang.String,java.lang.Object)>("visited_nodes.average", $stack54);
+
+        return $stack19;
+    }

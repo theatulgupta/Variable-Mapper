@@ -1,0 +1,151 @@
+    private static java.lang.String getStackTraceForThread(java.lang.management.ThreadInfo)
+    {
+        java.lang.management.ThreadInfo info;
+        boolean $stack22, $stack23, startDumping, startDumping#1_2;
+        java.lang.Thread$State $stack18;
+        java.lang.StackTraceElement[] $stack48;
+        java.lang.StringBuilder $stack11, $stack13, $stack14, $stack16, $stack17, $stack19, sb, $stack32, $stack56, $stack57, $stack59, $stack63;
+        long $stack15, $stack58;
+        int $stack29, $stack42, i, $stack25, l9;
+        java.lang.StackTraceElement e;
+        java.lang.String $stack12, $stack20, $stack21, $stack26, $stack55, $stack62;
+        java.lang.management.MonitorInfo mi;
+        java.lang.management.MonitorInfo[] $stack50;
+
+        info := @parameter0: java.lang.management.ThreadInfo;
+
+        $stack11 = new java.lang.StringBuilder;
+
+        specialinvoke $stack11.<java.lang.StringBuilder: void <init>()>();
+
+        $stack13 = virtualinvoke $stack11.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(34);
+
+        $stack12 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.String getThreadName()>();
+
+        $stack14 = virtualinvoke $stack13.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack12);
+
+        $stack16 = virtualinvoke $stack14.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\" Id=");
+
+        $stack15 = virtualinvoke info.<java.lang.management.ThreadInfo: long getThreadId()>();
+
+        $stack17 = virtualinvoke $stack16.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack15);
+
+        $stack19 = virtualinvoke $stack17.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(32);
+
+        $stack18 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.Thread$State getThreadState()>();
+
+        sb = virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($stack18);
+
+        $stack20 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.String getLockName()>();
+
+        if $stack20 == null goto label01;
+
+        $stack63 = virtualinvoke sb.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" on ");
+
+        $stack62 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.String getLockName()>();
+
+        virtualinvoke $stack63.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack62);
+
+     label01:
+        $stack21 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.String getLockOwnerName()>();
+
+        if $stack21 == null goto label02;
+
+        $stack56 = virtualinvoke sb.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" owned by \"");
+
+        $stack55 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.String getLockOwnerName()>();
+
+        $stack57 = virtualinvoke $stack56.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack55);
+
+        $stack59 = virtualinvoke $stack57.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\" Id=");
+
+        $stack58 = virtualinvoke info.<java.lang.management.ThreadInfo: long getLockOwnerId()>();
+
+        virtualinvoke $stack59.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack58);
+
+     label02:
+        $stack22 = virtualinvoke info.<java.lang.management.ThreadInfo: boolean isSuspended()>();
+
+        if $stack22 == false goto label03;
+
+        virtualinvoke sb.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" (suspended)");
+
+     label03:
+        $stack23 = virtualinvoke info.<java.lang.management.ThreadInfo: boolean isInNative()>();
+
+        if $stack23 == false goto label04;
+
+        virtualinvoke sb.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" (in native)");
+
+     label04:
+        virtualinvoke sb.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(10);
+
+        $stack48 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.StackTraceElement[] getStackTrace()>();
+
+        $stack50 = virtualinvoke info.<java.lang.management.ThreadInfo: java.lang.management.MonitorInfo[] getLockedMonitors()>();
+
+        startDumping = 0;
+
+        startDumping#1_2 = 0;
+
+        startDumping = 0;
+
+        i = 0;
+
+     label05:
+        $stack25 = lengthof $stack48;
+
+        if i >= $stack25 goto label11;
+
+        e = $stack48[i];
+
+        if startDumping == false goto label06;
+
+        staticinvoke <org.h2.util.AbbaLockingDetector: void dumpStackTraceElement(java.lang.management.ThreadInfo,java.lang.StringBuilder,int,java.lang.StackTraceElement)>(info, sb, i, e);
+
+     label06:
+        $stack42 = lengthof $stack50;
+
+        l9 = 0;
+
+     label07:
+        if l9 >= $stack42 goto label10;
+
+        mi = $stack50[l9];
+
+        $stack29 = virtualinvoke mi.<java.lang.management.MonitorInfo: int getLockedStackDepth()>();
+
+        if $stack29 != i goto label09;
+
+        if startDumping#1_2 != 0 goto label08;
+
+        staticinvoke <org.h2.util.AbbaLockingDetector: void dumpStackTraceElement(java.lang.management.ThreadInfo,java.lang.StringBuilder,int,java.lang.StackTraceElement)>(info, sb, i, e);
+
+        startDumping = 1;
+
+        startDumping#1_2 = 1;
+
+        startDumping = 1;
+
+     label08:
+        $stack32 = virtualinvoke sb.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\t-  locked ");
+
+        virtualinvoke $stack32.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>(mi);
+
+        virtualinvoke sb.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(10);
+
+     label09:
+        l9 = l9 + 1;
+
+        goto label07;
+
+     label10:
+        i = i + 1;
+
+        goto label05;
+
+     label11:
+        $stack26 = virtualinvoke sb.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $stack26;
+    }

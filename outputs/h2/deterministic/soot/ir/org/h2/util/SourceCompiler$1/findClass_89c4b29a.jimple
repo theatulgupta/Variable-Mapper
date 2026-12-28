@@ -1,0 +1,97 @@
+    public java.lang.Class findClass(java.lang.String) throws java.lang.ClassNotFoundException
+    {
+        byte[] $stack31;
+        java.util.HashMap $stack10, $stack13, $stack19;
+        int idx, $stack17, $stack34;
+        org.h2.util.SourceCompiler$1 this;
+        java.lang.String name, source, $stack38, packageName, className;
+        boolean $stack26;
+        javax.tools.JavaCompiler $stack15;
+        java.lang.Object $stack11, $stack14;
+        java.lang.Class classInstance;
+        org.h2.util.SourceCompiler $stack9, $stack12, $stack16, $stack25, $stack33, $stack18;
+
+        this := @this: org.h2.util.SourceCompiler$1;
+
+        name := @parameter0: java.lang.String;
+
+        $stack9 = this.<org.h2.util.SourceCompiler$1: org.h2.util.SourceCompiler this$0>;
+
+        $stack10 = $stack9.<org.h2.util.SourceCompiler: java.util.HashMap compiled>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(name);
+
+        classInstance = (java.lang.Class) $stack11;
+
+        if classInstance != null goto label6;
+
+        $stack12 = this.<org.h2.util.SourceCompiler$1: org.h2.util.SourceCompiler this$0>;
+
+        $stack13 = $stack12.<org.h2.util.SourceCompiler: java.util.HashMap sources>;
+
+        $stack14 = virtualinvoke $stack13.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(name);
+
+        source = (java.lang.String) $stack14;
+
+        packageName = null;
+
+        idx = virtualinvoke name.<java.lang.String: int lastIndexOf(int)>(46);
+
+        if idx < 0 goto label1;
+
+        packageName = virtualinvoke name.<java.lang.String: java.lang.String substring(int,int)>(0, idx);
+
+        $stack34 = idx + 1;
+
+        className = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack34);
+
+        goto label2;
+
+     label1:
+        className = name;
+
+     label2:
+        $stack38 = staticinvoke <org.h2.util.SourceCompiler: java.lang.String getCompleteSourceCode(java.lang.String,java.lang.String,java.lang.String)>(packageName, className, source);
+
+        $stack15 = <org.h2.util.SourceCompiler: javax.tools.JavaCompiler JAVA_COMPILER>;
+
+        if $stack15 == null goto label3;
+
+        $stack25 = this.<org.h2.util.SourceCompiler$1: org.h2.util.SourceCompiler this$0>;
+
+        $stack26 = $stack25.<org.h2.util.SourceCompiler: boolean useJavaSystemCompiler>;
+
+        if $stack26 == false goto label3;
+
+        $stack33 = this.<org.h2.util.SourceCompiler$1: org.h2.util.SourceCompiler this$0>;
+
+        classInstance = virtualinvoke $stack33.<org.h2.util.SourceCompiler: java.lang.Class javaxToolsJavac(java.lang.String,java.lang.String,java.lang.String)>(packageName, className, $stack38);
+
+        goto label5;
+
+     label3:
+        $stack16 = this.<org.h2.util.SourceCompiler$1: org.h2.util.SourceCompiler this$0>;
+
+        $stack31 = virtualinvoke $stack16.<org.h2.util.SourceCompiler: byte[] javacCompile(java.lang.String,java.lang.String,java.lang.String)>(packageName, className, $stack38);
+
+        if $stack31 != null goto label4;
+
+        classInstance = virtualinvoke this.<org.h2.util.SourceCompiler$1: java.lang.Class findSystemClass(java.lang.String)>(name);
+
+        goto label5;
+
+     label4:
+        $stack17 = lengthof $stack31;
+
+        classInstance = virtualinvoke this.<org.h2.util.SourceCompiler$1: java.lang.Class defineClass(java.lang.String,byte[],int,int)>(name, $stack31, 0, $stack17);
+
+     label5:
+        $stack18 = this.<org.h2.util.SourceCompiler$1: org.h2.util.SourceCompiler this$0>;
+
+        $stack19 = $stack18.<org.h2.util.SourceCompiler: java.util.HashMap compiled>;
+
+        virtualinvoke $stack19.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(name, classInstance);
+
+     label6:
+        return classInstance;
+    }

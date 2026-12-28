@@ -1,0 +1,138 @@
+    private com.graphhopper.routing.DirectionResolver$AdjacentEdges calcAdjEdges(int)
+    {
+        java.lang.IllegalStateException $stack45;
+        com.graphhopper.routing.DirectionResolver$Point $stack22;
+        com.graphhopper.routing.util.DirectedEdgeFilter $stack17, $stack18;
+        com.graphhopper.routing.DirectionResolver$Edge $stack23;
+        com.graphhopper.util.EdgeExplorer $stack15;
+        com.graphhopper.routing.DirectionResolver$AdjacentEdges $stack14;
+        boolean isIn, isOut, $stack21, $stack32, $stack16, isZeroDistanceEdge;
+        com.graphhopper.util.EdgeIterator iter;
+        com.graphhopper.util.PointList $stack47;
+        com.graphhopper.routing.DirectionResolver this;
+        int node, $stack26, $stack27, $stack29, $stack30, $stack43, $stack44, $stack25, $stack24;
+        double $stack20, $stack31, $stack50, $stack53, nextPointLat, nextPointLon;
+        com.graphhopper.util.FetchMode $stack19;
+
+        this := @this: com.graphhopper.routing.DirectionResolver;
+
+        node := @parameter0: int;
+
+        $stack14 = new com.graphhopper.routing.DirectionResolver$AdjacentEdges;
+
+        specialinvoke $stack14.<com.graphhopper.routing.DirectionResolver$AdjacentEdges: void <init>()>();
+
+        $stack15 = this.<com.graphhopper.routing.DirectionResolver: com.graphhopper.util.EdgeExplorer edgeExplorer>;
+
+        iter = interfaceinvoke $stack15.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(node);
+
+     label1:
+        $stack16 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack16 == false goto label8;
+
+        $stack17 = this.<com.graphhopper.routing.DirectionResolver: com.graphhopper.routing.util.DirectedEdgeFilter isAccessible>;
+
+        isIn = interfaceinvoke $stack17.<com.graphhopper.routing.util.DirectedEdgeFilter: boolean accept(com.graphhopper.util.EdgeIteratorState,boolean)>(iter, 1);
+
+        $stack18 = this.<com.graphhopper.routing.DirectionResolver: com.graphhopper.routing.util.DirectedEdgeFilter isAccessible>;
+
+        isOut = interfaceinvoke $stack18.<com.graphhopper.routing.util.DirectedEdgeFilter: boolean accept(com.graphhopper.util.EdgeIteratorState,boolean)>(iter, 0);
+
+        if isIn != 0 goto label2;
+
+        if isOut != 0 goto label2;
+
+        goto label1;
+
+     label2:
+        $stack19 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        $stack47 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: com.graphhopper.util.PointList fetchWayGeometry(com.graphhopper.util.FetchMode)>($stack19);
+
+        $stack50 = virtualinvoke $stack47.<com.graphhopper.util.PointList: double getLat(int)>(1);
+
+        nextPointLat = $stack50;
+
+        $stack53 = virtualinvoke $stack47.<com.graphhopper.util.PointList: double getLon(int)>(1);
+
+        nextPointLon = $stack53;
+
+        isZeroDistanceEdge = 0;
+
+        $stack20 = virtualinvoke $stack47.<com.graphhopper.util.PointList: double getLat(int)>(0);
+
+        $stack21 = staticinvoke <com.graphhopper.util.PointList: boolean equalsEps(double,double)>($stack50, $stack20);
+
+        if $stack21 == false goto label5;
+
+        $stack31 = virtualinvoke $stack47.<com.graphhopper.util.PointList: double getLon(int)>(0);
+
+        $stack32 = staticinvoke <com.graphhopper.util.PointList: boolean equalsEps(double,double)>($stack53, $stack31);
+
+        if $stack32 == false goto label5;
+
+        $stack43 = virtualinvoke $stack47.<com.graphhopper.util.PointList: int size()>();
+
+        if $stack43 <= 2 goto label3;
+
+        nextPointLat = virtualinvoke $stack47.<com.graphhopper.util.PointList: double getLat(int)>(2);
+
+        nextPointLon = virtualinvoke $stack47.<com.graphhopper.util.PointList: double getLon(int)>(2);
+
+        goto label5;
+
+     label3:
+        $stack44 = virtualinvoke $stack47.<com.graphhopper.util.PointList: int size()>();
+
+        if $stack44 != 2 goto label4;
+
+        isZeroDistanceEdge = 1;
+
+        goto label5;
+
+     label4:
+        $stack45 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack45.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Geometry has less than two points");
+
+        throw $stack45;
+
+     label5:
+        $stack22 = new com.graphhopper.routing.DirectionResolver$Point;
+
+        specialinvoke $stack22.<com.graphhopper.routing.DirectionResolver$Point: void <init>(double,double)>(nextPointLat, nextPointLon);
+
+        $stack23 = new com.graphhopper.routing.DirectionResolver$Edge;
+
+        $stack25 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack24 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        specialinvoke $stack23.<com.graphhopper.routing.DirectionResolver$Edge: void <init>(int,int,com.graphhopper.routing.DirectionResolver$Point)>($stack25, $stack24, $stack22);
+
+        virtualinvoke $stack14.<com.graphhopper.routing.DirectionResolver$AdjacentEdges: void addEdge(com.graphhopper.routing.DirectionResolver$Edge,boolean,boolean)>($stack23, isIn, isOut);
+
+        if isZeroDistanceEdge == false goto label6;
+
+        $stack29 = $stack14.<com.graphhopper.routing.DirectionResolver$AdjacentEdges: int numZeroDistanceEdges>;
+
+        $stack30 = $stack29 + 1;
+
+        $stack14.<com.graphhopper.routing.DirectionResolver$AdjacentEdges: int numZeroDistanceEdges> = $stack30;
+
+        goto label7;
+
+     label6:
+        $stack26 = $stack14.<com.graphhopper.routing.DirectionResolver$AdjacentEdges: int numStandardEdges>;
+
+        $stack27 = $stack26 + 1;
+
+        $stack14.<com.graphhopper.routing.DirectionResolver$AdjacentEdges: int numStandardEdges> = $stack27;
+
+     label7:
+        goto label1;
+
+     label8:
+        return $stack14;
+    }

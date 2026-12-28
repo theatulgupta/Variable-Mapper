@@ -1,0 +1,68 @@
+    private void recreateSessionState()
+    {
+        java.lang.Throwable $stack13;
+        java.util.Iterator l1;
+        org.h2.command.CommandInterface ci;
+        org.h2.engine.SessionRemote this;
+        java.util.ArrayList $stack5, $stack6, $stack8;
+        java.lang.Object $stack10;
+        java.lang.String sql;
+        boolean $stack7, $stack9;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        $stack5 = this.<org.h2.engine.SessionRemote: java.util.ArrayList sessionState>;
+
+        if $stack5 == null goto label6;
+
+        $stack6 = this.<org.h2.engine.SessionRemote: java.util.ArrayList sessionState>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack7 != 0 goto label6;
+
+        this.<org.h2.engine.SessionRemote: boolean sessionStateUpdating> = 1;
+
+     label1:
+        $stack8 = this.<org.h2.engine.SessionRemote: java.util.ArrayList sessionState>;
+
+        l1 = virtualinvoke $stack8.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label2:
+        $stack9 = interfaceinvoke l1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label3;
+
+        $stack10 = interfaceinvoke l1.<java.util.Iterator: java.lang.Object next()>();
+
+        sql = (java.lang.String) $stack10;
+
+        ci = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.command.CommandInterface prepareCommand(java.lang.String)>(sql);
+
+        interfaceinvoke ci.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+        goto label2;
+
+     label3:
+        this.<org.h2.engine.SessionRemote: boolean sessionStateUpdating> = 0;
+
+        this.<org.h2.engine.SessionRemote: boolean sessionStateChanged> = 0;
+
+        goto label6;
+
+     label4:
+        $stack13 := @caughtexception;
+
+     label5:
+        this.<org.h2.engine.SessionRemote: boolean sessionStateUpdating> = 0;
+
+        this.<org.h2.engine.SessionRemote: boolean sessionStateChanged> = 0;
+
+        throw $stack13;
+
+     label6:
+        return;
+
+        catch java.lang.Throwable from label1 to label3 with label4;
+        catch java.lang.Throwable from label4 to label5 with label4;
+    }

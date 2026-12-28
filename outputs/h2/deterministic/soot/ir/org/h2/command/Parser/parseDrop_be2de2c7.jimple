@@ -1,0 +1,437 @@
+    private org.h2.command.Prepared parseDrop()
+    {
+        org.h2.message.DbException $stack24;
+        org.h2.command.ddl.DropAggregate $stack28;
+        org.h2.command.Parser this;
+        org.h2.command.ddl.DropConstant $stack53;
+        org.h2.engine.SessionLocal $stack26, $stack30, $stack34, $stack38, $stack41, $stack44, $stack48, $stack51, $stack54, $stack57, $stack60, $stack64, $stack70;
+        org.h2.command.ddl.DropSchema $stack33;
+        org.h2.command.ddl.DropSequence $stack56;
+        java.lang.String $stack35, $stack42, $stack61, $stack74, command;
+        org.h2.command.ddl.DropMaterializedView $stack47;
+        org.h2.command.ddl.DropRole $stack40;
+        org.h2.command.ddl.DropView $stack43;
+        org.h2.command.ddl.DropIndex $stack63;
+        org.h2.command.ddl.DropTrigger $stack50;
+        org.h2.command.ddl.DropFunctionAlias $stack37;
+        org.h2.command.ddl.DropUser $stack59;
+        org.h2.constraint.ConstraintActionType dropAction, $stack83, $stack85, $stack86, tableName;
+        org.h2.schema.Schema $stack27, $stack39, $stack45, $stack49, $stack52, $stack55, $stack58, $stack65, $stack71;
+        boolean $stack5, $stack6, $stack7, $stack8, $stack9, $stack10, $stack11, $stack12, $stack13, $stack14, $stack15, $stack16, $stack17, $stack19, $stack21, $stack22, $stack23, $stack31, $stack66, $stack72, $stack80, $stack81, $stack82, ifExists;
+        org.h2.command.ddl.DropDatabase $stack29;
+        org.h2.command.ddl.DropSynonym $stack25;
+        org.h2.command.ddl.DropTable $stack69;
+        org.h2.command.ddl.DropDomain $stack18;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack5 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(75);
+
+        if $stack5 == false goto label05;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        $stack69 = new org.h2.command.ddl.DropTable;
+
+        $stack70 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack69.<org.h2.command.ddl.DropTable: void <init>(org.h2.engine.SessionLocal)>($stack70);
+
+     label01:
+        $stack74 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack71 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke $stack69.<org.h2.command.ddl.DropTable: void addTable(org.h2.schema.Schema,java.lang.String)>($stack71, $stack74);
+
+        $stack72 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack72 != 0 goto label01;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack69.<org.h2.command.ddl.DropTable: void setIfExists(boolean)>(ifExists);
+
+        $stack80 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CASCADE");
+
+        if $stack80 == false goto label02;
+
+        $stack86 = <org.h2.constraint.ConstraintActionType: org.h2.constraint.ConstraintActionType CASCADE>;
+
+        virtualinvoke $stack69.<org.h2.command.ddl.DropTable: void setDropAction(org.h2.constraint.ConstraintActionType)>($stack86);
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CONSTRAINTS");
+
+        goto label04;
+
+     label02:
+        $stack81 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("RESTRICT");
+
+        if $stack81 == false goto label03;
+
+        $stack85 = <org.h2.constraint.ConstraintActionType: org.h2.constraint.ConstraintActionType RESTRICT>;
+
+        virtualinvoke $stack69.<org.h2.command.ddl.DropTable: void setDropAction(org.h2.constraint.ConstraintActionType)>($stack85);
+
+        goto label04;
+
+     label03:
+        $stack82 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("IGNORE");
+
+        if $stack82 == false goto label04;
+
+        $stack83 = <org.h2.constraint.ConstraintActionType: org.h2.constraint.ConstraintActionType SET_DEFAULT>;
+
+        virtualinvoke $stack69.<org.h2.command.ddl.DropTable: void setDropAction(org.h2.constraint.ConstraintActionType)>($stack83);
+
+     label04:
+        return $stack69;
+
+     label05:
+        $stack6 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("INDEX");
+
+        if $stack6 == false goto label07;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack63 = new org.h2.command.ddl.DropIndex;
+
+        $stack64 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack65 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack63.<org.h2.command.ddl.DropIndex: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack64, $stack65);
+
+        virtualinvoke $stack63.<org.h2.command.ddl.DropIndex: void setIndexName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack63.<org.h2.command.ddl.DropIndex: void setIfExists(boolean)>(ifExists);
+
+        $stack66 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(60);
+
+        if $stack66 == false goto label06;
+
+        virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+     label06:
+        return $stack63;
+
+     label07:
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(82);
+
+        if $stack7 == false goto label08;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        $stack59 = new org.h2.command.ddl.DropUser;
+
+        $stack60 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack59.<org.h2.command.ddl.DropUser: void <init>(org.h2.engine.SessionLocal)>($stack60);
+
+        $stack61 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke $stack59.<org.h2.command.ddl.DropUser: void setUserName(java.lang.String)>($stack61);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CASCADE");
+
+        virtualinvoke $stack59.<org.h2.command.ddl.DropUser: void setIfExists(boolean)>(ifExists);
+
+        return $stack59;
+
+     label08:
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SEQUENCE");
+
+        if $stack8 == false goto label09;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack56 = new org.h2.command.ddl.DropSequence;
+
+        $stack57 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack58 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack56.<org.h2.command.ddl.DropSequence: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack57, $stack58);
+
+        virtualinvoke $stack56.<org.h2.command.ddl.DropSequence: void setSequenceName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack56.<org.h2.command.ddl.DropSequence: void setIfExists(boolean)>(ifExists);
+
+        return $stack56;
+
+     label09:
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CONSTANT");
+
+        if $stack9 == false goto label10;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack53 = new org.h2.command.ddl.DropConstant;
+
+        $stack54 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack55 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack53.<org.h2.command.ddl.DropConstant: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack54, $stack55);
+
+        virtualinvoke $stack53.<org.h2.command.ddl.DropConstant: void setConstantName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack53.<org.h2.command.ddl.DropConstant: void setIfExists(boolean)>(ifExists);
+
+        return $stack53;
+
+     label10:
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("TRIGGER");
+
+        if $stack10 == false goto label11;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack50 = new org.h2.command.ddl.DropTrigger;
+
+        $stack51 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack52 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack50.<org.h2.command.ddl.DropTrigger: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack51, $stack52);
+
+        virtualinvoke $stack50.<org.h2.command.ddl.DropTrigger: void setTriggerName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack50.<org.h2.command.ddl.DropTrigger: void setIfExists(boolean)>(ifExists);
+
+        return $stack50;
+
+     label11:
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("MATERIALIZED");
+
+        if $stack11 == false goto label12;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("VIEW");
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack47 = new org.h2.command.ddl.DropMaterializedView;
+
+        $stack48 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack49 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack47.<org.h2.command.ddl.DropMaterializedView: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack48, $stack49);
+
+        virtualinvoke $stack47.<org.h2.command.ddl.DropMaterializedView: void setViewName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack47.<org.h2.command.ddl.DropMaterializedView: void setIfExists(boolean)>(ifExists);
+
+        return $stack47;
+
+     label12:
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("VIEW");
+
+        if $stack12 == false goto label14;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack43 = new org.h2.command.ddl.DropView;
+
+        $stack44 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack45 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack43.<org.h2.command.ddl.DropView: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack44, $stack45);
+
+        virtualinvoke $stack43.<org.h2.command.ddl.DropView: void setViewName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack43.<org.h2.command.ddl.DropView: void setIfExists(boolean)>(ifExists);
+
+        dropAction = virtualinvoke this.<org.h2.command.Parser: org.h2.constraint.ConstraintActionType parseCascadeOrRestrict()>();
+
+        if dropAction == null goto label13;
+
+        virtualinvoke $stack43.<org.h2.command.ddl.DropView: void setDropAction(org.h2.constraint.ConstraintActionType)>(dropAction);
+
+     label13:
+        return $stack43;
+
+     label14:
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ROLE");
+
+        if $stack13 == false goto label15;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        $stack40 = new org.h2.command.ddl.DropRole;
+
+        $stack41 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack40.<org.h2.command.ddl.DropRole: void <init>(org.h2.engine.SessionLocal)>($stack41);
+
+        $stack42 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        virtualinvoke $stack40.<org.h2.command.ddl.DropRole: void setRoleName(java.lang.String)>($stack42);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack40.<org.h2.command.ddl.DropRole: void setIfExists(boolean)>(ifExists);
+
+        return $stack40;
+
+     label15:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ALIAS");
+
+        if $stack14 == false goto label16;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack37 = new org.h2.command.ddl.DropFunctionAlias;
+
+        $stack38 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack39 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack37.<org.h2.command.ddl.DropFunctionAlias: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack38, $stack39);
+
+        virtualinvoke $stack37.<org.h2.command.ddl.DropFunctionAlias: void setAliasName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack37.<org.h2.command.ddl.DropFunctionAlias: void setIfExists(boolean)>(ifExists);
+
+        return $stack37;
+
+     label16:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SCHEMA");
+
+        if $stack15 == false goto label18;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        $stack33 = new org.h2.command.ddl.DropSchema;
+
+        $stack34 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack33.<org.h2.command.ddl.DropSchema: void <init>(org.h2.engine.SessionLocal)>($stack34);
+
+        $stack35 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithCatalog()>();
+
+        virtualinvoke $stack33.<org.h2.command.ddl.DropSchema: void setSchemaName(java.lang.String)>($stack35);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack33.<org.h2.command.ddl.DropSchema: void setIfExists(boolean)>(ifExists);
+
+        tableName = virtualinvoke this.<org.h2.command.Parser: org.h2.constraint.ConstraintActionType parseCascadeOrRestrict()>();
+
+        if tableName == null goto label17;
+
+        virtualinvoke $stack33.<org.h2.command.ddl.DropSchema: void setDropAction(org.h2.constraint.ConstraintActionType)>(tableName);
+
+     label17:
+        return $stack33;
+
+     label18:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(3, "OBJECTS");
+
+        if $stack16 == false goto label20;
+
+        $stack29 = new org.h2.command.ddl.DropDatabase;
+
+        $stack30 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack29.<org.h2.command.ddl.DropDatabase: void <init>(org.h2.engine.SessionLocal)>($stack30);
+
+        virtualinvoke $stack29.<org.h2.command.ddl.DropDatabase: void setDropAllObjects(boolean)>(1);
+
+        $stack31 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String,java.lang.String)>("DELETE", "FILES");
+
+        if $stack31 == false goto label19;
+
+        virtualinvoke $stack29.<org.h2.command.ddl.DropDatabase: void setDeleteFiles(boolean)>(1);
+
+     label19:
+        return $stack29;
+
+     label20:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DOMAIN");
+
+        if $stack17 != 0 goto label21;
+
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("TYPE");
+
+        if $stack19 != 0 goto label21;
+
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("DATATYPE");
+
+        if $stack21 == false goto label22;
+
+     label21:
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.ddl.DropDomain parseDropDomain()>();
+
+        return $stack18;
+
+     label22:
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("AGGREGATE");
+
+        if $stack22 == false goto label23;
+
+        $stack28 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.ddl.DropAggregate parseDropAggregate()>();
+
+        return $stack28;
+
+     label23:
+        $stack23 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SYNONYM");
+
+        if $stack23 == false goto label24;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        command = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack25 = new org.h2.command.ddl.DropSynonym;
+
+        $stack26 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        specialinvoke $stack25.<org.h2.command.ddl.DropSynonym: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack26, $stack27);
+
+        virtualinvoke $stack25.<org.h2.command.ddl.DropSynonym: void setSynonymName(java.lang.String)>(command);
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(ifExists);
+
+        virtualinvoke $stack25.<org.h2.command.ddl.DropSynonym: void setIfExists(boolean)>(ifExists);
+
+        return $stack25;
+
+     label24:
+        $stack24 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack24;
+    }

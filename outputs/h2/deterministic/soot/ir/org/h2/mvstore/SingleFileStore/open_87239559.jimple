@@ -1,0 +1,175 @@
+    private void open(java.lang.String, boolean, java.util.function.Function)
+    {
+        java.nio.channels.FileLock $stack14;
+        boolean $stack11, $stack36, $stack41, $stack46, readOnly;
+        java.lang.Exception $stack52;
+        java.lang.Throwable $stack63;
+        org.h2.mvstore.cache.FilePathCache $stack9;
+        java.lang.Object[] $stack43, $stack53;
+        long $stack17;
+        java.util.function.Function encryptionTransformer;
+        java.lang.String fileName, $stack32;
+        java.util.concurrent.locks.ReentrantLock $stack15, $stack18, $stack64;
+        org.h2.store.fs.FilePath $stack48, $stack50;
+        org.h2.mvstore.SingleFileStore this;
+        java.io.IOException $stack55;
+        java.lang.IllegalArgumentException $stack44;
+        org.h2.mvstore.MVStoreException $stack54;
+        java.lang.Object $stack21;
+        java.nio.channels.FileChannel $stack8, $stack12, $stack13, $stack16, $stack19, $stack20, $stack22, $stack45;
+
+        this := @this: org.h2.mvstore.SingleFileStore;
+
+        fileName := @parameter0: java.lang.String;
+
+        readOnly := @parameter1: boolean;
+
+        encryptionTransformer := @parameter2: java.util.function.Function;
+
+        $stack8 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        if $stack8 == null goto label01;
+
+        $stack45 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack46 = virtualinvoke $stack45.<java.nio.channels.FileChannel: boolean isOpen()>();
+
+        if $stack46 == false goto label01;
+
+        return;
+
+     label01:
+        $stack9 = <org.h2.mvstore.cache.FilePathCache: org.h2.mvstore.cache.FilePathCache INSTANCE>;
+
+        virtualinvoke $stack9.<org.h2.mvstore.cache.FilePathCache: java.lang.String getScheme()>();
+
+        $stack48 = staticinvoke <org.h2.store.fs.FilePath: org.h2.store.fs.FilePath get(java.lang.String)>(fileName);
+
+        $stack50 = virtualinvoke $stack48.<org.h2.store.fs.FilePath: org.h2.store.fs.FilePath getParent()>();
+
+        if $stack50 == null goto label02;
+
+        $stack41 = virtualinvoke $stack50.<org.h2.store.fs.FilePath: boolean exists()>();
+
+        if $stack41 != 0 goto label02;
+
+        $stack43 = newarray (java.lang.Object)[1];
+
+        $stack43[0] = $stack50;
+
+        $stack44 = staticinvoke <org.h2.mvstore.DataUtils: java.lang.IllegalArgumentException newIllegalArgumentException(java.lang.String,java.lang.Object[])>("Directory does not exist: {0}", $stack43);
+
+        throw $stack44;
+
+     label02:
+        $stack11 = virtualinvoke $stack48.<org.h2.store.fs.FilePath: boolean exists()>();
+
+        if $stack11 == false goto label03;
+
+        $stack36 = virtualinvoke $stack48.<org.h2.store.fs.FilePath: boolean canWrite()>();
+
+        if $stack36 != 0 goto label03;
+
+        readOnly = 1;
+
+     label03:
+        virtualinvoke this.<org.h2.mvstore.SingleFileStore: void init(java.lang.String,boolean)>(fileName, readOnly);
+
+     label04:
+        if readOnly == false goto label05;
+
+        $stack32 = "r";
+
+        goto label06;
+
+     label05:
+        $stack32 = "rw";
+
+     label06:
+        $stack12 = virtualinvoke $stack48.<org.h2.store.fs.FilePath: java.nio.channels.FileChannel open(java.lang.String)>($stack32);
+
+        this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel> = $stack12;
+
+        if encryptionTransformer == null goto label07;
+
+        $stack19 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel originalFileChannel> = $stack19;
+
+        $stack20 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack21 = interfaceinvoke encryptionTransformer.<java.util.function.Function: java.lang.Object apply(java.lang.Object)>($stack20);
+
+        $stack22 = (java.nio.channels.FileChannel) $stack21;
+
+        this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel> = $stack22;
+
+     label07:
+        $stack13 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack14 = virtualinvoke this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileLock lockFileChannel(java.nio.channels.FileChannel,boolean,java.lang.String)>($stack13, readOnly, fileName);
+
+        this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileLock fileLock> = $stack14;
+
+        $stack15 = this.<org.h2.mvstore.SingleFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack15.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label08:
+        $stack16 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        $stack17 = virtualinvoke $stack16.<java.nio.channels.FileChannel: long size()>();
+
+        virtualinvoke this.<org.h2.mvstore.SingleFileStore: void setSize(long)>($stack17);
+
+     label09:
+        $stack18 = this.<org.h2.mvstore.SingleFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack18.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label12;
+
+     label10:
+        $stack63 := @caughtexception;
+
+     label11:
+        $stack64 = this.<org.h2.mvstore.SingleFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>;
+
+        virtualinvoke $stack64.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack63;
+
+     label12:
+        goto label18;
+
+     label13:
+        $stack55 := @caughtexception;
+
+     label14:
+        virtualinvoke this.<org.h2.mvstore.SingleFileStore: void close()>();
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack52 := @caughtexception;
+
+     label17:
+        $stack53 = newarray (java.lang.Object)[2];
+
+        $stack53[0] = fileName;
+
+        $stack53[1] = $stack55;
+
+        $stack54 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(1, "Could not open file {0}", $stack53);
+
+        throw $stack54;
+
+     label18:
+        return;
+
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+        catch java.io.IOException from label04 to label12 with label13;
+        catch java.lang.Exception from label14 to label15 with label16;
+    }

@@ -1,0 +1,60 @@
+    public java.lang.Object put(long, java.lang.Object, long)
+    {
+        java.lang.Throwable $stack17;
+        java.lang.Object[] $stack15;
+        org.h2.mvstore.cache.CacheLongKeyLIRS$Segment[] $stack11;
+        long key, memory;
+        org.h2.mvstore.cache.CacheLongKeyLIRS$Segment s, s#2;
+        java.lang.IllegalArgumentException $stack16;
+        int hash, segmentIndex;
+        java.lang.Object value, $stack14;
+        org.h2.mvstore.cache.CacheLongKeyLIRS this;
+
+        this := @this: org.h2.mvstore.cache.CacheLongKeyLIRS;
+
+        key := @parameter0: long;
+
+        value := @parameter1: java.lang.Object;
+
+        memory := @parameter2: long;
+
+        if value != null goto label1;
+
+        $stack15 = newarray (java.lang.Object)[0];
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: java.lang.IllegalArgumentException newIllegalArgumentException(java.lang.String,java.lang.Object[])>("The value may not be null", $stack15);
+
+        throw $stack16;
+
+     label1:
+        hash = staticinvoke <org.h2.mvstore.cache.CacheLongKeyLIRS: int getHash(long)>(key);
+
+        segmentIndex = virtualinvoke this.<org.h2.mvstore.cache.CacheLongKeyLIRS: int getSegmentIndex(int)>(hash);
+
+        $stack11 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS: org.h2.mvstore.cache.CacheLongKeyLIRS$Segment[] segments>;
+
+        s = $stack11[segmentIndex];
+
+        entermonitor s;
+
+     label2:
+        s#2 = virtualinvoke this.<org.h2.mvstore.cache.CacheLongKeyLIRS: org.h2.mvstore.cache.CacheLongKeyLIRS$Segment resizeIfNeeded(org.h2.mvstore.cache.CacheLongKeyLIRS$Segment,int)>(s, segmentIndex);
+
+        $stack14 = virtualinvoke s#2.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object put(long,int,java.lang.Object,long)>(key, hash, value, memory);
+
+        exitmonitor s;
+
+     label3:
+        return $stack14;
+
+     label4:
+        $stack17 := @caughtexception;
+
+        exitmonitor s;
+
+     label5:
+        throw $stack17;
+
+        catch java.lang.Throwable from label2 to label3 with label4;
+        catch java.lang.Throwable from label4 to label5 with label4;
+    }

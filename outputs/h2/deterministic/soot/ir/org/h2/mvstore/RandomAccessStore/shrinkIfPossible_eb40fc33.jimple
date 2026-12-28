@@ -1,0 +1,64 @@
+    private void shrinkIfPossible(int)
+    {
+        long end, fileSize, $stack9, $stack10, $stack11, $stack12;
+        byte $stack8, $stack13;
+        int minPercent, $stack18, $i0, $i1;
+        org.h2.mvstore.RandomAccessStore this;
+        boolean $stack7;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        minPercent := @parameter0: int;
+
+        $stack7 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean isReadOnly()>();
+
+        if $stack7 == false goto label1;
+
+        return;
+
+     label1:
+        end = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long getFileLengthInUse()>();
+
+        fileSize = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long size()>();
+
+        $stack8 = end cmp fileSize;
+
+        $i0 = (int) $stack8;
+
+        if $i0 < 0 goto label2;
+
+        return;
+
+     label2:
+        if minPercent <= 0 goto label3;
+
+        $stack12 = fileSize - end;
+
+        $stack13 = $stack12 cmp 4096L;
+
+        $i1 = (int) $stack13;
+
+        if $i1 >= 0 goto label3;
+
+        return;
+
+     label3:
+        $stack9 = end * 100L;
+
+        $stack10 = $stack9 / fileSize;
+
+        $stack11 = 100L - $stack10;
+
+        $stack18 = (int) $stack11;
+
+        if $stack18 >= minPercent goto label4;
+
+        return;
+
+     label4:
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void sync()>();
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void truncate(long)>(end);
+
+        return;
+    }

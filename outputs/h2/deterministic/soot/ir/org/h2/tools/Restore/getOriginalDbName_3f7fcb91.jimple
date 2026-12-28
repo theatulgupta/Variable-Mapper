@@ -1,0 +1,112 @@
+    private static java.lang.String getOriginalDbName(java.lang.String, java.lang.String) throws java.io.IOException
+    {
+        java.lang.Throwable $stack22, $stack23;
+        java.util.zip.ZipInputStream $stack9;
+        java.lang.String fileName, entryName, name, db, $stack19, originalDbName, entry;
+        java.util.zip.ZipEntry $stack11;
+        boolean $stack13, $stack15, multiple;
+        java.io.IOException $stack18;
+        java.io.InputStream in;
+
+        fileName := @parameter0: java.lang.String;
+
+        db := @parameter1: java.lang.String;
+
+        in = staticinvoke <org.h2.store.fs.FileUtils: java.io.InputStream newInputStream(java.lang.String)>(fileName);
+
+     label01:
+        $stack9 = new java.util.zip.ZipInputStream;
+
+        specialinvoke $stack9.<java.util.zip.ZipInputStream: void <init>(java.io.InputStream)>(in);
+
+        originalDbName = null;
+
+        multiple = 0;
+
+     label02:
+        $stack11 = virtualinvoke $stack9.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+        if $stack11 != null goto label03;
+
+        goto label07;
+
+     label03:
+        entryName = virtualinvoke $stack11.<java.util.zip.ZipEntry: java.lang.String getName()>();
+
+        virtualinvoke $stack9.<java.util.zip.ZipInputStream: void closeEntry()>();
+
+        name = staticinvoke <org.h2.tools.Restore: java.lang.String getDatabaseNameFromFileName(java.lang.String)>(entryName);
+
+        if name == null goto label06;
+
+        $stack13 = virtualinvoke db.<java.lang.String: boolean equals(java.lang.Object)>(name);
+
+        if $stack13 == false goto label04;
+
+        originalDbName = name;
+
+        goto label07;
+
+     label04:
+        if originalDbName != null goto label05;
+
+        originalDbName = name;
+
+        goto label06;
+
+     label05:
+        multiple = 1;
+
+     label06:
+        goto label02;
+
+     label07:
+        virtualinvoke $stack9.<java.util.zip.ZipInputStream: void close()>();
+
+        if multiple == false goto label08;
+
+        $stack15 = virtualinvoke db.<java.lang.String: boolean equals(java.lang.Object)>(originalDbName);
+
+        if $stack15 != 0 goto label08;
+
+        $stack18 = new java.io.IOException;
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(db) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Multiple databases found, but not \u0001");
+
+        specialinvoke $stack18.<java.io.IOException: void <init>(java.lang.String)>($stack19);
+
+        throw $stack18;
+
+     label08:
+        entry = originalDbName;
+
+     label09:
+        if in == null goto label10;
+
+        virtualinvoke in.<java.io.InputStream: void close()>();
+
+     label10:
+        return entry;
+
+     label11:
+        $stack23 := @caughtexception;
+
+        if in == null goto label15;
+
+     label12:
+        virtualinvoke in.<java.io.InputStream: void close()>();
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack22 := @caughtexception;
+
+        virtualinvoke $stack23.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack22);
+
+     label15:
+        throw $stack23;
+
+        catch java.lang.Throwable from label01 to label09 with label11;
+        catch java.lang.Throwable from label12 to label13 with label14;
+    }

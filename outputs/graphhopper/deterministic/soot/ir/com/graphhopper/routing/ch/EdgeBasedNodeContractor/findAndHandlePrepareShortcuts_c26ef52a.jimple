@@ -1,0 +1,283 @@
+    private void findAndHandlePrepareShortcuts(int, com.graphhopper.routing.ch.EdgeBasedNodeContractor$PrepareShortcutHandler, int, com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats)
+    {
+        com.graphhopper.routing.ch.PrepareGraphEdgeIterator incomingEdges;
+        byte $stack59;
+        com.graphhopper.routing.ch.BridgePathFinder $stack33;
+        com.graphhopper.routing.ch.PrepareCHEntry $stack48, $stack62, $stack67, $stack77, $stack82, $stack88, $stack90, root;
+        com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator origInIter;
+        com.carrotsearch.hppc.cursors.IntObjectCursor bridgePath;
+        long addedShortcutKey;
+        com.graphhopper.routing.ch.PrepareGraphEdgeExplorer $stack25;
+        java.lang.IllegalStateException $u0;
+        com.graphhopper.routing.ch.PrepareGraphOrigEdgeExplorer $stack29;
+        com.graphhopper.routing.ch.EdgeBasedNodeContractor this;
+        boolean $stack28, $stack34, $stack43, $stack64, $stack72, $stack26, $stack30, $stack36;
+        com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats wpsStats;
+        com.graphhopper.routing.ch.EdgeBasedNodeContractor$PrepareShortcutHandler shortcutHandler;
+        com.graphhopper.routing.ch.CHPreparationGraph $stack74;
+        com.graphhopper.util.BitUtil $stack70;
+        com.graphhopper.util.StopWatch $stack44, $stack54;
+        int $stack21, $stack22, node, sourceNode, $stack32, origInKey, targetEdgeKey, maxPolls, $stack52, $stack63, $stack68, $stack69, $stack73, $stack89, $i0;
+        com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry $stack41, $stack47, $stack50, $stack57, $stack61, $stack66, $stack76, $stack81, $stack85, $stack87;
+        double $stack42, $stack51, weight, $stack58, initialTurnCost, $stack78, $stack79;
+        com.graphhopper.routing.ch.EdgeBasedNodeContractor$Stats $stack20;
+        org.slf4j.Logger $stack83;
+        java.util.Iterator l10;
+        com.carrotsearch.hppc.IntSet $stack24, $stack27;
+        com.carrotsearch.hppc.IntObjectMap bridgePaths;
+        com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher $stack35, $stack37, $stack53;
+        com.carrotsearch.hppc.LongSet $stack23, $stack71;
+        java.lang.Object $stack39, $stack40, $stack46, $stack49, $stack56, $stack60, $stack65, $stack75, $stack80, $stack84, $stack86;
+
+        this := @this: com.graphhopper.routing.ch.EdgeBasedNodeContractor;
+
+        node := @parameter0: int;
+
+        shortcutHandler := @parameter1: com.graphhopper.routing.ch.EdgeBasedNodeContractor$PrepareShortcutHandler;
+
+        maxPolls := @parameter2: int;
+
+        wpsStats := @parameter3: com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats;
+
+        $stack20 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.EdgeBasedNodeContractor$Stats stats()>();
+
+        $stack21 = $stack20.<com.graphhopper.routing.ch.EdgeBasedNodeContractor$Stats: int nodes>;
+
+        $stack22 = $stack21 + 1;
+
+        $stack20.<com.graphhopper.routing.ch.EdgeBasedNodeContractor$Stats: int nodes> = $stack22;
+
+        $stack23 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.carrotsearch.hppc.LongSet addedShortcuts>;
+
+        interfaceinvoke $stack23.<com.carrotsearch.hppc.LongSet: void clear()>();
+
+        $stack24 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.carrotsearch.hppc.IntSet sourceNodes>;
+
+        interfaceinvoke $stack24.<com.carrotsearch.hppc.IntSet: void clear()>();
+
+        $stack25 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.PrepareGraphEdgeExplorer inEdgeExplorer>;
+
+        incomingEdges = interfaceinvoke $stack25.<com.graphhopper.routing.ch.PrepareGraphEdgeExplorer: com.graphhopper.routing.ch.PrepareGraphEdgeIterator setBaseNode(int)>(node);
+
+     label01:
+        $stack26 = interfaceinvoke incomingEdges.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: boolean next()>();
+
+        if $stack26 == false goto label14;
+
+        sourceNode = interfaceinvoke incomingEdges.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        if sourceNode != node goto label02;
+
+        goto label01;
+
+     label02:
+        $stack27 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.carrotsearch.hppc.IntSet sourceNodes>;
+
+        $stack28 = interfaceinvoke $stack27.<com.carrotsearch.hppc.IntSet: boolean add(int)>(sourceNode);
+
+        if $stack28 != 0 goto label03;
+
+        goto label01;
+
+     label03:
+        $stack29 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.PrepareGraphOrigEdgeExplorer sourceNodeOrigInEdgeExplorer>;
+
+        origInIter = interfaceinvoke $stack29.<com.graphhopper.routing.ch.PrepareGraphOrigEdgeExplorer: com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator setBaseNode(int)>(sourceNode);
+
+     label04:
+        $stack30 = interfaceinvoke origInIter.<com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator: boolean next()>();
+
+        if $stack30 == false goto label13;
+
+        $stack32 = interfaceinvoke origInIter.<com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator: int getOrigEdgeKeyLast()>();
+
+        origInKey = staticinvoke <com.graphhopper.util.GHUtility: int reverseEdgeKey(int)>($stack32);
+
+        $stack33 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.BridgePathFinder bridgePathFinder>;
+
+        bridgePaths = virtualinvoke $stack33.<com.graphhopper.routing.ch.BridgePathFinder: com.carrotsearch.hppc.IntObjectMap find(int,int,int)>(origInKey, sourceNode, node);
+
+        $stack34 = interfaceinvoke bridgePaths.<com.carrotsearch.hppc.IntObjectMap: boolean isEmpty()>();
+
+        if $stack34 == false goto label05;
+
+        goto label04;
+
+     label05:
+        $stack35 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher witnessPathSearcher>;
+
+        virtualinvoke $stack35.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: void initSearch(int,int,int,com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats)>(origInKey, sourceNode, node, wpsStats);
+
+        l10 = interfaceinvoke bridgePaths.<com.carrotsearch.hppc.IntObjectMap: java.util.Iterator iterator()>();
+
+     label06:
+        $stack36 = interfaceinvoke l10.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack36 == false goto label12;
+
+        $stack39 = interfaceinvoke l10.<java.util.Iterator: java.lang.Object next()>();
+
+        bridgePath = (com.carrotsearch.hppc.cursors.IntObjectCursor) $stack39;
+
+        $stack40 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack41 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack40;
+
+        $stack42 = $stack41.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: double weight>;
+
+        $stack43 = staticinvoke <java.lang.Double: boolean isFinite(double)>($stack42);
+
+        if $stack43 != 0 goto label07;
+
+        $u0 = new java.lang.IllegalStateException;
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Bridge entry weights should always be finite");
+
+        throw $u0;
+
+     label07:
+        targetEdgeKey = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: int key>;
+
+        $stack44 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.util.StopWatch dijkstraSW>;
+
+        virtualinvoke $stack44.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack53 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher witnessPathSearcher>;
+
+        $stack46 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack47 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack46;
+
+        $stack48 = $stack47.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: com.graphhopper.routing.ch.PrepareCHEntry chEntry>;
+
+        $stack52 = $stack48.<com.graphhopper.routing.ch.PrepareCHEntry: int adjNode>;
+
+        $stack49 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack50 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack49;
+
+        $stack51 = $stack50.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: double weight>;
+
+        weight = virtualinvoke $stack53.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double runSearch(int,int,double,int)>($stack52, targetEdgeKey, $stack51, maxPolls);
+
+        $stack54 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.util.StopWatch dijkstraSW>;
+
+        virtualinvoke $stack54.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack56 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack57 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack56;
+
+        $stack58 = $stack57.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: double weight>;
+
+        $stack59 = weight cmpg $stack58;
+
+        $i0 = (int) $stack59;
+
+        if $i0 > 0 goto label08;
+
+        goto label06;
+
+     label08:
+        $stack60 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack61 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack60;
+
+        root = $stack61.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: com.graphhopper.routing.ch.PrepareCHEntry chEntry>;
+
+     label09:
+        $stack62 = root.<com.graphhopper.routing.ch.PrepareCHEntry: com.graphhopper.routing.ch.PrepareCHEntry parent>;
+
+        $stack63 = $stack62.<com.graphhopper.routing.ch.PrepareCHEntry: int prepareEdge>;
+
+        $stack64 = staticinvoke <com.graphhopper.util.EdgeIterator$Edge: boolean isValid(int)>($stack63);
+
+        if $stack64 == false goto label10;
+
+        root = virtualinvoke root.<com.graphhopper.routing.ch.PrepareCHEntry: com.graphhopper.routing.ch.PrepareCHEntry getParent()>();
+
+        goto label09;
+
+     label10:
+        $stack70 = <com.graphhopper.util.BitUtil: com.graphhopper.util.BitUtil LITTLE>;
+
+        $stack69 = root.<com.graphhopper.routing.ch.PrepareCHEntry: int firstEdgeKey>;
+
+        $stack65 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack66 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack65;
+
+        $stack67 = $stack66.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: com.graphhopper.routing.ch.PrepareCHEntry chEntry>;
+
+        $stack68 = $stack67.<com.graphhopper.routing.ch.PrepareCHEntry: int incEdgeKey>;
+
+        addedShortcutKey = virtualinvoke $stack70.<com.graphhopper.util.BitUtil: long toLong(int,int)>($stack69, $stack68);
+
+        $stack71 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.carrotsearch.hppc.LongSet addedShortcuts>;
+
+        $stack72 = interfaceinvoke $stack71.<com.carrotsearch.hppc.LongSet: boolean add(long)>(addedShortcutKey);
+
+        if $stack72 != 0 goto label11;
+
+        goto label06;
+
+     label11:
+        $stack74 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.CHPreparationGraph prepareGraph>;
+
+        $stack73 = root.<com.graphhopper.routing.ch.PrepareCHEntry: int firstEdgeKey>;
+
+        initialTurnCost = virtualinvoke $stack74.<com.graphhopper.routing.ch.CHPreparationGraph: double getTurnWeight(int,int,int)>(origInKey, sourceNode, $stack73);
+
+        $stack75 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack76 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack75;
+
+        $stack77 = $stack76.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: com.graphhopper.routing.ch.PrepareCHEntry chEntry>;
+
+        $stack78 = $stack77.<com.graphhopper.routing.ch.PrepareCHEntry: double weight>;
+
+        $stack79 = $stack78 - initialTurnCost;
+
+        $stack77.<com.graphhopper.routing.ch.PrepareCHEntry: double weight> = $stack79;
+
+        $stack83 = <com.graphhopper.routing.ch.EdgeBasedNodeContractor: org.slf4j.Logger LOGGER>;
+
+        $stack80 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack81 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack80;
+
+        $stack82 = $stack81.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: com.graphhopper.routing.ch.PrepareCHEntry chEntry>;
+
+        interfaceinvoke $stack83.<org.slf4j.Logger: void trace(java.lang.String,java.lang.Object)>("Adding shortcuts for target entry {}", $stack82);
+
+        $stack84 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack85 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack84;
+
+        $stack90 = $stack85.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: com.graphhopper.routing.ch.PrepareCHEntry chEntry>;
+
+        $stack86 = bridgePath.<com.carrotsearch.hppc.cursors.IntObjectCursor: java.lang.Object value>;
+
+        $stack87 = (com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry) $stack86;
+
+        $stack88 = $stack87.<com.graphhopper.routing.ch.BridgePathFinder$BridePathEntry: com.graphhopper.routing.ch.PrepareCHEntry chEntry>;
+
+        $stack89 = $stack88.<com.graphhopper.routing.ch.PrepareCHEntry: int origEdges>;
+
+        interfaceinvoke shortcutHandler.<com.graphhopper.routing.ch.EdgeBasedNodeContractor$PrepareShortcutHandler: void handleShortcut(com.graphhopper.routing.ch.PrepareCHEntry,com.graphhopper.routing.ch.PrepareCHEntry,int)>(root, $stack90, $stack89);
+
+        goto label06;
+
+     label12:
+        $stack37 = this.<com.graphhopper.routing.ch.EdgeBasedNodeContractor: com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher witnessPathSearcher>;
+
+        virtualinvoke $stack37.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: void finishSearch()>();
+
+        goto label04;
+
+     label13:
+        goto label01;
+
+     label14:
+        return;
+    }

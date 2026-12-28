@@ -1,0 +1,43 @@
+%ci-1 = -1
+%ci0 = 0
+%ci3 = 3
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[3@L193] %v5 = invokestatic java.lang.System.nanoTime()
+%v6 = this.<org.h2.jdbcx.JdbcConnectionPool: int timeout>
+%v8 = (long) %v6
+%c7 = 1000000000L
+%v9 = %v8 * %c7
+max = %v5 + %v9
+spin = %ci0
+%v12 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[11@L196] %v13 = invokevirtual %v12.incrementAndGet()
+%v14 = this.<org.h2.jdbcx.JdbcConnectionPool: int maxConnections>
+if (%v13 > %v14) goto 20
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[14@L198] %v15 = invokevirtual this.getConnectionNow()
+return %v15
+catch t
+%v17 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[18@L200] invokevirtual %v17.decrementAndGet()
+throw t
+%v18 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[21@L204] invokevirtual %v18.decrementAndGet()
+spin = spin + %ci-1
+if (spin < %ci0) goto 25
+goto 32
+spin = %ci3
+%c21 = 1L
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[27@L211] invokestatic java.lang.Thread.sleep(%c21)
+goto 32
+catch %v22
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[30@L213] %v23 = invokestatic java.lang.Thread.currentThread()
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[31@L213] invokevirtual %v23.interrupt()
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[32@L215] %v24 = invokestatic java.lang.System.nanoTime()
+%v26 = %v24 - max
+%c25 = 0L
+%v27 = %v26 cmp %c25
+if (%v27 <= %ci0) goto 10
+%v28 = new java.sql.SQLException
+%c31 = "Login timeout"
+%c30 = "08001"
+%c29 = 8001
+<org.h2.jdbcx.JdbcConnectionPool: java.sql.Connection getConnection()>[41@L216] invokespecial %v28.<init>(%c31, %c30, %c29)
+throw %v28

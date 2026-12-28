@@ -1,0 +1,88 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%v17 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: boolean hasRadiance>
+if (%v17 == %ci0) goto 7
+%v19 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int storedPhotons>
+if (%v19 != %ci0) goto 9
+%v66 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>
+return %v66
+px = p.<org.sunflow.math.Point3: float x>
+py = p.<org.sunflow.math.Point3: float y>
+pz = p.<org.sunflow.math.Point3: float z>
+i = %ci1
+level = %ci0
+%v24 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius>
+%v25 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius>
+maxDist2 = %v24 * %v25
+nearest = null
+photN = new org.sunflow.math.Vector3
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[19@L358] invokespecial photN.<init>()
+%v27 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int log2n>
+dist1d2 = newarray float[%v27]
+%v29 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int log2n>
+chosen = newarray int[%v29]
+%v31 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int halfStoredPhotons>
+if (i >= %v31) goto 40
+%v32 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons>
+%v33 = %v32[i]
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[28@L363] dist1d = invokevirtual %v33.getDist1(px, py, pz)
+%v35 = dist1d * dist1d
+dist1d2[level] = %v35
+i = i + i
+%c36 = 0.0F
+%v37 = dist1d cmpl %c36
+if (%v37 <= %ci0) goto 36
+i = i + %ci1
+%v38 = level
+level = level + %ci1
+chosen[%v38] = i
+goto 24
+%v39 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons>
+curr = %v39[i]
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[42@L371] dist2 = invokevirtual curr.getDist2(px, py, pz)
+%v42 = dist2 cmpg maxDist2
+if (%v42 >= %ci0) goto 53
+%v43 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: short normal>
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[46@L373] invokestatic org.sunflow.math.Vector3.decode(%v43, photN)
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[47@L374] currentDotN = invokestatic org.sunflow.math.Vector3.dot(photN, n)
+%c45 = 0.9F
+%v46 = currentDotN cmpl %c45
+if (%v46 <= %ci0) goto 53
+nearest = curr
+maxDist2 = dist2
+cameFrom = i
+i = i >> %ci1
+level = level + %ci-1
+if (i != %ci0) goto 65
+if (nearest != $null) goto 60
+%v52 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>
+goto 64
+%v50 = new org.sunflow.image.Color
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[61@L385] invokespecial %v50.<init>()
+%v51 = nearest.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: int data>
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[63@L347] %v52 = invokevirtual %v50.setRGBE(%v51)
+return %v52
+%v53 = dist1d2[level]
+%v54 = %v53 cmpl maxDist2
+if (%v54 >= %ci0) goto 53
+%v55 = chosen[level]
+if (cameFrom != %v55) goto 53
+%v56 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons>
+curr#1 = %v56[i]
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[72@L388] dist2#1 = invokevirtual curr#1.getDist2(px, py, pz)
+%v59 = dist2#1 cmpg maxDist2
+if (%v59 >= %ci0) goto 83
+%v60 = curr#1.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: short normal>
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[76@L390] invokestatic org.sunflow.math.Vector3.decode(%v60, photN)
+<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.image.Color getRadiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>[77@L391] currentDotN#1 = invokestatic org.sunflow.math.Vector3.dot(photN, n)
+%c62 = 0.9F
+%v63 = currentDotN#1 cmpl %c62
+if (%v63 <= %ci0) goto 83
+nearest = curr#1
+maxDist2 = dist2#1
+%v64 = level
+level = level + %ci1
+%v65 = chosen[%v64]
+i = %v65 ^ %ci1
+goto 24

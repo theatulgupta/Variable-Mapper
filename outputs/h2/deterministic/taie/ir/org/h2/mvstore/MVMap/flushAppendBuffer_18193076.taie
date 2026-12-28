@@ -1,0 +1,221 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[3@L1211] preLocked = invokevirtual rootReference.isLockedByCurrentThread()
+locked = preLocked
+%v25 = this.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[6@L1213] keysPerPage = invokevirtual %v25.getKeysPerPage()
+unsavedMemoryHolder = new org.h2.mvstore.MVMap$IntValueHolder
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[8@L1215] invokespecial unsavedMemoryHolder.<init>()
+attempt = %ci0
+if (fullFlush == %ci0) goto 13
+availabilityThreshold = %ci0
+goto 14
+availabilityThreshold = keysPerPage - %ci1
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[14@L1219] keyCount = invokevirtual rootReference.getAppendCounter()
+if (keyCount <= availabilityThreshold) goto 211
+if (locked != %ci0) goto 23
+attempt = attempt + %ci1
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[18@L1223] rootReference = invokevirtual this.tryLock(rootReference, attempt)
+if (rootReference != $null) goto 22
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[20@L1225] rootReference = invokevirtual this.getRoot()
+goto 14
+locked = %ci1
+rootPage = rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>
+version = rootReference.<org.h2.mvstore.RootReference: long version>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[25@L1233] pos = invokevirtual rootPage.getAppendCursorPos($null)
+%v36 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v36 != %ci0) goto 32
+if (pos != $null) goto 32
+%v37 = new java.lang.AssertionError
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[30@L1234] invokespecial %v37.<init>()
+throw %v37
+%v38 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v38 != %ci0) goto 40
+%v39 = pos.<org.h2.mvstore.CursorPos: int index>
+if (%v39 < %ci0) goto 40
+%v40 = new java.lang.AssertionError
+%v41 = pos.<org.h2.mvstore.CursorPos: int index>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[38@L1235] invokespecial %v40.<init>(%v41)
+throw %v40
+%v42 = pos.<org.h2.mvstore.CursorPos: int index>
+%v43 = -%v42
+index = %v43 - %ci1
+%v45 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v45 != %ci0) goto 54
+%v46 = pos.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[46@L1237] %v47 = invokevirtual %v46.getKeyCount()
+if (index == %v47) goto 54
+%v48 = new java.lang.AssertionError
+%v49 = pos.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[50@L1237] %v50 = invokevirtual %v49.getKeyCount()
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[51@L1237] %v51 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int,int)>[" != "](index, %v50)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[52@L1237] invokespecial %v48.<init>(%v51)
+throw %v48
+p = pos.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>
+tip = pos
+pos#1 = pos.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>
+remainingBuffer = %ci0
+page = null
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[59@L1244] %v52 = invokevirtual p.getKeyCount()
+available = keysPerPage - %v52
+if (available <= %ci0) goto 93
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[62@L1246] p = invokevirtual p.copy()
+if (keyCount > available) goto 68
+%v54 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>
+%v55 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[66@L1248] invokevirtual p.expand(keyCount, %v54, %v55)
+goto 103
+%v56 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>
+%v57 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[70@L1250] invokevirtual p.expand(available, %v56, %v57)
+keyCount#1 = keyCount - available
+if (fullFlush == %ci0) goto 83
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[73@L1253] keys = invokevirtual p.createKeyStorage(keyCount#1)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[74@L1254] values = invokevirtual p.createValueStorage(keyCount#1)
+%v61 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[76@L1255] invokestatic java.lang.System.arraycopy(%v61, available, keys, %ci0, keyCount#1)
+%v62 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+if (%v62 == $null) goto 81
+%v63 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[80@L1257] invokestatic java.lang.System.arraycopy(%v63, available, values, %ci0, keyCount#1)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[81@L1259] page = invokestatic org.h2.mvstore.Page.createLeaf(this, keys, values, %ci0)
+goto 103
+%v64 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>
+%v65 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[85@L1261] invokestatic java.lang.System.arraycopy(%v64, available, %v65, %ci0, keyCount#1)
+%v66 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+if (%v66 == $null) goto 91
+%v67 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+%v68 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[90@L1263] invokestatic java.lang.System.arraycopy(%v67, available, %v68, %ci0, keyCount#1)
+remainingBuffer = keyCount#1
+goto 103
+tip = tip.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>
+%v69 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[95@L1272] %v70 = invokestatic java.util.Arrays.copyOf(%v69, keyCount)
+%v71 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+if (%v71 != $null) goto 100
+%v73 = null
+goto 102
+%v72 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[101@L1333] %v73 = invokestatic java.util.Arrays.copyOf(%v72, keyCount)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[102@L1270] page = invokestatic org.h2.mvstore.Page.createLeaf(this, %v70, %v73, %ci0)
+unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value> = %ci0
+if (page == $null) goto 179
+%v74 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v74 != %ci0) goto 112
+%v75 = page.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>
+if (%v75 == this) goto 112
+%v76 = new java.lang.AssertionError
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[110@L1278] invokespecial %v76.<init>()
+throw %v76
+%v77 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v77 != %ci0) goto 119
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[114@L1279] %v78 = invokevirtual page.getKeyCount()
+if (%v78 > %ci0) goto 119
+%v79 = new java.lang.AssertionError
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[117@L1279] invokespecial %v79.<init>()
+throw %v79
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[119@L1280] key = invokevirtual page.getKey(%ci0)
+%v80 = unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[121@L1281] %v81 = invokevirtual page.getMemory()
+%v82 = %v80 + %v81
+unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value> = %v82
+if (pos#1 != $null) goto 147
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[125@L1284] %v83 = invokevirtual p.getKeyCount()
+if (%v83 != %ci0) goto 129
+p = page
+goto 179
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[129@L1287] keys#1 = invokevirtual p.createKeyStorage(%ci1)
+keys#1[%ci0] = key
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[131@L1289] children = invokestatic org.h2.mvstore.Page.createRefStorage(%ci2)
+%v87 = new org.h2.mvstore.Page$PageReference
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[133@L1290] invokespecial %v87.<init>(p)
+children[%ci0] = %v87
+%v88 = new org.h2.mvstore.Page$PageReference
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[136@L1291] invokespecial %v88.<init>(page)
+children[%ci1] = %v88
+%v89 = unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[139@L1292] %v90 = invokevirtual p.getMemory()
+%v91 = %v89 + %v90
+unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value> = %v91
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[142@L1293] %v92 = invokevirtual p.getTotalCount()
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[143@L1293] %v93 = invokevirtual page.getTotalCount()
+%v94 = %v92 + %v93
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[145@L1293] p = invokestatic org.h2.mvstore.Page.createNode(this, keys#1, children, %v94, %ci0)
+goto 179
+c = p
+p#1 = pos#1.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>
+index#1 = pos#1.<org.h2.mvstore.CursorPos: int index>
+pos#1 = pos#1.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[151@L1301] p = invokevirtual p#1.copy()
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[152@L1302] invokevirtual p.setChild(index#1, page)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[153@L1303] invokevirtual p.insertNode(index#1, key, c)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[154@L1304] keyCount#2 = invokevirtual p.getKeyCount()
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[155@L1305] %v99 = invokevirtual p.isLeaf()
+if (%v99 == %ci0) goto 159
+%v100 = %ci1
+goto 160
+%v100 = %ci2
+at = keyCount#2 - %v100
+if (keyCount#2 > keysPerPage) goto 170
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[162@L1307] %v102 = invokevirtual p.getMemory()
+%v103 = (long) %v102
+%v104 = this.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[165@L1307] %v105 = invokevirtual %v104.getMaxPageSize()
+%v106 = %v103 cmp %v105
+if (%v106 < %ci0) goto 179
+if (at > %ci0) goto 170
+goto 179
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[170@L1310] key = invokevirtual p.getKey(at)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[171@L1311] page = invokevirtual p.split(at)
+%v107 = unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[173@L1312] %v108 = invokevirtual p.getMemory()
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[174@L1312] %v109 = invokevirtual page.getMemory()
+%v110 = %v108 + %v109
+%v111 = %v107 + %v110
+unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value> = %v111
+goto 124
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[179@L1315] p#2 = invokestatic org.h2.mvstore.MVMap.replacePage(pos#1, p, unsavedMemoryHolder)
+if (preLocked != %ci0) goto 183
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[181@L1316] %v113 = invokevirtual this.isPersistent()
+if (%v113 == %ci0) goto 185
+%v114 = %ci1
+goto 186
+%v114 = %ci0
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[186@L1316] rootReference = invokevirtual rootReference.updatePageAndLockedStatus(p#2, %v114, remainingBuffer)
+if (rootReference == $null) goto 209
+if (preLocked != %ci0) goto 191
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[189@L1320] %v115 = invokevirtual this.isPersistent()
+if (%v115 == %ci0) goto 193
+%v116 = %ci1
+goto 194
+%v116 = %ci0
+locked = %v116
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[195@L1321] %v117 = invokevirtual this.isPersistent()
+if (%v117 == %ci0) goto 202
+if (tip == $null) goto 202
+%v118 = unsavedMemoryHolder.<org.h2.mvstore.MVMap$IntValueHolder: int value>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[199@L1322] %v119 = invokevirtual tip.processRemovalInfo(version)
+%v120 = %v118 + %v119
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[201@L1322] invokevirtual this.registerUnsavedMemory(%v120)
+%v121 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v121 != %ci0) goto 211
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[204@L1324] %v122 = invokevirtual rootReference.getAppendCounter()
+if (%v122 <= availabilityThreshold) goto 211
+%v123 = new java.lang.AssertionError
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[207@L1324] invokespecial %v123.<init>()
+throw %v123
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[209@L1327] rootReference = invokevirtual this.getRoot()
+goto 14
+if (locked == %ci0) goto 220
+if (preLocked != %ci0) goto 220
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[213@L1331] rootReference = invokevirtual this.unlockRoot()
+goto 220
+catch %v124
+if (locked == %ci0) goto 219
+if (preLocked != %ci0) goto 219
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference,boolean)>[218@L1331] invokevirtual this.unlockRoot()
+throw %v124
+return rootReference

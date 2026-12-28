@@ -1,0 +1,86 @@
+    private static org.h2.value.Value oraHash(org.h2.value.Value, long, long)
+    {
+        byte[] $stack14, b;
+        java.security.MessageDigest md;
+        long bucket, $stack8, seed, $stack10, $stack15, $stack16, $stack17, $stack23;
+        org.h2.message.DbException $stack30, $stack32;
+        org.h2.value.ValueBigint $stack18;
+        byte $stack9, $stack11, $stack12;
+        java.lang.Long $stack29, $stack31;
+        int $stack19;
+        org.h2.value.Value value;
+        java.lang.invoke.VarHandle $stack13, $stack20;
+        org.h2.value.ValueNull $stack28;
+
+        value := @parameter0: org.h2.value.Value;
+
+        bucket := @parameter1: long;
+
+        seed := @parameter2: long;
+
+        $stack8 = bucket & -4294967296L;
+
+        $stack9 = $stack8 cmp 0L;
+
+        if $stack9 == false goto label1;
+
+        $stack31 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(bucket);
+
+        $stack32 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("bucket", $stack31);
+
+        throw $stack32;
+
+     label1:
+        $stack10 = seed & -4294967296L;
+
+        $stack11 = $stack10 cmp 0L;
+
+        if $stack11 == false goto label2;
+
+        $stack29 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(seed);
+
+        $stack30 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("seed", $stack29);
+
+        throw $stack30;
+
+     label2:
+        md = staticinvoke <org.h2.expression.function.HashFunction: java.security.MessageDigest hashImpl(org.h2.value.Value,java.lang.String)>(value, "SHA-1");
+
+        if md != null goto label3;
+
+        $stack28 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack28;
+
+     label3:
+        $stack12 = seed cmp 0L;
+
+        if $stack12 == false goto label4;
+
+        b = newarray (byte)[4];
+
+        $stack20 = <org.h2.util.Bits: java.lang.invoke.VarHandle INT_VH_BE>;
+
+        $stack19 = (int) seed;
+
+        virtualinvoke $stack20.<java.lang.invoke.VarHandle: void set(byte[],int,int)>(b, 0, $stack19);
+
+        virtualinvoke md.<java.security.MessageDigest: void update(byte[])>(b);
+
+     label4:
+        $stack13 = <org.h2.util.Bits: java.lang.invoke.VarHandle LONG_VH_BE>;
+
+        $stack14 = virtualinvoke md.<java.security.MessageDigest: byte[] digest()>();
+
+        $stack23 = virtualinvoke $stack13.<java.lang.invoke.VarHandle: long get(byte[],int)>($stack14, 0);
+
+        $stack16 = $stack23 & 9223372036854775807L;
+
+        $stack15 = bucket + 1L;
+
+        $stack17 = $stack16 % $stack15;
+
+        $stack18 = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack17);
+
+        return $stack18;
+    }

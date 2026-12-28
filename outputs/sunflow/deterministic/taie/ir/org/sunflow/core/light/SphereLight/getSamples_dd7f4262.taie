@@ -1,0 +1,155 @@
+%ci0 = 0
+%ci1 = 1
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[2@L55] %v33 = invokevirtual this.getNumSamples()
+if (%v33 > %ci0) goto 5
+return
+%v35 = this.<org.sunflow.core.light.SphereLight: org.sunflow.math.Point3 center>
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[6@L57] %v36 = invokevirtual state.getPoint()
+%v37 = new org.sunflow.math.Vector3
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[8@L57] invokespecial %v37.<init>()
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[9@L57] wc = invokestatic org.sunflow.math.Point3.sub(%v35, %v36, %v37)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[10@L58] l2 = invokevirtual wc.lengthSquared()
+%v40 = this.<org.sunflow.core.light.SphereLight: float r2>
+%v41 = l2 cmpg %v40
+if (%v41 > %ci0) goto 15
+return
+%v42 = wc.<org.sunflow.math.Vector3: float x>
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[16@L62] %v43 = invokevirtual state.getNormal()
+%v44 = %v43.<org.sunflow.math.Vector3: float x>
+%v45 = this.<org.sunflow.core.light.SphereLight: float radius>
+%v46 = %v44 * %v45
+topX = %v42 + %v46
+%v48 = wc.<org.sunflow.math.Vector3: float y>
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[22@L63] %v49 = invokevirtual state.getNormal()
+%v50 = %v49.<org.sunflow.math.Vector3: float y>
+%v51 = this.<org.sunflow.core.light.SphereLight: float radius>
+%v52 = %v50 * %v51
+topY = %v48 + %v52
+%v54 = wc.<org.sunflow.math.Vector3: float z>
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[28@L64] %v55 = invokevirtual state.getNormal()
+%v56 = %v55.<org.sunflow.math.Vector3: float z>
+%v57 = this.<org.sunflow.core.light.SphereLight: float radius>
+%v58 = %v56 * %v57
+topZ = %v54 + %v58
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[33@L65] %v60 = invokevirtual state.getNormal()
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[34@L65] %v62 = invokevirtual %v60.dot(topX, topY, topZ)
+%c61 = 0.0F
+%v63 = %v62 cmpg %c61
+if (%v63 > %ci0) goto 39
+return
+%c69 = 0.0F
+%c67 = 1.0F
+%v64 = this.<org.sunflow.core.light.SphereLight: float r2>
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[42@L67] %v65 = invokestatic org.sunflow.math.Vector3.dot(wc, wc)
+%v66 = %v64 / %v65
+%v68 = %c67 - %v66
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[45@L67] %v70 = invokestatic java.lang.Math.max(%c69, %v68)
+%v71 = (double) %v70
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[47@L67] %v72 = invokestatic java.lang.Math.sqrt(%v71)
+cosThetaMax = (float) %v72
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[49@L68] basis = invokestatic org.sunflow.math.OrthoNormalBasis.makeFromW(wc)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[50@L69] %v75 = invokevirtual state.getDiffuseDepth()
+if (%v75 <= %ci0) goto 54
+samples = %ci1
+goto 55
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[54@L109] samples = invokevirtual this.getNumSamples()
+%c81 = 6.283185307179586
+%c78 = 1.0F
+%v79 = %c78 - cosThetaMax
+%v80 = (double) %v79
+%v82 = %c81 * %v80
+scale = (float) %v82
+%v84 = (float) samples
+%v85 = scale / %v84
+%v86 = this.<org.sunflow.core.light.SphereLight: org.sunflow.image.Color radiance>
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[64@L71] c = invokestatic org.sunflow.image.Color.mul(%v85, %v86)
+i = %ci0
+if (i >= samples) goto 154
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[67@L74] randX = invokevirtual state.getRandom(i, %ci0, samples)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[68@L75] randY = invokevirtual state.getRandom(i, %ci1, samples)
+%c90 = 1.0
+%v91 = %c90 - randX
+%v92 = (double) cosThetaMax
+%v93 = %v91 * %v92
+cosTheta = %v93 + randX
+%c96 = 1.0
+%v95 = cosTheta * cosTheta
+%v97 = %c96 - %v95
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[77@L79] sinTheta = invokestatic java.lang.Math.sqrt(%v97)
+%c99 = 2.0
+%v101 = randY * %c99
+%c100 = 3.141592653589793
+phi = %v101 * %c100
+dir = new org.sunflow.math.Vector3
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[83@L81] %v104 = invokestatic java.lang.Math.cos(phi)
+%v105 = %v104 * sinTheta
+%v106 = (float) %v105
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[86@L81] %v107 = invokestatic java.lang.Math.sin(phi)
+%v108 = %v107 * sinTheta
+%v109 = (float) %v108
+%v110 = (float) cosTheta
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[90@L81] invokespecial dir.<init>(%v106, %v109, %v110)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[91@L82] invokevirtual basis.transform(dir)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[92@L86] %v111 = invokevirtual state.getNormal()
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[93@L86] cosNx = invokestatic org.sunflow.math.Vector3.dot(dir, %v111)
+%c113 = 0.0F
+%v114 = cosNx cmpg %c113
+if (%v114 > %ci0) goto 98
+goto 152
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[98@L90] %v115 = invokevirtual state.getPoint()
+%v116 = %v115.<org.sunflow.math.Point3: float x>
+%v117 = this.<org.sunflow.core.light.SphereLight: org.sunflow.math.Point3 center>
+%v118 = %v117.<org.sunflow.math.Point3: float x>
+ocx = %v116 - %v118
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[103@L91] %v120 = invokevirtual state.getPoint()
+%v121 = %v120.<org.sunflow.math.Point3: float y>
+%v122 = this.<org.sunflow.core.light.SphereLight: org.sunflow.math.Point3 center>
+%v123 = %v122.<org.sunflow.math.Point3: float y>
+ocy = %v121 - %v123
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[108@L92] %v125 = invokevirtual state.getPoint()
+%v126 = %v125.<org.sunflow.math.Point3: float z>
+%v127 = this.<org.sunflow.core.light.SphereLight: org.sunflow.math.Point3 center>
+%v128 = %v127.<org.sunflow.math.Point3: float z>
+ocz = %v126 - %v128
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[113@L93] qa = invokestatic org.sunflow.math.Vector3.dot(dir, dir)
+%c139 = 2.0F
+%v131 = dir.<org.sunflow.math.Vector3: float x>
+%v132 = %v131 * ocx
+%v133 = dir.<org.sunflow.math.Vector3: float y>
+%v134 = %v133 * ocy
+%v135 = %v132 + %v134
+%v136 = dir.<org.sunflow.math.Vector3: float z>
+%v137 = %v136 * ocz
+%v138 = %v135 + %v137
+qb = %c139 * %v138
+%v141 = ocx * ocx
+%v142 = ocy * ocy
+%v143 = %v141 + %v142
+%v144 = ocz * ocz
+%v145 = %v143 + %v144
+%v146 = this.<org.sunflow.core.light.SphereLight: float r2>
+qc = %v145 - %v146
+%v148 = (double) qa
+%v149 = (double) qb
+%v150 = (double) qc
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[134@L96] t = invokestatic org.sunflow.math.Solvers.solveQuadric(%v148, %v149, %v150)
+if (t != $null) goto 137
+goto 152
+dest = new org.sunflow.core.LightSample
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[138@L99] invokespecial dest.<init>()
+%v154 = new org.sunflow.core.Ray
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[140@L101] %v155 = invokevirtual state.getPoint()
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[141@L101] invokespecial %v154.<init>(%v155, dir)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[142@L101] invokevirtual dest.setShadowRay(%v154)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[143@L103] %v156 = invokevirtual dest.getShadowRay()
+%v157 = t[%ci0]
+%v159 = (float) %v157
+%c158 = 0.001F
+%v160 = %v159 - %c158
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[148@L103] invokevirtual %v156.setMax(%v160)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[149@L105] invokevirtual dest.setRadiance(c, c)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[150@L106] invokevirtual dest.traceShadow(state)
+<org.sunflow.core.light.SphereLight: void getSamples(org.sunflow.core.ShadingState)>[151@L107] invokevirtual state.addSample(dest)
+i = i + %ci1
+goto 66
+return

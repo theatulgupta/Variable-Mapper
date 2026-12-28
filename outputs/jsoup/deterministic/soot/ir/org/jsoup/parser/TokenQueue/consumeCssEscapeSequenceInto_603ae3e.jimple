@@ -1,0 +1,132 @@
+    private void consumeCssEscapeSequenceInto(java.lang.StringBuilder)
+    {
+        org.jsoup.parser.CharacterReader$CharPredicate $stack10;
+        int codePoint, $i0, $i1, $i2, $i3;
+        java.lang.String hexString, $stack27;
+        boolean $stack6, $stack7, $stack11, $stack13, $stack15, $stack16;
+        org.jsoup.parser.TokenQueue this;
+        char firstEscaped, $stack17, e;
+        java.lang.NumberFormatException $stack22;
+        java.lang.IllegalArgumentException $u1;
+        org.jsoup.parser.CharacterReader $stack8, $stack9;
+        java.lang.StringBuilder out, $stack25, $stack26, $u0;
+
+        this := @this: org.jsoup.parser.TokenQueue;
+
+        out := @parameter0: java.lang.StringBuilder;
+
+        $stack6 = virtualinvoke this.<org.jsoup.parser.TokenQueue: boolean isEmpty()>();
+
+        if $stack6 == false goto label01;
+
+        virtualinvoke out.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(65533);
+
+        return;
+
+     label01:
+        firstEscaped = virtualinvoke this.<org.jsoup.parser.TokenQueue: char consume()>();
+
+        $stack7 = staticinvoke <org.jsoup.internal.StringUtil: boolean isHexDigit(char)>(firstEscaped);
+
+        if $stack7 != 0 goto label02;
+
+        virtualinvoke out.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(firstEscaped);
+
+        goto label11;
+
+     label02:
+        $stack8 = this.<org.jsoup.parser.TokenQueue: org.jsoup.parser.CharacterReader reader>;
+
+        virtualinvoke $stack8.<org.jsoup.parser.CharacterReader: void unconsume()>();
+
+        $stack9 = this.<org.jsoup.parser.TokenQueue: org.jsoup.parser.CharacterReader reader>;
+
+        $stack10 = staticinvoke <org.jsoup.parser.TokenQueue$isHexDigit__557: org.jsoup.parser.CharacterReader$CharPredicate bootstrap$()>();
+
+        hexString = virtualinvoke $stack9.<org.jsoup.parser.CharacterReader: java.lang.String consumeMatching(org.jsoup.parser.CharacterReader$CharPredicate,int)>($stack10, 6);
+
+     label03:
+        codePoint = staticinvoke <java.lang.Integer: int parseInt(java.lang.String,int)>(hexString, 16);
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack22 := @caughtexception;
+
+        $u1 = new java.lang.IllegalArgumentException;
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        $stack25 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Invalid escape sequence: ");
+
+        $stack26 = virtualinvoke $stack25.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(hexString);
+
+        $stack27 = virtualinvoke $stack26.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        specialinvoke $u1.<java.lang.IllegalArgumentException: void <init>(java.lang.String,java.lang.Throwable)>($stack27, $stack22);
+
+        throw $u1;
+
+     label06:
+        $stack11 = staticinvoke <org.jsoup.parser.TokenQueue: boolean isValidCodePoint(int)>(codePoint);
+
+        if $stack11 == false goto label07;
+
+        virtualinvoke out.<java.lang.StringBuilder: java.lang.StringBuilder appendCodePoint(int)>(codePoint);
+
+        goto label08;
+
+     label07:
+        virtualinvoke out.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(65533);
+
+     label08:
+        $stack13 = virtualinvoke this.<org.jsoup.parser.TokenQueue: boolean isEmpty()>();
+
+        if $stack13 != 0 goto label11;
+
+        e = virtualinvoke this.<org.jsoup.parser.TokenQueue: char current()>();
+
+        $i0 = (int) e;
+
+        if $i0 != 13 goto label09;
+
+        virtualinvoke this.<org.jsoup.parser.TokenQueue: void advance()>();
+
+        $stack16 = virtualinvoke this.<org.jsoup.parser.TokenQueue: boolean isEmpty()>();
+
+        if $stack16 != 0 goto label11;
+
+        $stack17 = virtualinvoke this.<org.jsoup.parser.TokenQueue: char current()>();
+
+        $i1 = (int) $stack17;
+
+        if $i1 != 10 goto label11;
+
+        virtualinvoke this.<org.jsoup.parser.TokenQueue: void advance()>();
+
+        goto label11;
+
+     label09:
+        $i2 = (int) e;
+
+        if $i2 == 32 goto label10;
+
+        $i3 = (int) e;
+
+        if $i3 == 9 goto label10;
+
+        $stack15 = staticinvoke <org.jsoup.parser.TokenQueue: boolean isNewline(char)>(e);
+
+        if $stack15 == false goto label11;
+
+     label10:
+        virtualinvoke this.<org.jsoup.parser.TokenQueue: void advance()>();
+
+     label11:
+        return;
+
+        catch java.lang.NumberFormatException from label03 to label04 with label05;
+    }

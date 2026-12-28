@@ -1,0 +1,35 @@
+%ci0 = 0
+%ci1 = 1
+endIndex = i
+if (asBigint == %ci0) goto 5
+i = i + %ci1
+%c15 = 16
+if (radix != %c15) goto 14
+if (i > end) goto 14
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[8@L1386] %v16 = invokevirtual sql.codePointAt(i)
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[9@L1386] %v17 = invokestatic java.lang.Character.isJavaIdentifierPart(%v16)
+if (%v17 == %ci0) goto 14
+%c18 = "Hex number"
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[12@L1387] %v19 = invokestatic org.h2.message.DbException.getSyntaxError(sql, tokenStart, %c18)
+throw %v19
+bigInteger = new java.math.BigInteger
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[15@L1389] %v21 = invokestatic org.h2.command.Tokenizer.readAndRemoveUnderscores(sql, start, endIndex, withUnderscore)
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[16@L1389] invokespecial bigInteger.<init>(%v21, radix)
+%v22 = <org.h2.value.ValueBigint: java.math.BigInteger MAX_BI>
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[18@L1391] %v23 = invokevirtual bigInteger.compareTo(%v22)
+if (%v23 <= %ci0) goto 29
+if (asBigint == %ci0) goto 24
+%c24 = "BIGINT"
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[22@L1393] %v25 = invokestatic org.h2.message.DbException.getSyntaxError(sql, tokenStart, %c24)
+throw %v25
+%v26 = new org.h2.command.Token$ValueToken
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[25@L1395] %v27 = invokestatic org.h2.value.ValueNumeric.get(bigInteger)
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[26@L1395] invokespecial %v26.<init>(tokenStart, %v27)
+token = %v26
+goto 33
+%v28 = new org.h2.command.Token$BigintToken
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[30@L1397] %v29 = invokevirtual bigInteger.longValue()
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[31@L1397] invokespecial %v28.<init>(tokenStart, %v29)
+token = %v28
+<org.h2.command.Tokenizer: int finishBigInteger(java.lang.String,int,int,int,int,boolean,boolean,int,java.util.ArrayList)>[33@L1399] invokevirtual tokens.add(token)
+return i

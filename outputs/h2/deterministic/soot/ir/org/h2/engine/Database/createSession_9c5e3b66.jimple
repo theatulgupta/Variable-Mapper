@@ -1,0 +1,79 @@
+    synchronized org.h2.engine.SessionLocal createSession(org.h2.engine.User, org.h2.util.NetworkConnectionInfo)
+    {
+        java.lang.Object[] $stack9;
+        org.h2.message.DbException $stack17;
+        java.util.concurrent.atomic.AtomicReference $stack5;
+        java.lang.Integer $stack12;
+        org.h2.engine.DelayedDatabaseCloser $stack14, $stack15;
+        org.h2.engine.Database this;
+        org.h2.util.NetworkConnectionInfo networkConnectionInfo;
+        int $stack11;
+        java.lang.String $stack13;
+        boolean $stack4;
+        org.h2.message.Trace $stack10;
+        java.util.Set $stack7;
+        org.h2.engine.SessionLocal session;
+        org.h2.engine.User user;
+        java.lang.Object $stack6;
+
+        this := @this: org.h2.engine.Database;
+
+        user := @parameter0: org.h2.engine.User;
+
+        networkConnectionInfo := @parameter1: org.h2.util.NetworkConnectionInfo;
+
+        $stack4 = this.<org.h2.engine.Database: boolean closing>;
+
+        if $stack4 == false goto label1;
+
+        return null;
+
+     label1:
+        $stack5 = this.<org.h2.engine.Database: java.util.concurrent.atomic.AtomicReference exclusiveSession>;
+
+        $stack6 = virtualinvoke $stack5.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        if $stack6 == null goto label2;
+
+        $stack17 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90135);
+
+        throw $stack17;
+
+     label2:
+        session = virtualinvoke this.<org.h2.engine.Database: org.h2.engine.SessionLocal createSession(org.h2.engine.User)>(user);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void setNetworkConnectionInfo(org.h2.util.NetworkConnectionInfo)>(networkConnectionInfo);
+
+        $stack7 = this.<org.h2.engine.Database: java.util.Set userSessions>;
+
+        interfaceinvoke $stack7.<java.util.Set: boolean add(java.lang.Object)>(session);
+
+        $stack10 = this.<org.h2.engine.Database: org.h2.message.Trace trace>;
+
+        $stack9 = newarray (java.lang.Object)[2];
+
+        $stack11 = virtualinvoke session.<org.h2.engine.SessionLocal: int getId()>();
+
+        $stack12 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack11);
+
+        $stack9[0] = $stack12;
+
+        $stack13 = this.<org.h2.engine.Database: java.lang.String databaseName>;
+
+        $stack9[1] = $stack13;
+
+        virtualinvoke $stack10.<org.h2.message.Trace: void info(java.lang.String,java.lang.Object[])>("connecting session #{0} to {1}", $stack9);
+
+        $stack14 = this.<org.h2.engine.Database: org.h2.engine.DelayedDatabaseCloser delayedCloser>;
+
+        if $stack14 == null goto label3;
+
+        $stack15 = this.<org.h2.engine.Database: org.h2.engine.DelayedDatabaseCloser delayedCloser>;
+
+        virtualinvoke $stack15.<org.h2.engine.DelayedDatabaseCloser: void reset()>();
+
+        this.<org.h2.engine.Database: org.h2.engine.DelayedDatabaseCloser delayedCloser> = null;
+
+     label3:
+        return session;
+    }

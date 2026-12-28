@@ -1,0 +1,88 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci5 = 5
+%v9 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>
+%c8 = "created"
+%c7 = 0L
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[8@L568] %v10 = invokestatic org.h2.mvstore.DataUtils.readHexLong(%v9, %c8, %c7)
+this.<org.h2.mvstore.FileStore: long creationTime> = %v10
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[10@L569] now = invokestatic java.lang.System.currentTimeMillis()
+%c15 = 1970
+%c12 = 31557600000L
+%v13 = now / %c12
+%v14 = (int) %v13
+year = %c15 + %v14
+%c17 = 2014
+if (year >= %c17) goto 23
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[18@L578] %v18 = invokevirtual this.getRetentionTime()
+%v19 = (long) %v18
+%v20 = now - %v19
+this.<org.h2.mvstore.FileStore: long creationTime> = %v20
+goto 32
+%v21 = this.<org.h2.mvstore.FileStore: long creationTime>
+%v22 = now cmp %v21
+if (%v22 >= %ci0) goto 32
+this.<org.h2.mvstore.FileStore: long creationTime> = now
+%v24 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>
+%c27 = "created"
+%v25 = this.<org.h2.mvstore.FileStore: long creationTime>
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[30@L583] %v26 = invokestatic java.lang.Long.valueOf(%v25)
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[31@L583] invokevirtual %v24.put(%c27, %v26)
+%v30 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>
+%c29 = "blockSize"
+%c28 = 4096
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[35@L586] blockSize = invokestatic org.h2.mvstore.DataUtils.readHexInt(%v30, %c29, %c28)
+%c32 = 4096
+if (blockSize == %c32) goto 44
+%c37 = "Block size {0} is currently not supported"
+%v35 = newarray java.lang.Object[%ci1]
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[40@L591] %v36 = invokestatic java.lang.Integer.valueOf(blockSize)
+%v35[%ci0] = %v36
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[42@L588] %v38 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci5, %c37, %v35)
+throw %v38
+%v41 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>
+%c40 = "format"
+%c39 = 1L
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[47@L593] format = invokestatic org.h2.mvstore.DataUtils.readHexLong(%v41, %c40, %c39)
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[48@L594] %v43 = invokevirtual this.isReadOnly()
+if (%v43 != %ci0) goto 62
+%c44 = 3L
+%v45 = format cmp %c44
+if (%v45 <= %ci0) goto 56
+%c47 = "The write format {0} is larger than the supported format {1}"
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[54@L596] %v48 = invokevirtual this.getUnsupportedWriteFormatException(format, %ci3, %c47)
+throw %v48
+%c49 = 3L
+%v50 = format cmp %c49
+if (%v50 >= %ci0) goto 62
+%c51 = "The write format {0} is smaller than the supported format {1}"
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[60@L599] %v52 = invokevirtual this.getUnsupportedWriteFormatException(format, %ci3, %c51)
+throw %v52
+%v54 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>
+%c53 = "formatRead"
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[64@L603] format#1 = invokestatic org.h2.mvstore.DataUtils.readHexLong(%v54, %c53, format)
+%c56 = 3L
+%v57 = format#1 cmp %c56
+if (%v57 <= %ci0) goto 76
+%c62 = "The read format {0} is larger than the supported format {1}"
+%v59 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[70@L608] %v60 = invokestatic java.lang.Long.valueOf(format#1)
+%v59[%ci0] = %v60
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[72@L608] %v61 = invokestatic java.lang.Integer.valueOf(%ci3)
+%v59[%ci1] = %v61
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[74@L605] %v63 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci5, %c62, %v59)
+throw %v63
+%c64 = 3L
+%v65 = format#1 cmp %c64
+if (%v65 >= %ci0) goto 87
+%c69 = "The read format {0} is smaller than the supported format {1}"
+%v66 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[81@L613] %v67 = invokestatic java.lang.Long.valueOf(format#1)
+%v66[%ci0] = %v67
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[83@L613] %v68 = invokestatic java.lang.Integer.valueOf(%ci3)
+%v66[%ci1] = %v68
+<org.h2.mvstore.FileStore: void processCommonHeaderAttributes()>[85@L610] %v70 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci5, %c69, %v66)
+throw %v70
+return

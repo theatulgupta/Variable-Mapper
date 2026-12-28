@@ -1,0 +1,99 @@
+    public org.h2.tools.Server start() throws java.sql.SQLException
+    {
+        org.h2.tools.Server this;
+        java.lang.String[] $stack14;
+        org.h2.message.DbException $stack15, $stack28;
+        java.sql.SQLException $stack29;
+        org.h2.server.Service $stack6, $stack7, $stack8, $stack11;
+        java.lang.Thread $stack10;
+        int idx, i;
+        java.lang.String $stack9, $stack21, url;
+        boolean $stack12, $stack13, $stack16;
+
+        this := @this: org.h2.tools.Server;
+
+     label1:
+        this.<org.h2.tools.Server: boolean started> = 1;
+
+        $stack6 = this.<org.h2.tools.Server: org.h2.server.Service service>;
+
+        interfaceinvoke $stack6.<org.h2.server.Service: void start()>();
+
+        $stack7 = this.<org.h2.tools.Server: org.h2.server.Service service>;
+
+        url = interfaceinvoke $stack7.<org.h2.server.Service: java.lang.String getURL()>();
+
+        idx = virtualinvoke url.<java.lang.String: int indexOf(int)>(63);
+
+        if idx < 0 goto label2;
+
+        url = virtualinvoke url.<java.lang.String: java.lang.String substring(int,int)>(0, idx);
+
+     label2:
+        $stack8 = this.<org.h2.tools.Server: org.h2.server.Service service>;
+
+        $stack9 = interfaceinvoke $stack8.<org.h2.server.Service: java.lang.String getName()>();
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack9, url) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 (\u0001)");
+
+        $stack10 = new java.lang.Thread;
+
+        specialinvoke $stack10.<java.lang.Thread: void <init>(java.lang.Runnable,java.lang.String)>(this, $stack21);
+
+        $stack11 = this.<org.h2.tools.Server: org.h2.server.Service service>;
+
+        $stack12 = interfaceinvoke $stack11.<org.h2.server.Service: boolean isDaemon()>();
+
+        virtualinvoke $stack10.<java.lang.Thread: void setDaemon(boolean)>($stack12);
+
+        virtualinvoke $stack10.<java.lang.Thread: void start()>();
+
+        i = 1;
+
+     label3:
+        if i >= 64 goto label6;
+
+        staticinvoke <org.h2.tools.Server: void wait(int)>(i);
+
+        $stack16 = virtualinvoke this.<org.h2.tools.Server: boolean isRunning(boolean)>(0);
+
+        if $stack16 == false goto label5;
+
+     label4:
+        return this;
+
+     label5:
+        i = i + i;
+
+        goto label3;
+
+     label6:
+        $stack13 = virtualinvoke this.<org.h2.tools.Server: boolean isRunning(boolean)>(1);
+
+        if $stack13 == false goto label8;
+
+     label7:
+        return this;
+
+     label8:
+        $stack14 = newarray (java.lang.String)[2];
+
+        $stack14[0] = $stack21;
+
+        $stack14[1] = "timeout; please check your network configuration, specially the file /etc/hosts";
+
+        $stack15 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90061, $stack14);
+
+        throw $stack15;
+
+     label9:
+        $stack28 := @caughtexception;
+
+        $stack29 = staticinvoke <org.h2.message.DbException: java.sql.SQLException toSQLException(java.lang.Throwable)>($stack28);
+
+        throw $stack29;
+
+        catch org.h2.message.DbException from label1 to label4 with label9;
+        catch org.h2.message.DbException from label5 to label7 with label9;
+        catch org.h2.message.DbException from label8 to label9 with label9;
+    }

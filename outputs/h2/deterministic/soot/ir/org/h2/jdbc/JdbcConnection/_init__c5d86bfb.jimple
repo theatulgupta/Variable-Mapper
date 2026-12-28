@@ -1,0 +1,130 @@
+    public void <init>(java.lang.String, java.util.Properties, java.lang.String, java.lang.Object, boolean) throws java.sql.SQLException
+    {
+        org.h2.util.CloseWatcher $stack20;
+        org.h2.engine.SessionRemote $u2;
+        org.h2.engine.Session $stack11, $stack12, $stack19;
+        java.sql.SQLException $stack47;
+        int $stack13, $i0;
+        org.h2.jdbc.JdbcConnection this;
+        java.lang.String url, user, $stack15, $stack17, $stack22, $stack23, $stack24, $stack25, $stack26, $stack27, $stack44;
+        boolean forbidCreation, $stack16, $stack18;
+        org.h2.message.Trace $stack14, $stack21;
+        java.util.Properties info;
+        java.util.concurrent.locks.ReentrantLock $u0;
+        java.lang.Exception $stack46;
+        org.h2.engine.ConnectionInfo $u1;
+        java.lang.Object password;
+
+        this := @this: org.h2.jdbc.JdbcConnection;
+
+        url := @parameter0: java.lang.String;
+
+        info := @parameter1: java.util.Properties;
+
+        user := @parameter2: java.lang.String;
+
+        password := @parameter3: java.lang.Object;
+
+        forbidCreation := @parameter4: boolean;
+
+        specialinvoke this.<org.h2.message.TraceObject: void <init>()>();
+
+        $u0 = new java.util.concurrent.locks.ReentrantLock;
+
+        specialinvoke $u0.<java.util.concurrent.locks.ReentrantLock: void <init>()>();
+
+        this.<org.h2.jdbc.JdbcConnection: java.util.concurrent.locks.ReentrantLock lock> = $u0;
+
+        this.<org.h2.jdbc.JdbcConnection: int holdability> = 1;
+
+        $i0 = (int) -1;
+
+        this.<org.h2.jdbc.JdbcConnection: int queryTimeoutCache> = $i0;
+
+     label1:
+        $u1 = new org.h2.engine.ConnectionInfo;
+
+        specialinvoke $u1.<org.h2.engine.ConnectionInfo: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object)>(url, info, user, password);
+
+        if forbidCreation == false goto label2;
+
+        virtualinvoke $u1.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("FORBID_CREATION", "TRUE");
+
+     label2:
+        $stack44 = staticinvoke <org.h2.engine.SysProperties: java.lang.String getBaseDir()>();
+
+        if $stack44 == null goto label3;
+
+        virtualinvoke $u1.<org.h2.engine.ConnectionInfo: void setBaseDir(java.lang.String)>($stack44);
+
+     label3:
+        $u2 = new org.h2.engine.SessionRemote;
+
+        specialinvoke $u2.<org.h2.engine.SessionRemote: void <init>(org.h2.engine.ConnectionInfo)>($u1);
+
+        $stack11 = virtualinvoke $u2.<org.h2.engine.SessionRemote: org.h2.engine.Session connectEmbeddedOrServer(boolean)>(0);
+
+        this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session> = $stack11;
+
+        $stack12 = this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session>;
+
+        $stack14 = virtualinvoke $stack12.<org.h2.engine.Session: org.h2.message.Trace getTrace()>();
+
+        $stack13 = staticinvoke <org.h2.jdbc.JdbcConnection: int getNextId(int)>(1);
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void setTrace(org.h2.message.Trace,int,int)>($stack14, 1, $stack13);
+
+        $stack15 = virtualinvoke $u1.<org.h2.engine.ConnectionInfo: java.lang.String getUserName()>();
+
+        this.<org.h2.jdbc.JdbcConnection: java.lang.String user> = $stack15;
+
+        $stack16 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: boolean isInfoEnabled()>();
+
+        if $stack16 == false goto label4;
+
+        $stack21 = this.<org.h2.jdbc.JdbcConnection: org.h2.message.Trace trace>;
+
+        $stack26 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: java.lang.String getTraceObjectName()>();
+
+        $stack22 = virtualinvoke $u1.<org.h2.engine.ConnectionInfo: java.lang.String getOriginalURL()>();
+
+        $stack25 = staticinvoke <org.h2.jdbc.JdbcConnection: java.lang.String quote(java.lang.String)>($stack22);
+
+        $stack23 = this.<org.h2.jdbc.JdbcConnection: java.lang.String user>;
+
+        $stack24 = staticinvoke <org.h2.jdbc.JdbcConnection: java.lang.String quote(java.lang.String)>($stack23);
+
+        $stack27 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,java.lang.String)>($stack26, $stack25, $stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Connection \u0001 = DriverManager.getConnection(\u0001, \u0001, \"\");");
+
+        virtualinvoke $stack21.<org.h2.message.Trace: void infoCode(java.lang.String)>($stack27);
+
+     label4:
+        $stack17 = virtualinvoke $u1.<org.h2.engine.ConnectionInfo: java.lang.String getURL()>();
+
+        this.<org.h2.jdbc.JdbcConnection: java.lang.String url> = $stack17;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcConnection: void closeOld()>();
+
+        $stack19 = this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session>;
+
+        $stack18 = <org.h2.jdbc.JdbcConnection: boolean keepOpenStackTrace>;
+
+        $stack20 = staticinvoke <org.h2.util.CloseWatcher: org.h2.util.CloseWatcher register(java.lang.Object,java.lang.AutoCloseable,boolean)>(this, $stack19, $stack18);
+
+        this.<org.h2.jdbc.JdbcConnection: org.h2.util.CloseWatcher watcher> = $stack20;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack46 := @caughtexception;
+
+        $stack47 = virtualinvoke this.<org.h2.jdbc.JdbcConnection: java.sql.SQLException logAndConvert(java.lang.Throwable)>($stack46);
+
+        throw $stack47;
+
+     label7:
+        return;
+
+        catch java.lang.Exception from label1 to label5 with label6;
+    }

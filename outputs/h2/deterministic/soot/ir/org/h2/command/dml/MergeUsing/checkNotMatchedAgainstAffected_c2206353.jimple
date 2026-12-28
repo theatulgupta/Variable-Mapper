@@ -1,0 +1,98 @@
+    private void checkNotMatchedAgainstAffected()
+    {
+        java.lang.Throwable $stack23;
+        long $stack20;
+        org.h2.message.DbException $stack22;
+        org.h2.table.TableFilter $stack7, $stack10, $stack12, $stack17, $stack24;
+        java.util.ArrayList $stack5, $stack8;
+        org.h2.result.Row backup, affected;
+        java.lang.String $stack19, $stack21;
+        org.h2.table.Table $stack18;
+        boolean $stack6, $stack9, $stack15;
+        org.h2.command.dml.MergeUsing this;
+        java.util.Iterator l2;
+        org.h2.engine.SessionLocal $stack13;
+        java.lang.Object $stack11;
+        org.h2.expression.Expression $stack14;
+
+        this := @this: org.h2.command.dml.MergeUsing;
+
+        $stack5 = this.<org.h2.command.dml.MergeUsing: java.util.ArrayList affectedTargetRowsBefore>;
+
+        $stack6 = virtualinvoke $stack5.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack6 == false goto label1;
+
+        return;
+
+     label1:
+        $stack7 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        backup = virtualinvoke $stack7.<org.h2.table.TableFilter: org.h2.result.Row get()>();
+
+     label2:
+        $stack8 = this.<org.h2.command.dml.MergeUsing: java.util.ArrayList affectedTargetRowsBefore>;
+
+        l2 = virtualinvoke $stack8.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label3:
+        $stack9 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label5;
+
+        $stack11 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        affected = (org.h2.result.Row) $stack11;
+
+        $stack12 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        virtualinvoke $stack12.<org.h2.table.TableFilter: void set(org.h2.result.Row)>(affected);
+
+        $stack14 = this.<org.h2.command.dml.MergeUsing: org.h2.expression.Expression onCondition>;
+
+        $stack13 = this.<org.h2.command.dml.MergeUsing: org.h2.engine.SessionLocal session>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.expression.Expression: boolean getBooleanValue(org.h2.engine.SessionLocal)>($stack13);
+
+        if $stack15 == false goto label4;
+
+        $stack20 = virtualinvoke affected.<org.h2.result.Row: long getKey()>();
+
+        $stack17 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack19 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack18);
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,java.lang.String)>($stack20, $stack19) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Merge using ON column expression, duplicate _ROWID_ target record already processed:_ROWID_=\u0001:in:\u0001");
+
+        $stack22 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(23505, $stack21);
+
+        throw $stack22;
+
+     label4:
+        goto label3;
+
+     label5:
+        $stack10 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        virtualinvoke $stack10.<org.h2.table.TableFilter: void set(org.h2.result.Row)>(backup);
+
+        goto label8;
+
+     label6:
+        $stack23 := @caughtexception;
+
+     label7:
+        $stack24 = this.<org.h2.command.dml.MergeUsing: org.h2.table.TableFilter targetTableFilter>;
+
+        virtualinvoke $stack24.<org.h2.table.TableFilter: void set(org.h2.result.Row)>(backup);
+
+        throw $stack23;
+
+     label8:
+        return;
+
+        catch java.lang.Throwable from label2 to label5 with label6;
+        catch java.lang.Throwable from label6 to label7 with label6;
+    }

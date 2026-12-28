@@ -1,0 +1,104 @@
+    java.util.Collection readCertificates(java.lang.String)
+    {
+        java.lang.Throwable $stack7;
+        java.security.cert.CertificateFactory cFactory;
+        org.apache.qpid.proton.engine.TransportException $stack15, $stack23;
+        org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory this;
+        java.util.logging.Level $stack13, $stack21;
+        java.lang.String pemFile, msg#5;
+        java.util.Collection msg;
+        java.io.FileInputStream $stack6, is;
+        java.security.cert.CertificateException $stack16;
+        java.util.logging.Logger $stack14, $stack22;
+        java.io.FileNotFoundException $stack8;
+        java.lang.StringBuilder $stack9, $stack10, $stack11, $stack12, $stack17, $stack18, $stack19, $stack20;
+
+        this := @this: org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory;
+
+        pemFile := @parameter0: java.lang.String;
+
+        is = null;
+
+     label1:
+        cFactory = staticinvoke <java.security.cert.CertificateFactory: java.security.cert.CertificateFactory getInstance(java.lang.String)>("X.509");
+
+        $stack6 = new java.io.FileInputStream;
+
+        specialinvoke $stack6.<java.io.FileInputStream: void <init>(java.lang.String)>(pemFile);
+
+        is = $stack6;
+
+        msg = virtualinvoke cFactory.<java.security.cert.CertificateFactory: java.util.Collection generateCertificates(java.io.InputStream)>($stack6);
+
+     label2:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: void closeSafely(java.io.Closeable)>($stack6);
+
+        return msg;
+
+     label3:
+        $stack16 := @caughtexception;
+
+        $stack17 = new java.lang.StringBuilder;
+
+        specialinvoke $stack17.<java.lang.StringBuilder: void <init>()>();
+
+        $stack18 = virtualinvoke $stack17.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Failed to load certificates [");
+
+        $stack19 = virtualinvoke $stack18.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(pemFile);
+
+        $stack20 = virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("]");
+
+        msg#5 = virtualinvoke $stack20.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack22 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.util.logging.Logger _logger>;
+
+        $stack21 = <java.util.logging.Level: java.util.logging.Level SEVERE>;
+
+        virtualinvoke $stack22.<java.util.logging.Logger: void log(java.util.logging.Level,java.lang.String,java.lang.Throwable)>($stack21, msg#5, $stack16);
+
+        $stack23 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $stack23.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String,java.lang.Throwable)>(msg#5, $stack16);
+
+        throw $stack23;
+
+     label4:
+        $stack8 := @caughtexception;
+
+        $stack9 = new java.lang.StringBuilder;
+
+        specialinvoke $stack9.<java.lang.StringBuilder: void <init>()>();
+
+        $stack10 = virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Certificates file not found [");
+
+        $stack11 = virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(pemFile);
+
+        $stack12 = virtualinvoke $stack11.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("]");
+
+        msg#5 = virtualinvoke $stack12.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack14 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.util.logging.Logger _logger>;
+
+        $stack13 = <java.util.logging.Level: java.util.logging.Level SEVERE>;
+
+        virtualinvoke $stack14.<java.util.logging.Logger: void log(java.util.logging.Level,java.lang.String)>($stack13, msg#5);
+
+        $stack15 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $stack15.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String,java.lang.Throwable)>(msg#5, $stack8);
+
+        throw $stack15;
+
+     label5:
+        $stack7 := @caughtexception;
+
+     label6:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: void closeSafely(java.io.Closeable)>(is);
+
+        throw $stack7;
+
+        catch java.security.cert.CertificateException from label1 to label2 with label3;
+        catch java.io.FileNotFoundException from label1 to label2 with label4;
+        catch java.lang.Throwable from label1 to label2 with label5;
+        catch java.lang.Throwable from label3 to label6 with label5;
+    }

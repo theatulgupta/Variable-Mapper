@@ -1,0 +1,61 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+port = 9092
+%c11 = 58
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[6@L452] idx = invokevirtual url.lastIndexOf(%c11)
+if (idx < %ci0) goto 14
+%v15 = idx + %ci1
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[9@L454] p = invokevirtual url.substring(%v15)
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[10@L455] %v17 = invokestatic org.h2.util.StringUtils.isNumber(p)
+if (%v17 == %ci0) goto 14
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[12@L456] %v18 = invokestatic java.lang.Integer.decode(p)
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[13@L456] port = invokevirtual %v18.intValue()
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[14@L459] db = invokestatic org.h2.server.TcpServer.getManagementDbName(port)
+i = %ci0
+if (i >= %ci2) goto 56
+conn = new org.h2.jdbc.JdbcConnection
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[18@L461] %v24 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>["jdbc:h2:/"](url, db)
+%c22 = ""
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[20@L461] invokespecial conn.<init>(%v24, $null, %c22, password, %ci1)
+%c25 = "CALL STOP_SERVER(?, ?, ?)"
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[22@L462] prep = invokevirtual conn.prepareStatement(%c25)
+if (all == %ci0) goto 26
+%v27 = %ci0
+goto 27
+%v27 = port
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[27@L463] invokeinterface prep.setInt(%ci1, %v27)
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[28@L464] invokeinterface prep.setString(%ci2, password)
+if (force == %ci0) goto 32
+%v29 = %ci1
+goto 33
+%v29 = %ci0
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[33@L465] invokeinterface prep.setInt(%ci3, %v29)
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[34@L467] invokeinterface prep.execute()
+goto 43
+catch e
+if (force == %ci0) goto 39
+goto 43
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[39@L472] %v32 = invokevirtual e.getErrorCode()
+%c31 = 90067
+if (%v32 == %c31) goto 43
+throw e
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[43@L478] invokevirtual conn.close()
+goto 56
+catch %v33
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[46@L461] invokevirtual conn.close()
+goto 50
+catch %v34
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[49@L461] invokevirtual %v33.addSuppressed(%v34)
+throw %v33
+catch e#1
+if (i != %ci1) goto 54
+throw e#1
+i = i + %ci1
+goto 16
+goto 60
+catch e#2
+<org.h2.server.TcpServer: void shutdown(java.lang.String,java.lang.String,boolean,boolean)>[58@L485] %v37 = invokestatic org.h2.message.DbException.toSQLException(e#2)
+throw %v37
+return

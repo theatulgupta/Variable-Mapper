@@ -1,0 +1,57 @@
+%ci0 = 0
+<org.h2.jdbc.JdbcConnection: void close()>[1@L356] invokevirtual this.lock()
+%c7 = "close"
+<org.h2.jdbc.JdbcConnection: void close()>[3@L358] invokevirtual this.debugCodeCall(%c7)
+session = this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session>
+if (session != $null) goto 8
+<org.h2.jdbc.JdbcConnection: void close()>[6@L402] invokevirtual this.unlock()
+return
+%v10 = this.<org.h2.jdbc.JdbcConnection: org.h2.util.CloseWatcher watcher>
+<org.h2.jdbc.JdbcConnection: void close()>[9@L363] invokestatic org.h2.util.CloseWatcher.unregister(%v10)
+<org.h2.jdbc.JdbcConnection: void close()>[10@L364] invokevirtual session.cancel()
+<org.h2.jdbc.JdbcConnection: void close()>[11@L365] invokevirtual session.lock()
+%v11 = this.<org.h2.jdbc.JdbcConnection: java.sql.Statement executingStatement>
+if (%v11 == $null) goto 18
+%v12 = this.<org.h2.jdbc.JdbcConnection: java.sql.Statement executingStatement>
+<org.h2.jdbc.JdbcConnection: void close()>[15@L369] invokeinterface %v12.cancel()
+goto 18
+catch %v13
+<org.h2.jdbc.JdbcConnection: void close()>[18@L375] %v14 = invokevirtual session.isClosed()
+if (%v14 != %ci0) goto 38
+<org.h2.jdbc.JdbcConnection: void close()>[20@L377] %v16 = invokevirtual session.hasPendingTransaction()
+if (%v16 == %ci0) goto 32
+<org.h2.jdbc.JdbcConnection: void close()>[22@L379] invokevirtual this.rollbackInternal()
+goto 32
+catch e
+<org.h2.jdbc.JdbcConnection: void close()>[25@L382] %v19 = invokevirtual e.getErrorCode()
+%c18 = 90067
+if (%v19 == %c18) goto 32
+<org.h2.jdbc.JdbcConnection: void close()>[28@L383] %v21 = invokevirtual e.getErrorCode()
+%c20 = 90098
+if (%v21 == %c20) goto 32
+throw e
+<org.h2.jdbc.JdbcConnection: void close()>[32@L388] invokevirtual this.closePreparedCommands()
+<org.h2.jdbc.JdbcConnection: void close()>[33@L390] invokevirtual session.close()
+goto 38
+catch %v22
+<org.h2.jdbc.JdbcConnection: void close()>[36@L390] invokevirtual session.close()
+throw %v22
+this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session> = $null
+goto 43
+catch %v23
+this.<org.h2.jdbc.JdbcConnection: org.h2.engine.Session session> = $null
+throw %v23
+<org.h2.jdbc.JdbcConnection: void close()>[43@L397] invokevirtual session.unlock()
+goto 48
+catch %v24
+<org.h2.jdbc.JdbcConnection: void close()>[46@L397] invokevirtual session.unlock()
+throw %v24
+<org.h2.jdbc.JdbcConnection: void close()>[48@L402] invokevirtual this.unlock()
+goto 56
+catch e#1
+<org.h2.jdbc.JdbcConnection: void close()>[51@L400] %v26 = invokevirtual this.logAndConvert(e#1)
+throw %v26
+catch %v27
+<org.h2.jdbc.JdbcConnection: void close()>[54@L402] invokevirtual this.unlock()
+throw %v27
+return

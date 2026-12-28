@@ -1,0 +1,60 @@
+    public java.lang.Object executeFileStoreOperation(java.util.concurrent.Callable)
+    {
+        java.lang.Throwable $stack8;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.locks.ReentrantLock $stack5, $stack7, $stack9;
+        java.util.concurrent.ThreadPoolExecutor $stack4, $stack6;
+        java.util.concurrent.Callable operation;
+        java.lang.RuntimeException $stack11;
+        java.lang.Exception $stack10;
+        java.lang.Object ex;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        operation := @parameter0: java.util.concurrent.Callable;
+
+        $stack4 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ThreadPoolExecutor serializationExecutor>;
+
+        staticinvoke <org.h2.util.Utils: void flushExecutor(java.util.concurrent.ThreadPoolExecutor)>($stack4);
+
+        $stack5 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack5.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label1:
+        $stack6 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ThreadPoolExecutor bufferSaveExecutor>;
+
+        staticinvoke <org.h2.util.Utils: void flushExecutor(java.util.concurrent.ThreadPoolExecutor)>($stack6);
+
+        ex = interfaceinvoke operation.<java.util.concurrent.Callable: java.lang.Object call()>();
+
+     label2:
+        $stack7 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack7.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        return ex;
+
+     label3:
+        $stack10 := @caughtexception;
+
+        $stack11 = new java.lang.RuntimeException;
+
+        specialinvoke $stack11.<java.lang.RuntimeException: void <init>(java.lang.Throwable)>($stack10);
+
+        throw $stack11;
+
+     label4:
+        $stack8 := @caughtexception;
+
+     label5:
+        $stack9 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack9.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack8;
+
+        catch java.lang.Exception from label1 to label2 with label3;
+        catch java.lang.Throwable from label1 to label2 with label4;
+        catch java.lang.Throwable from label3 to label5 with label4;
+    }

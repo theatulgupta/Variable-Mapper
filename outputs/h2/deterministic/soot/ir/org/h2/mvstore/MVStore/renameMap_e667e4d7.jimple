@@ -1,0 +1,84 @@
+    public void renameMap(org.h2.mvstore.MVMap, java.lang.String)
+    {
+        java.lang.Object[] $stack7, $stack13;
+        org.h2.mvstore.MVStore this;
+        org.h2.mvstore.MVMap map, $stack10, $stack14, $stack18;
+        int id;
+        java.lang.String oldName, newName, idHexStr, $stack11, existingIdHexStr, $stack15, $stack16, $stack19;
+        boolean $stack8, $stack9, $stack21, $stack25;
+        java.lang.Object $stack12;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        map := @parameter0: org.h2.mvstore.MVMap;
+
+        newName := @parameter1: java.lang.String;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void checkOpen()>();
+
+        $stack8 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isRegularMap(org.h2.mvstore.MVMap)>(map);
+
+        $stack7 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.h2.mvstore.DataUtils: void checkArgument(boolean,java.lang.String,java.lang.Object[])>($stack8, "Renaming the meta map is not allowed", $stack7);
+
+        id = virtualinvoke map.<org.h2.mvstore.MVMap: int getId()>();
+
+        oldName = virtualinvoke this.<org.h2.mvstore.MVStore: java.lang.String getMapName(int)>(id);
+
+        if oldName == null goto label4;
+
+        $stack9 = virtualinvoke oldName.<java.lang.String: boolean equals(java.lang.Object)>(newName);
+
+        if $stack9 != 0 goto label4;
+
+        idHexStr = staticinvoke <java.lang.Integer: java.lang.String toHexString(int)>(id);
+
+        $stack10 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        $stack11 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(newName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("name.\u0001");
+
+        $stack12 = virtualinvoke $stack10.<org.h2.mvstore.MVMap: java.lang.Object putIfAbsent(java.lang.Object,java.lang.Object)>($stack11, idHexStr);
+
+        existingIdHexStr = (java.lang.String) $stack12;
+
+        if existingIdHexStr == null goto label1;
+
+        $stack21 = virtualinvoke existingIdHexStr.<java.lang.String: boolean equals(java.lang.Object)>(idHexStr);
+
+        if $stack21 == false goto label2;
+
+     label1:
+        $stack25 = 1;
+
+        goto label3;
+
+     label2:
+        $stack25 = 0;
+
+     label3:
+        $stack13 = newarray (java.lang.Object)[1];
+
+        $stack13[0] = newName;
+
+        staticinvoke <org.h2.mvstore.DataUtils: void checkArgument(boolean,java.lang.String,java.lang.Object[])>($stack25, "A map named {0} already exists", $stack13);
+
+        $stack14 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        $stack16 = staticinvoke <org.h2.mvstore.MVMap: java.lang.String getMapKey(int)>(id);
+
+        $stack15 = virtualinvoke map.<org.h2.mvstore.MVMap: java.lang.String asString(java.lang.String)>(newName);
+
+        virtualinvoke $stack14.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack16, $stack15);
+
+        $stack18 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(oldName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("name.\u0001");
+
+        virtualinvoke $stack18.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack19);
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void markMetaChanged()>();
+
+     label4:
+        return;
+    }

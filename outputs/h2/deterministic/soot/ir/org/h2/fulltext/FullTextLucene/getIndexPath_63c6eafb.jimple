@@ -1,0 +1,40 @@
+    protected static java.lang.String getIndexPath(java.sql.Connection) throws java.sql.SQLException
+    {
+        java.sql.Connection conn;
+        java.sql.ResultSet rs;
+        java.sql.Statement stat;
+        int index, $stack6;
+        java.lang.String $stack9, $stack10, path;
+
+        conn := @parameter0: java.sql.Connection;
+
+        stat = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+        rs = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("CALL DATABASE_PATH()");
+
+        interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        path = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(int)>(1);
+
+        if path != null goto label1;
+
+        $stack9 = interfaceinvoke conn.<java.sql.Connection: java.lang.String getCatalog()>();
+
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack9) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("mem:\u0001");
+
+        return $stack10;
+
+     label1:
+        index = virtualinvoke path.<java.lang.String: int lastIndexOf(int)>(58);
+
+        if index <= 1 goto label2;
+
+        $stack6 = index + 1;
+
+        path = virtualinvoke path.<java.lang.String: java.lang.String substring(int)>($stack6);
+
+     label2:
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+        return path;
+    }

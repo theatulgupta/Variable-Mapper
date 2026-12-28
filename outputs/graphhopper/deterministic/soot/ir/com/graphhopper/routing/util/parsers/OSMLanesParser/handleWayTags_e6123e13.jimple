@@ -1,0 +1,75 @@
+    public void handleWayTags(int, com.graphhopper.routing.ev.EdgeIntAccess, com.graphhopper.reader.ReaderWay, com.graphhopper.storage.IntsRef)
+    {
+        com.graphhopper.routing.util.parsers.OSMLanesParser this;
+        com.graphhopper.reader.ReaderWay way;
+        com.graphhopper.routing.ev.IntEncodedValue $stack11;
+        java.lang.String[] $stack9, noLanesTok;
+        java.lang.NumberFormatException $stack19;
+        int edgeId, $stack12, laneCount, noLanesInt;
+        java.lang.String noLanes, $stack18;
+        com.graphhopper.routing.ev.EdgeIntAccess edgeIntAccess;
+        com.graphhopper.storage.IntsRef relationFlags;
+        boolean $stack10;
+
+        this := @this: com.graphhopper.routing.util.parsers.OSMLanesParser;
+
+        edgeId := @parameter0: int;
+
+        edgeIntAccess := @parameter1: com.graphhopper.routing.ev.EdgeIntAccess;
+
+        way := @parameter2: com.graphhopper.reader.ReaderWay;
+
+        relationFlags := @parameter3: com.graphhopper.storage.IntsRef;
+
+        laneCount = 1;
+
+        $stack9 = newarray (java.lang.String)[0];
+
+        $stack10 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: boolean hasTag(java.lang.String,java.lang.String[])>("lanes", $stack9);
+
+        if $stack10 == false goto label6;
+
+        noLanes = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.String getTag(java.lang.String)>("lanes");
+
+        noLanesTok = virtualinvoke noLanes.<java.lang.String: java.lang.String[] split(java.lang.String)>(";|\\.");
+
+        $stack12 = lengthof noLanesTok;
+
+        if $stack12 <= 0 goto label6;
+
+     label1:
+        $stack18 = noLanesTok[0];
+
+        noLanesInt = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack18);
+
+        if noLanesInt >= 0 goto label2;
+
+        laneCount = 1;
+
+        goto label4;
+
+     label2:
+        if noLanesInt <= 6 goto label3;
+
+        laneCount = 6;
+
+        goto label4;
+
+     label3:
+        laneCount = noLanesInt;
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack19 := @caughtexception;
+
+     label6:
+        $stack11 = this.<com.graphhopper.routing.util.parsers.OSMLanesParser: com.graphhopper.routing.ev.IntEncodedValue lanesEnc>;
+
+        interfaceinvoke $stack11.<com.graphhopper.routing.ev.IntEncodedValue: void setInt(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,int)>(0, edgeId, edgeIntAccess, laneCount);
+
+        return;
+
+        catch java.lang.NumberFormatException from label1 to label4 with label5;
+    }

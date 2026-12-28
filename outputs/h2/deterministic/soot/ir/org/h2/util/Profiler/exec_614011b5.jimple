@@ -1,0 +1,71 @@
+    private static transient java.lang.String exec(java.lang.String[])
+    {
+        java.io.ByteArrayOutputStream $stack5, $stack6;
+        java.lang.Process p;
+        java.lang.Runtime $stack7;
+        java.lang.String[] args;
+        java.lang.RuntimeException $stack15, $stack17;
+        java.lang.Exception $stack16;
+        java.nio.charset.Charset $stack11, $stack13;
+        java.lang.String e, $stack14;
+        java.io.InputStream $stack8, $stack9;
+        boolean $stack12;
+
+        args := @parameter0: java.lang.String[];
+
+        $stack5 = new java.io.ByteArrayOutputStream;
+
+        specialinvoke $stack5.<java.io.ByteArrayOutputStream: void <init>()>();
+
+        $stack6 = new java.io.ByteArrayOutputStream;
+
+        specialinvoke $stack6.<java.io.ByteArrayOutputStream: void <init>()>();
+
+     label1:
+        $stack7 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        p = virtualinvoke $stack7.<java.lang.Runtime: java.lang.Process exec(java.lang.String[])>(args);
+
+        $stack8 = virtualinvoke p.<java.lang.Process: java.io.InputStream getInputStream()>();
+
+        staticinvoke <org.h2.util.Profiler: void copyInThread(java.io.InputStream,java.io.OutputStream)>($stack8, $stack6);
+
+        $stack9 = virtualinvoke p.<java.lang.Process: java.io.InputStream getErrorStream()>();
+
+        staticinvoke <org.h2.util.Profiler: void copyInThread(java.io.InputStream,java.io.OutputStream)>($stack9, $stack5);
+
+        virtualinvoke p.<java.lang.Process: int waitFor()>();
+
+        $stack11 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        e = virtualinvoke $stack5.<java.io.ByteArrayOutputStream: java.lang.String toString(java.nio.charset.Charset)>($stack11);
+
+        $stack12 = virtualinvoke e.<java.lang.String: boolean isEmpty()>();
+
+        if $stack12 != 0 goto label2;
+
+        $stack15 = new java.lang.RuntimeException;
+
+        specialinvoke $stack15.<java.lang.RuntimeException: void <init>(java.lang.String)>(e);
+
+        throw $stack15;
+
+     label2:
+        $stack13 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        $stack14 = virtualinvoke $stack6.<java.io.ByteArrayOutputStream: java.lang.String toString(java.nio.charset.Charset)>($stack13);
+
+     label3:
+        return $stack14;
+
+     label4:
+        $stack16 := @caughtexception;
+
+        $stack17 = new java.lang.RuntimeException;
+
+        specialinvoke $stack17.<java.lang.RuntimeException: void <init>(java.lang.Throwable)>($stack16);
+
+        throw $stack17;
+
+        catch java.lang.Exception from label1 to label3 with label4;
+    }

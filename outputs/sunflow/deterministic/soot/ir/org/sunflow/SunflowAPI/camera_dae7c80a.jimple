@@ -1,0 +1,97 @@
+    public final void camera(java.lang.String, java.lang.String)
+    {
+        java.lang.Object[] $stack6, $stack18, $stack20;
+        org.sunflow.SunflowAPI this;
+        org.sunflow.core.Camera $stack5, $stack14;
+        org.sunflow.RenderObjectMap $stack10, $stack15;
+        org.sunflow.system.UI$Module $stack7, $stack19, $stack21;
+        java.lang.String lensType, name;
+        boolean $stack4, $stack11;
+        org.sunflow.core.CameraLens lens;
+        org.sunflow.core.ParameterList $stack8, $stack22;
+        org.sunflow.system.Plugins $stack12;
+        java.lang.Object $stack13;
+
+        this := @this: org.sunflow.SunflowAPI;
+
+        name := @parameter0: java.lang.String;
+
+        lensType := @parameter1: java.lang.String;
+
+        $stack4 = specialinvoke this.<org.sunflow.SunflowAPI: boolean isIncremental(java.lang.String)>(lensType);
+
+        if $stack4 != 0 goto label3;
+
+        $stack10 = this.<org.sunflow.SunflowAPI: org.sunflow.RenderObjectMap renderObjects>;
+
+        $stack11 = virtualinvoke $stack10.<org.sunflow.RenderObjectMap: boolean has(java.lang.String)>(name);
+
+        if $stack11 == false goto label1;
+
+        $stack21 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module API>;
+
+        $stack20 = newarray (java.lang.Object)[1];
+
+        $stack20[0] = name;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack21, "Unable to declare camera \"%s\", name is already in use", $stack20);
+
+        $stack22 = this.<org.sunflow.SunflowAPI: org.sunflow.core.ParameterList parameterList>;
+
+        virtualinvoke $stack22.<org.sunflow.core.ParameterList: void clear(boolean)>(1);
+
+        return;
+
+     label1:
+        $stack12 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins cameraLensPlugins>;
+
+        $stack13 = virtualinvoke $stack12.<org.sunflow.system.Plugins: java.lang.Object createObject(java.lang.String)>(lensType);
+
+        lens = (org.sunflow.core.CameraLens) $stack13;
+
+        if lens != null goto label2;
+
+        $stack19 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module API>;
+
+        $stack18 = newarray (java.lang.Object)[1];
+
+        $stack18[0] = lensType;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack19, "Unable to create a camera lens of type \"%s\"", $stack18);
+
+        return;
+
+     label2:
+        $stack15 = this.<org.sunflow.SunflowAPI: org.sunflow.RenderObjectMap renderObjects>;
+
+        $stack14 = new org.sunflow.core.Camera;
+
+        specialinvoke $stack14.<org.sunflow.core.Camera: void <init>(org.sunflow.core.CameraLens)>(lens);
+
+        virtualinvoke $stack15.<org.sunflow.RenderObjectMap: void put(java.lang.String,org.sunflow.core.Camera)>(name, $stack14);
+
+     label3:
+        $stack5 = specialinvoke this.<org.sunflow.SunflowAPI: org.sunflow.core.Camera lookupCamera(java.lang.String)>(name);
+
+        if $stack5 == null goto label4;
+
+        specialinvoke this.<org.sunflow.SunflowAPI: boolean update(java.lang.String)>(name);
+
+        goto label5;
+
+     label4:
+        $stack7 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module API>;
+
+        $stack6 = newarray (java.lang.Object)[1];
+
+        $stack6[0] = name;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack7, "Unable to update camera \"%s\" - camera object was not found", $stack6);
+
+        $stack8 = this.<org.sunflow.SunflowAPI: org.sunflow.core.ParameterList parameterList>;
+
+        virtualinvoke $stack8.<org.sunflow.core.ParameterList: void clear(boolean)>(1);
+
+     label5:
+        return;
+    }

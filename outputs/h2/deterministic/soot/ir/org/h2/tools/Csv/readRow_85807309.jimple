@@ -1,0 +1,129 @@
+    public java.lang.Object[] readRow() throws java.sql.SQLException
+    {
+        java.lang.Object[] row;
+        java.lang.String[] $stack6;
+        org.h2.tools.Csv this;
+        java.sql.SQLException $stack31;
+        int $stack7, $stack8, i, $stack14;
+        java.lang.String $stack19, $stack21, $stack29, $stack30, $stack11, $stack23;
+        boolean $stack13, $stack16, $stack22, $stack24, $stack27, $stack9;
+        java.io.IOException $stack28;
+        java.io.Serializable value;
+        java.io.BufferedReader $stack5;
+
+        this := @this: org.h2.tools.Csv;
+
+        $stack5 = this.<org.h2.tools.Csv: java.io.BufferedReader input>;
+
+        if $stack5 != null goto label01;
+
+        return null;
+
+     label01:
+        $stack6 = this.<org.h2.tools.Csv: java.lang.String[] columnNames>;
+
+        $stack7 = lengthof $stack6;
+
+        row = newarray (java.lang.Object)[$stack7];
+
+     label02:
+        i = 0;
+
+     label03:
+        $stack11 = virtualinvoke this.<org.h2.tools.Csv: java.lang.String readValue()>();
+
+        if $stack11 != null goto label05;
+
+        $stack24 = this.<org.h2.tools.Csv: boolean endOfLine>;
+
+        if $stack24 == false goto label05;
+
+        if i != 0 goto label13;
+
+        $stack27 = this.<org.h2.tools.Csv: boolean endOfFile>;
+
+        if $stack27 == false goto label03;
+
+     label04:
+        return null;
+
+     label05:
+        $stack8 = lengthof row;
+
+        if i >= $stack8 goto label11;
+
+        $stack13 = this.<org.h2.tools.Csv: boolean quotedNulls>;
+
+        if $stack13 == false goto label08;
+
+        if $stack11 == null goto label06;
+
+        $stack21 = this.<org.h2.tools.Csv: java.lang.String nullString>;
+
+        $stack22 = virtualinvoke $stack11.<java.lang.String: boolean equals(java.lang.Object)>($stack21);
+
+        if $stack22 != 0 goto label06;
+
+        $stack23 = $stack11;
+
+        goto label07;
+
+     label06:
+        $stack23 = null;
+
+     label07:
+        value = $stack23;
+
+        goto label09;
+
+     label08:
+        value = $stack11;
+
+     label09:
+        if value == null goto label10;
+
+        $stack16 = virtualinvoke this.<org.h2.tools.Csv: boolean isBinaryColumn(int)>(i);
+
+        if $stack16 == false goto label10;
+
+        $stack19 = (java.lang.String) value;
+
+        value = staticinvoke <org.h2.util.StringUtils: byte[] convertHexToBytes(java.lang.String)>($stack19);
+
+     label10:
+        $stack14 = i;
+
+        i = i + 1;
+
+        row[$stack14] = value;
+
+     label11:
+        $stack9 = this.<org.h2.tools.Csv: boolean endOfLine>;
+
+        if $stack9 == false goto label12;
+
+        goto label13;
+
+     label12:
+        goto label03;
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack28 := @caughtexception;
+
+        $stack29 = this.<org.h2.tools.Csv: java.lang.String fileName>;
+
+        $stack30 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack29) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("IOException reading from \u0001");
+
+        $stack31 = staticinvoke <org.h2.tools.Csv: java.sql.SQLException convertException(java.lang.String,java.lang.Exception)>($stack30, $stack28);
+
+        throw $stack31;
+
+     label15:
+        return row;
+
+        catch java.io.IOException from label02 to label04 with label14;
+        catch java.io.IOException from label05 to label13 with label14;
+    }

@@ -1,0 +1,105 @@
+    private static void checkTags(com.carrotsearch.hppc.LongArrayList, com.carrotsearch.hppc.LongArrayList, java.util.Map) throws com.graphhopper.reader.osm.OSMRestrictionException
+    {
+        com.carrotsearch.hppc.LongArrayList fromWays, toWays;
+        java.util.Map tags;
+        int $stack9, $stack10;
+        java.lang.String $stack17, $stack23, $stack26;
+        boolean $stack8, $stack18, $stack24, $stack27, hasNoEntry, hasNoExit;
+        java.util.Map$Entry e;
+        java.util.Iterator l5;
+        com.graphhopper.reader.osm.OSMRestrictionException $stack11, $stack14;
+        java.util.Set $stack7;
+        java.lang.Object $stack15, $stack16, $stack20, $stack22, $stack25, $stack21;
+
+        fromWays := @parameter0: com.carrotsearch.hppc.LongArrayList;
+
+        toWays := @parameter1: com.carrotsearch.hppc.LongArrayList;
+
+        tags := @parameter2: java.util.Map;
+
+        hasNoEntry = 0;
+
+        hasNoExit = 0;
+
+        $stack7 = interfaceinvoke tags.<java.util.Map: java.util.Set entrySet()>();
+
+        l5 = interfaceinvoke $stack7.<java.util.Set: java.util.Iterator iterator()>();
+
+     label1:
+        $stack8 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack8 == false goto label4;
+
+        $stack15 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        e = (java.util.Map$Entry) $stack15;
+
+        $stack16 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack17 = (java.lang.String) $stack16;
+
+        $stack18 = virtualinvoke $stack17.<java.lang.String: boolean startsWith(java.lang.String)>("restriction");
+
+        if $stack18 == false goto label3;
+
+        $stack20 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        if $stack20 == null goto label2;
+
+        $stack25 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack26 = (java.lang.String) $stack25;
+
+        $stack27 = virtualinvoke $stack26.<java.lang.String: boolean startsWith(java.lang.String)>("no_entry");
+
+        if $stack27 == false goto label2;
+
+        hasNoEntry = 1;
+
+     label2:
+        $stack21 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        if $stack21 == null goto label3;
+
+        $stack22 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack23 = (java.lang.String) $stack22;
+
+        $stack24 = virtualinvoke $stack23.<java.lang.String: boolean startsWith(java.lang.String)>("no_exit");
+
+        if $stack24 == false goto label3;
+
+        hasNoExit = 1;
+
+     label3:
+        goto label1;
+
+     label4:
+        $stack9 = virtualinvoke fromWays.<com.carrotsearch.hppc.LongArrayList: int size()>();
+
+        if $stack9 <= 1 goto label5;
+
+        if hasNoEntry != 0 goto label5;
+
+        $stack14 = new com.graphhopper.reader.osm.OSMRestrictionException;
+
+        specialinvoke $stack14.<com.graphhopper.reader.osm.OSMRestrictionException: void <init>(java.lang.String)>("has multiple members with role \'from\' even though it is not a \'no_entry\' restriction");
+
+        throw $stack14;
+
+     label5:
+        $stack10 = virtualinvoke toWays.<com.carrotsearch.hppc.LongArrayList: int size()>();
+
+        if $stack10 <= 1 goto label6;
+
+        if hasNoExit != 0 goto label6;
+
+        $stack11 = new com.graphhopper.reader.osm.OSMRestrictionException;
+
+        specialinvoke $stack11.<com.graphhopper.reader.osm.OSMRestrictionException: void <init>(java.lang.String)>("has multiple members with role \'to\' even though it is not a \'no_exit\' restriction");
+
+        throw $stack11;
+
+     label6:
+        return;
+    }

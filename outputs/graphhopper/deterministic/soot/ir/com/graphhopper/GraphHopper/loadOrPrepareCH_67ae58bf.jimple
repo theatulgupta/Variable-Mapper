@@ -1,0 +1,240 @@
+    protected void loadOrPrepareCH(boolean)
+    {
+        java.util.Map prepared, $stack36, $stack43, $stack51, $stack72, profile_1#4;
+        com.graphhopper.GraphHopper this;
+        java.util.stream.Collector $stack19;
+        java.util.stream.Stream $stack18, $stack20;
+        com.graphhopper.storage.RoutingCHGraph $stack39, $stack56;
+        java.util.LinkedHashMap $stack22;
+        com.graphhopper.config.Profile $stack46, $stack75;
+        java.lang.String $stack27, $stack29, $stack31, $stack34, $stack35, $stack37, $stack40, $stack44, $stack48, $stack49, $stack57, $stack59, $stack64, $stack65, $stack67, $stack68, $stack71, $stack73, $stack77, $stack78, $stack81, $stack82;
+        com.graphhopper.storage.CHConfig $stack53;
+        java.lang.IllegalStateException $stack33, $stack63;
+        com.graphhopper.routing.ch.PrepareContractionHierarchies$Result res;
+        boolean $stack11, closeEarly, $stack25, $stack28, $stack30, $stack32, $stack60, $stack69, $stack79;
+        java.util.function.Predicate $stack17;
+        com.graphhopper.storage.CHStorage $stack54;
+        java.util.List $stack10, $stack13, configsToPrepare, $stack24, chConfigs#3;
+        com.graphhopper.storage.BaseGraph $stack14, $stack16, $stack52, $stack55;
+        com.graphhopper.routing.ch.CHPreparationHandler $stack9, $stack12, $stack15, $stack23;
+        int $stack47, $stack76;
+        java.util.Iterator l6, chConfigs;
+        java.lang.IllegalArgumentException $stack80;
+        com.graphhopper.config.CHProfile profile_2, profile_1;
+        java.lang.Object $stack21, $stack26, $stack38, $stack45, $stack50, $stack66, $stack74;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        closeEarly := @parameter0: boolean;
+
+        $stack9 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.ch.CHPreparationHandler chPreparationHandler>;
+
+        $stack10 = virtualinvoke $stack9.<com.graphhopper.routing.ch.CHPreparationHandler: java.util.List getCHProfiles()>();
+
+        chConfigs = interfaceinvoke $stack10.<java.util.List: java.util.Iterator iterator()>();
+
+     label1:
+        $stack11 = interfaceinvoke chConfigs.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label3;
+
+        $stack66 = interfaceinvoke chConfigs.<java.util.Iterator: java.lang.Object next()>();
+
+        profile_1 = (com.graphhopper.config.CHProfile) $stack66;
+
+        $stack67 = virtualinvoke profile_1.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack68 = virtualinvoke this.<com.graphhopper.GraphHopper: java.lang.String getCHProfileVersion(java.lang.String)>($stack67);
+
+        $stack69 = virtualinvoke $stack68.<java.lang.String: boolean isEmpty()>();
+
+        if $stack69 != 0 goto label2;
+
+        $stack71 = virtualinvoke profile_1.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack78 = virtualinvoke this.<com.graphhopper.GraphHopper: java.lang.String getCHProfileVersion(java.lang.String)>($stack71);
+
+        $stack72 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack73 = virtualinvoke profile_1.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack74 = interfaceinvoke $stack72.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack73);
+
+        $stack75 = (com.graphhopper.config.Profile) $stack74;
+
+        $stack76 = virtualinvoke $stack75.<com.graphhopper.config.Profile: int getVersion()>();
+
+        $stack77 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack76) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001");
+
+        $stack79 = virtualinvoke $stack78.<java.lang.String: boolean equals(java.lang.Object)>($stack77);
+
+        if $stack79 != 0 goto label2;
+
+        $stack80 = new java.lang.IllegalArgumentException;
+
+        $stack81 = virtualinvoke profile_1.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack82 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack81) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("CH preparation of \u0001 already exists in storage and doesn\'t match configuration");
+
+        specialinvoke $stack80.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack82);
+
+        throw $stack80;
+
+     label2:
+        goto label1;
+
+     label3:
+        $stack12 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.ch.CHPreparationHandler chPreparationHandler>;
+
+        $stack13 = virtualinvoke $stack12.<com.graphhopper.routing.ch.CHPreparationHandler: java.util.List getCHProfiles()>();
+
+        chConfigs#3 = virtualinvoke this.<com.graphhopper.GraphHopper: java.util.List createCHConfigs(java.util.List)>($stack13);
+
+        $stack15 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.ch.CHPreparationHandler chPreparationHandler>;
+
+        $stack14 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack16 = virtualinvoke $stack14.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.BaseGraph getBaseGraph()>();
+
+        profile_1#4 = virtualinvoke $stack15.<com.graphhopper.routing.ch.CHPreparationHandler: java.util.Map load(com.graphhopper.storage.BaseGraph,java.util.List)>($stack16, chConfigs#3);
+
+        $stack18 = interfaceinvoke chConfigs#3.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack17 = staticinvoke <com.graphhopper.GraphHopper$lambda_loadOrPrepareCH_25__106: java.util.function.Predicate bootstrap$(java.util.Map)>(profile_1#4);
+
+        $stack20 = interfaceinvoke $stack18.<java.util.stream.Stream: java.util.stream.Stream filter(java.util.function.Predicate)>($stack17);
+
+        $stack19 = staticinvoke <java.util.stream.Collectors: java.util.stream.Collector toList()>();
+
+        $stack21 = interfaceinvoke $stack20.<java.util.stream.Stream: java.lang.Object collect(java.util.stream.Collector)>($stack19);
+
+        configsToPrepare = (java.util.List) $stack21;
+
+        prepared = virtualinvoke this.<com.graphhopper.GraphHopper: java.util.Map prepareCH(boolean,java.util.List)>(closeEarly, configsToPrepare);
+
+        $stack22 = new java.util.LinkedHashMap;
+
+        specialinvoke $stack22.<java.util.LinkedHashMap: void <init>()>();
+
+        this.<com.graphhopper.GraphHopper: java.util.Map chGraphs> = $stack22;
+
+        $stack23 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.ch.CHPreparationHandler chPreparationHandler>;
+
+        $stack24 = virtualinvoke $stack23.<com.graphhopper.routing.ch.CHPreparationHandler: java.util.List getCHProfiles()>();
+
+        l6 = interfaceinvoke $stack24.<java.util.List: java.util.Iterator iterator()>();
+
+     label4:
+        $stack25 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label9;
+
+        $stack26 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        profile_2 = (com.graphhopper.config.CHProfile) $stack26;
+
+        $stack27 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack28 = interfaceinvoke profile_1#4.<java.util.Map: boolean containsKey(java.lang.Object)>($stack27);
+
+        if $stack28 == false goto label5;
+
+        $stack59 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack60 = interfaceinvoke prepared.<java.util.Map: boolean containsKey(java.lang.Object)>($stack59);
+
+        if $stack60 == false goto label5;
+
+        $stack63 = new java.lang.IllegalStateException;
+
+        $stack64 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack65 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack64) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("CH graph should be either loaded or prepared, but not both: \u0001");
+
+        specialinvoke $stack63.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack65);
+
+        throw $stack63;
+
+     label5:
+        $stack29 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack30 = interfaceinvoke prepared.<java.util.Map: boolean containsKey(java.lang.Object)>($stack29);
+
+        if $stack30 == false goto label6;
+
+        $stack48 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack43 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack44 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack45 = interfaceinvoke $stack43.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack44);
+
+        $stack46 = (com.graphhopper.config.Profile) $stack45;
+
+        $stack47 = virtualinvoke $stack46.<com.graphhopper.config.Profile: int getVersion()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void setCHProfileVersion(java.lang.String,int)>($stack48, $stack47);
+
+        $stack49 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack50 = interfaceinvoke prepared.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack49);
+
+        res = (com.graphhopper.routing.ch.PrepareContractionHierarchies$Result) $stack50;
+
+        $stack51 = this.<com.graphhopper.GraphHopper: java.util.Map chGraphs>;
+
+        $stack57 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack52 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack55 = virtualinvoke $stack52.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.BaseGraph getBaseGraph()>();
+
+        $stack54 = virtualinvoke res.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Result: com.graphhopper.storage.CHStorage getCHStorage()>();
+
+        $stack53 = virtualinvoke res.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Result: com.graphhopper.storage.CHConfig getCHConfig()>();
+
+        $stack56 = staticinvoke <com.graphhopper.storage.RoutingCHGraphImpl: com.graphhopper.storage.RoutingCHGraph fromGraph(com.graphhopper.storage.BaseGraph,com.graphhopper.storage.CHStorage,com.graphhopper.storage.CHConfig)>($stack55, $stack54, $stack53);
+
+        interfaceinvoke $stack51.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack57, $stack56);
+
+        goto label8;
+
+     label6:
+        $stack31 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack32 = interfaceinvoke profile_1#4.<java.util.Map: boolean containsKey(java.lang.Object)>($stack31);
+
+        if $stack32 == false goto label7;
+
+        $stack36 = this.<com.graphhopper.GraphHopper: java.util.Map chGraphs>;
+
+        $stack40 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack37 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack38 = interfaceinvoke profile_1#4.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack37);
+
+        $stack39 = (com.graphhopper.storage.RoutingCHGraph) $stack38;
+
+        interfaceinvoke $stack36.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack40, $stack39);
+
+        goto label8;
+
+     label7:
+        $stack33 = new java.lang.IllegalStateException;
+
+        $stack34 = virtualinvoke profile_2.<com.graphhopper.config.CHProfile: java.lang.String getProfile()>();
+
+        $stack35 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack34) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("CH graph should be either loaded or prepared: \u0001");
+
+        specialinvoke $stack33.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack35);
+
+        throw $stack33;
+
+     label8:
+        goto label4;
+
+     label9:
+        return;
+    }

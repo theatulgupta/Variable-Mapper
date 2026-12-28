@@ -1,0 +1,50 @@
+    private void compressAndWrite(byte[], int) throws java.io.IOException
+    {
+        java.io.OutputStream $stack7, $stack9;
+        byte[] buff, $stack4, $stack6;
+        int len, compressed, $stack8;
+        org.h2.compress.LZFOutputStream this;
+        org.h2.compress.CompressLZF $stack5;
+
+        this := @this: org.h2.compress.LZFOutputStream;
+
+        buff := @parameter0: byte[];
+
+        len := @parameter1: int;
+
+        if len <= 0 goto label2;
+
+        virtualinvoke this.<org.h2.compress.LZFOutputStream: void ensureOutput(int)>(len);
+
+        $stack5 = this.<org.h2.compress.LZFOutputStream: org.h2.compress.CompressLZF compress>;
+
+        $stack4 = this.<org.h2.compress.LZFOutputStream: byte[] outBuffer>;
+
+        compressed = virtualinvoke $stack5.<org.h2.compress.CompressLZF: int compress(byte[],int,int,byte[],int)>(buff, 0, len, $stack4, 0);
+
+        if compressed <= len goto label1;
+
+        $stack8 = neg len;
+
+        virtualinvoke this.<org.h2.compress.LZFOutputStream: void writeInt(int)>($stack8);
+
+        $stack9 = this.<org.h2.compress.LZFOutputStream: java.io.OutputStream out>;
+
+        virtualinvoke $stack9.<java.io.OutputStream: void write(byte[],int,int)>(buff, 0, len);
+
+        goto label2;
+
+     label1:
+        virtualinvoke this.<org.h2.compress.LZFOutputStream: void writeInt(int)>(compressed);
+
+        virtualinvoke this.<org.h2.compress.LZFOutputStream: void writeInt(int)>(len);
+
+        $stack7 = this.<org.h2.compress.LZFOutputStream: java.io.OutputStream out>;
+
+        $stack6 = this.<org.h2.compress.LZFOutputStream: byte[] outBuffer>;
+
+        virtualinvoke $stack7.<java.io.OutputStream: void write(byte[],int,int)>($stack6, 0, compressed);
+
+     label2:
+        return;
+    }

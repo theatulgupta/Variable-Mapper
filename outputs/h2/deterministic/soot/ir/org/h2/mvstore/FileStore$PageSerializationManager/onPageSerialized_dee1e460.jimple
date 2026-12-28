@@ -1,0 +1,56 @@
+    public void onPageSerialized(org.h2.mvstore.Page, boolean, int, boolean)
+    {
+        org.h2.mvstore.FileStore $stack5, $stack8, $stack14;
+        long $stack10, $stack12, $stack13;
+        org.h2.mvstore.Chunk $stack7, $stack9;
+        org.h2.mvstore.FileStore$PageSerializationManager this;
+        int diskSpaceUsed, $stack11;
+        org.h2.mvstore.Page page;
+        boolean $stack6, isPinned, isDeleted;
+
+        this := @this: org.h2.mvstore.FileStore$PageSerializationManager;
+
+        page := @parameter0: org.h2.mvstore.Page;
+
+        isDeleted := @parameter1: boolean;
+
+        diskSpaceUsed := @parameter2: int;
+
+        isPinned := @parameter3: boolean;
+
+        $stack5 = this.<org.h2.mvstore.FileStore$PageSerializationManager: org.h2.mvstore.FileStore this$0>;
+
+        virtualinvoke $stack5.<org.h2.mvstore.FileStore: void cachePage(org.h2.mvstore.Page)>(page);
+
+        $stack6 = virtualinvoke page.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack6 != 0 goto label1;
+
+        $stack14 = this.<org.h2.mvstore.FileStore$PageSerializationManager: org.h2.mvstore.FileStore this$0>;
+
+        virtualinvoke $stack14.<org.h2.mvstore.FileStore: void cachePage(org.h2.mvstore.Page)>(page);
+
+     label1:
+        $stack7 = this.<org.h2.mvstore.FileStore$PageSerializationManager: org.h2.mvstore.Chunk chunk>;
+
+        virtualinvoke $stack7.<org.h2.mvstore.Chunk: void accountForWrittenPage(int,boolean)>(diskSpaceUsed, isPinned);
+
+        if isDeleted == false goto label2;
+
+        $stack8 = this.<org.h2.mvstore.FileStore$PageSerializationManager: org.h2.mvstore.FileStore this$0>;
+
+        $stack13 = virtualinvoke page.<org.h2.mvstore.Page: long getPos()>();
+
+        $stack9 = this.<org.h2.mvstore.FileStore$PageSerializationManager: org.h2.mvstore.Chunk chunk>;
+
+        $stack10 = $stack9.<org.h2.mvstore.Chunk: long version>;
+
+        $stack12 = $stack10 + 1L;
+
+        $stack11 = page.<org.h2.mvstore.Page: int pageNo>;
+
+        virtualinvoke $stack8.<org.h2.mvstore.FileStore: void accountForRemovedPage(long,long,boolean,int)>($stack13, $stack12, isPinned, $stack11);
+
+     label2:
+        return;
+    }

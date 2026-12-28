@@ -1,0 +1,211 @@
+    public org.h2.index.Cursor find(org.h2.engine.SessionLocal, org.h2.result.SearchRow, org.h2.result.SearchRow, boolean)
+    {
+        org.h2.message.DbException $stack44;
+        org.h2.table.QueryExpressionTable $stack16, $stack48;
+        org.h2.command.Parser $u2;
+        byte $stack27;
+        boolean $stack15, $stack19, $stack24, $stack25, reverse, $stack23;
+        org.h2.index.RecursiveIndex this;
+        org.h2.engine.SessionLocal $stack46, session;
+        org.h2.command.QueryScope $stack49;
+        org.h2.result.ResultInterface $stack30, $stack59, resultInterface;
+        org.h2.command.query.SelectUnion$UnionType $stack21, $stack22;
+        long rowCount, $stack26;
+        java.lang.AssertionError $u0;
+        java.util.ArrayList $stack47;
+        org.h2.table.CTE $stack57;
+        int $i0;
+        org.h2.command.query.SelectUnion parser;
+        java.lang.String $stack50;
+        org.h2.result.SearchRow first, last;
+        org.h2.value.Value[] cr_2, cr_1;
+        org.h2.result.LocalResult localResult;
+        org.h2.command.Prepared $stack51;
+        org.h2.command.query.Query $stack17, $stack18, $stack20, left, $stack52, $stack53, cr_1#9;
+        org.h2.index.QueryExpressionCursor $u1, $u3;
+
+        this := @this: org.h2.index.RecursiveIndex;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        first := @parameter1: org.h2.result.SearchRow;
+
+        last := @parameter2: org.h2.result.SearchRow;
+
+        reverse := @parameter3: boolean;
+
+        $stack15 = <org.h2.index.RecursiveIndex: boolean $assertionsDisabled>;
+
+        if $stack15 != 0 goto label01;
+
+        if reverse == false goto label01;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label01:
+        $stack16 = this.<org.h2.index.RecursiveIndex: org.h2.table.QueryExpressionTable table>;
+
+        $stack57 = (org.h2.table.CTE) $stack16;
+
+        $stack59 = virtualinvoke $stack57.<org.h2.table.CTE: org.h2.result.ResultInterface getRecursiveResult()>();
+
+        if $stack59 == null goto label02;
+
+        interfaceinvoke $stack59.<org.h2.result.ResultInterface: void reset()>();
+
+        $u1 = new org.h2.index.QueryExpressionCursor;
+
+        specialinvoke $u1.<org.h2.index.QueryExpressionCursor: void <init>(org.h2.index.QueryExpressionIndex,org.h2.result.ResultInterface,org.h2.result.SearchRow,org.h2.result.SearchRow)>(this, $stack59, first, last);
+
+        return $u1;
+
+     label02:
+        $stack17 = this.<org.h2.index.RecursiveIndex: org.h2.command.query.Query query>;
+
+        if $stack17 != null goto label03;
+
+        $u2 = new org.h2.command.Parser;
+
+        $stack46 = this.<org.h2.index.RecursiveIndex: org.h2.engine.SessionLocal createSession>;
+
+        specialinvoke $u2.<org.h2.command.Parser: void <init>(org.h2.engine.SessionLocal)>($stack46);
+
+        virtualinvoke $u2.<org.h2.command.Parser: void setRightsChecked(boolean)>(1);
+
+        $stack47 = this.<org.h2.index.RecursiveIndex: java.util.ArrayList originalParameters>;
+
+        virtualinvoke $u2.<org.h2.command.Parser: void setSuppliedParameters(java.util.ArrayList)>($stack47);
+
+        $stack48 = this.<org.h2.index.RecursiveIndex: org.h2.table.QueryExpressionTable table>;
+
+        $stack49 = virtualinvoke $stack48.<org.h2.table.QueryExpressionTable: org.h2.command.QueryScope getQueryScope()>();
+
+        virtualinvoke $u2.<org.h2.command.Parser: void setQueryScope(org.h2.command.QueryScope)>($stack49);
+
+        $stack50 = this.<org.h2.index.RecursiveIndex: java.lang.String querySQL>;
+
+        $stack51 = virtualinvoke $u2.<org.h2.command.Parser: org.h2.command.Prepared prepare(java.lang.String)>($stack50);
+
+        $stack52 = (org.h2.command.query.Query) $stack51;
+
+        this.<org.h2.index.RecursiveIndex: org.h2.command.query.Query query> = $stack52;
+
+        $stack53 = this.<org.h2.index.RecursiveIndex: org.h2.command.query.Query query>;
+
+        virtualinvoke $stack53.<org.h2.command.query.Query: void setNeverLazy(boolean)>(1);
+
+     label03:
+        $stack18 = this.<org.h2.index.RecursiveIndex: org.h2.command.query.Query query>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.command.query.Query: boolean isUnion()>();
+
+        if $stack19 != 0 goto label04;
+
+        $i0 = (int) 42001;
+
+        $stack44 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, "recursive queries without UNION");
+
+        throw $stack44;
+
+     label04:
+        $stack20 = this.<org.h2.index.RecursiveIndex: org.h2.command.query.Query query>;
+
+        parser = (org.h2.command.query.SelectUnion) $stack20;
+
+        left = virtualinvoke parser.<org.h2.command.query.SelectUnion: org.h2.command.query.Query getLeft()>();
+
+        virtualinvoke left.<org.h2.command.query.Query: void setNeverLazy(boolean)>(1);
+
+        virtualinvoke left.<org.h2.command.query.Query: void disableCache()>();
+
+        resultInterface = virtualinvoke left.<org.h2.command.query.Query: org.h2.result.ResultInterface query(long)>(0L);
+
+        localResult = virtualinvoke parser.<org.h2.command.query.SelectUnion: org.h2.result.LocalResult getEmptyResult()>();
+
+        $stack22 = virtualinvoke parser.<org.h2.command.query.SelectUnion: org.h2.command.query.SelectUnion$UnionType getUnionType()>();
+
+        $stack21 = <org.h2.command.query.SelectUnion$UnionType: org.h2.command.query.SelectUnion$UnionType UNION>;
+
+        if $stack22 != $stack21 goto label05;
+
+        virtualinvoke localResult.<org.h2.result.LocalResult: void setDistinct()>();
+
+     label05:
+        virtualinvoke localResult.<org.h2.result.LocalResult: void setMaxMemoryRows(int)>(2147483647);
+
+     label06:
+        $stack23 = interfaceinvoke resultInterface.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack23 == false goto label07;
+
+        cr_1 = interfaceinvoke resultInterface.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        virtualinvoke localResult.<org.h2.result.LocalResult: void addRow(org.h2.value.Value[])>(cr_1);
+
+        goto label06;
+
+     label07:
+        cr_1#9 = virtualinvoke parser.<org.h2.command.query.SelectUnion: org.h2.command.query.Query getRight()>();
+
+        virtualinvoke cr_1#9.<org.h2.command.query.Query: void setNeverLazy(boolean)>(1);
+
+        interfaceinvoke resultInterface.<org.h2.result.ResultInterface: void reset()>();
+
+        virtualinvoke $stack57.<org.h2.table.CTE: void setRecursiveResult(org.h2.result.ResultInterface)>(resultInterface);
+
+        virtualinvoke cr_1#9.<org.h2.command.query.Query: void disableCache()>();
+
+     label08:
+        $stack30 = virtualinvoke cr_1#9.<org.h2.command.query.Query: org.h2.result.ResultInterface query(long)>(0L);
+
+        $stack24 = interfaceinvoke $stack30.<org.h2.result.ResultInterface: boolean hasNext()>();
+
+        if $stack24 != 0 goto label09;
+
+        goto label13;
+
+     label09:
+        rowCount = virtualinvoke localResult.<org.h2.result.LocalResult: long getRowCount()>();
+
+     label10:
+        $stack25 = interfaceinvoke $stack30.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack25 == false goto label11;
+
+        cr_2 = interfaceinvoke $stack30.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        virtualinvoke localResult.<org.h2.result.LocalResult: void addRow(org.h2.value.Value[])>(cr_2);
+
+        goto label10;
+
+     label11:
+        interfaceinvoke $stack30.<org.h2.result.ResultInterface: void reset()>();
+
+        virtualinvoke $stack57.<org.h2.table.CTE: void setRecursiveResult(org.h2.result.ResultInterface)>($stack30);
+
+        $stack26 = virtualinvoke localResult.<org.h2.result.LocalResult: long getRowCount()>();
+
+        $stack27 = $stack26 cmp rowCount;
+
+        if $stack27 != 0 goto label12;
+
+        goto label13;
+
+     label12:
+        goto label08;
+
+     label13:
+        virtualinvoke $stack57.<org.h2.table.CTE: void setRecursiveResult(org.h2.result.ResultInterface)>(null);
+
+        virtualinvoke localResult.<org.h2.result.LocalResult: void done()>();
+
+        $u3 = new org.h2.index.QueryExpressionCursor;
+
+        specialinvoke $u3.<org.h2.index.QueryExpressionCursor: void <init>(org.h2.index.QueryExpressionIndex,org.h2.result.ResultInterface,org.h2.result.SearchRow,org.h2.result.SearchRow)>(this, localResult, first, last);
+
+        return $u3;
+    }

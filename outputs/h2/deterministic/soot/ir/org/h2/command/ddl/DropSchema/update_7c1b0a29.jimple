@@ -1,0 +1,121 @@
+    public long update()
+    {
+        org.h2.schema.SchemaObject $stack25;
+        java.lang.String[] $stack20;
+        org.h2.message.DbException $stack23, $stack35, $stack38;
+        java.util.ArrayList all;
+        org.h2.constraint.ConstraintActionType $stack11, $stack12;
+        org.h2.schema.Schema schema;
+        org.h2.engine.Database db;
+        int size, i;
+        java.lang.String $stack7, $stack21, $stack22, $stack26, $stack34, $stack37;
+        boolean $stack10, $stack14, $stack36;
+        org.h2.engine.SessionLocal $stack8, $stack13;
+        org.h2.command.ddl.DropSchema this;
+        org.h2.engine.User $stack9;
+        java.lang.StringBuilder $stack19;
+        java.lang.Object $stack24;
+
+        this := @this: org.h2.command.ddl.DropSchema;
+
+        db = virtualinvoke this.<org.h2.command.ddl.DropSchema: org.h2.engine.Database getDatabase()>();
+
+        $stack7 = this.<org.h2.command.ddl.DropSchema: java.lang.String schemaName>;
+
+        schema = virtualinvoke db.<org.h2.engine.Database: org.h2.schema.Schema findSchema(java.lang.String)>($stack7);
+
+        if schema != null goto label1;
+
+        $stack36 = this.<org.h2.command.ddl.DropSchema: boolean ifExists>;
+
+        if $stack36 != 0 goto label7;
+
+        $stack37 = this.<org.h2.command.ddl.DropSchema: java.lang.String schemaName>;
+
+        $stack38 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90079, $stack37);
+
+        throw $stack38;
+
+     label1:
+        $stack8 = this.<org.h2.command.ddl.DropSchema: org.h2.engine.SessionLocal session>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack9.<org.h2.engine.User: void checkSchemaOwner(org.h2.schema.Schema)>(schema);
+
+        $stack10 = virtualinvoke schema.<org.h2.schema.Schema: boolean canDrop()>();
+
+        if $stack10 != 0 goto label2;
+
+        $stack34 = this.<org.h2.command.ddl.DropSchema: java.lang.String schemaName>;
+
+        $stack35 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90090, $stack34);
+
+        throw $stack35;
+
+     label2:
+        $stack12 = this.<org.h2.command.ddl.DropSchema: org.h2.constraint.ConstraintActionType dropAction>;
+
+        $stack11 = <org.h2.constraint.ConstraintActionType: org.h2.constraint.ConstraintActionType RESTRICT>;
+
+        if $stack12 != $stack11 goto label6;
+
+        $stack14 = virtualinvoke schema.<org.h2.schema.Schema: boolean isEmpty()>();
+
+        if $stack14 != 0 goto label6;
+
+        all = virtualinvoke schema.<org.h2.schema.Schema: java.util.ArrayList getAll(java.util.ArrayList)>(null);
+
+        size = virtualinvoke all.<java.util.ArrayList: int size()>();
+
+        if size <= 0 goto label6;
+
+        $stack19 = new java.lang.StringBuilder;
+
+        specialinvoke $stack19.<java.lang.StringBuilder: void <init>()>();
+
+        i = 0;
+
+     label3:
+        if i >= size goto label5;
+
+        if i <= 0 goto label4;
+
+        virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label4:
+        $stack24 = virtualinvoke all.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        $stack25 = (org.h2.schema.SchemaObject) $stack24;
+
+        $stack26 = virtualinvoke $stack25.<org.h2.schema.SchemaObject: java.lang.String getName()>();
+
+        virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack26);
+
+        i = i + 1;
+
+        goto label3;
+
+     label5:
+        $stack20 = newarray (java.lang.String)[2];
+
+        $stack21 = this.<org.h2.command.ddl.DropSchema: java.lang.String schemaName>;
+
+        $stack20[0] = $stack21;
+
+        $stack22 = virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack20[1] = $stack22;
+
+        $stack23 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90107, $stack20);
+
+        throw $stack23;
+
+     label6:
+        $stack13 = this.<org.h2.command.ddl.DropSchema: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack13, schema);
+
+     label7:
+        return 0L;
+    }

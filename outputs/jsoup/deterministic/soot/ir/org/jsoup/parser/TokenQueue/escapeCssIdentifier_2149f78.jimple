@@ -1,0 +1,114 @@
+    public static java.lang.String escapeCssIdentifier(java.lang.String)
+    {
+        int $i0, $i1, $i2;
+        java.lang.String in, $stack9;
+        boolean $stack5, $stack7, $stack11, $stack17, $stack19, $stack8;
+        org.jsoup.parser.TokenQueue $u0;
+        char firstChar, $stack16, $stack20, secondChar;
+        java.lang.StringBuilder out;
+
+        in := @parameter0: java.lang.String;
+
+        $stack5 = virtualinvoke in.<java.lang.String: boolean isEmpty()>();
+
+        if $stack5 == false goto label01;
+
+        return in;
+
+     label01:
+        out = staticinvoke <org.jsoup.internal.StringUtil: java.lang.StringBuilder borrowBuilder()>();
+
+        $u0 = new org.jsoup.parser.TokenQueue;
+
+        specialinvoke $u0.<org.jsoup.parser.TokenQueue: void <init>(java.lang.String)>(in);
+
+        firstChar = virtualinvoke $u0.<org.jsoup.parser.TokenQueue: char current()>();
+
+        $i0 = (int) firstChar;
+
+        if $i0 != 45 goto label04;
+
+        virtualinvoke $u0.<org.jsoup.parser.TokenQueue: void advance()>();
+
+        $stack17 = virtualinvoke $u0.<org.jsoup.parser.TokenQueue: boolean isEmpty()>();
+
+        if $stack17 == false goto label02;
+
+        staticinvoke <org.jsoup.parser.TokenQueue: void appendEscaped(java.lang.StringBuilder,char)>(out, 45);
+
+        goto label05;
+
+     label02:
+        virtualinvoke out.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(45);
+
+        secondChar = virtualinvoke $u0.<org.jsoup.parser.TokenQueue: char current()>();
+
+        $stack19 = staticinvoke <org.jsoup.internal.StringUtil: boolean isDigit(char)>(secondChar);
+
+        if $stack19 == false goto label03;
+
+        $stack20 = virtualinvoke $u0.<org.jsoup.parser.TokenQueue: char consume()>();
+
+        staticinvoke <org.jsoup.parser.TokenQueue: void appendEscapedCodepoint(java.lang.StringBuilder,char)>(out, $stack20);
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack7 = staticinvoke <org.jsoup.internal.StringUtil: boolean isDigit(char)>(firstChar);
+
+        if $stack7 == false goto label05;
+
+        $stack16 = virtualinvoke $u0.<org.jsoup.parser.TokenQueue: char consume()>();
+
+        staticinvoke <org.jsoup.parser.TokenQueue: void appendEscapedCodepoint(java.lang.StringBuilder,char)>(out, $stack16);
+
+     label05:
+        $stack8 = virtualinvoke $u0.<org.jsoup.parser.TokenQueue: boolean isEmpty()>();
+
+        if $stack8 != 0 goto label11;
+
+        secondChar = virtualinvoke $u0.<org.jsoup.parser.TokenQueue: char consume()>();
+
+        if secondChar != 0 goto label06;
+
+        virtualinvoke out.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(65533);
+
+        goto label10;
+
+     label06:
+        $i1 = (int) secondChar;
+
+        if $i1 <= 31 goto label07;
+
+        $i2 = (int) secondChar;
+
+        if $i2 != 127 goto label08;
+
+     label07:
+        staticinvoke <org.jsoup.parser.TokenQueue: void appendEscapedCodepoint(java.lang.StringBuilder,char)>(out, secondChar);
+
+        goto label10;
+
+     label08:
+        $stack11 = staticinvoke <org.jsoup.parser.TokenQueue: boolean isIdent(char)>(secondChar);
+
+        if $stack11 == false goto label09;
+
+        virtualinvoke out.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(secondChar);
+
+        goto label10;
+
+     label09:
+        staticinvoke <org.jsoup.parser.TokenQueue: void appendEscaped(java.lang.StringBuilder,char)>(out, secondChar);
+
+     label10:
+        goto label05;
+
+     label11:
+        virtualinvoke $u0.<org.jsoup.parser.TokenQueue: void close()>();
+
+        $stack9 = staticinvoke <org.jsoup.internal.StringUtil: java.lang.String releaseBuilder(java.lang.StringBuilder)>(out);
+
+        return $stack9;
+    }

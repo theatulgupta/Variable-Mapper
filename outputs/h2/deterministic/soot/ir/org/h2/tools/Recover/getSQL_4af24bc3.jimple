@@ -1,0 +1,150 @@
+    void getSQL(java.lang.StringBuilder, java.lang.String, org.h2.value.Value)
+    {
+        org.h2.value.lob.LobData lobData;
+        java.util.HashMap $stack15, $stack25, $stack27, $stack29, $stack36, $stack41;
+        long id, precision;
+        org.h2.value.lob.LobDataDatabase lobDataDatabase;
+        int $stack35, type;
+        java.lang.String column, columnType;
+        org.h2.value.ValueLob lob;
+        org.h2.value.Value v;
+        boolean $stack13, $stack14, $stack18, $stack19, $stack20, $stack21, $stack34, $stack39;
+        org.h2.tools.Recover this;
+        java.lang.StringBuilder builder, $stack43, $stack44, $stack45, $stack46;
+
+        this := @this: org.h2.tools.Recover;
+
+        builder := @parameter0: java.lang.StringBuilder;
+
+        column := @parameter1: java.lang.String;
+
+        v := @parameter2: org.h2.value.Value;
+
+        $stack13 = v instanceof org.h2.value.ValueLob;
+
+        if $stack13 == false goto label07;
+
+        lob = (org.h2.value.ValueLob) v;
+
+        lobData = virtualinvoke lob.<org.h2.value.ValueLob: org.h2.value.lob.LobData getLobData()>();
+
+        $stack34 = lobData instanceof org.h2.value.lob.LobDataDatabase;
+
+        if $stack34 == false goto label05;
+
+        lobDataDatabase = (org.h2.value.lob.LobDataDatabase) lobData;
+
+        type = virtualinvoke v.<org.h2.value.Value: int getValueType()>();
+
+        id = virtualinvoke lobDataDatabase.<org.h2.value.lob.LobDataDatabase: long getLobId()>();
+
+        if type != 7 goto label01;
+
+        precision = virtualinvoke lob.<org.h2.value.ValueLob: long octetLength()>();
+
+        columnType = "BLOB";
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("READ_BLOB");
+
+        goto label02;
+
+     label01:
+        precision = virtualinvoke lob.<org.h2.value.ValueLob: long charLength()>();
+
+        columnType = "CLOB";
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("READ_CLOB");
+
+     label02:
+        $stack39 = this.<org.h2.tools.Recover: boolean lobMaps>;
+
+        if $stack39 == false goto label03;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("_MAP");
+
+        goto label04;
+
+     label03:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("_DB");
+
+     label04:
+        $stack41 = this.<org.h2.tools.Recover: java.util.HashMap columnTypeMap>;
+
+        virtualinvoke $stack41.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(column, columnType);
+
+        $stack43 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(40);
+
+        $stack44 = virtualinvoke $stack43.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>(id);
+
+        $stack45 = virtualinvoke $stack44.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+        $stack46 = virtualinvoke $stack45.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>(precision);
+
+        virtualinvoke $stack46.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+        return;
+
+     label05:
+        $stack35 = virtualinvoke v.<org.h2.value.Value: int getValueType()>();
+
+        if $stack35 != 7 goto label06;
+
+        $stack36 = this.<org.h2.tools.Recover: java.util.HashMap columnTypeMap>;
+
+        virtualinvoke $stack36.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(column, "BLOB");
+
+     label06:
+        goto label12;
+
+     label07:
+        $stack14 = v instanceof org.h2.value.ValueVarbinary;
+
+        if $stack14 != 0 goto label08;
+
+        $stack18 = v instanceof org.h2.value.ValueBinary;
+
+        if $stack18 == false goto label09;
+
+     label08:
+        $stack15 = this.<org.h2.tools.Recover: java.util.HashMap columnTypeMap>;
+
+        virtualinvoke $stack15.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(column, "VARBINARY");
+
+        goto label12;
+
+     label09:
+        $stack19 = v instanceof org.h2.value.ValueJavaObject;
+
+        if $stack19 == false goto label10;
+
+        $stack29 = this.<org.h2.tools.Recover: java.util.HashMap columnTypeMap>;
+
+        virtualinvoke $stack29.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(column, "JAVA_OBJECT");
+
+        goto label12;
+
+     label10:
+        $stack20 = v instanceof org.h2.value.ValueJson;
+
+        if $stack20 == false goto label11;
+
+        $stack27 = this.<org.h2.tools.Recover: java.util.HashMap columnTypeMap>;
+
+        virtualinvoke $stack27.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(column, "JSON");
+
+        goto label12;
+
+     label11:
+        $stack21 = v instanceof org.h2.value.ValueInteger;
+
+        if $stack21 == false goto label12;
+
+        $stack25 = this.<org.h2.tools.Recover: java.util.HashMap columnTypeMap>;
+
+        virtualinvoke $stack25.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(column, "INTEGER");
+
+     label12:
+        virtualinvoke v.<org.h2.value.Value: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>(builder, 4);
+
+        return;
+    }

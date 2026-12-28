@@ -1,0 +1,151 @@
+    public void add(org.h2.engine.SessionLocal, org.h2.result.Row)
+    {
+        org.h2.mvstore.tx.TransactionMap map;
+        org.h2.message.DbException $stack24, $stack26, $stack36, $stack39;
+        org.h2.mvstore.db.MVTable $stack38;
+        org.h2.result.Row row;
+        org.h2.mvstore.rtree.Spatial k;
+        boolean $stack8, $stack17, $stack19, $stack29, $stack33, $stack15;
+        org.h2.mvstore.db.MVSpatialIndex$SpatialKeyIterator $stack14, $stack28;
+        org.h2.mvstore.db.SpatialKey key;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNull $stack10;
+        org.h2.mvstore.rtree.MVRTreeMap $stack13, $stack27;
+        org.h2.mvstore.db.MVSpatialIndex this;
+        int $stack9, $stack12;
+        java.lang.String $stack23, $stack25, $stack35;
+        org.h2.table.Table $stack22;
+        org.h2.mvstore.MVStoreException $stack37;
+        org.h2.mvstore.rtree.MVRTreeMap$RTreeCursor cursor;
+        java.lang.Object $stack16, $stack21, $stack32;
+
+        this := @this: org.h2.mvstore.db.MVSpatialIndex;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        row := @parameter1: org.h2.result.Row;
+
+        map = virtualinvoke this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.mvstore.tx.TransactionMap getMap(org.h2.engine.SessionLocal)>(session);
+
+        key = virtualinvoke this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.mvstore.db.SpatialKey getKey(org.h2.result.SearchRow)>(row);
+
+        $stack8 = virtualinvoke key.<org.h2.mvstore.db.SpatialKey: boolean isNull()>();
+
+        if $stack8 == false goto label01;
+
+        return;
+
+     label01:
+        $stack9 = this.<org.h2.mvstore.db.MVSpatialIndex: int uniqueColumnColumn>;
+
+        if $stack9 <= 0 goto label04;
+
+        $stack27 = this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.mvstore.rtree.MVRTreeMap spatialMap>;
+
+        cursor = virtualinvoke $stack27.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.MVRTreeMap$RTreeCursor findContainedKeys(org.h2.mvstore.rtree.Spatial)>(key);
+
+        $stack28 = new org.h2.mvstore.db.MVSpatialIndex$SpatialKeyIterator;
+
+        specialinvoke $stack28.<org.h2.mvstore.db.MVSpatialIndex$SpatialKeyIterator: void <init>(org.h2.mvstore.tx.TransactionMap,java.util.Iterator,boolean)>(map, cursor, 0);
+
+     label02:
+        $stack29 = interfaceinvoke $stack28.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack29 == false goto label04;
+
+        $stack32 = interfaceinvoke $stack28.<java.util.Iterator: java.lang.Object next()>();
+
+        k = (org.h2.mvstore.rtree.Spatial) $stack32;
+
+        $stack33 = interfaceinvoke k.<org.h2.mvstore.rtree.Spatial: boolean equalsIgnoringId(org.h2.mvstore.rtree.Spatial)>(key);
+
+        if $stack33 == false goto label03;
+
+        $stack35 = virtualinvoke key.<org.h2.mvstore.db.SpatialKey: java.lang.String toString()>();
+
+        $stack36 = virtualinvoke this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.message.DbException getDuplicateKeyException(java.lang.String)>($stack35);
+
+        throw $stack36;
+
+     label03:
+        goto label02;
+
+     label04:
+        $stack10 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        virtualinvoke map.<org.h2.mvstore.tx.TransactionMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(key, $stack10);
+
+     label05:
+        goto label07;
+
+     label06:
+        $stack37 := @caughtexception;
+
+        $stack38 = this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.mvstore.db.MVTable mvTable>;
+
+        $stack39 = virtualinvoke $stack38.<org.h2.mvstore.db.MVTable: org.h2.message.DbException convertException(org.h2.mvstore.MVStoreException)>($stack37);
+
+        throw $stack39;
+
+     label07:
+        $stack12 = this.<org.h2.mvstore.db.MVSpatialIndex: int uniqueColumnColumn>;
+
+        if $stack12 <= 0 goto label12;
+
+        $stack13 = this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.mvstore.rtree.MVRTreeMap spatialMap>;
+
+        cursor = virtualinvoke $stack13.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.MVRTreeMap$RTreeCursor findContainedKeys(org.h2.mvstore.rtree.Spatial)>(key);
+
+        $stack14 = new org.h2.mvstore.db.MVSpatialIndex$SpatialKeyIterator;
+
+        specialinvoke $stack14.<org.h2.mvstore.db.MVSpatialIndex$SpatialKeyIterator: void <init>(org.h2.mvstore.tx.TransactionMap,java.util.Iterator,boolean)>(map, cursor, 1);
+
+     label08:
+        $stack15 = interfaceinvoke $stack14.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label12;
+
+        $stack16 = interfaceinvoke $stack14.<java.util.Iterator: java.lang.Object next()>();
+
+        k = (org.h2.mvstore.rtree.Spatial) $stack16;
+
+        $stack17 = interfaceinvoke k.<org.h2.mvstore.rtree.Spatial: boolean equalsIgnoringId(org.h2.mvstore.rtree.Spatial)>(key);
+
+        if $stack17 == false goto label11;
+
+        $stack19 = virtualinvoke map.<org.h2.mvstore.tx.TransactionMap: boolean isSameTransaction(java.lang.Object)>(k);
+
+        if $stack19 == false goto label09;
+
+        goto label08;
+
+     label09:
+        virtualinvoke map.<org.h2.mvstore.tx.TransactionMap: java.lang.Object remove(java.lang.Object)>(key);
+
+        $stack21 = virtualinvoke map.<org.h2.mvstore.tx.TransactionMap: java.lang.Object getImmediate(java.lang.Object)>(k);
+
+        if $stack21 == null goto label10;
+
+        $stack25 = virtualinvoke k.<java.lang.Object: java.lang.String toString()>();
+
+        $stack26 = virtualinvoke this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.message.DbException getDuplicateKeyException(java.lang.String)>($stack25);
+
+        throw $stack26;
+
+     label10:
+        $stack22 = this.<org.h2.mvstore.db.MVSpatialIndex: org.h2.table.Table table>;
+
+        $stack23 = virtualinvoke $stack22.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90131, $stack23);
+
+        throw $stack24;
+
+     label11:
+        goto label08;
+
+     label12:
+        return;
+
+        catch org.h2.mvstore.MVStoreException from label04 to label05 with label06;
+    }

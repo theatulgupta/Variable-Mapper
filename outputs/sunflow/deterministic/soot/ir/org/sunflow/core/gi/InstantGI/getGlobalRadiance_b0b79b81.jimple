@@ -1,0 +1,104 @@
+    public org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.math.Point3 p, $stack28;
+        org.sunflow.core.gi.InstantGI$PointLight[] l8;
+        org.sunflow.core.gi.InstantGI this;
+        org.sunflow.image.Color $stack19, $stack21, pow, $stack20;
+        byte $stack25, $stack29;
+        int $stack13, set, l9, l10, $i0, $i1;
+        org.sunflow.core.gi.InstantGI$PointLight vpl;
+        double $stack14, $stack15, $stack16;
+        org.sunflow.core.gi.InstantGI$PointLight[][] $stack17;
+        org.sunflow.math.Vector3 n, $stack23;
+        float $stack18, $stack22, $stack24, d, maxAvgPow, minDist;
+
+        this := @this: org.sunflow.core.gi.InstantGI;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        p = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        n = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        $stack15 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(0, 1, 1);
+
+        $stack13 = this.<org.sunflow.core.gi.InstantGI: int numSets>;
+
+        $stack14 = (double) $stack13;
+
+        $stack16 = $stack15 * $stack14;
+
+        set = (int) $stack16;
+
+        maxAvgPow = 0.0F;
+
+        minDist = 1.0F;
+
+        pow = null;
+
+        $stack17 = this.<org.sunflow.core.gi.InstantGI: org.sunflow.core.gi.InstantGI$PointLight[][] virtualLights>;
+
+        l8 = $stack17[set];
+
+        l9 = lengthof l8;
+
+        l10 = 0;
+
+     label1:
+        if l10 >= l9 goto label3;
+
+        vpl = l8[l10];
+
+        $stack21 = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.image.Color power>;
+
+        $stack22 = virtualinvoke $stack21.<org.sunflow.image.Color: float getAverage()>();
+
+        maxAvgPow = staticinvoke <java.lang.Math: float max(float,float)>(maxAvgPow, $stack22);
+
+        $stack23 = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.math.Vector3 n>;
+
+        $stack24 = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>(n, $stack23);
+
+        $stack25 = $stack24 cmpl 0.9F;
+
+        $i0 = (int) $stack25;
+
+        if $i0 <= 0 goto label2;
+
+        $stack28 = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.math.Point3 p>;
+
+        d = virtualinvoke $stack28.<org.sunflow.math.Point3: float distanceToSquared(org.sunflow.math.Point3)>(p);
+
+        $stack29 = d cmpg minDist;
+
+        $i1 = (int) $stack29;
+
+        if $i1 >= 0 goto label2;
+
+        pow = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.image.Color power>;
+
+        minDist = d;
+
+     label2:
+        l10 = l10 + 1;
+
+        goto label1;
+
+     label3:
+        if pow != null goto label4;
+
+        $stack20 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        goto label5;
+
+     label4:
+        $stack19 = virtualinvoke pow.<org.sunflow.image.Color: org.sunflow.image.Color copy()>();
+
+        $stack18 = 1.0F / maxAvgPow;
+
+        $stack20 = virtualinvoke $stack19.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack18);
+
+     label5:
+        return $stack20;
+    }

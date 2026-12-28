@@ -1,0 +1,145 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci5 = 5
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[4@L264] invokespecial this.<init>()
+%v11 = new java.util.concurrent.locks.ReentrantLock
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[6@L168] invokespecial %v11.<init>(%ci1)
+this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock> = %v11
+%v13 = new java.util.concurrent.atomic.AtomicBoolean
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[9@L174] invokespecial %v13.<init>()
+this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicBoolean storeOperationInProgress> = %v13
+%c14 = 0L
+this.<org.h2.mvstore.MVStore: long updateCounter> = %c14
+%c15 = 0L
+this.<org.h2.mvstore.MVStore: long updateAttemptCounter> = %c15
+%v16 = new java.util.concurrent.ConcurrentHashMap
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[16@L195] invokespecial %v16.<init>()
+this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps> = %v16
+%v17 = new java.util.concurrent.atomic.AtomicInteger
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[19@L197] invokespecial %v17.<init>()
+this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicInteger lastMapId> = %v17
+this.<org.h2.mvstore.MVStore: int versionsToKeep> = %ci5
+%v19 = new java.util.concurrent.atomic.AtomicLong
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[23@L218] invokespecial %v19.<init>()
+this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicLong oldestVersionToKeep> = %v19
+%v20 = new java.util.LinkedList
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[26@L224] invokespecial %v20.<init>()
+this.<org.h2.mvstore.MVStore: java.util.Deque versions> = %v20
+%v21 = new org.h2.mvstore.MVStore$TxCounter
+%v22 = this.<org.h2.mvstore.MVStore: long currentVersion>
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[30@L229] invokespecial %v21.<init>(%v22)
+this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter currentTxCounter> = %v21
+%v23 = new java.util.concurrent.atomic.AtomicReference
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[33@L243] invokespecial %v23.<init>()
+this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicReference panicException> = %v23
+%c25 = "compress"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[36@L265] %v26 = invokestatic org.h2.mvstore.DataUtils.getConfigParam(config, %c25, %ci0)
+this.<org.h2.mvstore.MVStore: int compressionLevel> = %v26
+%c27 = "fileName"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[39@L266] %v28 = invokeinterface config.get(%c27)
+fileName = (java.lang.String) %v28
+%c30 = "fileStore"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[42@L267] %v31 = invokeinterface config.get(%c30)
+fileStore = (org.h2.mvstore.FileStore) %v31
+fileStoreShallBeOpen = %ci0
+if (fileStore != $null) goto 53
+if (fileName == $null) goto 51
+%v33 = new org.h2.mvstore.SingleFileStore
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[48@L271] invokespecial %v33.<init>(config)
+fileStore = %v33
+fileStoreShallBeOpen = %ci1
+this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed> = %ci1
+goto 68
+if (fileName == $null) goto 58
+%v34 = new java.lang.IllegalArgumentException
+%c35 = "fileName && fileStore"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[56@L277] invokespecial %v34.<init>(%c35)
+throw %v34
+%c36 = "fileStoreIsAdopted"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[59@L279] %v37 = invokeinterface config.get(%c36)
+fileStoreIsAdopted = (java.lang.Boolean) %v37
+if (fileStoreIsAdopted == $null) goto 66
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[62@L280] %v39 = invokevirtual fileStoreIsAdopted.booleanValue()
+if (%v39 == %ci0) goto 66
+%v40 = %ci1
+goto 67
+%v40 = %ci0
+this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed> = %v40
+this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore> = fileStore
+%c42 = "keysPerPage"
+%c41 = 48
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[71@L283] %v43 = invokestatic org.h2.mvstore.DataUtils.getConfigParam(config, %c42, %c41)
+this.<org.h2.mvstore.MVStore: int keysPerPage> = %v43
+%c44 = "backgroundExceptionHandler"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[74@L285] %v45 = invokeinterface config.get(%c44)
+%v46 = (java.lang.Thread$UncaughtExceptionHandler) %v45
+this.<org.h2.mvstore.MVStore: java.lang.Thread$UncaughtExceptionHandler backgroundExceptionHandler> = %v46
+%v47 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[78@L286] invokevirtual %v47.lock()
+if (fileStore == $null) goto 134
+%c50 = 19
+%c48 = 64
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[82@L290] %v49 = invokestatic org.h2.util.Utils.scaleForAvailableMemory(%c48)
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[83@L290] %v51 = invokestatic java.lang.Math.min(%c50, %v49)
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[84@L290] %v53 = invokestatic java.lang.Math.max(%ci1, %v51)
+%c52 = 1024
+kb = %v53 * %c52
+%c55 = "autoCommitBufferSize"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[88@L291] kb#1 = invokestatic org.h2.mvstore.DataUtils.getConfigParam(config, %c55, kb)
+%c57 = 102400
+if (kb#1 > %c57) goto 93
+%v58 = %ci1
+goto 94
+%v58 = %ci0
+%c64 = "autoCommitBufferSize {0} KB is too large, maximum is {1} KB"
+%v60 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[96@L294] %v61 = invokestatic java.lang.Integer.valueOf(kb#1)
+%v60[%ci0] = %v61
+%c62 = 102400
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[99@L294] %v63 = invokestatic java.lang.Integer.valueOf(%c62)
+%v60[%ci1] = %v63
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[101@L292] invokestatic org.h2.mvstore.DataUtils.checkArgument(%v58, %c64, %v60)
+%c65 = 1024
+%v66 = kb#1 * %c65
+this.<org.h2.mvstore.MVStore: int autoCommitMemory> = %v66
+%c67 = "encryptionKey"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[106@L296] %v68 = invokeinterface config.remove(%c67)
+encryptionKey = (char[]) %v68
+metaMap = null
+if (fileStoreShallBeOpen == %ci0) goto 113
+%c70 = "readOnly"
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[111@L300] readOnly = invokeinterface config.containsKey(%c70)
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[112@L301] invokevirtual fileStore.open(fileName, readOnly, encryptionKey)
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[113@L303] invokevirtual fileStore.bind(this)
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[114@L304] metaMap = invokevirtual fileStore.start()
+if (encryptionKey == $null) goto 127
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[116@L309] invokestatic java.util.Arrays.fill(encryptionKey, %ci0)
+goto 127
+catch e
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[119@L306] invokevirtual this.panic(e)
+if (encryptionKey == $null) goto 127
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[121@L309] invokestatic java.util.Arrays.fill(encryptionKey, %ci0)
+goto 127
+catch %v76
+if (encryptionKey == $null) goto 126
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[125@L309] invokestatic java.util.Arrays.fill(encryptionKey, %ci0)
+throw %v76
+this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta> = metaMap
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[128@L314] invokevirtual this.scrubMetaMap()
+%c74 = "autoCommitDelay"
+%c73 = 1000
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[131@L318] delay = invokestatic org.h2.mvstore.DataUtils.getConfigParam(config, %c74, %c73)
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[132@L319] invokevirtual this.setAutoCommitDelay(delay)
+goto 137
+this.<org.h2.mvstore.MVStore: int autoCommitMemory> = %ci0
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[135@L322] %v77 = invokevirtual this.openMetaMap()
+this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta> = %v77
+%v78 = this.<org.h2.mvstore.MVStore: long currentVersion>
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[138@L324] invokevirtual this.onVersionChange(%v78)
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[139@L326] invokevirtual this.unlockAndCheckPanicCondition()
+goto 144
+catch %v79
+<org.h2.mvstore.MVStore: void <init>(java.util.Map)>[142@L326] invokevirtual this.unlockAndCheckPanicCondition()
+throw %v79
+return

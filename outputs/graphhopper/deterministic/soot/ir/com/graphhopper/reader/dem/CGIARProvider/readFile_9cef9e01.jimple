@@ -1,0 +1,103 @@
+    java.awt.image.Raster readFile(java.io.File, java.lang.String)
+    {
+        java.lang.Throwable $stack25;
+        java.util.zip.ZipInputStream $u1;
+        java.awt.image.Raster $stack22;
+        org.apache.xmlgraphics.image.codec.tiff.TIFFImageDecoder $u3;
+        java.lang.String tifName, $stack15, $stack29;
+        java.util.zip.ZipEntry entry;
+        boolean $stack16;
+        com.graphhopper.reader.dem.CGIARProvider this;
+        java.io.FileInputStream $u0;
+        java.lang.RuntimeException $u4;
+        java.io.File file;
+        java.lang.Exception $stack27;
+        org.apache.xmlgraphics.image.codec.util.SeekableStream $stack19, ss;
+        java.io.Closeable $r0, $r1;
+        org.apache.xmlgraphics.image.codec.tiff.TIFFDecodeParam $u2;
+
+        this := @this: com.graphhopper.reader.dem.CGIARProvider;
+
+        file := @parameter0: java.io.File;
+
+        tifName := @parameter1: java.lang.String;
+
+        ss = null;
+
+     label1:
+        $u0 = new java.io.FileInputStream;
+
+        specialinvoke $u0.<java.io.FileInputStream: void <init>(java.io.File)>(file);
+
+        $u1 = new java.util.zip.ZipInputStream;
+
+        specialinvoke $u1.<java.util.zip.ZipInputStream: void <init>(java.io.InputStream)>($u0);
+
+        entry = virtualinvoke $u1.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+     label2:
+        if entry == null goto label3;
+
+        $stack15 = virtualinvoke entry.<java.util.zip.ZipEntry: java.lang.String getName()>();
+
+        $stack16 = virtualinvoke $stack15.<java.lang.String: boolean equals(java.lang.Object)>(tifName);
+
+        if $stack16 != 0 goto label3;
+
+        entry = virtualinvoke $u1.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+        goto label2;
+
+     label3:
+        $stack19 = staticinvoke <org.apache.xmlgraphics.image.codec.util.SeekableStream: org.apache.xmlgraphics.image.codec.util.SeekableStream wrapInputStream(java.io.InputStream,boolean)>($u1, 1);
+
+        ss = $stack19;
+
+        $u3 = new org.apache.xmlgraphics.image.codec.tiff.TIFFImageDecoder;
+
+        $u2 = new org.apache.xmlgraphics.image.codec.tiff.TIFFDecodeParam;
+
+        specialinvoke $u2.<org.apache.xmlgraphics.image.codec.tiff.TIFFDecodeParam: void <init>()>();
+
+        specialinvoke $u3.<org.apache.xmlgraphics.image.codec.tiff.TIFFImageDecoder: void <init>(org.apache.xmlgraphics.image.codec.util.SeekableStream,org.apache.xmlgraphics.image.codec.tiff.TIFFDecodeParam)>($stack19, $u2);
+
+        $stack22 = virtualinvoke $u3.<org.apache.xmlgraphics.image.codec.tiff.TIFFImageDecoder: java.awt.image.Raster decodeAsRaster()>();
+
+     label4:
+        if $stack19 == null goto label5;
+
+        $r0 = (java.io.Closeable) $stack19;
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($r0);
+
+     label5:
+        return $stack22;
+
+     label6:
+        $stack27 := @caughtexception;
+
+        $u4 = new java.lang.RuntimeException;
+
+        $stack29 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(tifName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Can\'t decode \u0001");
+
+        specialinvoke $u4.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack29, $stack27);
+
+        throw $u4;
+
+     label7:
+        $stack25 := @caughtexception;
+
+     label8:
+        if ss == null goto label9;
+
+        $r1 = (java.io.Closeable) ss;
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($r1);
+
+     label9:
+        throw $stack25;
+
+        catch java.lang.Exception from label1 to label4 with label6;
+        catch java.lang.Throwable from label1 to label4 with label7;
+        catch java.lang.Throwable from label6 to label8 with label7;
+    }

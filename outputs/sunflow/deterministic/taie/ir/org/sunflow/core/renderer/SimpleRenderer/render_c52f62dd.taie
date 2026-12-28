@@ -1,0 +1,62 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+this.<org.sunflow.core.renderer.SimpleRenderer: org.sunflow.core.Display display> = display
+%v8 = this.<org.sunflow.core.renderer.SimpleRenderer: int imageWidth>
+%v10 = this.<org.sunflow.core.renderer.SimpleRenderer: int imageHeight>
+%c9 = 32
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[7@L33] invokeinterface display.imageBegin(%v8, %v10, %c9)
+this.<org.sunflow.core.renderer.SimpleRenderer: int bucketCounter> = %ci0
+timer = new org.sunflow.system.Timer
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[10@L37] invokespecial timer.<init>()
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[11@L38] invokevirtual timer.start()
+%v13 = this.<org.sunflow.core.renderer.SimpleRenderer: org.sunflow.core.Scene scene>
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[13@L39] %v14 = invokevirtual %v13.getThreads()
+renderThreads = newarray org.sunflow.core.renderer.SimpleRenderer$BucketThread[%v14]
+i = %ci0
+%v16 = renderThreads.length
+if (i >= %v16) goto 25
+%v17 = new org.sunflow.core.renderer.SimpleRenderer$BucketThread
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[19@L41] invokespecial %v17.<init>(this, $null)
+renderThreads[i] = %v17
+%v19 = renderThreads[i]
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[22@L42] invokevirtual %v19.start()
+i = i + %ci1
+goto 16
+i#1 = %ci0
+%v21 = renderThreads.length
+if (i#1 >= %v21) goto 53
+%v22 = renderThreads[i#1]
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[29@L46] invokevirtual %v22.join()
+%v23 = renderThreads[i#1]
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[31@L50] invokevirtual %v23.updateStats()
+goto 51
+catch %v24
+%v26 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>
+%c32 = "Bucket processing thread %d of %d was interrupted"
+%v27 = newarray java.lang.Object[%ci2]
+%v28 = i#1 + %ci1
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[38@L48] %v29 = invokestatic java.lang.Integer.valueOf(%v28)
+%v27[%ci0] = %v29
+%v30 = renderThreads.length
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[41@L48] %v31 = invokestatic java.lang.Integer.valueOf(%v30)
+%v27[%ci1] = %v31
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[43@L48] invokestatic org.sunflow.system.UI.printError(%v26, %c32, %v27)
+%v33 = renderThreads[i#1]
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[45@L50] invokevirtual %v33.updateStats()
+goto 51
+catch %v34
+%v35 = renderThreads[i#1]
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[49@L50] invokevirtual %v35.updateStats()
+throw %v34
+i#1 = i#1 + %ci1
+goto 26
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[53@L53] invokevirtual timer.end()
+%v36 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>
+%c39 = "Render time: %s"
+%v37 = newarray java.lang.Object[%ci1]
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[57@L54] %v38 = invokevirtual timer.toString()
+%v37[%ci0] = %v38
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[59@L54] invokestatic org.sunflow.system.UI.printInfo(%v36, %c39, %v37)
+<org.sunflow.core.renderer.SimpleRenderer: void render(org.sunflow.core.Display)>[60@L55] invokeinterface display.imageEnd()
+return

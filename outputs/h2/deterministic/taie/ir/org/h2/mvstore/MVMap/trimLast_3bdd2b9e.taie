@@ -1,0 +1,53 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%v6 = this.<org.h2.mvstore.MVMap: boolean singleWriter>
+if (%v6 == %ci0) goto 50
+<org.h2.mvstore.MVMap: void trimLast()>[5@L1395] rootReference = invokevirtual this.getRoot()
+<org.h2.mvstore.MVMap: void trimLast()>[6@L1396] appendCounter = invokevirtual rootReference.getAppendCounter()
+if (appendCounter != %ci0) goto 10
+%v9 = %ci1
+goto 11
+%v9 = %ci0
+useRegularRemove = %v9
+if (useRegularRemove != %ci0) goto 27
+<org.h2.mvstore.MVMap: void trimLast()>[13@L1399] rootReference = invokevirtual this.lockRoot(rootReference, %ci1)
+<org.h2.mvstore.MVMap: void trimLast()>[14@L1401] appendCounter = invokevirtual rootReference.getAppendCounter()
+if (appendCounter != %ci0) goto 18
+%v10 = %ci1
+goto 19
+%v10 = %ci0
+useRegularRemove = %v10
+if (useRegularRemove != %ci0) goto 22
+appendCounter = appendCounter + %ci-1
+<org.h2.mvstore.MVMap: void trimLast()>[22@L1407] invokevirtual this.unlockRoot(appendCounter)
+goto 27
+catch %v12
+<org.h2.mvstore.MVMap: void trimLast()>[25@L1407] invokevirtual this.unlockRoot(appendCounter)
+throw %v12
+if (useRegularRemove == %ci0) goto 49
+%v14 = rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>
+<org.h2.mvstore.MVMap: void trimLast()>[29@L1411] %v15 = invokevirtual %v14.getAppendCursorPos($null)
+lastLeaf = %v15.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>
+%v17 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v17 != %ci0) goto 38
+<org.h2.mvstore.MVMap: void trimLast()>[33@L1412] %v18 = invokevirtual lastLeaf.isLeaf()
+if (%v18 != %ci0) goto 38
+%v19 = new java.lang.AssertionError
+<org.h2.mvstore.MVMap: void trimLast()>[36@L1412] invokespecial %v19.<init>()
+throw %v19
+%v20 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v20 != %ci0) goto 45
+<org.h2.mvstore.MVMap: void trimLast()>[40@L1413] %v21 = invokevirtual lastLeaf.getKeyCount()
+if (%v21 > %ci0) goto 45
+%v22 = new java.lang.AssertionError
+<org.h2.mvstore.MVMap: void trimLast()>[43@L1413] invokespecial %v22.<init>()
+throw %v22
+<org.h2.mvstore.MVMap: void trimLast()>[45@L1414] %v23 = invokevirtual lastLeaf.getKeyCount()
+%v24 = %v23 - %ci1
+<org.h2.mvstore.MVMap: void trimLast()>[47@L1414] key = invokevirtual lastLeaf.getKey(%v24)
+<org.h2.mvstore.MVMap: void trimLast()>[48@L1415] invokevirtual this.remove(key)
+goto 52
+<org.h2.mvstore.MVMap: void trimLast()>[50@L1418] %v26 = invokevirtual this.lastKey()
+<org.h2.mvstore.MVMap: void trimLast()>[51@L1418] invokevirtual this.remove(%v26)
+return

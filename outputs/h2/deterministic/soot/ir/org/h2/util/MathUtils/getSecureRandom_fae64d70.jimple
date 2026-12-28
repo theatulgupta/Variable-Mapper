@@ -1,0 +1,113 @@
+    private static synchronized java.security.SecureRandom getSecureRandom()
+    {
+        java.lang.Throwable $stack18;
+        byte[] e;
+        java.lang.Runnable runnable;
+        java.lang.Exception $stack14;
+        java.security.SecureRandom $stack5, $stack6, $stack9, $stack10, $stack11, $stack13, $stack15;
+        java.lang.InterruptedException $stack20;
+        java.lang.Thread $stack7;
+        java.lang.SecurityException $stack16;
+        boolean $stack8;
+
+        $stack5 = <org.h2.util.MathUtils: java.security.SecureRandom secureRandom>;
+
+        if $stack5 == null goto label01;
+
+        $stack13 = <org.h2.util.MathUtils: java.security.SecureRandom secureRandom>;
+
+        return $stack13;
+
+     label01:
+        $stack6 = staticinvoke <java.security.SecureRandom: java.security.SecureRandom getInstance(java.lang.String)>("SHA1PRNG");
+
+        <org.h2.util.MathUtils: java.security.SecureRandom secureRandom> = $stack6;
+
+        runnable = staticinvoke <org.h2.util.MathUtils$lambda_getSecureRandom_0__112: java.lang.Runnable bootstrap$()>();
+
+     label02:
+        $stack7 = new java.lang.Thread;
+
+        specialinvoke $stack7.<java.lang.Thread: void <init>(java.lang.Runnable,java.lang.String)>(runnable, "Generate Seed");
+
+        virtualinvoke $stack7.<java.lang.Thread: void setDaemon(boolean)>(1);
+
+        virtualinvoke $stack7.<java.lang.Thread: void start()>();
+
+        staticinvoke <java.lang.Thread: void yield()>();
+
+     label03:
+        virtualinvoke $stack7.<java.lang.Thread: void join(long)>(400L);
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack20 := @caughtexception;
+
+        staticinvoke <org.h2.util.MathUtils: void warn(java.lang.String,java.lang.Throwable)>("InterruptedException", $stack20);
+
+     label06:
+        $stack8 = <org.h2.util.MathUtils: boolean seeded>;
+
+        if $stack8 != 0 goto label11;
+
+        e = staticinvoke <org.h2.util.MathUtils: byte[] generateAlternativeSeed()>();
+
+        $stack10 = <org.h2.util.MathUtils: java.security.SecureRandom secureRandom>;
+
+        entermonitor $stack10;
+
+     label07:
+        $stack11 = <org.h2.util.MathUtils: java.security.SecureRandom secureRandom>;
+
+        virtualinvoke $stack11.<java.security.SecureRandom: void setSeed(byte[])>(e);
+
+        exitmonitor $stack10;
+
+     label08:
+        goto label11;
+
+     label09:
+        $stack18 := @caughtexception;
+
+        exitmonitor $stack10;
+
+     label10:
+        throw $stack18;
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack16 := @caughtexception;
+
+        interfaceinvoke runnable.<java.lang.Runnable: void run()>();
+
+        staticinvoke <org.h2.util.MathUtils: byte[] generateAlternativeSeed()>();
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack14 := @caughtexception;
+
+        staticinvoke <org.h2.util.MathUtils: void warn(java.lang.String,java.lang.Throwable)>("SecureRandom", $stack14);
+
+        $stack15 = new java.security.SecureRandom;
+
+        specialinvoke $stack15.<java.security.SecureRandom: void <init>()>();
+
+        <org.h2.util.MathUtils: java.security.SecureRandom secureRandom> = $stack15;
+
+     label15:
+        $stack9 = <org.h2.util.MathUtils: java.security.SecureRandom secureRandom>;
+
+        return $stack9;
+
+        catch java.lang.InterruptedException from label03 to label04 with label05;
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+        catch java.lang.SecurityException from label02 to label11 with label12;
+        catch java.lang.Exception from label01 to label13 with label14;
+    }

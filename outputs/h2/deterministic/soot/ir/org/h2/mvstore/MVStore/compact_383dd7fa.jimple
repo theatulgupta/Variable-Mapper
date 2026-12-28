@@ -1,0 +1,150 @@
+    private static void compact(org.h2.mvstore.MVStore, org.h2.mvstore.MVStore)
+    {
+        java.lang.Integer $stack18;
+        org.h2.mvstore.MVMap sourceMeta, targetMeta;
+        boolean reuseSpace, $stack21, $stack36, $stack37;
+        java.lang.Runtime $stack14;
+        java.util.Set $stack20, $stack22;
+        java.util.stream.Stream $stack24, $stack26;
+        java.lang.Throwable $stack42;
+        java.lang.Object[] $stack27;
+        long $stack12;
+        java.util.concurrent.CompletableFuture $stack29;
+        java.util.function.Function $stack23;
+        org.h2.mvstore.MVStore target, source;
+        java.util.concurrent.CompletableFuture[] $stack28;
+        int $stack13, autoCommitDelay, $stack15, $stack16, $stack17, poolSize;
+        java.lang.String key, $stack39;
+        java.util.concurrent.ExecutorService pool;
+        java.util.function.IntFunction $stack25;
+        java.util.Map$Entry m;
+        java.util.Iterator l8;
+        java.lang.Object $stack34, $stack35, $stack38;
+
+        source := @parameter0: org.h2.mvstore.MVStore;
+
+        target := @parameter1: org.h2.mvstore.MVStore;
+
+        $stack12 = virtualinvoke source.<org.h2.mvstore.MVStore: long getCurrentVersion()>();
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: void setCurrentVersion(long)>($stack12);
+
+        $stack13 = virtualinvoke source.<org.h2.mvstore.MVStore: int getLastMapId()>();
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: void adjustLastMapId(int)>($stack13);
+
+        autoCommitDelay = virtualinvoke target.<org.h2.mvstore.MVStore: int getAutoCommitDelay()>();
+
+        reuseSpace = virtualinvoke target.<org.h2.mvstore.MVStore: boolean isSpaceReused()>();
+
+        $stack14 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        $stack15 = virtualinvoke $stack14.<java.lang.Runtime: int availableProcessors()>();
+
+        $stack16 = $stack15 / 4;
+
+        $stack17 = staticinvoke <java.lang.Math: int max(int,int)>(1, $stack16);
+
+        $stack18 = staticinvoke <java.lang.Integer: java.lang.Integer getInteger(java.lang.String,int)>("h2.compactThreads", $stack17);
+
+        poolSize = virtualinvoke $stack18.<java.lang.Integer: int intValue()>();
+
+        pool = staticinvoke <java.util.concurrent.Executors: java.util.concurrent.ExecutorService newFixedThreadPool(int)>(poolSize);
+
+     label01:
+        virtualinvoke target.<org.h2.mvstore.MVStore: boolean setReuseSpace(boolean)>(0);
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: void setAutoCommitDelay(int)>(0);
+
+        sourceMeta = virtualinvoke source.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap getMetaMap()>();
+
+        targetMeta = virtualinvoke target.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap getMetaMap()>();
+
+        $stack20 = virtualinvoke sourceMeta.<org.h2.mvstore.MVMap: java.util.Set entrySet()>();
+
+        l8 = interfaceinvoke $stack20.<java.util.Set: java.util.Iterator iterator()>();
+
+     label02:
+        $stack21 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label06;
+
+        $stack34 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        m = (java.util.Map$Entry) $stack34;
+
+        $stack35 = interfaceinvoke m.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        key = (java.lang.String) $stack35;
+
+        $stack36 = virtualinvoke key.<java.lang.String: boolean startsWith(java.lang.String)>("map.");
+
+        if $stack36 == false goto label03;
+
+        goto label05;
+
+     label03:
+        $stack37 = virtualinvoke key.<java.lang.String: boolean startsWith(java.lang.String)>("name.");
+
+        if $stack37 == false goto label04;
+
+        goto label05;
+
+     label04:
+        $stack38 = interfaceinvoke m.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack39 = (java.lang.String) $stack38;
+
+        virtualinvoke targetMeta.<org.h2.mvstore.MVMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(key, $stack39);
+
+     label05:
+        goto label02;
+
+     label06:
+        $stack22 = virtualinvoke source.<org.h2.mvstore.MVStore: java.util.Set getMapNames()>();
+
+        $stack24 = interfaceinvoke $stack22.<java.util.Set: java.util.stream.Stream stream()>();
+
+        $stack23 = staticinvoke <org.h2.mvstore.MVStore$lambda_compact_1__439: java.util.function.Function bootstrap$(org.h2.mvstore.MVStore,org.h2.mvstore.MVStore,org.h2.mvstore.MVMap,org.h2.mvstore.MVMap,java.util.concurrent.ExecutorService)>(source, target, targetMeta, sourceMeta, pool);
+
+        $stack26 = interfaceinvoke $stack24.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack23);
+
+        $stack25 = staticinvoke <org.h2.mvstore.MVStore$lambda_compact_2__440: java.util.function.IntFunction bootstrap$()>();
+
+        $stack27 = interfaceinvoke $stack26.<java.util.stream.Stream: java.lang.Object[] toArray(java.util.function.IntFunction)>($stack25);
+
+        $stack28 = (java.util.concurrent.CompletableFuture[]) $stack27;
+
+        $stack29 = staticinvoke <java.util.concurrent.CompletableFuture: java.util.concurrent.CompletableFuture allOf(java.util.concurrent.CompletableFuture[])>($stack28);
+
+        virtualinvoke $stack29.<java.util.concurrent.CompletableFuture: java.lang.Object join()>();
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: long commit()>();
+
+     label07:
+        interfaceinvoke pool.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: void setAutoCommitDelay(int)>(autoCommitDelay);
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: boolean setReuseSpace(boolean)>(reuseSpace);
+
+        goto label10;
+
+     label08:
+        $stack42 := @caughtexception;
+
+     label09:
+        interfaceinvoke pool.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: void setAutoCommitDelay(int)>(autoCommitDelay);
+
+        virtualinvoke target.<org.h2.mvstore.MVStore: boolean setReuseSpace(boolean)>(reuseSpace);
+
+        throw $stack42;
+
+     label10:
+        return;
+
+        catch java.lang.Throwable from label01 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+    }

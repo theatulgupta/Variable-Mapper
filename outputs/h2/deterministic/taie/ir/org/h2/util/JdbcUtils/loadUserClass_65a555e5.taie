@@ -1,0 +1,103 @@
+%ci0 = 0
+%ci1 = 1
+%v9 = <org.h2.util.JdbcUtils: java.util.HashSet allowedClassNames>
+if (%v9 != $null) goto 38
+s = <org.h2.engine.SysProperties: java.lang.String ALLOWED_CLASSES>
+prefixes = new java.util.ArrayList
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[6@L152] invokespecial prefixes.<init>()
+allowAll = %ci0
+classNames = new java.util.HashSet
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[9@L154] invokespecial classNames.<init>()
+%c16 = 44
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[11@L155] %v17 = invokestatic org.h2.util.StringUtils.arraySplit(s, %c16, %ci1)
+%v18 = %v17.length
+$7 = %ci0
+if ($7 >= %v18) goto 32
+p = %v17[$7]
+%c20 = "*"
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[17@L156] %v21 = invokevirtual p.equals(%c20)
+if (%v21 == %ci0) goto 21
+allowAll = %ci1
+goto 30
+%c22 = "*"
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[22@L158] %v23 = invokevirtual p.endsWith(%c22)
+if (%v23 == %ci0) goto 29
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[24@L159] %v24 = invokevirtual p.length()
+%v25 = %v24 - %ci1
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[26@L159] %v26 = invokevirtual p.substring(%ci0, %v25)
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[27@L159] invokevirtual prefixes.add(%v26)
+goto 30
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[29@L161] invokevirtual classNames.add(p)
+$7 = $7 + %ci1
+goto 14
+%v27 = newarray java.lang.String[%ci0]
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[33@L164] %v28 = invokevirtual prefixes.toArray(%v27)
+%v29 = (java.lang.String[]) %v28
+<org.h2.util.JdbcUtils: java.lang.String[] allowedClassNamePrefixes> = %v29
+<org.h2.util.JdbcUtils: boolean allowAllClasses> = allowAll
+<org.h2.util.JdbcUtils: java.util.HashSet allowedClassNames> = classNames
+%v30 = <org.h2.util.JdbcUtils: boolean allowAllClasses>
+if (%v30 != %ci0) goto 59
+%v31 = <org.h2.util.JdbcUtils: java.util.HashSet allowedClassNames>
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[41@L168] %v32 = invokevirtual %v31.contains(className)
+if (%v32 != %ci0) goto 59
+allowed = %ci0
+%v33 = <org.h2.util.JdbcUtils: java.lang.String[] allowedClassNamePrefixes>
+%v34 = %v33.length
+$4 = %ci0
+if ($4 >= %v34) goto 55
+s#1 = %v33[$4]
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[49@L171] %v36 = invokevirtual className.startsWith(s#1)
+if (%v36 == %ci0) goto 53
+allowed = %ci1
+goto 55
+$4 = $4 + %ci1
+goto 47
+if (allowed != %ci0) goto 59
+%c37 = 90134
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[57@L177] %v38 = invokestatic org.h2.message.DbException.get(%c37, className)
+throw %v38
+%v39 = <org.h2.util.JdbcUtils: java.util.ArrayList userClassFactories>
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[60@L182] %v40 = invokevirtual %v39.iterator()
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[61@L182] %v41 = invokeinterface %v40.hasNext()
+if (%v41 == %ci0) goto 78
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[63@L182] %v42 = invokeinterface %v40.next()
+classFactory = (org.h2.util.Utils$ClassFactory) %v42
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[65@L183] %v44 = invokeinterface classFactory.match(className)
+if (%v44 == %ci0) goto 77
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[67@L185] userClass = invokeinterface classFactory.loadClass(className)
+if (userClass == $null) goto 70
+return userClass
+goto 77
+catch e
+%c48 = 90086
+%v47 = newarray java.lang.String[%ci1]
+%v47[%ci0] = className
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[75@L190] %v49 = invokestatic org.h2.message.DbException.get(%c48, e, %v47)
+throw %v49
+goto 61
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[78@L197] %v50 = invokestatic java.lang.Class.forName(className)
+return %v50
+catch e#1
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[81@L202] %v52 = invokestatic java.lang.Thread.currentThread()
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[82@L200] %v53 = invokevirtual %v52.getContextClassLoader()
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[83@L200] %v54 = invokestatic java.lang.Class.forName(className, %ci1, %v53)
+return %v54
+catch %v55
+%c57 = 90086
+%v56 = newarray java.lang.String[%ci1]
+%v56[%ci0] = className
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[89@L204] %v58 = invokestatic org.h2.message.DbException.get(%c57, e#1, %v56)
+throw %v58
+catch e#2
+%c61 = 90086
+%v60 = newarray java.lang.String[%ci1]
+%v60[%ci0] = className
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[95@L208] %v62 = invokestatic org.h2.message.DbException.get(%c61, e#2, %v60)
+throw %v62
+catch e#3
+%c65 = 50000
+%v64 = newarray java.lang.String[%ci1]
+%v64[%ci0] = className
+<org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>[101@L212] %v66 = invokestatic org.h2.message.DbException.get(%c65, e#3, %v64)
+throw %v66

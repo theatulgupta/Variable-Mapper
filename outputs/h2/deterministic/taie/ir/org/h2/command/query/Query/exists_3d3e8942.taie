@@ -1,0 +1,52 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.command.query.Query: boolean exists()>[2@L588] %v8 = invokevirtual this.isUnion()
+if (%v8 == %ci0) goto 6
+<org.h2.command.query.Query: boolean exists()>[4@L591] %v10 = invokevirtual this.executeExists()
+return %v10
+<org.h2.command.query.Query: boolean exists()>[6@L593] invokevirtual this.fireBeforeSelectTriggers()
+<org.h2.command.query.Query: boolean exists()>[7@L594] %v11 = invokevirtual this.getNoCache()
+if (%v11 != %ci0) goto 12
+<org.h2.command.query.Query: boolean exists()>[9@L594] %v12 = invokevirtual this.getDatabase()
+<org.h2.command.query.Query: boolean exists()>[10@L594] %v13 = invokevirtual %v12.getOptimizeReuseResults()
+if (%v13 != %ci0) goto 14
+<org.h2.command.query.Query: boolean exists()>[12@L595] %v36 = invokevirtual this.executeExists()
+return %v36
+%v14 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>
+<org.h2.command.query.Query: boolean exists()>[15@L597] %v15 = invokevirtual %v14.getTransaction()
+<org.h2.command.query.Query: boolean exists()>[16@L597] %v16 = invokevirtual %v15.getIsolationLevel()
+%v17 = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_UNCOMMITTED>
+if (%v16 == %v17) goto 23
+<org.h2.command.query.Query: boolean exists()>[19@L598] %v18 = invokevirtual this.isUpdatedInCurrentTransaction()
+if (%v18 != %ci0) goto 23
+isStable = %ci1
+goto 24
+isStable = %ci0
+<org.h2.command.query.Query: boolean exists()>[24@L599] params = invokevirtual this.getParameterValues()
+%v22 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>
+<org.h2.command.query.Query: boolean exists()>[26@L600] now = invokevirtual %v22.getStatementModificationDataId()
+<org.h2.command.query.Query: boolean exists()>[27@L600] maxDataModificationId = invokevirtual this.getMaxDataModificationId()
+%v25 = this.<org.h2.command.query.Query: java.lang.Boolean lastExists>
+if (%v25 == $null) goto 40
+if (isStable == %ci0) goto 40
+%v27 = this.<org.h2.command.query.Query: long lastEvaluated>
+%v28 = maxDataModificationId cmp %v27
+if (%v28 > %ci0) goto 40
+%v29 = this.<org.h2.command.query.Query: org.h2.value.Value[] lastParameters>
+<org.h2.command.query.Query: boolean exists()>[35@L603] %v30 = invokestatic org.h2.command.query.Query.sameParameters(params, %v29)
+if (%v30 == %ci0) goto 40
+%v31 = this.<org.h2.command.query.Query: java.lang.Boolean lastExists>
+<org.h2.command.query.Query: boolean exists()>[38@L604] %v32 = invokevirtual %v31.booleanValue()
+return %v32
+<org.h2.command.query.Query: boolean exists()>[40@L606] exists = invokevirtual this.executeExists()
+if (isStable == %ci0) goto 49
+%v34 = maxDataModificationId cmp now
+if (%v34 > %ci0) goto 49
+this.<org.h2.command.query.Query: org.h2.value.Value[] lastParameters> = params
+<org.h2.command.query.Query: boolean exists()>[45@L609] %v35 = invokestatic java.lang.Boolean.valueOf(exists)
+this.<org.h2.command.query.Query: java.lang.Boolean lastExists> = %v35
+this.<org.h2.command.query.Query: long lastEvaluated> = now
+goto 50
+<org.h2.command.query.Query: boolean exists()>[49@L612] invokevirtual this.resetLastResult()
+this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult> = $null
+return exists

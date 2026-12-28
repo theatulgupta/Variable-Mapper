@@ -1,0 +1,254 @@
+    private org.h2.command.query.Query addConditions(org.h2.table.QueryExpressionTable, java.lang.String, java.util.ArrayList, org.h2.engine.SessionLocal, int[], org.h2.command.query.Query)
+    {
+        org.h2.table.QueryExpressionTable table;
+        int[] masks, $stack24, $stack34;
+        boolean $stack25;
+        org.h2.table.IndexColumn[] $stack23, $stack33;
+        org.h2.engine.SessionLocal session;
+        org.h2.command.QueryScope $stack26;
+        org.h2.table.IndexColumn $stack32;
+        org.h2.expression.Parameter $stack56, $stack58, $stack62, $stack66;
+        java.lang.Object[] $stack21;
+        java.util.ArrayList originalParameters, $stack19;
+        org.h2.table.Column $stack41, $stack48;
+        org.h2.util.IntArray $stack17;
+        int firstIndexParam, $stack18, $stack28, $stack31, $stack35, $stack38, $stack50, $stack51, $stack52, $stack53, $stack57, $stack59, $stack63, $stack67, indexColumnCount, i, mask_1, bitCount, j, mask_2, param;
+        java.lang.String querySQL, bitCount#20;
+        org.h2.index.RegularQueryExpressionIndex this;
+        org.h2.command.query.Query q;
+        org.h2.table.Column[] $stack20, $stack22;
+
+        this := @this: org.h2.index.RegularQueryExpressionIndex;
+
+        table := @parameter0: org.h2.table.QueryExpressionTable;
+
+        querySQL := @parameter1: java.lang.String;
+
+        originalParameters := @parameter2: java.util.ArrayList;
+
+        session := @parameter3: org.h2.engine.SessionLocal;
+
+        masks := @parameter4: int[];
+
+        q := @parameter5: org.h2.command.query.Query;
+
+        firstIndexParam = virtualinvoke table.<org.h2.table.QueryExpressionTable: int getParameterOffset(java.util.ArrayList)>(originalParameters);
+
+        $stack17 = new org.h2.util.IntArray;
+
+        specialinvoke $stack17.<org.h2.util.IntArray: void <init>()>();
+
+        indexColumnCount = 0;
+
+        i = 0;
+
+     label01:
+        $stack18 = lengthof masks;
+
+        if i >= $stack18 goto label05;
+
+        mask_1 = masks[i];
+
+        if mask_1 != 0 goto label02;
+
+        goto label04;
+
+     label02:
+        indexColumnCount = indexColumnCount + 1;
+
+        bitCount = staticinvoke <java.lang.Integer: int bitCount(int)>(mask_1);
+
+        j = 0;
+
+     label03:
+        if j >= bitCount goto label04;
+
+        virtualinvoke $stack17.<org.h2.util.IntArray: void add(int)>(i);
+
+        j = j + 1;
+
+        goto label03;
+
+     label04:
+        i = i + 1;
+
+        goto label01;
+
+     label05:
+        i = virtualinvoke $stack17.<org.h2.util.IntArray: int size()>();
+
+        $stack19 = new java.util.ArrayList;
+
+        specialinvoke $stack19.<java.util.ArrayList: void <init>(int)>(i);
+
+        bitCount = 0;
+
+     label06:
+        if bitCount >= i goto label11;
+
+        j = virtualinvoke $stack17.<org.h2.util.IntArray: int get(int)>(bitCount);
+
+        $stack48 = virtualinvoke table.<org.h2.table.QueryExpressionTable: org.h2.table.Column getColumn(int)>(j);
+
+        virtualinvoke $stack19.<java.util.ArrayList: boolean add(java.lang.Object)>($stack48);
+
+        mask_2 = masks[j];
+
+        $stack50 = mask_2 & 1;
+
+        if $stack50 == false goto label07;
+
+        $stack66 = new org.h2.expression.Parameter;
+
+        $stack67 = firstIndexParam + bitCount;
+
+        specialinvoke $stack66.<org.h2.expression.Parameter: void <init>(int)>($stack67);
+
+        virtualinvoke q.<org.h2.command.query.Query: void addGlobalCondition(org.h2.expression.Parameter,int,int)>($stack66, j, 6);
+
+        bitCount = bitCount + 1;
+
+     label07:
+        $stack51 = mask_2 & 2;
+
+        if $stack51 == false goto label08;
+
+        $stack62 = new org.h2.expression.Parameter;
+
+        $stack63 = firstIndexParam + bitCount;
+
+        specialinvoke $stack62.<org.h2.expression.Parameter: void <init>(int)>($stack63);
+
+        virtualinvoke q.<org.h2.command.query.Query: void addGlobalCondition(org.h2.expression.Parameter,int,int)>($stack62, j, 5);
+
+        bitCount = bitCount + 1;
+
+     label08:
+        $stack52 = mask_2 & 4;
+
+        if $stack52 == false goto label09;
+
+        $stack58 = new org.h2.expression.Parameter;
+
+        $stack59 = firstIndexParam + bitCount;
+
+        specialinvoke $stack58.<org.h2.expression.Parameter: void <init>(int)>($stack59);
+
+        virtualinvoke q.<org.h2.command.query.Query: void addGlobalCondition(org.h2.expression.Parameter,int,int)>($stack58, j, 4);
+
+        bitCount = bitCount + 1;
+
+     label09:
+        $stack53 = mask_2 & 16;
+
+        if $stack53 == false goto label10;
+
+        $stack56 = new org.h2.expression.Parameter;
+
+        $stack57 = firstIndexParam + bitCount;
+
+        specialinvoke $stack56.<org.h2.expression.Parameter: void <init>(int)>($stack57);
+
+        virtualinvoke q.<org.h2.command.query.Query: void addGlobalCondition(org.h2.expression.Parameter,int,int)>($stack56, j, 8);
+
+        bitCount = bitCount + 1;
+
+     label10:
+        goto label06;
+
+     label11:
+        $stack20 = newarray (org.h2.table.Column)[0];
+
+        $stack21 = virtualinvoke $stack19.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack20);
+
+        $stack22 = (org.h2.table.Column[]) $stack21;
+
+        this.<org.h2.index.RegularQueryExpressionIndex: org.h2.table.Column[] columns> = $stack22;
+
+        $stack23 = newarray (org.h2.table.IndexColumn)[indexColumnCount];
+
+        this.<org.h2.index.RegularQueryExpressionIndex: org.h2.table.IndexColumn[] indexColumns> = $stack23;
+
+        $stack24 = newarray (int)[indexColumnCount];
+
+        this.<org.h2.index.RegularQueryExpressionIndex: int[] columnIds> = $stack24;
+
+        bitCount = 0;
+
+        j = 0;
+
+     label12:
+        if bitCount >= 2 goto label19;
+
+        mask_2 = 0;
+
+     label13:
+        $stack28 = lengthof masks;
+
+        if mask_2 >= $stack28 goto label18;
+
+        param = masks[mask_2];
+
+        if param != 0 goto label14;
+
+        goto label17;
+
+     label14:
+        if bitCount != 0 goto label15;
+
+        $stack38 = param & 1;
+
+        if $stack38 != 0 goto label16;
+
+        goto label17;
+
+     label15:
+        $stack31 = param & 1;
+
+        if $stack31 == false goto label16;
+
+        goto label17;
+
+     label16:
+        $stack41 = virtualinvoke table.<org.h2.table.QueryExpressionTable: org.h2.table.Column getColumn(int)>(mask_2);
+
+        $stack33 = this.<org.h2.index.RegularQueryExpressionIndex: org.h2.table.IndexColumn[] indexColumns>;
+
+        $stack32 = new org.h2.table.IndexColumn;
+
+        specialinvoke $stack32.<org.h2.table.IndexColumn: void <init>(org.h2.table.Column)>($stack41);
+
+        $stack33[j] = $stack32;
+
+        $stack34 = this.<org.h2.index.RegularQueryExpressionIndex: int[] columnIds>;
+
+        $stack35 = virtualinvoke $stack41.<org.h2.table.Column: int getColumnId()>();
+
+        $stack34[j] = $stack35;
+
+        j = j + 1;
+
+     label17:
+        mask_2 = mask_2 + 1;
+
+        goto label13;
+
+     label18:
+        bitCount = bitCount + 1;
+
+        goto label12;
+
+     label19:
+        bitCount#20 = virtualinvoke q.<org.h2.command.query.Query: java.lang.String getPlanSQL(int)>(0);
+
+        $stack25 = virtualinvoke bitCount#20.<java.lang.String: boolean equals(java.lang.Object)>(querySQL);
+
+        if $stack25 != 0 goto label20;
+
+        $stack26 = virtualinvoke table.<org.h2.table.QueryExpressionTable: org.h2.command.QueryScope getQueryScope()>();
+
+        q = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.command.query.Query prepareQueryExpression(java.lang.String,org.h2.command.QueryScope)>(bitCount#20, $stack26);
+
+     label20:
+        return q;
+    }

@@ -1,0 +1,125 @@
+    public final org.h2.engine.User authenticate(org.h2.security.auth.AuthenticationInfo, org.h2.engine.Database) throws org.h2.security.auth.AuthenticationException
+    {
+        java.lang.Throwable $stack32;
+        org.h2.api.CredentialsValidator $stack28;
+        org.h2.security.auth.AuthenticationInfo authenticationInfo;
+        org.h2.engine.Database database;
+        java.util.Map $stack8;
+        java.lang.String userName, $stack9, $stack23, $stack24, $stack31;
+        boolean $stack11, $stack13, $stack25;
+        org.h2.security.auth.AuthenticationException $stack22, $stack30, $stack34;
+        org.h2.engine.SessionLocal $stack14, $stack15, e;
+        java.lang.Exception $stack33;
+        org.h2.security.auth.DefaultAuthenticator this;
+        org.h2.engine.User user;
+        java.lang.Object $stack10;
+
+        this := @this: org.h2.security.auth.DefaultAuthenticator;
+
+        authenticationInfo := @parameter0: org.h2.security.auth.AuthenticationInfo;
+
+        database := @parameter1: org.h2.engine.Database;
+
+        userName = virtualinvoke authenticationInfo.<org.h2.security.auth.AuthenticationInfo: java.lang.String getFullyQualifiedName()>();
+
+        user = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.User findUser(java.lang.String)>(userName);
+
+        if user != null goto label01;
+
+        $stack25 = virtualinvoke this.<org.h2.security.auth.DefaultAuthenticator: boolean isAllowUserRegistration()>();
+
+        if $stack25 != 0 goto label01;
+
+        $stack30 = new org.h2.security.auth.AuthenticationException;
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(userName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("User \u0001 not found in db");
+
+        specialinvoke $stack30.<org.h2.security.auth.AuthenticationException: void <init>(java.lang.String)>($stack31);
+
+        throw $stack30;
+
+     label01:
+        $stack8 = this.<org.h2.security.auth.DefaultAuthenticator: java.util.Map realms>;
+
+        $stack9 = virtualinvoke authenticationInfo.<org.h2.security.auth.AuthenticationInfo: java.lang.String getRealm()>();
+
+        $stack10 = interfaceinvoke $stack8.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack9);
+
+        $stack28 = (org.h2.api.CredentialsValidator) $stack10;
+
+        if $stack28 != null goto label02;
+
+        $stack22 = new org.h2.security.auth.AuthenticationException;
+
+        $stack23 = virtualinvoke authenticationInfo.<org.h2.security.auth.AuthenticationInfo: java.lang.String getRealm()>();
+
+        $stack24 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack23) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("realm \u0001 not configured");
+
+        specialinvoke $stack22.<org.h2.security.auth.AuthenticationException: void <init>(java.lang.String)>($stack24);
+
+        throw $stack22;
+
+     label02:
+        $stack11 = interfaceinvoke $stack28.<org.h2.api.CredentialsValidator: boolean validateCredentials(org.h2.security.auth.AuthenticationInfo)>(authenticationInfo);
+
+        if $stack11 != 0 goto label04;
+
+     label03:
+        return null;
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack33 := @caughtexception;
+
+        $stack34 = new org.h2.security.auth.AuthenticationException;
+
+        specialinvoke $stack34.<org.h2.security.auth.AuthenticationException: void <init>(java.lang.Throwable)>($stack33);
+
+        throw $stack34;
+
+     label06:
+        if user != null goto label11;
+
+        e = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.SessionLocal getSystemSession()>();
+
+        virtualinvoke e.<org.h2.engine.SessionLocal: void lock()>();
+
+     label07:
+        $stack13 = virtualinvoke this.<org.h2.security.auth.DefaultAuthenticator: boolean isPersistUsers()>();
+
+        user = staticinvoke <org.h2.engine.UserBuilder: org.h2.engine.User buildUser(org.h2.security.auth.AuthenticationInfo,org.h2.engine.Database,boolean)>(authenticationInfo, database, $stack13);
+
+        $stack14 = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.SessionLocal getSystemSession()>();
+
+        virtualinvoke database.<org.h2.engine.Database: void addDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack14, user);
+
+        $stack15 = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.SessionLocal getSystemSession()>();
+
+        virtualinvoke $stack15.<org.h2.engine.SessionLocal: void commit(boolean)>(0);
+
+     label08:
+        virtualinvoke e.<org.h2.engine.SessionLocal: void unlock()>();
+
+        goto label11;
+
+     label09:
+        $stack32 := @caughtexception;
+
+     label10:
+        virtualinvoke e.<org.h2.engine.SessionLocal: void unlock()>();
+
+        throw $stack32;
+
+     label11:
+        virtualinvoke user.<org.h2.engine.User: void revokeTemporaryRightsOnRoles()>();
+
+        virtualinvoke this.<org.h2.security.auth.DefaultAuthenticator: boolean updateRoles(org.h2.security.auth.AuthenticationInfo,org.h2.engine.User,org.h2.engine.Database)>(authenticationInfo, user, database);
+
+        return user;
+
+        catch java.lang.Exception from label02 to label03 with label05;
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }

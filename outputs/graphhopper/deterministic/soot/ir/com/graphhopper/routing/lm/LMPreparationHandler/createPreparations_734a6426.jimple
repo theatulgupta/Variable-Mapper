@@ -1,0 +1,174 @@
+    java.util.List createPreparations(java.util.List, com.graphhopper.storage.BaseGraph, com.graphhopper.routing.ev.EncodedValueLookup, com.graphhopper.storage.index.LocationIndex)
+    {
+        java.lang.IllegalStateException $stack41;
+        com.graphhopper.storage.Directory $stack26;
+        com.graphhopper.routing.lm.LMConfig lmConfig;
+        java.util.Map $stack21, $stack42;
+        boolean $stack17, $stack29, $stack47, $stack19;
+        com.graphhopper.routing.util.AreaIndex $stack32, $stack35;
+        java.util.List $stack14, $stack16, lmConfigs, $stack46;
+        java.lang.Double maximumWeight;
+        com.graphhopper.storage.BaseGraph graph;
+        java.util.ArrayList $stack13, $stack18;
+        int $stack15, $stack25, $stack31, $stack39;
+        java.lang.String $stack12, $stack22, $stack43, $stack44, $stack45, loc;
+        double $stack27;
+        org.slf4j.Logger $stack11;
+        java.util.Iterator $stack49, ex;
+        com.graphhopper.storage.index.LocationIndex locationIndex;
+        java.io.IOException $stack54;
+        java.lang.RuntimeException $stack55;
+        com.graphhopper.routing.ev.EncodedValueLookup encodedValueLookup;
+        com.graphhopper.routing.lm.LandmarkSuggestion $stack51;
+        com.graphhopper.routing.lm.LMPreparationHandler this;
+        com.graphhopper.routing.lm.PrepareLandmarks $stack24, $stack28, $stack30, prepareLandmarks;
+        java.lang.Object $stack20, $stack23, $stack50;
+
+        this := @this: com.graphhopper.routing.lm.LMPreparationHandler;
+
+        lmConfigs := @parameter0: java.util.List;
+
+        graph := @parameter1: com.graphhopper.storage.BaseGraph;
+
+        encodedValueLookup := @parameter2: com.graphhopper.routing.ev.EncodedValueLookup;
+
+        locationIndex := @parameter3: com.graphhopper.storage.index.LocationIndex;
+
+        $stack11 = <com.graphhopper.routing.lm.LMPreparationHandler: org.slf4j.Logger LOGGER>;
+
+        $stack12 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack11.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Creating LM preparations, {}", $stack12);
+
+        $stack13 = new java.util.ArrayList;
+
+        $stack14 = this.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List lmSuggestionsLocations>;
+
+        $stack15 = interfaceinvoke $stack14.<java.util.List: int size()>();
+
+        specialinvoke $stack13.<java.util.ArrayList: void <init>(int)>($stack15);
+
+        $stack16 = this.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List lmSuggestionsLocations>;
+
+        $stack17 = interfaceinvoke $stack16.<java.util.List: boolean isEmpty()>();
+
+        if $stack17 != 0 goto label05;
+
+     label01:
+        $stack46 = this.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List lmSuggestionsLocations>;
+
+        ex = interfaceinvoke $stack46.<java.util.List: java.util.Iterator iterator()>();
+
+     label02:
+        $stack47 = interfaceinvoke ex.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack47 == false goto label03;
+
+        $stack50 = interfaceinvoke ex.<java.util.Iterator: java.lang.Object next()>();
+
+        loc = (java.lang.String) $stack50;
+
+        $stack51 = staticinvoke <com.graphhopper.routing.lm.LandmarkSuggestion: com.graphhopper.routing.lm.LandmarkSuggestion readLandmarks(java.lang.String,com.graphhopper.storage.index.LocationIndex)>(loc, locationIndex);
+
+        interfaceinvoke $stack13.<java.util.List: boolean add(java.lang.Object)>($stack51);
+
+        goto label02;
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack54 := @caughtexception;
+
+        $stack55 = new java.lang.RuntimeException;
+
+        specialinvoke $stack55.<java.lang.RuntimeException: void <init>(java.lang.Throwable)>($stack54);
+
+        throw $stack55;
+
+     label05:
+        $stack18 = new java.util.ArrayList;
+
+        specialinvoke $stack18.<java.util.ArrayList: void <init>()>();
+
+        $stack49 = interfaceinvoke lmConfigs.<java.util.List: java.util.Iterator iterator()>();
+
+     label06:
+        $stack19 = interfaceinvoke $stack49.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack19 == false goto label10;
+
+        $stack20 = interfaceinvoke $stack49.<java.util.Iterator: java.lang.Object next()>();
+
+        lmConfig = (com.graphhopper.routing.lm.LMConfig) $stack20;
+
+        $stack21 = this.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.Map maximumWeights>;
+
+        $stack22 = virtualinvoke lmConfig.<com.graphhopper.routing.lm.LMConfig: java.lang.String getName()>();
+
+        $stack23 = interfaceinvoke $stack21.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack22);
+
+        maximumWeight = (java.lang.Double) $stack23;
+
+        if maximumWeight != null goto label07;
+
+        $stack41 = new java.lang.IllegalStateException;
+
+        $stack44 = virtualinvoke lmConfig.<com.graphhopper.routing.lm.LMConfig: java.lang.String getName()>();
+
+        $stack42 = this.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.Map maximumWeights>;
+
+        $stack43 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack42);
+
+        $stack45 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack44, $stack43) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("maximumWeight cannot be null. Default should be just negative. Couldn\'t find \u0001 in \u0001");
+
+        specialinvoke $stack41.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack45);
+
+        throw $stack41;
+
+     label07:
+        $stack24 = new com.graphhopper.routing.lm.PrepareLandmarks;
+
+        $stack26 = virtualinvoke graph.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.Directory getDirectory()>();
+
+        $stack25 = this.<com.graphhopper.routing.lm.LMPreparationHandler: int landmarkCount>;
+
+        specialinvoke $stack24.<com.graphhopper.routing.lm.PrepareLandmarks: void <init>(com.graphhopper.storage.Directory,com.graphhopper.storage.BaseGraph,com.graphhopper.routing.ev.EncodedValueLookup,com.graphhopper.routing.lm.LMConfig,int)>($stack26, graph, encodedValueLookup, lmConfig, $stack25);
+
+        $stack28 = virtualinvoke $stack24.<com.graphhopper.routing.lm.PrepareLandmarks: com.graphhopper.routing.lm.PrepareLandmarks setLandmarkSuggestions(java.util.List)>($stack13);
+
+        $stack27 = virtualinvoke maximumWeight.<java.lang.Double: double doubleValue()>();
+
+        $stack30 = virtualinvoke $stack28.<com.graphhopper.routing.lm.PrepareLandmarks: com.graphhopper.routing.lm.PrepareLandmarks setMaximumWeight(double)>($stack27);
+
+        $stack29 = this.<com.graphhopper.routing.lm.LMPreparationHandler: boolean logDetails>;
+
+        prepareLandmarks = virtualinvoke $stack30.<com.graphhopper.routing.lm.PrepareLandmarks: com.graphhopper.routing.lm.PrepareLandmarks setLogDetails(boolean)>($stack29);
+
+        $stack31 = this.<com.graphhopper.routing.lm.LMPreparationHandler: int minNodes>;
+
+        if $stack31 <= 1 goto label08;
+
+        $stack39 = this.<com.graphhopper.routing.lm.LMPreparationHandler: int minNodes>;
+
+        virtualinvoke prepareLandmarks.<com.graphhopper.routing.lm.PrepareLandmarks: void setMinimumNodes(int)>($stack39);
+
+     label08:
+        $stack32 = this.<com.graphhopper.routing.lm.LMPreparationHandler: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        if $stack32 == null goto label09;
+
+        $stack35 = this.<com.graphhopper.routing.lm.LMPreparationHandler: com.graphhopper.routing.util.AreaIndex areaIndex>;
+
+        virtualinvoke prepareLandmarks.<com.graphhopper.routing.lm.PrepareLandmarks: com.graphhopper.routing.lm.PrepareLandmarks setAreaIndex(com.graphhopper.routing.util.AreaIndex)>($stack35);
+
+     label09:
+        interfaceinvoke $stack18.<java.util.List: boolean add(java.lang.Object)>(prepareLandmarks);
+
+        goto label06;
+
+     label10:
+        return $stack18;
+
+        catch java.io.IOException from label01 to label03 with label04;
+    }

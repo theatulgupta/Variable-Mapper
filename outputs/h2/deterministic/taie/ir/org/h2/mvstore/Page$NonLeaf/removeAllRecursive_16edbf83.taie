@@ -1,0 +1,40 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[3@L1344] unsavedMemory = invokevirtual this.removePage(version)
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[4@L1345] %v10 = invokevirtual this.isPersistent()
+if (%v10 == %ci0) goto 39
+i = %ci0
+%v12 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[8@L1346] size = invokevirtual %v12.getChildPageCount(this)
+if (i >= size) goto 39
+%v14 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.Page$PageReference[] children>
+ref = %v14[i]
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[12@L1348] page = invokevirtual ref.getPage()
+if (page == $null) goto 17
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[14@L1350] %v18 = invokevirtual page.removeAllRecursive(version)
+unsavedMemory = unsavedMemory + %v18
+goto 37
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[17@L1352] pagePos = invokevirtual ref.getPos()
+%v20 = <org.h2.mvstore.Page$NonLeaf: boolean $assertionsDisabled>
+if (%v20 != %ci0) goto 25
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[20@L1353] %v21 = invokestatic org.h2.mvstore.DataUtils.isPageSaved(pagePos)
+if (%v21 != %ci0) goto 25
+%v22 = new java.lang.AssertionError
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[23@L1353] invokespecial %v22.<init>()
+throw %v22
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[25@L1354] %v23 = invokestatic org.h2.mvstore.DataUtils.isLeafPosition(pagePos)
+if (%v23 == %ci0) goto 33
+%v24 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>
+%v25 = %v24.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>
+%v26 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[30@L1355] %v28 = invokevirtual %v26.isSingleWriter()
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[31@L1355] invokevirtual %v25.accountForRemovedPage(pagePos, version, %v28, %ci-1)
+goto 37
+%v29 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[34@L1357] %v30 = invokevirtual %v29.readPage(pagePos)
+<org.h2.mvstore.Page$NonLeaf: int removeAllRecursive(long)>[35@L1357] %v31 = invokevirtual %v30.removeAllRecursive(version)
+unsavedMemory = unsavedMemory + %v31
+i = i + %ci1
+goto 9
+return unsavedMemory

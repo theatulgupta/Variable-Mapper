@@ -1,0 +1,254 @@
+    public void prepare(org.h2.engine.SessionLocal, java.util.ArrayList)
+    {
+        org.h2.index.Index $stack25, $stack29, $stack46;
+        int[] $stack20;
+        org.h2.result.Row $stack22;
+        boolean $stack17, $stack24, $stack26, $stack27, $stack31, isIntersects, temp, $stack48, $stack16, isStart, isEnd;
+        org.h2.table.IndexColumn[] $stack40;
+        org.h2.engine.SessionLocal s;
+        org.h2.table.IndexColumn idxCol;
+        org.h2.index.IndexCondition compoundInCondition, inCondition, condition;
+        java.util.ArrayList indexConditions;
+        org.h2.table.Column column;
+        int $stack28, columnId, $stack42, $stack43, $stack44, inColumnPosition, position, $i0, $i1;
+        org.h2.index.IndexCursor this;
+        org.h2.result.SearchRow $stack18, $stack19, $stack32, $stack33, $stack34, $stack35, $stack37, $stack38;
+        org.h2.table.Table $stack21;
+        org.h2.value.Value position#11;
+        java.util.Iterator columns;
+        org.h2.value.Value[] condition#17;
+        java.lang.RuntimeException $stack45;
+        java.lang.Object $stack23;
+        org.h2.table.Column[] $stack47, columns#16;
+
+        this := @this: org.h2.index.IndexCursor;
+
+        s := @parameter0: org.h2.engine.SessionLocal;
+
+        indexConditions := @parameter1: java.util.ArrayList;
+
+        this.<org.h2.index.IndexCursor: org.h2.engine.SessionLocal session> = s;
+
+        this.<org.h2.index.IndexCursor: boolean alwaysFalse> = 0;
+
+        this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end> = null;
+
+        this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start> = null;
+
+        this.<org.h2.index.IndexCursor: org.h2.value.Value[] inList> = null;
+
+        this.<org.h2.index.IndexCursor: java.lang.Object inColumn> = null;
+
+        this.<org.h2.index.IndexCursor: org.h2.result.ResultInterface inResult> = null;
+
+        this.<org.h2.index.IndexCursor: org.h2.result.SearchRow intersects> = null;
+
+        compoundInCondition = null;
+
+        inCondition = null;
+
+        $i0 = (int) -1;
+
+        inColumnPosition = $i0;
+
+        columns = virtualinvoke indexConditions.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label01:
+        $stack16 = interfaceinvoke columns.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label13;
+
+        $stack23 = interfaceinvoke columns.<java.util.Iterator: java.lang.Object next()>();
+
+        condition = (org.h2.index.IndexCondition) $stack23;
+
+        $stack24 = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isAlwaysFalse()>();
+
+        if $stack24 == false goto label02;
+
+        this.<org.h2.index.IndexCursor: boolean alwaysFalse> = 1;
+
+        goto label13;
+
+     label02:
+        $stack25 = this.<org.h2.index.IndexCursor: org.h2.index.Index index>;
+
+        $stack26 = virtualinvoke $stack25.<org.h2.index.Index: boolean isFindUsingFullTableScan()>();
+
+        if $stack26 == false goto label03;
+
+        goto label01;
+
+     label03:
+        $stack27 = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isCompoundColumns()>();
+
+        if $stack27 == false goto label05;
+
+        $stack44 = virtualinvoke condition.<org.h2.index.IndexCondition: int getCompareType()>();
+
+        if $stack44 != 10 goto label04;
+
+        if compoundInCondition != null goto label01;
+
+        $stack46 = this.<org.h2.index.IndexCursor: org.h2.index.Index index>;
+
+        $stack47 = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.table.Column[] getColumns()>();
+
+        $stack48 = staticinvoke <org.h2.index.IndexCursor: boolean canUseIndexForIn(org.h2.index.Index,org.h2.table.Column[])>($stack46, $stack47);
+
+        if $stack48 == false goto label01;
+
+        compoundInCondition = condition;
+
+        goto label01;
+
+     label04:
+        $stack45 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>("Multiple columns can only be used with compound IN lists.");
+
+        throw $stack45;
+
+     label05:
+        column = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.table.Column getColumn()>();
+
+        $stack28 = virtualinvoke condition.<org.h2.index.IndexCondition: int getCompareType()>();
+
+        tableswitch($stack28)
+        {
+            case 10: goto label06;
+            case 11: goto label06;
+            case 12: goto label06;
+            default: goto label07;
+        };
+
+     label06:
+        $stack29 = this.<org.h2.index.IndexCursor: org.h2.index.Index index>;
+
+        position = staticinvoke <org.h2.index.IndexCursor: int getInColumnPosition(org.h2.index.Index,org.h2.table.Column,java.util.ArrayList)>($stack29, column, indexConditions);
+
+        if position <= inColumnPosition goto label12;
+
+        inCondition = condition;
+
+        inColumnPosition = position;
+
+        goto label12;
+
+     label07:
+        position#11 = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.value.Value getCurrentValue(org.h2.engine.SessionLocal)>(s);
+
+        $stack31 = staticinvoke <org.h2.index.IndexCondition: boolean isSafeValue(org.h2.table.Column,org.h2.value.Value)>(column, position#11);
+
+        if $stack31 != 0 goto label08;
+
+        goto label12;
+
+     label08:
+        isStart = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isStart()>();
+
+        isEnd = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isEnd()>();
+
+        isIntersects = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isSpatialIntersects()>();
+
+        columnId = virtualinvoke column.<org.h2.table.Column: int getColumnId()>();
+
+        $i1 = (int) -1;
+
+        if columnId == $i1 goto label09;
+
+        $stack40 = this.<org.h2.index.IndexCursor: org.h2.table.IndexColumn[] indexColumns>;
+
+        idxCol = $stack40[columnId];
+
+        if idxCol == null goto label09;
+
+        $stack42 = idxCol.<org.h2.table.IndexColumn: int sortType>;
+
+        $stack43 = $stack42 & 1;
+
+        if $stack43 == false goto label09;
+
+        temp = isStart;
+
+        isStart = isEnd;
+
+        isEnd = temp;
+
+     label09:
+        if isStart == false goto label10;
+
+        $stack37 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start>;
+
+        $stack38 = virtualinvoke this.<org.h2.index.IndexCursor: org.h2.result.SearchRow getSearchRow(org.h2.result.SearchRow,int,org.h2.value.Value,boolean)>($stack37, columnId, position#11, 1);
+
+        this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start> = $stack38;
+
+     label10:
+        if isEnd == false goto label11;
+
+        $stack34 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end>;
+
+        $stack35 = virtualinvoke this.<org.h2.index.IndexCursor: org.h2.result.SearchRow getSearchRow(org.h2.result.SearchRow,int,org.h2.value.Value,boolean)>($stack34, columnId, position#11, 0);
+
+        this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end> = $stack35;
+
+     label11:
+        if isIntersects == false goto label12;
+
+        $stack32 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow intersects>;
+
+        $stack33 = virtualinvoke this.<org.h2.index.IndexCursor: org.h2.result.SearchRow getSpatialSearchRow(org.h2.result.SearchRow,int,org.h2.value.Value)>($stack32, columnId, position#11);
+
+        this.<org.h2.index.IndexCursor: org.h2.result.SearchRow intersects> = $stack33;
+
+     label12:
+        goto label01;
+
+     label13:
+        $stack17 = this.<org.h2.index.IndexCursor: boolean alwaysFalse>;
+
+        if $stack17 == false goto label14;
+
+        return;
+
+     label14:
+        if compoundInCondition == null goto label16;
+
+        $stack18 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start>;
+
+        if $stack18 != null goto label17;
+
+        $stack19 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end>;
+
+        if $stack19 != null goto label17;
+
+        columns#16 = virtualinvoke compoundInCondition.<org.h2.index.IndexCondition: org.h2.table.Column[] getColumns()>();
+
+        $stack20 = virtualinvoke this.<org.h2.index.IndexCursor: int[] buildSortTypes(org.h2.table.Column[])>(columns#16);
+
+        condition#17 = virtualinvoke compoundInCondition.<org.h2.index.IndexCondition: org.h2.value.Value[] getCurrentValueList(org.h2.engine.SessionLocal,int[])>(s, $stack20);
+
+        if condition#17 == null goto label15;
+
+        this.<org.h2.index.IndexCursor: java.lang.Object inColumn> = columns#16;
+
+        this.<org.h2.index.IndexCursor: org.h2.value.Value[] inList> = condition#17;
+
+        this.<org.h2.index.IndexCursor: int inListIndex> = 0;
+
+        $stack21 = this.<org.h2.index.IndexCursor: org.h2.table.Table table>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.table.Table: org.h2.result.Row getTemplateRow()>();
+
+        this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start> = $stack22;
+
+     label15:
+        goto label17;
+
+     label16:
+        if inCondition == null goto label17;
+
+        virtualinvoke this.<org.h2.index.IndexCursor: void prepareIn(org.h2.engine.SessionLocal,org.h2.index.IndexCondition,int,java.util.ArrayList)>(s, inCondition, inColumnPosition, indexConditions);
+
+     label17:
+        return;
+    }

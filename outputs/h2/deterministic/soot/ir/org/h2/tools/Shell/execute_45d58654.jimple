@@ -1,0 +1,157 @@
+    private void execute(java.lang.String)
+    {
+        java.sql.Connection $stack29;
+        org.h2.tools.Shell this;
+        java.sql.ResultSet rs;
+        boolean $stack9, $stack10, $stack12, $stack19, $stack30, $stack35;
+        java.lang.Throwable $stack37;
+        long $stack14, $stack16, $stack20, $stack22, $stack42, time, rowCount#6;
+        java.sql.SQLException $stack32;
+        int $stack40, rowCount;
+        java.lang.String sql, $stack17, $stack23, $stack33, $stack34, $stack27;
+        java.io.PrintStream $stack36;
+        java.lang.UnsupportedOperationException $stack38;
+        java.util.concurrent.TimeUnit $stack15, $stack21;
+        java.sql.Statement $stack11, $stack13, $stack18, $stack39;
+
+        this := @this: org.h2.tools.Shell;
+
+        sql := @parameter0: java.lang.String;
+
+        $stack9 = staticinvoke <org.h2.util.StringUtils: boolean isWhitespaceOrEmpty(java.lang.String)>(sql);
+
+        if $stack9 == false goto label01;
+
+        return;
+
+     label01:
+        time = staticinvoke <java.lang.System: long nanoTime()>();
+
+     label02:
+        rs = null;
+
+     label03:
+        $stack10 = virtualinvoke sql.<java.lang.String: boolean startsWith(java.lang.String)>("@");
+
+        if $stack10 == false goto label04;
+
+        $stack29 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        rs = staticinvoke <org.h2.util.JdbcUtils: java.sql.ResultSet getMetaResultSet(java.sql.Connection,java.lang.String)>($stack29, sql);
+
+        $stack30 = this.<org.h2.tools.Shell: boolean listMode>;
+
+        virtualinvoke this.<org.h2.tools.Shell: int printResult(java.sql.ResultSet,boolean)>(rs, $stack30);
+
+        goto label11;
+
+     label04:
+        $stack11 = this.<org.h2.tools.Shell: java.sql.Statement stat>;
+
+        $stack12 = interfaceinvoke $stack11.<java.sql.Statement: boolean execute(java.lang.String)>(sql);
+
+        if $stack12 == false goto label07;
+
+        $stack18 = this.<org.h2.tools.Shell: java.sql.Statement stat>;
+
+        rs = interfaceinvoke $stack18.<java.sql.Statement: java.sql.ResultSet getResultSet()>();
+
+        $stack19 = this.<org.h2.tools.Shell: boolean listMode>;
+
+        rowCount = virtualinvoke this.<org.h2.tools.Shell: int printResult(java.sql.ResultSet,boolean)>(rs, $stack19);
+
+        $stack20 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        time = $stack20 - time;
+
+        if rowCount != 1 goto label05;
+
+        $stack27 = " row, ";
+
+        goto label06;
+
+     label05:
+        $stack27 = " rows, ";
+
+     label06:
+        $stack21 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit NANOSECONDS>;
+
+        $stack22 = virtualinvoke $stack21.<java.util.concurrent.TimeUnit: long toMillis(long)>(time);
+
+        $stack23 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String,long)>(rowCount, $stack27, $stack22) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("(\u0001\u0001\u0001 ms)");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack23);
+
+        goto label11;
+
+     label07:
+        $stack13 = this.<org.h2.tools.Shell: java.sql.Statement stat>;
+
+        rowCount#6 = interfaceinvoke $stack13.<java.sql.Statement: long getLargeUpdateCount()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack38 := @caughtexception;
+
+        $stack39 = this.<org.h2.tools.Shell: java.sql.Statement stat>;
+
+        $stack40 = interfaceinvoke $stack39.<java.sql.Statement: int getUpdateCount()>();
+
+        rowCount#6 = (long) $stack40;
+
+     label10:
+        $stack14 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack42 = $stack14 - time;
+
+        $stack15 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit NANOSECONDS>;
+
+        $stack16 = virtualinvoke $stack15.<java.util.concurrent.TimeUnit: long toMillis(long)>($stack42);
+
+        $stack17 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,long)>(rowCount#6, $stack16) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("(Update count: \u0001, \u0001 ms)");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack17);
+
+     label11:
+        staticinvoke <org.h2.util.JdbcUtils: void closeSilently(java.sql.ResultSet)>(rs);
+
+        goto label14;
+
+     label12:
+        $stack37 := @caughtexception;
+
+     label13:
+        staticinvoke <org.h2.util.JdbcUtils: void closeSilently(java.sql.ResultSet)>(rs);
+
+        throw $stack37;
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack32 := @caughtexception;
+
+        $stack33 = virtualinvoke $stack32.<java.sql.SQLException: java.lang.String toString()>();
+
+        $stack34 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack33) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error: \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack34);
+
+        $stack35 = this.<org.h2.tools.Shell: boolean listMode>;
+
+        if $stack35 == false goto label16;
+
+        $stack36 = this.<org.h2.tools.Shell: java.io.PrintStream err>;
+
+        virtualinvoke $stack32.<java.sql.SQLException: void printStackTrace(java.io.PrintStream)>($stack36);
+
+     label16:
+        return;
+
+        catch java.lang.UnsupportedOperationException from label07 to label08 with label09;
+        catch java.lang.Throwable from label03 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+        catch java.sql.SQLException from label02 to label14 with label15;
+    }

@@ -1,0 +1,20 @@
+%ci0 = 0
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[1@L46] %v6 = invokevirtual this.getLocalState()
+%v7 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>
+if (%v6 != %v7) goto 8
+%v8 = new java.lang.IllegalStateException
+%c9 = "send not allowed after the sender is closed."
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[6@L48] invokespecial %v8.<init>(%c9)
+throw %v8
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[8@L50] current = invokevirtual this.current()
+if (current == $null) goto 12
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[10@L51] %v12 = invokevirtual current.getLink()
+if (%v12 == this) goto 15
+%v16 = new java.lang.IllegalArgumentException
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[13@L53] invokespecial %v16.<init>()
+throw %v16
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[15@L55] sent = invokevirtual current.send(bytes, offset, length)
+if (sent <= %ci0) goto 19
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[17@L57] %v15 = invokevirtual this.getSession()
+<org.apache.qpid.proton.engine.impl.SenderImpl: int send(byte[],int,int)>[18@L57] invokevirtual %v15.incrementOutgoingBytes(sent)
+return sent

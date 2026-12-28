@@ -1,0 +1,93 @@
+    protected void runLoop()
+    {
+        long $stack6, pendingInterrupts, $stack18;
+        byte $stack7, $stack15;
+        int $stack3, $stack4, $i0;
+        boolean $stack8, $stack9, $stack12, $stack5, $stack10;
+        edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter this;
+        edu.ucla.cs.compilers.avrora.avrora.sim.InterruptTable $stack14;
+        edu.ucla.cs.compilers.avrora.avrora.sim.util.MulticastProbe $stack11;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter;
+
+        $stack3 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: int bootPC>;
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: int pc> = $stack3;
+
+        $stack4 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: int pc>;
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: int nextPC> = $stack4;
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: int cyclesConsumed> = 0;
+
+     label1:
+        $stack5 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: boolean shouldRun>;
+
+        if $stack5 == false goto label7;
+
+        $stack6 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: long delayCycles>;
+
+        $stack7 = $stack6 cmp 0L;
+
+        $i0 = (int) $stack7;
+
+        if $i0 <= 0 goto label2;
+
+        $stack18 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: long delayCycles>;
+
+        virtualinvoke this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: void advanceClock(long)>($stack18);
+
+        this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: long delayCycles> = 0L;
+
+     label2:
+        $stack8 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: boolean justActivatedInterrupts>;
+
+        if $stack8 == false goto label3;
+
+        virtualinvoke this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: int step()>();
+
+        goto label1;
+
+     label3:
+        $stack9 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: boolean I>;
+
+        if $stack9 == false goto label4;
+
+        $stack14 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: edu.ucla.cs.compilers.avrora.avrora.sim.InterruptTable interrupts>;
+
+        pendingInterrupts = virtualinvoke $stack14.<edu.ucla.cs.compilers.avrora.avrora.sim.InterruptTable: long getPendingInterrupts()>();
+
+        $stack15 = pendingInterrupts cmp 0L;
+
+        if $stack15 == false goto label4;
+
+        specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: void invokeInterrupt(long)>(pendingInterrupts);
+
+     label4:
+        $stack10 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: boolean sleeping>;
+
+        if $stack10 == false goto label5;
+
+        specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: void sleepLoop()>();
+
+        goto label1;
+
+     label5:
+        $stack11 = this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: edu.ucla.cs.compilers.avrora.avrora.sim.util.MulticastProbe globalProbe>;
+
+        $stack12 = virtualinvoke $stack11.<edu.ucla.cs.compilers.avrora.avrora.sim.util.MulticastProbe: boolean isEmpty()>();
+
+        if $stack12 == false goto label6;
+
+        specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: void fastLoop()>();
+
+        goto label1;
+
+     label6:
+        specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.arch.legacy.LegacyInterpreter: void instrumentedLoop()>();
+
+        goto label1;
+
+     label7:
+        return;
+    }

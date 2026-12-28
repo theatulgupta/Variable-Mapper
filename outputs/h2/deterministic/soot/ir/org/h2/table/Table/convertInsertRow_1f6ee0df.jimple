@@ -1,0 +1,149 @@
+    public void convertInsertRow(org.h2.engine.SessionLocal, org.h2.result.Row, java.lang.Boolean)
+    {
+        org.h2.message.DbException $stack25, $stack37;
+        org.h2.table.Column $stack14, column;
+        int length, generated, i;
+        org.h2.result.Row row;
+        java.lang.Boolean overridingSystem;
+        java.lang.String $stack24, $stack36;
+        org.h2.table.Table this;
+        org.h2.value.Value $stack15, value, $stack30;
+        boolean $stack19, $stack33, $stack38, $stack39, $stack18;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNull $stack17;
+        java.lang.StringBuilder $stack22, $stack23, $stack34, $stack35;
+        org.h2.table.Column[] $stack10, $stack13, $stack16;
+
+        this := @this: org.h2.table.Table;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        row := @parameter1: org.h2.result.Row;
+
+        overridingSystem := @parameter2: java.lang.Boolean;
+
+        $stack10 = this.<org.h2.table.Table: org.h2.table.Column[] columns>;
+
+        length = lengthof $stack10;
+
+        generated = 0;
+
+        i = 0;
+
+     label01:
+        if i >= length goto label08;
+
+        value = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i);
+
+        $stack16 = this.<org.h2.table.Table: org.h2.table.Column[] columns>;
+
+        column = $stack16[i];
+
+        $stack17 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if value != $stack17 goto label02;
+
+        $stack39 = virtualinvoke column.<org.h2.table.Column: boolean isDefaultOnNull()>();
+
+        if $stack39 == false goto label02;
+
+        value = null;
+
+     label02:
+        $stack18 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack18 == false goto label04;
+
+        if overridingSystem == null goto label03;
+
+        $stack38 = virtualinvoke overridingSystem.<java.lang.Boolean: boolean booleanValue()>();
+
+        if $stack38 != 0 goto label06;
+
+        value = null;
+
+        goto label06;
+
+     label03:
+        if value == null goto label06;
+
+        $stack33 = virtualinvoke column.<org.h2.table.Column: boolean isGeneratedAlways()>();
+
+        if $stack33 == false goto label06;
+
+        $stack34 = new java.lang.StringBuilder;
+
+        specialinvoke $stack34.<java.lang.StringBuilder: void <init>()>();
+
+        $stack35 = virtualinvoke column.<org.h2.table.Column: java.lang.StringBuilder getSQLWithTable(java.lang.StringBuilder,int)>($stack34, 3);
+
+        $stack36 = virtualinvoke $stack35.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack37 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90154, $stack36);
+
+        throw $stack37;
+
+     label04:
+        $stack19 = virtualinvoke column.<org.h2.table.Column: boolean isGeneratedAlways()>();
+
+        if $stack19 == false goto label06;
+
+        if value == null goto label05;
+
+        $stack22 = new java.lang.StringBuilder;
+
+        specialinvoke $stack22.<java.lang.StringBuilder: void <init>()>();
+
+        $stack23 = virtualinvoke column.<org.h2.table.Column: java.lang.StringBuilder getSQLWithTable(java.lang.StringBuilder,int)>($stack22, 3);
+
+        $stack24 = virtualinvoke $stack23.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack25 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90154, $stack24);
+
+        throw $stack25;
+
+     label05:
+        generated = generated + 1;
+
+        goto label07;
+
+     label06:
+        $stack30 = virtualinvoke column.<org.h2.table.Column: org.h2.value.Value validateConvertUpdateSequence(org.h2.engine.SessionLocal,org.h2.value.Value,org.h2.result.Row)>(session, value, row);
+
+        if $stack30 == value goto label07;
+
+        virtualinvoke row.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(i, $stack30);
+
+     label07:
+        i = i + 1;
+
+        goto label01;
+
+     label08:
+        if generated <= 0 goto label11;
+
+        i = 0;
+
+     label09:
+        if i >= length goto label11;
+
+        value = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i);
+
+        if value != null goto label10;
+
+        $stack13 = this.<org.h2.table.Table: org.h2.table.Column[] columns>;
+
+        $stack14 = $stack13[i];
+
+        $stack15 = virtualinvoke $stack14.<org.h2.table.Column: org.h2.value.Value validateConvertUpdateSequence(org.h2.engine.SessionLocal,org.h2.value.Value,org.h2.result.Row)>(session, null, row);
+
+        virtualinvoke row.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(i, $stack15);
+
+     label10:
+        i = i + 1;
+
+        goto label09;
+
+     label11:
+        return;
+    }

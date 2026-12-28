@@ -1,0 +1,132 @@
+    void cleanupOrder()
+    {
+        java.util.ArrayList $stack14, orderList, $stack27;
+        int[] sourceIndexes, sortTypes, sourceSortTypes, sourceIndex#4;
+        int count, $stack15, $stack25, $stack26, i_1, sourceIndex, i_2, j;
+        boolean $stack21, $stack30, $stack33;
+        org.h2.result.SortOrder $stack12, $stack17, $stack18, $stack19;
+        org.h2.engine.SessionLocal $stack20;
+        org.h2.command.query.Query this;
+        java.lang.Object $stack28;
+        java.util.BitSet $stack13, $stack16;
+        org.h2.expression.Expression $stack29;
+
+        this := @this: org.h2.command.query.Query;
+
+        $stack12 = this.<org.h2.command.query.Query: org.h2.result.SortOrder sort>;
+
+        sourceIndexes = virtualinvoke $stack12.<org.h2.result.SortOrder: int[] getQueryColumnIndexes()>();
+
+        count = lengthof sourceIndexes;
+
+        $stack13 = new java.util.BitSet;
+
+        $stack14 = this.<org.h2.command.query.Query: java.util.ArrayList expressions>;
+
+        $stack15 = virtualinvoke $stack14.<java.util.ArrayList: int size()>();
+
+        specialinvoke $stack13.<java.util.BitSet: void <init>(int)>($stack15);
+
+        $stack16 = new java.util.BitSet;
+
+        specialinvoke $stack16.<java.util.BitSet: void <init>(int)>(count);
+
+        i_1 = 0;
+
+     label1:
+        if i_1 >= count goto label3;
+
+        sourceIndex = sourceIndexes[i_1];
+
+        $stack27 = this.<org.h2.command.query.Query: java.util.ArrayList expressions>;
+
+        $stack28 = virtualinvoke $stack27.<java.util.ArrayList: java.lang.Object get(int)>(sourceIndex);
+
+        $stack29 = (org.h2.expression.Expression) $stack28;
+
+        $stack30 = virtualinvoke $stack29.<org.h2.expression.Expression: boolean isConstant()>();
+
+        if $stack30 != 0 goto label2;
+
+        $stack33 = virtualinvoke $stack13.<java.util.BitSet: boolean get(int)>(sourceIndex);
+
+        if $stack33 != 0 goto label2;
+
+        virtualinvoke $stack13.<java.util.BitSet: void set(int)>(sourceIndex);
+
+        virtualinvoke $stack16.<java.util.BitSet: void set(int)>(i_1);
+
+     label2:
+        i_1 = i_1 + 1;
+
+        goto label1;
+
+     label3:
+        i_1 = virtualinvoke $stack16.<java.util.BitSet: int cardinality()>();
+
+        if i_1 != count goto label4;
+
+        return;
+
+     label4:
+        if i_1 != 0 goto label5;
+
+        this.<org.h2.command.query.Query: org.h2.result.SortOrder sort> = null;
+
+        return;
+
+     label5:
+        sourceIndex#4 = newarray (int)[i_1];
+
+        sortTypes = newarray (int)[i_1];
+
+        $stack17 = this.<org.h2.command.query.Query: org.h2.result.SortOrder sort>;
+
+        sourceSortTypes = virtualinvoke $stack17.<org.h2.result.SortOrder: int[] getSortTypes()>();
+
+        $stack18 = this.<org.h2.command.query.Query: org.h2.result.SortOrder sort>;
+
+        orderList = virtualinvoke $stack18.<org.h2.result.SortOrder: java.util.ArrayList getOrderList()>();
+
+        i_2 = 0;
+
+        j = 0;
+
+     label6:
+        if i_2 >= count goto label9;
+
+        $stack21 = virtualinvoke $stack16.<java.util.BitSet: boolean get(int)>(i_2);
+
+        if $stack21 == false goto label7;
+
+        $stack25 = sourceIndexes[i_2];
+
+        sourceIndex#4[j] = $stack25;
+
+        $stack26 = sourceSortTypes[i_2];
+
+        sortTypes[j] = $stack26;
+
+        j = j + 1;
+
+        goto label8;
+
+     label7:
+        virtualinvoke orderList.<java.util.ArrayList: java.lang.Object remove(int)>(j);
+
+     label8:
+        i_2 = i_2 + 1;
+
+        goto label6;
+
+     label9:
+        $stack19 = new org.h2.result.SortOrder;
+
+        $stack20 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack19.<org.h2.result.SortOrder: void <init>(org.h2.engine.SessionLocal,int[],int[],java.util.ArrayList)>($stack20, sourceIndex#4, sortTypes, orderList);
+
+        this.<org.h2.command.query.Query: org.h2.result.SortOrder sort> = $stack19;
+
+        return;
+    }

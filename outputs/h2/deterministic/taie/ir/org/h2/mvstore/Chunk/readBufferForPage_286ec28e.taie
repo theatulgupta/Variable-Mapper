@@ -1,0 +1,82 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%ci6 = 6
+%v13 = <org.h2.mvstore.Chunk: boolean $assertionsDisabled>
+if (%v13 != %ci0) goto 15
+%v15 = this.<org.h2.mvstore.Chunk: java.nio.ByteBuffer buffer>
+if (%v15 != $null) goto 15
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[10@L441] %v17 = invokevirtual this.isAllocated()
+if (%v17 != %ci0) goto 15
+%v18 = new java.lang.AssertionError
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[13@L441] invokespecial %v18.<init>(this)
+throw %v18
+originalBlock = this.<org.h2.mvstore.Chunk: long block>
+%c20 = 4096L
+filePos = originalBlock * %c20
+%v22 = this.<org.h2.mvstore.Chunk: int len>
+%v24 = (long) %v22
+%c23 = 4096L
+%v25 = %v24 * %c23
+maxPos = filePos + %v25
+%v27 = (long) offset
+filePos#1 = filePos + %v27
+%c29 = 0L
+%v30 = filePos#1 cmp %c29
+if (%v30 >= %ci0) goto 38
+%c39 = "Negative position {0}; p={1}, c={2}"
+%v33 = newarray java.lang.Object[%ci3]
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[30@L451] %v34 = invokestatic java.lang.Long.valueOf(filePos#1)
+%v33[%ci0] = %v34
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[32@L451] %v36 = invokestatic java.lang.Long.valueOf(pos)
+%v33[%ci1] = %v36
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[34@L451] %v38 = invokevirtual this.toString()
+%v33[%ci2] = %v38
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[36@L449] %v40 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c39, %v33)
+throw %v40
+buff = this.<org.h2.mvstore.Chunk: java.nio.ByteBuffer buffer>
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[39@L455] length = invokestatic org.h2.mvstore.DataUtils.getPageMaxLength(pos)
+%c42 = 2097152
+if (length != %c42) goto 49
+if (buff != $null) goto 47
+%c43 = 128
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[44@L458] %v44 = invokevirtual this.readFully(fileStore, filePos#1, %c43)
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[45@L487] length#1 = invokevirtual %v44.getInt()
+goto 48
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[47@L487] length#1 = invokevirtual buff.getInt(offset)
+length = length#1 + %ci4
+%v47 = maxPos - filePos#1
+%v48 = (long) length
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[51@L464] %v49 = invokestatic java.lang.Math.min(%v47, %v48)
+length#2 = (int) %v49
+if (length#2 >= %ci0) goto 64
+%c55 = "Illegal page length {0} reading at {1}; max pos {2} "
+%v51 = newarray java.lang.Object[%ci3]
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[56@L467] %v52 = invokestatic java.lang.Integer.valueOf(length#2)
+%v51[%ci0] = %v52
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[58@L467] %v53 = invokestatic java.lang.Long.valueOf(filePos#1)
+%v51[%ci1] = %v53
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[60@L467] %v54 = invokestatic java.lang.Long.valueOf(maxPos)
+%v51[%ci2] = %v54
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[62@L466] %v56 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c55, %v51)
+throw %v56
+if (buff != $null) goto 67
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[65@L471] buff#1 = invokevirtual this.readFully(fileStore, filePos#1, length#2)
+goto 71
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[67@L473] buff#2 = invokevirtual buff.duplicate()
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[68@L474] invokevirtual buff#2.position(offset)
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[69@L475] buff#1 = invokevirtual buff#2.slice()
+<org.h2.mvstore.Chunk: java.nio.ByteBuffer readBufferForPage(org.h2.mvstore.FileStore,int,long)>[70@L476] invokevirtual buff#1.limit(length#2)
+%v58 = this.<org.h2.mvstore.Chunk: long block>
+%v59 = originalBlock cmp %v58
+if (%v59 != %ci0) goto 75
+return buff#1
+goto 81
+catch ex
+%v61 = this.<org.h2.mvstore.Chunk: long block>
+%v62 = originalBlock cmp %v61
+if (%v62 != %ci0) goto 81
+throw ex
+goto 15

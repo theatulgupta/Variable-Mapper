@@ -1,0 +1,50 @@
+%ci0 = 0
+%ci1 = 1
+%v5 = this.<org.h2.tools.Csv: java.io.BufferedReader input>
+if (%v5 != $null) goto 5
+return $null
+%v7 = this.<org.h2.tools.Csv: java.lang.String[] columnNames>
+%v8 = %v7.length
+row = newarray java.lang.Object[%v8]
+i = %ci0
+<org.h2.tools.Csv: java.lang.Object[] readRow()>[9@L593] v = invokevirtual this.readValue()
+if (v != $null) goto 17
+%v12 = this.<org.h2.tools.Csv: boolean endOfLine>
+if (%v12 == %ci0) goto 17
+if (i != %ci0) goto 43
+%v13 = this.<org.h2.tools.Csv: boolean endOfFile>
+if (%v13 == %ci0) goto 9
+return $null
+%v14 = row.length
+if (i >= %v14) goto 39
+%v15 = this.<org.h2.tools.Csv: boolean quotedNulls>
+if (%v15 == %ci0) goto 30
+if (v == $null) goto 27
+%v16 = this.<org.h2.tools.Csv: java.lang.String nullString>
+<org.h2.tools.Csv: java.lang.Object[] readRow()>[23@L612] %v17 = invokevirtual v.equals(%v16)
+if (%v17 != %ci0) goto 27
+%v18 = v
+goto 28
+%v18 = null
+value = %v18
+goto 31
+value = v
+if (value == $null) goto 36
+<org.h2.tools.Csv: java.lang.Object[] readRow()>[32@L616] %v19 = invokevirtual this.isBinaryColumn(i)
+if (%v19 == %ci0) goto 36
+%v20 = (java.lang.String) value
+<org.h2.tools.Csv: java.lang.Object[] readRow()>[35@L617] value = invokestatic org.h2.util.StringUtils.convertHexToBytes(%v20)
+%v22 = i
+i = i + %ci1
+row[%v22] = value
+%v23 = this.<org.h2.tools.Csv: boolean endOfLine>
+if (%v23 == %ci0) goto 42
+goto 43
+goto 9
+goto 49
+catch e
+%v25 = this.<org.h2.tools.Csv: java.lang.String fileName>
+<org.h2.tools.Csv: java.lang.Object[] readRow()>[46@L626] %v26 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["IOException reading from "](%v25)
+<org.h2.tools.Csv: java.lang.Object[] readRow()>[47@L626] %v27 = invokestatic org.h2.tools.Csv.convertException(%v26, e)
+throw %v27
+return row

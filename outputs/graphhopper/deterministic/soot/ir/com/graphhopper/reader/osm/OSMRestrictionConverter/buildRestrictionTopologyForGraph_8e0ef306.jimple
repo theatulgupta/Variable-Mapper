@@ -1,0 +1,143 @@
+    public static com.graphhopper.reader.osm.Triple buildRestrictionTopologyForGraph(com.graphhopper.storage.BaseGraph, com.graphhopper.reader.ReaderRelation, java.util.function.LongFunction) throws com.graphhopper.reader.osm.OSMRestrictionException
+    {
+        java.lang.IllegalStateException $u4;
+        com.graphhopper.reader.osm.WayToEdgeConverter$EdgeResult res_1;
+        com.graphhopper.reader.osm.RestrictionTopology $stack19, $stack32;
+        java.lang.Integer $stack11, $stack13;
+        com.carrotsearch.hppc.IntArrayList $stack17, $stack18, $stack28, $stack29, $stack30, $stack31;
+        java.util.Map $stack36;
+        boolean $stack7, $stack8, $stack10, $stack23;
+        com.graphhopper.reader.osm.OSMRestrictionException $stack34, $u2;
+        com.graphhopper.reader.ReaderRelation relation;
+        com.graphhopper.reader.osm.WayToEdgeConverter$NodeResult res_2;
+        com.carrotsearch.hppc.LongArrayList $stack14, $stack15, $stack24, $stack25, $stack26;
+        com.graphhopper.storage.BaseGraph baseGraph;
+        long $stack21;
+        com.graphhopper.reader.osm.Triple $u3, $u5;
+        int res_1#2, $i0;
+        java.lang.String $stack22, $stack37, $stack38;
+        java.util.function.LongFunction edgesByWay;
+        java.lang.IllegalArgumentException $u0;
+        com.graphhopper.reader.osm.WayToEdgeConverter $u1;
+        java.lang.Object $stack12;
+        com.graphhopper.reader.osm.RestrictionMembers restrictionMembers;
+
+        baseGraph := @parameter0: com.graphhopper.storage.BaseGraph;
+
+        relation := @parameter1: com.graphhopper.reader.ReaderRelation;
+
+        edgesByWay := @parameter2: java.util.function.LongFunction;
+
+        $stack7 = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: boolean isTurnRestriction(com.graphhopper.reader.ReaderRelation)>(relation);
+
+        if $stack7 != 0 goto label1;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        $stack36 = virtualinvoke relation.<com.graphhopper.reader.ReaderRelation: java.util.Map getTags()>();
+
+        $stack37 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack36);
+
+        $stack38 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack37) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("expected a turn restriction: \u0001");
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack38);
+
+        throw $u0;
+
+     label1:
+        restrictionMembers = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: com.graphhopper.reader.osm.RestrictionMembers extractMembers(com.graphhopper.reader.ReaderRelation)>(relation);
+
+        $stack8 = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: boolean membersExist(com.graphhopper.reader.osm.RestrictionMembers,java.util.function.LongFunction,com.graphhopper.reader.ReaderRelation)>(restrictionMembers, edgesByWay, relation);
+
+        if $stack8 != 0 goto label2;
+
+        $stack34 = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionException: com.graphhopper.reader.osm.OSMRestrictionException withoutWarning()>();
+
+        throw $stack34;
+
+     label2:
+        $u1 = new com.graphhopper.reader.osm.WayToEdgeConverter;
+
+        specialinvoke $u1.<com.graphhopper.reader.osm.WayToEdgeConverter: void <init>(com.graphhopper.storage.BaseGraph,java.util.function.LongFunction)>(baseGraph, edgesByWay);
+
+        $stack10 = virtualinvoke restrictionMembers.<com.graphhopper.reader.osm.RestrictionMembers: boolean isViaWay()>();
+
+        if $stack10 == false goto label4;
+
+        $stack23 = staticinvoke <com.graphhopper.reader.osm.OSMRestrictionConverter: boolean containsDuplicateWays(com.graphhopper.reader.osm.RestrictionMembers)>(restrictionMembers);
+
+        if $stack23 == false goto label3;
+
+        $u2 = new com.graphhopper.reader.osm.OSMRestrictionException;
+
+        specialinvoke $u2.<com.graphhopper.reader.osm.OSMRestrictionException: void <init>(java.lang.String)>("contains duplicate from-/via-/to-members");
+
+        throw $u2;
+
+     label3:
+        $stack26 = virtualinvoke restrictionMembers.<com.graphhopper.reader.osm.RestrictionMembers: com.carrotsearch.hppc.LongArrayList getFromWays()>();
+
+        $stack25 = virtualinvoke restrictionMembers.<com.graphhopper.reader.osm.RestrictionMembers: com.carrotsearch.hppc.LongArrayList getViaWays()>();
+
+        $stack24 = virtualinvoke restrictionMembers.<com.graphhopper.reader.osm.RestrictionMembers: com.carrotsearch.hppc.LongArrayList getToWays()>();
+
+        res_1 = virtualinvoke $u1.<com.graphhopper.reader.osm.WayToEdgeConverter: com.graphhopper.reader.osm.WayToEdgeConverter$EdgeResult convertForViaWays(com.carrotsearch.hppc.LongArrayList,com.carrotsearch.hppc.LongArrayList,com.carrotsearch.hppc.LongArrayList)>($stack26, $stack25, $stack24);
+
+        $u3 = new com.graphhopper.reader.osm.Triple;
+
+        $stack31 = virtualinvoke res_1.<com.graphhopper.reader.osm.WayToEdgeConverter$EdgeResult: com.carrotsearch.hppc.IntArrayList getFromEdges()>();
+
+        $stack30 = virtualinvoke res_1.<com.graphhopper.reader.osm.WayToEdgeConverter$EdgeResult: com.carrotsearch.hppc.IntArrayList getViaEdges()>();
+
+        $stack29 = virtualinvoke res_1.<com.graphhopper.reader.osm.WayToEdgeConverter$EdgeResult: com.carrotsearch.hppc.IntArrayList getToEdges()>();
+
+        $stack28 = virtualinvoke res_1.<com.graphhopper.reader.osm.WayToEdgeConverter$EdgeResult: com.carrotsearch.hppc.IntArrayList getNodes()>();
+
+        $stack32 = staticinvoke <com.graphhopper.reader.osm.RestrictionTopology: com.graphhopper.reader.osm.RestrictionTopology way(com.carrotsearch.hppc.IntArrayList,com.carrotsearch.hppc.IntArrayList,com.carrotsearch.hppc.IntArrayList,com.carrotsearch.hppc.IntArrayList)>($stack31, $stack30, $stack29, $stack28);
+
+        specialinvoke $u3.<com.graphhopper.reader.osm.Triple: void <init>(java.lang.Object,java.lang.Object,java.lang.Object)>(relation, $stack32, restrictionMembers);
+
+        return $u3;
+
+     label4:
+        $i0 = (int) -1;
+
+        $stack11 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($i0);
+
+        $stack12 = virtualinvoke relation.<com.graphhopper.reader.ReaderRelation: java.lang.Object getTag(java.lang.String,java.lang.Object)>("graphhopper:via_node", $stack11);
+
+        $stack13 = (java.lang.Integer) $stack12;
+
+        res_1#2 = virtualinvoke $stack13.<java.lang.Integer: int intValue()>();
+
+        if res_1#2 >= 0 goto label5;
+
+        $u4 = new java.lang.IllegalStateException;
+
+        $stack21 = virtualinvoke relation.<com.graphhopper.reader.ReaderRelation: long getId()>();
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>($stack21) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("For some reason we did not set graphhopper:via_node for this relation: \u0001");
+
+        specialinvoke $u4.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack22);
+
+        throw $u4;
+
+     label5:
+        $stack15 = virtualinvoke restrictionMembers.<com.graphhopper.reader.osm.RestrictionMembers: com.carrotsearch.hppc.LongArrayList getFromWays()>();
+
+        $stack14 = virtualinvoke restrictionMembers.<com.graphhopper.reader.osm.RestrictionMembers: com.carrotsearch.hppc.LongArrayList getToWays()>();
+
+        res_2 = virtualinvoke $u1.<com.graphhopper.reader.osm.WayToEdgeConverter: com.graphhopper.reader.osm.WayToEdgeConverter$NodeResult convertForViaNode(com.carrotsearch.hppc.LongArrayList,int,com.carrotsearch.hppc.LongArrayList)>($stack15, res_1#2, $stack14);
+
+        $u5 = new com.graphhopper.reader.osm.Triple;
+
+        $stack18 = virtualinvoke res_2.<com.graphhopper.reader.osm.WayToEdgeConverter$NodeResult: com.carrotsearch.hppc.IntArrayList getFromEdges()>();
+
+        $stack17 = virtualinvoke res_2.<com.graphhopper.reader.osm.WayToEdgeConverter$NodeResult: com.carrotsearch.hppc.IntArrayList getToEdges()>();
+
+        $stack19 = staticinvoke <com.graphhopper.reader.osm.RestrictionTopology: com.graphhopper.reader.osm.RestrictionTopology node(com.carrotsearch.hppc.IntArrayList,int,com.carrotsearch.hppc.IntArrayList)>($stack18, res_1#2, $stack17);
+
+        specialinvoke $u5.<com.graphhopper.reader.osm.Triple: void <init>(java.lang.Object,java.lang.Object,java.lang.Object)>(relation, $stack19, restrictionMembers);
+
+        return $u5;
+    }

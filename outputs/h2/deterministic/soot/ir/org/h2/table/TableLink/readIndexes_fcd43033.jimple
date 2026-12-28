@@ -1,0 +1,117 @@
+    private void readIndexes(java.sql.DatabaseMetaData, java.util.HashMap)
+    {
+        java.lang.Throwable $stack14, $stack15, $stack30, $stack31;
+        java.sql.DatabaseMetaData meta;
+        java.util.HashMap columnMap;
+        org.h2.table.TableLink this;
+        java.sql.ResultSet $stack24, rs;
+        java.lang.String $stack7, $stack8, $stack10, $stack11, pkName;
+        boolean $stack9;
+        java.lang.Exception $stack13, $stack17;
+
+        this := @this: org.h2.table.TableLink;
+
+        meta := @parameter0: java.sql.DatabaseMetaData;
+
+        columnMap := @parameter1: java.util.HashMap;
+
+        pkName = null;
+
+     label01:
+        $stack8 = this.<org.h2.table.TableLink: java.lang.String originalSchema>;
+
+        $stack7 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        rs = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getPrimaryKeys(java.lang.String,java.lang.String,java.lang.String)>(null, $stack8, $stack7);
+
+     label02:
+        $stack9 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack9 == false goto label03;
+
+        pkName = virtualinvoke this.<org.h2.table.TableLink: java.lang.String readPrimaryKey(java.sql.ResultSet,java.util.HashMap)>(rs, columnMap);
+
+     label03:
+        if rs == null goto label09;
+
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack31 := @caughtexception;
+
+        if rs == null goto label08;
+
+     label05:
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack30 := @caughtexception;
+
+        virtualinvoke $stack31.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack30);
+
+     label08:
+        throw $stack31;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack17 := @caughtexception;
+
+     label11:
+        $stack11 = this.<org.h2.table.TableLink: java.lang.String originalSchema>;
+
+        $stack10 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        $stack24 = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getIndexInfo(java.lang.String,java.lang.String,java.lang.String,boolean,boolean)>(null, $stack11, $stack10, 0, 1);
+
+     label12:
+        virtualinvoke this.<org.h2.table.TableLink: void readIndexes(java.sql.ResultSet,java.util.HashMap,java.lang.String)>($stack24, columnMap, pkName);
+
+     label13:
+        if $stack24 == null goto label19;
+
+        interfaceinvoke $stack24.<java.sql.ResultSet: void close()>();
+
+        goto label19;
+
+     label14:
+        $stack15 := @caughtexception;
+
+        if $stack24 == null goto label18;
+
+     label15:
+        interfaceinvoke $stack24.<java.sql.ResultSet: void close()>();
+
+     label16:
+        goto label18;
+
+     label17:
+        $stack14 := @caughtexception;
+
+        virtualinvoke $stack15.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack14);
+
+     label18:
+        throw $stack15;
+
+     label19:
+        goto label21;
+
+     label20:
+        $stack13 := @caughtexception;
+
+     label21:
+        return;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.lang.Exception from label01 to label09 with label10;
+        catch java.lang.Throwable from label12 to label13 with label14;
+        catch java.lang.Throwable from label15 to label16 with label17;
+        catch java.lang.Exception from label11 to label19 with label20;
+    }

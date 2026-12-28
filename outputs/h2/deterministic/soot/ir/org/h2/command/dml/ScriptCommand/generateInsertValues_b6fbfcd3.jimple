@@ -1,0 +1,295 @@
+    private int generateInsertValues(int, org.h2.table.Table) throws java.io.IOException
+    {
+        org.h2.table.PlanItem plan;
+        org.h2.index.Index index;
+        byte $stack47;
+        org.h2.result.Row c#47;
+        boolean $stack32, $stack42, $stack82, $stack98, $stack99, $stack102, withGenerated, withGeneratedAlwaysAsIdentity, needComma_1#15, $stack24, $stack26, needComma_2#48, withGeneratedAlwaysAsIdentity#3_2;
+        org.h2.value.TypeInfo $stack43;
+        org.h2.engine.SessionLocal $stack17, $stack18;
+        org.h2.index.Cursor cursor;
+        org.h2.command.dml.ScriptCommand this;
+        java.lang.StringBuilder $stack54, $stack55, $stack57, $stack58, builder, $u0, $u1;
+        long $stack45, $stack46;
+        org.h2.table.Column $stack41, c, column;
+        int $stack31, $stack35, $stack44, $stack51, $stack52, $stack77, count, needComma_1, columnCount, $stack96, needComma_2, column#49, id, $i0, $i1;
+        java.lang.String $stack27, $stack33, $stack74;
+        org.h2.table.Table table;
+        org.h2.value.Value $stack64;
+        org.h2.table.Column[] columns;
+
+        this := @this: org.h2.command.dml.ScriptCommand;
+
+        count := @parameter0: int;
+
+        table := @parameter1: org.h2.table.Table;
+
+        $stack17 = this.<org.h2.command.dml.ScriptCommand: org.h2.engine.SessionLocal session>;
+
+        $i0 = (int) -1;
+
+        plan = virtualinvoke table.<org.h2.table.Table: org.h2.table.PlanItem getBestPlanItem(org.h2.engine.SessionLocal,int[],org.h2.table.TableFilter[],int,org.h2.result.SortOrder,org.h2.command.query.AllColumnsForPlan,boolean)>($stack17, null, null, $i0, null, null, 1);
+
+        index = virtualinvoke plan.<org.h2.table.PlanItem: org.h2.index.Index getIndex()>();
+
+        $stack18 = this.<org.h2.command.dml.ScriptCommand: org.h2.engine.SessionLocal session>;
+
+        cursor = virtualinvoke index.<org.h2.index.Index: org.h2.index.Cursor find(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>($stack18, null, null, 0);
+
+        columns = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        withGenerated = 0;
+
+        withGeneratedAlwaysAsIdentity = 0;
+
+        withGeneratedAlwaysAsIdentity#3_2 = 0;
+
+        withGeneratedAlwaysAsIdentity = 0;
+
+        needComma_1 = lengthof columns;
+
+        columnCount = 0;
+
+     label01:
+        if columnCount >= needComma_1 goto label04;
+
+        c = columns[columnCount];
+
+        $stack99 = virtualinvoke c.<org.h2.table.Column: boolean isGeneratedAlways()>();
+
+        if $stack99 == false goto label03;
+
+        $stack102 = virtualinvoke c.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack102 == false goto label02;
+
+        withGeneratedAlwaysAsIdentity = 1;
+
+        withGeneratedAlwaysAsIdentity#3_2 = 1;
+
+        withGeneratedAlwaysAsIdentity = 1;
+
+        goto label03;
+
+     label02:
+        withGenerated = 1;
+
+     label03:
+        columnCount = columnCount + 1;
+
+        goto label01;
+
+     label04:
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>(java.lang.String)>("INSERT INTO ");
+
+        virtualinvoke table.<org.h2.table.Table: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($u0, 0);
+
+        if withGenerated != 0 goto label05;
+
+        if withGeneratedAlwaysAsIdentity != 0 goto label05;
+
+        $stack98 = this.<org.h2.command.dml.ScriptCommand: boolean withColumns>;
+
+        if $stack98 == false goto label10;
+
+     label05:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(40);
+
+        needComma_1#15 = 0;
+
+        $stack96 = lengthof columns;
+
+        needComma_2 = 0;
+
+     label06:
+        if needComma_2 >= $stack96 goto label09;
+
+        column = columns[needComma_2];
+
+        $stack82 = virtualinvoke column.<org.h2.table.Column: boolean isGenerated()>();
+
+        if $stack82 != 0 goto label08;
+
+        if needComma_1#15 == false goto label07;
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label07:
+        needComma_1#15 = 1;
+
+        virtualinvoke column.<org.h2.table.Column: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($u0, 0);
+
+     label08:
+        needComma_2 = needComma_2 + 1;
+
+        goto label06;
+
+     label09:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+        if withGeneratedAlwaysAsIdentity#3_2 == false goto label10;
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" OVERRIDING SYSTEM VALUE");
+
+     label10:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" VALUES");
+
+        $stack24 = this.<org.h2.command.dml.ScriptCommand: boolean simple>;
+
+        if $stack24 != 0 goto label11;
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(10);
+
+     label11:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(40);
+
+        $stack74 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        builder = null;
+
+        $stack77 = lengthof columns;
+
+     label12:
+        $stack26 = interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack26 == false goto label26;
+
+        c#47 = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.Row get()>();
+
+        if builder != null goto label13;
+
+        $u1 = new java.lang.StringBuilder;
+
+        specialinvoke $u1.<java.lang.StringBuilder: void <init>(java.lang.String)>($stack74);
+
+        builder = $u1;
+
+        goto label14;
+
+     label13:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(",\n(");
+
+     label14:
+        needComma_2#48 = 0;
+
+        column#49 = 0;
+
+     label15:
+        if column#49 >= $stack77 goto label22;
+
+        $stack41 = columns[column#49];
+
+        $stack42 = virtualinvoke $stack41.<org.h2.table.Column: boolean isGenerated()>();
+
+        if $stack42 == false goto label16;
+
+        goto label21;
+
+     label16:
+        if needComma_2#48 == false goto label17;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label17:
+        needComma_2#48 = 1;
+
+        $stack64 = virtualinvoke c#47.<org.h2.result.Row: org.h2.value.Value getValue(int)>(column#49);
+
+        $stack43 = virtualinvoke $stack64.<org.h2.value.Value: org.h2.value.TypeInfo getType()>();
+
+        $stack46 = virtualinvoke $stack43.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack44 = this.<org.h2.command.dml.ScriptCommand: int lobBlockSize>;
+
+        $stack45 = (long) $stack44;
+
+        $stack47 = $stack46 cmp $stack45;
+
+        $i1 = (int) $stack47;
+
+        if $i1 <= 0 goto label20;
+
+        $stack51 = virtualinvoke $stack64.<org.h2.value.Value: int getValueType()>();
+
+        if $stack51 != 3 goto label18;
+
+        id = virtualinvoke this.<org.h2.command.dml.ScriptCommand: int writeLobStream(org.h2.value.Value)>($stack64);
+
+        $stack57 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("SYSTEM_COMBINE_CLOB(");
+
+        $stack58 = virtualinvoke $stack57.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(id);
+
+        virtualinvoke $stack58.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+        goto label21;
+
+     label18:
+        $stack52 = virtualinvoke $stack64.<org.h2.value.Value: int getValueType()>();
+
+        if $stack52 != 7 goto label19;
+
+        id = virtualinvoke this.<org.h2.command.dml.ScriptCommand: int writeLobStream(org.h2.value.Value)>($stack64);
+
+        $stack54 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("SYSTEM_COMBINE_BLOB(");
+
+        $stack55 = virtualinvoke $stack54.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(id);
+
+        virtualinvoke $stack55.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+        goto label21;
+
+     label19:
+        virtualinvoke $stack64.<org.h2.value.Value: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>(builder, 4);
+
+        goto label21;
+
+     label20:
+        virtualinvoke $stack64.<org.h2.value.Value: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>(builder, 4);
+
+     label21:
+        column#49 = column#49 + 1;
+
+        goto label15;
+
+     label22:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+        count = count + 1;
+
+        $stack31 = count & 127;
+
+        if $stack31 != 0 goto label23;
+
+        virtualinvoke this.<org.h2.command.dml.ScriptCommand: void checkCanceled()>();
+
+     label23:
+        $stack32 = this.<org.h2.command.dml.ScriptCommand: boolean simple>;
+
+        if $stack32 != 0 goto label24;
+
+        $stack35 = virtualinvoke builder.<java.lang.StringBuilder: int length()>();
+
+        if $stack35 <= 4096 goto label25;
+
+     label24:
+        $stack33 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke this.<org.h2.command.dml.ScriptCommand: void add(java.lang.String,boolean)>($stack33, 1);
+
+        builder = null;
+
+     label25:
+        goto label12;
+
+     label26:
+        if builder == null goto label27;
+
+        $stack27 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke this.<org.h2.command.dml.ScriptCommand: void add(java.lang.String,boolean)>($stack27, 1);
+
+     label27:
+        return count;
+    }

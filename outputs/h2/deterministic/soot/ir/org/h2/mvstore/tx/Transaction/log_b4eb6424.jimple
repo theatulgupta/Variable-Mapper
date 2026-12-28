@@ -1,0 +1,64 @@
+    long log(int, java.lang.Object, org.h2.value.VersionedValue)
+    {
+        java.lang.Object[] $stack16;
+        long currentState, logId, undoKey;
+        java.lang.Integer $stack18;
+        org.h2.mvstore.tx.Transaction this;
+        byte $stack12;
+        int currentStatus, mapId, $stack15, $stack17, $i0;
+        org.h2.mvstore.tx.Record $u0;
+        java.util.concurrent.atomic.AtomicLong $stack11;
+        org.h2.mvstore.MVStoreException $stack19;
+        java.lang.Object key;
+        org.h2.mvstore.tx.TransactionStore $stack14;
+        org.h2.value.VersionedValue oldValue;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        mapId := @parameter0: int;
+
+        key := @parameter1: java.lang.Object;
+
+        oldValue := @parameter2: org.h2.value.VersionedValue;
+
+        $stack11 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        currentState = virtualinvoke $stack11.<java.util.concurrent.atomic.AtomicLong: long getAndIncrement()>();
+
+        logId = staticinvoke <org.h2.mvstore.tx.Transaction: long getLogId(long)>(currentState);
+
+        $stack12 = logId cmp 1099511627776L;
+
+        $i0 = (int) $stack12;
+
+        if $i0 < 0 goto label1;
+
+        $stack16 = newarray (java.lang.Object)[1];
+
+        $stack17 = this.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack18 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack17);
+
+        $stack16[0] = $stack18;
+
+        $stack19 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(104, "Transaction {0} has too many changes", $stack16);
+
+        throw $stack19;
+
+     label1:
+        currentStatus = staticinvoke <org.h2.mvstore.tx.Transaction: int getStatus(long)>(currentState);
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void checkOpen(int)>(currentStatus);
+
+        $stack14 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack15 = this.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $u0 = new org.h2.mvstore.tx.Record;
+
+        specialinvoke $u0.<org.h2.mvstore.tx.Record: void <init>(int,java.lang.Object,org.h2.value.VersionedValue)>(mapId, key, oldValue);
+
+        undoKey = virtualinvoke $stack14.<org.h2.mvstore.tx.TransactionStore: long addUndoLogRecord(int,long,org.h2.mvstore.tx.Record)>($stack15, logId, $u0);
+
+        return undoKey;
+    }

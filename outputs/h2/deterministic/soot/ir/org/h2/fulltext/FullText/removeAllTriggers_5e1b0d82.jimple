@@ -1,0 +1,47 @@
+    protected static void removeAllTriggers(java.sql.Connection, java.lang.String) throws java.sql.SQLException
+    {
+        java.sql.Connection conn;
+        java.sql.ResultSet rs;
+        java.sql.Statement stat, stat2;
+        java.lang.String schema, prefix, $stack10, $stack11, $stack12, name;
+        boolean $stack7, $stack8;
+
+        conn := @parameter0: java.sql.Connection;
+
+        prefix := @parameter1: java.lang.String;
+
+        stat = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+        rs = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("SELECT DISTINCT TRIGGER_SCHEMA, TRIGGER_NAME FROM INFORMATION_SCHEMA.TRIGGERS");
+
+        stat2 = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+     label1:
+        $stack7 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack7 == false goto label3;
+
+        schema = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TRIGGER_SCHEMA");
+
+        name = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TRIGGER_NAME");
+
+        $stack8 = virtualinvoke name.<java.lang.String: boolean startsWith(java.lang.String)>(prefix);
+
+        if $stack8 == false goto label2;
+
+        $stack11 = staticinvoke <org.h2.util.StringUtils: java.lang.String quoteIdentifier(java.lang.String)>(schema);
+
+        $stack10 = staticinvoke <org.h2.util.StringUtils: java.lang.String quoteIdentifier(java.lang.String)>(name);
+
+        name = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack11, $stack10) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.\u0001");
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("DROP TRIGGER \u0001");
+
+        interfaceinvoke stat2.<java.sql.Statement: boolean execute(java.lang.String)>($stack12);
+
+     label2:
+        goto label1;
+
+     label3:
+        return;
+    }

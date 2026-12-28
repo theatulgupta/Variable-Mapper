@@ -1,0 +1,59 @@
+    private byte[] expand(int)
+    {
+        java.lang.Throwable $stack18;
+        org.h2.store.fs.mem.FileMemData this;
+        byte[] d, out, $stack7;
+        int page, $stack6, $stack9;
+        org.h2.compress.CompressLZF $stack8, $stack10;
+
+        this := @this: org.h2.store.fs.mem.FileMemData;
+
+        page := @parameter0: int;
+
+        d = virtualinvoke this.<org.h2.store.fs.mem.FileMemData: byte[] getPage(int)>(page);
+
+        $stack6 = lengthof d;
+
+        if $stack6 != 1024 goto label1;
+
+        return d;
+
+     label1:
+        out = newarray (byte)[1024];
+
+        $stack7 = <org.h2.store.fs.mem.FileMemData: byte[] COMPRESSED_EMPTY_BLOCK>;
+
+        if d == $stack7 goto label6;
+
+        $stack8 = <org.h2.store.fs.mem.FileMemData: org.h2.compress.CompressLZF LZF>;
+
+        entermonitor $stack8;
+
+     label2:
+        $stack10 = <org.h2.store.fs.mem.FileMemData: org.h2.compress.CompressLZF LZF>;
+
+        $stack9 = lengthof d;
+
+        virtualinvoke $stack10.<org.h2.compress.CompressLZF: void expand(byte[],int,int,byte[],int,int)>(d, 0, $stack9, out, 0, 1024);
+
+        exitmonitor $stack8;
+
+     label3:
+        goto label6;
+
+     label4:
+        $stack18 := @caughtexception;
+
+        exitmonitor $stack8;
+
+     label5:
+        throw $stack18;
+
+     label6:
+        virtualinvoke this.<org.h2.store.fs.mem.FileMemData: void setPage(int,byte[],byte[],boolean)>(page, d, out, 0);
+
+        return out;
+
+        catch java.lang.Throwable from label2 to label3 with label4;
+        catch java.lang.Throwable from label4 to label5 with label4;
+    }

@@ -1,0 +1,64 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[2@L39] %v8 = invokeinterface files.iterator()
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[3@L39] %v9 = invokeinterface %v8.hasNext()
+if (%v9 == %ci0) goto 63
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[5@L39] %v11 = invokeinterface %v8.next()
+fileName = (java.lang.String) %v11
+%c13 = ".lock.db"
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[8@L40] %v14 = invokevirtual fileName.endsWith(%c13)
+if (%v14 == %ci0) goto 24
+lock = new org.h2.store.FileLock
+%v16 = new org.h2.message.TraceSystem
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[12@L41] invokespecial %v16.<init>($null)
+%c18 = 1000
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[14@L41] invokespecial lock.<init>(%v16, fileName, %c18)
+%v19 = <org.h2.store.FileLockMethod: org.h2.store.FileLockMethod FILE>
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[16@L44] invokevirtual lock.lock(%v19)
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[17@L45] invokevirtual lock.unlock()
+goto 23
+catch %v20
+%c21 = 90133
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[21@L47] %v22 = invokestatic org.h2.message.DbException.getJdbcSQLException(%c21, message)
+throw %v22
+goto 62
+%c23 = ".mv.db"
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[25@L47] %v24 = invokevirtual fileName.endsWith(%c23)
+if (%v24 == %ci0) goto 62
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[27@L54] name = invokestatic org.h2.store.fs.FileUtils.toRealPath(fileName)
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[28@L55] %v27 = invokevirtual name.length()
+%c26 = ".mv.db"
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[30@L55] %v28 = invokevirtual %c26.length()
+%v29 = %v27 - %v28
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[32@L55] %v30 = invokevirtual name.substring(%ci0, %v29)
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[33@L55] %v31 = invokestatic org.h2.engine.Engine.isOpen(%v30)
+if (%v31 == %ci0) goto 38
+%c32 = 90133
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[36@L56] %v33 = invokestatic org.h2.message.DbException.getJdbcSQLException(%c32, message)
+throw %v33
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[38@L60] %v35 = invokestatic org.h2.store.fs.FilePath.get(fileName)
+%c34 = "r"
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[40@L60] f = invokevirtual %v35.open(%c34)
+%c39 = 0L
+%c38 = 9223372036854775807L
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[43@L61] lock#1 = invokevirtual f.tryLock(%c39, %c38, %ci1)
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[44@L62] invokevirtual lock#1.release()
+if (f == $null) goto 55
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[46@L63] invokevirtual f.close()
+goto 55
+catch %v41
+if (f == $null) goto 54
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[50@L60] invokevirtual f.close()
+goto 54
+catch %v42
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[53@L60] invokevirtual %v41.addSuppressed(%v42)
+throw %v41
+goto 62
+catch e
+%c45 = 90133
+%v44 = newarray java.lang.String[%ci1]
+%v44[%ci0] = message
+<org.h2.store.FileLister: void tryUnlockDatabase(java.util.List,java.lang.String)>[60@L64] %v46 = invokestatic org.h2.message.DbException.getJdbcSQLException(%c45, e, %v44)
+throw %v46
+goto 3
+return

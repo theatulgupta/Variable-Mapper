@@ -1,0 +1,92 @@
+    private void dumpRights(org.h2.engine.Database) throws java.io.IOException
+    {
+        org.h2.engine.DbObject object;
+        org.h2.engine.Right right;
+        java.lang.Object[] $stack11;
+        java.util.ArrayList $stack10;
+        org.h2.schema.Schema $stack21, $stack24;
+        org.h2.engine.Database db;
+        int l4, l5;
+        java.lang.String $stack13;
+        org.h2.table.Table table;
+        boolean $stack16, $stack17, $stack22, $stack23, $stack25;
+        org.h2.command.dml.ScriptCommand this;
+        java.util.Comparator $stack12;
+        org.h2.engine.Right[] $stack9, rights;
+
+        this := @this: org.h2.command.dml.ScriptCommand;
+
+        db := @parameter0: org.h2.engine.Database;
+
+        $stack10 = virtualinvoke db.<org.h2.engine.Database: java.util.ArrayList getAllRights()>();
+
+        $stack9 = newarray (org.h2.engine.Right)[0];
+
+        $stack11 = virtualinvoke $stack10.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack9);
+
+        rights = (org.h2.engine.Right[]) $stack11;
+
+        $stack12 = staticinvoke <org.h2.command.dml.ScriptCommand$lambda_dumpRights_2__730: java.util.Comparator bootstrap$()>();
+
+        staticinvoke <java.util.Arrays: void sort(java.lang.Object[],java.util.Comparator)>(rights, $stack12);
+
+        l4 = lengthof rights;
+
+        l5 = 0;
+
+     label1:
+        if l5 >= l4 goto label6;
+
+        right = rights[l5];
+
+        object = virtualinvoke right.<org.h2.engine.Right: org.h2.engine.DbObject getGrantedObject()>();
+
+        if object == null goto label4;
+
+        $stack16 = object instanceof org.h2.schema.Schema;
+
+        if $stack16 == false goto label2;
+
+        $stack24 = (org.h2.schema.Schema) object;
+
+        $stack25 = virtualinvoke this.<org.h2.command.dml.ScriptCommand: boolean excludeSchema(org.h2.schema.Schema)>($stack24);
+
+        if $stack25 == false goto label4;
+
+        goto label5;
+
+     label2:
+        $stack17 = object instanceof org.h2.table.Table;
+
+        if $stack17 == false goto label4;
+
+        table = (org.h2.table.Table) object;
+
+        $stack21 = virtualinvoke table.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack22 = virtualinvoke this.<org.h2.command.dml.ScriptCommand: boolean excludeSchema(org.h2.schema.Schema)>($stack21);
+
+        if $stack22 == false goto label3;
+
+        goto label5;
+
+     label3:
+        $stack23 = virtualinvoke this.<org.h2.command.dml.ScriptCommand: boolean excludeTable(org.h2.table.Table)>(table);
+
+        if $stack23 == false goto label4;
+
+        goto label5;
+
+     label4:
+        $stack13 = virtualinvoke right.<org.h2.engine.Right: java.lang.String getCreateSQL()>();
+
+        virtualinvoke this.<org.h2.command.dml.ScriptCommand: void add(java.lang.String,boolean)>($stack13, 0);
+
+     label5:
+        l5 = l5 + 1;
+
+        goto label1;
+
+     label6:
+        return;
+    }

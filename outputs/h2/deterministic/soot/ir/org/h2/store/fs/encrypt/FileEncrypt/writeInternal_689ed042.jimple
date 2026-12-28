@@ -1,0 +1,64 @@
+    private void writeInternal(java.nio.ByteBuffer, long, int, org.h2.store.fs.encrypt.XTS) throws java.io.IOException
+    {
+        byte[] $stack18;
+        long position, $stack13, $stack15, block;
+        java.nio.ByteBuffer src, $stack11, crypt;
+        org.h2.store.fs.encrypt.FileEncrypt this;
+        int len, $stack16, $stack17, x, l, $i0;
+        org.h2.store.fs.encrypt.XTS xts;
+        java.nio.channels.FileChannel $stack14;
+
+        this := @this: org.h2.store.fs.encrypt.FileEncrypt;
+
+        src := @parameter0: java.nio.ByteBuffer;
+
+        position := @parameter1: long;
+
+        len := @parameter2: int;
+
+        xts := @parameter3: org.h2.store.fs.encrypt.XTS;
+
+        $stack11 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>(len);
+
+        crypt = virtualinvoke $stack11.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(src);
+
+        virtualinvoke crypt.<java.nio.ByteBuffer: java.nio.ByteBuffer flip()>();
+
+        block = position / 4096L;
+
+        x = 0;
+
+        l = len;
+
+     label1:
+        if l <= 0 goto label2;
+
+        $stack15 = block;
+
+        block = block + 1L;
+
+        $stack18 = virtualinvoke crypt.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack16 = virtualinvoke crypt.<java.nio.ByteBuffer: int arrayOffset()>();
+
+        $stack17 = $stack16 + x;
+
+        virtualinvoke xts.<org.h2.store.fs.encrypt.XTS: void encrypt(long,int,byte[],int)>($stack15, 4096, $stack18, $stack17);
+
+        x = x + 4096;
+
+        $i0 = (int) -4096;
+
+        l = l + $i0;
+
+        goto label1;
+
+     label2:
+        $stack14 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        $stack13 = position + 4096L;
+
+        staticinvoke <org.h2.store.fs.encrypt.FileEncrypt: void writeFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>($stack14, $stack13, crypt);
+
+        return;
+    }

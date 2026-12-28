@@ -1,0 +1,154 @@
+    private void initDb()
+    {
+        java.lang.Throwable $stack24, $stack25, $stack27, $stack28, $stack30, $stack31;
+        java.lang.Integer $stack18;
+        java.util.HashSet $stack22;
+        org.h2.util.TimeZoneProvider $stack6;
+        int $stack17, $i0;
+        org.h2.command.Command command_1, command_2;
+        org.h2.value.Value $stack16;
+        boolean $stack11, $stack13;
+        org.h2.server.pg.PgServerThread this;
+        org.h2.value.Value[] $stack15;
+        org.h2.engine.SessionLocal $stack7, $stack8, $stack12;
+        org.h2.result.ResultInterface result;
+        org.h2.server.pg.PgServer $stack10;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        $stack7 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack6 = this.<org.h2.server.pg.PgServerThread: org.h2.util.TimeZoneProvider timeZone>;
+
+        virtualinvoke $stack7.<org.h2.engine.SessionLocal: void setTimeZone(org.h2.util.TimeZoneProvider)>($stack6);
+
+        $stack8 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        command_1 = virtualinvoke $stack8.<org.h2.engine.SessionLocal: org.h2.command.Command prepareLocal(java.lang.String)>("set search_path = public, pg_catalog");
+
+     label01:
+        virtualinvoke command_1.<org.h2.command.Command: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label02:
+        if command_1 == null goto label08;
+
+        virtualinvoke command_1.<org.h2.command.Command: void close()>();
+
+        goto label08;
+
+     label03:
+        $stack31 := @caughtexception;
+
+        if command_1 == null goto label07;
+
+     label04:
+        virtualinvoke command_1.<org.h2.command.Command: void close()>();
+
+     label05:
+        goto label07;
+
+     label06:
+        $stack30 := @caughtexception;
+
+        virtualinvoke $stack31.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack30);
+
+     label07:
+        throw $stack31;
+
+     label08:
+        $stack10 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack22 = virtualinvoke $stack10.<org.h2.server.pg.PgServer: java.util.HashSet getTypeSet()>();
+
+        $stack11 = virtualinvoke $stack22.<java.util.HashSet: boolean isEmpty()>();
+
+        if $stack11 == false goto label23;
+
+        $stack12 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        command_2 = virtualinvoke $stack12.<org.h2.engine.SessionLocal: org.h2.command.Command prepareLocal(java.lang.String)>("select oid from pg_catalog.pg_type");
+
+     label09:
+        $i0 = (int) -1;
+
+        result = virtualinvoke command_2.<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(0L, $i0, 0);
+
+     label10:
+        $stack13 = interfaceinvoke result.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack13 == false goto label11;
+
+        $stack15 = interfaceinvoke result.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        $stack16 = $stack15[0];
+
+        $stack17 = virtualinvoke $stack16.<org.h2.value.Value: int getInt()>();
+
+        $stack18 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack17);
+
+        virtualinvoke $stack22.<java.util.HashSet: boolean add(java.lang.Object)>($stack18);
+
+        goto label10;
+
+     label11:
+        if result == null goto label17;
+
+        interfaceinvoke result.<org.h2.result.ResultInterface: void close()>();
+
+        goto label17;
+
+     label12:
+        $stack28 := @caughtexception;
+
+        if result == null goto label16;
+
+     label13:
+        interfaceinvoke result.<org.h2.result.ResultInterface: void close()>();
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack27 := @caughtexception;
+
+        virtualinvoke $stack28.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack27);
+
+     label16:
+        throw $stack28;
+
+     label17:
+        if command_2 == null goto label23;
+
+        virtualinvoke command_2.<org.h2.command.Command: void close()>();
+
+        goto label23;
+
+     label18:
+        $stack25 := @caughtexception;
+
+        if command_2 == null goto label22;
+
+     label19:
+        virtualinvoke command_2.<org.h2.command.Command: void close()>();
+
+     label20:
+        goto label22;
+
+     label21:
+        $stack24 := @caughtexception;
+
+        virtualinvoke $stack25.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack24);
+
+     label22:
+        throw $stack25;
+
+     label23:
+        return;
+
+        catch java.lang.Throwable from label01 to label02 with label03;
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch java.lang.Throwable from label10 to label11 with label12;
+        catch java.lang.Throwable from label13 to label14 with label15;
+        catch java.lang.Throwable from label09 to label17 with label18;
+        catch java.lang.Throwable from label19 to label20 with label21;
+    }

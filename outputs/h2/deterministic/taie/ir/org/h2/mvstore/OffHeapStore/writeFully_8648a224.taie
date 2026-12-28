@@ -1,0 +1,50 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[2@L80] %v11 = invokevirtual this.size()
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[3@L80] %v12 = invokevirtual src.remaining()
+%v13 = (long) %v12
+%v14 = pos + %v13
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[6@L80] %v15 = invokestatic java.lang.Math.max(%v11, %v14)
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[7@L80] invokevirtual this.setSize(%v15)
+%v16 = this.<org.h2.mvstore.OffHeapStore: java.util.TreeMap memory>
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[9@L81] %v17 = invokestatic java.lang.Long.valueOf(pos)
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[10@L81] mem = invokevirtual %v16.floorEntry(%v17)
+if (mem != $null) goto 14
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[12@L84] invokevirtual this.writeNewEntry(pos, src)
+return
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[14@L87] %v20 = invokeinterface mem.getKey()
+%v21 = (java.lang.Long) %v20
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[16@L87] prevPos = invokevirtual %v21.longValue()
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[17@L88] %v23 = invokeinterface mem.getValue()
+buff = (java.nio.ByteBuffer) %v23
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[19@L89] prevLength = invokevirtual buff.capacity()
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[20@L90] length = invokevirtual src.remaining()
+%v27 = prevPos cmp pos
+if (%v27 != %ci0) goto 38
+if (prevLength == length) goto 30
+%c32 = "Could not write to position {0}; partial overwrite is not supported"
+%v30 = newarray java.lang.Object[%ci1]
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[26@L96] %v31 = invokestatic java.lang.Long.valueOf(pos)
+%v30[%ci0] = %v31
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[28@L93] %v33 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci1, %c32, %v30)
+throw %v33
+%v34 = this.<org.h2.mvstore.OffHeapStore: java.util.concurrent.atomic.AtomicLong writeCount>
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[31@L98] invokevirtual %v34.incrementAndGet()
+%v35 = this.<org.h2.mvstore.OffHeapStore: java.util.concurrent.atomic.AtomicLong writeBytes>
+%v36 = (long) length
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[34@L99] invokevirtual %v35.addAndGet(%v36)
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[35@L100] invokevirtual buff.rewind()
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[36@L101] invokevirtual buff.put(src)
+return
+%v37 = (long) prevLength
+%v38 = prevPos + %v37
+%v39 = %v38 cmp pos
+if (%v39 <= %ci0) goto 48
+%c42 = "Could not write to position {0}; partial overwrite is not supported"
+%v40 = newarray java.lang.Object[%ci1]
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[44@L108] %v41 = invokestatic java.lang.Long.valueOf(pos)
+%v40[%ci0] = %v41
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[46@L105] %v43 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci1, %c42, %v40)
+throw %v43
+<org.h2.mvstore.OffHeapStore: void writeFully(org.h2.mvstore.SFChunk,long,java.nio.ByteBuffer)>[48@L110] invokevirtual this.writeNewEntry(pos, src)
+return

@@ -1,0 +1,243 @@
+    private java.io.InputStream decode(java.io.File) throws java.io.IOException
+    {
+        byte[] e;
+        java.util.zip.GZIPInputStream $u4;
+        java.io.BufferedInputStream $u1;
+        byte $stack11, $stack12, $stack45, $stack50, $stack54, $stack55, $stack56, $stack57, $stack58, $stack63, $stack13;
+        boolean $stack14, $stack15, $stack16, $stack23;
+        java.lang.Exception $stack70;
+        java.io.FileNotFoundException $stack73;
+        java.lang.Object[] $stack19;
+        java.util.zip.ZipInputStream $u5;
+        java.lang.reflect.Constructor $stack36;
+        int $stack10, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8, $i9, $i10;
+        java.lang.Boolean $stack20;
+        java.lang.String name, $stack25, $stack26, $stack68, $stack69, $stack72;
+        java.lang.Class[] $stack17;
+        java.io.FileInputStream $u0;
+        java.lang.RuntimeException $u2;
+        java.lang.IllegalArgumentException $u3, $u6, $u7;
+        java.io.File file;
+        com.graphhopper.reader.osm.OSMInputFile this;
+        java.lang.Class $stack18, $stack29;
+        java.lang.Object $stack21;
+        java.io.InputStream $stack22;
+
+        this := @this: com.graphhopper.reader.osm.OSMInputFile;
+
+        file := @parameter0: java.io.File;
+
+        name = virtualinvoke file.<java.io.File: java.lang.String getName()>();
+
+     label01:
+        $u1 = new java.io.BufferedInputStream;
+
+        $u0 = new java.io.FileInputStream;
+
+        specialinvoke $u0.<java.io.FileInputStream: void <init>(java.io.File)>(file);
+
+        $i0 = (int) 50000;
+
+        specialinvoke $u1.<java.io.BufferedInputStream: void <init>(java.io.InputStream,int)>($u0, $i0);
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack73 := @caughtexception;
+
+        $u2 = new java.lang.RuntimeException;
+
+        specialinvoke $u2.<java.lang.RuntimeException: void <init>(java.lang.Throwable)>($stack73);
+
+        throw $u2;
+
+     label04:
+        virtualinvoke $u1.<java.io.InputStream: void mark(int)>(10);
+
+        e = newarray (byte)[6];
+
+        $stack10 = virtualinvoke $u1.<java.io.InputStream: int read(byte[])>(e);
+
+        if $stack10 >= 0 goto label05;
+
+        $u3 = new java.lang.IllegalArgumentException;
+
+        $stack68 = virtualinvoke file.<java.io.File: java.lang.String getPath()>();
+
+        $stack69 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack68) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Input file is not of valid type \u0001");
+
+        specialinvoke $u3.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack69);
+
+        throw $u3;
+
+     label05:
+        $stack11 = e[0];
+
+        $i1 = (int) $stack11;
+
+        if $i1 != 31 goto label06;
+
+        $stack63 = e[1];
+
+        $i2 = (int) $stack63;
+
+        $i3 = (int) -117;
+
+        if $i2 != $i3 goto label06;
+
+        virtualinvoke $u1.<java.io.InputStream: void reset()>();
+
+        $u4 = new java.util.zip.GZIPInputStream;
+
+        $i4 = (int) 50000;
+
+        specialinvoke $u4.<java.util.zip.GZIPInputStream: void <init>(java.io.InputStream,int)>($u1, $i4);
+
+        return $u4;
+
+     label06:
+        $stack12 = e[0];
+
+        if $stack12 != 0 goto label08;
+
+        $stack50 = e[1];
+
+        if $stack50 != 0 goto label08;
+
+        $stack54 = e[2];
+
+        if $stack54 != 0 goto label08;
+
+        $stack55 = e[4];
+
+        $i5 = (int) $stack55;
+
+        if $i5 != 10 goto label08;
+
+        $stack56 = e[5];
+
+        $i6 = (int) $stack56;
+
+        if $i6 != 9 goto label08;
+
+        $stack57 = e[3];
+
+        $i7 = (int) $stack57;
+
+        if $i7 == 13 goto label07;
+
+        $stack58 = e[3];
+
+        $i8 = (int) $stack58;
+
+        if $i8 != 14 goto label08;
+
+     label07:
+        virtualinvoke $u1.<java.io.InputStream: void reset()>();
+
+        this.<com.graphhopper.reader.osm.OSMInputFile: boolean binary> = 1;
+
+        return $u1;
+
+     label08:
+        $stack13 = e[0];
+
+        $i9 = (int) $stack13;
+
+        if $i9 != 80 goto label09;
+
+        $stack45 = e[1];
+
+        $i10 = (int) $stack45;
+
+        if $i10 != 75 goto label09;
+
+        virtualinvoke $u1.<java.io.InputStream: void reset()>();
+
+        $u5 = new java.util.zip.ZipInputStream;
+
+        specialinvoke $u5.<java.util.zip.ZipInputStream: void <init>(java.io.InputStream)>($u1);
+
+        virtualinvoke $u5.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+        return $u5;
+
+     label09:
+        $stack14 = virtualinvoke name.<java.lang.String: boolean endsWith(java.lang.String)>(".osm");
+
+        if $stack14 != 0 goto label10;
+
+        $stack15 = virtualinvoke name.<java.lang.String: boolean endsWith(java.lang.String)>(".xml");
+
+        if $stack15 == false goto label11;
+
+     label10:
+        virtualinvoke $u1.<java.io.InputStream: void reset()>();
+
+        return $u1;
+
+     label11:
+        $stack16 = virtualinvoke name.<java.lang.String: boolean endsWith(java.lang.String)>(".bz2");
+
+        if $stack16 != 0 goto label12;
+
+        $stack23 = virtualinvoke name.<java.lang.String: boolean endsWith(java.lang.String)>(".bzip2");
+
+        if $stack23 == false goto label15;
+
+     label12:
+        $stack29 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>("org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream");
+
+        virtualinvoke $u1.<java.io.InputStream: void reset()>();
+
+        $stack17 = newarray (java.lang.Class)[2];
+
+        $stack17[0] = class "Ljava/io/InputStream;";
+
+        $stack18 = <java.lang.Boolean: java.lang.Class TYPE>;
+
+        $stack17[1] = $stack18;
+
+        $stack36 = virtualinvoke $stack29.<java.lang.Class: java.lang.reflect.Constructor getConstructor(java.lang.Class[])>($stack17);
+
+        $stack19 = newarray (java.lang.Object)[2];
+
+        $stack19[0] = $u1;
+
+        $stack20 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>(1);
+
+        $stack19[1] = $stack20;
+
+        $stack21 = virtualinvoke $stack36.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack19);
+
+        $stack22 = (java.io.InputStream) $stack21;
+
+     label13:
+        return $stack22;
+
+     label14:
+        $stack70 := @caughtexception;
+
+        $u6 = new java.lang.IllegalArgumentException;
+
+        $stack72 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>("org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream") <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot instantiate \u0001");
+
+        specialinvoke $u6.<java.lang.IllegalArgumentException: void <init>(java.lang.String,java.lang.Throwable)>($stack72, $stack70);
+
+        throw $u6;
+
+     label15:
+        $u7 = new java.lang.IllegalArgumentException;
+
+        $stack25 = virtualinvoke file.<java.io.File: java.lang.String getPath()>();
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack25) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Input file is not of valid type \u0001");
+
+        specialinvoke $u7.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack26);
+
+        throw $u7;
+
+        catch java.io.FileNotFoundException from label01 to label02 with label03;
+        catch java.lang.Exception from label12 to label13 with label14;
+    }

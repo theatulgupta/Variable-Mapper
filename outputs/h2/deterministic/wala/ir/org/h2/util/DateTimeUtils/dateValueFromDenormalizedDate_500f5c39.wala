@@ -1,0 +1,70 @@
+< Application, Lorg/h2/util/DateTimeUtils, dateValueFromDenormalizedDate(JJI)J >
+CFG:
+BB0[-1..-2]
+    -> BB1
+BB1[0..6]
+    -> BB2
+    -> BB12
+BB2[7..12]
+    -> BB5
+    -> BB3
+BB3[13..19]
+    -> BB5
+    -> BB4
+BB4[20..23]
+    -> BB5
+BB5[24..38]
+    -> BB7
+    -> BB6
+BB6[39..41]
+    -> BB10
+BB7[42..44]
+    -> BB8
+    -> BB12
+BB8[45..48]
+    -> BB10
+    -> BB9
+BB9[49..50]
+    -> BB10
+BB10[51..55]
+    -> BB11
+    -> BB12
+BB11[56..56]
+    -> BB12
+BB12[-1..-2]
+Instructions:
+BB0
+BB1
+2   v6 = binaryop(sub) v2 , v5:#1            (line 789) [2=[month]]
+6   v8 = binaryop(div) v6 , v7:#12           (line 790) [6=[mm1]]
+BB2
+10   v10 = compare v6,v9:#0 opcode=cmp       (line 791) [6=[mm1]]
+12   conditional branch(ge, to iindex=24) v10,v11:#0(line 791)
+BB3
+15   v12 = binaryop(mul) v8 , v7:#12         (line 791) [8=[yd]]
+17   v13 = compare v12,v6 opcode=cmp         (line 791) [6=[mm1]]
+19   conditional branch(eq, to iindex=24) v13,v11:#0(line 791)
+BB4
+22   v14 = binaryop(sub) v8 , v5:#1          (line 792) [8=[yd]]
+BB5
+           v15 = phi  v8,v8,v14
+26   v16 = binaryop(add) v1 , v15            (line 794) [1=[year]15=[yd]]
+27   v17 = conversion(I) v16                 (line 794)
+32   v18 = binaryop(mul) v15 , v7:#12        (line 795) [15=[yd]]
+33   v19 = binaryop(sub) v2 , v18            (line 795) [2=[month]]
+34   v20 = conversion(I) v19                 (line 795)
+38   conditional branch(ge, to iindex=42) v3,v21:#1(line 796) [3=[day]]
+BB6
+41   goto (from iindex= 41 to iindex = 51)   (line 797)
+BB7
+44   v23 = invokestatic < Application, Lorg/h2/util/DateTimeUtils, getDaysInMonth(II)I > v17,v20 @72 exception:v22(line 799) [17=[y]20=[m]]
+BB8
+48   conditional branch(le, to iindex=51) v3,v23(line 800) [3=[day]23=[max]]
+BB9
+BB10
+           v24 = phi  v21:#1,v3,v23
+52   v25 = conversion(J) v17                 (line 804) [17=[y]]
+55   v27 = invokestatic < Application, Lorg/h2/util/DateTimeUtils, dateValue(JII)J > v25,v20,v24 @95 exception:v26(line 804) [20=[m]24=[day]]
+BB11
+56   return v27                              (line 804)
+BB12

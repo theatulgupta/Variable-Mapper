@@ -1,0 +1,138 @@
+    java.lang.Class javaxToolsJavac(java.lang.String, java.lang.String, java.lang.String)
+    {
+        java.lang.Throwable $stack35, $stack36, $stack38;
+        org.h2.message.DbException $stack34;
+        java.util.ArrayList $stack15;
+        org.h2.util.SourceCompiler$ClassFileManager $stack12;
+        byte $stack25;
+        java.lang.Boolean $stack21;
+        org.h2.util.SourceCompiler$StringJavaFileObject $stack16;
+        java.lang.String packageName, className, fullClassName, source, output;
+        boolean ok;
+        javax.tools.JavaCompiler $stack13, $stack18, $stack19;
+        java.io.StringWriter $stack11;
+        java.lang.Exception $stack33;
+        javax.tools.StandardJavaFileManager $stack14;
+        javax.tools.JavaCompiler$CompilationTask $stack20;
+        java.lang.Class $stack30;
+        java.lang.ClassLoader $stack23;
+        org.h2.util.SourceCompiler this;
+
+        this := @this: org.h2.util.SourceCompiler;
+
+        packageName := @parameter0: java.lang.String;
+
+        className := @parameter1: java.lang.String;
+
+        source := @parameter2: java.lang.String;
+
+        fullClassName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(packageName, className) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.\u0001");
+
+        $stack11 = new java.io.StringWriter;
+
+        specialinvoke $stack11.<java.io.StringWriter: void <init>()>();
+
+     label01:
+        $stack12 = new org.h2.util.SourceCompiler$ClassFileManager;
+
+        $stack13 = <org.h2.util.SourceCompiler: javax.tools.JavaCompiler JAVA_COMPILER>;
+
+        $stack14 = interfaceinvoke $stack13.<javax.tools.JavaCompiler: javax.tools.StandardJavaFileManager getStandardFileManager(javax.tools.DiagnosticListener,java.util.Locale,java.nio.charset.Charset)>(null, null, null);
+
+        specialinvoke $stack12.<org.h2.util.SourceCompiler$ClassFileManager: void <init>(javax.tools.StandardJavaFileManager)>($stack14);
+
+     label02:
+        $stack15 = new java.util.ArrayList;
+
+        specialinvoke $stack15.<java.util.ArrayList: void <init>()>();
+
+        $stack16 = new org.h2.util.SourceCompiler$StringJavaFileObject;
+
+        specialinvoke $stack16.<org.h2.util.SourceCompiler$StringJavaFileObject: void <init>(java.lang.String,java.lang.String)>(fullClassName, source);
+
+        virtualinvoke $stack15.<java.util.ArrayList: boolean add(java.lang.Object)>($stack16);
+
+        $stack18 = <org.h2.util.SourceCompiler: javax.tools.JavaCompiler JAVA_COMPILER>;
+
+        entermonitor $stack18;
+
+     label03:
+        $stack19 = <org.h2.util.SourceCompiler: javax.tools.JavaCompiler JAVA_COMPILER>;
+
+        $stack20 = interfaceinvoke $stack19.<javax.tools.JavaCompiler: javax.tools.JavaCompiler$CompilationTask getTask(java.io.Writer,javax.tools.JavaFileManager,javax.tools.DiagnosticListener,java.lang.Iterable,java.lang.Iterable,java.lang.Iterable)>($stack11, $stack12, null, null, null, $stack15);
+
+        $stack21 = interfaceinvoke $stack20.<javax.tools.JavaCompiler$CompilationTask: java.lang.Boolean call()>();
+
+        ok = virtualinvoke $stack21.<java.lang.Boolean: boolean booleanValue()>();
+
+        exitmonitor $stack18;
+
+     label04:
+        goto label07;
+
+     label05:
+        $stack38 := @caughtexception;
+
+        exitmonitor $stack18;
+
+     label06:
+        throw $stack38;
+
+     label07:
+        output = virtualinvoke $stack11.<java.io.StringWriter: java.lang.String toString()>();
+
+        if ok == false goto label08;
+
+        $stack25 = 0;
+
+        goto label09;
+
+     label08:
+        $stack25 = 1;
+
+     label09:
+        staticinvoke <org.h2.util.SourceCompiler: void handleSyntaxError(java.lang.String,int,java.nio.file.Path)>(output, $stack25, null);
+
+        $stack23 = interfaceinvoke $stack12.<javax.tools.JavaFileManager: java.lang.ClassLoader getClassLoader(javax.tools.JavaFileManager$Location)>(null);
+
+        $stack30 = virtualinvoke $stack23.<java.lang.ClassLoader: java.lang.Class loadClass(java.lang.String)>(fullClassName);
+
+     label10:
+        interfaceinvoke $stack12.<javax.tools.JavaFileManager: void close()>();
+
+     label11:
+        return $stack30;
+
+     label12:
+        $stack36 := @caughtexception;
+
+     label13:
+        interfaceinvoke $stack12.<javax.tools.JavaFileManager: void close()>();
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack35 := @caughtexception;
+
+        virtualinvoke $stack36.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack35);
+
+     label16:
+        throw $stack36;
+
+     label17:
+        $stack33 := @caughtexception;
+
+        $stack34 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack33);
+
+        throw $stack34;
+
+        catch java.lang.Throwable from label03 to label04 with label05;
+        catch java.lang.Throwable from label05 to label06 with label05;
+        catch java.lang.Throwable from label02 to label10 with label12;
+        catch java.lang.Throwable from label13 to label14 with label15;
+        catch java.lang.ClassNotFoundException from label01 to label11 with label17;
+        catch java.io.IOException from label01 to label11 with label17;
+        catch java.lang.ClassNotFoundException from label12 to label17 with label17;
+        catch java.io.IOException from label12 to label17 with label17;
+    }

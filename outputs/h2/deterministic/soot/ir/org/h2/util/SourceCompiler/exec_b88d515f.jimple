@@ -1,0 +1,70 @@
+    private static transient int exec(java.nio.file.Path, java.lang.String[])
+    {
+        java.io.ByteArrayOutputStream $stack6;
+        java.lang.Process p;
+        java.lang.String[] $stack8, args;
+        org.h2.message.DbException $stack19;
+        java.lang.Exception $stack18;
+        java.nio.charset.Charset $stack15;
+        java.util.Map $stack9;
+        int $stack16, $stack17;
+        java.lang.ProcessBuilder $stack7;
+        java.lang.String output;
+        java.nio.file.Path compileDir;
+        java.io.InputStream $stack12, $stack13;
+
+        compileDir := @parameter0: java.nio.file.Path;
+
+        args := @parameter1: java.lang.String[];
+
+        $stack6 = new java.io.ByteArrayOutputStream;
+
+        specialinvoke $stack6.<java.io.ByteArrayOutputStream: void <init>()>();
+
+     label1:
+        $stack7 = new java.lang.ProcessBuilder;
+
+        $stack8 = newarray (java.lang.String)[0];
+
+        specialinvoke $stack7.<java.lang.ProcessBuilder: void <init>(java.lang.String[])>($stack8);
+
+        $stack9 = virtualinvoke $stack7.<java.lang.ProcessBuilder: java.util.Map environment()>();
+
+        interfaceinvoke $stack9.<java.util.Map: java.lang.Object remove(java.lang.Object)>("JAVA_TOOL_OPTIONS");
+
+        virtualinvoke $stack7.<java.lang.ProcessBuilder: java.lang.ProcessBuilder command(java.lang.String[])>(args);
+
+        p = virtualinvoke $stack7.<java.lang.ProcessBuilder: java.lang.Process start()>();
+
+        $stack12 = virtualinvoke p.<java.lang.Process: java.io.InputStream getInputStream()>();
+
+        staticinvoke <org.h2.util.SourceCompiler: void copyInThread(java.io.InputStream,java.io.OutputStream)>($stack12, $stack6);
+
+        $stack13 = virtualinvoke p.<java.lang.Process: java.io.InputStream getErrorStream()>();
+
+        staticinvoke <org.h2.util.SourceCompiler: void copyInThread(java.io.InputStream,java.io.OutputStream)>($stack13, $stack6);
+
+        virtualinvoke p.<java.lang.Process: int waitFor()>();
+
+        $stack15 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        output = virtualinvoke $stack6.<java.io.ByteArrayOutputStream: java.lang.String toString(java.nio.charset.Charset)>($stack15);
+
+        $stack16 = virtualinvoke p.<java.lang.Process: int exitValue()>();
+
+        staticinvoke <org.h2.util.SourceCompiler: void handleSyntaxError(java.lang.String,int,java.nio.file.Path)>(output, $stack16, compileDir);
+
+        $stack17 = virtualinvoke p.<java.lang.Process: int exitValue()>();
+
+     label2:
+        return $stack17;
+
+     label3:
+        $stack18 := @caughtexception;
+
+        $stack19 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack18);
+
+        throw $stack19;
+
+        catch java.lang.Exception from label1 to label2 with label3;
+    }

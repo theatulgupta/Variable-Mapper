@@ -1,0 +1,27 @@
+%ci0 = 0
+%ci1 = 1
+%v6 = this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicLong oldestVersionToKeep>
+<org.h2.mvstore.MVStore: void setOldestVersionToKeep(long)>[3@L1360] current = invokevirtual %v6.get()
+%v8 = version cmp current
+if (%v8 <= %ci0) goto 9
+%v10 = this.<org.h2.mvstore.MVStore: java.util.concurrent.atomic.AtomicLong oldestVersionToKeep>
+<org.h2.mvstore.MVStore: void setOldestVersionToKeep(long)>[7@L1363] %v11 = invokevirtual %v10.compareAndSet(current, version)
+if (%v11 == %ci0) goto 11
+success = %ci1
+goto 12
+success = %ci0
+if (success == %ci0) goto 2
+%v14 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>
+if (%v14 != %ci0) goto 23
+%v15 = this.<org.h2.mvstore.MVStore: long currentVersion>
+%v16 = version cmp %v15
+if (%v16 <= %ci0) goto 23
+%v17 = new java.lang.AssertionError
+%v18 = this.<org.h2.mvstore.MVStore: long currentVersion>
+<org.h2.mvstore.MVStore: void setOldestVersionToKeep(long)>[20@L1365] %v19 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (long,long)>[" <= "](version, %v18)
+<org.h2.mvstore.MVStore: void setOldestVersionToKeep(long)>[21@L1365] invokespecial %v17.<init>(%v19)
+throw %v17
+versionTracker = this.<org.h2.mvstore.MVStore: java.util.function.LongConsumer oldestVersionTracker>
+if (versionTracker == $null) goto 26
+<org.h2.mvstore.MVStore: void setOldestVersionToKeep(long)>[25@L1369] invokeinterface versionTracker.accept(version)
+return

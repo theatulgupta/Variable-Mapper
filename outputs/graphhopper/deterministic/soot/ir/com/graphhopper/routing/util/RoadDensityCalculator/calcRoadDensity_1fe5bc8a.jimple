@@ -1,0 +1,173 @@
+    public double calcRoadDensity(com.graphhopper.util.EdgeIteratorState, double, java.util.function.ToDoubleFunction)
+    {
+        com.graphhopper.routing.util.RoadDensityCalculator this;
+        com.graphhopper.util.EdgeExplorer $stack44;
+        com.graphhopper.util.DistancePlaneProjection $stack32, $stack39;
+        byte $stack53, $stack60;
+        boolean $stack49, $stack35, $stack45;
+        com.graphhopper.util.EdgeIteratorState edge;
+        com.graphhopper.util.EdgeIterator $stack63;
+        java.util.function.ToDoubleFunction calcRoadFactor;
+        com.carrotsearch.hppc.IntArrayDeque $stack20, $stack21, $stack26, $stack27, $stack38, $stack54, $stack34;
+        int baseNode, adjNode, minPolls, node, $stack48, $stack51, $stack55, polls, $i0, $i1;
+        com.graphhopper.storage.Graph $stack22;
+        double $stack24, $stack25, radius, radiusNormalized, $stack33, $stack36, $stack37, $stack40, $stack41, $stack42, $stack43, distance, $stack57, totalRoadWeight;
+        com.carrotsearch.hppc.IntSet $stack19, $stack28, $stack30, $stack47, $stack50;
+        com.graphhopper.storage.NodeAccess na;
+        com.graphhopper.util.shapes.GHPoint $u0;
+
+        this := @this: com.graphhopper.routing.util.RoadDensityCalculator;
+
+        edge := @parameter0: com.graphhopper.util.EdgeIteratorState;
+
+        radius := @parameter1: double;
+
+        calcRoadFactor := @parameter2: java.util.function.ToDoubleFunction;
+
+        $stack19 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntSet visited>;
+
+        interfaceinvoke $stack19.<com.carrotsearch.hppc.IntSet: void clear()>();
+
+        $stack21 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntArrayDeque deque>;
+
+        $stack20 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntArrayDeque deque>;
+
+        $stack20.<com.carrotsearch.hppc.IntArrayDeque: int tail> = 0;
+
+        $stack21.<com.carrotsearch.hppc.IntArrayDeque: int head> = 0;
+
+        totalRoadWeight = 0.0;
+
+        $stack22 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.graphhopper.storage.Graph graph>;
+
+        na = interfaceinvoke $stack22.<com.graphhopper.storage.Graph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+        baseNode = interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: int getBaseNode()>();
+
+        adjNode = interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: int getAdjNode()>();
+
+        $u0 = new com.graphhopper.util.shapes.GHPoint;
+
+        $stack25 = staticinvoke <com.graphhopper.routing.util.RoadDensityCalculator: double getLat(com.graphhopper.storage.NodeAccess,int,int)>(na, baseNode, adjNode);
+
+        $stack24 = staticinvoke <com.graphhopper.routing.util.RoadDensityCalculator: double getLon(com.graphhopper.storage.NodeAccess,int,int)>(na, baseNode, adjNode);
+
+        specialinvoke $u0.<com.graphhopper.util.shapes.GHPoint: void <init>(double,double)>($stack25, $stack24);
+
+        $stack26 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntArrayDeque deque>;
+
+        virtualinvoke $stack26.<com.carrotsearch.hppc.IntArrayDeque: void addLast(int)>(baseNode);
+
+        $stack27 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntArrayDeque deque>;
+
+        virtualinvoke $stack27.<com.carrotsearch.hppc.IntArrayDeque: void addLast(int)>(adjNode);
+
+        $stack28 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntSet visited>;
+
+        interfaceinvoke $stack28.<com.carrotsearch.hppc.IntSet: boolean add(int)>(baseNode);
+
+        $stack30 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntSet visited>;
+
+        interfaceinvoke $stack30.<com.carrotsearch.hppc.IntSet: boolean add(int)>(adjNode);
+
+        $stack32 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        radiusNormalized = virtualinvoke $stack32.<com.graphhopper.util.DistancePlaneProjection: double calcNormalizedDist(double)>(radius);
+
+        $stack33 = radius / 2.0;
+
+        minPolls = (int) $stack33;
+
+        polls = 0;
+
+     label1:
+        $stack34 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntArrayDeque deque>;
+
+        $stack35 = virtualinvoke $stack34.<com.carrotsearch.hppc.IntArrayDeque: boolean isEmpty()>();
+
+        if $stack35 != 0 goto label7;
+
+        $stack38 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntArrayDeque deque>;
+
+        node = virtualinvoke $stack38.<com.carrotsearch.hppc.IntArrayDeque: int removeFirst()>();
+
+        polls = polls + 1;
+
+        $stack39 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        $stack40 = $u0.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack41 = $u0.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $stack43 = interfaceinvoke na.<com.graphhopper.storage.NodeAccess: double getLat(int)>(node);
+
+        $stack42 = interfaceinvoke na.<com.graphhopper.storage.NodeAccess: double getLon(int)>(node);
+
+        distance = virtualinvoke $stack39.<com.graphhopper.util.DistancePlaneProjection: double calcNormalizedDist(double,double,double,double)>($stack40, $stack41, $stack43, $stack42);
+
+        if polls <= minPolls goto label2;
+
+        $stack60 = distance cmpl radiusNormalized;
+
+        $i0 = (int) $stack60;
+
+        if $i0 <= 0 goto label2;
+
+        goto label1;
+
+     label2:
+        $stack44 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.graphhopper.util.EdgeExplorer edgeExplorer>;
+
+        $stack63 = interfaceinvoke $stack44.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(node);
+
+     label3:
+        $stack45 = interfaceinvoke $stack63.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack45 == false goto label6;
+
+        $stack47 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntSet visited>;
+
+        $stack48 = interfaceinvoke $stack63.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        $stack49 = interfaceinvoke $stack47.<com.carrotsearch.hppc.IntSet: boolean contains(int)>($stack48);
+
+        if $stack49 == false goto label4;
+
+        goto label3;
+
+     label4:
+        $stack50 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntSet visited>;
+
+        $stack51 = interfaceinvoke $stack63.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        interfaceinvoke $stack50.<com.carrotsearch.hppc.IntSet: boolean add(int)>($stack51);
+
+        $stack53 = distance cmpg radiusNormalized;
+
+        $i1 = (int) $stack53;
+
+        if $i1 > 0 goto label5;
+
+        $stack57 = interfaceinvoke calcRoadFactor.<java.util.function.ToDoubleFunction: double applyAsDouble(java.lang.Object)>($stack63);
+
+        totalRoadWeight = totalRoadWeight + $stack57;
+
+     label5:
+        $stack54 = this.<com.graphhopper.routing.util.RoadDensityCalculator: com.carrotsearch.hppc.IntArrayDeque deque>;
+
+        $stack55 = interfaceinvoke $stack63.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        virtualinvoke $stack54.<com.carrotsearch.hppc.IntArrayDeque: void addLast(int)>($stack55);
+
+        goto label3;
+
+     label6:
+        goto label1;
+
+     label7:
+        $stack36 = totalRoadWeight / radius;
+
+        $stack37 = $stack36 / radius;
+
+        return $stack37;
+    }

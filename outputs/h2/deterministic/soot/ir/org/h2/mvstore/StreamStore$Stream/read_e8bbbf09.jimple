@@ -1,0 +1,92 @@
+    public int read(byte[], int, int) throws java.io.IOException
+    {
+        org.h2.mvstore.StreamStore$Stream this;
+        byte[] b, $stack23;
+        java.lang.Object[] $stack21;
+        long $stack9, $stack10, $stack11;
+        java.nio.ByteBuffer $stack22;
+        java.io.ByteArrayInputStream $stack6, $stack7, $stack12, $stack13;
+        int len, off, $stack18, $i0;
+        java.lang.String $stack24, msg;
+        java.io.IOException $u0;
+        org.h2.mvstore.MVStoreException $stack20;
+
+        this := @this: org.h2.mvstore.StreamStore$Stream;
+
+        b := @parameter0: byte[];
+
+        off := @parameter1: int;
+
+        len := @parameter2: int;
+
+        if len > 0 goto label1;
+
+        return 0;
+
+     label1:
+        $stack6 = this.<org.h2.mvstore.StreamStore$Stream: java.io.ByteArrayInputStream buffer>;
+
+        if $stack6 != null goto label6;
+
+     label2:
+        $stack12 = virtualinvoke this.<org.h2.mvstore.StreamStore$Stream: java.io.ByteArrayInputStream nextBuffer()>();
+
+        this.<org.h2.mvstore.StreamStore$Stream: java.io.ByteArrayInputStream buffer> = $stack12;
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack20 := @caughtexception;
+
+        $stack21 = newarray (java.lang.Object)[1];
+
+        $stack22 = this.<org.h2.mvstore.StreamStore$Stream: java.nio.ByteBuffer idBuffer>;
+
+        $stack23 = virtualinvoke $stack22.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack24 = staticinvoke <java.util.Arrays: java.lang.String toString(byte[])>($stack23);
+
+        $stack21[0] = $stack24;
+
+        msg = staticinvoke <org.h2.mvstore.DataUtils: java.lang.String formatMessage(int,java.lang.String,java.lang.Object[])>(50, "Block not found in id {0}", $stack21);
+
+        $u0 = new java.io.IOException;
+
+        specialinvoke $u0.<java.io.IOException: void <init>(java.lang.String,java.lang.Throwable)>(msg, $stack20);
+
+        throw $u0;
+
+     label5:
+        $stack13 = this.<org.h2.mvstore.StreamStore$Stream: java.io.ByteArrayInputStream buffer>;
+
+        if $stack13 != null goto label6;
+
+        $i0 = (int) -1;
+
+        return $i0;
+
+     label6:
+        $stack7 = this.<org.h2.mvstore.StreamStore$Stream: java.io.ByteArrayInputStream buffer>;
+
+        $stack18 = virtualinvoke $stack7.<java.io.ByteArrayInputStream: int read(byte[],int,int)>(b, off, len);
+
+        if $stack18 <= 0 goto label7;
+
+        $stack10 = this.<org.h2.mvstore.StreamStore$Stream: long pos>;
+
+        $stack9 = (long) $stack18;
+
+        $stack11 = $stack10 + $stack9;
+
+        this.<org.h2.mvstore.StreamStore$Stream: long pos> = $stack11;
+
+        return $stack18;
+
+     label7:
+        this.<org.h2.mvstore.StreamStore$Stream: java.io.ByteArrayInputStream buffer> = null;
+
+        goto label1;
+
+        catch org.h2.mvstore.MVStoreException from label2 to label3 with label4;
+    }

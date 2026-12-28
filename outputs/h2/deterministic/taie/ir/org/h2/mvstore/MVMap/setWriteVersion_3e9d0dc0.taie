@@ -1,0 +1,44 @@
+%ci0 = 0
+%ci1 = 1
+%ci3 = 3
+attempt = %ci0
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[4@L1115] rootReference = invokevirtual this.flushAndGetRoot()
+%v9 = rootReference.<org.h2.mvstore.RootReference: long version>
+%v10 = %v9 cmp writeVersion
+if (%v10 < %ci0) goto 9
+return rootReference
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[9@L1118] %v11 = invokevirtual this.isClosed()
+if (%v11 == %ci0) goto 22
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[11@L1121] %v13 = invokevirtual rootReference.getVersion()
+%c12 = 1L
+%v14 = %v13 + %c12
+%v15 = this.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[15@L1121] %v16 = invokevirtual %v15.getOldestVersionToKeep()
+%v17 = %v14 cmp %v16
+if (%v17 >= %ci0) goto 22
+%v18 = this.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>
+%v19 = this.<org.h2.mvstore.MVMap: int id>
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[20@L1122] invokevirtual %v18.deregisterMapRoot(%v19)
+return $null
+lockedRootReference = null
+attempt = attempt + %ci1
+if (attempt > %ci3) goto 27
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[25@L1128] %v23 = invokevirtual rootReference.isLocked()
+if (%v23 == %ci0) goto 29
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[27@L1129] lockedRootReference = invokevirtual this.lockRoot(rootReference, attempt)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[28@L1130] rootReference = invokevirtual this.flushAndGetRoot()
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[29@L1134] rootReference#1 = invokevirtual rootReference.tryUnlockAndUpdateVersion(writeVersion, attempt)
+if (rootReference#1 == $null) goto 36
+lockedRootReference = null
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[32@L1137] invokevirtual this.removeUnusedOldVersions(rootReference#1)
+if (lockedRootReference == $null) goto 35
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[34@L1142] invokevirtual this.unlockRoot()
+return rootReference#1
+if (lockedRootReference == $null) goto 43
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[37@L1142] invokevirtual this.unlockRoot()
+goto 43
+catch %v25
+if (lockedRootReference == $null) goto 42
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference setWriteVersion(long)>[41@L1142] invokevirtual this.unlockRoot()
+throw %v25
+goto 4

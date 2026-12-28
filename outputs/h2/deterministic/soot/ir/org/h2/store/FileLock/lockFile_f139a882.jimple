@@ -1,0 +1,149 @@
+    private void lockFile()
+    {
+        org.h2.util.SortedProperties $stack2;
+        org.h2.message.DbException $stack22, $stack38, $stack41, $stack43;
+        java.lang.Thread $stack15, $stack18, $stack19, $stack20, $stack21;
+        boolean $stack10, $stack14, $stack24, $stack30, $stack33;
+        org.h2.store.FileLock this;
+        int $stack26, $stack27;
+        java.lang.String $stack3, $stack5, $stack7, $stack8, $stack9, $stack16, $stack17, m2, $stack31, $stack32, $stack39, $stack40, $stack42;
+        java.util.Properties $stack4, $stack12, $stack13, $stack23, $stack28, $stack29;
+
+        this := @this: org.h2.store.FileLock;
+
+        this.<org.h2.store.FileLock: java.lang.String method> = "file";
+
+        $stack2 = new org.h2.util.SortedProperties;
+
+        specialinvoke $stack2.<org.h2.util.SortedProperties: void <init>()>();
+
+        this.<org.h2.store.FileLock: java.util.Properties properties> = $stack2;
+
+        $stack4 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        $stack3 = this.<org.h2.store.FileLock: java.lang.String method>;
+
+        $stack5 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack3);
+
+        virtualinvoke $stack4.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("method", $stack5);
+
+        virtualinvoke this.<org.h2.store.FileLock: void setUniqueId()>();
+
+        $stack7 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack8 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getParent(java.lang.String)>($stack7);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void createDirectories(java.lang.String)>($stack8);
+
+        $stack9 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack10 = staticinvoke <org.h2.store.fs.FileUtils: boolean createFile(java.lang.String)>($stack9);
+
+        if $stack10 != 0 goto label3;
+
+        virtualinvoke this.<org.h2.store.FileLock: void waitUntilOld()>();
+
+        $stack23 = virtualinvoke this.<org.h2.store.FileLock: java.util.Properties load()>();
+
+        m2 = virtualinvoke $stack23.<java.util.Properties: java.lang.String getProperty(java.lang.String,java.lang.String)>("method", "file");
+
+        $stack24 = virtualinvoke m2.<java.lang.String: boolean equals(java.lang.Object)>("file");
+
+        if $stack24 != 0 goto label1;
+
+        $stack42 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(m2) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unsupported lock method \u0001");
+
+        $stack43 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>($stack42, null);
+
+        throw $stack43;
+
+     label1:
+        virtualinvoke this.<org.h2.store.FileLock: java.util.Properties save()>();
+
+        $stack26 = this.<org.h2.store.FileLock: int sleep>;
+
+        $stack27 = 2 * $stack26;
+
+        staticinvoke <org.h2.store.FileLock: void sleep(int)>($stack27);
+
+        $stack29 = virtualinvoke this.<org.h2.store.FileLock: java.util.Properties load()>();
+
+        $stack28 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        $stack30 = virtualinvoke $stack29.<java.util.Properties: boolean equals(java.lang.Object)>($stack28);
+
+        if $stack30 != 0 goto label2;
+
+        $stack39 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack40 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack39) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Locked by another process: \u0001");
+
+        $stack41 = virtualinvoke this.<org.h2.store.FileLock: org.h2.message.DbException getExceptionAlreadyInUse(java.lang.String)>($stack40);
+
+        throw $stack41;
+
+     label2:
+        $stack31 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>($stack31);
+
+        $stack32 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack33 = staticinvoke <org.h2.store.fs.FileUtils: boolean createFile(java.lang.String)>($stack32);
+
+        if $stack33 != 0 goto label3;
+
+        $stack38 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>("Another process was faster", null);
+
+        throw $stack38;
+
+     label3:
+        virtualinvoke this.<org.h2.store.FileLock: java.util.Properties save()>();
+
+        staticinvoke <org.h2.store.FileLock: void sleep(int)>(25);
+
+        $stack13 = virtualinvoke this.<org.h2.store.FileLock: java.util.Properties load()>();
+
+        $stack12 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        $stack14 = virtualinvoke $stack13.<java.util.Properties: boolean equals(java.lang.Object)>($stack12);
+
+        if $stack14 != 0 goto label4;
+
+        this.<org.h2.store.FileLock: java.lang.String fileName> = null;
+
+        $stack22 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>("Concurrent update", null);
+
+        throw $stack22;
+
+     label4:
+        this.<org.h2.store.FileLock: boolean locked> = 1;
+
+        $stack15 = new java.lang.Thread;
+
+        $stack16 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack17 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack16) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("H2 File Lock Watchdog \u0001");
+
+        specialinvoke $stack15.<java.lang.Thread: void <init>(java.lang.Runnable,java.lang.String)>(this, $stack17);
+
+        this.<org.h2.store.FileLock: java.lang.Thread watchdog> = $stack15;
+
+        $stack18 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        staticinvoke <org.h2.Driver: void setThreadContextClassLoader(java.lang.Thread)>($stack18);
+
+        $stack19 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        virtualinvoke $stack19.<java.lang.Thread: void setDaemon(boolean)>(1);
+
+        $stack20 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        virtualinvoke $stack20.<java.lang.Thread: void setPriority(int)>(9);
+
+        $stack21 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        virtualinvoke $stack21.<java.lang.Thread: void start()>();
+
+        return;
+    }

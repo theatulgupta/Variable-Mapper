@@ -1,0 +1,343 @@
+    public void preparePlan()
+    {
+        org.h2.engine.Database $stack70;
+        org.h2.command.query.ForUpdate $stack35;
+        org.h2.engine.SessionLocal $stack12, $stack105;
+        org.h2.table.TableFilter $stack21, $stack24, $stack33, $stack36, $stack44, $stack53, $stack84, $stack86, f, $stack87;
+        java.util.ArrayList $stack75, $stack77, $stack80, $stack95;
+        org.h2.table.Column $stack57, $stack58, f#5;
+        org.h2.expression.ExpressionColumn $stack83;
+        org.h2.engine.DbSettings $stack71;
+        org.h2.expression.Expression $stack11, $stack79, $stack106, expr#3;
+        org.h2.index.Index $stack37, columnIndex, current, f#26, expr#44;
+        boolean $stack13, $stack15, $stack18, $stack23, $stack30, $stack32, $stack38, reverse, $stack43, $stack72, $stack74, $stack82, $stack89, $stack96, $stack102, $stack104, $stack40, swapIndex, $stack17;
+        org.h2.table.IndexColumn[] $stack46, $stack48, $stack49, sortColumns, currentColumns;
+        org.h2.result.SortOrder $stack16;
+        org.h2.table.IndexColumn $stack55, $stack56, $stack59, $stack60;
+        java.util.List expr#25;
+        org.h2.index.IndexSort columnIndex#32;
+        org.h2.command.query.Select this;
+        org.h2.index.IndexType $stack22, $stack42, $stack88;
+        int $stack45, $stack50, $stack51, $stack52, $stack54, $stack61, $stack62, $stack76, $stack78, selectivity, i, $stack34;
+        org.h2.table.Table $stack85;
+        double $stack14;
+        java.util.Iterator expr, selectivity#27;
+        java.lang.Object $stack41, $stack81, $stack101;
+
+        this := @this: org.h2.command.query.Select;
+
+        $stack11 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>;
+
+        if $stack11 == null goto label03;
+
+        $stack95 = this.<org.h2.command.query.Select: java.util.ArrayList filters>;
+
+        expr = virtualinvoke $stack95.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label01:
+        $stack96 = interfaceinvoke expr.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack96 == false goto label03;
+
+        $stack101 = interfaceinvoke expr.<java.util.Iterator: java.lang.Object next()>();
+
+        f = (org.h2.table.TableFilter) $stack101;
+
+        $stack102 = virtualinvoke f.<org.h2.table.TableFilter: boolean isJoinOuter()>();
+
+        if $stack102 != 0 goto label02;
+
+        $stack104 = virtualinvoke f.<org.h2.table.TableFilter: boolean isJoinOuterIndirect()>();
+
+        if $stack104 != 0 goto label02;
+
+        $stack106 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>;
+
+        $stack105 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack106.<org.h2.expression.Expression: void createIndexConditions(org.h2.engine.SessionLocal,org.h2.table.TableFilter)>($stack105, f);
+
+     label02:
+        goto label01;
+
+     label03:
+        $stack12 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        $stack13 = virtualinvoke $stack12.<org.h2.engine.SessionLocal: boolean isParsingCreateView()>();
+
+        $stack14 = virtualinvoke this.<org.h2.command.query.Select: double preparePlan(boolean)>($stack13);
+
+        this.<org.h2.command.query.Select: double cost> = $stack14;
+
+        $stack15 = this.<org.h2.command.query.Select: boolean distinct>;
+
+        if $stack15 == false goto label05;
+
+        $stack70 = virtualinvoke this.<org.h2.command.query.Select: org.h2.engine.Database getDatabase()>();
+
+        $stack71 = virtualinvoke $stack70.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack72 = $stack71.<org.h2.engine.DbSettings: boolean optimizeDistinct>;
+
+        if $stack72 == false goto label05;
+
+        $stack74 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack74 != 0 goto label05;
+
+        $stack75 = this.<org.h2.command.query.Select: java.util.ArrayList filters>;
+
+        $stack76 = virtualinvoke $stack75.<java.util.ArrayList: int size()>();
+
+        if $stack76 != 1 goto label05;
+
+        $stack77 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack78 = virtualinvoke $stack77.<java.util.ArrayList: int size()>();
+
+        if $stack78 != 1 goto label05;
+
+        $stack79 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>;
+
+        if $stack79 != null goto label05;
+
+        $stack80 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack81 = virtualinvoke $stack80.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        expr#3 = (org.h2.expression.Expression) $stack81;
+
+        expr#3 = virtualinvoke expr#3.<org.h2.expression.Expression: org.h2.expression.Expression getNonAliasExpression()>();
+
+        $stack82 = expr#3 instanceof org.h2.expression.ExpressionColumn;
+
+        if $stack82 == false goto label05;
+
+        $stack83 = (org.h2.expression.ExpressionColumn) expr#3;
+
+        f#5 = virtualinvoke $stack83.<org.h2.expression.ExpressionColumn: org.h2.table.Column getColumn()>();
+
+        selectivity = virtualinvoke f#5.<org.h2.table.Column: int getSelectivity()>();
+
+        $stack84 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack85 = virtualinvoke $stack84.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        columnIndex = virtualinvoke $stack85.<org.h2.table.Table: org.h2.index.Index getIndexForColumn(org.h2.table.Column,boolean,boolean)>(f#5, 0, 1);
+
+        if columnIndex == null goto label05;
+
+        if selectivity == 50 goto label05;
+
+        if selectivity >= 20 goto label05;
+
+        $stack86 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        current = virtualinvoke $stack86.<org.h2.table.TableFilter: org.h2.index.Index getIndex()>();
+
+        if current == null goto label04;
+
+        $stack88 = virtualinvoke current.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack89 = virtualinvoke $stack88.<org.h2.index.IndexType: boolean isScan()>();
+
+        if $stack89 != 0 goto label04;
+
+        if columnIndex != current goto label05;
+
+     label04:
+        $stack87 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke $stack87.<org.h2.table.TableFilter: void setIndex(org.h2.index.Index,boolean)>(columnIndex, 0);
+
+        this.<org.h2.command.query.Select: boolean isDistinctQuery> = 1;
+
+     label05:
+        $stack16 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        if $stack16 == null goto label15;
+
+        $stack30 = this.<org.h2.command.query.Select: boolean isQuickAggregateQuery>;
+
+        if $stack30 != 0 goto label15;
+
+        $stack32 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack32 != 0 goto label15;
+
+        expr#25 = virtualinvoke this.<org.h2.command.query.Select: java.util.List getIndexSorts()>();
+
+        $stack33 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        f#26 = virtualinvoke $stack33.<org.h2.table.TableFilter: org.h2.index.Index getIndex()>();
+
+        if expr#25 == null goto label14;
+
+        if f#26 == null goto label14;
+
+        selectivity#27 = interfaceinvoke expr#25.<java.util.List: java.util.Iterator iterator()>();
+
+     label06:
+        $stack40 = interfaceinvoke selectivity#27.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack40 == false goto label14;
+
+        $stack41 = interfaceinvoke selectivity#27.<java.util.Iterator: java.lang.Object next()>();
+
+        columnIndex#32 = (org.h2.index.IndexSort) $stack41;
+
+        current = virtualinvoke columnIndex#32.<org.h2.index.IndexSort: org.h2.index.Index getIndex()>();
+
+        reverse = virtualinvoke columnIndex#32.<org.h2.index.IndexSort: boolean isReverse()>();
+
+        $stack42 = virtualinvoke f#26.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack43 = virtualinvoke $stack42.<org.h2.index.IndexType: boolean isScan()>();
+
+        if $stack43 != 0 goto label07;
+
+        if f#26 != current goto label08;
+
+     label07:
+        $stack44 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke $stack44.<org.h2.table.TableFilter: void setIndex(org.h2.index.Index,boolean)>(current, reverse);
+
+        $stack45 = virtualinvoke columnIndex#32.<org.h2.index.IndexSort: int getSortedColumns()>();
+
+        this.<org.h2.command.query.Select: int indexSortedColumns> = $stack45;
+
+        goto label14;
+
+     label08:
+        $stack46 = virtualinvoke current.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        if $stack46 == null goto label13;
+
+        $stack48 = virtualinvoke current.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        $stack51 = lengthof $stack48;
+
+        $stack49 = virtualinvoke f#26.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        $stack50 = lengthof $stack49;
+
+        if $stack51 < $stack50 goto label13;
+
+        sortColumns = virtualinvoke current.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        currentColumns = virtualinvoke f#26.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        swapIndex = 0;
+
+        i = 0;
+
+     label09:
+        $stack52 = lengthof currentColumns;
+
+        if i >= $stack52 goto label12;
+
+        $stack55 = sortColumns[i];
+
+        $stack58 = $stack55.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack56 = currentColumns[i];
+
+        $stack57 = $stack56.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        if $stack58 == $stack57 goto label10;
+
+        goto label06;
+
+     label10:
+        $stack59 = sortColumns[i];
+
+        $stack62 = $stack59.<org.h2.table.IndexColumn: int sortType>;
+
+        $stack60 = currentColumns[i];
+
+        $stack61 = $stack60.<org.h2.table.IndexColumn: int sortType>;
+
+        if $stack62 == $stack61 goto label11;
+
+        swapIndex = 1;
+
+     label11:
+        i = i + 1;
+
+        goto label09;
+
+     label12:
+        if swapIndex == false goto label13;
+
+        $stack53 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke $stack53.<org.h2.table.TableFilter: void setIndex(org.h2.index.Index,boolean)>(current, reverse);
+
+        $stack54 = virtualinvoke columnIndex#32.<org.h2.index.IndexSort: int getSortedColumns()>();
+
+        this.<org.h2.command.query.Select: int indexSortedColumns> = $stack54;
+
+        goto label14;
+
+     label13:
+        goto label06;
+
+     label14:
+        $stack34 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack34 <= 0 goto label15;
+
+        $stack35 = this.<org.h2.command.query.Select: org.h2.command.query.ForUpdate forUpdate>;
+
+        if $stack35 == null goto label15;
+
+        $stack36 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack37 = virtualinvoke $stack36.<org.h2.table.TableFilter: org.h2.index.Index getIndex()>();
+
+        $stack38 = virtualinvoke $stack37.<org.h2.index.Index: boolean isRowIdIndex()>();
+
+        if $stack38 != 0 goto label15;
+
+        this.<org.h2.command.query.Select: int indexSortedColumns> = 0;
+
+     label15:
+        $stack17 = this.<org.h2.command.query.Select: boolean isQuickAggregateQuery>;
+
+        if $stack17 != 0 goto label17;
+
+        $stack18 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack18 == false goto label17;
+
+        expr#44 = virtualinvoke this.<org.h2.command.query.Select: org.h2.index.Index getGroupSortedIndex()>();
+
+        if expr#44 == null goto label17;
+
+        $stack21 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        f#26 = virtualinvoke $stack21.<org.h2.table.TableFilter: org.h2.index.Index getIndex()>();
+
+        if f#26 == null goto label17;
+
+        $stack22 = virtualinvoke f#26.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack23 = virtualinvoke $stack22.<org.h2.index.IndexType: boolean isScan()>();
+
+        if $stack23 != 0 goto label16;
+
+        if f#26 != expr#44 goto label17;
+
+     label16:
+        $stack24 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke $stack24.<org.h2.table.TableFilter: void setIndex(org.h2.index.Index,boolean)>(expr#44, 0);
+
+        this.<org.h2.command.query.Select: boolean isGroupSortedQuery> = 1;
+
+     label17:
+        this.<org.h2.command.query.Select: boolean isPrepared> = 1;
+
+        return;
+    }

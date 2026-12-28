@@ -1,0 +1,156 @@
+    protected final void processCommonHeaderAttributes()
+    {
+        java.lang.Integer $stack21, $stack25, $stack38;
+        byte $stack12, $stack17, $stack18, $stack27, $stack28;
+        java.lang.Long $stack20, $stack24, $stack42;
+        boolean $stack15;
+        org.h2.mvstore.FileStore this;
+        java.lang.Object[] $stack19, $stack23, $stack37;
+        java.util.HashMap $stack7, $stack14, $stack16, $stack41, $stack13;
+        long $stack8, now, $stack9, $stack11, $stack32, $stack40, $stack51, $stack52, format;
+        int $stack10, year, $stack50, $stack47, $i0, $i1, $i2, $i3, $i4;
+        org.h2.mvstore.MVStoreException $stack22, $stack26, $stack35, $stack36, $stack39;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        $stack7 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>;
+
+        $stack8 = staticinvoke <org.h2.mvstore.DataUtils: long readHexLong(java.util.Map,java.lang.String,long)>($stack7, "created", 0L);
+
+        this.<org.h2.mvstore.FileStore: long creationTime> = $stack8;
+
+        now = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        $stack9 = now / 31557600000L;
+
+        $stack10 = (int) $stack9;
+
+        year = 1970 + $stack10;
+
+        if year >= 2014 goto label1;
+
+        $stack50 = virtualinvoke this.<org.h2.mvstore.FileStore: int getRetentionTime()>();
+
+        $stack51 = (long) $stack50;
+
+        $stack52 = now - $stack51;
+
+        this.<org.h2.mvstore.FileStore: long creationTime> = $stack52;
+
+        goto label2;
+
+     label1:
+        $stack11 = this.<org.h2.mvstore.FileStore: long creationTime>;
+
+        $stack12 = now cmp $stack11;
+
+        $i0 = (int) $stack12;
+
+        if $i0 >= 0 goto label2;
+
+        this.<org.h2.mvstore.FileStore: long creationTime> = now;
+
+        $stack41 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>;
+
+        $stack40 = this.<org.h2.mvstore.FileStore: long creationTime>;
+
+        $stack42 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack40);
+
+        virtualinvoke $stack41.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>("created", $stack42);
+
+     label2:
+        $stack13 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>;
+
+        $stack47 = staticinvoke <org.h2.mvstore.DataUtils: int readHexInt(java.util.Map,java.lang.String,int)>($stack13, "blockSize", 4096);
+
+        if $stack47 == 4096 goto label3;
+
+        $stack37 = newarray (java.lang.Object)[1];
+
+        $stack38 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack47);
+
+        $stack37[0] = $stack38;
+
+        $stack39 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(5, "Block size {0} is currently not supported", $stack37);
+
+        throw $stack39;
+
+     label3:
+        $stack14 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>;
+
+        format = staticinvoke <org.h2.mvstore.DataUtils: long readHexLong(java.util.Map,java.lang.String,long)>($stack14, "format", 1L);
+
+        $stack15 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean isReadOnly()>();
+
+        if $stack15 != 0 goto label5;
+
+        $stack27 = format cmp 3L;
+
+        $i1 = (int) $stack27;
+
+        if $i1 <= 0 goto label4;
+
+        $stack36 = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStoreException getUnsupportedWriteFormatException(long,int,java.lang.String)>(format, 3, "The write format {0} is larger than the supported format {1}");
+
+        throw $stack36;
+
+     label4:
+        $stack28 = format cmp 3L;
+
+        $i2 = (int) $stack28;
+
+        if $i2 >= 0 goto label5;
+
+        $stack35 = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStoreException getUnsupportedWriteFormatException(long,int,java.lang.String)>(format, 3, "The write format {0} is smaller than the supported format {1}");
+
+        throw $stack35;
+
+     label5:
+        $stack16 = this.<org.h2.mvstore.FileStore: java.util.HashMap storeHeader>;
+
+        $stack32 = staticinvoke <org.h2.mvstore.DataUtils: long readHexLong(java.util.Map,java.lang.String,long)>($stack16, "formatRead", format);
+
+        $stack17 = $stack32 cmp 3L;
+
+        $i3 = (int) $stack17;
+
+        if $i3 <= 0 goto label6;
+
+        $stack23 = newarray (java.lang.Object)[2];
+
+        $stack24 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack32);
+
+        $stack23[0] = $stack24;
+
+        $stack25 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(3);
+
+        $stack23[1] = $stack25;
+
+        $stack26 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(5, "The read format {0} is larger than the supported format {1}", $stack23);
+
+        throw $stack26;
+
+     label6:
+        $stack18 = $stack32 cmp 3L;
+
+        $i4 = (int) $stack18;
+
+        if $i4 >= 0 goto label7;
+
+        $stack19 = newarray (java.lang.Object)[2];
+
+        $stack20 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack32);
+
+        $stack19[0] = $stack20;
+
+        $stack21 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(3);
+
+        $stack19[1] = $stack21;
+
+        $stack22 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(5, "The read format {0} is smaller than the supported format {1}", $stack19);
+
+        throw $stack22;
+
+     label7:
+        return;
+    }

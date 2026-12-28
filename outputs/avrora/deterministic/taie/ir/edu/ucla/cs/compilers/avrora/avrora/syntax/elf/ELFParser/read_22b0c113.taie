@@ -1,0 +1,38 @@
+%ci0 = 0
+%ci1 = 1
+%v5 = args.length
+if (%v5 != %ci0) goto 6
+%c7 = "no input files"
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[5@L95] invokestatic edu.ucla.cs.compilers.avrora.cck.util.Util.userError(%c7)
+%v9 = args.length
+if (%v9 == %ci1) goto 10
+%c10 = "input type \"elf\" accepts only one file at a time."
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[9@L97] invokestatic edu.ucla.cs.compilers.avrora.cck.util.Util.userError(%c10)
+fname = args[%ci0]
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[11@L101] invokestatic edu.ucla.cs.compilers.avrora.avrora.Main.checkFileExists(fname)
+fis = new java.io.RandomAccessFile
+%c13 = "r"
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[14@L103] invokespecial fis.<init>(fname, %c13)
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[15@L108] %v14 = invokestatic edu.ucla.cs.compilers.avrora.cck.elf.ELFLoader.readELFHeader(fis)
+this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header> = %v14
+goto 21
+catch %v15
+%c16 = "invalid ELF header"
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[20@L112] invokestatic edu.ucla.cs.compilers.avrora.cck.util.Util.userError(fname, %c16)
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[21@L115] %v17 = invokevirtual this.getArchitecture()
+this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.arch.AbstractArchitecture arch> = %v17
+%v18 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header>
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[24@L118] %v19 = invokestatic edu.ucla.cs.compilers.avrora.cck.elf.ELFLoader.readPHT(fis, %v18)
+this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable pht> = %v19
+%v20 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.util.Option$Bool SYMBOLS>
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[27@L121] %v21 = invokevirtual %v20.get()
+if (%v21 == %ci0) goto 35
+%v22 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header>
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[30@L123] %v23 = invokestatic edu.ucla.cs.compilers.avrora.cck.elf.ELFLoader.readSHT(fis, %v22)
+this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable sht> = %v23
+%v24 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFSectionHeaderTable sht>
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[33@L124] %v25 = invokevirtual %v24.getStringTable()
+this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFStringTable shstrtab> = %v25
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[35@L127] p = invokespecial this.loadSections(fis)
+<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program read(java.lang.String[])>[36@L130] invokespecial this.loadSymbolTables(p, fis)
+return p

@@ -1,0 +1,511 @@
+    private void processWithPipe(java.lang.String, java.lang.String)
+    {
+        java.lang.Thread $stack101, $stack114;
+        java.io.PipedWriter $stack41, dbName#4;
+        java.lang.Exception $stack117, $stack121, $stack132, $stack136, $stack142, $stack149, $stack152;
+        org.h2.tools.DirectRecover this;
+        java.lang.Throwable $stack102, $stack128;
+        java.io.PipedReader $stack42, pipeReader;
+        java.util.ArrayList list;
+        java.util.concurrent.CompletableFuture[] $stack48;
+        java.lang.String dir, db, $stack23, fileName, $stack34, $stack35, f, $stack40, $stack43, $stack45, $stack47, $stack52, $stack55, $stack58, $stack62, $stack118, $stack119, $stack122, $stack123, $stack127, $stack129, $stack131, $stack133, $stack134, $stack137, $stack138, $stack141, $stack143, $stack144, $stack145, $stack146, $stack148, $stack150, $stack151, $stack153, $stack154, $stack156, dbName, $stack53, $stack54, $stack135, $stack120;
+        java.io.File $stack60;
+        java.util.concurrent.TimeoutException $stack155;
+        java.lang.Runnable $stack44, $stack46;
+        boolean $stack21, $stack24, $stack26, $stack29, $stack32, $stack39, $stack104, $stack110;
+        org.h2.tools.DirectRecover$ProgressBar $stack61, progressBar;
+        java.util.concurrent.CompletableFuture $stack50, $stack78, $stack87;
+        int $stack22, $stack36, $stack37, $stack38;
+        java.util.concurrent.ExecutorService executor;
+        java.io.PrintStream $stack30, $stack111;
+        java.util.Iterator e_1;
+        java.util.concurrent.TimeUnit $stack25, $stack28, $stack49, $stack103, $stack109;
+        java.lang.InterruptedException $stack99, $stack112;
+        java.lang.Object $stack31;
+
+        this := @this: org.h2.tools.DirectRecover;
+
+        dir := @parameter0: java.lang.String;
+
+        db := @parameter1: java.lang.String;
+
+        list = staticinvoke <org.h2.store.FileLister: java.util.ArrayList getDatabaseFiles(java.lang.String,java.lang.String,boolean)>(dir, db, 1);
+
+        $stack21 = virtualinvoke list.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack21 == false goto label01;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void printNoDatabaseFilesFound(java.lang.String,java.lang.String)>(dir, db);
+
+        return;
+
+     label01:
+        $stack22 = virtualinvoke list.<java.util.ArrayList: int size()>();
+
+        $stack23 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack22) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Found \u0001 database files to process");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack23);
+
+        executor = staticinvoke <java.util.concurrent.Executors: java.util.concurrent.ExecutorService newFixedThreadPool(int)>(2);
+
+     label02:
+        e_1 = virtualinvoke list.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label03:
+        $stack24 = interfaceinvoke e_1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label39;
+
+        $stack31 = interfaceinvoke e_1.<java.util.Iterator: java.lang.Object next()>();
+
+        fileName = (java.lang.String) $stack31;
+
+        $stack32 = virtualinvoke fileName.<java.lang.String: boolean endsWith(java.lang.String)>(".mv.db");
+
+        if $stack32 == false goto label38;
+
+        $stack34 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Processing file: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack34);
+
+        $stack37 = virtualinvoke fileName.<java.lang.String: int length()>();
+
+        $stack35 = ".mv.db";
+
+        $stack36 = virtualinvoke $stack35.<java.lang.String: int length()>();
+
+        $stack38 = $stack37 - $stack36;
+
+        f = virtualinvoke fileName.<java.lang.String: java.lang.String substring(int,int)>(0, $stack38);
+
+        progressBar = null;
+
+        $stack39 = this.<org.h2.tools.DirectRecover: boolean showProgress>;
+
+        if $stack39 == false goto label04;
+
+        $stack60 = new java.io.File;
+
+        specialinvoke $stack60.<java.io.File: void <init>(java.lang.String)>(fileName);
+
+        dbName = virtualinvoke $stack60.<java.io.File: java.lang.String getName()>();
+
+        $stack61 = new org.h2.tools.DirectRecover$ProgressBar;
+
+        $stack62 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(dbName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Processing \u0001");
+
+        specialinvoke $stack61.<org.h2.tools.DirectRecover$ProgressBar: void <init>(java.lang.String,int)>($stack62, 50);
+
+        progressBar = $stack61;
+
+     label04:
+        dbName#4 = null;
+
+        pipeReader = null;
+
+     label05:
+        $stack40 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Creating pipes for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack40);
+
+        $stack41 = new java.io.PipedWriter;
+
+        specialinvoke $stack41.<java.io.PipedWriter: void <init>()>();
+
+        dbName#4 = $stack41;
+
+        $stack42 = new java.io.PipedReader;
+
+        specialinvoke $stack42.<java.io.PipedReader: void <init>(java.io.PipedWriter,int)>($stack41, 262144);
+
+        pipeReader = $stack42;
+
+        $stack43 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Starting dump task for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack43);
+
+        $stack44 = staticinvoke <org.h2.tools.DirectRecover$lambda_processWithPipe_0__977: java.lang.Runnable bootstrap$(org.h2.tools.DirectRecover,java.lang.String,java.io.PipedWriter)>(this, fileName, $stack41);
+
+        $stack78 = staticinvoke <java.util.concurrent.CompletableFuture: java.util.concurrent.CompletableFuture runAsync(java.lang.Runnable,java.util.concurrent.Executor)>($stack44, executor);
+
+        $stack45 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Starting SQL task for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack45);
+
+        $stack46 = staticinvoke <org.h2.tools.DirectRecover$lambda_processWithPipe_1__978: java.lang.Runnable bootstrap$(org.h2.tools.DirectRecover,java.lang.String,java.lang.String,java.io.PipedReader,org.h2.tools.DirectRecover$ProgressBar)>(this, fileName, f, $stack42, progressBar);
+
+        $stack87 = staticinvoke <java.util.concurrent.CompletableFuture: java.util.concurrent.CompletableFuture runAsync(java.lang.Runnable,java.util.concurrent.Executor)>($stack46, executor);
+
+        $stack47 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Waiting for both tasks to complete for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack47);
+
+     label06:
+        $stack48 = newarray (java.util.concurrent.CompletableFuture)[2];
+
+        $stack48[0] = $stack78;
+
+        $stack48[1] = $stack87;
+
+        $stack50 = staticinvoke <java.util.concurrent.CompletableFuture: java.util.concurrent.CompletableFuture allOf(java.util.concurrent.CompletableFuture[])>($stack48);
+
+        $stack49 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit DAYS>;
+
+        virtualinvoke $stack50.<java.util.concurrent.CompletableFuture: java.lang.Object get(long,java.util.concurrent.TimeUnit)>(1L, $stack49);
+
+        $stack52 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Both tasks completed successfully for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack52);
+
+        if progressBar == null goto label07;
+
+        virtualinvoke progressBar.<org.h2.tools.DirectRecover$ProgressBar: void finish()>();
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack155 := @caughtexception;
+
+        $stack156 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("TIMEOUT: Processing timed out 1 day for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack156);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void trace(java.lang.String)>("Processing timed out after 1 day");
+
+        virtualinvoke $stack78.<java.util.concurrent.CompletableFuture: boolean cancel(boolean)>(1);
+
+        virtualinvoke $stack87.<java.util.concurrent.CompletableFuture: boolean cancel(boolean)>(1);
+
+        if progressBar == null goto label09;
+
+        virtualinvoke progressBar.<org.h2.tools.DirectRecover$ProgressBar: void finish()>();
+
+     label09:
+        $stack53 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cleaning up pipes for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack53);
+
+        if $stack41 == null goto label13;
+
+     label10:
+        virtualinvoke $stack41.<java.io.PipedWriter: void close()>();
+
+        $stack58 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PipeWriter closed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack58);
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack152 := @caughtexception;
+
+        $stack153 = virtualinvoke $stack152.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack154 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack153) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error closing PipeWriter: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack154);
+
+     label13:
+        if $stack42 == null goto label17;
+
+     label14:
+        virtualinvoke $stack42.<java.io.PipedReader: void close()>();
+
+        $stack55 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PipeReader closed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack55);
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack149 := @caughtexception;
+
+        $stack150 = virtualinvoke $stack149.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack151 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack150) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error closing PipeReader: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack151);
+
+     label17:
+        $stack54 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Pipe cleanup completed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack54);
+
+        goto label38;
+
+     label18:
+        $stack142 := @caughtexception;
+
+        $stack143 = virtualinvoke $stack142.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack144 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(fileName, $stack143) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("ERROR: Exception processing \u0001: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack144);
+
+        $stack145 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error processing \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void traceError(java.lang.String,java.lang.Throwable)>($stack145, $stack142);
+
+     label19:
+        $stack146 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cleaning up pipes for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack146);
+
+        if dbName#4 == null goto label23;
+
+     label20:
+        virtualinvoke dbName#4.<java.io.PipedWriter: void close()>();
+
+        $stack148 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PipeWriter closed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack148);
+
+     label21:
+        goto label23;
+
+     label22:
+        $stack136 := @caughtexception;
+
+        $stack137 = virtualinvoke $stack136.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack138 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack137) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error closing PipeWriter: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack138);
+
+     label23:
+        if pipeReader == null goto label27;
+
+     label24:
+        virtualinvoke pipeReader.<java.io.PipedReader: void close()>();
+
+        $stack141 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PipeReader closed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack141);
+
+     label25:
+        goto label27;
+
+     label26:
+        $stack132 := @caughtexception;
+
+        $stack133 = virtualinvoke $stack132.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack134 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack133) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error closing PipeReader: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack134);
+
+     label27:
+        $stack135 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Pipe cleanup completed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack135);
+
+        goto label38;
+
+     label28:
+        $stack128 := @caughtexception;
+
+     label29:
+        $stack129 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cleaning up pipes for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack129);
+
+        if dbName#4 == null goto label33;
+
+     label30:
+        virtualinvoke dbName#4.<java.io.PipedWriter: void close()>();
+
+        $stack131 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PipeWriter closed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack131);
+
+     label31:
+        goto label33;
+
+     label32:
+        $stack121 := @caughtexception;
+
+        $stack122 = virtualinvoke $stack121.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack123 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack122) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error closing PipeWriter: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack123);
+
+     label33:
+        if pipeReader == null goto label37;
+
+     label34:
+        virtualinvoke pipeReader.<java.io.PipedReader: void close()>();
+
+        $stack127 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PipeReader closed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack127);
+
+     label35:
+        goto label37;
+
+     label36:
+        $stack117 := @caughtexception;
+
+        $stack118 = virtualinvoke $stack117.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack119 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack118) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Error closing PipeReader: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack119);
+
+     label37:
+        $stack120 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Pipe cleanup completed for: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack120);
+
+        throw $stack128;
+
+     label38:
+        goto label03;
+
+     label39:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Shutting down executor");
+
+        interfaceinvoke executor.<java.util.concurrent.ExecutorService: void shutdown()>();
+
+     label40:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Waiting for executor termination (30 seconds)");
+
+        $stack25 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>;
+
+        $stack26 = interfaceinvoke executor.<java.util.concurrent.ExecutorService: boolean awaitTermination(long,java.util.concurrent.TimeUnit)>(30L, $stack25);
+
+        if $stack26 != 0 goto label42;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor did not terminate gracefully, forcing shutdown");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void trace(java.lang.String)>("Executor did not terminate gracefully, forcing shutdown");
+
+        interfaceinvoke executor.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        $stack28 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>;
+
+        $stack29 = interfaceinvoke executor.<java.util.concurrent.ExecutorService: boolean awaitTermination(long,java.util.concurrent.TimeUnit)>(10L, $stack28);
+
+        if $stack29 != 0 goto label41;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor did not terminate after force shutdown");
+
+        $stack30 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack30.<java.io.PrintStream: void println(java.lang.String)>("Executor did not terminate");
+
+        goto label43;
+
+     label41:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor terminated after force shutdown");
+
+        goto label43;
+
+     label42:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor terminated gracefully");
+
+     label43:
+        goto label45;
+
+     label44:
+        $stack112 := @caughtexception;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Interrupted while waiting for executor termination");
+
+        interfaceinvoke executor.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        $stack114 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        virtualinvoke $stack114.<java.lang.Thread: void interrupt()>();
+
+     label45:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor shutdown completed");
+
+        goto label54;
+
+     label46:
+        $stack102 := @caughtexception;
+
+     label47:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Shutting down executor");
+
+        interfaceinvoke executor.<java.util.concurrent.ExecutorService: void shutdown()>();
+
+     label48:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Waiting for executor termination (30 seconds)");
+
+        $stack103 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>;
+
+        $stack104 = interfaceinvoke executor.<java.util.concurrent.ExecutorService: boolean awaitTermination(long,java.util.concurrent.TimeUnit)>(30L, $stack103);
+
+        if $stack104 != 0 goto label50;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor did not terminate gracefully, forcing shutdown");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void trace(java.lang.String)>("Executor did not terminate gracefully, forcing shutdown");
+
+        interfaceinvoke executor.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        $stack109 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>;
+
+        $stack110 = interfaceinvoke executor.<java.util.concurrent.ExecutorService: boolean awaitTermination(long,java.util.concurrent.TimeUnit)>(10L, $stack109);
+
+        if $stack110 != 0 goto label49;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor did not terminate after force shutdown");
+
+        $stack111 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack111.<java.io.PrintStream: void println(java.lang.String)>("Executor did not terminate");
+
+        goto label51;
+
+     label49:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor terminated after force shutdown");
+
+        goto label51;
+
+     label50:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor terminated gracefully");
+
+     label51:
+        goto label53;
+
+     label52:
+        $stack99 := @caughtexception;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Interrupted while waiting for executor termination");
+
+        interfaceinvoke executor.<java.util.concurrent.ExecutorService: java.util.List shutdownNow()>();
+
+        $stack101 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        virtualinvoke $stack101.<java.lang.Thread: void interrupt()>();
+
+     label53:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("Executor shutdown completed");
+
+        throw $stack102;
+
+     label54:
+        return;
+
+        catch java.util.concurrent.TimeoutException from label06 to label07 with label08;
+        catch java.lang.Exception from label10 to label11 with label12;
+        catch java.lang.Exception from label14 to label15 with label16;
+        catch java.lang.Exception from label05 to label09 with label18;
+        catch java.lang.Exception from label20 to label21 with label22;
+        catch java.lang.Exception from label24 to label25 with label26;
+        catch java.lang.Throwable from label05 to label09 with label28;
+        catch java.lang.Throwable from label18 to label19 with label28;
+        catch java.lang.Exception from label30 to label31 with label32;
+        catch java.lang.Exception from label34 to label35 with label36;
+        catch java.lang.Throwable from label28 to label29 with label28;
+        catch java.lang.InterruptedException from label40 to label43 with label44;
+        catch java.lang.Throwable from label02 to label39 with label46;
+        catch java.lang.InterruptedException from label48 to label51 with label52;
+        catch java.lang.Throwable from label46 to label47 with label46;
+    }

@@ -1,0 +1,90 @@
+    private org.h2.expression.Expression readNaturalJoinColumns(org.h2.table.TableFilter, org.h2.table.TableFilter, boolean, org.h2.expression.Expression, java.util.HashSet)
+    {
+        org.h2.message.DbException $stack21;
+        org.h2.table.TableFilter chain, n, join, f;
+        org.h2.table.Column column1, column2;
+        java.util.HashSet matched;
+        org.h2.command.Parser this;
+        int $stack25, l10;
+        java.lang.String $stack16, $stack20;
+        org.h2.table.Table $stack13;
+        boolean $stack15, $stack19, rightJoin;
+        org.h2.expression.Expression on;
+        org.h2.table.Column[] $stack23;
+
+        this := @this: org.h2.command.Parser;
+
+        chain := @parameter0: org.h2.table.TableFilter;
+
+        join := @parameter1: org.h2.table.TableFilter;
+
+        rightJoin := @parameter2: boolean;
+
+        on := @parameter3: org.h2.expression.Expression;
+
+        matched := @parameter4: java.util.HashSet;
+
+        f = chain;
+
+     label1:
+        if f == null goto label8;
+
+        n = virtualinvoke f.<org.h2.table.TableFilter: org.h2.table.TableFilter getNestedJoin()>();
+
+        if n == null goto label2;
+
+        on = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readNaturalJoinColumns(org.h2.table.TableFilter,org.h2.table.TableFilter,boolean,org.h2.expression.Expression,java.util.HashSet)>(n, join, rightJoin, on, matched);
+
+     label2:
+        $stack13 = virtualinvoke f.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack23 = virtualinvoke $stack13.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        $stack25 = lengthof $stack23;
+
+        l10 = 0;
+
+     label3:
+        if l10 >= $stack25 goto label7;
+
+        column1 = $stack23[l10];
+
+        $stack15 = virtualinvoke f.<org.h2.table.TableFilter: boolean isCommonJoinColumnToExclude(org.h2.table.Column)>(column1);
+
+        if $stack15 == false goto label4;
+
+        goto label6;
+
+     label4:
+        $stack16 = virtualinvoke f.<org.h2.table.TableFilter: java.lang.String getColumnName(org.h2.table.Column)>(column1);
+
+        column2 = virtualinvoke join.<org.h2.table.TableFilter: org.h2.table.Column getColumn(java.lang.String,boolean)>($stack16, 1);
+
+        if column2 == null goto label6;
+
+        $stack19 = virtualinvoke matched.<java.util.HashSet: boolean add(java.lang.Object)>(column2);
+
+        if $stack19 != 0 goto label5;
+
+        $stack20 = virtualinvoke column2.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90059, $stack20);
+
+        throw $stack21;
+
+     label5:
+        on = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression addJoinColumn(org.h2.expression.Expression,org.h2.table.TableFilter,org.h2.table.TableFilter,org.h2.table.Column,org.h2.table.Column,boolean)>(on, f, join, column1, column2, rightJoin);
+
+     label6:
+        l10 = l10 + 1;
+
+        goto label3;
+
+     label7:
+        f = virtualinvoke f.<org.h2.table.TableFilter: org.h2.table.TableFilter getJoin()>();
+
+        goto label1;
+
+     label8:
+        return on;
+    }

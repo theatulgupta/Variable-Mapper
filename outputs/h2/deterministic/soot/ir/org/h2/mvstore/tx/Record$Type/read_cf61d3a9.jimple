@@ -1,0 +1,55 @@
+    public org.h2.mvstore.tx.Record read(java.nio.ByteBuffer)
+    {
+        java.nio.ByteBuffer buff;
+        org.h2.mvstore.tx.Record $stack9, $stack15;
+        byte $stack8;
+        org.h2.mvstore.MVMap map;
+        org.h2.mvstore.type.DataType $stack7, $stack10;
+        int mapId;
+        org.h2.mvstore.tx.TransactionStore $stack6;
+        java.lang.Object key, $stack11;
+        org.h2.value.VersionedValue oldValue;
+        org.h2.mvstore.tx.Record$Type this;
+
+        this := @this: org.h2.mvstore.tx.Record$Type;
+
+        buff := @parameter0: java.nio.ByteBuffer;
+
+        mapId = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(buff);
+
+        if mapId >= 0 goto label1;
+
+        $stack15 = new org.h2.mvstore.tx.Record;
+
+        specialinvoke $stack15.<org.h2.mvstore.tx.Record: void <init>(int)>(mapId);
+
+        return $stack15;
+
+     label1:
+        $stack6 = this.<org.h2.mvstore.tx.Record$Type: org.h2.mvstore.tx.TransactionStore transactionStore>;
+
+        map = virtualinvoke $stack6.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap getMap(int)>(mapId);
+
+        $stack7 = virtualinvoke map.<org.h2.mvstore.MVMap: org.h2.mvstore.type.DataType getKeyType()>();
+
+        key = interfaceinvoke $stack7.<org.h2.mvstore.type.DataType: java.lang.Object read(java.nio.ByteBuffer)>(buff);
+
+        oldValue = null;
+
+        $stack8 = virtualinvoke buff.<java.nio.ByteBuffer: byte get()>();
+
+        if $stack8 != 1 goto label2;
+
+        $stack10 = virtualinvoke map.<org.h2.mvstore.MVMap: org.h2.mvstore.type.DataType getValueType()>();
+
+        $stack11 = interfaceinvoke $stack10.<org.h2.mvstore.type.DataType: java.lang.Object read(java.nio.ByteBuffer)>(buff);
+
+        oldValue = (org.h2.value.VersionedValue) $stack11;
+
+     label2:
+        $stack9 = new org.h2.mvstore.tx.Record;
+
+        specialinvoke $stack9.<org.h2.mvstore.tx.Record: void <init>(int,java.lang.Object,org.h2.value.VersionedValue)>(mapId, key, oldValue);
+
+        return $stack9;
+    }

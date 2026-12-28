@@ -1,0 +1,43 @@
+%ci0 = 0
+%v4 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[2@L983] invokevirtual %v4.lock()
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[3@L985] %v6 = invokevirtual this.size()
+%c5 = 0L
+%v7 = %v6 cmp %c5
+if (%v7 != %ci0) goto 14
+%v9 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[8@L986] %v10 = invokevirtual %v9.getTimeAbsolute()
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[9@L986] invokevirtual this.initializeCommonHeaderAttributes(%v10)
+%v11 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[11@L987] %v12 = invokevirtual %v11.getTimeAbsolute()
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[12@L987] invokevirtual this.initializeStoreHeader(%v12)
+goto 25
+%v13 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[15@L989] invokevirtual %v13.lock()
+%v14 = this.<org.h2.mvstore.FileStore: boolean recoveryMode>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[17@L991] invokevirtual this.readStoreHeader(%v14)
+%v15 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[19@L993] invokevirtual %v15.unlock()
+goto 25
+catch %v24
+%v25 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[23@L993] invokevirtual %v25.unlock()
+throw %v24
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[25@L996] %v16 = invokevirtual this.getTimeSinceCreation()
+this.<org.h2.mvstore.FileStore: long lastCommitTime> = %v16
+%v17 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[28@L997] %v18 = invokevirtual this.lastMapId()
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[29@L997] invokevirtual %v17.resetLastMapId(%v18)
+%v19 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[31@L998] %v20 = invokevirtual this.lastChunkVersion()
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[32@L998] invokevirtual %v19.setCurrentVersion(%v20)
+%v21 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[34@L999] metaMap = invokevirtual %v21.openMetaMap()
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[35@L1000] invokevirtual this.scrubLayoutMap(metaMap)
+%v23 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[37@L1003] invokevirtual %v23.unlock()
+return metaMap
+catch %v26
+%v27 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>
+<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap start()>[41@L1003] invokevirtual %v27.unlock()
+throw %v26

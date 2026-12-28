@@ -1,0 +1,88 @@
+    private long getAndIncrementNextKey()
+    {
+        java.lang.Throwable $stack26;
+        long $stack17, $stack20, x, key, low, high;
+        byte $stack16;
+        java.lang.Long $stack13, $stack22;
+        java.util.Map $stack12, $stack21;
+        int $i0;
+        boolean $stack14, $stack23;
+        java.util.concurrent.atomic.AtomicLong $stack11, $stack18;
+        org.h2.mvstore.StreamStore this;
+
+        this := @this: org.h2.mvstore.StreamStore;
+
+        $stack11 = this.<org.h2.mvstore.StreamStore: java.util.concurrent.atomic.AtomicLong nextKey>;
+
+        key = virtualinvoke $stack11.<java.util.concurrent.atomic.AtomicLong: long getAndIncrement()>();
+
+        $stack12 = this.<org.h2.mvstore.StreamStore: java.util.Map map>;
+
+        $stack13 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(key);
+
+        $stack14 = interfaceinvoke $stack12.<java.util.Map: boolean containsKey(java.lang.Object)>($stack13);
+
+        if $stack14 != 0 goto label1;
+
+        return key;
+
+     label1:
+        entermonitor this;
+
+     label2:
+        low = key;
+
+        high = 9223372036854775807L;
+
+     label3:
+        $stack16 = low cmp high;
+
+        $i0 = (int) $stack16;
+
+        if $i0 >= 0 goto label6;
+
+        $stack20 = low + high;
+
+        x = $stack20 >>> 1;
+
+        $stack21 = this.<org.h2.mvstore.StreamStore: java.util.Map map>;
+
+        $stack22 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(x);
+
+        $stack23 = interfaceinvoke $stack21.<java.util.Map: boolean containsKey(java.lang.Object)>($stack22);
+
+        if $stack23 == false goto label4;
+
+        low = x + 1L;
+
+        goto label5;
+
+     label4:
+        high = x;
+
+     label5:
+        goto label3;
+
+     label6:
+        $stack18 = this.<org.h2.mvstore.StreamStore: java.util.concurrent.atomic.AtomicLong nextKey>;
+
+        $stack17 = low + 1L;
+
+        virtualinvoke $stack18.<java.util.concurrent.atomic.AtomicLong: void set(long)>($stack17);
+
+        exitmonitor this;
+
+     label7:
+        return low;
+
+     label8:
+        $stack26 := @caughtexception;
+
+        exitmonitor this;
+
+     label9:
+        throw $stack26;
+
+        catch java.lang.Throwable from label2 to label7 with label8;
+        catch java.lang.Throwable from label8 to label9 with label8;
+    }

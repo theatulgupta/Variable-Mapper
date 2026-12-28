@@ -1,0 +1,219 @@
+    public double getEle(double, double)
+    {
+        com.graphhopper.storage.Directory $stack34;
+        byte $stack15, $stack18;
+        boolean $stack30, $stack32, $stack42, $stack65, loadExisting, $stack27;
+        java.io.FileNotFoundException $stack87;
+        java.lang.Exception $stack95;
+        com.graphhopper.reader.dem.AbstractSRTMElevationProvider this;
+        com.graphhopper.reader.dem.HeightTile demProvider, $u1, $u2;
+        int $stack13, $stack16, $stack20, $stack23, intKey, $stack35, $stack62, $stack77, $stack80, $stack89, $stack90, ex, $i0, $i1;
+        java.lang.String $stack31, $stack33, $stack84, $stack97, $stack98;
+        double $stack14, $stack17, $stack19, $stack21, $stack22, $stack24, $stack28, $stack36, $stack37, $stack38, lat, lon, lat#3, lon#4;
+        org.slf4j.Logger $stack96;
+        java.io.File $stack29, $stack73, $u0;
+        com.graphhopper.coll.GHIntObjectHashMap $stack25, $stack40, $stack91;
+        com.graphhopper.storage.DataAccess $stack68, $stack94;
+        java.lang.Object $stack26;
+
+        this := @this: com.graphhopper.reader.dem.AbstractSRTMElevationProvider;
+
+        lat := @parameter0: double;
+
+        lon := @parameter1: double;
+
+        $stack13 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int MAX_LAT>;
+
+        $stack14 = (double) $stack13;
+
+        $stack15 = lat cmpl $stack14;
+
+        $i0 = (int) $stack15;
+
+        if $i0 >= 0 goto label01;
+
+        $stack16 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int MIN_LAT>;
+
+        $stack17 = (double) $stack16;
+
+        $stack18 = lat cmpg $stack17;
+
+        $i1 = (int) $stack18;
+
+        if $i1 > 0 goto label02;
+
+     label01:
+        return 0.0;
+
+     label02:
+        $stack19 = lat * 1.0E7;
+
+        $stack20 = (int) $stack19;
+
+        $stack21 = (double) $stack20;
+
+        lat#3 = $stack21 / 1.0E7;
+
+        $stack22 = lon * 1.0E7;
+
+        $stack23 = (int) $stack22;
+
+        $stack24 = (double) $stack23;
+
+        lon#4 = $stack24 / 1.0E7;
+
+        intKey = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int calcIntKey(double,double)>(lat#3, lon#4);
+
+        $stack25 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: com.graphhopper.coll.GHIntObjectHashMap cacheData>;
+
+        $stack26 = virtualinvoke $stack25.<com.graphhopper.coll.GHIntObjectHashMap: java.lang.Object get(int)>(intKey);
+
+        demProvider = (com.graphhopper.reader.dem.HeightTile) $stack26;
+
+        if demProvider != null goto label15;
+
+        $stack29 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: java.io.File cacheDir>;
+
+        $stack30 = virtualinvoke $stack29.<java.io.File: boolean exists()>();
+
+        if $stack30 != 0 goto label03;
+
+        $stack73 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: java.io.File cacheDir>;
+
+        virtualinvoke $stack73.<java.io.File: boolean mkdirs()>();
+
+     label03:
+        $stack77 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int down(double)>(lat#3);
+
+        $stack80 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int down(double)>(lon#4);
+
+        $stack84 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: java.lang.String getFileName(double,double)>(lat#3, lon#4);
+
+        if $stack84 == null goto label04;
+
+        $stack31 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: java.lang.String baseUrl>;
+
+        $stack32 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>($stack31);
+
+        if $stack32 == false goto label05;
+
+        $u0 = new java.io.File;
+
+        specialinvoke $u0.<java.io.File: void <init>(java.lang.String)>($stack84);
+
+        $stack65 = virtualinvoke $u0.<java.io.File: boolean exists()>();
+
+        if $stack65 != 0 goto label05;
+
+     label04:
+        return 0.0;
+
+     label05:
+        $stack34 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: com.graphhopper.storage.Directory getDirectory()>();
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(intKey) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("dem\u0001");
+
+        $stack68 = interfaceinvoke $stack34.<com.graphhopper.storage.Directory: com.graphhopper.storage.DataAccess create(java.lang.String)>($stack33);
+
+        loadExisting = 0;
+
+     label06:
+        loadExisting = interfaceinvoke $stack68.<com.graphhopper.storage.DataAccess: boolean loadExisting()>();
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack95 := @caughtexception;
+
+        $stack96 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: org.slf4j.Logger logger>;
+
+        $stack97 = virtualinvoke $stack95.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack98 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>(intKey, $stack97) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("cannot load dem\u0001, error:\u0001");
+
+        interfaceinvoke $stack96.<org.slf4j.Logger: void warn(java.lang.String)>($stack98);
+
+     label09:
+        if loadExisting != 0 goto label13;
+
+     label10:
+        virtualinvoke this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: void updateHeightsFromFile(double,double,com.graphhopper.storage.DataAccess)>(lat#3, lon#4, $stack68);
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack87 := @caughtexception;
+
+        $u1 = new com.graphhopper.reader.dem.HeightTile;
+
+        $stack90 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int DEFAULT_WIDTH>;
+
+        $stack89 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int DEFAULT_WIDTH>;
+
+        specialinvoke $u1.<com.graphhopper.reader.dem.HeightTile: void <init>(int,int,int,int,double,int,int)>($stack77, $stack80, $stack90, $stack89, 1.0E7, 1, 1);
+
+        $stack91 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: com.graphhopper.coll.GHIntObjectHashMap cacheData>;
+
+        virtualinvoke $stack91.<com.graphhopper.coll.GHIntObjectHashMap: java.lang.Object put(int,java.lang.Object)>(intKey, $u1);
+
+        virtualinvoke $u1.<com.graphhopper.reader.dem.HeightTile: void setHeights(com.graphhopper.storage.DataAccess)>($stack68);
+
+        virtualinvoke $u1.<com.graphhopper.reader.dem.HeightTile: com.graphhopper.reader.dem.HeightTile setSeaLevel(boolean)>(1);
+
+        $stack94 = interfaceinvoke $stack68.<com.graphhopper.storage.DataAccess: com.graphhopper.storage.DataAccess create(long)>(10L);
+
+        interfaceinvoke $stack94.<com.graphhopper.storage.DataAccess: void flush()>();
+
+        return 0.0;
+
+     label13:
+        $stack35 = interfaceinvoke $stack68.<com.graphhopper.storage.DataAccess: int getHeader(int)>(0);
+
+        $stack36 = (double) $stack35;
+
+        $stack37 = staticinvoke <java.lang.Math: double sqrt(double)>($stack36);
+
+        $stack38 = $stack37 + 0.5;
+
+        $stack62 = (int) $stack38;
+
+        ex = $stack62;
+
+        if $stack62 != 0 goto label14;
+
+        ex = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: int DEFAULT_WIDTH>;
+
+     label14:
+        $u2 = new com.graphhopper.reader.dem.HeightTile;
+
+        specialinvoke $u2.<com.graphhopper.reader.dem.HeightTile: void <init>(int,int,int,int,double,int,int)>($stack77, $stack80, ex, ex, 1.0E7, 1, 1);
+
+        demProvider = $u2;
+
+        $stack40 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: com.graphhopper.coll.GHIntObjectHashMap cacheData>;
+
+        virtualinvoke $stack40.<com.graphhopper.coll.GHIntObjectHashMap: java.lang.Object put(int,java.lang.Object)>(intKey, $u2);
+
+        $stack42 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: boolean interpolate>;
+
+        virtualinvoke $u2.<com.graphhopper.reader.dem.HeightTile: com.graphhopper.reader.dem.HeightTile setInterpolate(boolean)>($stack42);
+
+        virtualinvoke $u2.<com.graphhopper.reader.dem.HeightTile: void setHeights(com.graphhopper.storage.DataAccess)>($stack68);
+
+     label15:
+        $stack27 = virtualinvoke demProvider.<com.graphhopper.reader.dem.HeightTile: boolean isSeaLevel()>();
+
+        if $stack27 == false goto label16;
+
+        return 0.0;
+
+     label16:
+        $stack28 = virtualinvoke demProvider.<com.graphhopper.reader.dem.HeightTile: double getHeight(double,double)>(lat#3, lon#4);
+
+        return $stack28;
+
+        catch java.lang.Exception from label06 to label07 with label08;
+        catch java.io.FileNotFoundException from label10 to label11 with label12;
+    }

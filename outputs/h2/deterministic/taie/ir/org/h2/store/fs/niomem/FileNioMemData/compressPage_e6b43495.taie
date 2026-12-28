@@ -1,0 +1,29 @@
+%ci0 = 0
+%v8 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>
+%v9 = %v8[page]
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[3@L210] %v10 = invokevirtual %v9.get()
+d = (java.nio.ByteBuffer) %v10
+monitorenter d
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[6@L212] %v13 = invokevirtual d.capacity()
+%c12 = 65536
+if (%v13 == %c12) goto 11
+monitorexit d
+return
+%v14 = <org.h2.store.fs.niomem.FileNioMemData: java.lang.ThreadLocal COMPRESS_OUT_BUF_THREAD_LOCAL>
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[12@L216] %v15 = invokevirtual %v14.get()
+compressOutputBuffer = (byte[]) %v15
+%v17 = <org.h2.store.fs.niomem.FileNioMemData: java.lang.ThreadLocal LZF_THREAD_LOCAL>
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[15@L217] %v18 = invokevirtual %v17.get()
+%v20 = (org.h2.compress.CompressLZF) %v18
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[17@L217] len = invokevirtual %v20.compress(d, %ci0, compressOutputBuffer, %ci0)
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[18@L218] out = invokestatic java.nio.ByteBuffer.allocateDirect(len)
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[19@L219] invokevirtual out.put(compressOutputBuffer, %ci0, len)
+%v23 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>
+%v24 = %v23[page]
+<org.h2.store.fs.niomem.FileNioMemData: void compressPage(int)>[22@L220] invokevirtual %v24.compareAndSet(d, out)
+monitorexit d
+goto 28
+catch %v25
+monitorexit d
+throw %v25
+return

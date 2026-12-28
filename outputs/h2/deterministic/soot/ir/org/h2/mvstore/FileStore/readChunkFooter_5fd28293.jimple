@@ -1,0 +1,72 @@
+    protected final org.h2.mvstore.Chunk readChunkFooter(long)
+    {
+        byte[] buff;
+        long block, $stack9, $stack13, $stack16, $stack17, pos;
+        java.util.HashMap m;
+        org.h2.mvstore.Chunk chunk;
+        java.nio.ByteBuffer lastBlock;
+        byte $stack10, $stack14;
+        int $stack15, $i0;
+        org.h2.mvstore.FileStore this;
+        java.lang.Exception $stack19;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        block := @parameter0: long;
+
+     label1:
+        $stack9 = block * 4096L;
+
+        pos = $stack9 - 128L;
+
+        $stack10 = pos cmp 0L;
+
+        $i0 = (int) $stack10;
+
+        if $i0 >= 0 goto label3;
+
+     label2:
+        return null;
+
+     label3:
+        lastBlock = virtualinvoke this.<org.h2.mvstore.FileStore: java.nio.ByteBuffer readFully(org.h2.mvstore.Chunk,long,int)>(null, pos, 128);
+
+        buff = newarray (byte)[128];
+
+        virtualinvoke lastBlock.<java.nio.ByteBuffer: java.nio.ByteBuffer get(byte[])>(buff);
+
+        m = staticinvoke <org.h2.mvstore.DataUtils: java.util.HashMap parseChecksummedMap(byte[])>(buff);
+
+        if m == null goto label5;
+
+        chunk = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk createChunk(java.util.Map)>(m);
+
+        $stack13 = chunk.<org.h2.mvstore.Chunk: long block>;
+
+        $stack14 = $stack13 cmp 0L;
+
+        if $stack14 != 0 goto label4;
+
+        $stack15 = chunk.<org.h2.mvstore.Chunk: int len>;
+
+        $stack16 = (long) $stack15;
+
+        $stack17 = block - $stack16;
+
+        chunk.<org.h2.mvstore.Chunk: long block> = $stack17;
+
+     label4:
+        return chunk;
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack19 := @caughtexception;
+
+     label7:
+        return null;
+
+        catch java.lang.Exception from label1 to label2 with label6;
+        catch java.lang.Exception from label3 to label4 with label6;
+    }

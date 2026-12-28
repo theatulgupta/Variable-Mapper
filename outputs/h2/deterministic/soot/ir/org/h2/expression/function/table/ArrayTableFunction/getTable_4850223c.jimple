@@ -1,0 +1,259 @@
+    private org.h2.result.ResultInterface getTable(org.h2.engine.SessionLocal, boolean)
+    {
+        org.h2.expression.Expression[] header, $stack37, $stack58;
+        org.h2.engine.Database db;
+        org.h2.value.ValueJson $stack45;
+        boolean onlyColumnList, $stack46, $stack63, col, addNumber, $stack63#8_2;
+        org.h2.value.TypeInfo $stack33;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNull $stack39;
+        org.h2.util.json.JSONValue value;
+        java.lang.Object[] $stack55;
+        org.h2.util.json.JSONArray $stack54;
+        java.util.function.Function $stack53;
+        org.h2.table.Column c_2, c_1;
+        org.h2.value.ValueCollectionBase $stack41;
+        int totalColumns, $stack20, $stack25, $stack29, $stack40, $stack66, i_1, c_1#7, rows, i_2, $stack42, l#44;
+        org.h2.value.Value v_1, v_2;
+        org.h2.value.Value[] $stack56, $stack57, l, v_1#43, value#45;
+        org.h2.result.LocalResult $stack19;
+        org.h2.expression.ExpressionColumn $stack69;
+        org.h2.value.ValueInteger $stack26;
+        org.h2.expression.function.table.ArrayTableFunction this;
+        org.h2.expression.Expression $stack38;
+        org.h2.value.Value[][] $stack60;
+        org.h2.table.Column[] $stack18, $stack30, $stack68;
+
+        this := @this: org.h2.expression.function.table.ArrayTableFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        onlyColumnList := @parameter1: boolean;
+
+        $stack18 = this.<org.h2.expression.function.table.ArrayTableFunction: org.h2.table.Column[] columns>;
+
+        totalColumns = lengthof $stack18;
+
+        header = newarray (org.h2.expression.Expression)[totalColumns];
+
+        db = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        i_1 = 0;
+
+     label01:
+        if i_1 >= totalColumns goto label02;
+
+        $stack68 = this.<org.h2.expression.function.table.ArrayTableFunction: org.h2.table.Column[] columns>;
+
+        c_1 = $stack68[i_1];
+
+        $stack69 = new org.h2.expression.ExpressionColumn;
+
+        specialinvoke $stack69.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,org.h2.table.Column)>(db, c_1);
+
+        header[i_1] = $stack69;
+
+        i_1 = i_1 + 1;
+
+        goto label01;
+
+     label02:
+        $stack19 = new org.h2.result.LocalResult;
+
+        specialinvoke $stack19.<org.h2.result.LocalResult: void <init>(org.h2.engine.SessionLocal,org.h2.expression.Expression[],int,int)>(session, header, totalColumns, totalColumns);
+
+        if onlyColumnList != 0 goto label03;
+
+        $stack66 = this.<org.h2.expression.function.table.ArrayTableFunction: int function>;
+
+        if $stack66 != 2 goto label03;
+
+        virtualinvoke $stack19.<org.h2.result.LocalResult: void setDistinct()>();
+
+     label03:
+        if onlyColumnList != 0 goto label22;
+
+        c_1#7 = totalColumns;
+
+        $stack20 = this.<org.h2.expression.function.table.ArrayTableFunction: int function>;
+
+        if $stack20 != 0 goto label04;
+
+        $stack63#8_2 = 1;
+
+        $stack63 = 1;
+
+        goto label05;
+
+     label04:
+        $stack63#8_2 = 0;
+
+        $stack63 = 0;
+
+     label05:
+        col = $stack63#8_2;
+
+        addNumber = 0;
+
+        if $stack63 == false goto label06;
+
+        $stack58 = this.<org.h2.expression.function.table.ArrayTableFunction: org.h2.expression.Expression[] args>;
+
+        c_1#7 = lengthof $stack58;
+
+        if c_1#7 >= totalColumns goto label06;
+
+        addNumber = 1;
+
+     label06:
+        $stack60 = newarray (org.h2.value.Value[])[c_1#7];
+
+        rows = 0;
+
+        i_2 = 0;
+
+     label07:
+        if i_2 >= c_1#7 goto label15;
+
+        $stack37 = this.<org.h2.expression.function.table.ArrayTableFunction: org.h2.expression.Expression[] args>;
+
+        $stack38 = $stack37[i_2];
+
+        v_1 = virtualinvoke $stack38.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack39 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v_1 != $stack39 goto label08;
+
+        $stack57 = <org.h2.value.Value: org.h2.value.Value[] EMPTY_VALUES>;
+
+        $stack60[i_2] = $stack57;
+
+        goto label14;
+
+     label08:
+        $stack40 = virtualinvoke v_1.<org.h2.value.Value: int getValueType()>();
+
+        tableswitch($stack40)
+        {
+            case 38: goto label09;
+            case 39: goto label12;
+            case 40: goto label11;
+            case 41: goto label11;
+            default: goto label12;
+        };
+
+     label09:
+        $stack45 = virtualinvoke v_1.<org.h2.value.Value: org.h2.value.ValueJson convertToAnyJson()>();
+
+        value = virtualinvoke $stack45.<org.h2.value.ValueJson: org.h2.util.json.JSONValue getDecomposition()>();
+
+        $stack46 = value instanceof org.h2.util.json.JSONArray;
+
+        if $stack46 == false goto label10;
+
+        $stack54 = (org.h2.util.json.JSONArray) value;
+
+        $stack53 = staticinvoke <org.h2.expression.function.table.ArrayTableFunction$fromJson__882: java.util.function.Function bootstrap$()>();
+
+        $stack55 = virtualinvoke $stack54.<org.h2.util.json.JSONArray: java.lang.Object[] getArray(java.lang.Class,java.util.function.Function)>(class "Lorg/h2/value/Value;", $stack53);
+
+        l = (org.h2.value.Value[]) $stack55;
+
+        goto label13;
+
+     label10:
+        l = <org.h2.value.Value: org.h2.value.Value[] EMPTY_VALUES>;
+
+        goto label13;
+
+     label11:
+        $stack41 = (org.h2.value.ValueCollectionBase) v_1;
+
+        l = virtualinvoke $stack41.<org.h2.value.ValueCollectionBase: org.h2.value.Value[] getList()>();
+
+        goto label13;
+
+     label12:
+        $stack56 = newarray (org.h2.value.Value)[1];
+
+        $stack56[0] = v_1;
+
+        l = $stack56;
+
+     label13:
+        $stack60[i_2] = l;
+
+        $stack42 = lengthof l;
+
+        rows = staticinvoke <java.lang.Math: int max(int,int)>(rows, $stack42);
+
+     label14:
+        i_2 = i_2 + 1;
+
+        goto label07;
+
+     label15:
+        i_2 = 0;
+
+     label16:
+        if i_2 >= rows goto label22;
+
+        v_1#43 = newarray (org.h2.value.Value)[totalColumns];
+
+        l#44 = 0;
+
+     label17:
+        if l#44 >= c_1#7 goto label20;
+
+        value#45 = $stack60[l#44];
+
+        $stack29 = lengthof value#45;
+
+        if $stack29 > i_2 goto label18;
+
+        v_2 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        goto label19;
+
+     label18:
+        $stack30 = this.<org.h2.expression.function.table.ArrayTableFunction: org.h2.table.Column[] columns>;
+
+        c_2 = $stack30[l#44];
+
+        v_2 = value#45[i_2];
+
+        if col != 0 goto label19;
+
+        $stack33 = virtualinvoke c_2.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        v_2 = virtualinvoke v_2.<org.h2.value.Value: org.h2.value.Value convertForAssignTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider,java.lang.Object)>($stack33, session, c_2);
+
+     label19:
+        v_1#43[l#44] = v_2;
+
+        l#44 = l#44 + 1;
+
+        goto label17;
+
+     label20:
+        if addNumber == false goto label21;
+
+        $stack25 = i_2 + 1;
+
+        $stack26 = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>($stack25);
+
+        v_1#43[c_1#7] = $stack26;
+
+     label21:
+        virtualinvoke $stack19.<org.h2.result.LocalResult: void addRow(org.h2.value.Value[])>(v_1#43);
+
+        i_2 = i_2 + 1;
+
+        goto label16;
+
+     label22:
+        virtualinvoke $stack19.<org.h2.result.LocalResult: void done()>();
+
+        return $stack19;
+    }

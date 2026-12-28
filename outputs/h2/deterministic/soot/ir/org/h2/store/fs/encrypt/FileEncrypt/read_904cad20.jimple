@@ -1,0 +1,114 @@
+    public int read(java.nio.ByteBuffer, long) throws java.io.IOException
+    {
+        java.nio.ByteBuffer dst, $stack27, $stack28, $stack47;
+        byte $stack16, $stack17, $stack19;
+        org.h2.store.fs.encrypt.XTS xts;
+        long position, $stack11, $stack12, $stack13, $stack14, $stack15, $stack18, $stack20, $stack21, $stack35;
+        org.h2.store.fs.encrypt.FileEncrypt this;
+        int $stack22, $stack23, $stack24, $stack25, $stack26, $stack31, $stack38, $stack45, len, $i0, $i1, $i2;
+        java.lang.String $stack61;
+        java.lang.IllegalArgumentException $u0;
+
+        this := @this: org.h2.store.fs.encrypt.FileEncrypt;
+
+        dst := @parameter0: java.nio.ByteBuffer;
+
+        position := @parameter1: long;
+
+        len = virtualinvoke dst.<java.nio.ByteBuffer: int remaining()>();
+
+        if len != 0 goto label1;
+
+        return 0;
+
+     label1:
+        xts = virtualinvoke this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS init()>();
+
+        $stack13 = (long) len;
+
+        $stack11 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>;
+
+        $stack12 = $stack11 - position;
+
+        $stack14 = staticinvoke <java.lang.Math: long min(long,long)>($stack13, $stack12);
+
+        len = (int) $stack14;
+
+        $stack15 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>;
+
+        $stack16 = position cmp $stack15;
+
+        $i0 = (int) $stack16;
+
+        if $i0 < 0 goto label2;
+
+        $i1 = (int) -1;
+
+        return $i1;
+
+     label2:
+        $stack17 = position cmp 0L;
+
+        $i2 = (int) $stack17;
+
+        if $i2 >= 0 goto label3;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>(position) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("pos: \u0001");
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack61);
+
+        throw $u0;
+
+     label3:
+        $stack18 = position & 4095L;
+
+        $stack19 = $stack18 cmp 0L;
+
+        if $stack19 != 0 goto label4;
+
+        $stack31 = len & 4095;
+
+        if $stack31 == false goto label5;
+
+     label4:
+        $stack20 = position / 4096L;
+
+        $stack35 = $stack20 * 4096L;
+
+        $stack21 = position - $stack35;
+
+        $stack38 = (int) $stack21;
+
+        $stack22 = len + $stack38;
+
+        $stack23 = $stack22 + 4096;
+
+        $stack24 = $stack23 - 1;
+
+        $stack25 = $stack24 / 4096;
+
+        $stack45 = $stack25 * 4096;
+
+        $stack47 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>($stack45);
+
+        virtualinvoke this.<org.h2.store.fs.encrypt.FileEncrypt: void readInternal(java.nio.ByteBuffer,long,int,org.h2.store.fs.encrypt.XTS)>($stack47, $stack35, $stack45, xts);
+
+        $stack27 = virtualinvoke $stack47.<java.nio.ByteBuffer: java.nio.ByteBuffer flip()>();
+
+        $stack26 = $stack38 + len;
+
+        $stack28 = virtualinvoke $stack27.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack26);
+
+        virtualinvoke $stack28.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>($stack38);
+
+        virtualinvoke dst.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>($stack47);
+
+        return len;
+
+     label5:
+        virtualinvoke this.<org.h2.store.fs.encrypt.FileEncrypt: void readInternal(java.nio.ByteBuffer,long,int,org.h2.store.fs.encrypt.XTS)>(dst, position, len, xts);
+
+        return len;
+    }

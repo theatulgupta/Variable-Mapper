@@ -1,0 +1,83 @@
+    private void unMap() throws java.io.IOException
+    {
+        org.h2.store.fs.niomapped.FileNioMapped this;
+        long $stack10, $stack12, $stack13, $stack23;
+        byte $stack14;
+        int $i0;
+        java.lang.ref.WeakReference $u0;
+        boolean $stack7, $stack18;
+        java.io.IOException $u1;
+        java.lang.Object $stack11;
+        java.nio.MappedByteBuffer $stack4, $stack5, $stack9, $stack17;
+
+        this := @this: org.h2.store.fs.niomapped.FileNioMapped;
+
+        $stack4 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        if $stack4 != null goto label1;
+
+        return;
+
+     label1:
+        $stack5 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        virtualinvoke $stack5.<java.nio.MappedByteBuffer: java.nio.MappedByteBuffer force()>();
+
+        $stack7 = <org.h2.engine.SysProperties: boolean NIO_CLEANER_HACK>;
+
+        if $stack7 == false goto label2;
+
+        $stack17 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        $stack18 = staticinvoke <org.h2.util.MemoryUnmapper: boolean unmap(java.nio.ByteBuffer)>($stack17);
+
+        if $stack18 == false goto label2;
+
+        this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped> = null;
+
+        return;
+
+     label2:
+        $u0 = new java.lang.ref.WeakReference;
+
+        $stack9 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        specialinvoke $u0.<java.lang.ref.WeakReference: void <init>(java.lang.Object)>($stack9);
+
+        this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped> = null;
+
+        $stack10 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack23 = $stack10 + 10000000000L;
+
+     label3:
+        $stack11 = virtualinvoke $u0.<java.lang.ref.WeakReference: java.lang.Object get()>();
+
+        if $stack11 == null goto label5;
+
+        $stack12 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack13 = $stack12 - $stack23;
+
+        $stack14 = $stack13 cmp 0L;
+
+        $i0 = (int) $stack14;
+
+        if $i0 <= 0 goto label4;
+
+        $u1 = new java.io.IOException;
+
+        specialinvoke $u1.<java.io.IOException: void <init>(java.lang.String)>("Timeout (10000 ms) reached while trying to GC mapped buffer");
+
+        throw $u1;
+
+     label4:
+        staticinvoke <java.lang.System: void gc()>();
+
+        staticinvoke <java.lang.Thread: void yield()>();
+
+        goto label3;
+
+     label5:
+        return;
+    }

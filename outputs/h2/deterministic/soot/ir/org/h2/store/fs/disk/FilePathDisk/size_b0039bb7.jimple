@@ -1,0 +1,152 @@
+    public long size()
+    {
+        java.lang.Throwable $stack34, $stack35;
+        java.net.URL $stack30;
+        java.lang.String[] $stack11;
+        long $stack14, $stack25, $stack27, l7;
+        java.util.HashMap $stack38;
+        int $stack17;
+        java.lang.String $stack9, $stack12, $stack15, $stack16, $stack20, $stack21, path;
+        java.net.URI uri;
+        java.nio.file.Path $stack13, $stack24, $stack26, $stack40;
+        boolean $stack10, $stack18, $stack22;
+        org.h2.store.fs.disk.FilePathDisk this;
+        java.nio.file.FileSystemNotFoundException $stack37;
+        java.io.IOException $stack32;
+        java.nio.file.FileSystem fs;
+        java.lang.Exception $stack33;
+        java.lang.Class $stack19;
+
+        this := @this: org.h2.store.fs.disk.FilePathDisk;
+
+        $stack9 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack10 = virtualinvoke $stack9.<java.lang.String: boolean startsWith(java.lang.String)>("classpath:");
+
+        if $stack10 == false goto label16;
+
+        $stack16 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack15 = "classpath:";
+
+        $stack17 = virtualinvoke $stack15.<java.lang.String: int length()>();
+
+        path = virtualinvoke $stack16.<java.lang.String: java.lang.String substring(int)>($stack17);
+
+        $stack18 = virtualinvoke path.<java.lang.String: boolean startsWith(java.lang.String)>("/");
+
+        if $stack18 != 0 goto label01;
+
+        path = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(path) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("/\u0001");
+
+     label01:
+        $stack19 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack30 = virtualinvoke $stack19.<java.lang.Class: java.net.URL getResource(java.lang.String)>(path);
+
+        if $stack30 != null goto label02;
+
+        return 0L;
+
+     label02:
+        uri = virtualinvoke $stack30.<java.net.URL: java.net.URI toURI()>();
+
+        $stack21 = "file";
+
+        $stack20 = virtualinvoke $stack30.<java.net.URL: java.lang.String getProtocol()>();
+
+        $stack22 = virtualinvoke $stack21.<java.lang.String: boolean equals(java.lang.Object)>($stack20);
+
+        if $stack22 == false goto label04;
+
+        $stack26 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.net.URI)>(uri);
+
+        $stack27 = staticinvoke <java.nio.file.Files: long size(java.nio.file.Path)>($stack26);
+
+     label03:
+        return $stack27;
+
+     label04:
+        staticinvoke <java.nio.file.FileSystems: java.nio.file.FileSystem getFileSystem(java.net.URI)>(uri);
+
+        $stack24 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.net.URI)>(uri);
+
+        $stack25 = staticinvoke <java.nio.file.Files: long size(java.nio.file.Path)>($stack24);
+
+     label05:
+        return $stack25;
+
+     label06:
+        $stack37 := @caughtexception;
+
+        $stack38 = new java.util.HashMap;
+
+        specialinvoke $stack38.<java.util.HashMap: void <init>()>();
+
+        interfaceinvoke $stack38.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("create", "true");
+
+        fs = staticinvoke <java.nio.file.FileSystems: java.nio.file.FileSystem newFileSystem(java.net.URI,java.util.Map)>(uri, $stack38);
+
+     label07:
+        $stack40 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.net.URI)>(uri);
+
+        l7 = staticinvoke <java.nio.file.Files: long size(java.nio.file.Path)>($stack40);
+
+     label08:
+        if fs == null goto label09;
+
+        virtualinvoke fs.<java.nio.file.FileSystem: void close()>();
+
+     label09:
+        return l7;
+
+     label10:
+        $stack35 := @caughtexception;
+
+        if fs == null goto label14;
+
+     label11:
+        virtualinvoke fs.<java.nio.file.FileSystem: void close()>();
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack34 := @caughtexception;
+
+        virtualinvoke $stack35.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack34);
+
+     label14:
+        throw $stack35;
+
+     label15:
+        $stack33 := @caughtexception;
+
+        return 0L;
+
+     label16:
+        $stack12 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack11 = newarray (java.lang.String)[0];
+
+        $stack13 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack12, $stack11);
+
+        $stack14 = staticinvoke <java.nio.file.Files: long size(java.nio.file.Path)>($stack13);
+
+     label17:
+        return $stack14;
+
+     label18:
+        $stack32 := @caughtexception;
+
+        return 0L;
+
+        catch java.nio.file.FileSystemNotFoundException from label04 to label05 with label06;
+        catch java.lang.Throwable from label07 to label08 with label10;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.lang.Exception from label02 to label03 with label15;
+        catch java.lang.Exception from label04 to label05 with label15;
+        catch java.lang.Exception from label06 to label09 with label15;
+        catch java.lang.Exception from label10 to label15 with label15;
+        catch java.io.IOException from label16 to label17 with label18;
+    }

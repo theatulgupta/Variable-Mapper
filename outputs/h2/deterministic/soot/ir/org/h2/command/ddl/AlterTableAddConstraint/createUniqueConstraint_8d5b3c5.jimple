@@ -1,0 +1,149 @@
+    private org.h2.constraint.ConstraintUnique createUniqueConstraint(org.h2.table.Table, org.h2.index.Index, org.h2.table.IndexColumn[], boolean)
+    {
+        java.lang.Throwable $stack51;
+        org.h2.index.Index $stack46, index;
+        org.h2.schema.Schema $stack35;
+        org.h2.engine.Mode $stack32;
+        org.h2.engine.Database $stack24;
+        org.h2.index.IndexType $stack48;
+        int $stack12, id;
+        java.lang.String $stack25, $stack27, $stack52, name;
+        org.h2.table.Table table;
+        boolean forForeignKey, $stack42, isOwner;
+        org.h2.command.ddl.AlterTableAddConstraint this;
+        org.h2.table.IndexColumn[] indexColumns;
+        org.h2.engine.SessionLocal $stack26, $stack31;
+        org.h2.constraint.ConstraintUnique $stack13;
+        org.h2.engine.NullsDistinct $stack11, $stack14, $stack30, $stack49, needNullsDistinct, $stack33;
+
+        this := @this: org.h2.command.ddl.AlterTableAddConstraint;
+
+        table := @parameter0: org.h2.table.Table;
+
+        index := @parameter1: org.h2.index.Index;
+
+        indexColumns := @parameter2: org.h2.table.IndexColumn[];
+
+        forForeignKey := @parameter3: boolean;
+
+        isOwner = 0;
+
+        $stack11 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.NullsDistinct nullsDistinct>;
+
+        if $stack11 == null goto label01;
+
+        $stack49 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.NullsDistinct nullsDistinct>;
+
+        goto label02;
+
+     label01:
+        $stack49 = <org.h2.engine.NullsDistinct: org.h2.engine.NullsDistinct DISTINCT>;
+
+     label02:
+        needNullsDistinct = $stack49;
+
+        if index == null goto label03;
+
+        $stack42 = staticinvoke <org.h2.command.ddl.AlterTableAddConstraint: boolean canUseIndex(org.h2.index.Index,org.h2.table.Table,org.h2.table.IndexColumn[],org.h2.engine.NullsDistinct)>(index, table, indexColumns, $stack49);
+
+        if $stack42 == false goto label03;
+
+        isOwner = 1;
+
+        $stack48 = virtualinvoke index.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        virtualinvoke $stack48.<org.h2.index.IndexType: void setBelongsToConstraint(boolean)>(1);
+
+        goto label06;
+
+     label03:
+        $stack46 = staticinvoke <org.h2.command.ddl.AlterTableAddConstraint: org.h2.index.Index getIndex(org.h2.table.Table,org.h2.table.IndexColumn[],org.h2.engine.NullsDistinct)>(table, indexColumns, needNullsDistinct);
+
+        index = $stack46;
+
+        if $stack46 != null goto label06;
+
+        $stack30 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.NullsDistinct nullsDistinct>;
+
+        if $stack30 == null goto label04;
+
+        $stack33 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.NullsDistinct nullsDistinct>;
+
+        goto label05;
+
+     label04:
+        $stack31 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack32 = virtualinvoke $stack31.<org.h2.engine.SessionLocal: org.h2.engine.Mode getMode()>();
+
+        $stack33 = $stack32.<org.h2.engine.Mode: org.h2.engine.NullsDistinct nullsDistinct>;
+
+     label05:
+        index = virtualinvoke this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.index.Index createIndex(org.h2.table.Table,org.h2.table.IndexColumn[],org.h2.engine.NullsDistinct)>(table, indexColumns, $stack33);
+
+        isOwner = 1;
+
+     label06:
+        $stack35 = virtualinvoke table.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        if forForeignKey == false goto label12;
+
+        $stack24 = virtualinvoke this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.Database getDatabase()>();
+
+        id = virtualinvoke $stack24.<org.h2.engine.Database: int allocateObjectId()>();
+
+     label07:
+        $stack25 = this.<org.h2.command.ddl.AlterTableAddConstraint: java.lang.String constraintName>;
+
+        virtualinvoke $stack35.<org.h2.schema.Schema: void reserveUniqueName(java.lang.String)>($stack25);
+
+        $stack26 = this.<org.h2.command.ddl.AlterTableAddConstraint: org.h2.engine.SessionLocal session>;
+
+        name = virtualinvoke $stack35.<org.h2.schema.Schema: java.lang.String getUniqueConstraintName(org.h2.engine.SessionLocal,org.h2.table.Table)>($stack26, table);
+
+     label08:
+        $stack27 = this.<org.h2.command.ddl.AlterTableAddConstraint: java.lang.String constraintName>;
+
+        virtualinvoke $stack35.<org.h2.schema.Schema: void freeUniqueName(java.lang.String)>($stack27);
+
+        goto label11;
+
+     label09:
+        $stack51 := @caughtexception;
+
+     label10:
+        $stack52 = this.<org.h2.command.ddl.AlterTableAddConstraint: java.lang.String constraintName>;
+
+        virtualinvoke $stack35.<org.h2.schema.Schema: void freeUniqueName(java.lang.String)>($stack52);
+
+        throw $stack51;
+
+     label11:
+        goto label13;
+
+     label12:
+        id = virtualinvoke this.<org.h2.command.ddl.AlterTableAddConstraint: int getObjectId()>();
+
+        name = virtualinvoke this.<org.h2.command.ddl.AlterTableAddConstraint: java.lang.String generateConstraintName(org.h2.table.Table)>(table);
+
+     label13:
+        $stack12 = lengthof indexColumns;
+
+        if $stack12 != 1 goto label14;
+
+        $stack14 = <org.h2.engine.NullsDistinct: org.h2.engine.NullsDistinct ALL_DISTINCT>;
+
+        if needNullsDistinct != $stack14 goto label14;
+
+        needNullsDistinct = <org.h2.engine.NullsDistinct: org.h2.engine.NullsDistinct DISTINCT>;
+
+     label14:
+        $stack13 = new org.h2.constraint.ConstraintUnique;
+
+        specialinvoke $stack13.<org.h2.constraint.ConstraintUnique: void <init>(org.h2.schema.Schema,int,java.lang.String,org.h2.table.Table,boolean,org.h2.table.IndexColumn[],org.h2.index.Index,boolean,org.h2.engine.NullsDistinct)>($stack35, id, name, table, 0, indexColumns, index, isOwner, needNullsDistinct);
+
+        return $stack13;
+
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }

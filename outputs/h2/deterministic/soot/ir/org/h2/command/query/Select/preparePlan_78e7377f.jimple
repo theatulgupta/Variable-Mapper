@@ -1,0 +1,75 @@
+    private double preparePlan(boolean)
+    {
+        java.lang.Object[] $stack9;
+        org.h2.command.query.Select this;
+        org.h2.table.TableFilter $stack13, $stack14, $stack15, t;
+        java.util.ArrayList $stack8;
+        int planCost, l5;
+        boolean parse;
+        double planCost#5;
+        org.h2.engine.SessionLocal $stack11;
+        org.h2.command.query.Optimizer $stack10;
+        org.h2.table.TableFilter[] $stack7, topArray;
+        org.h2.expression.Expression $stack12, $stack17;
+
+        this := @this: org.h2.command.query.Select;
+
+        parse := @parameter0: boolean;
+
+        $stack8 = this.<org.h2.command.query.Select: java.util.ArrayList topFilters>;
+
+        $stack7 = newarray (org.h2.table.TableFilter)[0];
+
+        $stack9 = virtualinvoke $stack8.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack7);
+
+        topArray = (org.h2.table.TableFilter[]) $stack9;
+
+        planCost = lengthof topArray;
+
+        l5 = 0;
+
+     label1:
+        if l5 >= planCost goto label2;
+
+        t = topArray[l5];
+
+        virtualinvoke t.<org.h2.table.TableFilter: void createIndexConditions()>();
+
+        $stack17 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>;
+
+        virtualinvoke t.<org.h2.table.TableFilter: void setFullCondition(org.h2.expression.Expression)>($stack17);
+
+        l5 = l5 + 1;
+
+        goto label1;
+
+     label2:
+        $stack10 = new org.h2.command.query.Optimizer;
+
+        $stack12 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>;
+
+        $stack11 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack10.<org.h2.command.query.Optimizer: void <init>(org.h2.table.TableFilter[],org.h2.expression.Expression,org.h2.engine.SessionLocal)>(topArray, $stack12, $stack11);
+
+        virtualinvoke $stack10.<org.h2.command.query.Optimizer: void optimize(boolean,boolean)>(parse, 1);
+
+        $stack13 = virtualinvoke $stack10.<org.h2.command.query.Optimizer: org.h2.table.TableFilter getTopFilter()>();
+
+        this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter> = $stack13;
+
+        planCost#5 = virtualinvoke $stack10.<org.h2.command.query.Optimizer: double getCost()>();
+
+        $stack14 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke this.<org.h2.command.query.Select: void setEvaluatableRecursive(org.h2.table.TableFilter)>($stack14);
+
+        if parse != 0 goto label3;
+
+        $stack15 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        virtualinvoke $stack15.<org.h2.table.TableFilter: void prepare()>();
+
+     label3:
+        return planCost#5;
+    }

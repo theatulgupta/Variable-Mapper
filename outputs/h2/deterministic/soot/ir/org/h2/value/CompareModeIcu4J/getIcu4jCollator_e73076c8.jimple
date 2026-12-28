@@ -1,0 +1,165 @@
+    private static java.util.Comparator getIcu4jCollator(java.lang.String, int)
+    {
+        org.h2.message.DbException $stack17, $stack41;
+        java.lang.Integer $stack14;
+        java.util.Locale $stack31, $stack35, locale_2;
+        java.lang.reflect.Method getInstanceMethod, $stack15, $stack20;
+        boolean $stack23, $stack32, $stack37;
+        java.lang.Exception $stack40;
+        java.lang.Object[] $stack13, $stack19, $stack26, $stack33, $stack38;
+        int length, strength, $stack30, locale_1, language#10, country#11;
+        java.lang.String name, $stack29, $stack36, language, country;
+        java.util.Locale[] locale_1#9;
+        java.lang.Class[] $stack10, $stack11, $stack18;
+        java.lang.Class collatorClass, $stack12;
+        java.lang.Object $stack21, $stack27, $stack34, $stack39;
+        java.util.Comparator result;
+
+        name := @parameter0: java.lang.String;
+
+        strength := @parameter1: int;
+
+     label01:
+        result = null;
+
+        collatorClass = staticinvoke <org.h2.util.JdbcUtils: java.lang.Class loadUserClass(java.lang.String)>("com.ibm.icu.text.Collator");
+
+        $stack10 = newarray (java.lang.Class)[1];
+
+        $stack10[0] = class "Ljava/util/Locale;";
+
+        getInstanceMethod = virtualinvoke collatorClass.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("getInstance", $stack10);
+
+        length = virtualinvoke name.<java.lang.String: int length()>();
+
+        if length != 2 goto label03;
+
+        $stack35 = new java.util.Locale;
+
+        $stack36 = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>(name);
+
+        specialinvoke $stack35.<java.util.Locale: void <init>(java.lang.String,java.lang.String)>($stack36, "");
+
+        $stack37 = staticinvoke <org.h2.value.CompareModeIcu4J: boolean compareLocaleNames(java.util.Locale,java.lang.String)>($stack35, name);
+
+        if $stack37 == false goto label02;
+
+        $stack38 = newarray (java.lang.Object)[1];
+
+        $stack38[0] = $stack35;
+
+        $stack39 = virtualinvoke getInstanceMethod.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(null, $stack38);
+
+        result = (java.util.Comparator) $stack39;
+
+     label02:
+        goto label04;
+
+     label03:
+        if length != 5 goto label04;
+
+        locale_1 = virtualinvoke name.<java.lang.String: int indexOf(int)>(95);
+
+        if locale_1 < 0 goto label04;
+
+        $stack29 = virtualinvoke name.<java.lang.String: java.lang.String substring(int,int)>(0, locale_1);
+
+        language = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>($stack29);
+
+        $stack30 = locale_1 + 1;
+
+        country = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack30);
+
+        $stack31 = new java.util.Locale;
+
+        specialinvoke $stack31.<java.util.Locale: void <init>(java.lang.String,java.lang.String)>(language, country);
+
+        $stack32 = staticinvoke <org.h2.value.CompareModeIcu4J: boolean compareLocaleNames(java.util.Locale,java.lang.String)>($stack31, name);
+
+        if $stack32 == false goto label04;
+
+        $stack33 = newarray (java.lang.Object)[1];
+
+        $stack33[0] = $stack31;
+
+        $stack34 = virtualinvoke getInstanceMethod.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(null, $stack33);
+
+        result = (java.util.Comparator) $stack34;
+
+     label04:
+        if result != null goto label07;
+
+        $stack18 = newarray (java.lang.Class)[0];
+
+        $stack20 = virtualinvoke collatorClass.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("getAvailableLocales", $stack18);
+
+        $stack19 = newarray (java.lang.Object)[0];
+
+        $stack21 = virtualinvoke $stack20.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(null, $stack19);
+
+        locale_1#9 = (java.util.Locale[]) $stack21;
+
+        language#10 = lengthof locale_1#9;
+
+        country#11 = 0;
+
+     label05:
+        if country#11 >= language#10 goto label07;
+
+        locale_2 = locale_1#9[country#11];
+
+        $stack23 = staticinvoke <org.h2.value.CompareModeIcu4J: boolean compareLocaleNames(java.util.Locale,java.lang.String)>(locale_2, name);
+
+        if $stack23 == false goto label06;
+
+        $stack26 = newarray (java.lang.Object)[1];
+
+        $stack26[0] = locale_2;
+
+        $stack27 = virtualinvoke getInstanceMethod.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(null, $stack26);
+
+        result = (java.util.Comparator) $stack27;
+
+        goto label07;
+
+     label06:
+        country#11 = country#11 + 1;
+
+        goto label05;
+
+     label07:
+        if result != null goto label08;
+
+        $stack17 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("collator", name);
+
+        throw $stack17;
+
+     label08:
+        $stack11 = newarray (java.lang.Class)[1];
+
+        $stack12 = <java.lang.Integer: java.lang.Class TYPE>;
+
+        $stack11[0] = $stack12;
+
+        $stack15 = virtualinvoke collatorClass.<java.lang.Class: java.lang.reflect.Method getMethod(java.lang.String,java.lang.Class[])>("setStrength", $stack11);
+
+        $stack13 = newarray (java.lang.Object)[1];
+
+        $stack14 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(strength);
+
+        $stack13[0] = $stack14;
+
+        virtualinvoke $stack15.<java.lang.reflect.Method: java.lang.Object invoke(java.lang.Object,java.lang.Object[])>(result, $stack13);
+
+     label09:
+        return result;
+
+     label10:
+        $stack40 := @caughtexception;
+
+        $stack41 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack40);
+
+        throw $stack41;
+
+        catch java.lang.Exception from label01 to label09 with label10;
+    }

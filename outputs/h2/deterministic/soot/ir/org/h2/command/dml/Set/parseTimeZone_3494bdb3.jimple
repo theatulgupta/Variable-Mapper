@@ -1,0 +1,57 @@
+    private static org.h2.util.TimeZoneProvider parseTimeZone(org.h2.value.Value)
+    {
+        org.h2.message.DbException $stack8, $stack12;
+        java.lang.RuntimeException $stack10;
+        org.h2.value.ValueNull $stack5;
+        org.h2.util.TimeZoneProvider $stack7, timeZone;
+        int $stack3, $stack6;
+        java.lang.String $stack9, $stack11;
+        org.h2.value.Value v;
+        boolean $stack4;
+
+        v := @parameter0: org.h2.value.Value;
+
+        $stack3 = virtualinvoke v.<org.h2.value.Value: int getValueType()>();
+
+        $stack4 = staticinvoke <org.h2.value.DataType: boolean isCharacterStringType(int)>($stack3);
+
+        if $stack4 == false goto label5;
+
+     label1:
+        $stack9 = virtualinvoke v.<org.h2.value.Value: java.lang.String getString()>();
+
+        timeZone = staticinvoke <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider ofId(java.lang.String)>($stack9);
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack10 := @caughtexception;
+
+        $stack11 = virtualinvoke v.<org.h2.value.Value: java.lang.String getTraceSQL()>();
+
+        $stack12 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("TIME ZONE", $stack11);
+
+        throw $stack12;
+
+     label4:
+        return timeZone;
+
+     label5:
+        $stack5 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v != $stack5 goto label6;
+
+        $stack8 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("TIME ZONE", v);
+
+        throw $stack8;
+
+     label6:
+        $stack6 = staticinvoke <org.h2.expression.TimeZoneOperation: int parseInterval(org.h2.value.Value)>(v);
+
+        $stack7 = staticinvoke <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider ofOffset(int)>($stack6);
+
+        return $stack7;
+
+        catch java.lang.RuntimeException from label1 to label2 with label3;
+    }

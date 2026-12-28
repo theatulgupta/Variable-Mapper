@@ -1,0 +1,42 @@
+%ci0 = 0
+%ci1 = 1
+if (session == $null) goto 15
+%v3 = this.<org.h2.engine.Database: java.util.concurrent.atomic.AtomicReference exclusiveSession>
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[4@L1104] invokevirtual %v3.compareAndSet(session, $null)
+%v4 = this.<org.h2.engine.Database: java.util.Set userSessions>
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[6@L1105] %v5 = invokeinterface %v4.remove(session)
+if (%v5 == %ci0) goto 15
+%v8 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c12 = "disconnecting session #{0}"
+%v9 = newarray java.lang.Object[%ci1]
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[11@L1106] %v10 = invokevirtual session.getId()
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[12@L1106] %v11 = invokestatic java.lang.Integer.valueOf(%v10)
+%v9[%ci0] = %v11
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[14@L1106] invokevirtual %v8.info(%c12, %v9)
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[15@L1109] %v13 = invokevirtual this.isUserSession(session)
+if (%v13 == %ci0) goto 41
+%v14 = this.<org.h2.engine.Database: java.util.Set userSessions>
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[18@L1110] %v15 = invokeinterface %v14.isEmpty()
+if (%v15 == %ci0) goto 33
+%v16 = this.<org.h2.engine.Database: int closeDelay>
+if (%v16 != %ci0) goto 24
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[22@L1112] invokevirtual this.close()
+goto 33
+%v17 = this.<org.h2.engine.Database: int closeDelay>
+if (%v17 >= %ci0) goto 27
+return
+%v18 = new org.h2.engine.DelayedDatabaseCloser
+%v20 = this.<org.h2.engine.Database: int closeDelay>
+%c19 = 1000
+%v21 = %v20 * %c19
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[31@L1116] invokespecial %v18.<init>(this, %v21)
+this.<org.h2.engine.Database: org.h2.engine.DelayedDatabaseCloser delayedCloser> = %v18
+if (session == $null) goto 41
+%v22 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c26 = "disconnected session #{0}"
+%v23 = newarray java.lang.Object[%ci1]
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[37@L1120] %v24 = invokevirtual session.getId()
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[38@L1120] %v25 = invokestatic java.lang.Integer.valueOf(%v24)
+%v23[%ci0] = %v25
+<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>[40@L1120] invokevirtual %v22.info(%c26, %v23)
+return

@@ -1,0 +1,95 @@
+    public static void readFully(java.nio.channels.FileChannel, long, java.nio.ByteBuffer)
+    {
+        java.lang.Object[] $stack18;
+        long $stack8, pos, size;
+        java.lang.Integer $stack22, $stack24;
+        java.nio.ByteBuffer dst;
+        java.lang.Long $stack19, $stack20;
+        int $stack9, $stack13, $stack21, $stack23;
+        java.io.IOException $stack17, $stack26;
+        java.io.EOFException $stack16;
+        org.h2.mvstore.MVStoreException $stack25;
+        java.nio.channels.FileChannel file;
+
+        file := @parameter0: java.nio.channels.FileChannel;
+
+        pos := @parameter1: long;
+
+        dst := @parameter2: java.nio.ByteBuffer;
+
+     label1:
+        $stack13 = virtualinvoke file.<java.nio.channels.FileChannel: int read(java.nio.ByteBuffer,long)>(dst, pos);
+
+        if $stack13 >= 0 goto label2;
+
+        $stack16 = new java.io.EOFException;
+
+        specialinvoke $stack16.<java.io.EOFException: void <init>()>();
+
+        throw $stack16;
+
+     label2:
+        $stack8 = (long) $stack13;
+
+        pos = pos + $stack8;
+
+        $stack9 = virtualinvoke dst.<java.nio.ByteBuffer: int remaining()>();
+
+        if $stack9 > 0 goto label1;
+
+        virtualinvoke dst.<java.nio.ByteBuffer: java.nio.ByteBuffer rewind()>();
+
+     label3:
+        goto label9;
+
+     label4:
+        $stack26 := @caughtexception;
+
+     label5:
+        size = virtualinvoke file.<java.nio.channels.FileChannel: long size()>();
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack17 := @caughtexception;
+
+        size = -1L;
+
+     label8:
+        $stack18 = newarray (java.lang.Object)[6];
+
+        $stack18[0] = file;
+
+        $stack19 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack18[1] = $stack19;
+
+        $stack20 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(size);
+
+        $stack18[2] = $stack20;
+
+        $stack21 = virtualinvoke dst.<java.nio.ByteBuffer: int position()>();
+
+        $stack22 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack21);
+
+        $stack18[3] = $stack22;
+
+        $stack23 = virtualinvoke dst.<java.nio.ByteBuffer: int remaining()>();
+
+        $stack24 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack23);
+
+        $stack18[4] = $stack24;
+
+        $stack18[5] = $stack26;
+
+        $stack25 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(1, "Reading from file {0} failed at {1} (length {2}), read {3}, remaining {4}", $stack18);
+
+        throw $stack25;
+
+     label9:
+        return;
+
+        catch java.io.IOException from label1 to label3 with label4;
+        catch java.io.IOException from label5 to label6 with label7;
+    }

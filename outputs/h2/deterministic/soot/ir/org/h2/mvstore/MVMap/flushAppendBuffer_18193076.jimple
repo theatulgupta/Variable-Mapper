@@ -1,0 +1,516 @@
+    private org.h2.mvstore.RootReference flushAppendBuffer(org.h2.mvstore.RootReference, boolean)
+    {
+        byte $stack75, $stack90;
+        org.h2.mvstore.Page$PageReference $u6, $u7;
+        org.h2.mvstore.CursorPos $stack167, tip, pos;
+        org.h2.mvstore.RootReference $stack56, $stack57, rootReference;
+        org.h2.mvstore.Page $stack86, $stack137, $stack140, $stack151, $stack162, p, page, values#34, $stack79;
+        java.lang.Throwable $stack169;
+        java.lang.Object[] $stack34, $stack35, $stack36, $stack38, $stack119, $stack120, $stack121, $stack122, $stack123, $stack124, $stack125, $stack127, $stack128, $stack129, $stack135, $stack136, keys, values, $stack37;
+        long $stack73, $stack74, $stack101, $stack102, $stack103, $stack164;
+        java.lang.AssertionError $u1, $u2, $u3, $u4, $u5, $u8;
+        org.h2.mvstore.MVStore $stack24, $stack72;
+        java.lang.String $stack153;
+        org.h2.mvstore.Page$PageReference[] children;
+        org.h2.mvstore.MVMap this, $stack111;
+        org.h2.mvstore.MVMap$IntValueHolder $u0;
+        boolean preLocked, fullFlush, $stack28, $stack29, $stack32, $stack41, $stack49, $stack52, $stack59, $stack60, $stack64, locked, $stack54, $stack50, $stack42;
+        int keysPerPage, availabilityThreshold, $stack30, $stack31, $stack33, $stack44, $stack46, $stack47, $stack48, $stack61, $stack62, $stack63, $stack65, $stack66, $stack67, $stack68, $stack69, $stack71, $stack92, $stack95, $stack98, $stack99, $stack100, $stack104, $stack138, $stack148, $stack152, $stack154, $stack157, $stack159, attempt, $stack168, $stack26, remainingBuffer, keyCount, index, $i0;
+        java.lang.Object keys#29;
+
+        this := @this: org.h2.mvstore.MVMap;
+
+        rootReference := @parameter0: org.h2.mvstore.RootReference;
+
+        fullFlush := @parameter1: boolean;
+
+        preLocked = virtualinvoke rootReference.<org.h2.mvstore.RootReference: boolean isLockedByCurrentThread()>();
+
+        locked = preLocked;
+
+        $stack24 = this.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>;
+
+        keysPerPage = virtualinvoke $stack24.<org.h2.mvstore.MVStore: int getKeysPerPage()>();
+
+     label01:
+        $u0 = new org.h2.mvstore.MVMap$IntValueHolder;
+
+        specialinvoke $u0.<org.h2.mvstore.MVMap$IntValueHolder: void <init>()>();
+
+        attempt = 0;
+
+        if fullFlush == false goto label02;
+
+        $stack168 = 0;
+
+        goto label03;
+
+     label02:
+        $stack168 = keysPerPage - 1;
+
+     label03:
+        availabilityThreshold = $stack168;
+
+     label04:
+        $stack26 = virtualinvoke rootReference.<org.h2.mvstore.RootReference: int getAppendCounter()>();
+
+        if $stack26 <= availabilityThreshold goto label35;
+
+        if locked != 0 goto label06;
+
+        attempt = attempt + 1;
+
+        rootReference = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference tryLock(org.h2.mvstore.RootReference,int)>(rootReference, attempt);
+
+        if rootReference != null goto label05;
+
+        rootReference = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference getRoot()>();
+
+        goto label04;
+
+     label05:
+        locked = 1;
+
+     label06:
+        $stack162 = rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        $stack164 = rootReference.<org.h2.mvstore.RootReference: long version>;
+
+        $stack167 = virtualinvoke $stack162.<org.h2.mvstore.Page: org.h2.mvstore.CursorPos getAppendCursorPos(org.h2.mvstore.CursorPos)>(null);
+
+        $stack28 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack28 != 0 goto label07;
+
+        if $stack167 != null goto label07;
+
+        $u1 = new java.lang.AssertionError;
+
+        specialinvoke $u1.<java.lang.AssertionError: void <init>()>();
+
+        throw $u1;
+
+     label07:
+        $stack29 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack29 != 0 goto label08;
+
+        $stack154 = $stack167.<org.h2.mvstore.CursorPos: int index>;
+
+        if $stack154 < 0 goto label08;
+
+        $u2 = new java.lang.AssertionError;
+
+        $stack159 = $stack167.<org.h2.mvstore.CursorPos: int index>;
+
+        specialinvoke $u2.<java.lang.AssertionError: void <init>(int)>($stack159);
+
+        throw $u2;
+
+     label08:
+        $stack30 = $stack167.<org.h2.mvstore.CursorPos: int index>;
+
+        $stack31 = neg $stack30;
+
+        $stack157 = $stack31 - 1;
+
+        $stack32 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack32 != 0 goto label09;
+
+        $stack137 = $stack167.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>;
+
+        $stack138 = virtualinvoke $stack137.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack157 == $stack138 goto label09;
+
+        $u3 = new java.lang.AssertionError;
+
+        $stack151 = $stack167.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>;
+
+        $stack152 = virtualinvoke $stack151.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        $stack153 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack157, $stack152) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 != \u0001");
+
+        specialinvoke $u3.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack153);
+
+        throw $u3;
+
+     label09:
+        $stack140 = $stack167.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>;
+
+        p = $stack140;
+
+        tip = $stack167;
+
+        pos = $stack167.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>;
+
+        remainingBuffer = 0;
+
+        page = null;
+
+        $stack33 = virtualinvoke $stack140.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        $stack148 = keysPerPage - $stack33;
+
+        if $stack148 <= 0 goto label14;
+
+        p = virtualinvoke $stack140.<org.h2.mvstore.Page: org.h2.mvstore.Page copy()>();
+
+        if $stack26 > $stack148 goto label10;
+
+        $stack136 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>;
+
+        $stack135 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        virtualinvoke p.<org.h2.mvstore.Page: void expand(int,java.lang.Object[],java.lang.Object[])>($stack26, $stack136, $stack135);
+
+        goto label17;
+
+     label10:
+        $stack120 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>;
+
+        $stack119 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        virtualinvoke p.<org.h2.mvstore.Page: void expand(int,java.lang.Object[],java.lang.Object[])>($stack148, $stack120, $stack119);
+
+        keyCount = $stack26 - $stack148;
+
+        if fullFlush == false goto label12;
+
+        keys = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object[] createKeyStorage(int)>(keyCount);
+
+        values = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object[] createValueStorage(int)>(keyCount);
+
+        $stack127 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>($stack127, $stack148, keys, 0, keyCount);
+
+        $stack128 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        if $stack128 == null goto label11;
+
+        $stack129 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>($stack129, $stack148, values, 0, keyCount);
+
+     label11:
+        page = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page createLeaf(org.h2.mvstore.MVMap,java.lang.Object[],java.lang.Object[],int)>(this, keys, values, 0);
+
+        goto label17;
+
+     label12:
+        $stack122 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>;
+
+        $stack121 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>($stack122, $stack148, $stack121, 0, keyCount);
+
+        $stack123 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        if $stack123 == null goto label13;
+
+        $stack125 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        $stack124 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>($stack125, $stack148, $stack124, 0, keyCount);
+
+     label13:
+        remainingBuffer = keyCount;
+
+        goto label17;
+
+     label14:
+        tip = $stack167.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>;
+
+        $stack34 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>;
+
+        $stack38 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],int)>($stack34, $stack26);
+
+        $stack35 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        if $stack35 != null goto label15;
+
+        $stack37 = null;
+
+        goto label16;
+
+     label15:
+        $stack36 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>;
+
+        $stack37 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],int)>($stack36, $stack26);
+
+     label16:
+        page = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page createLeaf(org.h2.mvstore.MVMap,java.lang.Object[],java.lang.Object[],int)>(this, $stack38, $stack37, 0);
+
+     label17:
+        $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value> = 0;
+
+        if page == null goto label26;
+
+        $stack59 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack59 != 0 goto label18;
+
+        $stack111 = page.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        if $stack111 == this goto label18;
+
+        $u4 = new java.lang.AssertionError;
+
+        specialinvoke $u4.<java.lang.AssertionError: void <init>()>();
+
+        throw $u4;
+
+     label18:
+        $stack60 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack60 != 0 goto label19;
+
+        $stack104 = virtualinvoke page.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack104 > 0 goto label19;
+
+        $u5 = new java.lang.AssertionError;
+
+        specialinvoke $u5.<java.lang.AssertionError: void <init>()>();
+
+        throw $u5;
+
+     label19:
+        keys#29 = virtualinvoke page.<org.h2.mvstore.Page: java.lang.Object getKey(int)>(0);
+
+        $stack61 = $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value>;
+
+        $stack62 = virtualinvoke page.<org.h2.mvstore.Page: int getMemory()>();
+
+        $stack63 = $stack61 + $stack62;
+
+        $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value> = $stack63;
+
+     label20:
+        if pos != null goto label22;
+
+        $stack95 = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack95 != 0 goto label21;
+
+        p = page;
+
+        goto label26;
+
+     label21:
+        values = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object[] createKeyStorage(int)>(1);
+
+        values[0] = keys#29;
+
+        children = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page$PageReference[] createRefStorage(int)>(2);
+
+        $u6 = new org.h2.mvstore.Page$PageReference;
+
+        specialinvoke $u6.<org.h2.mvstore.Page$PageReference: void <init>(org.h2.mvstore.Page)>(p);
+
+        children[0] = $u6;
+
+        $u7 = new org.h2.mvstore.Page$PageReference;
+
+        specialinvoke $u7.<org.h2.mvstore.Page$PageReference: void <init>(org.h2.mvstore.Page)>(page);
+
+        children[1] = $u7;
+
+        $stack98 = $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value>;
+
+        $stack99 = virtualinvoke p.<org.h2.mvstore.Page: int getMemory()>();
+
+        $stack100 = $stack98 + $stack99;
+
+        $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value> = $stack100;
+
+        $stack102 = virtualinvoke p.<org.h2.mvstore.Page: long getTotalCount()>();
+
+        $stack101 = virtualinvoke page.<org.h2.mvstore.Page: long getTotalCount()>();
+
+        $stack103 = $stack102 + $stack101;
+
+        p = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page createNode(org.h2.mvstore.MVMap,java.lang.Object[],org.h2.mvstore.Page$PageReference[],long,int)>(this, values, children, $stack103, 0);
+
+        goto label26;
+
+     label22:
+        values#34 = p;
+
+        p = pos.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>;
+
+        index = pos.<org.h2.mvstore.CursorPos: int index>;
+
+        pos = pos.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>;
+
+        p = virtualinvoke p.<org.h2.mvstore.Page: org.h2.mvstore.Page copy()>();
+
+        virtualinvoke p.<org.h2.mvstore.Page: void setChild(int,org.h2.mvstore.Page)>(index, page);
+
+        virtualinvoke p.<org.h2.mvstore.Page: void insertNode(int,java.lang.Object,org.h2.mvstore.Page)>(index, keys#29, values#34);
+
+        keyCount = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        $stack64 = virtualinvoke p.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack64 == false goto label23;
+
+        $stack90 = 1;
+
+        goto label24;
+
+     label23:
+        $stack90 = 2;
+
+     label24:
+        $stack92 = keyCount - $stack90;
+
+        if keyCount > keysPerPage goto label25;
+
+        $stack71 = virtualinvoke p.<org.h2.mvstore.Page: int getMemory()>();
+
+        $stack74 = (long) $stack71;
+
+        $stack72 = this.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>;
+
+        $stack73 = virtualinvoke $stack72.<org.h2.mvstore.MVStore: long getMaxPageSize()>();
+
+        $stack75 = $stack74 cmp $stack73;
+
+        $i0 = (int) $stack75;
+
+        if $i0 < 0 goto label26;
+
+        if $stack92 > 0 goto label25;
+
+        goto label26;
+
+     label25:
+        keys#29 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getKey(int)>($stack92);
+
+        $stack86 = virtualinvoke p.<org.h2.mvstore.Page: org.h2.mvstore.Page split(int)>($stack92);
+
+        page = $stack86;
+
+        $stack65 = $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value>;
+
+        $stack67 = virtualinvoke p.<org.h2.mvstore.Page: int getMemory()>();
+
+        $stack66 = virtualinvoke $stack86.<org.h2.mvstore.Page: int getMemory()>();
+
+        $stack68 = $stack67 + $stack66;
+
+        $stack69 = $stack65 + $stack68;
+
+        $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value> = $stack69;
+
+        goto label20;
+
+     label26:
+        $stack79 = staticinvoke <org.h2.mvstore.MVMap: org.h2.mvstore.Page replacePage(org.h2.mvstore.CursorPos,org.h2.mvstore.Page,org.h2.mvstore.MVMap$IntValueHolder)>(pos, p, $u0);
+
+        $stack56 = rootReference;
+
+        if preLocked != 0 goto label27;
+
+        $stack52 = virtualinvoke this.<org.h2.mvstore.MVMap: boolean isPersistent()>();
+
+        if $stack52 == false goto label28;
+
+     label27:
+        $stack54 = 1;
+
+        goto label29;
+
+     label28:
+        $stack54 = 0;
+
+     label29:
+        $stack57 = virtualinvoke $stack56.<org.h2.mvstore.RootReference: org.h2.mvstore.RootReference updatePageAndLockedStatus(org.h2.mvstore.Page,boolean,int)>($stack79, $stack54, remainingBuffer);
+
+        rootReference = $stack57;
+
+        if $stack57 == null goto label34;
+
+        if preLocked != 0 goto label30;
+
+        $stack49 = virtualinvoke this.<org.h2.mvstore.MVMap: boolean isPersistent()>();
+
+        if $stack49 == false goto label31;
+
+     label30:
+        $stack50 = 1;
+
+        goto label32;
+
+     label31:
+        $stack50 = 0;
+
+     label32:
+        locked = $stack50;
+
+        $stack41 = virtualinvoke this.<org.h2.mvstore.MVMap: boolean isPersistent()>();
+
+        if $stack41 == false goto label33;
+
+        if tip == null goto label33;
+
+        $stack46 = $u0.<org.h2.mvstore.MVMap$IntValueHolder: int value>;
+
+        $stack47 = virtualinvoke tip.<org.h2.mvstore.CursorPos: int processRemovalInfo(long)>($stack164);
+
+        $stack48 = $stack46 + $stack47;
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: void registerUnsavedMemory(int)>($stack48);
+
+     label33:
+        $stack42 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack42 != 0 goto label35;
+
+        $stack44 = virtualinvoke $stack57.<org.h2.mvstore.RootReference: int getAppendCounter()>();
+
+        if $stack44 <= availabilityThreshold goto label35;
+
+        $u8 = new java.lang.AssertionError;
+
+        specialinvoke $u8.<java.lang.AssertionError: void <init>()>();
+
+        throw $u8;
+
+     label34:
+        rootReference = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference getRoot()>();
+
+        goto label04;
+
+     label35:
+        if locked == false goto label39;
+
+        if preLocked != 0 goto label39;
+
+        rootReference = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference unlockRoot()>();
+
+        goto label39;
+
+     label36:
+        $stack169 := @caughtexception;
+
+     label37:
+        if locked == false goto label38;
+
+        if preLocked != 0 goto label38;
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference unlockRoot()>();
+
+     label38:
+        throw $stack169;
+
+     label39:
+        return rootReference;
+
+        catch java.lang.Throwable from label01 to label35 with label36;
+        catch java.lang.Throwable from label36 to label37 with label36;
+    }

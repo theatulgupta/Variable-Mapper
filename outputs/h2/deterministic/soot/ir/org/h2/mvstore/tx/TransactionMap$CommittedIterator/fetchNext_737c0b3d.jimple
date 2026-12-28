@@ -1,0 +1,77 @@
+    public java.lang.Object fetchNext()
+    {
+        long id;
+        org.h2.mvstore.tx.TransactionMap$CommittedIterator this;
+        long[] $stack19;
+        byte $stack13;
+        int $stack15, tx;
+        boolean $stack20, $stack8;
+        java.lang.Object key, $stack11, $stack14, committedValue, $stack21, $stack17;
+        org.h2.mvstore.Cursor $stack9, $stack10, $stack7;
+        org.h2.value.VersionedValue data;
+
+        this := @this: org.h2.mvstore.tx.TransactionMap$CommittedIterator;
+
+     label1:
+        $stack7 = this.<org.h2.mvstore.tx.TransactionMap$CommittedIterator: org.h2.mvstore.Cursor cursor>;
+
+        $stack8 = virtualinvoke $stack7.<org.h2.mvstore.Cursor: boolean hasNext()>();
+
+        if $stack8 == false goto label5;
+
+        $stack9 = this.<org.h2.mvstore.tx.TransactionMap$CommittedIterator: org.h2.mvstore.Cursor cursor>;
+
+        key = virtualinvoke $stack9.<org.h2.mvstore.Cursor: java.lang.Object next()>();
+
+        $stack10 = this.<org.h2.mvstore.tx.TransactionMap$CommittedIterator: org.h2.mvstore.Cursor cursor>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.mvstore.Cursor: java.lang.Object getValue()>();
+
+        data = (org.h2.value.VersionedValue) $stack11;
+
+        if data == null goto label4;
+
+        id = virtualinvoke data.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack13 = id cmp 0L;
+
+        if $stack13 == false goto label3;
+
+        tx = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>(id);
+
+        $stack15 = this.<org.h2.mvstore.tx.TransactionMap$CommittedIterator: int transactionId>;
+
+        if tx == $stack15 goto label3;
+
+        $stack19 = this.<org.h2.mvstore.tx.TransactionMap$CommittedIterator: long[] committingTransactions>;
+
+        $stack20 = staticinvoke <org.h2.mvstore.tx.BitSetHelper: boolean get(long[],int)>($stack19, tx);
+
+        if $stack20 != 0 goto label3;
+
+        committedValue = virtualinvoke data.<org.h2.value.VersionedValue: java.lang.Object getCommittedValue()>();
+
+        if committedValue != null goto label2;
+
+        goto label1;
+
+     label2:
+        $stack21 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap$CommittedIterator: java.lang.Object toElement(java.lang.Object,java.lang.Object)>(key, committedValue);
+
+        return $stack21;
+
+     label3:
+        $stack17 = virtualinvoke data.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+        if $stack17 == null goto label4;
+
+        $stack14 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap$CommittedIterator: java.lang.Object toElement(java.lang.Object,java.lang.Object)>(key, $stack17);
+
+        return $stack14;
+
+     label4:
+        goto label1;
+
+     label5:
+        return null;
+    }

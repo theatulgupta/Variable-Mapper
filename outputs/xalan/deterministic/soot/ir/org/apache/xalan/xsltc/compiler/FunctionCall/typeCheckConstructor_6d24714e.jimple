@@ -1,0 +1,179 @@
+    public org.apache.xalan.xsltc.compiler.util.Type typeCheckConstructor(org.apache.xalan.xsltc.compiler.SymbolTable) throws org.apache.xalan.xsltc.compiler.util.TypeCheckError
+    {
+        org.apache.xalan.xsltc.compiler.SymbolTable stable;
+        org.apache.xalan.xsltc.compiler.FunctionCall this;
+        java.util.Vector constructors, $stack16, argsType;
+        org.apache.xalan.xsltc.compiler.util.Type $stack17, $stack20, intType, $stack26;
+        boolean $stack31, $stack36;
+        org.apache.xalan.xsltc.compiler.FunctionCall$JavaType $stack39;
+        java.lang.reflect.Constructor constructor;
+        org.apache.xalan.xsltc.compiler.util.MultiHashtable $stack30;
+        int nConstructors, nArgs, $stack40, bestConstrDistance, i, currConstrDistance, j;
+        org.apache.xalan.xsltc.compiler.util.ObjectType objectType;
+        org.apache.xalan.xsltc.compiler.util.TypeCheckError $stack18, $stack41;
+        java.lang.String $stack19, $stack25, $stack42;
+        java.lang.Class[] paramTypes;
+        java.lang.Object $stack21, $stack29, match;
+        java.lang.Class $stack24, $stack27, $stack34, $stack35, extType;
+
+        this := @this: org.apache.xalan.xsltc.compiler.FunctionCall;
+
+        stable := @parameter0: org.apache.xalan.xsltc.compiler.SymbolTable;
+
+        constructors = specialinvoke this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.util.Vector findConstructors()>();
+
+        if constructors != null goto label01;
+
+        $stack41 = new org.apache.xalan.xsltc.compiler.util.TypeCheckError;
+
+        $stack42 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.String _className>;
+
+        specialinvoke $stack41.<org.apache.xalan.xsltc.compiler.util.TypeCheckError: void <init>(java.lang.String,java.lang.Object)>("CONSTRUCTOR_NOT_FOUND", $stack42);
+
+        throw $stack41;
+
+     label01:
+        nConstructors = virtualinvoke constructors.<java.util.Vector: int size()>();
+
+        $stack16 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.util.Vector _arguments>;
+
+        nArgs = virtualinvoke $stack16.<java.util.Vector: int size()>();
+
+        argsType = virtualinvoke this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.util.Vector typeCheckArgs(org.apache.xalan.xsltc.compiler.SymbolTable)>(stable);
+
+        bestConstrDistance = 2147483647;
+
+        this.<org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.util.Type _type> = null;
+
+        i = 0;
+
+     label02:
+        if i >= nConstructors goto label14;
+
+        $stack21 = virtualinvoke constructors.<java.util.Vector: java.lang.Object elementAt(int)>(i);
+
+        constructor = (java.lang.reflect.Constructor) $stack21;
+
+        paramTypes = virtualinvoke constructor.<java.lang.reflect.Constructor: java.lang.Class[] getParameterTypes()>();
+
+        currConstrDistance = 0;
+
+        j = 0;
+
+     label03:
+        if j >= nArgs goto label10;
+
+        extType = paramTypes[j];
+
+        $stack29 = virtualinvoke argsType.<java.util.Vector: java.lang.Object elementAt(int)>(j);
+
+        intType = (org.apache.xalan.xsltc.compiler.util.Type) $stack29;
+
+        $stack30 = <org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.util.MultiHashtable _internal2Java>;
+
+        match = virtualinvoke $stack30.<org.apache.xalan.xsltc.compiler.util.MultiHashtable: java.lang.Object maps(java.lang.Object,java.lang.Object)>(intType, extType);
+
+        if match == null goto label04;
+
+        $stack39 = (org.apache.xalan.xsltc.compiler.FunctionCall$JavaType) match;
+
+        $stack40 = $stack39.<org.apache.xalan.xsltc.compiler.FunctionCall$JavaType: int distance>;
+
+        currConstrDistance = currConstrDistance + $stack40;
+
+        goto label09;
+
+     label04:
+        $stack31 = intType instanceof org.apache.xalan.xsltc.compiler.util.ObjectType;
+
+        if $stack31 == false goto label08;
+
+        objectType = (org.apache.xalan.xsltc.compiler.util.ObjectType) intType;
+
+        $stack34 = virtualinvoke objectType.<org.apache.xalan.xsltc.compiler.util.ObjectType: java.lang.Class getJavaClass()>();
+
+        if $stack34 != extType goto label05;
+
+        goto label09;
+
+     label05:
+        $stack35 = virtualinvoke objectType.<org.apache.xalan.xsltc.compiler.util.ObjectType: java.lang.Class getJavaClass()>();
+
+        $stack36 = virtualinvoke extType.<java.lang.Class: boolean isAssignableFrom(java.lang.Class)>($stack35);
+
+        if $stack36 == false goto label06;
+
+        currConstrDistance = currConstrDistance + 1;
+
+        goto label07;
+
+     label06:
+        currConstrDistance = 2147483647;
+
+        goto label10;
+
+     label07:
+        goto label09;
+
+     label08:
+        currConstrDistance = 2147483647;
+
+        goto label10;
+
+     label09:
+        j = j + 1;
+
+        goto label03;
+
+     label10:
+        if j != nArgs goto label13;
+
+        if currConstrDistance >= bestConstrDistance goto label13;
+
+        this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.reflect.Constructor _chosenConstructor> = constructor;
+
+        this.<org.apache.xalan.xsltc.compiler.FunctionCall: boolean _isExtConstructor> = 1;
+
+        bestConstrDistance = currConstrDistance;
+
+        $stack24 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.Class _clazz>;
+
+        if $stack24 == null goto label11;
+
+        $stack27 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.Class _clazz>;
+
+        $stack26 = staticinvoke <org.apache.xalan.xsltc.compiler.util.Type: org.apache.xalan.xsltc.compiler.util.Type newObjectType(java.lang.Class)>($stack27);
+
+        goto label12;
+
+     label11:
+        $stack25 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.String _className>;
+
+        $stack26 = staticinvoke <org.apache.xalan.xsltc.compiler.util.Type: org.apache.xalan.xsltc.compiler.util.Type newObjectType(java.lang.String)>($stack25);
+
+     label12:
+        this.<org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.util.Type _type> = $stack26;
+
+     label13:
+        i = i + 1;
+
+        goto label02;
+
+     label14:
+        $stack17 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.util.Type _type>;
+
+        if $stack17 == null goto label15;
+
+        $stack20 = this.<org.apache.xalan.xsltc.compiler.FunctionCall: org.apache.xalan.xsltc.compiler.util.Type _type>;
+
+        return $stack20;
+
+     label15:
+        $stack18 = new org.apache.xalan.xsltc.compiler.util.TypeCheckError;
+
+        $stack19 = specialinvoke this.<org.apache.xalan.xsltc.compiler.FunctionCall: java.lang.String getMethodSignature(java.util.Vector)>(argsType);
+
+        specialinvoke $stack18.<org.apache.xalan.xsltc.compiler.util.TypeCheckError: void <init>(java.lang.String,java.lang.Object)>("ARGUMENT_CONVERSION_ERR", $stack19);
+
+        throw $stack18;
+    }

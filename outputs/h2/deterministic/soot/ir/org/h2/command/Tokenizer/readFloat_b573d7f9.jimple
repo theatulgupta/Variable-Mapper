@@ -1,0 +1,110 @@
+    private static int readFloat(java.lang.String, int, int, int, boolean, java.util.ArrayList)
+    {
+        org.h2.message.DbException $stack14, $stack18, $stack23;
+        java.util.ArrayList tokens;
+        java.math.BigDecimal $stack11;
+        int start, end, $stack9, tokenStart, $stack15, $stack19, i, lastUnderscore, $i0, $i1, $i2;
+        java.lang.String sql;
+        boolean withUnderscore;
+        org.h2.command.Token$ValueToken $u0;
+        char c;
+        org.h2.value.ValueNumeric $stack12;
+
+        sql := @parameter0: java.lang.String;
+
+        tokenStart := @parameter1: int;
+
+        end := @parameter2: int;
+
+        i := @parameter3: int;
+
+        withUnderscore := @parameter4: boolean;
+
+        tokens := @parameter5: java.util.ArrayList;
+
+        start = i + 1;
+
+        lastUnderscore = -2147483648;
+
+     label01:
+        i = i + 1;
+
+        if i > end goto label09;
+
+        c = virtualinvoke sql.<java.lang.String: char charAt(int)>(i);
+
+        $i0 = (int) c;
+
+        if $i0 < 48 goto label02;
+
+        $i1 = (int) c;
+
+        if $i1 <= 57 goto label08;
+
+     label02:
+        $stack15 = i - 1;
+
+        if lastUnderscore != $stack15 goto label03;
+
+        $stack23 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Numeric");
+
+        throw $stack23;
+
+     label03:
+        $i2 = (int) c;
+
+        lookupswitch($i2)
+        {
+            case 69: goto label04;
+            case 95: goto label05;
+            case 101: goto label04;
+            default: goto label07;
+        };
+
+     label04:
+        $stack19 = staticinvoke <org.h2.command.Tokenizer: int readApproximateNumeric(java.lang.String,int,int,int,boolean,java.util.ArrayList)>(sql, tokenStart, end, i, withUnderscore, tokens);
+
+        return $stack19;
+
+     label05:
+        if i != start goto label06;
+
+        $stack18 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Numeric");
+
+        throw $stack18;
+
+     label06:
+        lastUnderscore = i;
+
+        withUnderscore = 1;
+
+        goto label01;
+
+     label07:
+        goto label09;
+
+     label08:
+        goto label01;
+
+     label09:
+        $stack9 = i - 1;
+
+        if lastUnderscore != $stack9 goto label10;
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Numeric");
+
+        throw $stack14;
+
+     label10:
+        $u0 = new org.h2.command.Token$ValueToken;
+
+        $stack11 = staticinvoke <org.h2.command.Tokenizer: java.math.BigDecimal readBigDecimal(java.lang.String,int,int,boolean)>(sql, tokenStart, i, withUnderscore);
+
+        $stack12 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($stack11);
+
+        specialinvoke $u0.<org.h2.command.Token$ValueToken: void <init>(int,org.h2.value.Value)>(tokenStart, $stack12);
+
+        virtualinvoke tokens.<java.util.ArrayList: boolean add(java.lang.Object)>($u0);
+
+        return i;
+    }

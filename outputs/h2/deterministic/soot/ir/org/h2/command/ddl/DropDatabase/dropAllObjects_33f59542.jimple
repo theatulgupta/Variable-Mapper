@@ -1,0 +1,308 @@
+    private void dropAllObjects()
+    {
+        org.h2.engine.Database db;
+        org.h2.engine.RightOwner rightOwner#30;
+        org.h2.engine.SessionLocal $stack11, $stack12, $stack24, s, $stack39, $stack43, $stack47, $stack60, $stack62, $stack68;
+        org.h2.value.ValueNull $stack35;
+        java.util.ArrayList $stack14, $stack19, $stack28, $stack33;
+        org.h2.schema.Sequence sequence;
+        java.lang.String $stack65, $stack70;
+        org.h2.table.TableType $stack71, $stack72;
+        org.h2.engine.User user;
+        org.h2.schema.Schema $stack45, schema#16, t#19;
+        boolean $stack17, $stack26, $stack27, $stack29, $stack32, $stack34, $stack46, $stack51, $stack54, $stack58, $stack16, runLoopAgain, $stack30;
+        org.h2.command.ddl.DropDatabase this;
+        java.util.Collection $stack31, $stack50, tables#14;
+        org.h2.engine.Role schema#28;
+        java.util.List $stack25;
+        org.h2.engine.Right rightOwner#32;
+        org.h2.schema.SchemaObject t#27;
+        org.h2.engine.SessionLocal[] t#33;
+        int $stack15, rightOwner#34, sequence#35;
+        org.h2.table.Table $stack66, t, toRemove;
+        java.util.Iterator $stack22, schema, tables, toRemove#15, rightOwner, t#29;
+        java.lang.Object $stack38, $stack41, $stack44, $stack49, $stack53, $stack57, $stack61, $stack64, $stack69;
+
+        this := @this: org.h2.command.ddl.DropDatabase;
+
+        $stack11 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        user = virtualinvoke $stack11.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke user.<org.h2.engine.User: void checkAdmin()>();
+
+        db = virtualinvoke this.<org.h2.command.ddl.DropDatabase: org.h2.engine.Database getDatabase()>();
+
+        $stack12 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>($stack12);
+
+     label01:
+        $stack19 = virtualinvoke db.<org.h2.engine.Database: java.util.ArrayList getAllTablesAndViews()>();
+
+        $stack14 = new java.util.ArrayList;
+
+        $stack15 = virtualinvoke $stack19.<java.util.ArrayList: int size()>();
+
+        specialinvoke $stack14.<java.util.ArrayList: void <init>(int)>($stack15);
+
+        $stack22 = virtualinvoke $stack19.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label02:
+        $stack16 = interfaceinvoke $stack22.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label04;
+
+        $stack69 = interfaceinvoke $stack22.<java.util.Iterator: java.lang.Object next()>();
+
+        t = (org.h2.table.Table) $stack69;
+
+        $stack70 = virtualinvoke t.<org.h2.table.Table: java.lang.String getName()>();
+
+        if $stack70 == null goto label03;
+
+        $stack71 = <org.h2.table.TableType: org.h2.table.TableType SYSTEM_TABLE>;
+
+        $stack72 = virtualinvoke t.<org.h2.table.Table: org.h2.table.TableType getTableType()>();
+
+        if $stack71 == $stack72 goto label03;
+
+        virtualinvoke $stack14.<java.util.ArrayList: boolean add(java.lang.Object)>(t);
+
+     label03:
+        goto label02;
+
+     label04:
+        runLoopAgain = 0;
+
+        schema = virtualinvoke $stack14.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label05:
+        $stack17 = interfaceinvoke schema.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label09;
+
+        $stack64 = interfaceinvoke schema.<java.util.Iterator: java.lang.Object next()>();
+
+        t = (org.h2.table.Table) $stack64;
+
+        $stack65 = virtualinvoke t.<org.h2.table.Table: java.lang.String getName()>();
+
+        if $stack65 != null goto label06;
+
+        goto label08;
+
+     label06:
+        $stack66 = virtualinvoke db.<org.h2.engine.Database: org.h2.table.Table getDependentTable(org.h2.schema.SchemaObject,org.h2.table.Table)>(t, t);
+
+        if $stack66 != null goto label07;
+
+        $stack68 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>($stack68, t);
+
+        goto label08;
+
+     label07:
+        runLoopAgain = 1;
+
+     label08:
+        goto label05;
+
+     label09:
+        if runLoopAgain != 0 goto label01;
+
+        $stack24 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        $stack25 = virtualinvoke $stack24.<org.h2.engine.SessionLocal: java.util.List getLocalTempTables()>();
+
+        tables = interfaceinvoke $stack25.<java.util.List: java.util.Iterator iterator()>();
+
+     label10:
+        $stack26 = interfaceinvoke tables.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack26 == false goto label11;
+
+        $stack61 = interfaceinvoke tables.<java.util.Iterator: java.lang.Object next()>();
+
+        toRemove = (org.h2.table.Table) $stack61;
+
+        $stack62 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack62.<org.h2.engine.SessionLocal: void removeLocalTempTable(org.h2.table.Table)>(toRemove);
+
+        goto label10;
+
+     label11:
+        tables#14 = virtualinvoke db.<org.h2.engine.Database: java.util.Collection getAllSchemasNoMeta()>();
+
+        toRemove#15 = interfaceinvoke tables#14.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label12:
+        $stack27 = interfaceinvoke toRemove#15.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack27 == false goto label14;
+
+        $stack57 = interfaceinvoke toRemove#15.<java.util.Iterator: java.lang.Object next()>();
+
+        schema#16 = (org.h2.schema.Schema) $stack57;
+
+        $stack58 = virtualinvoke schema#16.<org.h2.schema.Schema: boolean canDrop()>();
+
+        if $stack58 == false goto label13;
+
+        $stack60 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack60, schema#16);
+
+     label13:
+        goto label12;
+
+     label14:
+        $stack28 = new java.util.ArrayList;
+
+        specialinvoke $stack28.<java.util.ArrayList: void <init>()>();
+
+        staticinvoke <org.h2.command.ddl.DropDatabase: void addAll(java.util.Collection,int,java.util.ArrayList)>(tables#14, 5, $stack28);
+
+        staticinvoke <org.h2.command.ddl.DropDatabase: void addAll(java.util.Collection,int,java.util.ArrayList)>(tables#14, 4, $stack28);
+
+        staticinvoke <org.h2.command.ddl.DropDatabase: void addAll(java.util.Collection,int,java.util.ArrayList)>(tables#14, 12, $stack28);
+
+        schema = interfaceinvoke tables#14.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label15:
+        $stack29 = interfaceinvoke schema.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack29 == false goto label19;
+
+        $stack49 = interfaceinvoke schema.<java.util.Iterator: java.lang.Object next()>();
+
+        t#19 = (org.h2.schema.Schema) $stack49;
+
+        $stack50 = virtualinvoke t#19.<org.h2.schema.Schema: java.util.Collection getAllSequences()>();
+
+        rightOwner = interfaceinvoke $stack50.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label16:
+        $stack51 = interfaceinvoke rightOwner.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack51 == false goto label18;
+
+        $stack53 = interfaceinvoke rightOwner.<java.util.Iterator: java.lang.Object next()>();
+
+        sequence = (org.h2.schema.Sequence) $stack53;
+
+        $stack54 = virtualinvoke sequence.<org.h2.schema.Sequence: boolean getBelongsToTable()>();
+
+        if $stack54 != 0 goto label17;
+
+        virtualinvoke $stack28.<java.util.ArrayList: boolean add(java.lang.Object)>(sequence);
+
+     label17:
+        goto label16;
+
+     label18:
+        goto label15;
+
+     label19:
+        staticinvoke <org.h2.command.ddl.DropDatabase: void addAll(java.util.Collection,int,java.util.ArrayList)>(tables#14, 11, $stack28);
+
+        staticinvoke <org.h2.command.ddl.DropDatabase: void addAll(java.util.Collection,int,java.util.ArrayList)>(tables#14, 9, $stack28);
+
+        schema = virtualinvoke $stack28.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label20:
+        $stack30 = interfaceinvoke schema.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack30 == false goto label22;
+
+        $stack44 = interfaceinvoke schema.<java.util.Iterator: java.lang.Object next()>();
+
+        t#27 = (org.h2.schema.SchemaObject) $stack44;
+
+        $stack45 = virtualinvoke t#27.<org.h2.schema.SchemaObject: org.h2.schema.Schema getSchema()>();
+
+        $stack46 = virtualinvoke $stack45.<org.h2.schema.Schema: boolean isValid()>();
+
+        if $stack46 != 0 goto label21;
+
+        goto label20;
+
+     label21:
+        $stack47 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>($stack47, t#27);
+
+        goto label20;
+
+     label22:
+        schema#28 = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.Role getPublicRole()>();
+
+        $stack31 = virtualinvoke db.<org.h2.engine.Database: java.util.Collection getAllUsersAndRoles()>();
+
+        t#29 = interfaceinvoke $stack31.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label23:
+        $stack32 = interfaceinvoke t#29.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack32 == false goto label25;
+
+        $stack41 = interfaceinvoke t#29.<java.util.Iterator: java.lang.Object next()>();
+
+        rightOwner#30 = (org.h2.engine.RightOwner) $stack41;
+
+        if rightOwner#30 == user goto label24;
+
+        if rightOwner#30 == schema#28 goto label24;
+
+        $stack43 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack43, rightOwner#30);
+
+     label24:
+        goto label23;
+
+     label25:
+        $stack33 = virtualinvoke db.<org.h2.engine.Database: java.util.ArrayList getAllRights()>();
+
+        t#29 = virtualinvoke $stack33.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label26:
+        $stack34 = interfaceinvoke t#29.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack34 == false goto label27;
+
+        $stack38 = interfaceinvoke t#29.<java.util.Iterator: java.lang.Object next()>();
+
+        rightOwner#32 = (org.h2.engine.Right) $stack38;
+
+        $stack39 = this.<org.h2.command.ddl.DropDatabase: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack39, rightOwner#32);
+
+        goto label26;
+
+     label27:
+        t#33 = virtualinvoke db.<org.h2.engine.Database: org.h2.engine.SessionLocal[] getSessions(boolean)>(0);
+
+        rightOwner#34 = lengthof t#33;
+
+        sequence#35 = 0;
+
+     label28:
+        if sequence#35 >= rightOwner#34 goto label29;
+
+        s = t#33[sequence#35];
+
+        $stack35 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        virtualinvoke s.<org.h2.engine.SessionLocal: void setLastIdentity(org.h2.value.Value)>($stack35);
+
+        sequence#35 = sequence#35 + 1;
+
+        goto label28;
+
+     label29:
+        return;
+    }

@@ -1,0 +1,93 @@
+%ci-2 = -2
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%v12 = this.<com.graphhopper.routing.AStar: java.util.PriorityQueue fromHeap>
+<com.graphhopper.routing.AStar: void runAlgo()>[5@L105] %v13 = invokevirtual %v12.isEmpty()
+if (%v13 != %ci0) goto 92
+%v15 = this.<com.graphhopper.routing.AStar: java.util.PriorityQueue fromHeap>
+<com.graphhopper.routing.AStar: void runAlgo()>[8@L106] %v16 = invokevirtual %v15.poll()
+%v17 = (com.graphhopper.routing.AStar$AStarEntry) %v16
+this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge> = %v17
+%v18 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+<com.graphhopper.routing.AStar: void runAlgo()>[12@L107] %v19 = invokevirtual %v18.isDeleted()
+if (%v19 == %ci0) goto 15
+goto 4
+%v21 = this.<com.graphhopper.routing.AStar: int visitedNodes>
+%v22 = %v21 + %ci1
+this.<com.graphhopper.routing.AStar: int visitedNodes> = %v22
+<com.graphhopper.routing.AStar: void runAlgo()>[18@L110] %v23 = invokevirtual this.isMaxVisitedNodesExceeded()
+if (%v23 != %ci0) goto 92
+<com.graphhopper.routing.AStar: void runAlgo()>[20@L110] %v24 = invokevirtual this.finished()
+if (%v24 != %ci0) goto 92
+<com.graphhopper.routing.AStar: void runAlgo()>[22@L110] %v25 = invokevirtual this.isTimeoutExceeded()
+if (%v25 == %ci0) goto 25
+goto 92
+%v26 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+currNode = %v26.<com.graphhopper.routing.AStar$AStarEntry: int adjNode>
+%v28 = this.<com.graphhopper.routing.AStar: com.graphhopper.util.EdgeExplorer edgeExplorer>
+<com.graphhopper.routing.AStar: void runAlgo()>[28@L114] iter = invokeinterface %v28.setBaseNode(currNode)
+<com.graphhopper.routing.AStar: void runAlgo()>[29@L115] %v30 = invokeinterface iter.next()
+if (%v30 == %ci0) goto 91
+%v31 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+%v32 = %v31.<com.graphhopper.routing.AStar$AStarEntry: int edge>
+<com.graphhopper.routing.AStar: void runAlgo()>[33@L116] %v33 = invokevirtual this.accept(iter, %v32)
+if (%v33 == %ci0) goto 29
+%v34 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+%v36 = %v34.<com.graphhopper.routing.AStar$AStarEntry: int edge>
+if (%v36 != %ci-1) goto 44
+%v38 = this.<com.graphhopper.routing.AStar: int fromOutEdge>
+if (%v38 == %ci-2) goto 44
+<com.graphhopper.routing.AStar: void runAlgo()>[40@L116] %v39 = invokeinterface iter.getEdge()
+%v40 = this.<com.graphhopper.routing.AStar: int fromOutEdge>
+if (%v39 == %v40) goto 44
+goto 29
+%v41 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.weighting.Weighting weighting>
+%v42 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+%v43 = %v42.<com.graphhopper.routing.AStar$AStarEntry: int edge>
+<com.graphhopper.routing.AStar: void runAlgo()>[47@L119] %v44 = invokestatic com.graphhopper.util.GHUtility.calcWeightWithTurnWeight(%v41, iter, %ci0, %v43)
+%v45 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+%v46 = %v45.<com.graphhopper.routing.AStar$AStarEntry: double weightOfVisitedPath>
+tmpWeight = %v44 + %v46
+<com.graphhopper.routing.AStar: void runAlgo()>[51@L120] %v48 = invokestatic java.lang.Double.isInfinite(tmpWeight)
+if (%v48 == %ci0) goto 54
+goto 29
+%v49 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.util.TraversalMode traversalMode>
+<com.graphhopper.routing.AStar: void runAlgo()>[55@L123] traversalId = invokevirtual %v49.createTraversalId(iter, %ci0)
+%v51 = this.<com.graphhopper.routing.AStar: com.graphhopper.coll.GHIntObjectHashMap fromMap>
+<com.graphhopper.routing.AStar: void runAlgo()>[57@L125] %v52 = invokevirtual %v51.get(traversalId)
+ase = (com.graphhopper.routing.AStar$AStarEntry) %v52
+if (ase == $null) goto 63
+%v55 = ase.<com.graphhopper.routing.AStar$AStarEntry: double weightOfVisitedPath>
+%v56 = %v55 cmpl tmpWeight
+if (%v56 <= %ci0) goto 90
+<com.graphhopper.routing.AStar: void runAlgo()>[63@L127] neighborNode = invokeinterface iter.getAdjNode()
+%v58 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.weighting.WeightApproximator weightApprox>
+<com.graphhopper.routing.AStar: void runAlgo()>[65@L128] currWeightToGoal = invokeinterface %v58.approximate(neighborNode)
+<com.graphhopper.routing.AStar: void runAlgo()>[66@L129] %v60 = invokestatic java.lang.Double.isInfinite(currWeightToGoal)
+if (%v60 == %ci0) goto 69
+goto 29
+estimationFullWeight = tmpWeight + currWeightToGoal
+if (ase != $null) goto 79
+%v62 = new com.graphhopper.routing.AStar$AStarEntry
+<com.graphhopper.routing.AStar: void runAlgo()>[72@L133] %v63 = invokeinterface iter.getEdge()
+%v64 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+<com.graphhopper.routing.AStar: void runAlgo()>[74@L133] invokespecial %v62.<init>(%v63, neighborNode, estimationFullWeight, tmpWeight, %v64)
+ase#1 = %v62
+%v65 = this.<com.graphhopper.routing.AStar: com.graphhopper.coll.GHIntObjectHashMap fromMap>
+<com.graphhopper.routing.AStar: void runAlgo()>[77@L134] invokevirtual %v65.put(traversalId, ase#1)
+goto 87
+<com.graphhopper.routing.AStar: void runAlgo()>[79@L139] invokevirtual ase.setDeleted()
+%v66 = new com.graphhopper.routing.AStar$AStarEntry
+<com.graphhopper.routing.AStar: void runAlgo()>[81@L140] %v67 = invokeinterface iter.getEdge()
+%v68 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>
+<com.graphhopper.routing.AStar: void runAlgo()>[83@L140] invokespecial %v66.<init>(%v67, neighborNode, estimationFullWeight, tmpWeight, %v68)
+ase#1 = %v66
+%v69 = this.<com.graphhopper.routing.AStar: com.graphhopper.coll.GHIntObjectHashMap fromMap>
+<com.graphhopper.routing.AStar: void runAlgo()>[86@L141] invokevirtual %v69.put(traversalId, ase#1)
+%v70 = this.<com.graphhopper.routing.AStar: java.util.PriorityQueue fromHeap>
+<com.graphhopper.routing.AStar: void runAlgo()>[88@L143] invokevirtual %v70.add(ase#1)
+<com.graphhopper.routing.AStar: void runAlgo()>[89@L144] invokevirtual this.updateBestPath(iter, ase#1, traversalId)
+goto 29
+goto 4
+return

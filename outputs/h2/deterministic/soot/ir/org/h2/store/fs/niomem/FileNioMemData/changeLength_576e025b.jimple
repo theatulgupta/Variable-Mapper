@@ -1,0 +1,84 @@
+    private void changeLength(long)
+    {
+        long $stack6, len, len#2;
+        org.h2.store.fs.niomem.FileNioMemData this;
+        java.util.concurrent.atomic.AtomicReference $stack27;
+        java.nio.ByteBuffer $stack28;
+        java.util.concurrent.atomic.AtomicReference[] $stack7, newBuffers, $stack16, $stack19, $stack21;
+        int blocks, $stack8, $stack13, $stack15, $stack17, $stack18, $stack20, i;
+        org.h2.store.fs.niomem.FileNioMemData$CompressLaterCache $stack14;
+        float $stack9, $stack10, $stack11, $stack12;
+
+        this := @this: org.h2.store.fs.niomem.FileNioMemData;
+
+        len := @parameter0: long;
+
+        this.<org.h2.store.fs.niomem.FileNioMemData: long length> = len;
+
+        len#2 = staticinvoke <org.h2.util.MathUtils: long roundUpLong(long,long)>(len, 65536L);
+
+        $stack6 = len#2 >>> 16;
+
+        blocks = (int) $stack6;
+
+        $stack7 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        $stack8 = lengthof $stack7;
+
+        if blocks == $stack8 goto label3;
+
+        newBuffers = newarray (java.util.concurrent.atomic.AtomicReference)[blocks];
+
+        $stack19 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        $stack16 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        $stack18 = lengthof $stack16;
+
+        $stack17 = lengthof newBuffers;
+
+        $stack20 = staticinvoke <java.lang.Math: int min(int,int)>($stack18, $stack17);
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>($stack19, 0, newBuffers, 0, $stack20);
+
+        $stack21 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers>;
+
+        i = lengthof $stack21;
+
+     label1:
+        if i >= blocks goto label2;
+
+        $stack27 = new java.util.concurrent.atomic.AtomicReference;
+
+        $stack28 = <org.h2.store.fs.niomem.FileNioMemData: java.nio.ByteBuffer COMPRESSED_EMPTY_BLOCK>;
+
+        specialinvoke $stack27.<java.util.concurrent.atomic.AtomicReference: void <init>(java.lang.Object)>($stack28);
+
+        newBuffers[i] = $stack27;
+
+        i = i + 1;
+
+        goto label1;
+
+     label2:
+        this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.atomic.AtomicReference[] buffers> = newBuffers;
+
+     label3:
+        $stack14 = this.<org.h2.store.fs.niomem.FileNioMemData: org.h2.store.fs.niomem.FileNioMemData$CompressLaterCache compressLaterCache>;
+
+        $stack10 = (float) blocks;
+
+        $stack9 = this.<org.h2.store.fs.niomem.FileNioMemData: float compressLaterCachePercent>;
+
+        $stack11 = $stack10 * $stack9;
+
+        $stack12 = $stack11 / 100.0F;
+
+        $stack13 = (int) $stack12;
+
+        $stack15 = staticinvoke <java.lang.Math: int max(int,int)>(8, $stack13);
+
+        virtualinvoke $stack14.<org.h2.store.fs.niomem.FileNioMemData$CompressLaterCache: void setCacheSize(int)>($stack15);
+
+        return;
+    }

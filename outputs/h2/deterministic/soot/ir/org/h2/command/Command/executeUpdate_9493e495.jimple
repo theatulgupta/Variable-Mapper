@@ -1,0 +1,221 @@
+    private org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object, boolean)
+    {
+        org.h2.message.DbException $stack26, $stack36, $stack38, $stack39, ex, e;
+        org.h2.result.ResultWithGeneratedKeys $stack46;
+        org.h2.engine.Database database;
+        org.h2.command.Command this;
+        boolean commitIfAutoCommit, $stack40, $stack42, callStop;
+        org.h2.engine.SessionLocal $stack15, $stack16, $stack17, $stack18, $stack19, $stack22, $stack23, $stack31, $stack34;
+        java.lang.Throwable $stack20, $stack21, $stack25, $stack35, $stack52;
+        long start;
+        org.h2.engine.Session oldSession;
+        java.sql.SQLException $stack41, nested_3;
+        int $stack29, $stack30, $i0;
+        java.lang.String $stack27, $stack28;
+        org.h2.engine.SessionLocal$Savepoint rollback;
+        java.lang.Object generatedKeysRequest;
+        java.lang.OutOfMemoryError $stack37;
+
+        this := @this: org.h2.command.Command;
+
+        generatedKeysRequest := @parameter0: java.lang.Object;
+
+        commitIfAutoCommit := @parameter1: boolean;
+
+        start = 0L;
+
+        callStop = 1;
+
+        database = virtualinvoke this.<org.h2.command.Command: org.h2.engine.Database getDatabase()>();
+
+        virtualinvoke this.<org.h2.command.Command: void commitIfNonTransactional()>();
+
+        $stack15 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        rollback = virtualinvoke $stack15.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$Savepoint setSavepoint()>();
+
+        $stack16 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack16.<org.h2.engine.SessionLocal: void startStatementWithinTransaction(org.h2.command.Command)>(this);
+
+        ex = null;
+
+        $stack17 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        oldSession = virtualinvoke $stack17.<org.h2.engine.SessionLocal: org.h2.engine.Session setThreadLocalSession()>();
+
+     label01:
+        virtualinvoke database.<org.h2.engine.Database: void checkPowerOff()>();
+
+     label02:
+        $stack46 = virtualinvoke this.<org.h2.command.Command: org.h2.result.ResultWithGeneratedKeys update(java.lang.Object)>(generatedKeysRequest);
+
+     label03:
+        $stack18 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack18.<org.h2.engine.SessionLocal: void resetThreadLocalSession(org.h2.engine.Session)>(oldSession);
+
+     label04:
+        $stack19 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack19.<org.h2.engine.SessionLocal: void endStatement()>();
+
+        if 1 == false goto label05;
+
+        virtualinvoke this.<org.h2.command.Command: void stop(boolean)>(commitIfAutoCommit);
+
+     label05:
+        goto label08;
+
+     label06:
+        $stack52 := @caughtexception;
+
+        if null != null goto label07;
+
+        throw $stack52;
+
+     label07:
+        virtualinvoke ex.<org.h2.message.DbException: void addSuppressed(java.lang.Throwable)>($stack52);
+
+     label08:
+        return $stack46;
+
+     label09:
+        $stack39 := @caughtexception;
+
+        $stack40 = virtualinvoke this.<org.h2.command.Command: boolean isRetryable()>();
+
+        if $stack40 == false goto label10;
+
+        $stack41 = virtualinvoke $stack39.<org.h2.message.DbException: java.sql.SQLException getSQLException()>();
+
+        $stack42 = $stack41 instanceof java.sql.SQLNonTransientException;
+
+        if $stack42 == false goto label11;
+
+     label10:
+        throw $stack39;
+
+     label11:
+        start = virtualinvoke this.<org.h2.command.Command: long filterConcurrentUpdate(org.h2.message.DbException,long)>($stack39, start);
+
+        goto label01;
+
+     label12:
+        $stack37 := @caughtexception;
+
+        callStop = 0;
+
+        virtualinvoke database.<org.h2.engine.Database: void shutdownImmediately()>();
+
+        $stack38 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack37);
+
+        throw $stack38;
+
+     label13:
+        $stack35 := @caughtexception;
+
+        $stack36 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack35);
+
+        throw $stack36;
+
+     label14:
+        $stack26 := @caughtexception;
+
+        $stack27 = this.<org.h2.command.Command: java.lang.String sql>;
+
+        e = virtualinvoke $stack26.<org.h2.message.DbException: org.h2.message.DbException addSQL(java.lang.String)>($stack27);
+
+        nested_3 = virtualinvoke e.<org.h2.message.DbException: java.sql.SQLException getSQLException()>();
+
+        $stack28 = this.<org.h2.command.Command: java.lang.String sql>;
+
+        virtualinvoke database.<org.h2.engine.Database: void exceptionThrown(java.sql.SQLException,java.lang.String)>(nested_3, $stack28);
+
+        $stack29 = virtualinvoke nested_3.<java.sql.SQLException: int getErrorCode()>();
+
+        if $stack29 != 90108 goto label15;
+
+        callStop = 0;
+
+        virtualinvoke database.<org.h2.engine.Database: void shutdownImmediately()>();
+
+        throw e;
+
+     label15:
+        virtualinvoke database.<org.h2.engine.Database: void checkPowerOff()>();
+
+        $stack30 = virtualinvoke nested_3.<java.sql.SQLException: int getErrorCode()>();
+
+        $i0 = (int) 40001;
+
+        if $stack30 != $i0 goto label16;
+
+        $stack34 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack34.<org.h2.engine.SessionLocal: void rollback()>();
+
+        goto label17;
+
+     label16:
+        $stack31 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack31.<org.h2.engine.SessionLocal: void rollbackTo(org.h2.engine.SessionLocal$Savepoint)>(rollback);
+
+     label17:
+        goto label19;
+
+     label18:
+        $stack25 := @caughtexception;
+
+        virtualinvoke e.<org.h2.message.DbException: void addSuppressed(java.lang.Throwable)>($stack25);
+
+     label19:
+        ex = e;
+
+        throw e;
+
+     label20:
+        $stack21 := @caughtexception;
+
+     label21:
+        $stack22 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack22.<org.h2.engine.SessionLocal: void resetThreadLocalSession(org.h2.engine.Session)>(oldSession);
+
+     label22:
+        $stack23 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack23.<org.h2.engine.SessionLocal: void endStatement()>();
+
+        if callStop == false goto label23;
+
+        virtualinvoke this.<org.h2.command.Command: void stop(boolean)>(commitIfAutoCommit);
+
+     label23:
+        goto label26;
+
+     label24:
+        $stack20 := @caughtexception;
+
+        if ex != null goto label25;
+
+        throw $stack20;
+
+     label25:
+        virtualinvoke ex.<org.h2.message.DbException: void addSuppressed(java.lang.Throwable)>($stack20);
+
+     label26:
+        throw $stack21;
+
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch org.h2.message.DbException from label02 to label03 with label09;
+        catch java.lang.OutOfMemoryError from label02 to label03 with label12;
+        catch java.lang.Throwable from label02 to label03 with label13;
+        catch org.h2.message.DbException from label01 to label03 with label14;
+        catch org.h2.message.DbException from label09 to label14 with label14;
+        catch java.lang.Throwable from label15 to label17 with label18;
+        catch java.lang.Throwable from label01 to label03 with label20;
+        catch java.lang.Throwable from label22 to label23 with label24;
+        catch java.lang.Throwable from label09 to label21 with label20;
+    }

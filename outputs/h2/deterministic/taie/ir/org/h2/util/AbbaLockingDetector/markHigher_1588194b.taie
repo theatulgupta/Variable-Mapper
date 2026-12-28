@@ -1,0 +1,50 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[2@L140] %v13 = invokeinterface lockOrder.size()
+%v14 = %v13 - %ci1
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[4@L140] %v15 = invokeinterface lockOrder.get(%v14)
+topLock = (java.lang.String) %v15
+%v17 = this.<org.h2.util.AbbaLockingDetector: java.util.Map lockOrdering>
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[7@L141] %v18 = invokeinterface %v17.get(topLock)
+map = (java.util.Map) %v18
+if (map != $null) goto 15
+%v20 = new java.util.WeakHashMap
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[11@L143] invokespecial %v20.<init>()
+map = %v20
+%v21 = this.<org.h2.util.AbbaLockingDetector: java.util.Map lockOrdering>
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[14@L144] invokeinterface %v21.put(topLock, map)
+oldException = null
+i = %ci0
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[17@L147] %v23 = invokeinterface lockOrder.size()
+%v24 = %v23 - %ci1
+if (i >= %v24) goto 49
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[20@L148] %v25 = invokeinterface lockOrder.get(i)
+olderLock = (java.lang.String) %v25
+%v27 = this.<org.h2.util.AbbaLockingDetector: java.util.Map lockOrdering>
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[23@L149] %v28 = invokeinterface %v27.get(olderLock)
+oldMap = (java.util.Map) %v28
+foundDeadLock = %ci0
+if (oldMap == $null) goto 41
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[27@L152] %v30 = invokeinterface oldMap.get(topLock)
+e = (java.lang.String) %v30
+if (e == $null) goto 41
+foundDeadLock = %ci1
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[31@L155] deadlockType = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>[" "](topLock, olderLock)
+%v33 = this.<org.h2.util.AbbaLockingDetector: java.util.Set knownDeadlocks>
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[33@L156] %v34 = invokeinterface %v33.contains(deadlockType)
+if (%v34 != %ci0) goto 41
+%v35 = <java.lang.System: java.io.PrintStream out>
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[36@L159] %v36 = invokestatic org.h2.util.AbbaLockingDetector.getStackTraceForThread(threadInfo)
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[37@L157] %v37 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String,java.lang.String,java.lang.String)>[" synchronized after \n , but in the past before\nAFTER\nBEFORE\n"](topLock, olderLock, %v36, e)
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[38@L157] invokevirtual %v35.println(%v37)
+%v38 = this.<org.h2.util.AbbaLockingDetector: java.util.Set knownDeadlocks>
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[40@L161] invokeinterface %v38.add(deadlockType)
+if (foundDeadLock != %ci0) goto 47
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[42@L165] %v39 = invokeinterface map.containsKey(olderLock)
+if (%v39 != %ci0) goto 47
+if (oldException != $null) goto 46
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[45@L167] oldException = invokestatic org.h2.util.AbbaLockingDetector.getStackTraceForThread(threadInfo)
+<org.h2.util.AbbaLockingDetector: void markHigher(java.util.List,java.lang.management.ThreadInfo)>[46@L169] invokeinterface map.put(olderLock, oldException)
+i = i + %ci1
+goto 17
+return

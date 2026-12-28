@@ -1,0 +1,105 @@
+    private com.graphhopper.routing.EdgeToEdgeRoutingAlgorithm createAlgoNodeBased(com.graphhopper.storage.RoutingCHGraph, com.graphhopper.util.PMap)
+    {
+        com.graphhopper.storage.RoutingCHGraph g;
+        com.graphhopper.routing.ch.CHRoutingAlgorithmFactory this;
+        com.graphhopper.routing.weighting.WeightApproximator $stack26;
+        com.graphhopper.routing.AStarBidirectionCH $stack22, $stack27;
+        com.graphhopper.routing.DijkstraBidirectionCHNoSOD $stack11;
+        com.graphhopper.storage.Graph $stack23;
+        java.lang.String $stack6, $stack8, $stack14, $stack17, algo;
+        boolean $stack5, $stack7, $stack9, $stack10, $stack13, $stack15;
+        com.graphhopper.util.PMap opts;
+        java.lang.IllegalArgumentException $stack16;
+        com.graphhopper.routing.AlternativeRouteCH $stack18;
+        com.graphhopper.storage.NodeAccess $stack24;
+        com.graphhopper.routing.weighting.Weighting $stack25;
+        com.graphhopper.routing.DijkstraBidirectionCH $stack12;
+
+        this := @this: com.graphhopper.routing.ch.CHRoutingAlgorithmFactory;
+
+        g := @parameter0: com.graphhopper.storage.RoutingCHGraph;
+
+        opts := @parameter1: com.graphhopper.util.PMap;
+
+        algo = virtualinvoke opts.<com.graphhopper.util.PMap: java.lang.String getString(java.lang.String,java.lang.String)>("algorithm", "dijkstrabi");
+
+        $stack5 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>(algo);
+
+        if $stack5 == false goto label1;
+
+        algo = "dijkstrabi";
+
+     label1:
+        $stack6 = "astarbi";
+
+        $stack7 = virtualinvoke $stack6.<java.lang.String: boolean equals(java.lang.Object)>(algo);
+
+        if $stack7 == false goto label2;
+
+        $stack22 = new com.graphhopper.routing.AStarBidirectionCH;
+
+        specialinvoke $stack22.<com.graphhopper.routing.AStarBidirectionCH: void <init>(com.graphhopper.storage.RoutingCHGraph)>(g);
+
+        $stack25 = virtualinvoke this.<com.graphhopper.routing.ch.CHRoutingAlgorithmFactory: com.graphhopper.routing.weighting.Weighting getWeighting()>();
+
+        $stack23 = interfaceinvoke g.<com.graphhopper.storage.RoutingCHGraph: com.graphhopper.storage.Graph getBaseGraph()>();
+
+        $stack24 = interfaceinvoke $stack23.<com.graphhopper.storage.Graph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+        $stack26 = staticinvoke <com.graphhopper.routing.RoutingAlgorithmFactorySimple: com.graphhopper.routing.weighting.WeightApproximator getApproximation(java.lang.String,com.graphhopper.util.PMap,com.graphhopper.routing.weighting.Weighting,com.graphhopper.storage.NodeAccess)>("astarbi", opts, $stack25, $stack24);
+
+        $stack27 = virtualinvoke $stack22.<com.graphhopper.routing.AStarBidirectionCH: com.graphhopper.routing.AStarBidirectionCH setApproximation(com.graphhopper.routing.weighting.WeightApproximator)>($stack26);
+
+        return $stack27;
+
+     label2:
+        $stack8 = "dijkstrabi";
+
+        $stack9 = virtualinvoke $stack8.<java.lang.String: boolean equals(java.lang.Object)>(algo);
+
+        if $stack9 != 0 goto label3;
+
+        $stack13 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>(algo);
+
+        if $stack13 == false goto label5;
+
+     label3:
+        $stack10 = virtualinvoke opts.<com.graphhopper.util.PMap: boolean getBool(java.lang.String,boolean)>("stall_on_demand", 1);
+
+        if $stack10 == false goto label4;
+
+        $stack12 = new com.graphhopper.routing.DijkstraBidirectionCH;
+
+        specialinvoke $stack12.<com.graphhopper.routing.DijkstraBidirectionCH: void <init>(com.graphhopper.storage.RoutingCHGraph)>(g);
+
+        return $stack12;
+
+     label4:
+        $stack11 = new com.graphhopper.routing.DijkstraBidirectionCHNoSOD;
+
+        specialinvoke $stack11.<com.graphhopper.routing.DijkstraBidirectionCHNoSOD: void <init>(com.graphhopper.storage.RoutingCHGraph)>(g);
+
+        return $stack11;
+
+     label5:
+        $stack14 = "alternative_route";
+
+        $stack15 = virtualinvoke $stack14.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>(algo);
+
+        if $stack15 == false goto label6;
+
+        $stack18 = new com.graphhopper.routing.AlternativeRouteCH;
+
+        specialinvoke $stack18.<com.graphhopper.routing.AlternativeRouteCH: void <init>(com.graphhopper.storage.RoutingCHGraph,com.graphhopper.util.PMap)>(g, opts);
+
+        return $stack18;
+
+     label6:
+        $stack16 = new java.lang.IllegalArgumentException;
+
+        $stack17 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(algo) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Algorithm \u0001 not supported for node-based Contraction Hierarchies. Try with ch.disable=true");
+
+        specialinvoke $stack16.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack17);
+
+        throw $stack16;
+    }

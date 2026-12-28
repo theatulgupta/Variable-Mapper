@@ -1,0 +1,49 @@
+%ci0 = 0
+%ci1 = 1
+%v7 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int mask>
+index = hash & %v7
+%v9 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry[] entries>
+e = %v9[index]
+if (e != $null) goto 8
+return $null
+%v11 = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: long key>
+%v12 = %v11 cmp key
+if (%v12 != %ci0) goto 15
+%v14 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry[] entries>
+%v15 = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry mapNext>
+%v14[index] = %v15
+goto 24
+last = e
+e = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry mapNext>
+if (e != $null) goto 19
+return $null
+%v17 = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: long key>
+%v18 = %v17 cmp key
+if (%v18 != %ci0) goto 15
+%v19 = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry mapNext>
+last.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry mapNext> = %v19
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[24@L863] old = invokevirtual e.getValue()
+%v22 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int mapSize>
+%v23 = %v22 - %ci1
+this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int mapSize> = %v23
+%v24 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: long usedMemory>
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[29@L865] %v25 = invokevirtual e.getMemory()
+%v26 = %v24 - %v25
+this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: long usedMemory> = %v26
+%v27 = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry stackNext>
+if (%v27 == $null) goto 35
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[34@L867] invokevirtual this.removeFromStack(e)
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[35@L869] %v28 = invokevirtual e.isHot()
+if (%v28 == %ci0) goto 47
+%v29 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry queue>
+e#1 = %v29.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry queueNext>
+%v31 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry queue>
+if (e#1 == %v31) goto 45
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[41@L874] invokevirtual this.removeFromQueue(e#1)
+%v32 = e#1.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry stackNext>
+if (%v32 != $null) goto 45
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[44@L876] invokevirtual this.addToStackBottom(e#1)
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[45@L879] invokevirtual this.pruneStack()
+goto 48
+<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: java.lang.Object remove(long,int)>[47@L881] invokevirtual this.removeFromQueue(e)
+return old

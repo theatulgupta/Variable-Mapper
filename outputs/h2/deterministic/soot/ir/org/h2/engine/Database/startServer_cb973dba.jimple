@@ -1,0 +1,83 @@
+    private void startServer(java.lang.String)
+    {
+        org.h2.tools.Server $stack9, $stack10, $stack12;
+        java.lang.String[] $stack5;
+        org.h2.message.DbException $stack19;
+        java.sql.SQLException $stack18;
+        org.h2.store.FileLock $stack14, $stack15, $stack16;
+        org.h2.engine.Database this;
+        int $stack6, $stack13;
+        java.lang.String $stack7, key, $stack8, address, hostName, e;
+
+        this := @this: org.h2.engine.Database;
+
+        key := @parameter0: java.lang.String;
+
+     label1:
+        $stack5 = newarray (java.lang.String)[7];
+
+        $stack5[0] = "-tcpPort";
+
+        $stack6 = this.<org.h2.engine.Database: int autoServerPort>;
+
+        $stack7 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack6);
+
+        $stack5[1] = $stack7;
+
+        $stack5[2] = "-tcpAllowOthers";
+
+        $stack5[3] = "-tcpDaemon";
+
+        $stack5[4] = "-key";
+
+        $stack5[5] = key;
+
+        $stack8 = this.<org.h2.engine.Database: java.lang.String databaseName>;
+
+        $stack5[6] = $stack8;
+
+        $stack9 = staticinvoke <org.h2.tools.Server: org.h2.tools.Server createTcpServer(java.lang.String[])>($stack5);
+
+        this.<org.h2.engine.Database: org.h2.tools.Server server> = $stack9;
+
+        $stack10 = this.<org.h2.engine.Database: org.h2.tools.Server server>;
+
+        virtualinvoke $stack10.<org.h2.tools.Server: org.h2.tools.Server start()>();
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack18 := @caughtexception;
+
+        $stack19 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack18);
+
+        throw $stack19;
+
+     label4:
+        e = staticinvoke <org.h2.util.NetUtils: java.lang.String getLocalAddress()>();
+
+        $stack12 = this.<org.h2.engine.Database: org.h2.tools.Server server>;
+
+        $stack13 = virtualinvoke $stack12.<org.h2.tools.Server: int getPort()>();
+
+        address = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>(e, $stack13) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001:\u0001");
+
+        $stack14 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>;
+
+        virtualinvoke $stack14.<org.h2.store.FileLock: void setProperty(java.lang.String,java.lang.String)>("server", address);
+
+        hostName = staticinvoke <org.h2.util.NetUtils: java.lang.String getHostName(java.lang.String)>(e);
+
+        $stack15 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>;
+
+        virtualinvoke $stack15.<org.h2.store.FileLock: void setProperty(java.lang.String,java.lang.String)>("hostName", hostName);
+
+        $stack16 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>;
+
+        virtualinvoke $stack16.<org.h2.store.FileLock: java.util.Properties save()>();
+
+        return;
+
+        catch java.sql.SQLException from label1 to label2 with label3;
+    }

@@ -1,0 +1,146 @@
+    public void removeAllForTable(int)
+    {
+        java.lang.Long $stack19, $stack26, $stack29, $stack35;
+        org.h2.mvstore.MVMap $stack13, $stack28, $stack31;
+        boolean $stack9, $stack11, $stack15, $stack16, $stack30;
+        org.h2.mvstore.db.LobStorageMap this;
+        java.util.Set $stack14;
+        org.h2.mvstore.db.LobStorageMap$BlobMeta value;
+        java.lang.Throwable $stack37;
+        long lobId, e#7;
+        java.util.ArrayList $stack12;
+        org.h2.mvstore.MVStore $stack8, $stack10, $stack17, $stack38;
+        int tableId, $stack23;
+        java.util.Map$Entry e;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+        java.util.Iterator iter, lobId#4;
+        java.lang.Object $stack18, $stack21, $stack22, $stack25, $stack34;
+
+        this := @this: org.h2.mvstore.db.LobStorageMap;
+
+        tableId := @parameter0: int;
+
+        $stack8 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.mvstore.MVStore: boolean isClosed()>();
+
+        if $stack9 == false goto label01;
+
+        return;
+
+     label01:
+        $stack10 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        txCounter = virtualinvoke $stack10.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter registerVersionUsage()>();
+
+     label02:
+        $stack11 = staticinvoke <org.h2.mvstore.db.LobStorageMap: boolean isTemporaryLob(int)>(tableId);
+
+        if $stack11 == false goto label05;
+
+        $stack28 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>;
+
+        $stack29 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(0L);
+
+        iter = virtualinvoke $stack28.<org.h2.mvstore.MVMap: java.util.Iterator keyIterator(java.lang.Object)>($stack29);
+
+     label03:
+        $stack30 = interfaceinvoke iter.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack30 == false goto label04;
+
+        $stack34 = interfaceinvoke iter.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack35 = (java.lang.Long) $stack34;
+
+        lobId = virtualinvoke $stack35.<java.lang.Long: long longValue()>();
+
+        virtualinvoke this.<org.h2.mvstore.db.LobStorageMap: void doRemoveLob(int,long)>(tableId, lobId);
+
+        goto label03;
+
+     label04:
+        $stack31 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>;
+
+        virtualinvoke $stack31.<org.h2.mvstore.MVMap: void clear()>();
+
+        goto label10;
+
+     label05:
+        $stack12 = new java.util.ArrayList;
+
+        specialinvoke $stack12.<java.util.ArrayList: void <init>()>();
+
+        $stack13 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap lobMap>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.mvstore.MVMap: java.util.Set entrySet()>();
+
+        lobId#4 = interfaceinvoke $stack14.<java.util.Set: java.util.Iterator iterator()>();
+
+     label06:
+        $stack15 = interfaceinvoke lobId#4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label08;
+
+        $stack21 = interfaceinvoke lobId#4.<java.util.Iterator: java.lang.Object next()>();
+
+        e = (java.util.Map$Entry) $stack21;
+
+        $stack22 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        value = (org.h2.mvstore.db.LobStorageMap$BlobMeta) $stack22;
+
+        $stack23 = value.<org.h2.mvstore.db.LobStorageMap$BlobMeta: int tableId>;
+
+        if $stack23 != tableId goto label07;
+
+        $stack25 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack26 = (java.lang.Long) $stack25;
+
+        virtualinvoke $stack12.<java.util.ArrayList: boolean add(java.lang.Object)>($stack26);
+
+     label07:
+        goto label06;
+
+     label08:
+        lobId#4 = virtualinvoke $stack12.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label09:
+        $stack16 = interfaceinvoke lobId#4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label10;
+
+        $stack18 = interfaceinvoke lobId#4.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack19 = (java.lang.Long) $stack18;
+
+        e#7 = virtualinvoke $stack19.<java.lang.Long: long longValue()>();
+
+        virtualinvoke this.<org.h2.mvstore.db.LobStorageMap: void doRemoveLob(int,long)>(tableId, e#7);
+
+        goto label09;
+
+     label10:
+        $stack17 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack17.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        goto label13;
+
+     label11:
+        $stack37 := @caughtexception;
+
+     label12:
+        $stack38 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack38.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        throw $stack37;
+
+     label13:
+        return;
+
+        catch java.lang.Throwable from label02 to label10 with label11;
+        catch java.lang.Throwable from label11 to label12 with label11;
+    }

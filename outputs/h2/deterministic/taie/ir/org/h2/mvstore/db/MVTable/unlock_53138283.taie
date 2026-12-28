@@ -1,0 +1,50 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%v5 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>
+if (%v5 == $null) goto 49
+%v7 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>
+if (%v7 != s) goto 20
+lockType = %ci2
+%v9 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[9@L313] invokevirtual %v9.remove(s)
+this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession> = $null
+%v10 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>
+if (%v10 == %ci0) goto 35
+%v12 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal EXCLUSIVE_LOCKS>
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[14@L316] %v13 = invokevirtual %v12.get()
+exclusiveLocks = (java.util.ArrayList) %v13
+if (exclusiveLocks == $null) goto 19
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[17@L318] %v15 = invokevirtual this.getName()
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[18@L318] invokevirtual exclusiveLocks.remove(%v15)
+goto 35
+%v16 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[21@L322] %v17 = invokevirtual %v16.remove(s)
+if (%v17 == $null) goto 25
+%v19 = %ci1
+goto 26
+%v19 = %ci0
+lockType = %v19
+%v20 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>
+if (%v20 == %ci0) goto 35
+%v21 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal SHARED_LOCKS>
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[30@L324] %v22 = invokevirtual %v21.get()
+sharedLocks = (java.util.ArrayList) %v22
+if (sharedLocks == $null) goto 35
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[33@L326] %v24 = invokevirtual this.getName()
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[34@L326] invokevirtual sharedLocks.remove(%v24)
+%v26 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_UNLOCK>
+%c25 = ""
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[37@L330] invokevirtual this.traceLock(s, lockType, %v26, %c25)
+if (lockType == %ci0) goto 49
+%v27 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[40@L331] %v28 = invokevirtual %v27.isEmpty()
+if (%v28 != %ci0) goto 49
+monitorenter this
+<org.h2.mvstore.db.MVTable: void unlock(org.h2.engine.SessionLocal)>[43@L333] invokevirtual this.notifyAll()
+monitorexit this
+goto 49
+catch %v29
+monitorexit this
+throw %v29
+return

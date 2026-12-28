@@ -1,0 +1,118 @@
+    private void setWayGeometry_(com.graphhopper.util.PointList, long, boolean)
+    {
+        java.lang.IllegalStateException $u1, $u2;
+        com.graphhopper.storage.BaseGraph this;
+        long edgePointer, existingGeoRef, count#2;
+        byte $stack19, $stack20;
+        int $stack16, $stack17, len, $stack21, $stack22, $stack23, $stack24, $stack31, $stack32, count, $i0, $i1;
+        java.lang.String $stack26, $stack28, $stack33;
+        boolean $stack11, reverse;
+        com.graphhopper.storage.BaseGraphNodesAndEdges $stack10, $stack18;
+        java.lang.IllegalArgumentException $u0;
+        com.graphhopper.util.PointList pillarNodes;
+        com.graphhopper.storage.NodeAccess $stack15, $stack30;
+
+        this := @this: com.graphhopper.storage.BaseGraph;
+
+        pillarNodes := @parameter0: com.graphhopper.util.PointList;
+
+        edgePointer := @parameter1: long;
+
+        reverse := @parameter2: boolean;
+
+        if pillarNodes == null goto label5;
+
+        $stack11 = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: boolean isEmpty()>();
+
+        if $stack11 != 0 goto label5;
+
+        $stack17 = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: int getDimension()>();
+
+        $stack15 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack16 = interfaceinvoke $stack15.<com.graphhopper.storage.NodeAccess: int getDimension()>();
+
+        if $stack17 == $stack16 goto label1;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        $stack32 = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: int getDimension()>();
+
+        $stack30 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack31 = interfaceinvoke $stack30.<com.graphhopper.storage.NodeAccess: int getDimension()>();
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>($stack32, $stack31) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot use pointlist which is \u0001D for graph which is \u0001D");
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack33);
+
+        throw $u0;
+
+     label1:
+        $stack18 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.BaseGraphNodesAndEdges store>;
+
+        existingGeoRef = virtualinvoke $stack18.<com.graphhopper.storage.BaseGraphNodesAndEdges: long getGeoRef(long)>(edgePointer);
+
+        $stack19 = existingGeoRef cmp 0L;
+
+        $i0 = (int) $stack19;
+
+        if $i0 >= 0 goto label2;
+
+        $u1 = new java.lang.IllegalStateException;
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>(edgePointer) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("This edge has already been copied so we can no longer change the geometry, pointer=\u0001");
+
+        specialinvoke $u1.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack28);
+
+        throw $u1;
+
+     label2:
+        len = virtualinvoke pillarNodes.<com.graphhopper.util.PointList: int size()>();
+
+        $stack20 = existingGeoRef cmp 0L;
+
+        $i1 = (int) $stack20;
+
+        if $i1 <= 0 goto label4;
+
+        count = virtualinvoke this.<com.graphhopper.storage.BaseGraph: int getPillarCount(long)>(existingGeoRef);
+
+        if len > count goto label3;
+
+        virtualinvoke this.<com.graphhopper.storage.BaseGraph: void setWayGeometryAtGeoRef(com.graphhopper.util.PointList,long,boolean,long)>(pillarNodes, edgePointer, reverse, existingGeoRef);
+
+        return;
+
+     label3:
+        $u2 = new java.lang.IllegalStateException;
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>(edgePointer) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("This edge already has a way geometry so it cannot be changed to a bigger geometry, pointer=\u0001");
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack26);
+
+        throw $u2;
+
+     label4:
+        $stack21 = this.<com.graphhopper.storage.BaseGraph: int eleBytesPerCoord>;
+
+        $stack22 = 8 + $stack21;
+
+        $stack23 = len * $stack22;
+
+        $stack24 = 3 + $stack23;
+
+        count#2 = virtualinvoke this.<com.graphhopper.storage.BaseGraph: long nextGeoRef(int)>($stack24);
+
+        virtualinvoke this.<com.graphhopper.storage.BaseGraph: void setWayGeometryAtGeoRef(com.graphhopper.util.PointList,long,boolean,long)>(pillarNodes, edgePointer, reverse, count#2);
+
+        goto label6;
+
+     label5:
+        $stack10 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.BaseGraphNodesAndEdges store>;
+
+        virtualinvoke $stack10.<com.graphhopper.storage.BaseGraphNodesAndEdges: void setGeoRef(long,long)>(edgePointer, 0L);
+
+     label6:
+        return;
+    }

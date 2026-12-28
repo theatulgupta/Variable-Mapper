@@ -1,0 +1,144 @@
+    private transient org.h2.result.ResultInterface executeQuery(int, org.h2.value.Value[])
+    {
+        org.h2.message.DbException $stack31;
+        boolean $stack12;
+        java.lang.Throwable $stack32;
+        org.h2.result.ResultRemote $u0;
+        org.h2.engine.SessionRemote $stack11, $stack13, $stack14, $stack17, $stack20, $stack24, $stack26, $stack27, $stack33, $stack36;
+        java.util.ArrayList $stack15, $stack18;
+        int objectId, $stack16, code, i, count, len, j, i#7, $i0;
+        org.h2.value.Value $stack28;
+        org.h2.jdbc.meta.DatabaseMetaRemote this;
+        org.h2.value.Transfer transfer, $stack21, $stack22;
+        org.h2.value.Value[] args;
+        java.io.IOException $stack34;
+        java.lang.Object $stack19;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaRemote;
+
+        code := @parameter0: int;
+
+        args := @parameter1: org.h2.value.Value[];
+
+        $stack11 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        $stack12 = virtualinvoke $stack11.<org.h2.engine.SessionRemote: boolean isClosed()>();
+
+        if $stack12 == false goto label01;
+
+        $stack31 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90121);
+
+        throw $stack31;
+
+     label01:
+        $stack13 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke $stack13.<org.h2.engine.SessionRemote: void lock()>();
+
+     label02:
+        $stack14 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        objectId = virtualinvoke $stack14.<org.h2.engine.SessionRemote: int getNextId()>();
+
+        i = 0;
+
+        count = 0;
+
+     label03:
+        $stack15 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: java.util.ArrayList transferList>;
+
+        $stack16 = virtualinvoke $stack15.<java.util.ArrayList: int size()>();
+
+        if i >= $stack16 goto label09;
+
+        $stack18 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: java.util.ArrayList transferList>;
+
+        $stack19 = virtualinvoke $stack18.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        transfer = (org.h2.value.Transfer) $stack19;
+
+     label04:
+        $stack20 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke $stack20.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("GET_META", objectId);
+
+        len = lengthof args;
+
+        $stack21 = virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(19);
+
+        $stack22 = virtualinvoke $stack21.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(code);
+
+        virtualinvoke $stack22.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(len);
+
+        j = 0;
+
+     label05:
+        if j >= len goto label06;
+
+        $stack28 = args[j];
+
+        virtualinvoke transfer.<org.h2.value.Transfer: void writeValue(org.h2.value.Value)>($stack28);
+
+        j = j + 1;
+
+        goto label05;
+
+     label06:
+        $stack24 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke $stack24.<org.h2.engine.SessionRemote: void done(org.h2.value.Transfer)>(transfer);
+
+        j = virtualinvoke transfer.<org.h2.value.Transfer: int readInt()>();
+
+        $u0 = new org.h2.result.ResultRemote;
+
+        $stack26 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        specialinvoke $u0.<org.h2.result.ResultRemote: void <init>(org.h2.engine.SessionRemote,org.h2.value.Transfer,int,int,int)>($stack26, transfer, objectId, j, 2147483647);
+
+     label07:
+        $stack27 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke $stack27.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return $u0;
+
+     label08:
+        $stack34 := @caughtexception;
+
+        $stack36 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        $i0 = (int) -1;
+
+        i#7 = i + $i0;
+
+        count = count + 1;
+
+        virtualinvoke $stack36.<org.h2.engine.SessionRemote: void removeServer(java.io.IOException,int,int)>($stack34, i, count);
+
+        i = i#7 + 1;
+
+        goto label03;
+
+     label09:
+        $stack17 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke $stack17.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return null;
+
+     label10:
+        $stack32 := @caughtexception;
+
+     label11:
+        $stack33 = this.<org.h2.jdbc.meta.DatabaseMetaRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke $stack33.<org.h2.engine.SessionRemote: void unlock()>();
+
+        throw $stack32;
+
+        catch java.io.IOException from label04 to label07 with label08;
+        catch java.lang.Throwable from label02 to label07 with label10;
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+    }

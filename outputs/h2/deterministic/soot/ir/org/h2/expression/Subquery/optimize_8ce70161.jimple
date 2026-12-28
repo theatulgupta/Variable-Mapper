@@ -1,0 +1,84 @@
+    public org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)
+    {
+        org.h2.expression.ExpressionVisitor $stack15, $stack18;
+        java.util.HashSet $stack5, $stack14, $stack17;
+        org.h2.engine.Database $stack6;
+        org.h2.value.Value $stack24;
+        boolean $stack4, $stack8, $stack16, $stack22;
+        org.h2.expression.Subquery this;
+        org.h2.engine.SessionLocal session;
+        org.h2.command.query.Query $stack3, $stack13, $stack21;
+        org.h2.expression.ValueExpression $stack25;
+        org.h2.engine.DbSettings $stack7;
+        org.h2.expression.Expression e, $stack20;
+
+        this := @this: org.h2.expression.Subquery;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack3 = this.<org.h2.expression.Subquery: org.h2.command.query.Query query>;
+
+        virtualinvoke $stack3.<org.h2.command.query.Query: void prepare()>();
+
+        $stack4 = this.<org.h2.expression.Subquery: boolean allRows>;
+
+        if $stack4 != 0 goto label1;
+
+        $stack21 = this.<org.h2.expression.Subquery: org.h2.command.query.Query query>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.command.query.Query: boolean isConstantQuery()>();
+
+        if $stack22 == false goto label1;
+
+        virtualinvoke this.<org.h2.expression.Subquery: void setType()>();
+
+        $stack24 = virtualinvoke this.<org.h2.expression.Subquery: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack25 = staticinvoke <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression get(org.h2.value.Value)>($stack24);
+
+        return $stack25;
+
+     label1:
+        $stack5 = this.<org.h2.expression.Subquery: java.util.HashSet outerResolvers>;
+
+        if $stack5 == null goto label2;
+
+        $stack6 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack7 = virtualinvoke $stack6.<org.h2.engine.Database: org.h2.engine.DbSettings getSettings()>();
+
+        $stack8 = $stack7.<org.h2.engine.DbSettings: boolean optimizeSimpleSingleRowSubqueries>;
+
+        if $stack8 == false goto label2;
+
+        $stack13 = this.<org.h2.expression.Subquery: org.h2.command.query.Query query>;
+
+        e = virtualinvoke $stack13.<org.h2.command.query.Query: org.h2.expression.Expression getIfSingleRow()>();
+
+        if e == null goto label2;
+
+        $stack14 = this.<org.h2.expression.Subquery: java.util.HashSet outerResolvers>;
+
+        $stack15 = staticinvoke <org.h2.expression.ExpressionVisitor: org.h2.expression.ExpressionVisitor getDecrementQueryLevelVisitor(java.util.HashSet,int)>($stack14, 0);
+
+        $stack16 = virtualinvoke e.<org.h2.expression.Expression: boolean isEverything(org.h2.expression.ExpressionVisitor)>($stack15);
+
+        if $stack16 == false goto label2;
+
+        $stack17 = this.<org.h2.expression.Subquery: java.util.HashSet outerResolvers>;
+
+        $stack18 = staticinvoke <org.h2.expression.ExpressionVisitor: org.h2.expression.ExpressionVisitor getDecrementQueryLevelVisitor(java.util.HashSet,int)>($stack17, 1);
+
+        virtualinvoke e.<org.h2.expression.Expression: boolean isEverything(org.h2.expression.ExpressionVisitor)>($stack18);
+
+        $stack20 = virtualinvoke e.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>(session);
+
+        return $stack20;
+
+     label2:
+        this.<org.h2.expression.Subquery: java.util.HashSet outerResolvers> = null;
+
+        virtualinvoke this.<org.h2.expression.Subquery: void setType()>();
+
+        return this;
+    }

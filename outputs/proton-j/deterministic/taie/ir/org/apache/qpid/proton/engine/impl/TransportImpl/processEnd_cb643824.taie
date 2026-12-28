@@ -1,0 +1,36 @@
+%ci0 = 0
+%v7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>
+if (%v7 == $null) goto 35
+%v9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent>
+if (%v9 == %ci0) goto 35
+%v11 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[6@L1076] endpoint = invokevirtual %v11.getTransportHead()
+if (endpoint == $null) goto 35
+%v12 = endpoint instanceof org.apache.qpid.proton.engine.impl.SessionImpl
+if (%v12 == %ci0) goto 33
+session = (org.apache.qpid.proton.engine.impl.SessionImpl) endpoint
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[11@L1083] %v14 = invokevirtual session.getLocalState()
+%v15 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>
+if (%v14 != %v15) goto 32
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[14@L1084] transportSession = invokevirtual session.getTransportSession()
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[15@L1084] %v17 = invokevirtual transportSession.isLocalChannelSet()
+if (%v17 == %ci0) goto 32
+%v18 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>
+if (%v18 != %ci0) goto 32
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[19@L1087] %v19 = invokespecial this.hasSendableMessages(session)
+if (%v19 == %ci0) goto 23
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[21@L1088] endpoint = invokevirtual endpoint.transportNext()
+goto 7
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[23@L1092] channel = invokespecial this.freeLocalChannel(transportSession)
+end = new org.apache.qpid.proton.amqp.transport.End
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[25@L1093] invokespecial end.<init>()
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[26@L1094] localError = invokevirtual endpoint.getCondition()
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[27@L1095] %v23 = invokevirtual localError.getCondition()
+if (%v23 == $null) goto 30
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[29@L1097] invokevirtual end.setError(localError)
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[30@L1100] invokevirtual this.writeFrame(channel, end, $null, $null)
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[31@L1101] invokevirtual transportSession.sentEnd()
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[32@L1104] invokevirtual endpoint.clearModified()
+<org.apache.qpid.proton.engine.impl.TransportImpl: void processEnd()>[33@L1107] endpoint = invokevirtual endpoint.transportNext()
+goto 7
+return

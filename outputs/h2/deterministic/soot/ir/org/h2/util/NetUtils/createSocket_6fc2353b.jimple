@@ -1,0 +1,102 @@
+    public static java.net.Socket createSocket(java.net.InetAddress, int, boolean, int) throws java.io.IOException
+    {
+        java.net.Socket $stack13, $u0;
+        long start, $stack17, $stack19, $stack20, $stack21, sleep;
+        java.net.InetAddress address;
+        byte $stack22;
+        int networkTimeout, port, $stack12, $stack18, $stack23, $stack24, $stack25, i, $i0;
+        boolean ssl;
+        java.io.IOException $stack16;
+        java.net.InetSocketAddress $u1;
+        java.lang.InterruptedException $stack14;
+
+        address := @parameter0: java.net.InetAddress;
+
+        port := @parameter1: int;
+
+        ssl := @parameter2: boolean;
+
+        networkTimeout := @parameter3: int;
+
+        start = staticinvoke <java.lang.System: long nanoTime()>();
+
+        i = 0;
+
+     label01:
+        if ssl == false goto label03;
+
+        $stack13 = staticinvoke <org.h2.security.CipherFactory: java.net.Socket createSocket(java.net.InetAddress,int)>(address, port);
+
+     label02:
+        return $stack13;
+
+     label03:
+        $u0 = new java.net.Socket;
+
+        specialinvoke $u0.<java.net.Socket: void <init>()>();
+
+        virtualinvoke $u0.<java.net.Socket: void setSoTimeout(int)>(networkTimeout);
+
+        $u1 = new java.net.InetSocketAddress;
+
+        specialinvoke $u1.<java.net.InetSocketAddress: void <init>(java.net.InetAddress,int)>(address, port);
+
+        $stack12 = <org.h2.engine.SysProperties: int SOCKET_CONNECT_TIMEOUT>;
+
+        virtualinvoke $u0.<java.net.Socket: void connect(java.net.SocketAddress,int)>($u1, $stack12);
+
+     label04:
+        return $u0;
+
+     label05:
+        $stack16 := @caughtexception;
+
+        $stack17 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack21 = $stack17 - start;
+
+        $stack18 = <org.h2.engine.SysProperties: int SOCKET_CONNECT_TIMEOUT>;
+
+        $stack19 = (long) $stack18;
+
+        $stack20 = $stack19 * 1000000L;
+
+        $stack22 = $stack21 cmp $stack20;
+
+        $i0 = (int) $stack22;
+
+        if $i0 < 0 goto label06;
+
+        throw $stack16;
+
+     label06:
+        $stack23 = <org.h2.engine.SysProperties: int SOCKET_CONNECT_RETRY>;
+
+        if i < $stack23 goto label07;
+
+        throw $stack16;
+
+     label07:
+        $stack24 = i * i;
+
+        $stack25 = staticinvoke <java.lang.Math: int min(int,int)>(256, $stack24);
+
+        sleep = (long) $stack25;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>(sleep);
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack14 := @caughtexception;
+
+     label10:
+        i = i + 1;
+
+        goto label01;
+
+        catch java.io.IOException from label01 to label02 with label05;
+        catch java.io.IOException from label03 to label04 with label05;
+        catch java.lang.InterruptedException from label07 to label08 with label09;
+    }

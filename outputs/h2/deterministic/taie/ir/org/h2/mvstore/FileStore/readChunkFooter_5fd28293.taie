@@ -1,0 +1,30 @@
+%ci0 = 0
+%c9 = 4096L
+%v11 = block * %c9
+%c10 = 128L
+pos = %v11 - %c10
+%c13 = 0L
+%v14 = pos cmp %c13
+if (%v14 >= %ci0) goto 9
+return $null
+%v18 = (org.h2.mvstore.Chunk) $null
+%c17 = 128
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkFooter(long)>[11@L1266] lastBlock = invokevirtual this.readFully(%v18, pos, %c17)
+%c20 = 128
+buff = newarray byte[%c20]
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkFooter(long)>[14@L1268] invokevirtual lastBlock.get(buff)
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkFooter(long)>[15@L1269] m = invokestatic org.h2.mvstore.DataUtils.parseChecksummedMap(buff)
+if (m == $null) goto 27
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkFooter(long)>[17@L1271] chunk = invokevirtual this.createChunk(m)
+%v25 = chunk.<org.h2.mvstore.Chunk: long block>
+%c24 = 0L
+%v26 = %v25 cmp %c24
+if (%v26 != %ci0) goto 26
+%v27 = chunk.<org.h2.mvstore.Chunk: int len>
+%v28 = (long) %v27
+%v29 = block - %v28
+chunk.<org.h2.mvstore.Chunk: long block> = %v29
+return chunk
+goto 29
+catch %v30
+return $null

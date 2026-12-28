@@ -1,0 +1,83 @@
+    private void evictBlock()
+    {
+        org.h2.mvstore.cache.CacheLongKeyLIRS$Segment this;
+        long $stack12, $stack13, $stack14, $stack8, $stack7;
+        byte $stack9;
+        int $stack2, $stack3, $stack4, $stack5, $stack6, $stack10, $stack20, $i0;
+        java.lang.ref.WeakReference $u0;
+        java.lang.Object $stack16;
+        org.h2.mvstore.cache.CacheLongKeyLIRS$Entry $stack11, e, $stack17;
+
+        this := @this: org.h2.mvstore.cache.CacheLongKeyLIRS$Segment;
+
+     label1:
+        $stack6 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int queueSize>;
+
+        $stack3 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int mapSize>;
+
+        $stack2 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int queue2Size>;
+
+        $stack4 = $stack3 - $stack2;
+
+        $stack5 = $stack4 >>> 5;
+
+        if $stack6 > $stack5 goto label2;
+
+        $stack20 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int stackSize>;
+
+        if $stack20 <= 0 goto label2;
+
+        virtualinvoke this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: void convertOldestHotToCold()>();
+
+        goto label1;
+
+     label2:
+        $stack8 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: long usedMemory>;
+
+        $stack7 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: long maxMemory>;
+
+        $stack9 = $stack8 cmp $stack7;
+
+        $i0 = (int) $stack9;
+
+        if $i0 <= 0 goto label3;
+
+        $stack10 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: int queueSize>;
+
+        if $stack10 <= 0 goto label3;
+
+        $stack11 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry queue>;
+
+        e = $stack11.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry queuePrev>;
+
+        $stack13 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: long usedMemory>;
+
+        $stack12 = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: long memory>;
+
+        $stack14 = $stack13 - $stack12;
+
+        this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: long usedMemory> = $stack14;
+
+        virtualinvoke this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: void removeFromQueue(org.h2.mvstore.cache.CacheLongKeyLIRS$Entry)>(e);
+
+        $u0 = new java.lang.ref.WeakReference;
+
+        $stack16 = e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: java.lang.Object value>;
+
+        specialinvoke $u0.<java.lang.ref.WeakReference: void <init>(java.lang.Object)>($stack16);
+
+        e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: java.lang.ref.WeakReference reference> = $u0;
+
+        e.<org.h2.mvstore.cache.CacheLongKeyLIRS$Entry: java.lang.Object value> = null;
+
+        $stack17 = this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: org.h2.mvstore.cache.CacheLongKeyLIRS$Entry queue2>;
+
+        virtualinvoke this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: void addToQueue(org.h2.mvstore.cache.CacheLongKeyLIRS$Entry,org.h2.mvstore.cache.CacheLongKeyLIRS$Entry)>($stack17, e);
+
+        virtualinvoke this.<org.h2.mvstore.cache.CacheLongKeyLIRS$Segment: void trimNonResidentQueue()>();
+
+        goto label2;
+
+     label3:
+        return;
+    }

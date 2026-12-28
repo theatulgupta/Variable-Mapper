@@ -1,0 +1,243 @@
+    private void copyMvStore(java.lang.String, boolean, char[]) throws java.io.IOException, java.sql.SQLException
+    {
+        byte[] $stack22, $stack23, buffer;
+        java.lang.IllegalStateException $stack71;
+        byte $stack25, $stack41;
+        boolean $stack16, quiet;
+        org.h2.tools.ChangeFileEncryption this;
+        java.lang.Throwable $stack62, $stack63, $stack65, $stack66, $stack68, $stack69;
+        long total, $stack37, $stack39, $stack40, $stack57, $stack58, $stack59, remaining, time, $stack32, $stack33, $stack34;
+        org.h2.mvstore.MVStore source;
+        java.sql.SQLException $u1;
+        int $stack31, $stack44, $stack49, $i0, $i1;
+        java.lang.String fileName, $stack21, $stack61, $stack73, source#3;
+        java.io.PrintStream $stack60;
+        java.io.OutputStream outStream;
+        org.h2.mvstore.MVStore$Builder $stack18, $stack19, $stack20, $u0;
+        java.util.concurrent.TimeUnit $stack38;
+        char[] decryptPassword;
+        java.nio.channels.FileChannel fileIn, $stack24;
+        java.io.InputStream inStream;
+
+        this := @this: org.h2.tools.ChangeFileEncryption;
+
+        fileName := @parameter0: java.lang.String;
+
+        quiet := @parameter1: boolean;
+
+        decryptPassword := @parameter2: char[];
+
+        $stack16 = staticinvoke <org.h2.store.fs.FileUtils: boolean isDirectory(java.lang.String)>(fileName);
+
+        if $stack16 == false goto label01;
+
+        return;
+
+     label01:
+        $u0 = new org.h2.mvstore.MVStore$Builder;
+
+        specialinvoke $u0.<org.h2.mvstore.MVStore$Builder: void <init>()>();
+
+        $stack18 = virtualinvoke $u0.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder fileName(java.lang.String)>(fileName);
+
+        $stack19 = virtualinvoke $stack18.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder readOnly()>();
+
+        $stack20 = virtualinvoke $stack19.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder encryptionKey(char[])>(decryptPassword);
+
+        source = virtualinvoke $stack20.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore open()>();
+
+        virtualinvoke source.<org.h2.mvstore.MVStore: void close()>();
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack71 := @caughtexception;
+
+        $u1 = new java.sql.SQLException;
+
+        $stack73 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("error decrypting file \u0001");
+
+        specialinvoke $u1.<java.sql.SQLException: void <init>(java.lang.String,java.lang.Throwable)>($stack73, $stack71);
+
+        throw $u1;
+
+     label04:
+        $stack21 = this.<org.h2.tools.ChangeFileEncryption: java.lang.String directory>;
+
+        source#3 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack21) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001/temp.db");
+
+        $stack22 = this.<org.h2.tools.ChangeFileEncryption: byte[] decryptKey>;
+
+        fileIn = staticinvoke <org.h2.tools.ChangeFileEncryption: java.nio.channels.FileChannel getFileChannel(java.lang.String,java.lang.String,byte[])>(fileName, "r", $stack22);
+
+     label05:
+        inStream = staticinvoke <java.nio.channels.Channels: java.io.InputStream newInputStream(java.nio.channels.ReadableByteChannel)>(fileIn);
+
+     label06:
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>(source#3);
+
+        $stack23 = this.<org.h2.tools.ChangeFileEncryption: byte[] encryptKey>;
+
+        $stack24 = staticinvoke <org.h2.tools.ChangeFileEncryption: java.nio.channels.FileChannel getFileChannel(java.lang.String,java.lang.String,byte[])>(source#3, "rw", $stack23);
+
+        outStream = staticinvoke <java.nio.channels.Channels: java.io.OutputStream newOutputStream(java.nio.channels.WritableByteChannel)>($stack24);
+
+     label07:
+        buffer = newarray (byte)[4096];
+
+        remaining = virtualinvoke fileIn.<java.nio.channels.FileChannel: long size()>();
+
+        total = remaining;
+
+        time = staticinvoke <java.lang.System: long nanoTime()>();
+
+     label08:
+        $stack25 = remaining cmp 0L;
+
+        $i0 = (int) $stack25;
+
+        if $i0 <= 0 goto label10;
+
+        if quiet != 0 goto label09;
+
+        $stack37 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack40 = $stack37 - time;
+
+        $stack38 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>;
+
+        $stack39 = virtualinvoke $stack38.<java.util.concurrent.TimeUnit: long toNanos(long)>(1L);
+
+        $stack41 = $stack40 cmp $stack39;
+
+        $i1 = (int) $stack41;
+
+        if $i1 <= 0 goto label09;
+
+        $stack60 = this.<org.h2.tools.ChangeFileEncryption: java.io.PrintStream out>;
+
+        $stack57 = 100L * remaining;
+
+        $stack58 = $stack57 / total;
+
+        $stack59 = 100L - $stack58;
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,long)>(fileName, $stack59) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001: \u0001%");
+
+        virtualinvoke $stack60.<java.io.PrintStream: void println(java.lang.String)>($stack61);
+
+        time = staticinvoke <java.lang.System: long nanoTime()>();
+
+     label09:
+        $stack31 = lengthof buffer;
+
+        $stack32 = (long) $stack31;
+
+        $stack33 = staticinvoke <java.lang.Math: long min(long,long)>($stack32, remaining);
+
+        $stack44 = (int) $stack33;
+
+        $stack49 = virtualinvoke inStream.<java.io.InputStream: int read(byte[],int,int)>(buffer, 0, $stack44);
+
+        virtualinvoke outStream.<java.io.OutputStream: void write(byte[],int,int)>(buffer, 0, $stack49);
+
+        $stack34 = (long) $stack49;
+
+        remaining = remaining - $stack34;
+
+        goto label08;
+
+     label10:
+        if outStream == null goto label16;
+
+        virtualinvoke outStream.<java.io.OutputStream: void close()>();
+
+        goto label16;
+
+     label11:
+        $stack69 := @caughtexception;
+
+        if outStream == null goto label15;
+
+     label12:
+        virtualinvoke outStream.<java.io.OutputStream: void close()>();
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack68 := @caughtexception;
+
+        virtualinvoke $stack69.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack68);
+
+     label15:
+        throw $stack69;
+
+     label16:
+        if inStream == null goto label22;
+
+        virtualinvoke inStream.<java.io.InputStream: void close()>();
+
+        goto label22;
+
+     label17:
+        $stack66 := @caughtexception;
+
+        if inStream == null goto label21;
+
+     label18:
+        virtualinvoke inStream.<java.io.InputStream: void close()>();
+
+     label19:
+        goto label21;
+
+     label20:
+        $stack65 := @caughtexception;
+
+        virtualinvoke $stack66.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack65);
+
+     label21:
+        throw $stack66;
+
+     label22:
+        if fileIn == null goto label28;
+
+        virtualinvoke fileIn.<java.nio.channels.FileChannel: void close()>();
+
+        goto label28;
+
+     label23:
+        $stack63 := @caughtexception;
+
+        if fileIn == null goto label27;
+
+     label24:
+        virtualinvoke fileIn.<java.nio.channels.FileChannel: void close()>();
+
+     label25:
+        goto label27;
+
+     label26:
+        $stack62 := @caughtexception;
+
+        virtualinvoke $stack63.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack62);
+
+     label27:
+        throw $stack63;
+
+     label28:
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>(fileName);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void move(java.lang.String,java.lang.String)>(source#3, fileName);
+
+        return;
+
+        catch java.lang.IllegalStateException from label01 to label02 with label03;
+        catch java.lang.Throwable from label07 to label10 with label11;
+        catch java.lang.Throwable from label12 to label13 with label14;
+        catch java.lang.Throwable from label06 to label16 with label17;
+        catch java.lang.Throwable from label18 to label19 with label20;
+        catch java.lang.Throwable from label05 to label22 with label23;
+        catch java.lang.Throwable from label24 to label25 with label26;
+    }

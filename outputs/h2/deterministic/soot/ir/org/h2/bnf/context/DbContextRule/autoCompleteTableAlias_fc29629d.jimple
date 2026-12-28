@@ -1,0 +1,199 @@
+    private static java.lang.String autoCompleteTableAlias(org.h2.bnf.Sentence, boolean)
+    {
+        org.h2.bnf.context.DbTableOrView $stack16, table, $stack57;
+        boolean $stack14, $stack15, newAlias, $stack17, $stack20, $stack25, $stack26, $stack32, $stack45, $stack54, $stack64;
+        org.h2.bnf.Sentence sentence;
+        java.util.HashMap $stack59;
+        java.util.HashSet tables;
+        int $stack12, $stack19, $stack27, $stack38, $stack39, $stack44, $stack48, $stack49, i, $i0;
+        java.lang.String up, $stack13, $stack21, $stack24, tableName, $stack28, $stack29, $stack30, $stack46, $stack52, s, ch#4, best;
+        java.util.Iterator l9;
+        char ch;
+        java.lang.Object $stack23;
+
+        sentence := @parameter0: org.h2.bnf.Sentence;
+
+        newAlias := @parameter1: boolean;
+
+        s = virtualinvoke sentence.<org.h2.bnf.Sentence: java.lang.String getQuery()>();
+
+        up = virtualinvoke sentence.<org.h2.bnf.Sentence: java.lang.String getQueryUpper()>();
+
+        i = 0;
+
+     label01:
+        $stack12 = virtualinvoke up.<java.lang.String: int length()>();
+
+        if i >= $stack12 goto label03;
+
+        ch = virtualinvoke up.<java.lang.String: char charAt(int)>(i);
+
+        $i0 = (int) ch;
+
+        if $i0 == 95 goto label02;
+
+        $stack64 = staticinvoke <java.lang.Character: boolean isLetterOrDigit(char)>(ch);
+
+        if $stack64 != 0 goto label02;
+
+        goto label03;
+
+     label02:
+        i = i + 1;
+
+        goto label01;
+
+     label03:
+        if i != 0 goto label04;
+
+        return s;
+
+     label04:
+        ch#4 = virtualinvoke up.<java.lang.String: java.lang.String substring(int,int)>(0, i);
+
+        $stack13 = "SET";
+
+        $stack14 = virtualinvoke $stack13.<java.lang.String: boolean equals(java.lang.Object)>(ch#4);
+
+        if $stack14 != 0 goto label05;
+
+        $stack15 = staticinvoke <org.h2.util.ParserUtil: boolean isKeyword(java.lang.String,boolean)>(ch#4, 0);
+
+        if $stack15 == false goto label06;
+
+     label05:
+        return s;
+
+     label06:
+        if newAlias == false goto label07;
+
+        $stack57 = virtualinvoke sentence.<org.h2.bnf.Sentence: org.h2.bnf.context.DbTableOrView getLastTable()>();
+
+        virtualinvoke sentence.<org.h2.bnf.Sentence: void addAlias(java.lang.String,org.h2.bnf.context.DbTableOrView)>(ch#4, $stack57);
+
+     label07:
+        $stack59 = virtualinvoke sentence.<org.h2.bnf.Sentence: java.util.HashMap getAliases()>();
+
+        if $stack59 == null goto label08;
+
+        $stack54 = virtualinvoke $stack59.<java.util.HashMap: boolean containsKey(java.lang.Object)>(ch#4);
+
+        if $stack54 != 0 goto label09;
+
+     label08:
+        $stack16 = virtualinvoke sentence.<org.h2.bnf.Sentence: org.h2.bnf.context.DbTableOrView getLastTable()>();
+
+        if $stack16 != null goto label12;
+
+     label09:
+        if newAlias == false goto label10;
+
+        $stack49 = virtualinvoke s.<java.lang.String: int length()>();
+
+        $stack48 = virtualinvoke ch#4.<java.lang.String: int length()>();
+
+        if $stack49 != $stack48 goto label10;
+
+        return s;
+
+     label10:
+        $stack44 = virtualinvoke ch#4.<java.lang.String: int length()>();
+
+        $stack52 = virtualinvoke s.<java.lang.String: java.lang.String substring(int)>($stack44);
+
+        $stack45 = virtualinvoke $stack52.<java.lang.String: boolean isEmpty()>();
+
+        if $stack45 == false goto label11;
+
+        $stack46 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(ch#4) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.");
+
+        virtualinvoke sentence.<org.h2.bnf.Sentence: void add(java.lang.String,java.lang.String,int)>($stack46, ".", 0);
+
+     label11:
+        return $stack52;
+
+     label12:
+        tables = virtualinvoke sentence.<org.h2.bnf.Sentence: java.util.HashSet getTables()>();
+
+        if tables == null goto label20;
+
+        best = null;
+
+        l9 = virtualinvoke tables.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label13:
+        $stack17 = interfaceinvoke l9.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label18;
+
+        $stack23 = interfaceinvoke l9.<java.util.Iterator: java.lang.Object next()>();
+
+        table = (org.h2.bnf.context.DbTableOrView) $stack23;
+
+        $stack24 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: java.lang.String getName()>();
+
+        tableName = staticinvoke <org.h2.util.StringUtils: java.lang.String toUpperEnglish(java.lang.String)>($stack24);
+
+        $stack25 = virtualinvoke ch#4.<java.lang.String: boolean startsWith(java.lang.String)>(tableName);
+
+        if $stack25 == false goto label15;
+
+        if best == null goto label14;
+
+        $stack39 = virtualinvoke tableName.<java.lang.String: int length()>();
+
+        $stack38 = virtualinvoke best.<java.lang.String: int length()>();
+
+        if $stack39 <= $stack38 goto label15;
+
+     label14:
+        virtualinvoke sentence.<org.h2.bnf.Sentence: void setLastMatchedTable(org.h2.bnf.context.DbTableOrView)>(table);
+
+        best = tableName;
+
+        goto label17;
+
+     label15:
+        $stack26 = virtualinvoke s.<java.lang.String: boolean isEmpty()>();
+
+        if $stack26 != 0 goto label16;
+
+        $stack32 = virtualinvoke tableName.<java.lang.String: boolean startsWith(java.lang.String)>(ch#4);
+
+        if $stack32 == false goto label17;
+
+     label16:
+        $stack30 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(tableName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.");
+
+        $stack27 = virtualinvoke s.<java.lang.String: int length()>();
+
+        $stack28 = virtualinvoke tableName.<java.lang.String: java.lang.String substring(int)>($stack27);
+
+        $stack29 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack28) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.");
+
+        virtualinvoke sentence.<org.h2.bnf.Sentence: void add(java.lang.String,java.lang.String,int)>($stack30, $stack29, 0);
+
+     label17:
+        goto label13;
+
+     label18:
+        if best == null goto label20;
+
+        $stack19 = virtualinvoke best.<java.lang.String: int length()>();
+
+        s = virtualinvoke s.<java.lang.String: java.lang.String substring(int)>($stack19);
+
+        $stack20 = virtualinvoke s.<java.lang.String: boolean isEmpty()>();
+
+        if $stack20 == false goto label19;
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(ch#4) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.");
+
+        virtualinvoke sentence.<org.h2.bnf.Sentence: void add(java.lang.String,java.lang.String,int)>($stack21, ".", 0);
+
+     label19:
+        return s;
+
+     label20:
+        return s;
+    }

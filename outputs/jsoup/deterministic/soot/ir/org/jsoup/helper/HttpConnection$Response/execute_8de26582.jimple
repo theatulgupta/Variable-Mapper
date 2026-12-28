@@ -1,0 +1,486 @@
+    static org.jsoup.helper.HttpConnection$Response execute(org.jsoup.helper.HttpConnection$Request, org.jsoup.helper.HttpConnection$Response) throws java.io.IOException
+    {
+        java.util.zip.GZIPInputStream $stack63;
+        org.jsoup.parser.Parser $stack68;
+        org.jsoup.internal.ControllableInputStream $stack50, $stack47, $stack48;
+        java.util.regex.Matcher $stack76;
+        java.util.Map $stack109;
+        org.jsoup.helper.AuthenticationHandler$AuthShim $stack33, $stack104, $stack168;
+        org.jsoup.helper.HttpConnection$Request req;
+        java.lang.StringBuilder $stack152, $stack154, $stack155;
+        java.lang.Throwable $stack165;
+        org.jsoup.UnsupportedMimeTypeException $stack72;
+        long $stack139, $stack46;
+        org.jsoup.Progress $stack52, $stack49;
+        java.lang.String protocol, $stack74, $stack86, $stack89, $stack122, $stack156, header, $stack27, $stack28;
+        java.io.IOException $stack134, $stack170;
+        org.jsoup.helper.HttpConnection$Response prevRes, $stack114, res, $stack145;
+        java.util.zip.Inflater $stack55;
+        java.net.URL url, $stack73, $stack85, $stack98, $stack99, $stack126;
+        org.jsoup.HttpStatusException $stack83;
+        java.nio.ByteBuffer $stack30;
+        boolean $stack17, $stack18, hasBody, $stack22, $stack26, $stack42, $stack43, $stack64, $stack70, $stack77, $stack80, $stack92, $stack95, $stack100, $stack133, $stack135, $stack160, $stack162, $stack158, $stack81, redir#45, $stack78, isXml#49, $stack78#48_2, $stack158#1_4;
+        org.jsoup.Connection$Method $stack19, $stack37, $stack38, $stack96, $stack97, $stack153, $stack24, $stack148;
+        java.util.Collection $stack21, $stack118;
+        java.util.regex.Pattern $stack75;
+        java.util.zip.InflaterInputStream $stack54;
+        java.lang.String[] location;
+        org.jsoup.helper.RequestExecutor $stack142;
+        int $stack51, $stack84, $stack87, $stack23, redir, isXml, $stack25, $stack29, $stack44, $stack45;
+        java.util.concurrent.locks.ReentrantLock $stack16, $stack102, $stack166, $stack31;
+        java.net.MalformedURLException $stack164;
+        org.jsoup.helper.RequestAuthenticator $stack103, $stack167, $stack32;
+        java.lang.Object $stack20, $stack132;
+        java.io.InputStream header#66;
+
+        req := @parameter0: org.jsoup.helper.HttpConnection$Request;
+
+        prevRes := @parameter1: org.jsoup.helper.HttpConnection$Response;
+
+        $stack16 = staticinvoke <org.jsoup.helper.HttpConnection$Request: java.util.concurrent.locks.ReentrantLock access$400(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        $stack17 = virtualinvoke $stack16.<java.util.concurrent.locks.ReentrantLock: boolean tryLock()>();
+
+        staticinvoke <org.jsoup.helper.Validate: void isTrue(boolean,java.lang.String)>($stack17, "Multiple threads were detected trying to execute the same request concurrently. Make sure to use Connection#newRequest() and do not share an executing request between threads.");
+
+        staticinvoke <org.jsoup.helper.Validate: void notNullParam(java.lang.Object,java.lang.String)>(req, "req");
+
+        url = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.URL url()>();
+
+        staticinvoke <org.jsoup.helper.Validate: void notNull(java.lang.Object,java.lang.String)>(url, "URL must be specified to connect");
+
+        protocol = virtualinvoke url.<java.net.URL: java.lang.String getProtocol()>();
+
+        $stack18 = virtualinvoke protocol.<java.lang.String: boolean equals(java.lang.Object)>("http");
+
+        if $stack18 != 0 goto label01;
+
+        $stack160 = virtualinvoke protocol.<java.lang.String: boolean equals(java.lang.Object)>("https");
+
+        if $stack160 != 0 goto label01;
+
+        $stack164 = new java.net.MalformedURLException;
+
+        specialinvoke $stack164.<java.net.MalformedURLException: void <init>(java.lang.String)>("Only http & https protocols supported");
+
+        throw $stack164;
+
+     label01:
+        $stack19 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        $stack162 = virtualinvoke $stack19.<org.jsoup.Connection$Method: boolean hasBody()>();
+
+        $stack20 = staticinvoke <org.jsoup.helper.HttpConnection$Request: java.lang.Object access$500(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        if $stack20 == null goto label02;
+
+        $stack158#1_4 = 1;
+
+        $stack158 = 1;
+
+        goto label03;
+
+     label02:
+        $stack158#1_4 = 0;
+
+        $stack158 = 0;
+
+     label03:
+        hasBody = $stack158#1_4;
+
+        if $stack162 != 0 goto label04;
+
+        $stack152 = new java.lang.StringBuilder;
+
+        specialinvoke $stack152.<java.lang.StringBuilder: void <init>()>();
+
+        $stack154 = virtualinvoke $stack152.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Cannot set a request body for HTTP method ");
+
+        $stack153 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        $stack155 = virtualinvoke $stack154.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($stack153);
+
+        $stack156 = virtualinvoke $stack155.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <org.jsoup.helper.Validate: void isFalse(boolean,java.lang.String)>($stack158, $stack156);
+
+     label04:
+        $stack21 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.util.Collection data()>();
+
+        $stack22 = interfaceinvoke $stack21.<java.util.Collection: boolean isEmpty()>();
+
+        if $stack22 != 0 goto label06;
+
+        if $stack162 == false goto label05;
+
+        if hasBody == false goto label06;
+
+     label05:
+        staticinvoke <org.jsoup.helper.HttpConnection$Response: void serialiseRequestUrl(org.jsoup.Connection$Request)>(req);
+
+        goto label07;
+
+     label06:
+        if $stack162 == false goto label07;
+
+        staticinvoke <org.jsoup.helper.HttpConnection$Response: void setOutputContentType(org.jsoup.helper.HttpConnection$Request)>(req);
+
+     label07:
+        $stack139 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack142 = staticinvoke <org.jsoup.helper.RequestDispatch: org.jsoup.helper.RequestExecutor get(org.jsoup.helper.HttpConnection$Request,org.jsoup.helper.HttpConnection$Response)>(req, prevRes);
+
+        res = null;
+
+     label08:
+        $stack145 = virtualinvoke $stack142.<org.jsoup.helper.RequestExecutor: org.jsoup.helper.HttpConnection$Response execute()>();
+
+        res = $stack145;
+
+        $stack23 = $stack145.<org.jsoup.helper.HttpConnection$Response: int statusCode>;
+
+        $stack24 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        $stack148 = staticinvoke <org.jsoup.helper.HttpConnection$Response: org.jsoup.Connection$Method redirectMethod(int,org.jsoup.Connection$Method)>($stack23, $stack24);
+
+        if $stack148 == null goto label16;
+
+        $stack92 = virtualinvoke $stack145.<org.jsoup.helper.HttpConnection$Response: boolean hasHeader(java.lang.String)>("Location");
+
+        if $stack92 == false goto label16;
+
+        $stack95 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: boolean followRedirects()>();
+
+        if $stack95 == false goto label16;
+
+        $stack96 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        if $stack148 != $stack96 goto label10;
+
+        $stack132 = staticinvoke <org.jsoup.helper.HttpConnection$Request: java.lang.Object access$500(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        $stack133 = $stack132 instanceof java.io.InputStream;
+
+        if $stack133 != 0 goto label09;
+
+        $stack135 = staticinvoke <org.jsoup.helper.HttpConnection: boolean access$600(org.jsoup.Connection$Request)>(req);
+
+        if $stack135 == false goto label10;
+
+     label09:
+        $stack134 = new java.io.IOException;
+
+        specialinvoke $stack134.<java.io.IOException: void <init>(java.lang.String)>("Cannot follow redirect with a streamed request body; disable followRedirects and resend with a fresh stream");
+
+        throw $stack134;
+
+     label10:
+        $stack97 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        if $stack148 == $stack97 goto label12;
+
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Base method(org.jsoup.Connection$Method)>($stack148);
+
+        $stack118 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.util.Collection data()>();
+
+        interfaceinvoke $stack118.<java.util.Collection: void clear()>();
+
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Request requestBody(java.lang.String)>(null);
+
+        location = <org.jsoup.helper.HttpConnection$Response: java.lang.String[] REDIRECT_CONTENT_HEADERS>;
+
+        redir = lengthof location;
+
+        isXml = 0;
+
+     label11:
+        if isXml >= redir goto label12;
+
+        header = location[isXml];
+
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Base removeHeader(java.lang.String)>(header);
+
+        isXml = isXml + 1;
+
+        goto label11;
+
+     label12:
+        $stack122 = virtualinvoke $stack145.<org.jsoup.helper.HttpConnection$Response: java.lang.String header(java.lang.String)>("Location");
+
+        staticinvoke <org.jsoup.helper.Validate: void notNull(java.lang.Object)>($stack122);
+
+        $stack98 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.URL url()>();
+
+        $stack126 = staticinvoke <org.jsoup.internal.StringUtil: java.net.URL resolve(java.net.URL,java.lang.String)>($stack98, $stack122);
+
+        $stack99 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.URL url()>();
+
+        $stack100 = staticinvoke <org.jsoup.helper.HttpConnection$Response: boolean sameOrigin(java.net.URL,java.net.URL)>($stack99, $stack126);
+
+        if $stack100 != 0 goto label13;
+
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Base removeHeader(java.lang.String)>("Authorization");
+
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Base removeHeader(java.lang.String)>("Cookie");
+
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Base removeHeader(java.lang.String)>("Cookie2");
+
+        $stack109 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.util.Map cookies()>();
+
+        interfaceinvoke $stack109.<java.util.Map: void clear()>();
+
+     label13:
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Base url(java.net.URL)>($stack126);
+
+        $stack114 = staticinvoke <org.jsoup.helper.HttpConnection$Response: org.jsoup.helper.HttpConnection$Response execute(org.jsoup.helper.HttpConnection$Request,org.jsoup.helper.HttpConnection$Response)>(req, $stack145);
+
+     label14:
+        $stack102 = staticinvoke <org.jsoup.helper.HttpConnection$Request: java.util.concurrent.locks.ReentrantLock access$400(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        virtualinvoke $stack102.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        $stack103 = req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.helper.RequestAuthenticator authenticator>;
+
+        if $stack103 == null goto label15;
+
+        $stack104 = <org.jsoup.helper.AuthenticationHandler: org.jsoup.helper.AuthenticationHandler$AuthShim handler>;
+
+        interfaceinvoke $stack104.<org.jsoup.helper.AuthenticationHandler$AuthShim: void remove()>();
+
+     label15:
+        return $stack114;
+
+     label16:
+        $stack25 = $stack145.<org.jsoup.helper.HttpConnection$Response: int statusCode>;
+
+        if $stack25 < 200 goto label17;
+
+        $stack87 = $stack145.<org.jsoup.helper.HttpConnection$Response: int statusCode>;
+
+        if $stack87 < 400 goto label18;
+
+     label17:
+        $stack26 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: boolean ignoreHttpErrors()>();
+
+        if $stack26 != 0 goto label18;
+
+        $stack83 = new org.jsoup.HttpStatusException;
+
+        $stack84 = $stack145.<org.jsoup.helper.HttpConnection$Response: int statusCode>;
+
+        $stack85 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.URL url()>();
+
+        $stack86 = virtualinvoke $stack85.<java.net.URL: java.lang.String toString()>();
+
+        specialinvoke $stack83.<org.jsoup.HttpStatusException: void <init>(java.lang.String,int,java.lang.String)>("HTTP error fetching URL", $stack84, $stack86);
+
+        throw $stack83;
+
+     label18:
+        $stack89 = virtualinvoke $stack145.<org.jsoup.helper.HttpConnection$Response: java.lang.String contentType()>();
+
+        if $stack89 == null goto label19;
+
+        $stack80 = virtualinvoke $stack89.<java.lang.String: boolean regionMatches(boolean,int,java.lang.String,int,int)>(1, 0, "text/", 0, 5);
+
+        if $stack80 == false goto label19;
+
+        $stack81 = 1;
+
+        goto label20;
+
+     label19:
+        $stack81 = 0;
+
+     label20:
+        redir#45 = $stack81;
+
+        if $stack89 == null goto label21;
+
+        $stack75 = <org.jsoup.helper.HttpConnection$Response: java.util.regex.Pattern xmlContentTypeRxp>;
+
+        $stack76 = virtualinvoke $stack75.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>($stack89);
+
+        $stack77 = virtualinvoke $stack76.<java.util.regex.Matcher: boolean matches()>();
+
+        if $stack77 == false goto label21;
+
+        $stack78#48_2 = 1;
+
+        $stack78 = 1;
+
+        goto label22;
+
+     label21:
+        $stack78#48_2 = 0;
+
+        $stack78 = 0;
+
+     label22:
+        isXml#49 = $stack78;
+
+        if $stack89 == null goto label23;
+
+        $stack70 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: boolean ignoreContentType()>();
+
+        if $stack70 != 0 goto label23;
+
+        if redir#45 != 0 goto label23;
+
+        if $stack78#48_2 != 0 goto label23;
+
+        $stack72 = new org.jsoup.UnsupportedMimeTypeException;
+
+        $stack73 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: java.net.URL url()>();
+
+        $stack74 = virtualinvoke $stack73.<java.net.URL: java.lang.String toString()>();
+
+        specialinvoke $stack72.<org.jsoup.UnsupportedMimeTypeException: void <init>(java.lang.String,java.lang.String,java.lang.String)>("Unhandled content type. Must be a text or XML media type", $stack89, $stack74);
+
+        throw $stack72;
+
+     label23:
+        if isXml#49 == false goto label24;
+
+        $stack64 = staticinvoke <org.jsoup.helper.HttpConnection$Request: boolean access$700(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        if $stack64 != 0 goto label24;
+
+        $stack68 = staticinvoke <org.jsoup.parser.Parser: org.jsoup.parser.Parser xmlParser()>();
+
+        virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.helper.HttpConnection$Request parser(org.jsoup.parser.Parser)>($stack68);
+
+     label24:
+        $stack27 = $stack145.<org.jsoup.helper.HttpConnection$Response: java.lang.String contentType>;
+
+        $stack28 = staticinvoke <org.jsoup.helper.DataUtil: java.lang.String getCharsetFromContentType(java.lang.String)>($stack27);
+
+        $stack145.<org.jsoup.helper.HttpConnection$Response: java.lang.String charset> = $stack28;
+
+        $stack29 = $stack145.<org.jsoup.helper.HttpConnection$Response: int contentLength>;
+
+        if $stack29 == false goto label28;
+
+        $stack38 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.Connection$Method method()>();
+
+        $stack37 = <org.jsoup.Connection$Method: org.jsoup.Connection$Method HEAD>;
+
+        if $stack38 == $stack37 goto label28;
+
+        header#66 = virtualinvoke $stack142.<org.jsoup.helper.RequestExecutor: java.io.InputStream responseBody()>();
+
+        $stack42 = virtualinvoke $stack145.<org.jsoup.helper.HttpConnection$Response: boolean hasHeaderWithValue(java.lang.String,java.lang.String)>("Content-Encoding", "gzip");
+
+        if $stack42 == false goto label25;
+
+        $stack63 = new java.util.zip.GZIPInputStream;
+
+        specialinvoke $stack63.<java.util.zip.GZIPInputStream: void <init>(java.io.InputStream)>(header#66);
+
+        header#66 = $stack63;
+
+        goto label26;
+
+     label25:
+        $stack43 = virtualinvoke $stack145.<org.jsoup.helper.HttpConnection$Response: boolean hasHeaderWithValue(java.lang.String,java.lang.String)>("Content-Encoding", "deflate");
+
+        if $stack43 == false goto label26;
+
+        $stack54 = new java.util.zip.InflaterInputStream;
+
+        $stack55 = new java.util.zip.Inflater;
+
+        specialinvoke $stack55.<java.util.zip.Inflater: void <init>(boolean)>(1);
+
+        specialinvoke $stack54.<java.util.zip.InflaterInputStream: void <init>(java.io.InputStream,java.util.zip.Inflater)>(header#66, $stack55);
+
+        header#66 = $stack54;
+
+     label26:
+        $stack44 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: int maxBodySize()>();
+
+        $stack47 = staticinvoke <org.jsoup.internal.ControllableInputStream: org.jsoup.internal.ControllableInputStream wrap(java.io.InputStream,int,int)>(header#66, 8192, $stack44);
+
+        $stack45 = virtualinvoke req.<org.jsoup.helper.HttpConnection$Request: int timeout()>();
+
+        $stack46 = (long) $stack45;
+
+        $stack48 = virtualinvoke $stack47.<org.jsoup.internal.ControllableInputStream: org.jsoup.internal.ControllableInputStream timeout(long,long)>($stack139, $stack46);
+
+        $stack145.<org.jsoup.helper.HttpConnection$Response: org.jsoup.internal.ControllableInputStream bodyStream> = $stack48;
+
+        $stack49 = staticinvoke <org.jsoup.helper.HttpConnection$Request: org.jsoup.Progress access$100(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        if $stack49 == null goto label27;
+
+        $stack50 = $stack145.<org.jsoup.helper.HttpConnection$Response: org.jsoup.internal.ControllableInputStream bodyStream>;
+
+        $stack51 = $stack145.<org.jsoup.helper.HttpConnection$Response: int contentLength>;
+
+        $stack52 = staticinvoke <org.jsoup.helper.HttpConnection$Request: org.jsoup.Progress access$100(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        virtualinvoke $stack50.<org.jsoup.internal.ControllableInputStream: org.jsoup.internal.ControllableInputStream onProgress(int,org.jsoup.Progress,java.lang.Object)>($stack51, $stack52, $stack145);
+
+     label27:
+        goto label29;
+
+     label28:
+        $stack30 = staticinvoke <org.jsoup.helper.DataUtil: java.nio.ByteBuffer emptyByteBuffer()>();
+
+        $stack145.<org.jsoup.helper.HttpConnection$Response: java.nio.ByteBuffer byteData> = $stack30;
+
+     label29:
+        $stack31 = staticinvoke <org.jsoup.helper.HttpConnection$Request: java.util.concurrent.locks.ReentrantLock access$400(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        virtualinvoke $stack31.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        $stack32 = req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.helper.RequestAuthenticator authenticator>;
+
+        if $stack32 == null goto label35;
+
+        $stack33 = <org.jsoup.helper.AuthenticationHandler: org.jsoup.helper.AuthenticationHandler$AuthShim handler>;
+
+        interfaceinvoke $stack33.<org.jsoup.helper.AuthenticationHandler$AuthShim: void remove()>();
+
+        goto label35;
+
+     label30:
+        $stack170 := @caughtexception;
+
+        if res == null goto label31;
+
+        specialinvoke res.<org.jsoup.helper.HttpConnection$Response: void safeClose()>();
+
+     label31:
+        throw $stack170;
+
+     label32:
+        $stack165 := @caughtexception;
+
+     label33:
+        $stack166 = staticinvoke <org.jsoup.helper.HttpConnection$Request: java.util.concurrent.locks.ReentrantLock access$400(org.jsoup.helper.HttpConnection$Request)>(req);
+
+        virtualinvoke $stack166.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        $stack167 = req.<org.jsoup.helper.HttpConnection$Request: org.jsoup.helper.RequestAuthenticator authenticator>;
+
+        if $stack167 == null goto label34;
+
+        $stack168 = <org.jsoup.helper.AuthenticationHandler: org.jsoup.helper.AuthenticationHandler$AuthShim handler>;
+
+        interfaceinvoke $stack168.<org.jsoup.helper.AuthenticationHandler$AuthShim: void remove()>();
+
+     label34:
+        throw $stack165;
+
+     label35:
+        $stack145.<org.jsoup.helper.HttpConnection$Response: boolean executed> = 1;
+
+        return $stack145;
+
+        catch java.io.IOException from label08 to label14 with label30;
+        catch java.io.IOException from label16 to label29 with label30;
+        catch java.lang.Throwable from label08 to label14 with label32;
+        catch java.lang.Throwable from label16 to label29 with label32;
+        catch java.lang.Throwable from label30 to label33 with label32;
+    }

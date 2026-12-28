@@ -1,0 +1,120 @@
+    private com.graphhopper.util.PathMerger createPathMerger(com.graphhopper.GHRequest, com.graphhopper.routing.weighting.Weighting, com.graphhopper.storage.Graph)
+    {
+        byte $stack40;
+        boolean $stack13, enableInstructions, $stack16, calcPoints, $stack31, $stack41, $stack34;
+        com.graphhopper.util.details.PathDetailsBuilderFactory $stack27;
+        com.graphhopper.routing.RouterConfig $stack12, $stack15, $stack19, $stack30;
+        com.graphhopper.util.PMap $stack14, $stack17, $stack18, $stack21;
+        java.util.List $stack28, $stack35, $stack33;
+        com.graphhopper.util.RamerDouglasPeucker $stack23, peucker, $u0;
+        java.lang.Double $stack37;
+        com.graphhopper.routing.Router this;
+        int $i0;
+        com.graphhopper.storage.Graph graph;
+        double wayPointMaxDistance, $stack20, elevationWayPointMaxDistance, $stack38;
+        com.graphhopper.util.PathMerger $stack25, $stack26, $stack29, $stack32, $stack42, $u1;
+        com.graphhopper.GHRequest request;
+        com.graphhopper.routing.weighting.Weighting weighting;
+        java.lang.Object $stack36;
+
+        this := @this: com.graphhopper.routing.Router;
+
+        request := @parameter0: com.graphhopper.GHRequest;
+
+        weighting := @parameter1: com.graphhopper.routing.weighting.Weighting;
+
+        graph := @parameter2: com.graphhopper.storage.Graph;
+
+        $stack14 = virtualinvoke request.<com.graphhopper.GHRequest: com.graphhopper.util.PMap getHints()>();
+
+        $stack12 = this.<com.graphhopper.routing.Router: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack13 = virtualinvoke $stack12.<com.graphhopper.routing.RouterConfig: boolean isInstructionsEnabled()>();
+
+        enableInstructions = virtualinvoke $stack14.<com.graphhopper.util.PMap: boolean getBool(java.lang.String,boolean)>("instructions", $stack13);
+
+        $stack17 = virtualinvoke request.<com.graphhopper.GHRequest: com.graphhopper.util.PMap getHints()>();
+
+        $stack15 = this.<com.graphhopper.routing.Router: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack16 = virtualinvoke $stack15.<com.graphhopper.routing.RouterConfig: boolean isCalcPoints()>();
+
+        calcPoints = virtualinvoke $stack17.<com.graphhopper.util.PMap: boolean getBool(java.lang.String,boolean)>("calc_points", $stack16);
+
+        $stack18 = virtualinvoke request.<com.graphhopper.GHRequest: com.graphhopper.util.PMap getHints()>();
+
+        wayPointMaxDistance = virtualinvoke $stack18.<com.graphhopper.util.PMap: double getDouble(java.lang.String,double)>("way_point_max_distance", 0.5);
+
+        $stack21 = virtualinvoke request.<com.graphhopper.GHRequest: com.graphhopper.util.PMap getHints()>();
+
+        $stack19 = this.<com.graphhopper.routing.Router: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack20 = virtualinvoke $stack19.<com.graphhopper.routing.RouterConfig: double getElevationWayPointMaxDistance()>();
+
+        elevationWayPointMaxDistance = virtualinvoke $stack21.<com.graphhopper.util.PMap: double getDouble(java.lang.String,double)>("elevation_way_point_max_distance", $stack20);
+
+        $u0 = new com.graphhopper.util.RamerDouglasPeucker;
+
+        specialinvoke $u0.<com.graphhopper.util.RamerDouglasPeucker: void <init>()>();
+
+        $stack23 = virtualinvoke $u0.<com.graphhopper.util.RamerDouglasPeucker: com.graphhopper.util.RamerDouglasPeucker setMaxDistance(double)>(wayPointMaxDistance);
+
+        peucker = virtualinvoke $stack23.<com.graphhopper.util.RamerDouglasPeucker: com.graphhopper.util.RamerDouglasPeucker setElevationMaxDistance(double)>(elevationWayPointMaxDistance);
+
+        $u1 = new com.graphhopper.util.PathMerger;
+
+        specialinvoke $u1.<com.graphhopper.util.PathMerger: void <init>(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting)>(graph, weighting);
+
+        $stack25 = virtualinvoke $u1.<com.graphhopper.util.PathMerger: com.graphhopper.util.PathMerger setCalcPoints(boolean)>(calcPoints);
+
+        $stack26 = virtualinvoke $stack25.<com.graphhopper.util.PathMerger: com.graphhopper.util.PathMerger setRamerDouglasPeucker(com.graphhopper.util.RamerDouglasPeucker)>(peucker);
+
+        $stack29 = virtualinvoke $stack26.<com.graphhopper.util.PathMerger: com.graphhopper.util.PathMerger setEnableInstructions(boolean)>(enableInstructions);
+
+        $stack27 = this.<com.graphhopper.routing.Router: com.graphhopper.util.details.PathDetailsBuilderFactory pathDetailsBuilderFactory>;
+
+        $stack28 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPathDetails()>();
+
+        $stack32 = virtualinvoke $stack29.<com.graphhopper.util.PathMerger: com.graphhopper.util.PathMerger setPathDetailsBuilders(com.graphhopper.util.details.PathDetailsBuilderFactory,java.util.List)>($stack27, $stack28);
+
+        $stack30 = this.<com.graphhopper.routing.Router: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack31 = virtualinvoke $stack30.<com.graphhopper.routing.RouterConfig: boolean isSimplifyResponse()>();
+
+        if $stack31 == false goto label1;
+
+        $stack40 = wayPointMaxDistance cmpl 0.0;
+
+        $i0 = (int) $stack40;
+
+        if $i0 <= 0 goto label1;
+
+        $stack41 = 1;
+
+        goto label2;
+
+     label1:
+        $stack41 = 0;
+
+     label2:
+        $stack42 = virtualinvoke $stack32.<com.graphhopper.util.PathMerger: com.graphhopper.util.PathMerger setSimplifyResponse(boolean)>($stack41);
+
+        $stack33 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getHeadings()>();
+
+        $stack34 = interfaceinvoke $stack33.<java.util.List: boolean isEmpty()>();
+
+        if $stack34 != 0 goto label3;
+
+        $stack35 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getHeadings()>();
+
+        $stack36 = interfaceinvoke $stack35.<java.util.List: java.lang.Object get(int)>(0);
+
+        $stack37 = (java.lang.Double) $stack36;
+
+        $stack38 = virtualinvoke $stack37.<java.lang.Double: double doubleValue()>();
+
+        virtualinvoke $stack42.<com.graphhopper.util.PathMerger: void setFavoredHeading(double)>($stack38);
+
+     label3:
+        return $stack42;
+    }

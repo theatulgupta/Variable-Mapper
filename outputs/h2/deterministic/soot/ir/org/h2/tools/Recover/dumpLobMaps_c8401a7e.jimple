@@ -1,0 +1,207 @@
+    void dumpLobMaps(java.io.PrintWriter, org.h2.mvstore.MVStore)
+    {
+        byte[] $stack35, streamStoreId_1, streamStoreId_2, block;
+        java.lang.Long $stack46, e#8;
+        org.h2.mvstore.MVMap lobData, lobMap;
+        boolean $stack19, $stack20, $stack24, $stack30, $stack32, hasErrors;
+        java.io.PrintWriter writer;
+        java.util.Set $stack23;
+        org.h2.mvstore.db.LobStorageMap$BlobMeta value, lobId#9;
+        java.util.List $stack29, $stack31;
+        org.h2.mvstore.StreamStore $stack22;
+        long $stack25, $stack27, lobId;
+        org.h2.mvstore.MVStore mv;
+        int $stack36, $stack48, $stack52, seq;
+        java.lang.String $stack26, $stack28, $stack37, $stack41, $stack42, $stack55, $stack56;
+        java.util.Map$Entry e;
+        java.util.Iterator l8;
+        java.io.IOException $stack59;
+        org.h2.tools.Recover this;
+        org.h2.mvstore.tx.TransactionStore $stack21;
+        java.lang.Object $stack33, $stack34, $stack39, $stack40, $stack44, $stack45, $stack47;
+        java.io.InputStream in;
+
+        this := @this: org.h2.tools.Recover;
+
+        writer := @parameter0: java.io.PrintWriter;
+
+        mv := @parameter1: org.h2.mvstore.MVStore;
+
+        $stack19 = virtualinvoke mv.<org.h2.mvstore.MVStore: boolean hasMap(java.lang.String)>("lobData");
+
+        this.<org.h2.tools.Recover: boolean lobMaps> = $stack19;
+
+        $stack20 = this.<org.h2.tools.Recover: boolean lobMaps>;
+
+        if $stack20 != 0 goto label01;
+
+        return;
+
+     label01:
+        $stack21 = new org.h2.mvstore.tx.TransactionStore;
+
+        specialinvoke $stack21.<org.h2.mvstore.tx.TransactionStore: void <init>(org.h2.mvstore.MVStore)>(mv);
+
+        lobData = staticinvoke <org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap openLobDataMap(org.h2.mvstore.tx.TransactionStore)>($stack21);
+
+        $stack22 = new org.h2.mvstore.StreamStore;
+
+        specialinvoke $stack22.<org.h2.mvstore.StreamStore: void <init>(java.util.Map)>(lobData);
+
+        lobMap = staticinvoke <org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap openLobMap(org.h2.mvstore.tx.TransactionStore)>($stack21);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("-- LOB");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("CREATE TABLE IF NOT EXISTS INFORMATION_SCHEMA.LOB_BLOCKS(LOB_ID BIGINT, SEQ INT, DATA VARBINARY, PRIMARY KEY(LOB_ID, SEQ));");
+
+        hasErrors = 0;
+
+        $stack23 = virtualinvoke lobMap.<org.h2.mvstore.MVMap: java.util.Set entrySet()>();
+
+        l8 = interfaceinvoke $stack23.<java.util.Set: java.util.Iterator iterator()>();
+
+     label02:
+        $stack24 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label10;
+
+        $stack44 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        e = (java.util.Map$Entry) $stack44;
+
+        $stack45 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack46 = (java.lang.Long) $stack45;
+
+        lobId = virtualinvoke $stack46.<java.lang.Long: long longValue()>();
+
+        $stack47 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        value = (org.h2.mvstore.db.LobStorageMap$BlobMeta) $stack47;
+
+        streamStoreId_2 = value.<org.h2.mvstore.db.LobStorageMap$BlobMeta: byte[] streamStoreId>;
+
+        in = virtualinvoke $stack22.<org.h2.mvstore.StreamStore: java.io.InputStream get(byte[])>(streamStoreId_2);
+
+        block = newarray (byte)[8192];
+
+     label03:
+        seq = 0;
+
+     label04:
+        $stack48 = lengthof block;
+
+        $stack52 = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.InputStream,byte[],int)>(in, block, $stack48);
+
+        if $stack52 <= 0 goto label05;
+
+        $stack55 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,int)>(lobId, seq) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("INSERT INTO INFORMATION_SCHEMA.LOB_BLOCKS VALUES(\u0001, \u0001, X\'");
+
+        virtualinvoke writer.<java.io.PrintWriter: void print(java.lang.String)>($stack55);
+
+        $stack56 = staticinvoke <org.h2.util.StringUtils: java.lang.String convertBytesToHex(byte[],int)>(block, $stack52);
+
+        virtualinvoke writer.<java.io.PrintWriter: void print(java.lang.String)>($stack56);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("\');");
+
+     label05:
+        if $stack52 == 8192 goto label06;
+
+        goto label07;
+
+     label06:
+        seq = seq + 1;
+
+        goto label04;
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack59 := @caughtexception;
+
+        virtualinvoke this.<org.h2.tools.Recover: void writeError(java.io.PrintWriter,java.lang.Throwable)>(writer, $stack59);
+
+        hasErrors = 1;
+
+     label09:
+        goto label02;
+
+     label10:
+        $stack25 = virtualinvoke lobMap.<org.h2.mvstore.MVMap: long sizeAsLong()>();
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>($stack25) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("-- lobMap.size: \u0001");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack26);
+
+        $stack27 = virtualinvoke lobData.<org.h2.mvstore.MVMap: long sizeAsLong()>();
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>($stack27) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("-- lobData.size: \u0001");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack28);
+
+        if hasErrors == false goto label14;
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("-- lobMap");
+
+        $stack29 = virtualinvoke lobMap.<org.h2.mvstore.MVMap: java.util.List keyList()>();
+
+        l8 = interfaceinvoke $stack29.<java.util.List: java.util.Iterator iterator()>();
+
+     label11:
+        $stack30 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack30 == false goto label12;
+
+        $stack39 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        e#8 = (java.lang.Long) $stack39;
+
+        $stack40 = virtualinvoke lobMap.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>(e#8);
+
+        lobId#9 = (org.h2.mvstore.db.LobStorageMap$BlobMeta) $stack40;
+
+        streamStoreId_1 = lobId#9.<org.h2.mvstore.db.LobStorageMap$BlobMeta: byte[] streamStoreId>;
+
+        $stack41 = staticinvoke <org.h2.mvstore.StreamStore: java.lang.String toString(byte[])>(streamStoreId_1);
+
+        $stack42 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.Long,java.lang.String)>(e#8, $stack41) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("--     \u0001 \u0001");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack42);
+
+        goto label11;
+
+     label12:
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("-- lobData");
+
+        $stack31 = virtualinvoke lobData.<org.h2.mvstore.MVMap: java.util.List keyList()>();
+
+        l8 = interfaceinvoke $stack31.<java.util.List: java.util.Iterator iterator()>();
+
+     label13:
+        $stack32 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack32 == false goto label14;
+
+        $stack33 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        e#8 = (java.lang.Long) $stack33;
+
+        $stack34 = virtualinvoke lobData.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>(e#8);
+
+        $stack35 = (byte[]) $stack34;
+
+        $stack36 = lengthof $stack35;
+
+        $stack37 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.Long,int)>(e#8, $stack36) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("--     \u0001 len \u0001");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack37);
+
+        goto label13;
+
+     label14:
+        return;
+
+        catch java.io.IOException from label03 to label07 with label08;
+    }

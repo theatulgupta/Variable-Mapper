@@ -1,0 +1,99 @@
+    public int removeAllRecursive(long)
+    {
+        long version, pagePos;
+        java.lang.AssertionError $u0;
+        org.h2.mvstore.MVStore $stack23;
+        org.h2.mvstore.MVMap $stack11, $stack16, $stack21, $stack22;
+        int size, $stack18, $stack28, unsavedMemory, i, $i0;
+        org.h2.mvstore.Page$NonLeaf this;
+        org.h2.mvstore.Page$PageReference ref;
+        boolean $stack10, $stack14, $stack15, $stack24, $stack25;
+        org.h2.mvstore.Page$PageReference[] $stack13;
+        org.h2.mvstore.Page page, $stack17;
+
+        this := @this: org.h2.mvstore.Page$NonLeaf;
+
+        version := @parameter0: long;
+
+        unsavedMemory = virtualinvoke this.<org.h2.mvstore.Page$NonLeaf: int removePage(long)>(version);
+
+        $stack10 = virtualinvoke this.<org.h2.mvstore.Page$NonLeaf: boolean isPersistent()>();
+
+        if $stack10 == false goto label6;
+
+        i = 0;
+
+        $stack11 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>;
+
+        size = virtualinvoke $stack11.<org.h2.mvstore.MVMap: int getChildPageCount(org.h2.mvstore.Page)>(this);
+
+     label1:
+        if i >= size goto label6;
+
+        $stack13 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.Page$PageReference[] children>;
+
+        ref = $stack13[i];
+
+        page = virtualinvoke ref.<org.h2.mvstore.Page$PageReference: org.h2.mvstore.Page getPage()>();
+
+        if page == null goto label2;
+
+        $stack28 = virtualinvoke page.<org.h2.mvstore.Page: int removeAllRecursive(long)>(version);
+
+        unsavedMemory = unsavedMemory + $stack28;
+
+        goto label5;
+
+     label2:
+        pagePos = virtualinvoke ref.<org.h2.mvstore.Page$PageReference: long getPos()>();
+
+        $stack14 = <org.h2.mvstore.Page$NonLeaf: boolean $assertionsDisabled>;
+
+        if $stack14 != 0 goto label3;
+
+        $stack25 = staticinvoke <org.h2.mvstore.DataUtils: boolean isPageSaved(long)>(pagePos);
+
+        if $stack25 != 0 goto label3;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label3:
+        $stack15 = staticinvoke <org.h2.mvstore.DataUtils: boolean isLeafPosition(long)>(pagePos);
+
+        if $stack15 == false goto label4;
+
+        $stack21 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>;
+
+        $stack23 = $stack21.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore store>;
+
+        $stack22 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>;
+
+        $stack24 = virtualinvoke $stack22.<org.h2.mvstore.MVMap: boolean isSingleWriter()>();
+
+        $i0 = (int) -1;
+
+        virtualinvoke $stack23.<org.h2.mvstore.MVStore: void accountForRemovedPage(long,long,boolean,int)>(pagePos, version, $stack24, $i0);
+
+        goto label5;
+
+     label4:
+        $stack16 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.MVMap map>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.mvstore.MVMap: org.h2.mvstore.Page readPage(long)>(pagePos);
+
+        $stack18 = virtualinvoke $stack17.<org.h2.mvstore.Page: int removeAllRecursive(long)>(version);
+
+        unsavedMemory = unsavedMemory + $stack18;
+
+     label5:
+        i = i + 1;
+
+        goto label1;
+
+     label6:
+        return unsavedMemory;
+    }

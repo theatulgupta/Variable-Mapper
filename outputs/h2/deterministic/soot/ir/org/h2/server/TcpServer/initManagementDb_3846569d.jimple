@@ -1,0 +1,105 @@
+    private void initManagementDb() throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack46, $stack47;
+        byte[] $stack25;
+        java.lang.Integer $stack21;
+        int $stack8, $stack19;
+        org.h2.jdbc.JdbcConnection $stack7;
+        java.lang.String $stack5, $stack9, $stack10, $stack11, $stack13, $stack14, $stack26;
+        boolean $stack6;
+        org.h2.server.TcpServer this;
+        java.util.concurrent.ConcurrentHashMap $stack20;
+        java.sql.PreparedStatement $stack17, $stack18;
+        java.sql.Statement $stack35;
+        java.lang.Class $stack12;
+
+        this := @this: org.h2.server.TcpServer;
+
+        $stack5 = this.<org.h2.server.TcpServer: java.lang.String managementPassword>;
+
+        $stack6 = virtualinvoke $stack5.<java.lang.String: boolean isEmpty()>();
+
+        if $stack6 == false goto label1;
+
+        $stack25 = staticinvoke <org.h2.util.MathUtils: byte[] secureRandomBytes(int)>(32);
+
+        $stack26 = staticinvoke <org.h2.util.StringUtils: java.lang.String convertBytesToHex(byte[])>($stack25);
+
+        this.<org.h2.server.TcpServer: java.lang.String managementPassword> = $stack26;
+
+     label1:
+        $stack7 = new org.h2.jdbc.JdbcConnection;
+
+        $stack8 = this.<org.h2.server.TcpServer: int port>;
+
+        $stack9 = staticinvoke <org.h2.server.TcpServer: java.lang.String getManagementDbName(int)>($stack8);
+
+        $stack11 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack9) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("jdbc:h2:\u0001");
+
+        $stack10 = this.<org.h2.server.TcpServer: java.lang.String managementPassword>;
+
+        specialinvoke $stack7.<org.h2.jdbc.JdbcConnection: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object,boolean)>($stack11, null, "", $stack10, 0);
+
+        this.<org.h2.server.TcpServer: org.h2.jdbc.JdbcConnection managementDb> = $stack7;
+
+        $stack35 = virtualinvoke $stack7.<org.h2.jdbc.JdbcConnection: java.sql.Statement createStatement()>();
+
+     label2:
+        $stack12 = class "Lorg/h2/server/TcpServer;";
+
+        $stack13 = virtualinvoke $stack12.<java.lang.Class: java.lang.String getName()>();
+
+        $stack14 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack13) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("CREATE ALIAS IF NOT EXISTS STOP_SERVER FOR \'\u0001.stopServer\'");
+
+        interfaceinvoke $stack35.<java.sql.Statement: boolean execute(java.lang.String)>($stack14);
+
+        interfaceinvoke $stack35.<java.sql.Statement: boolean execute(java.lang.String)>("CREATE TABLE IF NOT EXISTS SESSIONS(ID INT PRIMARY KEY, URL VARCHAR, `USER` VARCHAR, CONNECTED TIMESTAMP(9) WITH TIME ZONE)");
+
+        $stack17 = virtualinvoke $stack7.<org.h2.jdbc.JdbcConnection: java.sql.PreparedStatement prepareStatement(java.lang.String)>("INSERT INTO SESSIONS VALUES(?, ?, ?, CURRENT_TIMESTAMP(9))");
+
+        this.<org.h2.server.TcpServer: java.sql.PreparedStatement managementDbAdd> = $stack17;
+
+        $stack18 = virtualinvoke $stack7.<org.h2.jdbc.JdbcConnection: java.sql.PreparedStatement prepareStatement(java.lang.String)>("DELETE FROM SESSIONS WHERE ID=?");
+
+        this.<org.h2.server.TcpServer: java.sql.PreparedStatement managementDbRemove> = $stack18;
+
+     label3:
+        if $stack35 == null goto label9;
+
+        interfaceinvoke $stack35.<java.sql.Statement: void close()>();
+
+        goto label9;
+
+     label4:
+        $stack47 := @caughtexception;
+
+        if $stack35 == null goto label8;
+
+     label5:
+        interfaceinvoke $stack35.<java.sql.Statement: void close()>();
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack46 := @caughtexception;
+
+        virtualinvoke $stack47.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack46);
+
+     label8:
+        throw $stack47;
+
+     label9:
+        $stack20 = <org.h2.server.TcpServer: java.util.concurrent.ConcurrentHashMap SERVERS>;
+
+        $stack19 = this.<org.h2.server.TcpServer: int port>;
+
+        $stack21 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack19);
+
+        virtualinvoke $stack20.<java.util.concurrent.ConcurrentHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack21, this);
+
+        return;
+
+        catch java.lang.Throwable from label2 to label3 with label4;
+        catch java.lang.Throwable from label5 to label6 with label7;
+    }

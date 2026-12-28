@@ -1,0 +1,58 @@
+    public void handleWayTags(int, com.graphhopper.routing.ev.EdgeIntAccess, com.graphhopper.reader.ReaderWay)
+    {
+        com.graphhopper.reader.ReaderWay way;
+        com.graphhopper.routing.util.parsers.CarAverageSpeedParser this;
+        com.graphhopper.routing.ev.DecimalEncodedValue $stack9, $stack10, $stack12;
+        int edgeId;
+        com.graphhopper.routing.ev.EdgeIntAccess edgeIntAccess;
+        boolean $stack6, $stack13;
+        double $stack7, $stack8, $stack11, ferrySpeed;
+
+        this := @this: com.graphhopper.routing.util.parsers.CarAverageSpeedParser;
+
+        edgeId := @parameter0: int;
+
+        edgeIntAccess := @parameter1: com.graphhopper.routing.ev.EdgeIntAccess;
+
+        way := @parameter2: com.graphhopper.reader.ReaderWay;
+
+        $stack6 = staticinvoke <com.graphhopper.routing.util.FerrySpeedCalculator: boolean isFerry(com.graphhopper.reader.ReaderWay)>(way);
+
+        if $stack6 == false goto label2;
+
+        $stack9 = this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue ferrySpeedEnc>;
+
+        $stack11 = interfaceinvoke $stack9.<com.graphhopper.routing.ev.DecimalEncodedValue: double getDecimal(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess)>(0, edgeId, edgeIntAccess);
+
+        $stack10 = this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue avgSpeedEnc>;
+
+        ferrySpeed = staticinvoke <com.graphhopper.routing.util.FerrySpeedCalculator: double minmax(double,com.graphhopper.routing.ev.DecimalEncodedValue)>($stack11, $stack10);
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(0, edgeId, edgeIntAccess, ferrySpeed);
+
+        $stack12 = this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue avgSpeedEnc>;
+
+        $stack13 = interfaceinvoke $stack12.<com.graphhopper.routing.ev.DecimalEncodedValue: boolean isStoreTwoDirections()>();
+
+        if $stack13 == false goto label1;
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(1, edgeId, edgeIntAccess, ferrySpeed);
+
+     label1:
+        return;
+
+     label2:
+        ferrySpeed = virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: double getSpeed(com.graphhopper.reader.ReaderWay)>(way);
+
+        ferrySpeed = virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: double applyBadSurfaceSpeed(com.graphhopper.reader.ReaderWay,double)>(way, ferrySpeed);
+
+        $stack7 = virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: double applyMaxSpeed(com.graphhopper.reader.ReaderWay,double,boolean)>(way, ferrySpeed, 0);
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(0, edgeId, edgeIntAccess, $stack7);
+
+        $stack8 = virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: double applyMaxSpeed(com.graphhopper.reader.ReaderWay,double,boolean)>(way, ferrySpeed, 1);
+
+        virtualinvoke this.<com.graphhopper.routing.util.parsers.CarAverageSpeedParser: void setSpeed(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(1, edgeId, edgeIntAccess, $stack8);
+
+        return;
+    }

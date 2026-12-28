@@ -1,0 +1,725 @@
+\documentclass[10.5pt,a4paper]{article}
+
+\usepackage[a4paper,portrait,top=0.52in,bottom=0.50in,left=0.60in,right=0.60in]{geometry}
+\usepackage{fontspec}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage[hidelinks]{hyperref}
+
+% Portable needspace helper (no extra package required)
+\newcommand{\myneedspace}[1]{%
+  \par\penalty-100\begingroup
+  \dimen0=#1\relax
+  \dimen2=\pagegoal\advance\dimen2 by -\pagetotal
+  \ifdim\dimen2<\dimen0 \vfil\break \fi
+  \endgroup
+}
+
+% Muted research palette
+\definecolor{navy}{HTML}{1E3A5F}
+\definecolor{slate}{HTML}{526071}
+\definecolor{codebg}{HTML}{F5F7FA}
+\definecolor{codeborder}{HTML}{D5DCE4}
+\definecolor{accent}{HTML}{1F6B5C}
+\definecolor{tblhead}{HTML}{EEF2F6}
+
+\setmainfont{Arial}
+\IfFontExistsTF{Consolas}{
+  \setmonofont{Consolas}[Scale=0.92]
+}{
+  \setmonofont{Menlo}[Scale=0.88]
+}
+
+\setstretch{1.12}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\renewcommand{\arraystretch}{1.24}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{codeborder}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\fontsize{8.5}{10}\selectfont\color{slate}Cases That Cannot Be Mapped Deterministically}
+\fancyhead[R]{\fontsize{8.5}{10}\selectfont\color{slate}Page \thepage\ of \pageref{docend}}
+
+\newcommand{\casetitle}[2]{%
+  \vspace{10pt}
+  \noindent{\fontsize{13.5}{16}\selectfont\bfseries\color{navy}Case #1:\hspace{0.35em}\texttt{\color{navy}#2}}\par
+  \vspace{2pt}
+  {\color{navy}\hrule height 1.0pt}
+  \vspace{5pt}
+}
+
+\newcommand{\steplabel}[1]{%
+  \myneedspace{7\baselineskip}
+  \vspace{4pt}
+  \noindent{\fontsize{9.6}{11.2}\selectfont\bfseries\color{navy}#1}\par\nopagebreak[4]
+  \vspace{1.2pt}\nopagebreak[4]
+}
+
+\newcommand{\finalstep}[1]{%
+  \myneedspace{11\baselineskip}
+  \vspace{5pt}
+  \noindent{\fontsize{9.6}{11.2}\selectfont\bfseries\color{accent}#1}\par\nopagebreak[4]
+  \vspace{2pt}\nopagebreak[4]
+}
+
+\lstset{
+  basicstyle=\ttfamily\fontsize{7.5}{9.3}\selectfont\color{black!88},
+  backgroundcolor=\color{codebg},
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  rulecolor=\color{codeborder},
+  framerule=0.5pt,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  framesep=3.5pt,
+  breaklines=true,
+  aboveskip=2pt,
+  belowskip=3pt,
+  showstringspaces=false
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+% ==============================================================================
+% CASE 1
+% ==============================================================================
+\casetitle{1}{parseStep}
+
+\steplabel{1. Java Source}
+\begin{lstlisting}
+19 | int parseStep(int[] values, int[][][] table, int index) {
+20 |     int first = values[index++] + (index = index + 1);
+21 |     int second = table[0][0][index - 1] + table[0][0][index - 2];
+22 |     return first + second;
+23 | }
+\end{lstlisting}
+
+\steplabel{2. IR (Soot and WALA)}
+\begin{lstlisting}
+[Soot]
+  index#2  = index + 1;
+  $stack8  = values[index];
+  $stack7  = index#2 + 1;
+  first    = $stack8 + $stack7;
+  $stack10 = $stack7 - 1;          // line 21
+  $stack16 = $stack11[$stack10];   // line 21
+  $stack13 = $stack7 - 2;          // line 21
+  $stack15 = $stack14[$stack13];   // line 21
+
+[WALA]
+  v7  = binaryop(add) v4 , v6:#1   (line 20)
+  v8  = arrayload v2[v4]           (line 20)
+  v9  = binaryop(add) v7 , v6:#1   (line 20)
+  v10 = binaryop(add) v8 , v9      (line 20)
+  v14 = binaryop(sub) v9 , v6:#1   (line 21)
+  v15 = arrayload v13[v14]         (line 21)
+  v19 = binaryop(sub) v9 , v18:#2  (line 21)
+  v20 = arrayload v17[v19]         (line 21)
+\end{lstlisting}
+
+\steplabel{3. Source and IR Candidates (Key Fields Only)}
+\begin{lstlisting}
+[Source]
+  SourceVariable(name="first", type="int", kind=LOCAL, line=20)
+  SourceVariable(name="index", type="int", kind=PARAM, line=19)
+  SourceStmt(line=20, kind=ASSIGN, target="first")
+  SourceStmt(line=20, kind=ASSIGN, target="index")
+  SourceExpr(line=21, key="-:index,1", text="index - 1")
+  SourceExpr(line=21, key="-:index,2", text="index - 2")
+
+[IR - WALA]
+  IrVariable(name="v9",  type="int", line=20)
+  IrVariable(name="v10", type="int", line=20)
+  IrStmt(line=20, target="v9",  expr=IrExpr("+", ["v7", "#1"]))
+  IrStmt(line=20, target="v10", expr=IrExpr("+", ["v8", "v9"]))
+  IrStmt(line=21, target="v14", expr=IrExpr("-", ["v9", "#1"]))
+  IrStmt(line=21, target="v19", expr=IrExpr("-", ["v9", "#2"]))
+\end{lstlisting}
+
+\steplabel{4. Matching Trace (Why Deterministic Fails)}
+\begin{lstlisting}
+DebugNameRule(WALA v9, v10):
+  v9.debugName == null, v10.debugName == null     -> SKIP
+
+StatementOrderRule(WALA, line 20):
+  srcTargets = [first:int, index:int]             // 2 targets
+  irTargets  = [v9:int, v10:int]                  // cannot match 1-to-1 -> AMBIGUOUS
+
+ExpressionRule(WALA, line 21):
+  v14, v15, v19, v20 depend on v9 (unmapped)      -> UNMAPPED (cascade)
+
+ExpressionRule(Soot, line 21):
+  $stack7 -> "index + 1" (not "index")
+  lookup("-:index + 1,1"), lookup("-:index + 1,2")-> NO_MATCH -> UNMAPPED
+\end{lstlisting}
+
+\steplabel{5. General Prompt Template Used (Not Hardcoded per Case)}
+\begin{lstlisting}
+[Shared rule from prompts/hybrid-system.txt]
+You resolve ambiguous {{FRAMEWORK_ID}} IR variables inside a single Java method.
+For each remaining ambiguous variable on a line with multiple expressions, choose:
+- "CANDIDATE": matches one of `Allowed Candidates` (check `Candidate Types` first).
+- "EXPRESSION": holds an intermediate Java expression (e.g., `i + 1`, `arr[i]`, `obj.part()`).
+- "UNRESOLVED": neither a candidate nor a grounded expression can be justified.
+Rules: Do not change any locked mapping. Base each choice on the defining IR statement and type.
+
+[Dynamic payload filled automatically for this method at runtime]
+Locked:   v2 -> values, v3 -> table, v4 -> index, v7 -> index + 1, v8 -> values[index + 1]
+Targets:  v9 (int, L20)  | Allowed Candidates: [first, index] | def: +[v7, #1]
+          v10 (int, L20) | Allowed Candidates: [first, index] | def: +[v8, v9]
+\end{lstlisting}
+
+\finalstep{6. Final Mapping}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l c l Y Y@{}}
+\toprule
+\textbf{Framework} & \textbf{IR Variable} & \textbf{Line} & \textbf{Deterministic} & \textbf{Hybrid} & \textbf{Pure LLM} \\
+\midrule
+\texttt{WALA} & \texttt{v9}       & 20 & \texttt{AMBIGUOUS} & \textbf{\texttt{index}}                 & \texttt{index} \\
+\texttt{WALA} & \texttt{v10}      & 20 & \texttt{AMBIGUOUS} & \textbf{\texttt{first}}                 & \texttt{first} \\
+\texttt{WALA} & \texttt{v14}      & 21 & \texttt{UNMAPPED}  & \textbf{\texttt{index - 1}}             & \texttt{index - 1} \\
+\texttt{WALA} & \texttt{v19}      & 21 & \texttt{UNMAPPED}  & \textbf{\texttt{index - 2}}             & \texttt{index - 2} \\
+\texttt{WALA} & \texttt{v15}      & 21 & \texttt{UNMAPPED}  & \textbf{\texttt{table[0][0][index - 1]}} & \texttt{table[0][0][index - 1]} \\
+\texttt{WALA} & \texttt{v20}      & 21 & \texttt{UNMAPPED}  & \textbf{\texttt{table[0][0][index - 2]}} & \texttt{table[0][0][index - 2]} \\
+\midrule
+\texttt{Soot} & \texttt{\$stack10} & 21 & \texttt{UNMAPPED} & \textbf{\texttt{index - 1}}             & \texttt{index - 1} \\
+\texttt{Soot} & \texttt{\$stack13} & 21 & \texttt{UNMAPPED} & \textbf{\texttt{index - 2}}             & \texttt{index - 2} \\
+\texttt{Soot} & \texttt{\$stack16} & 21 & \texttt{UNMAPPED} & \textbf{\texttt{table[0][0][index - 1]}} & \texttt{table[0][0][index - 1]} \\
+\texttt{Soot} & \texttt{\$stack15} & 21 & \texttt{UNMAPPED} & \textbf{\texttt{table[0][0][index - 2]}} & \texttt{table[0][0][index - 2]} \\
+\bottomrule
+\end{tabularx}}
+
+% ==============================================================================
+% CASE 2
+% ==============================================================================
+\casetitle{2}{computeHash}
+
+\steplabel{1. Java Source}
+\begin{lstlisting}
+26 | int computeHash(int input) {
+27 |     final int prime = 31;
+28 |     int hash = 1;
+29 |     hash = prime * hash + input;
+30 |     return hash;
+31 | }
+\end{lstlisting}
+
+\steplabel{2. IR (WALA)}
+\begin{lstlisting}
+[WALA]
+  v6 = binaryop(mul) v4:#31 , v5:#1   (line 29)
+  v7 = binaryop(add) v6 , v2          (line 29)
+  return v7                           (line 30)
+\end{lstlisting}
+
+\steplabel{3. Source and IR Candidates (Key Fields Only)}
+\begin{lstlisting}
+[Source]
+  SourceVariable(name="prime", type="int", kind=LOCAL, line=27)   // final = 31
+  SourceVariable(name="hash",  type="int", kind=LOCAL, line=28)   // mutable
+  SourceExpr(line=29, key="*:31,hash",       text="prime * hash")
+  SourceExpr(line=29, key="+:31*hash,input", text="prime * hash + input")
+
+[IR - WALA]
+  IrVariable(name="v6", type="int", line=29)
+  IrStmt(line=29, target="v6", expr=IrExpr("*", ["#31", "#1"]))   // key: *:31,1
+\end{lstlisting}
+
+\steplabel{4. Matching Trace (Why Deterministic Fails)}
+\begin{lstlisting}
+sourceFold(line 29):
+  prime (final)   -> 31
+  hash  (mutable) -> kept as "hash"
+  srcExpr.key     = "*:31,hash"
+
+ExpressionRule(WALA v6, line 29):
+  irExpr = *[v4:#31, v5:#1] -> irKey = "*:31,1"
+  lookup("*:31,1") in line 29 -> NO_MATCH         -> UNMAPPED
+\end{lstlisting}
+
+\steplabel{5. General Prompt Template Used (Not Hardcoded per Case)}
+\begin{lstlisting}
+[Shared rule from prompts/llm-system.txt]
+You map {{FRAMEWORK_ID}} IR variables back to Java source code for a single method.
+- "MAPPED": matches a real Java variable name or expression from the numbered source.
+- "SYNTHETIC": compiler-generated helper with no direct source counterpart.
+- "UNMAPPED": cannot be matched with confidence.
+Use the line-numbered source and IR together. Never invent names or return statements ending in `;`.
+
+[Dynamic payload filled automatically for this method at runtime]
+Source lines 26-31 + full WALA IR for computeHash(int)
+Target: v6 (type: int, kind: TEMP, firstLine: 29, def: *[v4:#31, v5:#1])
+\end{lstlisting}
+
+\finalstep{6. Final Mapping}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l c l Y Y@{}}
+\toprule
+\textbf{Framework} & \textbf{IR Variable} & \textbf{Line} & \textbf{Deterministic} & \textbf{Hybrid} & \textbf{Pure LLM} \\
+\midrule
+\texttt{WALA} & \texttt{v6} & 29 & \texttt{UNMAPPED} & \textbf{\texttt{prime * hash}} & \texttt{prime * hash} \\
+\bottomrule
+\end{tabularx}}
+
+% ==============================================================================
+% CASE 3
+% ==============================================================================
+\casetitle{3}{evaluate}
+
+\steplabel{1. Java Source}
+\begin{lstlisting}
+34 | int evaluate(Expr expr) {
+35 |     return switch (expr) {
+36 |         case Pair(int tag, Value(int v)) -> tag + v;
+37 |         case Pair(int tag, Pair(int nested, Expr tail)) ->
+38 |                 tag + nested + (tail instanceof Value leaf ? leaf.number() : 0);
+39 |         case Value(int v) -> v;
+40 |     };
+41 | }
+\end{lstlisting}
+
+\steplabel{2. IR (Soot, WALA, and Tai-e)}
+\begin{lstlisting}
+[Soot]
+  l3 = 0;
+  $stack18 = dynamicinvoke "typeSwitch"(expr, l3);
+  l12 = l4.<Pair: int tag()>();                  // line 36
+  l14 = l4.<Pair: Expr inner()>();               // line 36
+  $stack21 = dynamicinvoke "typeSwitch"(l14, 0); // line 36
+  l6 = (Value) l14;                              // line 36
+  l16 = l6.<Value: int number()>();              // line 36
+  $stack23 = l12 + l16;                          // line 38
+
+[Tai-e]
+  %v23 = l4.inner();                             // line 36
+  %v24 = typeSwitch(%v23, 0);                    // line 36
+  %v25 = (Value) %v23;                           // line 36
+  %v38, %v39, %v40                               // line 39
+
+[WALA]
+  v11, v17, v19, v39, v41, v49                   (line 36, ambiguous)
+  v32, v38 (line 38), v45, v47 (line 39, blocked)
+\end{lstlisting}
+
+\steplabel{3. Source and IR Candidates (Key Fields Only)}
+\begin{lstlisting}
+[Source]
+  SourceVariable(name="tag", type="int", line=36)
+  SourceVariable(name="v",   type="int", line=36)
+  SourceStmt(line=36, kind=ASSIGN, target="tag")
+  SourceStmt(line=36, kind=ASSIGN, target="v")
+
+[IR - Tai-e example]
+  IrVariable(name="%v23", type="Expr",  line=36)
+  IrVariable(name="%v24", type="int",   line=36)
+  IrVariable(name="%v25", type="Value", line=36)
+  IrStmt(line=36, kind=CALL,   target="%v23", expr=IrExpr("call", ["l4", "#inner"]))
+  IrStmt(line=36, kind=CALL,   target="%v24", expr=IrExpr("call", ["#SwitchBootstraps", "#typeSwitch", "%v23"]))
+  IrStmt(line=36, kind=ASSIGN, target="%v25", expr=IrExpr("cast", ["%v23", "#Value"]))
+\end{lstlisting}
+
+\steplabel{4. Matching Trace (Why Deterministic Fails)}
+\begin{lstlisting}
+javac lowers nested record pattern -> line 36:
+  typeSwitch + casts + tag() + inner() + number()
+
+StatementOrderRule(line 36):
+  srcTargets = [tag:int, v:int]                   // 2 names in source
+  irTargets  = 3 to 6 new IrVariables             // extra lowered temps
+  count(irTargets) != count(srcTargets)           -> AMBIGUOUS (blocks lines 38-39)
+\end{lstlisting}
+
+\steplabel{5. General Prompt Template Used (Not Hardcoded per Case)}
+\begin{lstlisting}
+[Shared rule from prompts/hybrid-system.txt & prompts/llm-system.txt]
+Choose "CANDIDATE" for record accessor calls binding a pattern variable, "EXPRESSION" for
+intermediate casts or calls (e.g., `(Sub) obj`, `obj.part()`), or "SYNTHETIC" / "UNRESOLVED"
+for compiler-inserted helpers (such as `SwitchBootstraps` or `typeSwitch` dispatch temps).
+
+[Dynamic payload filled automatically for this method at runtime]
+Targets (Tai-e, L36):
+  %v23 (Expr)  | Allowed Candidates: [tag, v] | def: call[l4, #inner]
+  %v24 (int)   | Allowed Candidates: [tag, v] | def: call[#SwitchBootstraps, #typeSwitch, %v23]
+  %v25 (Value) | Allowed Candidates: [tag, v] | def: cast[%v23, #Value]
+\end{lstlisting}
+
+\finalstep{6. Final Mapping}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l c l Y Y@{}}
+\toprule
+\textbf{Framework} & \textbf{IR Variable} & \textbf{Line} & \textbf{Deterministic} & \textbf{Hybrid} & \textbf{Pure LLM} \\
+\midrule
+\texttt{Soot}  & \texttt{l12}      & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{tag}}                    & \texttt{tag} \\
+\texttt{Soot}  & \texttt{l14}      & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{expr.inner()}}           & \texttt{expr.inner()} \\
+\texttt{Soot}  & \texttt{l6}       & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{(Value) expr.inner()}}   & \texttt{(Value) expr.inner()} \\
+\texttt{Soot}  & \texttt{l8}       & 37 & \texttt{AMBIGUOUS} & \textbf{\texttt{(Pair) expr.inner()}}    & \texttt{(Pair) expr.inner()} \\
+\texttt{Soot}  & \texttt{\$stack21} & 36 & \texttt{AMBIGUOUS} & \texttt{UNRESOLVED} (safe abstain)      & \textbf{\texttt{SYNTHETIC}} \\
+\texttt{Soot}  & \texttt{l3}       & 35 & \texttt{UNMAPPED}  & \texttt{UNRESOLVED} (safe abstain)       & \textbf{\texttt{SYNTHETIC}} \\
+\texttt{Soot}  & \texttt{\$stack23} & 38 & \texttt{UNMAPPED}  & \texttt{UNRESOLVED} (safe abstain)      & \textbf{\texttt{tag + nested}} \\
+\midrule
+\texttt{WALA}  & \texttt{v11}      & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{tag}}                    & \texttt{tag} \\
+\texttt{WALA}  & \texttt{v41}      & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{v}}                      & \texttt{v} \\
+\texttt{WALA}  & \texttt{v49}      & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{tag + v}}                & \texttt{tag + v} \\
+\texttt{WALA}  & \texttt{v27}      & 37 & \texttt{AMBIGUOUS} & \textbf{\texttt{(Pair) expr.inner()}}    & \texttt{SYNTHETIC} \\
+\texttt{WALA}  & \texttt{v32}      & 38 & \texttt{UNMAPPED}  & \textbf{\texttt{tag + nested}}           & \texttt{tag + nested} \\
+\texttt{WALA}  & \texttt{v19}      & 36 & \texttt{AMBIGUOUS} & \texttt{UNRESOLVED} (safe abstain)       & \textbf{\texttt{SYNTHETIC}} \\
+\texttt{WALA}  & \texttt{v38}      & 38 & \texttt{UNMAPPED}  & \texttt{UNRESOLVED} (safe abstain)       & \textbf{\texttt{tag + nested + (tail instanceof Value leaf ? leaf.number() : 0)}} \\
+\midrule
+\texttt{Tai-e} & \texttt{\%v23}    & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{((Pair) expr).inner()}}  & \texttt{expr.inner()} \\
+\texttt{Tai-e} & \texttt{\%v24}    & 36 & \texttt{AMBIGUOUS} & \texttt{((Pair) expr).inner() instanceof Value} & \textbf{\texttt{SYNTHETIC}} \\
+\texttt{Tai-e} & \texttt{\%v25}    & 36 & \texttt{AMBIGUOUS} & \textbf{\texttt{(Value) ((Pair) expr).inner()}} & \texttt{(Value) expr.inner()} \\
+\texttt{Tai-e} & \texttt{\%v27}    & 37 & \texttt{AMBIGUOUS} & \textbf{\texttt{(Pair) ((Pair) expr).inner()}} & \texttt{(Pair) expr.inner()} \\
+\texttt{Tai-e} & \texttt{\%v33}    & 39 & \texttt{UNMAPPED}  & \textbf{\texttt{leaf.number()}}          & \texttt{tail instanceof Value leaf ? leaf.number() : 0} \\
+\texttt{Tai-e} & \texttt{\%v38--\%v40} & 39 & \texttt{UNMAPPED} & \texttt{UNRESOLVED} (safe abstain)      & \textbf{\texttt{SYNTHETIC}} \\
+\bottomrule
+\end{tabularx}}
+
+% ==============================================================================
+% CASE 4
+% ==============================================================================
+\casetitle{4}{scoreOrder}
+
+\steplabel{1. Java Source}
+\begin{lstlisting}
+44 | int scoreOrder(int left, int right) {
+45 |     int total = (left = left + 2) + (right = right * 3) + (left ^ right);
+46 |     return total;
+47 | }
+\end{lstlisting}
+
+\steplabel{2. IR (Soot, WALA, and Tai-e)}
+\begin{lstlisting}
+[Soot]
+  $stack4 = left + 2;
+  $stack5 = right * 3;
+  $stack7 = $stack4 + $stack5;   // line 45
+  $stack6 = $stack4 ^ $stack5;   // line 45
+  total   = $stack7 + $stack6;
+
+[WALA]
+  v6  = binaryop(add) v2 , #2    (line 45)
+  v8  = binaryop(mul) v3 , #3    (line 45)
+  v9  = binaryop(add) v6 , v8    (line 45)
+  v10 = binaryop(xor) v6 , v8    (line 45)
+  v11 = binaryop(add) v9 , v10   (line 45)
+
+[Tai-e]
+  left#1  = left + %ci2;
+  right#1 = right * %ci3;
+  %v8     = left#1 + right#1;    // line 45
+  %v9     = left#1 ^ right#1;
+  total   = %v8 + %v9;
+\end{lstlisting}
+
+\steplabel{3. Source and IR Candidates (Key Fields Only)}
+\begin{lstlisting}
+[Source]
+  SourceStmt(line=45, kind=ASSIGN, target="left",  type="int")
+  SourceStmt(line=45, kind=ASSIGN, target="right", type="int")
+  SourceStmt(line=45, kind=ASSIGN, target="total", type="int")
+
+[IR - WALA example]
+  IrVariable(name="v9",  type="int", line=45)
+  IrVariable(name="v10", type="int", line=45)
+  IrVariable(name="v11", type="int", line=45)
+  IrStmt(line=45, target="v9",  expr=IrExpr("+", ["v6", "v8"]))
+  IrStmt(line=45, target="v10", expr=IrExpr("^", ["v6", "v8"]))
+  IrStmt(line=45, target="v11", expr=IrExpr("+", ["v9", "v10"]))
+\end{lstlisting}
+
+\steplabel{4. Matching Trace (Why Deterministic Fails)}
+\begin{lstlisting}
+StatementOrderRule(line 45):
+  srcTargets = [left:int, right:int, total:int]   // all int
+  for each temp t in [Soot:$stack6-7, WALA:v9-11, Tai-e:%v8]:
+    filterByType(srcTargets, t.type == int)
+    -> [left, right, total] (3 tied choices)      -> AMBIGUOUS
+\end{lstlisting}
+
+\steplabel{5. General Prompt Template Used (Not Hardcoded per Case)}
+\begin{lstlisting}
+[Shared rule from prompts/hybrid-system.txt]
+Choose "CANDIDATE" for direct assignments to a named local, or "EXPRESSION" for an intermediate
+Java expression from that line. Check `Candidate Types` first and base every choice on the
+variable's defining IR statement. Do not change locked mappings.
+
+[Dynamic payload filled automatically for this method at runtime]
+Locked:   v2 -> left, v3 -> right, v6 -> left + 2, v8 -> right * 3
+Targets:  v9 (int, L45)  | Allowed Candidates: [left, right, total] | def: +[v6, v8]
+          v10 (int, L45) | Allowed Candidates: [left, right, total] | def: ^[v6, v8]
+          v11 (int, L45) | Allowed Candidates: [left, right, total] | def: +[v9, v10]
+\end{lstlisting}
+
+\finalstep{6. Final Mapping}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l c l Y Y@{}}
+\toprule
+\textbf{Framework} & \textbf{IR Variable} & \textbf{Line} & \textbf{Deterministic} & \textbf{Hybrid} & \textbf{Pure LLM} \\
+\midrule
+\texttt{Soot}  & \texttt{\$stack6} & 45 & \texttt{AMBIGUOUS} & \textbf{\texttt{left \^{} right}}         & \texttt{left \^{} right} \\
+\texttt{Soot}  & \texttt{\$stack7} & 45 & \texttt{AMBIGUOUS} & \textbf{\texttt{left + right}}            & \texttt{left + 2 + right * 3} \\
+\midrule
+\texttt{WALA}  & \texttt{v9}       & 45 & \texttt{AMBIGUOUS} & \textbf{\texttt{(left + 2) + (right * 3)}} & \texttt{left + 2 + right * 3} \\
+\texttt{WALA}  & \texttt{v10}      & 45 & \texttt{AMBIGUOUS} & \textbf{\texttt{(left + 2) \^{} (right * 3)}} & \texttt{left \^{} right} \\
+\texttt{WALA}  & \texttt{v11}      & 45 & \texttt{AMBIGUOUS} & \textbf{\texttt{total}}                   & \texttt{total} \\
+\midrule
+\texttt{Tai-e} & \texttt{\%v8}     & 45 & \texttt{AMBIGUOUS} & \textbf{\texttt{left + right}}            & \texttt{left + 2 + right * 3} \\
+\bottomrule
+\end{tabularx}}
+
+% ==============================================================================
+% CASE 5
+% ==============================================================================
+\casetitle{5}{combineTiers}
+
+\steplabel{1. Java Source}
+\begin{lstlisting}
+12 |     static class BaseAnalyzer { int tier = 5; }
+16 |     static class Analyzer extends BaseAnalyzer { int tier = 2; ... }
+50 |     int combineTiers(int tier) {
+51 |         int blended = this.tier + super.tier + tier;
+52 |         return blended * 2;
+53 |     }
+\end{lstlisting}
+
+\steplabel{2. IR (Soot, WALA, and Tai-e)}
+\begin{lstlisting}
+[Soot]
+  $stack4 = this.<Main$Analyzer: int tier>;
+  $stack3 = this.<Main$BaseAnalyzer: int tier>;
+  $stack5 = $stack4 + $stack3;
+
+[WALA]
+  v4 = getfield <Main$Analyzer, tier, I> v1
+  v5 = getfield <Main$BaseAnalyzer, tier, I> v1
+  v6 = binaryop(add) v4 , v5
+
+[Tai-e]
+  %v3 = this.<Main$Analyzer: int tier>
+  %v4 = this.<Main$BaseAnalyzer: int tier>
+  %v5 = %v3 + %v4
+\end{lstlisting}
+
+\steplabel{3. Source and IR Candidates (Key Fields Only)}
+\begin{lstlisting}
+[Source]
+  SourceExpr(line=51, key="fget:this,tier",         text="this.tier")
+  SourceExpr(line=51, key="fget:this,tier",         text="super.tier")
+  SourceExpr(line=51, key="+:this.tier,super.tier", text="this.tier + super.tier")
+
+[IR - Soot example]
+  IrStmt(line=51, kind=FIELD_READ, target="$stack4", fieldName="tier", expr=IrExpr("fget", ["this", "#tier"]))
+  IrStmt(line=51, kind=FIELD_READ, target="$stack3", fieldName="tier", expr=IrExpr("fget", ["this", "#tier"]))
+  IrStmt(line=51, kind=ASSIGN,     target="$stack5", expr=IrExpr("+", ["$stack4", "$stack3"]))   // key: +:this.tier,this.tier
+\end{lstlisting}
+
+\steplabel{4. Matching Trace (Why Deterministic Fails)}
+\begin{lstlisting}
+FieldAccessRule / ExpressionRule(line 51):
+  this.tier  -> key "fget:this,tier", text "this.tier"
+  super.tier -> key "fget:this,tier", text "super.tier"
+  2 distinct expressions share one key            -> AMBIGUOUS [super.tier, this.tier]
+  (FieldAccessRule fallback is blocked from overriding AMBIGUOUS)
+
+ExpressionRule(line 51):
+  $stack3/$stack4, v4/v5, %v3/%v4 stay unmapped
+  addition ($stack5, v6, %v5) loses operands      -> UNMAPPED (cascade)
+\end{lstlisting}
+
+\steplabel{5. General Prompt Template Used (Not Hardcoded per Case)}
+\begin{lstlisting}
+[Shared rule from prompts/llm-system.txt]
+For fields on the current object, write the bare field name (`field`) when unambiguous in scope.
+Keep `this.field`, `super.field`, or `Outer.this.field` only when the source uses them to tell
+a field apart from a shadowed local, parameter, parent field, or outer class.
+
+[Dynamic payload filled automatically for this method at runtime]
+Source lines 50-53 + full native IR (includes declaring class on each field read)
+Target: $stack5 / v6 / %v5 (type: int, kind: TEMP, firstLine: 51)
+\end{lstlisting}
+
+\finalstep{6. Final Mapping}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l c l Y Y@{}}
+\toprule
+\textbf{Framework} & \textbf{IR Variable} & \textbf{Line} & \textbf{Deterministic} & \textbf{Hybrid} & \textbf{Pure LLM} \\
+\midrule
+\texttt{Soot}  & \texttt{\$stack3} & 51 & \texttt{AMBIGUOUS} & \textbf{\texttt{super.tier}}              & \texttt{super.tier} \\
+\texttt{Soot}  & \texttt{\$stack4} & 51 & \texttt{AMBIGUOUS} & \textbf{\texttt{this.tier}}               & \texttt{this.tier} \\
+\texttt{Soot}  & \texttt{\$stack5} & 51 & \texttt{UNMAPPED}  & \textbf{\texttt{this.tier + super.tier}}  & \texttt{this.tier + super.tier} \\
+\midrule
+\texttt{WALA}  & \texttt{v4}       & 51 & \texttt{AMBIGUOUS} & \textbf{\texttt{this.tier}}               & \texttt{this.tier} \\
+\texttt{WALA}  & \texttt{v5}       & 51 & \texttt{AMBIGUOUS} & \textbf{\texttt{super.tier}}              & \texttt{super.tier} \\
+\texttt{WALA}  & \texttt{v6}       & 51 & \texttt{UNMAPPED}  & \textbf{\texttt{this.tier + super.tier}}  & \texttt{this.tier + super.tier} \\
+\midrule
+\texttt{Tai-e} & \texttt{\%v3}     & 51 & \texttt{AMBIGUOUS} & \textbf{\texttt{this.tier}}               & \texttt{this.tier} \\
+\texttt{Tai-e} & \texttt{\%v4}     & 51 & \texttt{AMBIGUOUS} & \textbf{\texttt{super.tier}}              & \texttt{super.tier} \\
+\texttt{Tai-e} & \texttt{\%v5}     & 51 & \texttt{UNMAPPED}  & \textbf{\texttt{this.tier + super.tier}}  & \texttt{this.tier + super.tier} \\
+\bottomrule
+\end{tabularx}}
+
+% ==============================================================================
+% CASE 6
+% ==============================================================================
+\casetitle{6}{stepCounters}
+
+\steplabel{1. Java Source}
+\begin{lstlisting}
+56 | int stepCounters(int limit) {
+57 |     int sum = 0;
+58 |     for (int i = 0, j = limit; i < j; i++, j--) {
+59 |         sum += i + j;
+60 |     }
+61 |     return sum;
+62 | }
+\end{lstlisting}
+
+\steplabel{2. IR (WALA)}
+\begin{lstlisting}
+[WALA]
+  BB2:
+    v11 = phi v6, v4:#0
+    v12 = phi v8, v4:#0              // mixes v8 and constant 0
+    v13 = phi v10, v2
+    conditional branch(ge) v12, v13  (line 58)
+  BB3:
+    v5 = binaryop(add) v12, v13      (line 59)
+    v6 = binaryop(add) v11, v5       (line 59)
+\end{lstlisting}
+
+\steplabel{3. Source and IR Candidates (Key Fields Only)}
+\begin{lstlisting}
+[Source]
+  SourceVariable(name="i", type="int", line=58)
+  SourceVariable(name="j", type="int", line=58)
+  SourceExpr(line=59, key="+:i,j", text="i + j")
+
+[IR - WALA]
+  IrStmt(line=58, kind=PHI,    target="v12", expr=IrExpr("phi", ["v8", "#0"]))   // unmapped due to #0
+  IrStmt(line=59, kind=ASSIGN, target="v5",  expr=IrExpr("+", ["v12", "v13"]))  // blocked by v12
+\end{lstlisting}
+
+\steplabel{4. Matching Trace (Why Deterministic Fails)}
+\begin{lstlisting}
+Note: Without reading WALA's iteratePhis() nodes, v12 is missing from the IR:
+  v12 = phi(v8, #0)  (loop-carried cycle: v8 reads v12, v12 reads v8)
+  operand v12 has no mapping -> v5 = v12 + v13 stalls as UNMAPPED
+
+After our WALA iteratePhis() + branch-filter fix:
+  v12 -> i,  v13 -> j,  v8 -> i + 1,  v10 -> j - 1,  v5 -> i + j  (resolved cleanly!)
+\end{lstlisting}
+
+\steplabel{5. General Prompt Template Used (Not Hardcoded per Case)}
+\begin{lstlisting}
+[Shared rule from prompts/llm-system.txt]
+You map {{FRAMEWORK_ID}} IR variables back to Java source code for a single method.
+Trace control-flow merges and phi inputs using the line-numbered source and IR together.
+Use exact variable names or pure value expressions from the method.
+
+[Dynamic payload filled automatically for this method at runtime]
+Source lines 56-62 + full WALA IR (includes phi nodes across BB2/BB3)
+Target: v5 (type: int, kind: TEMP, firstLine: 59, def: +[v12, v13])
+\end{lstlisting}
+
+\finalstep{6. Final Mapping}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l c l Y Y@{}}
+\toprule
+\textbf{Framework} & \textbf{IR Variable} & \textbf{Line} & \textbf{Deterministic} & \textbf{Hybrid} & \textbf{Pure LLM} \\
+\midrule
+\texttt{WALA} & \texttt{v5} & 59 & \texttt{UNMAPPED} \textit{(fixed)} & \textbf{\texttt{i + j}} \textit{(deterministic)} & \texttt{i + j} \\
+\bottomrule
+\end{tabularx}}
+
+% ==============================================================================
+% CASE 7
+% ==============================================================================
+\casetitle{7}{ternaryPair}
+
+\steplabel{1. Java Source}
+\begin{lstlisting}
+65 | int ternaryPair(int x, int y) {
+66 |     int high = x > y ? x : y; int low = x > y ? y : x;
+67 |     return high - low;
+68 | }
+\end{lstlisting}
+
+\steplabel{2. IR (Soot)}
+\begin{lstlisting}
+[Soot]
+  if x <= y goto label1;
+  $stack9 = x;
+  goto label2;
+ label1:
+  $stack9 = y;
+ label2:
+  high = $stack9;        // line 66
+  if x <= y goto label3;
+  $stack6 = y;
+  goto label4;
+ label3:
+  $stack6 = x;           // line 66
+ label4:
+  $stack5 = high - $stack6;
+  return $stack5;
+\end{lstlisting}
+
+\steplabel{3. Source and IR Candidates (Key Fields Only)}
+\begin{lstlisting}
+[Source]
+  SourceStmt(line=66, kind=ASSIGN, target="high", type="int")
+  SourceStmt(line=66, kind=ASSIGN, target="low",  type="int")
+
+[IR - Soot]
+  IrVariable(name="$stack9", type="int", line=66)
+  IrVariable(name="$stack6", type="int", line=66)
+  IrStmt(line=66, target="$stack9", readVars=["x"])
+  IrStmt(line=66, target="$stack9", readVars=["y"])
+  IrStmt(line=66, target="$stack6", readVars=["y"])
+  IrStmt(line=66, target="$stack6", readVars=["x"])
+\end{lstlisting}
+
+\steplabel{4. Matching Trace (Why Deterministic Fails)}
+\begin{lstlisting}
+StatementOrderRule(Soot, line 66):
+  srcTargets = [high:int, low:int]                // mirrored if/else ternaries
+  irTargets  = [$stack9:int, $stack6:int]
+  rule checks (line, type) only, not branch order -> AMBIGUOUS [high, low]
+\end{lstlisting}
+
+\steplabel{5. General Prompt Template Used (Not Hardcoded per Case)}
+\begin{lstlisting}
+[Shared rule from prompts/hybrid-system.txt]
+Choose "CANDIDATE" when the IR variable directly holds one of `Allowed Candidates`, or
+"EXPRESSION" for an intermediate Java expression. Base every choice on the variable's actual
+defining IR statement and type. Do not change locked mappings.
+
+[Dynamic payload filled automatically for this method at runtime]
+Locked:   x -> x, y -> y, high -> high
+Targets:  $stack9 (int, L66) | Allowed Candidates: [high, low] | defs: x; y
+          $stack6 (int, L66) | Allowed Candidates: [high, low] | defs: y; x
+\end{lstlisting}
+
+\finalstep{6. Final Mapping}
+{\small
+\begin{tabularx}{\textwidth}{@{}l l c l Y Y@{}}
+\toprule
+\textbf{Framework} & \textbf{IR Variable} & \textbf{Line} & \textbf{Deterministic} & \textbf{Hybrid} & \textbf{Pure LLM} \\
+\midrule
+\texttt{Soot} & \texttt{\$stack9} & 66 & \texttt{AMBIGUOUS} & \textbf{\texttt{high}} & \texttt{x > y ? x : y} \\
+\texttt{Soot} & \texttt{\$stack6} & 66 & \texttt{AMBIGUOUS} & \textbf{\texttt{low}}  & \texttt{low} \\
+\bottomrule
+\end{tabularx}}
+
+\label{docend}
+\end{document}

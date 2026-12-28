@@ -1,0 +1,146 @@
+%ci0 = 0
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[1@L99] now = invokestatic java.lang.System.currentTimeMillis()
+%c17 = 0L
+%v18 = timeout cmp %c17
+if (%v18 <= %ci0) goto 36
+deadline = 0L
+%v20 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet selectables>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[7@L103] %v21 = invokevirtual %v20.iterator()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[8@L103] %v22 = invokeinterface %v21.hasNext()
+if (%v22 == %ci0) goto 24
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[10@L103] %v23 = invokeinterface %v21.next()
+selectable = (org.apache.qpid.proton.reactor.Selectable) %v23
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[12@L104] d = invokeinterface selectable.getDeadline()
+%c26 = 0L
+%v27 = d cmp %c26
+if (%v27 <= %ci0) goto 23
+%c28 = 0L
+%v29 = deadline cmp %c28
+if (%v29 != %ci0) goto 21
+%v30 = d
+goto 22
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[21@L179] %v30 = invokestatic java.lang.Math.min(deadline, d)
+deadline = %v30
+goto 8
+%c31 = 0L
+%v32 = deadline cmp %c31
+if (%v32 <= %ci0) goto 36
+delta = deadline - now
+%c34 = 0L
+%v35 = delta cmp %c34
+if (%v35 >= %ci0) goto 33
+timeout = 0L
+goto 36
+%v36 = delta cmp timeout
+if (%v36 >= %ci0) goto 36
+timeout = delta
+%v37 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet error>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[37@L120] invokevirtual %v37.clear()
+awoken = 0L
+%c38 = 0L
+%v39 = timeout cmp %c38
+if (%v39 <= %ci0) goto 96
+remainingTimeout = timeout
+%c40 = 0L
+%v41 = remainingTimeout cmp %c40
+if (%v41 <= %ci0) goto 95
+%v42 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[47@L126] invokevirtual %v42.select(remainingTimeout)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[48@L127] awoken = invokestatic java.lang.System.currentTimeMillis()
+%v43 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[50@L129] %v44 = invokevirtual %v43.selectedKeys()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[51@L129] iterator = invokeinterface %v44.iterator()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[52@L129] %v46 = invokeinterface iterator.hasNext()
+if (%v46 == %ci0) goto 87
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[54@L130] %v47 = invokeinterface iterator.next()
+key = (java.nio.channels.SelectionKey) %v47
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[56@L131] %v49 = invokevirtual key.isConnectable()
+if (%v49 == %ci0) goto 86
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[58@L133] %v50 = invokevirtual key.channel()
+%v51 = (java.nio.channels.SocketChannel) %v50
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[60@L133] invokevirtual %v51.finishConnect()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[61@L134] %v52 = invokevirtual key.attachment()
+%v53 = (org.apache.qpid.proton.reactor.Selectable) %v52
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[63@L134] invokevirtual this.update(%v53)
+goto 85
+catch ioException
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[66@L136] %v55 = invokevirtual key.attachment()
+selectable#1 = (org.apache.qpid.proton.reactor.impl.SelectableImpl) %v55
+condition = new org.apache.qpid.proton.amqp.transport.ErrorCondition
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[69@L137] invokespecial condition.<init>()
+%c58 = "proton:io"
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[71@L138] %v59 = invokestatic org.apache.qpid.proton.amqp.Symbol.getSymbol(%c58)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[72@L138] invokevirtual condition.setCondition(%v59)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[73@L139] %v60 = invokevirtual ioException.getMessage()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[74@L139] invokevirtual condition.setDescription(%v60)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[75@L140] transport = invokevirtual selectable#1.getTransport()
+if (transport == $null) goto 83
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[77@L142] invokeinterface transport.setCondition(condition)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[78@L143] invokeinterface transport.close_tail()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[79@L144] invokeinterface transport.close_head()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[80@L145] %v63 = invokeinterface transport.pending()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[81@L145] %v64 = invokestatic java.lang.Math.max(%ci0, %v63)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[82@L145] invokeinterface transport.pop(%v64)
+%v65 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet error>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[84@L147] invokevirtual %v65.add(selectable#1)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[85@L149] invokeinterface iterator.remove()
+goto 52
+%v66 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[88@L152] %v67 = invokevirtual %v66.selectedKeys()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[89@L152] %v68 = invokeinterface %v67.isEmpty()
+if (%v68 != %ci0) goto 92
+goto 95
+%v69 = awoken - now
+remainingTimeout = remainingTimeout - %v69
+goto 43
+goto 99
+%v70 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[97@L158] invokevirtual %v70.selectNow()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[98@L159] awoken = invokestatic java.lang.System.currentTimeMillis()
+%v71 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet readable>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[100@L162] invokevirtual %v71.clear()
+%v72 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet writeable>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[102@L163] invokevirtual %v72.clear()
+%v73 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet expired>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[104@L164] invokevirtual %v73.clear()
+%v74 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[106@L165] %v75 = invokevirtual %v74.selectedKeys()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[107@L165] %v76 = invokeinterface %v75.iterator()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[108@L165] %v77 = invokeinterface %v76.hasNext()
+if (%v77 == %ci0) goto 127
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[110@L165] %v78 = invokeinterface %v76.next()
+key#1 = (java.nio.channels.SelectionKey) %v78
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[112@L166] %v80 = invokevirtual key#1.attachment()
+selectable#2 = (org.apache.qpid.proton.reactor.Selectable) %v80
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[114@L167] %v82 = invokevirtual key#1.isReadable()
+if (%v82 == %ci0) goto 118
+%v83 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet readable>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[117@L167] invokevirtual %v83.add(selectable#2)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[118@L168] %v84 = invokevirtual key#1.isAcceptable()
+if (%v84 == %ci0) goto 122
+%v85 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet readable>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[121@L168] invokevirtual %v85.add(selectable#2)
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[122@L169] %v86 = invokevirtual key#1.isWritable()
+if (%v86 == %ci0) goto 126
+%v87 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet writeable>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[125@L169] invokevirtual %v87.add(selectable#2)
+goto 108
+%v88 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[128@L171] %v89 = invokevirtual %v88.selectedKeys()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[129@L171] invokeinterface %v89.clear()
+%v90 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet selectables>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[131@L173] %v91 = invokevirtual %v90.iterator()
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[132@L173] %v92 = invokeinterface %v91.hasNext()
+if (%v92 == %ci0) goto 145
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[134@L173] %v93 = invokeinterface %v91.next()
+selectable#3 = (org.apache.qpid.proton.reactor.Selectable) %v93
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[136@L174] deadline#1 = invokeinterface selectable#3.getDeadline()
+%c96 = 0L
+%v97 = deadline#1 cmp %c96
+if (%v97 <= %ci0) goto 144
+%v98 = awoken cmp deadline#1
+if (%v98 < %ci0) goto 144
+%v99 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet expired>
+<org.apache.qpid.proton.reactor.impl.SelectorImpl: void select(long)>[143@L176] invokevirtual %v99.add(selectable#3)
+goto 132
+return

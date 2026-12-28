@@ -1,0 +1,130 @@
+    private double calcDistance(com.graphhopper.reader.ReaderWay, com.graphhopper.reader.osm.WaySegmentParser$CoordinateSupplier)
+    {
+        java.lang.IllegalStateException $stack35;
+        com.graphhopper.util.shapes.GHPoint3D point, prevPoint;
+        com.graphhopper.util.DistanceCalc $stack21, $stack31;
+        boolean $stack12, is3D, $stack16, $stack38;
+        com.carrotsearch.hppc.LongArrayList nodes;
+        com.graphhopper.reader.ReaderWay way;
+        long $stack10, $stack14, $stack36;
+        com.graphhopper.reader.osm.WaySegmentParser$CoordinateSupplier coordinateSupplier;
+        int i, $stack13;
+        com.graphhopper.reader.osm.OSMReader this;
+        java.lang.String $stack37;
+        double $stack11, $stack15, $stack17, $stack18, $stack19, $stack20, $stack25, $stack26, $stack27, $stack28, $stack29, $stack30, $stack32, distance, $stack22;
+
+        this := @this: com.graphhopper.reader.osm.OSMReader;
+
+        way := @parameter0: com.graphhopper.reader.ReaderWay;
+
+        coordinateSupplier := @parameter1: com.graphhopper.reader.osm.WaySegmentParser$CoordinateSupplier;
+
+        nodes = virtualinvoke way.<com.graphhopper.reader.ReaderWay: com.carrotsearch.hppc.LongArrayList getNodes()>();
+
+        $stack10 = virtualinvoke nodes.<com.carrotsearch.hppc.LongArrayList: long get(int)>(0);
+
+        prevPoint = interfaceinvoke coordinateSupplier.<com.graphhopper.reader.osm.WaySegmentParser$CoordinateSupplier: com.graphhopper.util.shapes.GHPoint3D getCoordinate(long)>($stack10);
+
+        if prevPoint != null goto label1;
+
+        return #NaN;
+
+     label1:
+        $stack11 = prevPoint.<com.graphhopper.util.shapes.GHPoint3D: double ele>;
+
+        $stack12 = staticinvoke <java.lang.Double: boolean isNaN(double)>($stack11);
+
+        if $stack12 != 0 goto label2;
+
+        $stack38 = 1;
+
+        goto label3;
+
+     label2:
+        $stack38 = 0;
+
+     label3:
+        is3D = $stack38;
+
+        distance = 0.0;
+
+        i = 1;
+
+     label4:
+        $stack13 = virtualinvoke nodes.<com.carrotsearch.hppc.LongArrayList: int size()>();
+
+        if i >= $stack13 goto label9;
+
+        $stack14 = virtualinvoke nodes.<com.carrotsearch.hppc.LongArrayList: long get(int)>(i);
+
+        point = interfaceinvoke coordinateSupplier.<com.graphhopper.reader.osm.WaySegmentParser$CoordinateSupplier: com.graphhopper.util.shapes.GHPoint3D getCoordinate(long)>($stack14);
+
+        if point != null goto label5;
+
+        return #NaN;
+
+     label5:
+        $stack15 = point.<com.graphhopper.util.shapes.GHPoint3D: double ele>;
+
+        $stack16 = staticinvoke <java.lang.Double: boolean isNaN(double)>($stack15);
+
+        if $stack16 != is3D goto label6;
+
+        $stack35 = new java.lang.IllegalStateException;
+
+        $stack36 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: long getId()>();
+
+        $stack37 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>($stack36) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("There should be elevation data for either all points or no points at all. OSM way: \u0001");
+
+        specialinvoke $stack35.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack37);
+
+        throw $stack35;
+
+     label6:
+        $stack32 = distance;
+
+        if is3D == false goto label7;
+
+        $stack31 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.util.DistanceCalc distCalc>;
+
+        $stack30 = prevPoint.<com.graphhopper.util.shapes.GHPoint3D: double lat>;
+
+        $stack29 = prevPoint.<com.graphhopper.util.shapes.GHPoint3D: double lon>;
+
+        $stack28 = prevPoint.<com.graphhopper.util.shapes.GHPoint3D: double ele>;
+
+        $stack27 = point.<com.graphhopper.util.shapes.GHPoint3D: double lat>;
+
+        $stack26 = point.<com.graphhopper.util.shapes.GHPoint3D: double lon>;
+
+        $stack25 = point.<com.graphhopper.util.shapes.GHPoint3D: double ele>;
+
+        $stack22 = interfaceinvoke $stack31.<com.graphhopper.util.DistanceCalc: double calcDist3D(double,double,double,double,double,double)>($stack30, $stack29, $stack28, $stack27, $stack26, $stack25);
+
+        goto label8;
+
+     label7:
+        $stack21 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.util.DistanceCalc distCalc>;
+
+        $stack20 = prevPoint.<com.graphhopper.util.shapes.GHPoint3D: double lat>;
+
+        $stack19 = prevPoint.<com.graphhopper.util.shapes.GHPoint3D: double lon>;
+
+        $stack18 = point.<com.graphhopper.util.shapes.GHPoint3D: double lat>;
+
+        $stack17 = point.<com.graphhopper.util.shapes.GHPoint3D: double lon>;
+
+        $stack22 = interfaceinvoke $stack21.<com.graphhopper.util.DistanceCalc: double calcDist(double,double,double,double)>($stack20, $stack19, $stack18, $stack17);
+
+     label8:
+        distance = $stack32 + $stack22;
+
+        prevPoint = point;
+
+        i = i + 1;
+
+        goto label4;
+
+     label9:
+        return distance;
+    }

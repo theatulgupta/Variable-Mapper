@@ -1,0 +1,160 @@
+    public com.graphhopper.GHResponse route(com.graphhopper.GHRequest)
+    {
+        com.carrotsearch.hppc.cursors.IntCursor p;
+        com.carrotsearch.hppc.IntArrayList $stack24;
+        boolean $stack9, $stack12, $stack15, $stack25;
+        com.graphhopper.util.exceptions.PointNotFoundException $u2;
+        java.util.List $stack6, $stack30;
+        java.lang.Throwable $r0;
+        com.graphhopper.GHResponse $stack13, $stack14, $stack17, $u1, $u3;
+        com.graphhopper.routing.MultiplePointsNotFoundException $stack22;
+        com.graphhopper.routing.Router this;
+        com.graphhopper.routing.Router$FlexSolver $stack16;
+        int $stack28, $stack29, $stack33;
+        java.lang.String $stack7, $stack8, $stack10, $stack11, $stack32, $stack34;
+        com.graphhopper.routing.Router$Solver solver;
+        java.util.Iterator l4;
+        java.lang.IllegalArgumentException $stack19, $u0;
+        com.graphhopper.GHRequest request;
+        java.lang.Object $stack26, $stack31;
+
+        this := @this: com.graphhopper.routing.Router;
+
+        request := @parameter0: com.graphhopper.GHRequest;
+
+     label01:
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkNoLegacyParameters(com.graphhopper.GHRequest)>(request);
+
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkAtLeastOnePoint(com.graphhopper.GHRequest)>(request);
+
+        $stack6 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPoints()>();
+
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkIfPointsAreInBounds(java.util.List)>($stack6);
+
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkHeadings(com.graphhopper.GHRequest)>(request);
+
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkPointHints(com.graphhopper.GHRequest)>(request);
+
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkCurbsides(com.graphhopper.GHRequest)>(request);
+
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkNoBlockArea(com.graphhopper.GHRequest)>(request);
+
+        virtualinvoke this.<com.graphhopper.routing.Router: void checkCustomModel(com.graphhopper.GHRequest)>(request);
+
+        solver = virtualinvoke this.<com.graphhopper.routing.Router: com.graphhopper.routing.Router$Solver createSolver(com.graphhopper.GHRequest)>(request);
+
+        virtualinvoke solver.<com.graphhopper.routing.Router$Solver: void checkRequest()>();
+
+        virtualinvoke solver.<com.graphhopper.routing.Router$Solver: void init()>();
+
+        $stack8 = "round_trip";
+
+        $stack7 = virtualinvoke request.<com.graphhopper.GHRequest: java.lang.String getAlgorithm()>();
+
+        $stack9 = virtualinvoke $stack8.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack7);
+
+        if $stack9 == false goto label04;
+
+        $stack15 = solver instanceof com.graphhopper.routing.Router$FlexSolver;
+
+        if $stack15 != 0 goto label02;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("algorithm=round_trip only works with a flexible algorithm");
+
+        throw $u0;
+
+     label02:
+        $stack16 = (com.graphhopper.routing.Router$FlexSolver) solver;
+
+        $stack17 = virtualinvoke this.<com.graphhopper.routing.Router: com.graphhopper.GHResponse routeRoundTrip(com.graphhopper.GHRequest,com.graphhopper.routing.Router$FlexSolver)>(request, $stack16);
+
+     label03:
+        return $stack17;
+
+     label04:
+        $stack11 = "alternative_route";
+
+        $stack10 = virtualinvoke request.<com.graphhopper.GHRequest: java.lang.String getAlgorithm()>();
+
+        $stack12 = virtualinvoke $stack11.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack10);
+
+        if $stack12 == false goto label06;
+
+        $stack14 = virtualinvoke this.<com.graphhopper.routing.Router: com.graphhopper.GHResponse routeAlt(com.graphhopper.GHRequest,com.graphhopper.routing.Router$Solver)>(request, solver);
+
+     label05:
+        return $stack14;
+
+     label06:
+        $stack13 = virtualinvoke this.<com.graphhopper.routing.Router: com.graphhopper.GHResponse routeVia(com.graphhopper.GHRequest,com.graphhopper.routing.Router$Solver)>(request, solver);
+
+     label07:
+        return $stack13;
+
+     label08:
+        $stack22 := @caughtexception;
+
+        $u1 = new com.graphhopper.GHResponse;
+
+        specialinvoke $u1.<com.graphhopper.GHResponse: void <init>()>();
+
+        $stack24 = virtualinvoke $stack22.<com.graphhopper.routing.MultiplePointsNotFoundException: com.carrotsearch.hppc.IntArrayList getPointsNotFound()>();
+
+        l4 = virtualinvoke $stack24.<com.carrotsearch.hppc.IntArrayList: java.util.Iterator iterator()>();
+
+     label09:
+        $stack25 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label10;
+
+        $stack26 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        p = (com.carrotsearch.hppc.cursors.IntCursor) $stack26;
+
+        $u2 = new com.graphhopper.util.exceptions.PointNotFoundException;
+
+        $stack28 = p.<com.carrotsearch.hppc.cursors.IntCursor: int value>;
+
+        $stack30 = virtualinvoke request.<com.graphhopper.GHRequest: java.util.List getPoints()>();
+
+        $stack29 = p.<com.carrotsearch.hppc.cursors.IntCursor: int value>;
+
+        $stack31 = interfaceinvoke $stack30.<java.util.List: java.lang.Object get(int)>($stack29);
+
+        $stack32 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack31);
+
+        $stack34 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>($stack28, $stack32) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot find point \u0001: \u0001");
+
+        $stack33 = p.<com.carrotsearch.hppc.cursors.IntCursor: int value>;
+
+        specialinvoke $u2.<com.graphhopper.util.exceptions.PointNotFoundException: void <init>(java.lang.String,int)>($stack34, $stack33);
+
+        $r0 = (java.lang.Throwable) $u2;
+
+        virtualinvoke $u1.<com.graphhopper.GHResponse: com.graphhopper.GHResponse addError(java.lang.Throwable)>($r0);
+
+        goto label09;
+
+     label10:
+        return $u1;
+
+     label11:
+        $stack19 := @caughtexception;
+
+        $u3 = new com.graphhopper.GHResponse;
+
+        specialinvoke $u3.<com.graphhopper.GHResponse: void <init>()>();
+
+        virtualinvoke $u3.<com.graphhopper.GHResponse: com.graphhopper.GHResponse addError(java.lang.Throwable)>($stack19);
+
+        return $u3;
+
+        catch com.graphhopper.routing.MultiplePointsNotFoundException from label01 to label03 with label08;
+        catch com.graphhopper.routing.MultiplePointsNotFoundException from label04 to label05 with label08;
+        catch com.graphhopper.routing.MultiplePointsNotFoundException from label06 to label07 with label08;
+        catch java.lang.IllegalArgumentException from label01 to label03 with label11;
+        catch java.lang.IllegalArgumentException from label04 to label05 with label11;
+        catch java.lang.IllegalArgumentException from label06 to label07 with label11;
+    }

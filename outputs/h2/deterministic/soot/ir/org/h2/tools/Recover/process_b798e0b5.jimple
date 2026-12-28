@@ -1,0 +1,130 @@
+    private void process(java.lang.String, java.lang.String)
+    {
+        java.lang.Throwable $stack31, $stack32, $stack34, $stack35;
+        java.util.ArrayList list;
+        int $stack16, $stack17, $stack18;
+        java.lang.String dir, db, fileName, $stack15, f, $stack20;
+        boolean $stack10, $stack13, $stack11;
+        java.io.PrintWriter $stack24, writer;
+        java.util.Iterator $stack30;
+        org.h2.tools.Recover this;
+        java.lang.Object $stack12;
+
+        this := @this: org.h2.tools.Recover;
+
+        dir := @parameter0: java.lang.String;
+
+        db := @parameter1: java.lang.String;
+
+        list = staticinvoke <org.h2.store.FileLister: java.util.ArrayList getDatabaseFiles(java.lang.String,java.lang.String,boolean)>(dir, db, 1);
+
+        $stack10 = virtualinvoke list.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack10 == false goto label01;
+
+        virtualinvoke this.<org.h2.tools.Recover: void printNoDatabaseFilesFound(java.lang.String,java.lang.String)>(dir, db);
+
+     label01:
+        $stack30 = virtualinvoke list.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label02:
+        $stack11 = interfaceinvoke $stack30.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label19;
+
+        $stack12 = interfaceinvoke $stack30.<java.util.Iterator: java.lang.Object next()>();
+
+        fileName = (java.lang.String) $stack12;
+
+        $stack13 = virtualinvoke fileName.<java.lang.String: boolean endsWith(java.lang.String)>(".mv.db");
+
+        if $stack13 == false goto label18;
+
+        $stack17 = virtualinvoke fileName.<java.lang.String: int length()>();
+
+        $stack15 = ".mv.db";
+
+        $stack16 = virtualinvoke $stack15.<java.lang.String: int length()>();
+
+        $stack18 = $stack17 - $stack16;
+
+        f = virtualinvoke fileName.<java.lang.String: java.lang.String substring(int,int)>(0, $stack18);
+
+        writer = virtualinvoke this.<org.h2.tools.Recover: java.io.PrintWriter getWriter(java.lang.String,java.lang.String)>(fileName, ".txt");
+
+     label03:
+        staticinvoke <org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>(fileName, writer, 1);
+
+        staticinvoke <org.h2.mvstore.MVStoreTool: java.lang.String info(java.lang.String,java.io.Writer)>(fileName, writer);
+
+     label04:
+        if writer == null goto label10;
+
+        virtualinvoke writer.<java.io.PrintWriter: void close()>();
+
+        goto label10;
+
+     label05:
+        $stack35 := @caughtexception;
+
+        if writer == null goto label09;
+
+     label06:
+        virtualinvoke writer.<java.io.PrintWriter: void close()>();
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack34 := @caughtexception;
+
+        virtualinvoke $stack35.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack34);
+
+     label09:
+        throw $stack35;
+
+     label10:
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(f) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.h2.db");
+
+        $stack24 = virtualinvoke this.<org.h2.tools.Recover: java.io.PrintWriter getWriter(java.lang.String,java.lang.String)>($stack20, ".sql");
+
+     label11:
+        virtualinvoke this.<org.h2.tools.Recover: void dumpMVStoreFile(java.io.PrintWriter,java.lang.String)>($stack24, fileName);
+
+     label12:
+        if $stack24 == null goto label18;
+
+        virtualinvoke $stack24.<java.io.PrintWriter: void close()>();
+
+        goto label18;
+
+     label13:
+        $stack32 := @caughtexception;
+
+        if $stack24 == null goto label17;
+
+     label14:
+        virtualinvoke $stack24.<java.io.PrintWriter: void close()>();
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack31 := @caughtexception;
+
+        virtualinvoke $stack32.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack31);
+
+     label17:
+        throw $stack32;
+
+     label18:
+        goto label02;
+
+     label19:
+        return;
+
+        catch java.lang.Throwable from label03 to label04 with label05;
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.lang.Throwable from label14 to label15 with label16;
+    }

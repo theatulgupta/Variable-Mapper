@@ -1,0 +1,110 @@
+    private void doRemoveLob(int, long)
+    {
+        byte[] s2, streamStoreId;
+        long lobId;
+        java.lang.AssertionError $stack31;
+        java.lang.Long $stack12, $stack33;
+        org.h2.mvstore.MVMap $stack11, $stack15, $stack19, $stack32;
+        int tableId;
+        org.h2.value.Value $stack39;
+        boolean $stack10, $stack17, $stack22, hasMoreEntries;
+        org.h2.mvstore.db.LobStorageMap this;
+        org.h2.mvstore.db.LobStorageMap$BlobReference $stack14, $stack18, $stack28;
+        org.h2.mvstore.db.LobStorageMap$BlobMeta value_1;
+        org.h2.mvstore.StreamStore $stack21;
+        java.lang.Object $stack13, $stack16, $stack20, $stack34;
+
+        this := @this: org.h2.mvstore.db.LobStorageMap;
+
+        tableId := @parameter0: int;
+
+        lobId := @parameter1: long;
+
+        $stack10 = staticinvoke <org.h2.mvstore.db.LobStorageMap: boolean isTemporaryLob(int)>(tableId);
+
+        if $stack10 == false goto label1;
+
+        $stack32 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>;
+
+        $stack33 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(lobId);
+
+        $stack34 = virtualinvoke $stack32.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack33);
+
+        streamStoreId = (byte[]) $stack34;
+
+        if streamStoreId != null goto label3;
+
+        return;
+
+     label1:
+        $stack11 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap lobMap>;
+
+        $stack12 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(lobId);
+
+        $stack13 = virtualinvoke $stack11.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack12);
+
+        value_1 = (org.h2.mvstore.db.LobStorageMap$BlobMeta) $stack13;
+
+        if value_1 != null goto label2;
+
+        return;
+
+     label2:
+        streamStoreId = value_1.<org.h2.mvstore.db.LobStorageMap$BlobMeta: byte[] streamStoreId>;
+
+     label3:
+        $stack14 = new org.h2.mvstore.db.LobStorageMap$BlobReference;
+
+        specialinvoke $stack14.<org.h2.mvstore.db.LobStorageMap$BlobReference: void <init>(byte[],long)>(streamStoreId, lobId);
+
+        $stack15 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap refMap>;
+
+        $stack16 = virtualinvoke $stack15.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack14);
+
+        $stack39 = (org.h2.value.Value) $stack16;
+
+        $stack17 = <org.h2.mvstore.db.LobStorageMap: boolean $assertionsDisabled>;
+
+        if $stack17 != 0 goto label4;
+
+        if $stack39 != null goto label4;
+
+        $stack31 = new java.lang.AssertionError;
+
+        specialinvoke $stack31.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack31;
+
+     label4:
+        $stack18 = new org.h2.mvstore.db.LobStorageMap$BlobReference;
+
+        specialinvoke $stack18.<org.h2.mvstore.db.LobStorageMap$BlobReference: void <init>(byte[],long)>(streamStoreId, 0L);
+
+        $stack19 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap refMap>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.mvstore.MVMap: java.lang.Object ceilingKey(java.lang.Object)>($stack18);
+
+        $stack28 = (org.h2.mvstore.db.LobStorageMap$BlobReference) $stack20;
+
+        hasMoreEntries = 0;
+
+        if $stack28 == null goto label5;
+
+        s2 = $stack28.<org.h2.mvstore.db.LobStorageMap$BlobReference: byte[] streamStoreId>;
+
+        $stack22 = staticinvoke <java.util.Arrays: boolean equals(byte[],byte[])>(streamStoreId, s2);
+
+        if $stack22 == false goto label5;
+
+        hasMoreEntries = 1;
+
+     label5:
+        if hasMoreEntries != 0 goto label6;
+
+        $stack21 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.StreamStore streamStore>;
+
+        virtualinvoke $stack21.<org.h2.mvstore.StreamStore: void remove(byte[])>(streamStoreId);
+
+     label6:
+        return;
+    }

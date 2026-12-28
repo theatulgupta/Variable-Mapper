@@ -1,0 +1,53 @@
+%ci0 = 0
+%ci1 = 1
+%ci4 = 4
+result = newarray byte[resultLen]
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[4@L110] mac = invokestatic org.h2.security.SHA256.initMac(password)
+%c20 = 64
+%c18 = 32
+%v16 = salt.length
+%v17 = %v16 + %ci4
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[9@L111] %v19 = invokestatic java.lang.Math.max(%c18, %v17)
+len = %c20 + %v19
+message = newarray byte[len]
+macRes = null
+k = %ci1
+offset = %ci0
+if (offset >= resultLen) goto 51
+i = %ci0
+if (i >= iterations) goto 47
+if (i != %ci0) goto 27
+%v25 = salt.length
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[20@L117] invokestatic java.lang.System.arraycopy(salt, %ci0, message, %ci0, %v25)
+%v26 = <org.h2.util.Bits: java.lang.invoke.VarHandle INT_VH_BE>
+%v27 = salt.length
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[23@L118] invokevirtual %v26.set(message, %v27, k)
+%v28 = salt.length
+len#1 = %v28 + %ci4
+goto 30
+%c29 = 32
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[28@L121] invokestatic java.lang.System.arraycopy(macRes, %ci0, message, %ci0, %c29)
+len#1 = 32
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[30@L124] invokevirtual mac.update(message, %ci0, len#1)
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[31@L125] macRes = invokevirtual mac.doFinal()
+j = %ci0
+%c30 = 32
+if (j >= %c30) goto 45
+%v31 = j + offset
+if (%v31 >= resultLen) goto 45
+%v32 = j + offset
+%v33 = result[%v32]
+%v34 = macRes[j]
+%v35 = %v33 ^ %v34
+%v36 = (byte) %v35
+result[%v32] = %v36
+j = j + %ci1
+goto 33
+i = i + %ci1
+goto 17
+k = k + %ci1
+%c37 = 32
+offset = offset + %c37
+goto 15
+<org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>[51@L131] invokestatic java.util.Arrays.fill(password, %ci0)
+return result

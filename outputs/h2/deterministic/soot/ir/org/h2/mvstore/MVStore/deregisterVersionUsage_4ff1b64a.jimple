@@ -1,0 +1,55 @@
+    public void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)
+    {
+        java.lang.Throwable $stack8;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+        java.util.concurrent.locks.ReentrantLock $stack5, $stack7, $stack9;
+        org.h2.mvstore.MVStore this;
+        boolean $stack3, $stack4, $stack6;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        txCounter := @parameter0: org.h2.mvstore.MVStore$TxCounter;
+
+        $stack3 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean decrementVersionUsageCounter(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        if $stack3 == false goto label5;
+
+        $stack4 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isLockedByCurrentThread()>();
+
+        if $stack4 == false goto label1;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void dropUnusedVersions()>();
+
+        goto label5;
+
+     label1:
+        $stack5 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        $stack6 = virtualinvoke $stack5.<java.util.concurrent.locks.ReentrantLock: boolean tryLock()>();
+
+        if $stack6 == false goto label5;
+
+     label2:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void dropUnusedVersions()>();
+
+     label3:
+        $stack7 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack7.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label5;
+
+     label4:
+        $stack8 := @caughtexception;
+
+        $stack9 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack9.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack8;
+
+     label5:
+        return;
+
+        catch java.lang.Throwable from label2 to label3 with label4;
+    }

@@ -1,0 +1,38 @@
+%ci0 = 0
+%v6 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.Queue blobResults>
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[2@L78] %v7 = invokeinterface %v6.size()
+if (%v7 <= targetQueueSize) goto 37
+%v8 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.Queue blobResults>
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[5@L80] %v9 = invokeinterface %v8.remove()
+blobResult = (com.graphhopper.reader.osm.pbf.PbfBlobResult) %v9
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[7@L81] %v11 = invokevirtual blobResult.isComplete()
+if (%v11 != %ci0) goto 11
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[9@L84] invokevirtual this.waitForUpdate()
+goto 7
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[11@L87] %v13 = invokevirtual blobResult.isSuccess()
+if (%v13 != %ci0) goto 18
+%v14 = new java.lang.RuntimeException
+%c16 = "A PBF decoding worker thread failed, aborting."
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[15@L88] %v15 = invokevirtual blobResult.getException()
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[16@L88] invokespecial %v14.<init>(%c16, %v15)
+throw %v14
+%v17 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.concurrent.locks.Lock lock>
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[19@L94] invokeinterface %v17.unlock()
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[20@L96] %v18 = invokevirtual blobResult.getEntities()
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[21@L96] %v19 = invokeinterface %v18.iterator()
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[22@L96] %v20 = invokeinterface %v19.hasNext()
+if (%v20 == %ci0) goto 29
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[24@L96] %v21 = invokeinterface %v19.next()
+entity = (com.graphhopper.reader.ReaderElement) %v21
+%v23 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: com.graphhopper.reader.osm.pbf.Sink sink>
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[27@L97] invokeinterface %v23.process(entity)
+goto 22
+%v24 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.concurrent.locks.Lock lock>
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[30@L100] invokeinterface %v24.lock()
+goto 36
+catch %v25
+%v26 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.concurrent.locks.Lock lock>
+<com.graphhopper.reader.osm.pbf.PbfDecoder: void sendResultsToSink(int)>[34@L100] invokeinterface %v26.lock()
+throw %v25
+goto 1
+return

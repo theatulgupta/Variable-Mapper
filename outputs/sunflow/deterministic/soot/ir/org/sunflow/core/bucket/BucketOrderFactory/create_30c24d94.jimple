@@ -1,0 +1,78 @@
+    public static org.sunflow.core.BucketOrder create(java.lang.String)
+    {
+        java.lang.Object[] $stack8;
+        org.sunflow.core.BucketOrder $stack10, $stack12, $stack7;
+        java.lang.String[] $stack17;
+        org.sunflow.system.Plugins $stack5;
+        int $stack4;
+        org.sunflow.system.UI$Module $stack9;
+        java.lang.Object $stack6;
+        java.lang.String order;
+        org.sunflow.core.bucket.InvertedBucketOrder $u0;
+        boolean $stack3, $stack14, $stack20, flip;
+
+        order := @parameter0: java.lang.String;
+
+        flip = 0;
+
+        $stack3 = virtualinvoke order.<java.lang.String: boolean startsWith(java.lang.String)>("inverse");
+
+        if $stack3 != 0 goto label1;
+
+        $stack14 = virtualinvoke order.<java.lang.String: boolean startsWith(java.lang.String)>("invert");
+
+        if $stack14 != 0 goto label1;
+
+        $stack20 = virtualinvoke order.<java.lang.String: boolean startsWith(java.lang.String)>("reverse");
+
+        if $stack20 == false goto label2;
+
+     label1:
+        $stack17 = virtualinvoke order.<java.lang.String: java.lang.String[] split(java.lang.String)>("\\s+");
+
+        $stack4 = lengthof $stack17;
+
+        if $stack4 != 2 goto label2;
+
+        order = $stack17[1];
+
+        flip = 1;
+
+     label2:
+        $stack5 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins bucketOrderPlugins>;
+
+        $stack6 = virtualinvoke $stack5.<org.sunflow.system.Plugins: java.lang.Object createObject(java.lang.String)>(order);
+
+        $stack12 = (org.sunflow.core.BucketOrder) $stack6;
+
+        if $stack12 != null goto label3;
+
+        $stack9 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>;
+
+        $stack8 = newarray (java.lang.Object)[1];
+
+        $stack8[0] = order;
+
+        staticinvoke <org.sunflow.system.UI: void printWarning(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack9, "Unrecognized bucket ordering: \"%s\" - using hilbert", $stack8);
+
+        $stack10 = staticinvoke <org.sunflow.core.bucket.BucketOrderFactory: org.sunflow.core.BucketOrder create(java.lang.String)>("hilbert");
+
+        return $stack10;
+
+     label3:
+        if flip == false goto label4;
+
+        $u0 = new org.sunflow.core.bucket.InvertedBucketOrder;
+
+        $stack7 = $u0;
+
+        specialinvoke $u0.<org.sunflow.core.bucket.InvertedBucketOrder: void <init>(org.sunflow.core.BucketOrder)>($stack12);
+
+        goto label5;
+
+     label4:
+        $stack7 = $stack12;
+
+     label5:
+        return $stack7;
+    }

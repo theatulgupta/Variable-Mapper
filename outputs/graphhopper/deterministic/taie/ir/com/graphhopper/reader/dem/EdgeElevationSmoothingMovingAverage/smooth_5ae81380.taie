@@ -1,0 +1,147 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[6@L22] %v31 = invokevirtual geometry.size()
+if (%v31 > %ci2) goto 9
+return
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[9@L29] %v33 = invokevirtual geometry.size()
+%v34 = %v33 - %ci1
+distances = newarray double[%v34]
+i = %ci0
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[13@L30] %v37 = invokevirtual geometry.size()
+%v38 = %v37 - %ci2
+if (i > %v38) goto 27
+%v39 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[17@L32] %v40 = invokevirtual geometry.getLat(i)
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[18@L32] %v41 = invokevirtual geometry.getLon(i)
+%v42 = i + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[20@L33] %v43 = invokevirtual geometry.getLat(%v42)
+%v44 = i + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[22@L31] %v45 = invokevirtual geometry.getLon(%v44)
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[23@L31] %v46 = invokevirtual %v39.calcDist(%v40, %v41, %v43, %v45)
+distances[i] = %v46
+i = i + %ci1
+goto 13
+averagedElevations = new com.carrotsearch.hppc.IntDoubleHashMap
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[28@L40] %v48 = invokevirtual geometry.size()
+%v50 = %v48 - %ci1
+%v52 = %v50 * %ci4
+%v53 = %v52 / %ci3
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[32@L40] invokespecial averagedElevations.<init>(%v53)
+i#1 = %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[34@L44] %v54 = invokevirtual geometry.size()
+%v55 = %v54 - %ci2
+if (i#1 > %v55) goto 144
+%c56 = 2.0
+searchDistance = maxWindowSize / %c56
+searchDistanceBack = 0.0
+j = i#1 - %ci1
+if (j < %ci0) goto 49
+%v58 = distances[j]
+searchDistanceBack = searchDistanceBack + %v58
+%v59 = searchDistanceBack cmpl searchDistance
+if (%v59 <= %ci0) goto 47
+goto 49
+j = j + %ci-1
+goto 41
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[49@L57] searchDistance#1 = invokestatic java.lang.Math.min(searchDistance, searchDistanceBack)
+searchDistanceForward = 0.0
+j#1 = i#1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[52@L60] %v62 = invokevirtual geometry.size()
+%v63 = %v62 - %ci1
+if (j#1 >= %v63) goto 62
+%v64 = distances[j#1]
+searchDistanceForward = searchDistanceForward + %v64
+%v65 = searchDistanceForward cmpl searchDistance#1
+if (%v65 <= %ci0) goto 60
+goto 62
+j#1 = j#1 + %ci1
+goto 52
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[62@L68] searchDistance#2 = invokestatic java.lang.Math.min(searchDistance#1, searchDistanceForward)
+%c67 = 0.0
+%v68 = searchDistance#2 cmpg %c67
+if (%v68 > %ci0) goto 67
+goto 142
+elevationArea = 0.0
+distanceBack = 0.0
+j#2 = i#1 - %ci1
+if (j#2 < %ci0) goto 103
+dist = distances[j#2]
+searchDistLeft = searchDistance#2 - distanceBack
+distanceBack = distanceBack + dist
+%v71 = searchDistLeft cmpg dist
+if (%v71 >= %ci0) goto 93
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[76@L88] %v72 = invokevirtual geometry.getEle(j#2)
+%v73 = j#2 + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[78@L88] %v74 = invokevirtual geometry.getEle(%v73)
+elevationDelta = %v72 - %v74
+%v76 = j#2 + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[81@L89] %v77 = invokevirtual geometry.getEle(%v76)
+%v78 = searchDistLeft / dist
+%v79 = %v78 * elevationDelta
+elevationAtSearchDistance = %v77 + %v79
+%v81 = j#2 + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[86@L90] %v82 = invokevirtual geometry.getEle(%v81)
+%v83 = %v82 + elevationAtSearchDistance
+%v85 = searchDistLeft * %v83
+%c84 = 2.0
+%v86 = %v85 / %c84
+elevationArea = elevationArea + %v86
+goto 103
+%v87 = j#2 + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[94@L93] %v88 = invokevirtual geometry.getEle(%v87)
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[95@L93] %v89 = invokevirtual geometry.getEle(j#2)
+%v90 = %v88 + %v89
+%v92 = dist * %v90
+%c91 = 2.0
+%v93 = %v92 / %c91
+elevationArea = elevationArea + %v93
+j#2 = j#2 + %ci-1
+goto 70
+distanceForward = 0.0
+j#3 = i#1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[105@L99] %v94 = invokevirtual geometry.size()
+%v95 = %v94 - %ci1
+if (j#3 >= %v95) goto 138
+dist#1 = distances[j#3]
+searchDistLeft#1 = searchDistance#2 - distanceForward
+distanceForward = distanceForward + dist#1
+%v98 = searchDistLeft#1 cmpg dist#1
+if (%v98 >= %ci0) goto 128
+%v99 = j#3 + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[114@L104] %v100 = invokevirtual geometry.getEle(%v99)
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[115@L104] %v101 = invokevirtual geometry.getEle(j#3)
+elevationDelta#1 = %v100 - %v101
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[117@L105] %v103 = invokevirtual geometry.getEle(j#3)
+%v104 = searchDistLeft#1 / dist#1
+%v105 = %v104 * elevationDelta#1
+elevationAtSearchDistance#1 = %v103 + %v105
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[121@L106] %v107 = invokevirtual geometry.getEle(j#3)
+%v108 = %v107 + elevationAtSearchDistance#1
+%v110 = searchDistLeft#1 * %v108
+%c109 = 2.0
+%v111 = %v110 / %c109
+elevationArea = elevationArea + %v111
+goto 138
+%v112 = j#3 + %ci1
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[129@L109] %v113 = invokevirtual geometry.getEle(%v112)
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[130@L109] %v114 = invokevirtual geometry.getEle(j#3)
+%v115 = %v113 + %v114
+%v117 = dist#1 * %v115
+%c116 = 2.0
+%v118 = %v117 / %c116
+elevationArea = elevationArea + %v118
+j#3 = j#3 + %ci1
+goto 105
+%c119 = 2.0
+%v120 = searchDistance#2 * %c119
+elevationAverage = elevationArea / %v120
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[141@L114] invokevirtual averagedElevations.put(i#1, elevationAverage)
+i#1 = i#1 + %ci1
+goto 34
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[144@L118] %v122 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "accept" <MethodType: java.util.function.Consumer (com.graphhopper.util.PointList)>[MethodType: void (java.lang.Object),MethodHandle[REF_invokeStatic]: <com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void lambda$smooth$0(com.graphhopper.util.PointList,com.carrotsearch.hppc.cursors.IntDoubleCursor)>,MethodType: void (com.carrotsearch.hppc.cursors.IntDoubleCursor)](geometry)
+<com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage: void smooth(com.graphhopper.util.PointList,double)>[145@L118] invokevirtual averagedElevations.forEach(%v122)
+return

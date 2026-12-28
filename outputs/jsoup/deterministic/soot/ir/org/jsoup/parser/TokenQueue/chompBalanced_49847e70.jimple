@@ -1,0 +1,194 @@
+    private java.lang.String chompBalanced(char, char, int)
+    {
+        boolean $stack11, inSingle, inDouble, inRegexQE, $stack32, $stack29;
+        org.jsoup.parser.TokenQueue this;
+        java.lang.StringBuilder accum, $stack16, $stack17, $stack18, $u0;
+        int depth, prev, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8, $i9, $i10, $i11, $i12;
+        java.lang.String $stack19, $stack37;
+        char open, close, c;
+        org.jsoup.parser.CharacterReader $stack10, $stack14;
+
+        this := @this: org.jsoup.parser.TokenQueue;
+
+        open := @parameter0: char;
+
+        close := @parameter1: char;
+
+        depth := @parameter2: int;
+
+        accum = staticinvoke <org.jsoup.internal.StringUtil: java.lang.StringBuilder borrowBuilder()>();
+
+        prev = 0;
+
+        inSingle = 0;
+
+        inDouble = 0;
+
+        inRegexQE = 0;
+
+        $stack10 = this.<org.jsoup.parser.TokenQueue: org.jsoup.parser.CharacterReader reader>;
+
+        virtualinvoke $stack10.<org.jsoup.parser.CharacterReader: void mark()>();
+
+     label01:
+        $stack11 = virtualinvoke this.<org.jsoup.parser.TokenQueue: boolean isEmpty()>();
+
+        if $stack11 == false goto label02;
+
+        goto label17;
+
+     label02:
+        c = virtualinvoke this.<org.jsoup.parser.TokenQueue: char consume()>();
+
+        if prev != 92 goto label05;
+
+        $i0 = (int) c;
+
+        if $i0 != 81 goto label03;
+
+        inRegexQE = 1;
+
+        goto label04;
+
+     label03:
+        $i1 = (int) c;
+
+        if $i1 != 69 goto label04;
+
+        inRegexQE = 0;
+
+     label04:
+        virtualinvoke accum.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c);
+
+        goto label16;
+
+     label05:
+        $i2 = (int) c;
+
+        if $i2 != 39 goto label08;
+
+        $i3 = (int) c;
+
+        $i4 = (int) open;
+
+        if $i3 == $i4 goto label08;
+
+        if inDouble != 0 goto label08;
+
+        if inSingle != 0 goto label06;
+
+        $stack32 = 1;
+
+        goto label07;
+
+     label06:
+        $stack32 = 0;
+
+     label07:
+        inSingle = $stack32;
+
+        goto label11;
+
+     label08:
+        $i5 = (int) c;
+
+        if $i5 != 34 goto label11;
+
+        $i6 = (int) c;
+
+        $i7 = (int) open;
+
+        if $i6 == $i7 goto label11;
+
+        if inSingle != 0 goto label11;
+
+        if inDouble != 0 goto label09;
+
+        $stack29 = 1;
+
+        goto label10;
+
+     label09:
+        $stack29 = 0;
+
+     label10:
+        inDouble = $stack29;
+
+     label11:
+        if inSingle != 0 goto label12;
+
+        if inDouble != 0 goto label12;
+
+        if inRegexQE == false goto label13;
+
+     label12:
+        virtualinvoke accum.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c);
+
+        goto label16;
+
+     label13:
+        $i8 = (int) c;
+
+        $i9 = (int) open;
+
+        if $i8 != $i9 goto label14;
+
+        depth = depth + 1;
+
+        if depth <= 1 goto label16;
+
+        virtualinvoke accum.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c);
+
+        goto label16;
+
+     label14:
+        $i10 = (int) c;
+
+        $i11 = (int) close;
+
+        if $i10 != $i11 goto label15;
+
+        $i12 = (int) -1;
+
+        depth = depth + $i12;
+
+        if depth <= 0 goto label16;
+
+        virtualinvoke accum.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c);
+
+        goto label16;
+
+     label15:
+        virtualinvoke accum.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c);
+
+     label16:
+        prev = c;
+
+        if depth > 0 goto label01;
+
+     label17:
+        $stack37 = staticinvoke <org.jsoup.internal.StringUtil: java.lang.String releaseBuilder(java.lang.StringBuilder)>(accum);
+
+        if depth <= 0 goto label18;
+
+        $stack14 = this.<org.jsoup.parser.TokenQueue: org.jsoup.parser.CharacterReader reader>;
+
+        virtualinvoke $stack14.<org.jsoup.parser.CharacterReader: void rewindToMark()>();
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        $stack16 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Did not find balanced marker at \'");
+
+        $stack17 = virtualinvoke $stack16.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack37);
+
+        $stack18 = virtualinvoke $stack17.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\'");
+
+        $stack19 = virtualinvoke $stack18.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <org.jsoup.helper.Validate: void fail(java.lang.String)>($stack19);
+
+     label18:
+        return $stack37;
+    }

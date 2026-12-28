@@ -1,0 +1,68 @@
+%ci0 = 0
+%ci1 = 1
+words = new java.util.HashSet
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[3@L1076] invokespecial words.<init>()
+%v16 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.IndexInfo index>
+%v17 = %v16.<org.h2.fulltext.IndexInfo: int[] indexColumns>
+%v18 = %v17.length
+$6 = %ci0
+if ($6 >= %v18) goto 30
+idx = %v17[$6]
+%v21 = this.<org.h2.fulltext.FullText$FullTextTrigger: int[] columnTypes>
+type = %v21[idx]
+data = row[idx]
+%c24 = 2005
+if (type != %c24) goto 25
+if (data == $null) goto 25
+%v26 = data instanceof java.io.Reader
+if (%v26 == %ci0) goto 20
+reader = (java.io.Reader) data
+goto 22
+%v27 = (java.sql.Clob) data
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[21@L1085] reader = invokeinterface %v27.getCharacterStream()
+%v28 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[23@L1087] invokestatic org.h2.fulltext.FullText.addWords(%v28, words, reader)
+goto 28
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[25@L1089] string = invokestatic org.h2.fulltext.FullText.asString(data, type)
+%v30 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[27@L1090] invokestatic org.h2.fulltext.FullText.addWords(%v30, words, string)
+$6 = $6 + %ci1
+goto 8
+prepInsertWord = null
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[31@L1095] prepInsertWord = invokestatic org.h2.fulltext.FullText$FullTextTrigger.getStatement(conn, %ci0)
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[32@L1096] %v32 = invokevirtual words.size()
+wordIds = newarray int[%v32]
+i = %ci0
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[35@L1098] %v34 = invokevirtual words.iterator()
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[36@L1098] %v35 = invokeinterface %v34.hasNext()
+if (%v35 == %ci0) goto 62
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[38@L1098] %v36 = invokeinterface %v34.next()
+word = (java.lang.String) %v36
+%v38 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[41@L1101] %v39 = invokevirtual %v38.getWordId(word)
+wId = %v39
+if (%v39 != $null) goto 57
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[44@L1102] invokeinterface prepInsertWord.setString(%ci1, word)
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[45@L1103] invokeinterface prepInsertWord.execute()
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[46@L1104] rs = invokeinterface prepInsertWord.getGeneratedKeys()
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[47@L1105] %v41 = invokeinterface rs.next()
+if (%v41 == %ci0) goto 56
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[49@L1106] wordId = invokeinterface rs.getInt(%ci1)
+if (wordId == %ci0) goto 56
+%v43 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[52@L1108] %v44 = invokestatic java.lang.Integer.valueOf(wordId)
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[53@L1108] invokevirtual %v43.addWord(word, %v44)
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[54@L1109] wId = invokestatic java.lang.Integer.valueOf(wordId)
+goto 57
+goto 40
+%v45 = i
+i = i + %ci1
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[59@L1114] %v46 = invokevirtual wId.intValue()
+wordIds[%v45] = %v46
+goto 36
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[62@L1116] invokestatic java.util.Arrays.sort(wordIds)
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[63@L1119] invokestatic org.h2.util.IOUtils.closeSilently(prepInsertWord)
+return wordIds
+catch %v47
+<org.h2.fulltext.FullText$FullTextTrigger: int[] getWordIds(java.sql.Connection,java.lang.Object[])>[66@L1119] invokestatic org.h2.util.IOUtils.closeSilently(prepInsertWord)
+throw %v47

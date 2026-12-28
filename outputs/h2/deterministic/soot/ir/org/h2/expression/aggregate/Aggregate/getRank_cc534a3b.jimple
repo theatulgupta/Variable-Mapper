@@ -1,0 +1,113 @@
+    private org.h2.value.Value getRank(org.h2.value.Value[], org.h2.value.Value, java.util.Comparator)
+    {
+        org.h2.expression.aggregate.AggregateType $stack28, $stack29, $stack15, $stack14;
+        long $stack16;
+        int size, $stack11, $stack13, $stack17, nm, $stack20, number, i;
+        org.h2.expression.aggregate.Aggregate this;
+        org.h2.value.Value row, $stack12, arg, v;
+        double $stack21, $stack22, $stack23;
+        org.h2.value.ValueDouble $stack27;
+        org.h2.value.Value[] ordered;
+        java.lang.RuntimeException $stack10;
+        java.util.Comparator sort;
+
+        this := @this: org.h2.expression.aggregate.Aggregate;
+
+        ordered := @parameter0: org.h2.value.Value[];
+
+        arg := @parameter1: org.h2.value.Value;
+
+        sort := @parameter2: java.util.Comparator;
+
+        size = lengthof ordered;
+
+        number = 0;
+
+        i = 0;
+
+     label01:
+        if i >= size goto label10;
+
+        row = ordered[i];
+
+        if i != 0 goto label02;
+
+        number = 1;
+
+        goto label04;
+
+     label02:
+        $stack11 = i - 1;
+
+        $stack12 = ordered[$stack11];
+
+        $stack13 = interfaceinvoke sort.<java.util.Comparator: int compare(java.lang.Object,java.lang.Object)>($stack12, row);
+
+        if $stack13 == false goto label04;
+
+        $stack29 = this.<org.h2.expression.aggregate.Aggregate: org.h2.expression.aggregate.AggregateType aggregateType>;
+
+        $stack28 = <org.h2.expression.aggregate.AggregateType: org.h2.expression.aggregate.AggregateType DENSE_RANK>;
+
+        if $stack29 != $stack28 goto label03;
+
+        number = number + 1;
+
+        goto label04;
+
+     label03:
+        number = i + 1;
+
+     label04:
+        $stack15 = this.<org.h2.expression.aggregate.Aggregate: org.h2.expression.aggregate.AggregateType aggregateType>;
+
+        $stack14 = <org.h2.expression.aggregate.AggregateType: org.h2.expression.aggregate.AggregateType PERCENT_RANK>;
+
+        if $stack15 != $stack14 goto label07;
+
+        nm = number - 1;
+
+        if nm != 0 goto label05;
+
+        $stack27 = <org.h2.value.ValueDouble: org.h2.value.ValueDouble ZERO>;
+
+        goto label06;
+
+     label05:
+        $stack22 = (double) nm;
+
+        $stack20 = size - 1;
+
+        $stack21 = (double) $stack20;
+
+        $stack23 = $stack22 / $stack21;
+
+        $stack27 = staticinvoke <org.h2.value.ValueDouble: org.h2.value.ValueDouble get(double)>($stack23);
+
+     label06:
+        v = $stack27;
+
+        goto label08;
+
+     label07:
+        $stack16 = (long) number;
+
+        v = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack16);
+
+     label08:
+        $stack17 = interfaceinvoke sort.<java.util.Comparator: int compare(java.lang.Object,java.lang.Object)>(row, arg);
+
+        if $stack17 != 0 goto label09;
+
+        return v;
+
+     label09:
+        i = i + 1;
+
+        goto label01;
+
+     label10:
+        $stack10 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError()>();
+
+        throw $stack10;
+    }

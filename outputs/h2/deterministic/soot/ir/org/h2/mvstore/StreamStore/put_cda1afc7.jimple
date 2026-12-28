@@ -1,0 +1,71 @@
+    public byte[] put(java.io.InputStream) throws java.io.IOException
+    {
+        byte[] $stack10, $stack20;
+        java.io.ByteArrayOutputStream $stack5, id;
+        java.io.IOException $stack19;
+        org.h2.mvstore.StreamStore this;
+        int $stack7, $stack8, $stack9, $stack12, $stack13, $stack14, level;
+        java.io.InputStream in;
+        boolean $stack6;
+
+        this := @this: org.h2.mvstore.StreamStore;
+
+        in := @parameter0: java.io.InputStream;
+
+        $stack5 = new java.io.ByteArrayOutputStream;
+
+        specialinvoke $stack5.<java.io.ByteArrayOutputStream: void <init>()>();
+
+        id = $stack5;
+
+        level = 0;
+
+     label1:
+        $stack6 = virtualinvoke this.<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>(id, in, level);
+
+        if $stack6 != 0 goto label2;
+
+        $stack14 = virtualinvoke id.<java.io.ByteArrayOutputStream: int size()>();
+
+        $stack12 = this.<org.h2.mvstore.StreamStore: int maxBlockSize>;
+
+        $stack13 = $stack12 / 2;
+
+        if $stack14 <= $stack13 goto label1;
+
+        id = virtualinvoke this.<org.h2.mvstore.StreamStore: java.io.ByteArrayOutputStream putIndirectId(java.io.ByteArrayOutputStream)>(id);
+
+        level = level + 1;
+
+        goto label1;
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack19 := @caughtexception;
+
+        $stack20 = virtualinvoke id.<java.io.ByteArrayOutputStream: byte[] toByteArray()>();
+
+        virtualinvoke this.<org.h2.mvstore.StreamStore: void remove(byte[])>($stack20);
+
+        throw $stack19;
+
+     label4:
+        $stack9 = virtualinvoke id.<java.io.ByteArrayOutputStream: int size()>();
+
+        $stack7 = this.<org.h2.mvstore.StreamStore: int minBlockSize>;
+
+        $stack8 = $stack7 * 2;
+
+        if $stack9 <= $stack8 goto label5;
+
+        id = virtualinvoke this.<org.h2.mvstore.StreamStore: java.io.ByteArrayOutputStream putIndirectId(java.io.ByteArrayOutputStream)>(id);
+
+     label5:
+        $stack10 = virtualinvoke id.<java.io.ByteArrayOutputStream: byte[] toByteArray()>();
+
+        return $stack10;
+
+        catch java.io.IOException from label1 to label2 with label3;
+    }

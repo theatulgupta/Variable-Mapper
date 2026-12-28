@@ -1,0 +1,117 @@
+    public static synchronized java.lang.String getLocalAddress()
+    {
+        long now, $stack17, $stack18;
+        org.h2.message.DbException $stack26;
+        java.net.InetAddress $stack22, bind;
+        byte $stack19;
+        int $stack11, $stack12, $i0;
+        java.lang.String $stack5, $stack24, e;
+        boolean $stack6, $stack15, useLocalhost, $stack7;
+        java.net.UnknownHostException $stack25, $stack27;
+
+        now = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack5 = <org.h2.util.NetUtils: java.lang.String cachedLocalAddress>;
+
+        if $stack5 == null goto label01;
+
+        $stack17 = <org.h2.util.NetUtils: long cachedLocalAddressTime>;
+
+        $stack18 = now - $stack17;
+
+        $stack19 = $stack18 cmp 1000000000L;
+
+        $i0 = (int) $stack19;
+
+        if $i0 >= 0 goto label01;
+
+        $stack24 = <org.h2.util.NetUtils: java.lang.String cachedLocalAddress>;
+
+        return $stack24;
+
+     label01:
+        bind = null;
+
+        useLocalhost = 0;
+
+     label02:
+        $stack22 = staticinvoke <org.h2.util.NetUtils: java.net.InetAddress getBindAddress()>();
+
+        bind = $stack22;
+
+        if $stack22 != null goto label03;
+
+        useLocalhost = 1;
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack27 := @caughtexception;
+
+     label05:
+        if useLocalhost == false goto label09;
+
+     label06:
+        bind = staticinvoke <java.net.InetAddress: java.net.InetAddress getLocalHost()>();
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack25 := @caughtexception;
+
+        $stack26 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack25);
+
+        throw $stack26;
+
+     label09:
+        if bind != null goto label10;
+
+        e = "localhost";
+
+        goto label12;
+
+     label10:
+        e = virtualinvoke bind.<java.net.InetAddress: java.lang.String getHostAddress()>();
+
+        $stack6 = bind instanceof java.net.Inet6Address;
+
+        if $stack6 == false goto label12;
+
+        $stack11 = virtualinvoke e.<java.lang.String: int indexOf(int)>(37);
+
+        if $stack11 < 0 goto label11;
+
+        e = "localhost";
+
+        goto label12;
+
+     label11:
+        $stack12 = virtualinvoke e.<java.lang.String: int indexOf(int)>(58);
+
+        if $stack12 < 0 goto label12;
+
+        $stack15 = virtualinvoke e.<java.lang.String: boolean startsWith(java.lang.String)>("[");
+
+        if $stack15 != 0 goto label12;
+
+        e = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(e) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("[\u0001]");
+
+     label12:
+        $stack7 = virtualinvoke e.<java.lang.String: boolean equals(java.lang.Object)>("127.0.0.1");
+
+        if $stack7 == false goto label13;
+
+        e = "localhost";
+
+     label13:
+        <org.h2.util.NetUtils: java.lang.String cachedLocalAddress> = e;
+
+        <org.h2.util.NetUtils: long cachedLocalAddressTime> = now;
+
+        return e;
+
+        catch java.net.UnknownHostException from label02 to label03 with label04;
+        catch java.net.UnknownHostException from label06 to label07 with label08;
+    }

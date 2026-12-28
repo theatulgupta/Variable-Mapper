@@ -1,0 +1,707 @@
+    public transient void runTool(java.lang.String[]) throws java.sql.SQLException
+    {
+        byte[] $stack46;
+        java.sql.Connection conn;
+        int $stack73, $stack150, i;
+        java.io.PrintStream $stack29, $stack37, $stack53, $stack67;
+        org.h2.tools.Console this;
+        java.sql.SQLException $stack163, $stack165, $stack167, i#44;
+        java.lang.String $stack22, $stack30, $stack38, $stack44, $stack54, $stack57, $stack68, $stack75, $stack77, $stack79, $stack81, $stack83, $stack85, $stack88, $stack90, $stack94, $stack96, $stack98, $stack100, $stack104, $stack106, $stack108, $stack110, $stack112, $stack115, $stack117, $stack119, $stack121, $stack123, $stack125, $stack127, $stack129, $stack131, $stack134, $stack136, $stack138, $stack140, $stack142, $stack144, $stack146, driver, url, user, password, tcpPassword, tcpShutdownServer, arg, $stack64;
+        boolean $stack23, printStatus, $stack76, $stack78, $stack80, $stack82, $stack84, $stack86, $stack87, $stack89, $stack91, $stack92, $stack93, $stack95, $stack97, $stack99, $stack101, $stack105, $stack107, $stack109, $stack111, $stack113, $stack116, $stack118, $stack120, $stack122, $stack124, $stack126, $stack128, $stack130, $stack132, $stack135, $stack137, $stack139, $stack141, $stack143, $stack145, $stack147, tcpStart, pgStart, webStart, toolStart, browserStart, startDefaultServers, $stack151, tcpShutdown, tcpShutdownForce, ifExists, webAllowOthers, arg#45, $stack58;
+        org.h2.tools.Server $stack24, $stack25, $stack28, $stack31, $stack32, $stack34, $stack36, $stack41, $stack43, $stack47, $stack48, $stack49, $stack52, $stack164, $stack166, $stack168;
+        java.lang.String[] args;
+
+        this := @this: org.h2.tools.Console;
+
+        args := @parameter0: java.lang.String[];
+
+        $stack22 = staticinvoke <org.h2.util.Utils: java.lang.String getProperty(java.lang.String,java.lang.String)>("os.name", "");
+
+        $stack23 = virtualinvoke $stack22.<java.lang.String: boolean startsWith(java.lang.String)>("Windows");
+
+        this.<org.h2.tools.Console: boolean isWindows> = $stack23;
+
+        tcpStart = 0;
+
+        pgStart = 0;
+
+        webStart = 0;
+
+        toolStart = 0;
+
+        browserStart = 0;
+
+        startDefaultServers = 1;
+
+        if args == null goto label01;
+
+        $stack150 = lengthof args;
+
+        if $stack150 <= 0 goto label01;
+
+        $stack151 = 1;
+
+        goto label02;
+
+     label01:
+        $stack151 = 0;
+
+     label02:
+        printStatus = $stack151;
+
+        driver = null;
+
+        url = null;
+
+        user = null;
+
+        password = null;
+
+        tcpShutdown = 0;
+
+        tcpShutdownForce = 0;
+
+        tcpPassword = "";
+
+        tcpShutdownServer = "";
+
+        ifExists = 0;
+
+        webAllowOthers = 0;
+
+        i = 0;
+
+     label03:
+        if args == null goto label42;
+
+        $stack73 = lengthof args;
+
+        if i >= $stack73 goto label42;
+
+        arg = args[i];
+
+        if arg != null goto label04;
+
+        goto label41;
+
+     label04:
+        $stack75 = "-?";
+
+        $stack76 = virtualinvoke $stack75.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack76 != 0 goto label05;
+
+        $stack77 = "-help";
+
+        $stack78 = virtualinvoke $stack77.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack78 == false goto label06;
+
+     label05:
+        virtualinvoke this.<org.h2.tools.Console: void showUsage()>();
+
+        return;
+
+     label06:
+        $stack79 = "-url";
+
+        $stack80 = virtualinvoke $stack79.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack80 == false goto label07;
+
+        startDefaultServers = 0;
+
+        i = i + 1;
+
+        url = args[i];
+
+        goto label41;
+
+     label07:
+        $stack81 = "-driver";
+
+        $stack82 = virtualinvoke $stack81.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack82 == false goto label08;
+
+        i = i + 1;
+
+        driver = args[i];
+
+        goto label41;
+
+     label08:
+        $stack83 = "-user";
+
+        $stack84 = virtualinvoke $stack83.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack84 == false goto label09;
+
+        i = i + 1;
+
+        user = args[i];
+
+        goto label41;
+
+     label09:
+        $stack85 = "-password";
+
+        $stack86 = virtualinvoke $stack85.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack86 == false goto label10;
+
+        i = i + 1;
+
+        password = args[i];
+
+        goto label41;
+
+     label10:
+        $stack87 = virtualinvoke arg.<java.lang.String: boolean startsWith(java.lang.String)>("-web");
+
+        if $stack87 == false goto label18;
+
+        $stack134 = "-web";
+
+        $stack135 = virtualinvoke $stack134.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack135 == false goto label11;
+
+        startDefaultServers = 0;
+
+        webStart = 1;
+
+        goto label41;
+
+     label11:
+        $stack136 = "-webAllowOthers";
+
+        $stack137 = virtualinvoke $stack136.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack137 == false goto label12;
+
+        webAllowOthers = 1;
+
+        goto label41;
+
+     label12:
+        $stack138 = "-webExternalNames";
+
+        $stack139 = virtualinvoke $stack138.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack139 == false goto label13;
+
+        i = i + 1;
+
+        goto label41;
+
+     label13:
+        $stack140 = "-webDaemon";
+
+        $stack141 = virtualinvoke $stack140.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack141 == false goto label14;
+
+        goto label41;
+
+     label14:
+        $stack142 = "-webVirtualThreads";
+
+        $stack143 = virtualinvoke $stack142.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack143 == false goto label15;
+
+        i = i + 1;
+
+        goto label41;
+
+     label15:
+        $stack144 = "-webSSL";
+
+        $stack145 = virtualinvoke $stack144.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack145 == false goto label16;
+
+        goto label41;
+
+     label16:
+        $stack146 = "-webPort";
+
+        $stack147 = virtualinvoke $stack146.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack147 == false goto label17;
+
+        i = i + 1;
+
+        goto label41;
+
+     label17:
+        virtualinvoke this.<org.h2.tools.Console: java.sql.SQLException showUsageAndThrowUnsupportedOption(java.lang.String)>(arg);
+
+        goto label41;
+
+     label18:
+        $stack88 = "-tool";
+
+        $stack89 = virtualinvoke $stack88.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack89 == false goto label19;
+
+        startDefaultServers = 0;
+
+        webStart = 1;
+
+        toolStart = 1;
+
+        goto label41;
+
+     label19:
+        $stack90 = "-browser";
+
+        $stack91 = virtualinvoke $stack90.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack91 == false goto label20;
+
+        startDefaultServers = 0;
+
+        webStart = 1;
+
+        browserStart = 1;
+
+        goto label41;
+
+     label20:
+        $stack92 = virtualinvoke arg.<java.lang.String: boolean startsWith(java.lang.String)>("-tcp");
+
+        if $stack92 == false goto label30;
+
+        $stack115 = "-tcp";
+
+        $stack116 = virtualinvoke $stack115.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack116 == false goto label21;
+
+        startDefaultServers = 0;
+
+        tcpStart = 1;
+
+        goto label41;
+
+     label21:
+        $stack117 = "-tcpAllowOthers";
+
+        $stack118 = virtualinvoke $stack117.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack118 == false goto label22;
+
+        goto label41;
+
+     label22:
+        $stack119 = "-tcpDaemon";
+
+        $stack120 = virtualinvoke $stack119.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack120 == false goto label23;
+
+        goto label41;
+
+     label23:
+        $stack121 = "-tcpVirtualThreads";
+
+        $stack122 = virtualinvoke $stack121.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack122 == false goto label24;
+
+        i = i + 1;
+
+        goto label41;
+
+     label24:
+        $stack123 = "-tcpSSL";
+
+        $stack124 = virtualinvoke $stack123.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack124 == false goto label25;
+
+        goto label41;
+
+     label25:
+        $stack125 = "-tcpPort";
+
+        $stack126 = virtualinvoke $stack125.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack126 == false goto label26;
+
+        i = i + 1;
+
+        goto label41;
+
+     label26:
+        $stack127 = "-tcpPassword";
+
+        $stack128 = virtualinvoke $stack127.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack128 == false goto label27;
+
+        i = i + 1;
+
+        tcpPassword = args[i];
+
+        goto label41;
+
+     label27:
+        $stack129 = "-tcpShutdown";
+
+        $stack130 = virtualinvoke $stack129.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack130 == false goto label28;
+
+        startDefaultServers = 0;
+
+        tcpShutdown = 1;
+
+        i = i + 1;
+
+        tcpShutdownServer = args[i];
+
+        goto label41;
+
+     label28:
+        $stack131 = "-tcpShutdownForce";
+
+        $stack132 = virtualinvoke $stack131.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack132 == false goto label29;
+
+        tcpShutdownForce = 1;
+
+        goto label41;
+
+     label29:
+        virtualinvoke this.<org.h2.tools.Console: java.sql.SQLException showUsageAndThrowUnsupportedOption(java.lang.String)>(arg);
+
+        goto label41;
+
+     label30:
+        $stack93 = virtualinvoke arg.<java.lang.String: boolean startsWith(java.lang.String)>("-pg");
+
+        if $stack93 == false goto label36;
+
+        $stack104 = "-pg";
+
+        $stack105 = virtualinvoke $stack104.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack105 == false goto label31;
+
+        startDefaultServers = 0;
+
+        pgStart = 1;
+
+        goto label41;
+
+     label31:
+        $stack106 = "-pgAllowOthers";
+
+        $stack107 = virtualinvoke $stack106.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack107 == false goto label32;
+
+        goto label41;
+
+     label32:
+        $stack108 = "-pgDaemon";
+
+        $stack109 = virtualinvoke $stack108.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack109 == false goto label33;
+
+        goto label41;
+
+     label33:
+        $stack110 = "-pgVirtualThreads";
+
+        $stack111 = virtualinvoke $stack110.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack111 == false goto label34;
+
+        i = i + 1;
+
+        goto label41;
+
+     label34:
+        $stack112 = "-pgPort";
+
+        $stack113 = virtualinvoke $stack112.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack113 == false goto label35;
+
+        i = i + 1;
+
+        goto label41;
+
+     label35:
+        virtualinvoke this.<org.h2.tools.Console: java.sql.SQLException showUsageAndThrowUnsupportedOption(java.lang.String)>(arg);
+
+        goto label41;
+
+     label36:
+        $stack94 = "-properties";
+
+        $stack95 = virtualinvoke $stack94.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack95 == false goto label37;
+
+        i = i + 1;
+
+        goto label41;
+
+     label37:
+        $stack96 = "-trace";
+
+        $stack97 = virtualinvoke $stack96.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack97 == false goto label38;
+
+        goto label41;
+
+     label38:
+        $stack98 = "-ifExists";
+
+        $stack99 = virtualinvoke $stack98.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack99 == false goto label39;
+
+        ifExists = 1;
+
+        goto label41;
+
+     label39:
+        $stack100 = "-baseDir";
+
+        $stack101 = virtualinvoke $stack100.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack101 == false goto label40;
+
+        i = i + 1;
+
+        goto label41;
+
+     label40:
+        virtualinvoke this.<org.h2.tools.Console: java.sql.SQLException showUsageAndThrowUnsupportedOption(java.lang.String)>(arg);
+
+     label41:
+        i = i + 1;
+
+        goto label03;
+
+     label42:
+        if startDefaultServers == false goto label43;
+
+        webStart = 1;
+
+        toolStart = 1;
+
+        browserStart = 1;
+
+        tcpStart = 1;
+
+        pgStart = 1;
+
+     label43:
+        if tcpShutdown == false goto label44;
+
+        $stack67 = this.<org.h2.tools.Console: java.io.PrintStream out>;
+
+        $stack68 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(tcpShutdownServer) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Shutting down TCP Server at \u0001");
+
+        virtualinvoke $stack67.<java.io.PrintStream: void println(java.lang.String)>($stack68);
+
+        staticinvoke <org.h2.tools.Server: void shutdownTcpServer(java.lang.String,java.lang.String,boolean,boolean)>(tcpShutdownServer, tcpPassword, tcpShutdownForce, 0);
+
+     label44:
+        i#44 = null;
+
+        arg#45 = 0;
+
+        if url == null goto label45;
+
+        conn = staticinvoke <org.h2.util.JdbcUtils: java.sql.Connection getConnection(java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(driver, url, user, password);
+
+        staticinvoke <org.h2.tools.Server: void startWebServer(java.sql.Connection)>(conn);
+
+     label45:
+        if webStart == false goto label54;
+
+     label46:
+        if webAllowOthers == false goto label47;
+
+        $stack64 = null;
+
+        goto label48;
+
+     label47:
+        $stack46 = staticinvoke <org.h2.util.MathUtils: byte[] secureRandomBytes(int)>(32);
+
+        $stack64 = staticinvoke <org.h2.util.StringUtils: java.lang.String convertBytesToHex(byte[])>($stack46);
+
+     label48:
+        $stack57 = $stack64;
+
+        if ifExists != 0 goto label49;
+
+        $stack58 = 1;
+
+        goto label50;
+
+     label49:
+        $stack58 = 0;
+
+     label50:
+        $stack47 = staticinvoke <org.h2.tools.Server: org.h2.tools.Server createWebServer(java.lang.String[],java.lang.String,boolean)>(args, $stack57, $stack58);
+
+        this.<org.h2.tools.Console: org.h2.tools.Server web> = $stack47;
+
+        $stack48 = this.<org.h2.tools.Console: org.h2.tools.Server web>;
+
+        virtualinvoke $stack48.<org.h2.tools.Server: void setShutdownHandler(org.h2.server.ShutdownHandler)>(this);
+
+        $stack49 = this.<org.h2.tools.Console: org.h2.tools.Server web>;
+
+        virtualinvoke $stack49.<org.h2.tools.Server: org.h2.tools.Server start()>();
+
+        if printStatus == false goto label51;
+
+        $stack53 = this.<org.h2.tools.Console: java.io.PrintStream out>;
+
+        $stack52 = this.<org.h2.tools.Console: org.h2.tools.Server web>;
+
+        $stack54 = virtualinvoke $stack52.<org.h2.tools.Server: java.lang.String getStatus()>();
+
+        virtualinvoke $stack53.<java.io.PrintStream: void println(java.lang.String)>($stack54);
+
+     label51:
+        arg#45 = 1;
+
+     label52:
+        goto label54;
+
+     label53:
+        $stack167 := @caughtexception;
+
+        $stack168 = this.<org.h2.tools.Console: org.h2.tools.Server web>;
+
+        virtualinvoke this.<org.h2.tools.Console: void printProblem(java.lang.Exception,org.h2.tools.Server)>($stack167, $stack168);
+
+        i#44 = $stack167;
+
+     label54:
+        if toolStart == false goto label55;
+
+        if arg#45 == false goto label55;
+
+        virtualinvoke this.<org.h2.tools.Console: void show()>();
+
+     label55:
+        if browserStart == false goto label56;
+
+        $stack41 = this.<org.h2.tools.Console: org.h2.tools.Server web>;
+
+        if $stack41 == null goto label56;
+
+        $stack43 = this.<org.h2.tools.Console: org.h2.tools.Server web>;
+
+        $stack44 = virtualinvoke $stack43.<org.h2.tools.Server: java.lang.String getURL()>();
+
+        virtualinvoke this.<org.h2.tools.Console: void openBrowser(java.lang.String)>($stack44);
+
+     label56:
+        if tcpStart == false goto label61;
+
+     label57:
+        $stack31 = staticinvoke <org.h2.tools.Server: org.h2.tools.Server createTcpServer(java.lang.String[])>(args);
+
+        this.<org.h2.tools.Console: org.h2.tools.Server tcp> = $stack31;
+
+        $stack32 = this.<org.h2.tools.Console: org.h2.tools.Server tcp>;
+
+        virtualinvoke $stack32.<org.h2.tools.Server: org.h2.tools.Server start()>();
+
+        if printStatus == false goto label58;
+
+        $stack37 = this.<org.h2.tools.Console: java.io.PrintStream out>;
+
+        $stack36 = this.<org.h2.tools.Console: org.h2.tools.Server tcp>;
+
+        $stack38 = virtualinvoke $stack36.<org.h2.tools.Server: java.lang.String getStatus()>();
+
+        virtualinvoke $stack37.<java.io.PrintStream: void println(java.lang.String)>($stack38);
+
+     label58:
+        $stack34 = this.<org.h2.tools.Console: org.h2.tools.Server tcp>;
+
+        virtualinvoke $stack34.<org.h2.tools.Server: void setShutdownHandler(org.h2.server.ShutdownHandler)>(this);
+
+     label59:
+        goto label61;
+
+     label60:
+        $stack165 := @caughtexception;
+
+        $stack166 = this.<org.h2.tools.Console: org.h2.tools.Server tcp>;
+
+        virtualinvoke this.<org.h2.tools.Console: void printProblem(java.lang.Exception,org.h2.tools.Server)>($stack165, $stack166);
+
+        if i#44 != null goto label61;
+
+        i#44 = $stack165;
+
+     label61:
+        if pgStart == false goto label65;
+
+     label62:
+        $stack24 = staticinvoke <org.h2.tools.Server: org.h2.tools.Server createPgServer(java.lang.String[])>(args);
+
+        this.<org.h2.tools.Console: org.h2.tools.Server pg> = $stack24;
+
+        $stack25 = this.<org.h2.tools.Console: org.h2.tools.Server pg>;
+
+        virtualinvoke $stack25.<org.h2.tools.Server: org.h2.tools.Server start()>();
+
+        if printStatus == false goto label63;
+
+        $stack29 = this.<org.h2.tools.Console: java.io.PrintStream out>;
+
+        $stack28 = this.<org.h2.tools.Console: org.h2.tools.Server pg>;
+
+        $stack30 = virtualinvoke $stack28.<org.h2.tools.Server: java.lang.String getStatus()>();
+
+        virtualinvoke $stack29.<java.io.PrintStream: void println(java.lang.String)>($stack30);
+
+     label63:
+        goto label65;
+
+     label64:
+        $stack163 := @caughtexception;
+
+        $stack164 = this.<org.h2.tools.Console: org.h2.tools.Server pg>;
+
+        virtualinvoke this.<org.h2.tools.Console: void printProblem(java.lang.Exception,org.h2.tools.Server)>($stack163, $stack164);
+
+        if i#44 != null goto label65;
+
+        i#44 = $stack163;
+
+     label65:
+        if i#44 == null goto label66;
+
+        virtualinvoke this.<org.h2.tools.Console: void shutdown()>();
+
+        throw i#44;
+
+     label66:
+        return;
+
+        catch java.sql.SQLException from label46 to label52 with label53;
+        catch java.sql.SQLException from label57 to label59 with label60;
+        catch java.sql.SQLException from label62 to label63 with label64;
+    }

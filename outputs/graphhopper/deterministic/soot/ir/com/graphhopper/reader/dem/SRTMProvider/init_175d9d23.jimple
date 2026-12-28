@@ -1,0 +1,147 @@
+    private com.graphhopper.reader.dem.SRTMProvider init()
+    {
+        java.lang.IllegalStateException $u1, $u2;
+        boolean $stack19;
+        java.lang.Exception $stack54;
+        java.util.List $stack18;
+        java.lang.String[] $stack13;
+        java.nio.charset.Charset $stack17;
+        int l3, $stack39, $stack48, l4, lat, lon, $i0, $i1;
+        java.lang.String str, $stack14, line, $stack23, $stack24, $stack26, $stack27, $stack35, $stack43;
+        double $stack29, $stack30;
+        java.util.Iterator l7;
+        char $stack25, $stack28;
+        java.io.InputStreamReader $u0;
+        com.graphhopper.reader.dem.SRTMProvider this;
+        com.graphhopper.coll.GHIntObjectHashMap $stack31;
+        java.lang.Class $stack15;
+        java.lang.Object $stack22, $stack32;
+        java.io.InputStream is;
+
+        this := @this: com.graphhopper.reader.dem.SRTMProvider;
+
+     label1:
+        $stack13 = newarray (java.lang.String)[6];
+
+        $stack13[0] = "Africa";
+
+        $stack13[1] = "Australia";
+
+        $stack13[2] = "Eurasia";
+
+        $stack13[3] = "Islands";
+
+        $stack13[4] = "North_America";
+
+        $stack13[5] = "South_America";
+
+        l3 = lengthof $stack13;
+
+        l4 = 0;
+
+     label2:
+        if l4 >= l3 goto label8;
+
+        str = $stack13[l4];
+
+        $stack15 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack14 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(str) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001_names.txt");
+
+        is = virtualinvoke $stack15.<java.lang.Class: java.io.InputStream getResourceAsStream(java.lang.String)>($stack14);
+
+        $u0 = new java.io.InputStreamReader;
+
+        $stack17 = <com.graphhopper.util.Helper: java.nio.charset.Charset UTF_CS>;
+
+        specialinvoke $u0.<java.io.InputStreamReader: void <init>(java.io.InputStream,java.nio.charset.Charset)>(is, $stack17);
+
+        $stack18 = staticinvoke <com.graphhopper.util.Helper: java.util.List readFile(java.io.Reader)>($u0);
+
+        l7 = interfaceinvoke $stack18.<java.util.List: java.util.Iterator iterator()>();
+
+     label3:
+        $stack19 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack19 == false goto label7;
+
+        $stack22 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        line = (java.lang.String) $stack22;
+
+        $stack23 = virtualinvoke line.<java.lang.String: java.lang.String substring(int,int)>(1, 3);
+
+        lat = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack23);
+
+        $stack24 = virtualinvoke line.<java.lang.String: java.lang.String substring(int,int)>(0, 1);
+
+        $stack25 = virtualinvoke $stack24.<java.lang.String: char charAt(int)>(0);
+
+        $i0 = (int) $stack25;
+
+        if $i0 != 83 goto label4;
+
+        lat = neg lat;
+
+     label4:
+        $stack26 = virtualinvoke line.<java.lang.String: java.lang.String substring(int,int)>(4, 7);
+
+        $stack48 = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack26);
+
+        lon = $stack48;
+
+        $stack27 = virtualinvoke line.<java.lang.String: java.lang.String substring(int,int)>(3, 4);
+
+        $stack28 = virtualinvoke $stack27.<java.lang.String: char charAt(int)>(0);
+
+        $i1 = (int) $stack28;
+
+        if $i1 != 87 goto label5;
+
+        lon = neg $stack48;
+
+     label5:
+        $stack30 = (double) lat;
+
+        $stack29 = (double) lon;
+
+        $stack39 = virtualinvoke this.<com.graphhopper.reader.dem.SRTMProvider: int calcIntKey(double,double)>($stack30, $stack29);
+
+        $stack31 = this.<com.graphhopper.reader.dem.SRTMProvider: com.graphhopper.coll.GHIntObjectHashMap areas>;
+
+        $stack32 = virtualinvoke $stack31.<com.graphhopper.coll.GHIntObjectHashMap: java.lang.Object put(int,java.lang.Object)>($stack39, str);
+
+        $stack43 = (java.lang.String) $stack32;
+
+        if $stack43 == null goto label6;
+
+        $u1 = new java.lang.IllegalStateException;
+
+        $stack35 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String,java.lang.String)>($stack39, $stack43, str) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("do not overwrite existing! key \u0001 \u0001 vs. \u0001");
+
+        specialinvoke $u1.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack35);
+
+        throw $u1;
+
+     label6:
+        goto label3;
+
+     label7:
+        l4 = l4 + 1;
+
+        goto label2;
+
+     label8:
+        return this;
+
+     label9:
+        $stack54 := @caughtexception;
+
+        $u2 = new java.lang.IllegalStateException;
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String,java.lang.Throwable)>("Cannot load area names from classpath", $stack54);
+
+        throw $u2;
+
+        catch java.lang.Exception from label1 to label8 with label9;
+    }

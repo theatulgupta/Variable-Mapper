@@ -1,0 +1,62 @@
+    public static int unixTimestamp(org.h2.engine.SessionLocal, org.h2.value.Value)
+    {
+        long $stack10, $stack13, $stack14, $stack15, $stack16, $stack18, $stack19, timeNanos, seconds;
+        org.h2.util.TimeZoneProvider $stack11;
+        int $stack12, $stack17;
+        org.h2.value.ValueTimestampTimeZone t;
+        org.h2.value.Value value, $stack9;
+        boolean $stack7;
+        org.h2.value.TypeInfo $stack8;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueTimestamp t#4;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        value := @parameter1: org.h2.value.Value;
+
+        $stack7 = value instanceof org.h2.value.ValueTimestampTimeZone;
+
+        if $stack7 == false goto label1;
+
+        t = (org.h2.value.ValueTimestampTimeZone) value;
+
+        timeNanos = virtualinvoke t.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        $stack13 = virtualinvoke t.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        $stack14 = staticinvoke <org.h2.util.DateTimeUtils: long absoluteDayFromDateValue(long)>($stack13);
+
+        $stack16 = $stack14 * 86400L;
+
+        $stack15 = timeNanos / 1000000000L;
+
+        $stack19 = $stack16 + $stack15;
+
+        $stack17 = virtualinvoke t.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack18 = (long) $stack17;
+
+        seconds = $stack19 - $stack18;
+
+        goto label2;
+
+     label1:
+        $stack8 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_TIMESTAMP>;
+
+        $stack9 = virtualinvoke value.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack8, session);
+
+        t#4 = (org.h2.value.ValueTimestamp) $stack9;
+
+        timeNanos = virtualinvoke t#4.<org.h2.value.ValueTimestamp: long getTimeNanos()>();
+
+        $stack11 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        $stack10 = virtualinvoke t#4.<org.h2.value.ValueTimestamp: long getDateValue()>();
+
+        seconds = virtualinvoke $stack11.<org.h2.util.TimeZoneProvider: long getEpochSecondsFromLocal(long,long)>($stack10, timeNanos);
+
+     label2:
+        $stack12 = (int) seconds;
+
+        return $stack12;
+    }

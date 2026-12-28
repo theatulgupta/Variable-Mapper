@@ -1,0 +1,433 @@
+    private void contractNodesUsingHeuristicNodeOrdering()
+    {
+        java.lang.Integer $stack24;
+        com.graphhopper.routing.ch.NodeContractor $stack66, $stack67;
+        byte $stack147, $stack158, $stack172, $stack96, $stack105;
+        long logSize, periodicUpdatesCount, $stack69, $stack70, $stack146, $stack170, $stack171, $stack185, $stack190, $stack192, $stack180, $stack94, $stack95, $stack104;
+        com.graphhopper.storage.CHConfig $stack71;
+        com.carrotsearch.hppc.cursors.IntCursor neighbor;
+        java.util.Random $stack112;
+        com.graphhopper.coll.MinHeapWithUpdate $stack30, $stack99, $stack100, $stack120, $stack144, $stack156, $stack161, $stack176, $stack64, $stack102;
+        com.carrotsearch.hppc.IntContainer $stack151;
+        com.graphhopper.util.StopWatch sw, $stack26, $stack116, $stack121, $stack154, $stack159, $stack162, $u0;
+        int $stack21, initSize, $stack32, $stack34, $stack41, $stack43, $stack50, $stack56, $stack57, $stack63, $stack76, $stack83, $stack85, $stack86, $stack87, $stack92, $stack97, $stack98, $stack111, $stack114, $stack115, $stack118, $stack119, $stack124, $stack145, $stack167, $stack169, level, updateCounter, $stack93, $stack103, neighborCount, $i0, $i1, $i2;
+        org.slf4j.Logger $stack22, $stack25, $stack68;
+        com.graphhopper.routing.weighting.Weighting $stack72;
+        com.graphhopper.routing.ch.PrepareContractionHierarchies this;
+        java.lang.Object $stack108;
+        java.lang.Float $stack29;
+        java.lang.String $stack23, $stack28, $stack82, $stack84, $stack88, $stack89, $stack90, $stack91;
+        java.lang.IllegalStateException $u1;
+        com.graphhopper.routing.ch.PrepareContractionHierarchies$Params $stack31, $stack33, $stack40, $stack42, $stack49, $stack55, $stack62, $stack73, $stack74, $stack75, $stack110, $stack113, $stack123;
+        boolean neighborUpdate, $stack101, $stack106, $stack177, $stack179, $stack65;
+        float $stack27, priority_2, $stack157, priority_1;
+        double $stack35, $stack36, $stack37, $stack38, $stack39, $stack44, $stack45, $stack46, $stack47, $stack48, $stack51, $stack52, $stack53, $stack54, $stack58, $stack59, $stack60, $stack61, $stack77, $stack78, $stack79, $stack80, $stack81;
+        java.util.Iterator l17;
+
+        this := @this: com.graphhopper.routing.ch.PrepareContractionHierarchies;
+
+        $u0 = new com.graphhopper.util.StopWatch;
+
+        specialinvoke $u0.<com.graphhopper.util.StopWatch: void <init>()>();
+
+        sw = virtualinvoke $u0.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack22 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: org.slf4j.Logger logger>;
+
+        $stack21 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int nodes>;
+
+        $stack24 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack21);
+
+        $stack23 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack22.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object,java.lang.Object)>("Building initial queue of nodes to be contracted: {} nodes, {}", $stack24, $stack23);
+
+        virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: void updatePrioritiesOfRemainingNodes()>();
+
+        $stack25 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: org.slf4j.Logger logger>;
+
+        $stack26 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack27 = virtualinvoke $stack26.<com.graphhopper.util.StopWatch: float getSeconds()>();
+
+        $stack29 = staticinvoke <java.lang.Float: java.lang.Float valueOf(float)>($stack27);
+
+        $stack28 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        interfaceinvoke $stack25.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object,java.lang.Object)>("Finished building queue, took: {}s, {}", $stack29, $stack28);
+
+        $stack30 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        initSize = virtualinvoke $stack30.<com.graphhopper.coll.MinHeapWithUpdate: int size()>();
+
+        level = 0;
+
+        this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int checkCounter> = 0;
+
+        $stack31 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack32 = virtualinvoke $stack31.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getLogMessagesPercentage()>();
+
+        if $stack32 != 0 goto label01;
+
+        $stack192 = 9223372036854775807L;
+
+        goto label02;
+
+     label01:
+        $stack37 = (double) initSize;
+
+        $stack33 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack34 = virtualinvoke $stack33.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getLogMessagesPercentage()>();
+
+        $stack35 = (double) $stack34;
+
+        $stack36 = $stack35 / 100.0;
+
+        $stack38 = $stack37 * $stack36;
+
+        $stack39 = staticinvoke <java.lang.Math: double max(double,double)>(10.0, $stack38);
+
+        $stack192 = staticinvoke <java.lang.Math: long round(double)>($stack39);
+
+     label02:
+        logSize = $stack192;
+
+        $stack40 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack41 = virtualinvoke $stack40.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getPeriodicUpdatesPercentage()>();
+
+        if $stack41 != 0 goto label03;
+
+        $stack180 = 9223372036854775807L;
+
+        goto label04;
+
+     label03:
+        $stack46 = (double) initSize;
+
+        $stack42 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack43 = virtualinvoke $stack42.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getPeriodicUpdatesPercentage()>();
+
+        $stack44 = (double) $stack43;
+
+        $stack45 = $stack44 / 100.0;
+
+        $stack47 = $stack46 * $stack45;
+
+        $stack48 = staticinvoke <java.lang.Math: double max(double,double)>(10.0, $stack47);
+
+        $stack180 = staticinvoke <java.lang.Math: long round(double)>($stack48);
+
+     label04:
+        periodicUpdatesCount = $stack180;
+
+        updateCounter = 0;
+
+        $stack53 = (double) initSize;
+
+        $stack49 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack50 = virtualinvoke $stack49.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getLastNodesLazyUpdatePercentage()>();
+
+        $stack51 = (double) $stack50;
+
+        $stack52 = $stack51 / 100.0;
+
+        $stack54 = $stack53 * $stack52;
+
+        $stack185 = staticinvoke <java.lang.Math: long round(double)>($stack54);
+
+        $stack60 = (double) initSize;
+
+        $stack55 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack56 = virtualinvoke $stack55.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getNodesContractedPercentage()>();
+
+        $stack57 = 100 - $stack56;
+
+        $stack58 = (double) $stack57;
+
+        $stack59 = $stack58 / 100.0;
+
+        $stack61 = $stack60 * $stack59;
+
+        $stack190 = staticinvoke <java.lang.Math: long round(double)>($stack61);
+
+        $stack62 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack63 = virtualinvoke $stack62.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getNeighborUpdatePercentage()>();
+
+        if $stack63 == false goto label05;
+
+        $stack179 = 1;
+
+        goto label06;
+
+     label05:
+        $stack179 = 0;
+
+     label06:
+        neighborUpdate = $stack179;
+
+     label07:
+        $stack64 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack65 = virtualinvoke $stack64.<com.graphhopper.coll.MinHeapWithUpdate: boolean isEmpty()>();
+
+        if $stack65 != 0 goto label17;
+
+        virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: void stopIfInterrupted()>();
+
+        $stack92 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int checkCounter>;
+
+        if $stack92 <= 0 goto label08;
+
+        $stack169 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int checkCounter>;
+
+        $stack170 = (long) $stack169;
+
+        $stack171 = $stack170 % periodicUpdatesCount;
+
+        $stack172 = $stack171 cmp 0L;
+
+        if $stack172 != 0 goto label08;
+
+        virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: void updatePrioritiesOfRemainingNodes()>();
+
+        updateCounter = updateCounter + 1;
+
+        $stack176 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack177 = virtualinvoke $stack176.<com.graphhopper.coll.MinHeapWithUpdate: boolean isEmpty()>();
+
+        if $stack177 == false goto label08;
+
+        $u1 = new java.lang.IllegalStateException;
+
+        specialinvoke $u1.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Cannot prepare as no unprepared nodes where found. Called preparation twice?");
+
+        throw $u1;
+
+     label08:
+        $stack93 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int checkCounter>;
+
+        $stack94 = (long) $stack93;
+
+        $stack95 = $stack94 % logSize;
+
+        $stack96 = $stack95 cmp 0L;
+
+        if $stack96 != 0 goto label09;
+
+        virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: void logHeuristicStats(int)>(updateCounter);
+
+     label09:
+        $stack97 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int checkCounter>;
+
+        $stack98 = $stack97 + 1;
+
+        this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int checkCounter> = $stack98;
+
+        $stack99 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack167 = virtualinvoke $stack99.<com.graphhopper.coll.MinHeapWithUpdate: int poll()>();
+
+        $stack100 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack101 = virtualinvoke $stack100.<com.graphhopper.coll.MinHeapWithUpdate: boolean isEmpty()>();
+
+        if $stack101 != 0 goto label11;
+
+        $stack144 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack145 = virtualinvoke $stack144.<com.graphhopper.coll.MinHeapWithUpdate: int size()>();
+
+        $stack146 = (long) $stack145;
+
+        $stack147 = $stack146 cmp $stack185;
+
+        $i0 = (int) $stack147;
+
+        if $i0 >= 0 goto label11;
+
+        $stack154 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.util.StopWatch lazyUpdateSW>;
+
+        virtualinvoke $stack154.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        priority_1 = virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: float calculatePriority(int)>($stack167);
+
+        $stack156 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack157 = virtualinvoke $stack156.<com.graphhopper.coll.MinHeapWithUpdate: float peekValue()>();
+
+        $stack158 = priority_1 cmpl $stack157;
+
+        $i1 = (int) $stack158;
+
+        if $i1 <= 0 goto label10;
+
+        $stack161 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        virtualinvoke $stack161.<com.graphhopper.coll.MinHeapWithUpdate: void push(int,float)>($stack167, priority_1);
+
+        $stack162 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.util.StopWatch lazyUpdateSW>;
+
+        virtualinvoke $stack162.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        goto label07;
+
+     label10:
+        $stack159 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.util.StopWatch lazyUpdateSW>;
+
+        virtualinvoke $stack159.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+     label11:
+        $stack151 = virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.carrotsearch.hppc.IntContainer contractNode(int,int)>($stack167, level);
+
+        level = level + 1;
+
+        $stack102 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack103 = virtualinvoke $stack102.<com.graphhopper.coll.MinHeapWithUpdate: int size()>();
+
+        $stack104 = (long) $stack103;
+
+        $stack105 = $stack104 cmp $stack190;
+
+        $i2 = (int) $stack105;
+
+        if $i2 >= 0 goto label12;
+
+        goto label17;
+
+     label12:
+        neighborCount = 0;
+
+        l17 = interfaceinvoke $stack151.<com.carrotsearch.hppc.IntContainer: java.util.Iterator iterator()>();
+
+     label13:
+        $stack106 = interfaceinvoke l17.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack106 == false goto label16;
+
+        $stack108 = interfaceinvoke l17.<java.util.Iterator: java.lang.Object next()>();
+
+        neighbor = (com.carrotsearch.hppc.cursors.IntCursor) $stack108;
+
+        if neighborUpdate == false goto label15;
+
+        $stack110 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack111 = virtualinvoke $stack110.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getMaxNeighborUpdates()>();
+
+        if $stack111 < 0 goto label14;
+
+        $stack123 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack124 = virtualinvoke $stack123.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getMaxNeighborUpdates()>();
+
+        if neighborCount >= $stack124 goto label15;
+
+     label14:
+        $stack112 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: java.util.Random rand>;
+
+        $stack115 = virtualinvoke $stack112.<java.util.Random: int nextInt(int)>(100);
+
+        $stack113 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack114 = virtualinvoke $stack113.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getNeighborUpdatePercentage()>();
+
+        if $stack115 >= $stack114 goto label15;
+
+        neighborCount = neighborCount + 1;
+
+        $stack116 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.util.StopWatch neighborUpdateSW>;
+
+        virtualinvoke $stack116.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch start()>();
+
+        $stack118 = neighbor.<com.carrotsearch.hppc.cursors.IntCursor: int value>;
+
+        priority_2 = virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: float calculatePriority(int)>($stack118);
+
+        $stack120 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.coll.MinHeapWithUpdate sortedNodes>;
+
+        $stack119 = neighbor.<com.carrotsearch.hppc.cursors.IntCursor: int value>;
+
+        virtualinvoke $stack120.<com.graphhopper.coll.MinHeapWithUpdate: void update(int,float)>($stack119, priority_2);
+
+        $stack121 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.util.StopWatch neighborUpdateSW>;
+
+        virtualinvoke $stack121.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+     label15:
+        goto label13;
+
+     label16:
+        goto label07;
+
+     label17:
+        $stack66 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.NodeContractor nodeContractor>;
+
+        interfaceinvoke $stack66.<com.graphhopper.routing.ch.NodeContractor: void finishContraction()>();
+
+        virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: void logHeuristicStats(int)>(updateCounter);
+
+        $stack68 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: org.slf4j.Logger logger>;
+
+        $stack67 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.NodeContractor nodeContractor>;
+
+        $stack69 = interfaceinvoke $stack67.<com.graphhopper.routing.ch.NodeContractor: long getAddedShortcutsCount()>();
+
+        $stack90 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack69);
+
+        $stack70 = (long) initSize;
+
+        $stack89 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack70);
+
+        $stack71 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.storage.CHConfig chConfig>;
+
+        $stack72 = virtualinvoke $stack71.<com.graphhopper.storage.CHConfig: com.graphhopper.routing.weighting.Weighting getWeighting()>();
+
+        $stack88 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack72);
+
+        $stack73 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack87 = virtualinvoke $stack73.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getPeriodicUpdatesPercentage()>();
+
+        $stack74 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack86 = virtualinvoke $stack74.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getLastNodesLazyUpdatePercentage()>();
+
+        $stack75 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: com.graphhopper.routing.ch.PrepareContractionHierarchies$Params params>;
+
+        $stack85 = virtualinvoke $stack75.<com.graphhopper.routing.ch.PrepareContractionHierarchies$Params: int getNeighborUpdatePercentage()>();
+
+        $stack84 = virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: java.lang.String getTimesAsString()>();
+
+        $stack76 = this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: int checkCounter>;
+
+        $stack78 = (double) $stack76;
+
+        $stack77 = (double) initSize;
+
+        $stack79 = $stack78 / $stack77;
+
+        $stack80 = $stack79 - 1.0;
+
+        $stack81 = 100.0 * $stack80;
+
+        $stack83 = (int) $stack81;
+
+        $stack82 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack91 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,java.lang.String,int,int,int,java.lang.String,int,java.lang.String)>($stack90, $stack89, $stack88, $stack87, $stack86, $stack85, $stack84, $stack83, $stack82) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("new shortcuts: \u0001, initSize:\u0001, \u0001, periodic:\u0001, lazy:\u0001, neighbor:\u0001, \u0001, lazy-overhead: \u0001%, \u0001");
+
+        interfaceinvoke $stack68.<org.slf4j.Logger: void info(java.lang.String)>($stack91);
+
+        virtualinvoke this.<com.graphhopper.routing.ch.PrepareContractionHierarchies: void _close()>();
+
+        return;
+    }

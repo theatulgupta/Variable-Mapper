@@ -1,0 +1,300 @@
+    private org.h2.command.Prepared parseShow()
+    {
+        org.h2.command.Parser this;
+        org.h2.schema.Schema $stack43, $stack83;
+        org.h2.engine.Database $stack25, $stack82;
+        boolean $stack7, $stack8, $stack9, $stack10, $stack11, $stack12, $stack13, $stack14, $stack15, $stack16, $stack17, $stack24, $stack39, $stack44, $stack80, $stack84, $stack30;
+        org.h2.engine.SessionLocal $stack46, $stack96, $stack120, $stack19, $stack20, $stack21, $stack23;
+        java.lang.StringBuilder $stack6, $stack48, $stack50, $stack56, $stack58, $stack86, $stack97;
+        org.h2.engine.Mode$ModeEnum $stack27, $stack28;
+        java.lang.Throwable $stack119;
+        java.lang.String[] searchPath;
+        org.h2.engine.Mode $stack26;
+        int $stack101, i;
+        java.lang.String $stack98, $stack106, searchPath#4, searchPathBuff, $stack22;
+        org.h2.command.Prepared $stack35;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack6 = new java.lang.StringBuilder;
+
+        specialinvoke $stack6.<java.lang.StringBuilder: void <init>(java.lang.String)>("SELECT ");
+
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("CLIENT_ENCODING");
+
+        if $stack7 == false goto label01;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\'UNICODE\' CLIENT_ENCODING");
+
+        goto label23;
+
+     label01:
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DEFAULT_TRANSACTION_ISOLATION");
+
+        if $stack8 == false goto label02;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\'read committed\' DEFAULT_TRANSACTION_ISOLATION");
+
+        goto label23;
+
+     label02:
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("TRANSACTION");
+
+        if $stack9 == false goto label03;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("ISOLATION");
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("LEVEL");
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("LOWER(ISOLATION_LEVEL) TRANSACTION_ISOLATION FROM INFORMATION_SCHEMA.SESSIONS WHERE SESSION_ID = SESSION_ID()");
+
+        goto label23;
+
+     label03:
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DATESTYLE");
+
+        if $stack10 == false goto label04;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\'ISO\' DATESTYLE");
+
+        goto label23;
+
+     label04:
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SEARCH_PATH");
+
+        if $stack11 == false goto label08;
+
+        $stack96 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        searchPath = virtualinvoke $stack96.<org.h2.engine.SessionLocal: java.lang.String[] getSchemaSearchPath()>();
+
+        $stack97 = new java.lang.StringBuilder;
+
+        specialinvoke $stack97.<java.lang.StringBuilder: void <init>()>();
+
+        if searchPath == null goto label07;
+
+        i = 0;
+
+     label05:
+        $stack101 = lengthof searchPath;
+
+        if i >= $stack101 goto label07;
+
+        if i <= 0 goto label06;
+
+        virtualinvoke $stack97.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label06:
+        $stack106 = searchPath[i];
+
+        staticinvoke <org.h2.util.ParserUtil: java.lang.StringBuilder quoteIdentifier(java.lang.StringBuilder,java.lang.String,int)>($stack97, $stack106, 1);
+
+        i = i + 1;
+
+        goto label05;
+
+     label07:
+        $stack98 = virtualinvoke $stack97.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>($stack6, $stack98);
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" SEARCH_PATH");
+
+        goto label23;
+
+     label08:
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SERVER_VERSION");
+
+        if $stack12 == false goto label09;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\'8.2.23\' SERVER_VERSION");
+
+        goto label23;
+
+     label09:
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SERVER_ENCODING");
+
+        if $stack13 == false goto label10;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\'UTF8\' SERVER_ENCODING");
+
+        goto label23;
+
+     label10:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SSL");
+
+        if $stack14 == false goto label11;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\'off\' SSL");
+
+        goto label23;
+
+     label11:
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("TABLES");
+
+        if $stack15 == false goto label13;
+
+        $stack82 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack83 = virtualinvoke $stack82.<org.h2.engine.Database: org.h2.schema.Schema getMainSchema()>();
+
+        searchPath#4 = virtualinvoke $stack83.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack84 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(35);
+
+        if $stack84 == false goto label12;
+
+        searchPath#4 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+     label12:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("TABLE_NAME, TABLE_SCHEMA FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=");
+
+        $stack86 = staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>($stack6, searchPath#4);
+
+        virtualinvoke $stack86.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" ORDER BY TABLE_NAME");
+
+        goto label23;
+
+     label13:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("COLUMNS");
+
+        if $stack16 == false goto label20;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(35);
+
+        searchPath#4 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack43 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        searchPathBuff = virtualinvoke $stack43.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack44 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(35);
+
+        if $stack44 == false goto label14;
+
+        searchPathBuff = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+     label14:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("C.COLUMN_NAME FIELD, ");
+
+        $stack46 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack80 = virtualinvoke $stack46.<org.h2.engine.SessionLocal: boolean isOldInformationSchema()>();
+
+        if $stack80 == false goto label15;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("C.COLUMN_TYPE");
+
+        goto label16;
+
+     label15:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("DATA_TYPE_SQL(");
+
+        $stack48 = staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>($stack6, searchPathBuff);
+
+        virtualinvoke $stack48.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+        $stack50 = staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>($stack6, searchPath#4);
+
+        virtualinvoke $stack50.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", \'TABLE\', C.DTD_IDENTIFIER)");
+
+     label16:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" TYPE, C.IS_NULLABLE \"NULL\", CASE (SELECT MAX(I.INDEX_TYPE_NAME) FROM INFORMATION_SCHEMA.INDEXES I ");
+
+        if $stack80 != 0 goto label17;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("JOIN INFORMATION_SCHEMA.INDEX_COLUMNS IC ");
+
+     label17:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("WHERE I.TABLE_SCHEMA=C.TABLE_SCHEMA AND I.TABLE_NAME=C.TABLE_NAME ");
+
+        if $stack80 == false goto label18;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("AND I.COLUMN_NAME=C.COLUMN_NAME");
+
+        goto label19;
+
+     label18:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("AND IC.TABLE_SCHEMA=C.TABLE_SCHEMA AND IC.TABLE_NAME=C.TABLE_NAME AND IC.INDEX_SCHEMA=I.INDEX_SCHEMA AND IC.INDEX_NAME=I.INDEX_NAME AND IC.COLUMN_NAME=C.COLUMN_NAME");
+
+     label19:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(")WHEN \'PRIMARY KEY\' THEN \'PRI\' WHEN \'UNIQUE INDEX\' THEN \'UNI\' ELSE \'\' END `KEY`, COALESCE(COLUMN_DEFAULT, \'NULL\') `DEFAULT` FROM INFORMATION_SCHEMA.COLUMNS C WHERE C.TABLE_SCHEMA=");
+
+        $stack56 = staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>($stack6, searchPathBuff);
+
+        virtualinvoke $stack56.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" AND C.TABLE_NAME=");
+
+        $stack58 = staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>($stack6, searchPath#4);
+
+        virtualinvoke $stack58.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" ORDER BY C.ORDINAL_POSITION");
+
+        goto label23;
+
+     label20:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DATABASES");
+
+        if $stack17 != 0 goto label21;
+
+        $stack24 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SCHEMAS");
+
+        if $stack24 == false goto label22;
+
+     label21:
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA");
+
+        goto label23;
+
+     label22:
+        $stack25 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack26 = virtualinvoke $stack25.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack28 = virtualinvoke $stack26.<org.h2.engine.Mode: org.h2.engine.Mode$ModeEnum getEnum()>();
+
+        $stack27 = <org.h2.engine.Mode$ModeEnum: org.h2.engine.Mode$ModeEnum PostgreSQL>;
+
+        if $stack28 != $stack27 goto label23;
+
+        $stack39 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(3);
+
+        if $stack39 == false goto label23;
+
+        virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("NAME, SETTING FROM PG_CATALOG.PG_SETTINGS");
+
+     label23:
+        $stack19 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack30 = virtualinvoke $stack19.<org.h2.engine.SessionLocal: boolean getAllowLiterals()>();
+
+     label24:
+        $stack20 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack20.<org.h2.engine.SessionLocal: void setAllowLiterals(boolean)>(1);
+
+        $stack21 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack22 = virtualinvoke $stack6.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack35 = virtualinvoke $stack21.<org.h2.engine.SessionLocal: org.h2.command.Prepared prepare(java.lang.String)>($stack22);
+
+     label25:
+        $stack23 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack23.<org.h2.engine.SessionLocal: void setAllowLiterals(boolean)>($stack30);
+
+        return $stack35;
+
+     label26:
+        $stack119 := @caughtexception;
+
+     label27:
+        $stack120 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack120.<org.h2.engine.SessionLocal: void setAllowLiterals(boolean)>($stack30);
+
+        throw $stack119;
+
+        catch java.lang.Throwable from label24 to label25 with label26;
+        catch java.lang.Throwable from label26 to label27 with label26;
+    }

@@ -1,0 +1,287 @@
+    public org.sunflow.image.Color getIrradiance(org.sunflow.core.ShadingState, org.sunflow.image.Color)
+    {
+        org.sunflow.core.ShadingState state, temp_2, temp_1;
+        org.sunflow.core.Instance $stack67;
+        org.sunflow.image.Color $stack68, $stack91, $stack92, $stack93, diffuseReflectance, $stack90, xi#13;
+        java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock $stack21, $stack25;
+        java.util.concurrent.locks.ReentrantReadWriteLock $stack20, $stack24, $stack34, $stack38;
+        org.sunflow.math.Vector3 $stack22, $stack26, $stack36, $stack84;
+        org.sunflow.math.Point3 $stack23, $stack37, $stack61, $stack89;
+        java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock $stack35, $stack39;
+        float $stack29, $stack30, $stack33, $stack45, sinTheta_2, $stack54, cosTheta_2, $stack57, $stack58, $stack64, $stack65, $stack66, $stack72, $stack81, $stack85, $stack86, xi, xj, phi, cosPhi, sinPhi, sinTheta_1, cosTheta_1, w, onb#21, r_1, temp_1#23;
+        org.sunflow.core.Ray $stack60, $stack88;
+        org.sunflow.math.OrthoNormalBasis onb, xj#14;
+        int $stack18, $stack19, $stack27, $stack28, $stack32, $stack41, $stack43, sinTheta_1#18;
+        double $stack42, $stack44, $stack46, $stack47, $stack48, $stack49, $stack50, $stack51, $stack52, $stack53, $stack55, $stack56, $stack70, $stack71, $stack73, $stack74, $stack75, $stack76, $stack77, $stack78, $stack79, $stack80, $stack82, $stack83;
+        org.sunflow.core.gi.IrradianceCacheGIEngine this;
+
+        this := @this: org.sunflow.core.gi.IrradianceCacheGIEngine;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        diffuseReflectance := @parameter1: org.sunflow.image.Color;
+
+        $stack18 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        if $stack18 > 0 goto label1;
+
+        $stack93 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        return $stack93;
+
+     label1:
+        $stack19 = virtualinvoke state.<org.sunflow.core.ShadingState: int getDiffuseDepth()>();
+
+        if $stack19 <= 0 goto label4;
+
+        $stack70 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(0, 0, 1);
+
+        xi = (float) $stack70;
+
+        $stack71 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(0, 1, 1);
+
+        xj = (float) $stack71;
+
+        $stack72 = xi * 2.0F;
+
+        $stack73 = (double) $stack72;
+
+        $stack74 = $stack73 * 3.141592653589793;
+
+        phi = (float) $stack74;
+
+        $stack75 = (double) phi;
+
+        $stack76 = staticinvoke <java.lang.Math: double cos(double)>($stack75);
+
+        cosPhi = (float) $stack76;
+
+        $stack77 = (double) phi;
+
+        $stack78 = staticinvoke <java.lang.Math: double sin(double)>($stack77);
+
+        sinPhi = (float) $stack78;
+
+        $stack79 = (double) xj;
+
+        $stack80 = staticinvoke <java.lang.Math: double sqrt(double)>($stack79);
+
+        sinTheta_1 = (float) $stack80;
+
+        $stack81 = 1.0F - xj;
+
+        $stack82 = (double) $stack81;
+
+        $stack83 = staticinvoke <java.lang.Math: double sqrt(double)>($stack82);
+
+        cosTheta_1 = (float) $stack83;
+
+        $stack84 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack84.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack85 = cosPhi * sinTheta_1;
+
+        $stack84.<org.sunflow.math.Vector3: float x> = $stack85;
+
+        $stack86 = sinPhi * sinTheta_1;
+
+        $stack84.<org.sunflow.math.Vector3: float y> = $stack86;
+
+        $stack84.<org.sunflow.math.Vector3: float z> = cosTheta_1;
+
+        onb = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.OrthoNormalBasis getBasis()>();
+
+        virtualinvoke onb.<org.sunflow.math.OrthoNormalBasis: org.sunflow.math.Vector3 transform(org.sunflow.math.Vector3)>($stack84);
+
+        $stack88 = new org.sunflow.core.Ray;
+
+        $stack89 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        specialinvoke $stack88.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack89, $stack84);
+
+        temp_1 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.ShadingState traceFinalGather(org.sunflow.core.Ray,int)>($stack88, 0);
+
+        if temp_1 == null goto label2;
+
+        $stack91 = virtualinvoke this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>(temp_1);
+
+        $stack92 = virtualinvoke $stack91.<org.sunflow.image.Color: org.sunflow.image.Color copy()>();
+
+        $stack90 = virtualinvoke $stack92.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(3.1415927F);
+
+        goto label3;
+
+     label2:
+        $stack90 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+     label3:
+        return $stack90;
+
+     label4:
+        $stack20 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: java.util.concurrent.locks.ReentrantReadWriteLock rwl>;
+
+        $stack21 = virtualinvoke $stack20.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock readLock()>();
+
+        virtualinvoke $stack21.<java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock: void lock()>();
+
+        $stack23 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack22 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        xi#13 = specialinvoke this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.image.Color getIrradiance(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack23, $stack22);
+
+        $stack24 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: java.util.concurrent.locks.ReentrantReadWriteLock rwl>;
+
+        $stack25 = virtualinvoke $stack24.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock readLock()>();
+
+        virtualinvoke $stack25.<java.util.concurrent.locks.ReentrantReadWriteLock$ReadLock: void unlock()>();
+
+        if xi#13 != null goto label8;
+
+        xi#13 = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color black()>();
+
+        xj#14 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.OrthoNormalBasis getBasis()>();
+
+        phi = 0.0F;
+
+        cosPhi = #InfinityF;
+
+        $stack26 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack26.<org.sunflow.math.Vector3: void <init>()>();
+
+        sinTheta_1#18 = 0;
+
+     label5:
+        $stack27 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        if sinTheta_1#18 >= $stack27 goto label7;
+
+        $stack41 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        $stack42 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(sinTheta_1#18, 0, $stack41);
+
+        cosTheta_1 = (float) $stack42;
+
+        $stack43 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        $stack44 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(sinTheta_1#18, 1, $stack43);
+
+        w = (float) $stack44;
+
+        $stack45 = cosTheta_1 * 2.0F;
+
+        $stack46 = (double) $stack45;
+
+        $stack47 = $stack46 * 3.141592653589793;
+
+        onb#21 = (float) $stack47;
+
+        $stack48 = (double) onb#21;
+
+        $stack49 = staticinvoke <java.lang.Math: double cos(double)>($stack48);
+
+        r_1 = (float) $stack49;
+
+        $stack50 = (double) onb#21;
+
+        $stack51 = staticinvoke <java.lang.Math: double sin(double)>($stack50);
+
+        temp_1#23 = (float) $stack51;
+
+        $stack52 = (double) w;
+
+        $stack53 = staticinvoke <java.lang.Math: double sqrt(double)>($stack52);
+
+        sinTheta_2 = (float) $stack53;
+
+        $stack54 = 1.0F - w;
+
+        $stack55 = (double) $stack54;
+
+        $stack56 = staticinvoke <java.lang.Math: double sqrt(double)>($stack55);
+
+        cosTheta_2 = (float) $stack56;
+
+        $stack57 = r_1 * sinTheta_2;
+
+        $stack26.<org.sunflow.math.Vector3: float x> = $stack57;
+
+        $stack58 = temp_1#23 * sinTheta_2;
+
+        $stack26.<org.sunflow.math.Vector3: float y> = $stack58;
+
+        $stack26.<org.sunflow.math.Vector3: float z> = cosTheta_2;
+
+        virtualinvoke xj#14.<org.sunflow.math.OrthoNormalBasis: org.sunflow.math.Vector3 transform(org.sunflow.math.Vector3)>($stack26);
+
+        $stack60 = new org.sunflow.core.Ray;
+
+        $stack61 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        specialinvoke $stack60.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack61, $stack26);
+
+        temp_2 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.ShadingState traceFinalGather(org.sunflow.core.Ray,int)>($stack60, sinTheta_1#18);
+
+        if temp_2 == null goto label6;
+
+        $stack64 = virtualinvoke $stack60.<org.sunflow.core.Ray: float getMax()>();
+
+        cosPhi = staticinvoke <java.lang.Math: float min(float,float)>($stack64, cosPhi);
+
+        $stack65 = virtualinvoke $stack60.<org.sunflow.core.Ray: float getMax()>();
+
+        $stack66 = 1.0F / $stack65;
+
+        phi = phi + $stack66;
+
+        $stack67 = virtualinvoke temp_2.<org.sunflow.core.ShadingState: org.sunflow.core.Instance getInstance()>();
+
+        virtualinvoke $stack67.<org.sunflow.core.Instance: void prepareShadingState(org.sunflow.core.ShadingState)>(temp_2);
+
+        $stack68 = virtualinvoke this.<org.sunflow.core.gi.IrradianceCacheGIEngine: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>(temp_2);
+
+        virtualinvoke xi#13.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>($stack68);
+
+     label6:
+        sinTheta_1#18 = sinTheta_1#18 + 1;
+
+        goto label5;
+
+     label7:
+        $stack28 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        $stack29 = (float) $stack28;
+
+        $stack30 = 3.1415927F / $stack29;
+
+        virtualinvoke xi#13.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack30);
+
+        $stack32 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: int samples>;
+
+        $stack33 = (float) $stack32;
+
+        phi = $stack33 / phi;
+
+        $stack34 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: java.util.concurrent.locks.ReentrantReadWriteLock rwl>;
+
+        $stack35 = virtualinvoke $stack34.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock writeLock()>();
+
+        virtualinvoke $stack35.<java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock: void lock()>();
+
+        $stack37 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack36 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        specialinvoke this.<org.sunflow.core.gi.IrradianceCacheGIEngine: void insert(org.sunflow.math.Point3,org.sunflow.math.Vector3,float,org.sunflow.image.Color)>($stack37, $stack36, phi, xi#13);
+
+        $stack38 = this.<org.sunflow.core.gi.IrradianceCacheGIEngine: java.util.concurrent.locks.ReentrantReadWriteLock rwl>;
+
+        $stack39 = virtualinvoke $stack38.<java.util.concurrent.locks.ReentrantReadWriteLock: java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock writeLock()>();
+
+        virtualinvoke $stack39.<java.util.concurrent.locks.ReentrantReadWriteLock$WriteLock: void unlock()>();
+
+     label8:
+        return xi#13;
+    }

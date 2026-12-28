@@ -1,0 +1,68 @@
+    void writeChunkHeader(org.h2.mvstore.WriteBuffer, int)
+    {
+        byte[] headerBytes;
+        java.lang.Object[] $stack13;
+        org.h2.mvstore.Chunk this;
+        java.lang.Integer $stack14, $stack16;
+        org.h2.mvstore.WriteBuffer buff;
+        org.h2.mvstore.MVStoreException $stack18;
+        int maxLength, $stack5, $stack6, terminatorPosition, $stack8, $stack10, $stack15;
+        java.lang.String $stack17;
+
+        this := @this: org.h2.mvstore.Chunk;
+
+        buff := @parameter0: org.h2.mvstore.WriteBuffer;
+
+        maxLength := @parameter1: int;
+
+        $stack5 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack6 = $stack5 + maxLength;
+
+        terminatorPosition = $stack6 - 1;
+
+        headerBytes = virtualinvoke this.<org.h2.mvstore.Chunk: byte[] getHeaderBytes()>();
+
+        virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer put(byte[])>(headerBytes);
+
+     label1:
+        $stack8 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        if $stack8 >= terminatorPosition goto label2;
+
+        virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer put(byte)>(32);
+
+        goto label1;
+
+     label2:
+        if maxLength == false goto label3;
+
+        $stack10 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        if $stack10 <= terminatorPosition goto label3;
+
+        $stack13 = newarray (java.lang.Object)[3];
+
+        $stack14 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(terminatorPosition);
+
+        $stack13[0] = $stack14;
+
+        $stack15 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack16 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack15);
+
+        $stack13[1] = $stack16;
+
+        $stack17 = virtualinvoke this.<org.h2.mvstore.Chunk: java.lang.String getHeader()>();
+
+        $stack13[2] = $stack17;
+
+        $stack18 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(3, "Chunk metadata too long {0} {1} {2}", $stack13);
+
+        throw $stack18;
+
+     label3:
+        virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer put(byte)>(10);
+
+        return;
+    }

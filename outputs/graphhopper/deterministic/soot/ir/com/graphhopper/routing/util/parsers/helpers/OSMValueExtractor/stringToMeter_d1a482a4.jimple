@@ -1,0 +1,180 @@
+    public static double stringToMeter(java.lang.String)
+    {
+        java.util.regex.Matcher $stack10, $stack12, $stack14, $stack16, $stack20;
+        boolean $stack17, $stack18, $stack23, $stack24, $stack25, $stack54, $stack22, $stack26;
+        java.util.regex.Pattern $stack8, $stack11, $stack13, $stack15, $stack19;
+        int $stack30, $stack31, $stack33, $stack34, $stack35, $stack36, $stack37, $stack38, startIndex;
+        java.lang.String $stack9, $stack21, $stack46, value, value#2;
+        double $stack27, $stack28, $stack29, $stack39, factor, offset, factor#6_1, factor#6_2;
+        java.lang.NumberFormatException $stack61, $stack62;
+
+        value := @parameter0: java.lang.String;
+
+        $stack8 = <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: java.util.regex.Pattern WSPACE_PATTERN>;
+
+        $stack9 = staticinvoke <com.graphhopper.util.Helper: java.lang.String toLowerCase(java.lang.String)>(value);
+
+        $stack10 = virtualinvoke $stack8.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>($stack9);
+
+        value#2 = virtualinvoke $stack10.<java.util.regex.Matcher: java.lang.String replaceAll(java.lang.String)>("");
+
+        $stack11 = <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: java.util.regex.Pattern METER_PATTERN>;
+
+        $stack12 = virtualinvoke $stack11.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>(value#2);
+
+        value#2 = virtualinvoke $stack12.<java.util.regex.Matcher: java.lang.String replaceAll(java.lang.String)>("m");
+
+        $stack13 = <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: java.util.regex.Pattern INCH_PATTERN>;
+
+        $stack14 = virtualinvoke $stack13.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>(value#2);
+
+        value#2 = virtualinvoke $stack14.<java.util.regex.Matcher: java.lang.String replaceAll(java.lang.String)>("in");
+
+        $stack15 = <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: java.util.regex.Pattern FEET_PATTERN>;
+
+        $stack16 = virtualinvoke $stack15.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>(value#2);
+
+        value#2 = virtualinvoke $stack16.<java.util.regex.Matcher: java.lang.String replaceAll(java.lang.String)>("ft");
+
+        $stack17 = staticinvoke <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: boolean isInvalidValue(java.lang.String)>(value#2);
+
+        if $stack17 == false goto label01;
+
+        return #NaN;
+
+     label01:
+        factor = 1.0;
+
+        factor#6_2 = 1.0;
+
+        factor#6_1 = 1.0;
+
+        offset = 0.0;
+
+        $stack18 = virtualinvoke value#2.<java.lang.String: boolean startsWith(java.lang.String)>("~");
+
+        if $stack18 != 0 goto label02;
+
+        $stack54 = virtualinvoke value#2.<java.lang.String: boolean contains(java.lang.CharSequence)>("approx");
+
+        if $stack54 == false goto label03;
+
+     label02:
+        $stack19 = <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: java.util.regex.Pattern APPROX_PATTERN>;
+
+        $stack20 = virtualinvoke $stack19.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>(value#2);
+
+        $stack21 = virtualinvoke $stack20.<java.util.regex.Matcher: java.lang.String replaceAll(java.lang.String)>("");
+
+        value#2 = virtualinvoke $stack21.<java.lang.String: java.lang.String trim()>();
+
+        factor = 0.8;
+
+        factor#6_2 = 0.8;
+
+        factor#6_1 = 0.8;
+
+     label03:
+        $stack22 = virtualinvoke value#2.<java.lang.String: boolean endsWith(java.lang.String)>("in");
+
+        if $stack22 == false goto label09;
+
+        startIndex = virtualinvoke value#2.<java.lang.String: int indexOf(java.lang.String)>("ft");
+
+        if startIndex >= 0 goto label04;
+
+        startIndex = 0;
+
+        goto label05;
+
+     label04:
+        startIndex = startIndex + 2;
+
+     label05:
+        $stack37 = virtualinvoke value#2.<java.lang.String: int length()>();
+
+        $stack38 = $stack37 - 2;
+
+        $stack46 = virtualinvoke value#2.<java.lang.String: java.lang.String substring(int,int)>(startIndex, $stack38);
+
+        value#2 = virtualinvoke value#2.<java.lang.String: java.lang.String substring(int,int)>(0, startIndex);
+
+     label06:
+        $stack39 = staticinvoke <java.lang.Double: double parseDouble(java.lang.String)>($stack46);
+
+        offset = $stack39 * 0.0254;
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack62 := @caughtexception;
+
+        return #NaN;
+
+     label09:
+        $stack23 = virtualinvoke value#2.<java.lang.String: boolean endsWith(java.lang.String)>("ft");
+
+        if $stack23 == false goto label10;
+
+        $stack35 = virtualinvoke value#2.<java.lang.String: int length()>();
+
+        $stack36 = $stack35 - 2;
+
+        value#2 = virtualinvoke value#2.<java.lang.String: java.lang.String substring(int,int)>(0, $stack36);
+
+        factor = factor#6_1 * 0.3048;
+
+        goto label12;
+
+     label10:
+        $stack24 = virtualinvoke value#2.<java.lang.String: boolean endsWith(java.lang.String)>("cm");
+
+        if $stack24 == false goto label11;
+
+        $stack33 = virtualinvoke value#2.<java.lang.String: int length()>();
+
+        $stack34 = $stack33 - 2;
+
+        value#2 = virtualinvoke value#2.<java.lang.String: java.lang.String substring(int,int)>(0, $stack34);
+
+        factor = factor#6_2 * 0.01;
+
+        goto label12;
+
+     label11:
+        $stack25 = virtualinvoke value#2.<java.lang.String: boolean endsWith(java.lang.String)>("m");
+
+        if $stack25 == false goto label12;
+
+        $stack30 = virtualinvoke value#2.<java.lang.String: int length()>();
+
+        $stack31 = $stack30 - 1;
+
+        value#2 = virtualinvoke value#2.<java.lang.String: java.lang.String substring(int,int)>(0, $stack31);
+
+     label12:
+        $stack26 = virtualinvoke value#2.<java.lang.String: boolean isEmpty()>();
+
+        if $stack26 == false goto label13;
+
+        return offset;
+
+     label13:
+        $stack27 = staticinvoke <java.lang.Double: double parseDouble(java.lang.String)>(value#2);
+
+        $stack28 = $stack27 * factor;
+
+        $stack29 = $stack28 + offset;
+
+     label14:
+        return $stack29;
+
+     label15:
+        $stack61 := @caughtexception;
+
+        return #NaN;
+
+        catch java.lang.NumberFormatException from label06 to label07 with label08;
+        catch java.lang.NumberFormatException from label13 to label14 with label15;
+    }

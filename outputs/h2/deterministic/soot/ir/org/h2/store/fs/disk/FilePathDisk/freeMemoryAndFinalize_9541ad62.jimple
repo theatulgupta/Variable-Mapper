@@ -1,0 +1,40 @@
+    static void freeMemoryAndFinalize()
+    {
+        byte $stack6;
+        java.lang.Runtime rt;
+        int i;
+        long now, mem;
+
+        staticinvoke <org.h2.util.IOUtils: void trace(java.lang.String,java.lang.String,java.lang.Object)>("freeMemoryAndFinalize", null, null);
+
+        rt = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        mem = virtualinvoke rt.<java.lang.Runtime: long freeMemory()>();
+
+        i = 0;
+
+     label1:
+        if i >= 16 goto label3;
+
+        virtualinvoke rt.<java.lang.Runtime: void gc()>();
+
+        now = virtualinvoke rt.<java.lang.Runtime: long freeMemory()>();
+
+        virtualinvoke rt.<java.lang.Runtime: void runFinalization()>();
+
+        $stack6 = now cmp mem;
+
+        if $stack6 != 0 goto label2;
+
+        goto label3;
+
+     label2:
+        mem = now;
+
+        i = i + 1;
+
+        goto label1;
+
+     label3:
+        return;
+    }

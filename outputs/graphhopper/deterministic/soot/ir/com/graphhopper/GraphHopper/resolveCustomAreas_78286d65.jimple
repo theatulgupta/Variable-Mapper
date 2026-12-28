@@ -1,0 +1,122 @@
+    public static com.graphhopper.util.JsonFeatureCollection resolveCustomAreas(java.lang.String)
+    {
+        java.lang.Throwable $stack25, $stack26;
+        com.fasterxml.jackson.databind.Module $r0;
+        java.lang.String[] $stack10;
+        java.util.function.Function $stack13;
+        java.nio.file.DirectoryStream stream;
+        com.bedatadriven.jackson.datatype.jts.JtsModule $u2;
+        int $stack20;
+        java.lang.String customAreasDirectory, $stack21;
+        java.nio.file.Path $stack11;
+        boolean $stack7;
+        org.slf4j.Logger $stack18;
+        com.fasterxml.jackson.databind.ObjectMapper mapper, $u1;
+        java.io.IOException $stack23;
+        com.graphhopper.util.JsonFeatureCollection $u0;
+        java.util.function.Consumer $stack16;
+        java.io.UncheckedIOException $u3;
+        java.util.List $stack19;
+        java.util.stream.Stream $stack15, $stack17;
+        java.util.Comparator $stack14;
+        java.util.Spliterator $stack12;
+
+        customAreasDirectory := @parameter0: java.lang.String;
+
+        $u0 = new com.graphhopper.util.JsonFeatureCollection;
+
+        specialinvoke $u0.<com.graphhopper.util.JsonFeatureCollection: void <init>()>();
+
+        $stack7 = virtualinvoke customAreasDirectory.<java.lang.String: boolean isEmpty()>();
+
+        if $stack7 != 0 goto label11;
+
+        $u1 = new com.fasterxml.jackson.databind.ObjectMapper;
+
+        specialinvoke $u1.<com.fasterxml.jackson.databind.ObjectMapper: void <init>()>();
+
+        $u2 = new com.bedatadriven.jackson.datatype.jts.JtsModule;
+
+        specialinvoke $u2.<com.bedatadriven.jackson.datatype.jts.JtsModule: void <init>()>();
+
+        $r0 = (com.fasterxml.jackson.databind.Module) $u2;
+
+        mapper = virtualinvoke $u1.<com.fasterxml.jackson.databind.ObjectMapper: com.fasterxml.jackson.databind.ObjectMapper registerModule(com.fasterxml.jackson.databind.Module)>($r0);
+
+     label01:
+        $stack10 = newarray (java.lang.String)[0];
+
+        $stack11 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>(customAreasDirectory, $stack10);
+
+        stream = staticinvoke <java.nio.file.Files: java.nio.file.DirectoryStream newDirectoryStream(java.nio.file.Path,java.lang.String)>($stack11, "*.{geojson,json}");
+
+     label02:
+        $stack12 = interfaceinvoke stream.<java.nio.file.DirectoryStream: java.util.Spliterator spliterator()>();
+
+        $stack15 = staticinvoke <java.util.stream.StreamSupport: java.util.stream.Stream stream(java.util.Spliterator,boolean)>($stack12, 0);
+
+        $stack13 = staticinvoke <com.graphhopper.GraphHopper$toString__114: java.util.function.Function bootstrap$()>();
+
+        $stack14 = staticinvoke <java.util.Comparator: java.util.Comparator comparing(java.util.function.Function)>($stack13);
+
+        $stack17 = interfaceinvoke $stack15.<java.util.stream.Stream: java.util.stream.Stream sorted(java.util.Comparator)>($stack14);
+
+        $stack16 = staticinvoke <com.graphhopper.GraphHopper$lambda_resolveCustomAreas_30__115: java.util.function.Consumer bootstrap$(com.graphhopper.util.JsonFeatureCollection,com.fasterxml.jackson.databind.ObjectMapper)>($u0, mapper);
+
+        interfaceinvoke $stack17.<java.util.stream.Stream: void forEach(java.util.function.Consumer)>($stack16);
+
+        $stack18 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack19 = virtualinvoke $u0.<com.graphhopper.util.JsonFeatureCollection: java.util.List getFeatures()>();
+
+        $stack20 = interfaceinvoke $stack19.<java.util.List: int size()>();
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>($stack20, customAreasDirectory) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Will make \u0001 areas available to all custom profiles. Found in \u0001");
+
+        interfaceinvoke $stack18.<org.slf4j.Logger: void info(java.lang.String)>($stack21);
+
+     label03:
+        if stream == null goto label09;
+
+        interfaceinvoke stream.<java.nio.file.DirectoryStream: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack26 := @caughtexception;
+
+        if stream == null goto label08;
+
+     label05:
+        interfaceinvoke stream.<java.nio.file.DirectoryStream: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack25 := @caughtexception;
+
+        virtualinvoke $stack26.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack25);
+
+     label08:
+        throw $stack26;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack23 := @caughtexception;
+
+        $u3 = new java.io.UncheckedIOException;
+
+        specialinvoke $u3.<java.io.UncheckedIOException: void <init>(java.io.IOException)>($stack23);
+
+        throw $u3;
+
+     label11:
+        return $u0;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.io.IOException from label01 to label09 with label10;
+    }

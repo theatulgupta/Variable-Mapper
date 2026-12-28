@@ -1,0 +1,224 @@
+    private com.graphhopper.util.PointList fetchWayGeometry_(long, boolean, com.graphhopper.util.FetchMode, int, int)
+    {
+        byte[] bytes;
+        byte $stack20;
+        boolean $stack24, reverse, $stack47, $stack77;
+        com.graphhopper.storage.BaseGraphNodesAndEdges $stack19;
+        com.graphhopper.util.PointList $stack65, $u0, $u1;
+        com.graphhopper.storage.BaseGraph this;
+        long edgePointer, pillarNodes_1;
+        com.graphhopper.util.BitUtil $stack42, $stack44, $stack50;
+        int $stack25, baseNode, adjNode, $stack43, $stack45, $stack51, $stack66, $stack67, $stack68, $stack69, count, index, i, $i0;
+        double lat, lon, $stack52;
+        com.graphhopper.storage.NodeAccess $stack23, $stack27, $stack29, $stack36, $stack46, $stack60, $stack76, $stack78, $stack79;
+        com.graphhopper.storage.DataAccess $stack70;
+        com.graphhopper.util.FetchMode mode, $stack18, $stack21, $stack26, $stack28, $stack30, $stack35, $stack37, $stack53, $stack59, $stack61;
+
+        this := @this: com.graphhopper.storage.BaseGraph;
+
+        edgePointer := @parameter0: long;
+
+        reverse := @parameter1: boolean;
+
+        mode := @parameter2: com.graphhopper.util.FetchMode;
+
+        baseNode := @parameter3: int;
+
+        adjNode := @parameter4: int;
+
+        $stack18 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode TOWER_ONLY>;
+
+        if mode != $stack18 goto label01;
+
+        $u0 = new com.graphhopper.util.PointList;
+
+        $stack76 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack77 = interfaceinvoke $stack76.<com.graphhopper.storage.NodeAccess: boolean is3D()>();
+
+        specialinvoke $u0.<com.graphhopper.util.PointList: void <init>(int,boolean)>(2, $stack77);
+
+        $stack78 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        virtualinvoke $u0.<com.graphhopper.util.PointList: void add(com.graphhopper.util.PointAccess,int)>($stack78, baseNode);
+
+        $stack79 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        virtualinvoke $u0.<com.graphhopper.util.PointList: void add(com.graphhopper.util.PointAccess,int)>($stack79, adjNode);
+
+        return $u0;
+
+     label01:
+        $stack19 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.BaseGraphNodesAndEdges store>;
+
+        pillarNodes_1 = virtualinvoke $stack19.<com.graphhopper.storage.BaseGraphNodesAndEdges: long getGeoRef(long)>(edgePointer);
+
+        count = 0;
+
+        bytes = null;
+
+        $stack20 = pillarNodes_1 cmp 0L;
+
+        $i0 = (int) $stack20;
+
+        if $i0 <= 0 goto label02;
+
+        count = virtualinvoke this.<com.graphhopper.storage.BaseGraph: int getPillarCount(long)>(pillarNodes_1);
+
+        pillarNodes_1 = pillarNodes_1 + 3L;
+
+        $stack66 = this.<com.graphhopper.storage.BaseGraph: int eleBytesPerCoord>;
+
+        $stack67 = 8 + $stack66;
+
+        $stack68 = count * $stack67;
+
+        bytes = newarray (byte)[$stack68];
+
+        $stack70 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.DataAccess wayGeometry>;
+
+        $stack69 = lengthof bytes;
+
+        interfaceinvoke $stack70.<com.graphhopper.storage.DataAccess: void getBytes(long,byte[],int)>(pillarNodes_1, bytes, $stack69);
+
+        goto label03;
+
+     label02:
+        $stack21 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode PILLAR_ONLY>;
+
+        if mode != $stack21 goto label03;
+
+        $stack65 = <com.graphhopper.util.PointList: com.graphhopper.util.PointList EMPTY>;
+
+        return $stack65;
+
+     label03:
+        $u1 = new com.graphhopper.util.PointList;
+
+        $stack25 = staticinvoke <com.graphhopper.storage.BaseGraph: int getPointListLength(int,com.graphhopper.util.FetchMode)>(count, mode);
+
+        $stack23 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack24 = interfaceinvoke $stack23.<com.graphhopper.storage.NodeAccess: boolean is3D()>();
+
+        specialinvoke $u1.<com.graphhopper.util.PointList: void <init>(int,boolean)>($stack25, $stack24);
+
+        if reverse == false goto label05;
+
+        $stack59 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        if mode == $stack59 goto label04;
+
+        $stack61 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode PILLAR_AND_ADJ>;
+
+        if mode != $stack61 goto label07;
+
+     label04:
+        $stack60 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        virtualinvoke $u1.<com.graphhopper.util.PointList: void add(com.graphhopper.util.PointAccess,int)>($stack60, adjNode);
+
+        goto label07;
+
+     label05:
+        $stack26 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        if mode == $stack26 goto label06;
+
+        $stack53 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode BASE_AND_PILLAR>;
+
+        if mode != $stack53 goto label07;
+
+     label06:
+        $stack27 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        virtualinvoke $u1.<com.graphhopper.util.PointList: void add(com.graphhopper.util.PointAccess,int)>($stack27, baseNode);
+
+     label07:
+        index = 0;
+
+        i = 0;
+
+     label08:
+        if i >= count goto label11;
+
+        $stack42 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.BitUtil bitUtil>;
+
+        $stack43 = virtualinvoke $stack42.<com.graphhopper.util.BitUtil: int toInt(byte[],int)>(bytes, index);
+
+        lat = staticinvoke <com.graphhopper.util.Helper: double intToDegree(int)>($stack43);
+
+        index = index + 4;
+
+        $stack44 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.BitUtil bitUtil>;
+
+        $stack45 = virtualinvoke $stack44.<com.graphhopper.util.BitUtil: int toInt(byte[],int)>(bytes, index);
+
+        lon = staticinvoke <com.graphhopper.util.Helper: double intToDegree(int)>($stack45);
+
+        index = index + 4;
+
+        $stack46 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        $stack47 = interfaceinvoke $stack46.<com.graphhopper.storage.NodeAccess: boolean is3D()>();
+
+        if $stack47 == false goto label09;
+
+        $stack50 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.util.BitUtil bitUtil>;
+
+        $stack51 = virtualinvoke $stack50.<com.graphhopper.util.BitUtil: int toUInt3(byte[],int)>(bytes, index);
+
+        $stack52 = staticinvoke <com.graphhopper.util.Helper: double uIntToEle(int)>($stack51);
+
+        virtualinvoke $u1.<com.graphhopper.util.PointList: void add(double,double,double)>(lat, lon, $stack52);
+
+        index = index + 3;
+
+        goto label10;
+
+     label09:
+        virtualinvoke $u1.<com.graphhopper.util.PointList: void add(double,double)>(lat, lon);
+
+     label10:
+        i = i + 1;
+
+        goto label08;
+
+     label11:
+        if reverse == false goto label14;
+
+        $stack35 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        if mode == $stack35 goto label12;
+
+        $stack37 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode BASE_AND_PILLAR>;
+
+        if mode != $stack37 goto label13;
+
+     label12:
+        $stack36 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        virtualinvoke $u1.<com.graphhopper.util.PointList: void add(com.graphhopper.util.PointAccess,int)>($stack36, baseNode);
+
+     label13:
+        virtualinvoke $u1.<com.graphhopper.util.PointList: void reverse()>();
+
+        goto label16;
+
+     label14:
+        $stack28 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        if mode == $stack28 goto label15;
+
+        $stack30 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode PILLAR_AND_ADJ>;
+
+        if mode != $stack30 goto label16;
+
+     label15:
+        $stack29 = this.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        virtualinvoke $u1.<com.graphhopper.util.PointList: void add(com.graphhopper.util.PointAccess,int)>($stack29, adjNode);
+
+     label16:
+        return $u1;
+    }

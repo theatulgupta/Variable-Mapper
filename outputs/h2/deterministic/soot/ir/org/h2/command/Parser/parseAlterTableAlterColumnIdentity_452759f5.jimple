@@ -1,0 +1,128 @@
+    private org.h2.command.Prepared parseAlterTableAlterColumnIdentity(org.h2.schema.Schema, java.lang.String, boolean, org.h2.table.Column)
+    {
+        org.h2.command.ddl.SequenceOptions $stack10;
+        org.h2.command.Parser this;
+        org.h2.table.Column column, newColumn;
+        org.h2.schema.Schema schema;
+        org.h2.command.dml.NoOperation $stack25;
+        java.lang.Boolean always;
+        java.lang.String tableName;
+        boolean $stack9, $stack12, ifTableExists, $stack18, $stack28, $stack11, $stack20;
+        org.h2.command.ddl.AlterSequence $stack13;
+        org.h2.engine.SessionLocal $stack14, $stack17, $stack26;
+        org.h2.command.ddl.AlterTableAlterColumn $stack16;
+        org.h2.command.Prepared $stack15;
+
+        this := @this: org.h2.command.Parser;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        tableName := @parameter1: java.lang.String;
+
+        ifTableExists := @parameter2: boolean;
+
+        column := @parameter3: org.h2.table.Column;
+
+        always = null;
+
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(71, "GENERATED");
+
+        if $stack9 == false goto label2;
+
+        $stack28 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ALWAYS");
+
+        if $stack28 == false goto label1;
+
+        always = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>(1);
+
+        goto label2;
+
+     label1:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("BY");
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(25);
+
+        always = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>(0);
+
+     label2:
+        $stack10 = new org.h2.command.ddl.SequenceOptions;
+
+        specialinvoke $stack10.<org.h2.command.ddl.SequenceOptions: void <init>()>();
+
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean parseSequenceOptions(org.h2.command.ddl.SequenceOptions,org.h2.command.ddl.CreateSequence,boolean,boolean)>($stack10, null, 0, 1);
+
+        if $stack11 != 0 goto label3;
+
+        if always != null goto label3;
+
+        return null;
+
+     label3:
+        if column != null goto label4;
+
+        $stack25 = new org.h2.command.dml.NoOperation;
+
+        $stack26 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack25.<org.h2.command.dml.NoOperation: void <init>(org.h2.engine.SessionLocal)>($stack26);
+
+        return $stack25;
+
+     label4:
+        $stack12 = virtualinvoke column.<org.h2.table.Column: boolean isIdentity()>();
+
+        if $stack12 != 0 goto label7;
+
+        $stack16 = new org.h2.command.ddl.AlterTableAlterColumn;
+
+        $stack17 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack16.<org.h2.command.ddl.AlterTableAlterColumn: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack17, schema);
+
+        virtualinvoke this.<org.h2.command.Parser: void parseAlterColumnUsingIf(org.h2.command.ddl.AlterTableAlterColumn)>($stack16);
+
+        virtualinvoke $stack16.<org.h2.command.ddl.AlterTableAlterColumn: void setTableName(java.lang.String)>(tableName);
+
+        virtualinvoke $stack16.<org.h2.command.ddl.AlterTableAlterColumn: void setIfTableExists(boolean)>(ifTableExists);
+
+        virtualinvoke $stack16.<org.h2.command.ddl.AlterTableAlterColumn: void setType(int)>(11);
+
+        virtualinvoke $stack16.<org.h2.command.ddl.AlterTableAlterColumn: void setOldColumn(org.h2.table.Column)>(column);
+
+        newColumn = virtualinvoke column.<org.h2.table.Column: org.h2.table.Column getClone()>();
+
+        if always == null goto label5;
+
+        $stack18 = virtualinvoke always.<java.lang.Boolean: boolean booleanValue()>();
+
+        if $stack18 == false goto label5;
+
+        $stack20 = 1;
+
+        goto label6;
+
+     label5:
+        $stack20 = 0;
+
+     label6:
+        virtualinvoke newColumn.<org.h2.table.Column: void setIdentityOptions(org.h2.command.ddl.SequenceOptions,boolean)>($stack10, $stack20);
+
+        virtualinvoke $stack16.<org.h2.command.ddl.AlterTableAlterColumn: void setNewColumn(org.h2.table.Column)>(newColumn);
+
+        return $stack16;
+
+     label7:
+        $stack13 = new org.h2.command.ddl.AlterSequence;
+
+        $stack14 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack13.<org.h2.command.ddl.AlterSequence: void <init>(org.h2.engine.SessionLocal,org.h2.schema.Schema)>($stack14, schema);
+
+        virtualinvoke $stack13.<org.h2.command.ddl.AlterSequence: void setColumn(org.h2.table.Column,java.lang.Boolean)>(column, always);
+
+        virtualinvoke $stack13.<org.h2.command.ddl.AlterSequence: void setOptions(org.h2.command.ddl.SequenceOptions)>($stack10);
+
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Prepared commandIfTableExists(org.h2.schema.Schema,java.lang.String,boolean,org.h2.command.Prepared)>(schema, tableName, ifTableExists, $stack13);
+
+        return $stack15;
+    }

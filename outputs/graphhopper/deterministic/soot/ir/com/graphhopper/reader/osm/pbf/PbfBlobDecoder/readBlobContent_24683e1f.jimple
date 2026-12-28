@@ -1,0 +1,90 @@
+    private byte[] readBlobContent() throws java.io.IOException
+    {
+        byte[] $stack5, $stack11, blobData;
+        java.util.zip.Inflater $stack9;
+        int $stack12;
+        java.util.zip.DataFormatException $stack18;
+        boolean $stack6, $stack7, $stack14;
+        org.openstreetmap.osmosis.osmbinary.Fileformat$Blob blob;
+        com.graphhopper.reader.osm.pbf.PbfBlobDecoder this;
+        java.lang.RuntimeException $stack8, $stack15, $stack19;
+        com.google.protobuf.ByteString $stack10, $stack16;
+
+        this := @this: com.graphhopper.reader.osm.pbf.PbfBlobDecoder;
+
+        $stack5 = this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] rawBlob>;
+
+        blob = staticinvoke <org.openstreetmap.osmosis.osmbinary.Fileformat$Blob: org.openstreetmap.osmosis.osmbinary.Fileformat$Blob parseFrom(byte[])>($stack5);
+
+        $stack6 = virtualinvoke blob.<org.openstreetmap.osmosis.osmbinary.Fileformat$Blob: boolean hasRaw()>();
+
+        if $stack6 == false goto label1;
+
+        $stack16 = virtualinvoke blob.<org.openstreetmap.osmosis.osmbinary.Fileformat$Blob: com.google.protobuf.ByteString getRaw()>();
+
+        blobData = virtualinvoke $stack16.<com.google.protobuf.ByteString: byte[] toByteArray()>();
+
+        goto label8;
+
+     label1:
+        $stack7 = virtualinvoke blob.<org.openstreetmap.osmosis.osmbinary.Fileformat$Blob: boolean hasZlibData()>();
+
+        if $stack7 == false goto label7;
+
+        $stack9 = new java.util.zip.Inflater;
+
+        specialinvoke $stack9.<java.util.zip.Inflater: void <init>()>();
+
+        $stack10 = virtualinvoke blob.<org.openstreetmap.osmosis.osmbinary.Fileformat$Blob: com.google.protobuf.ByteString getZlibData()>();
+
+        $stack11 = virtualinvoke $stack10.<com.google.protobuf.ByteString: byte[] toByteArray()>();
+
+        virtualinvoke $stack9.<java.util.zip.Inflater: void setInput(byte[])>($stack11);
+
+        $stack12 = virtualinvoke blob.<org.openstreetmap.osmosis.osmbinary.Fileformat$Blob: int getRawSize()>();
+
+        blobData = newarray (byte)[$stack12];
+
+     label2:
+        virtualinvoke $stack9.<java.util.zip.Inflater: int inflate(byte[])>(blobData);
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack18 := @caughtexception;
+
+        $stack19 = new java.lang.RuntimeException;
+
+        specialinvoke $stack19.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>("Unable to decompress PBF blob.", $stack18);
+
+        throw $stack19;
+
+     label5:
+        $stack14 = virtualinvoke $stack9.<java.util.zip.Inflater: boolean finished()>();
+
+        if $stack14 != 0 goto label6;
+
+        $stack15 = new java.lang.RuntimeException;
+
+        specialinvoke $stack15.<java.lang.RuntimeException: void <init>(java.lang.String)>("PBF blob contains incomplete compressed data.");
+
+        throw $stack15;
+
+     label6:
+        virtualinvoke $stack9.<java.util.zip.Inflater: void end()>();
+
+        goto label8;
+
+     label7:
+        $stack8 = new java.lang.RuntimeException;
+
+        specialinvoke $stack8.<java.lang.RuntimeException: void <init>(java.lang.String)>("PBF blob uses unsupported compression, only raw or zlib may be used.");
+
+        throw $stack8;
+
+     label8:
+        return blobData;
+
+        catch java.util.zip.DataFormatException from label2 to label3 with label4;
+    }

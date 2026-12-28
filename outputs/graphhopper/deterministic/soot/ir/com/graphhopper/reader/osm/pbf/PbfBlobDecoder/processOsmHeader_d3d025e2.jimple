@@ -1,0 +1,103 @@
+    private void processOsmHeader(byte[]) throws com.google.protobuf.InvalidProtocolBufferException
+    {
+        byte[] data;
+        java.util.Date $stack14;
+        com.google.protobuf.ProtocolStringList $stack10;
+        java.lang.String[] $stack8;
+        long $stack15, feature#4;
+        java.util.ArrayList $stack9;
+        org.openstreetmap.osmosis.osmbinary.Osmformat$HeaderBlock header;
+        com.graphhopper.reader.osm.OSMFileHeader $stack13;
+        int $stack12;
+        java.lang.String $stack17, $stack21, $stack22, feature;
+        java.text.DateFormat $stack16;
+        boolean $stack11, $stack24;
+        java.util.Iterator fileheader;
+        com.graphhopper.reader.osm.pbf.PbfBlobDecoder this;
+        java.lang.RuntimeException $stack20;
+        java.util.List supportedFeatures, $stack18;
+        java.lang.Object $stack23;
+
+        this := @this: com.graphhopper.reader.osm.pbf.PbfBlobDecoder;
+
+        data := @parameter0: byte[];
+
+        header = staticinvoke <org.openstreetmap.osmosis.osmbinary.Osmformat$HeaderBlock: org.openstreetmap.osmosis.osmbinary.Osmformat$HeaderBlock parseFrom(byte[])>(data);
+
+        $stack8 = newarray (java.lang.String)[2];
+
+        $stack8[0] = "OsmSchema-V0.6";
+
+        $stack8[1] = "DenseNodes";
+
+        supportedFeatures = staticinvoke <java.util.Arrays: java.util.List asList(java.lang.Object[])>($stack8);
+
+        $stack9 = new java.util.ArrayList;
+
+        specialinvoke $stack9.<java.util.ArrayList: void <init>()>();
+
+        $stack10 = virtualinvoke header.<org.openstreetmap.osmosis.osmbinary.Osmformat$HeaderBlock: com.google.protobuf.ProtocolStringList getRequiredFeaturesList()>();
+
+        fileheader = interfaceinvoke $stack10.<com.google.protobuf.ProtocolStringList: java.util.Iterator iterator()>();
+
+     label1:
+        $stack11 = interfaceinvoke fileheader.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label4;
+
+        $stack23 = interfaceinvoke fileheader.<java.util.Iterator: java.lang.Object next()>();
+
+        feature = (java.lang.String) $stack23;
+
+        $stack24 = interfaceinvoke supportedFeatures.<java.util.List: boolean contains(java.lang.Object)>(feature);
+
+        if $stack24 == false goto label2;
+
+        goto label3;
+
+     label2:
+        interfaceinvoke $stack9.<java.util.List: boolean add(java.lang.Object)>(feature);
+
+     label3:
+        goto label1;
+
+     label4:
+        $stack12 = interfaceinvoke $stack9.<java.util.List: int size()>();
+
+        if $stack12 <= 0 goto label5;
+
+        $stack20 = new java.lang.RuntimeException;
+
+        $stack21 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack9);
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack21) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PBF file contains unsupported features \u0001");
+
+        specialinvoke $stack20.<java.lang.RuntimeException: void <init>(java.lang.String)>($stack22);
+
+        throw $stack20;
+
+     label5:
+        $stack13 = new com.graphhopper.reader.osm.OSMFileHeader;
+
+        specialinvoke $stack13.<com.graphhopper.reader.osm.OSMFileHeader: void <init>()>();
+
+        feature#4 = virtualinvoke header.<org.openstreetmap.osmosis.osmbinary.Osmformat$HeaderBlock: long getOsmosisReplicationTimestamp()>();
+
+        $stack16 = staticinvoke <com.graphhopper.util.Helper: java.text.DateFormat createFormatter()>();
+
+        $stack14 = new java.util.Date;
+
+        $stack15 = feature#4 * 1000L;
+
+        specialinvoke $stack14.<java.util.Date: void <init>(long)>($stack15);
+
+        $stack17 = virtualinvoke $stack16.<java.text.DateFormat: java.lang.String format(java.util.Date)>($stack14);
+
+        virtualinvoke $stack13.<com.graphhopper.reader.osm.OSMFileHeader: void setTag(java.lang.String,java.lang.Object)>("timestamp", $stack17);
+
+        $stack18 = this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: java.util.List decodedEntities>;
+
+        interfaceinvoke $stack18.<java.util.List: boolean add(java.lang.Object)>($stack13);
+
+        return;
+    }

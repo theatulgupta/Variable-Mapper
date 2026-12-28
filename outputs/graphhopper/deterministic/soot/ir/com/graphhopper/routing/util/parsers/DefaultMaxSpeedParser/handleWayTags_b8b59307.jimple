@@ -1,0 +1,152 @@
+    public void handleWayTags(int, com.graphhopper.routing.ev.EdgeIntAccess, com.graphhopper.reader.ReaderWay, com.graphhopper.storage.IntsRef)
+    {
+        java.lang.Integer ruralSpeedInt, urbanSpeedInt;
+        com.graphhopper.routing.ev.DecimalEncodedValue $stack17, $stack21;
+        java.util.Map $stack41, $stack43, $stack60;
+        boolean $stack16;
+        com.graphhopper.routing.ev.State $stack34, state, $stack40;
+        com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser$Result $stack52;
+        com.graphhopper.reader.ReaderWay way;
+        com.graphhopper.routing.ev.Country $stack32, country, $stack36, $stack42;
+        java.util.function.Function $stack44;
+        com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser this;
+        int edgeId, $stack19, $stack23;
+        java.lang.String $stack15, code, $stack64, $stack65, $stack57;
+        com.graphhopper.routing.ev.EdgeIntAccess $stack14, $stack18, $stack22, _ignoreAccess;
+        com.graphhopper.storage.IntsRef relationFlags;
+        double maxSpeed, $stack20, $stack24;
+        java.lang.IllegalArgumentException $stack62;
+        java.lang.Object $stack33, $stack35, $stack45;
+        java.lang.Class $stack63;
+
+        this := @this: com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser;
+
+        edgeId := @parameter0: int;
+
+        _ignoreAccess := @parameter1: com.graphhopper.routing.ev.EdgeIntAccess;
+
+        way := @parameter2: com.graphhopper.reader.ReaderWay;
+
+        relationFlags := @parameter3: com.graphhopper.storage.IntsRef;
+
+        $stack14 = this.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser: com.graphhopper.routing.ev.EdgeIntAccess externalAccess>;
+
+        if $stack14 != null goto label1;
+
+        $stack62 = new java.lang.IllegalArgumentException;
+
+        $stack63 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack64 = virtualinvoke $stack63.<java.lang.Class: java.lang.String getName()>();
+
+        $stack65 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack64) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Call init before using \u0001");
+
+        specialinvoke $stack62.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack65);
+
+        throw $stack62;
+
+     label1:
+        $stack15 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.String getTag(java.lang.String)>("maxspeed");
+
+        maxSpeed = staticinvoke <com.graphhopper.routing.util.parsers.helpers.OSMValueExtractor: double stringToKmh(java.lang.String)>($stack15);
+
+        ruralSpeedInt = null;
+
+        urbanSpeedInt = null;
+
+        $stack16 = staticinvoke <java.lang.Double: boolean isNaN(double)>(maxSpeed);
+
+        if $stack16 == false goto label5;
+
+        $stack32 = <com.graphhopper.routing.ev.Country: com.graphhopper.routing.ev.Country MISSING>;
+
+        $stack33 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.Object getTag(java.lang.String,java.lang.Object)>("country", $stack32);
+
+        country = (com.graphhopper.routing.ev.Country) $stack33;
+
+        $stack34 = <com.graphhopper.routing.ev.State: com.graphhopper.routing.ev.State MISSING>;
+
+        $stack35 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.lang.Object getTag(java.lang.String,java.lang.Object)>("country_state", $stack34);
+
+        state = (com.graphhopper.routing.ev.State) $stack35;
+
+        $stack36 = <com.graphhopper.routing.ev.Country: com.graphhopper.routing.ev.Country MISSING>;
+
+        if country == $stack36 goto label5;
+
+        $stack40 = <com.graphhopper.routing.ev.State: com.graphhopper.routing.ev.State MISSING>;
+
+        if state != $stack40 goto label2;
+
+        $stack57 = virtualinvoke country.<com.graphhopper.routing.ev.Country: java.lang.String getAlpha2()>();
+
+        goto label3;
+
+     label2:
+        $stack57 = virtualinvoke state.<com.graphhopper.routing.ev.State: java.lang.String getStateCode()>();
+
+     label3:
+        code = $stack57;
+
+        $stack41 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: java.util.Map getTags()>();
+
+        $stack60 = virtualinvoke this.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser: java.util.Map filter(java.util.Map)>($stack41);
+
+        $stack42 = <com.graphhopper.routing.ev.Country: com.graphhopper.routing.ev.Country GBR>;
+
+        if country != $stack42 goto label4;
+
+        interfaceinvoke $stack60.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("lit", "yes");
+
+     label4:
+        $stack43 = this.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser: java.util.Map cache>;
+
+        $stack44 = staticinvoke <com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser$lambda_handleWayTags_2__150: java.util.function.Function bootstrap$(com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser,java.lang.String,java.util.Map)>(this, code, $stack60);
+
+        $stack45 = interfaceinvoke $stack43.<java.util.Map: java.lang.Object computeIfAbsent(java.lang.Object,java.util.function.Function)>($stack60, $stack44);
+
+        $stack52 = (com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser$Result) $stack45;
+
+        ruralSpeedInt = $stack52.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser$Result: java.lang.Integer rural>;
+
+        urbanSpeedInt = $stack52.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser$Result: java.lang.Integer urban>;
+
+     label5:
+        $stack17 = this.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue urbanMaxSpeedEnc>;
+
+        $stack18 = this.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser: com.graphhopper.routing.ev.EdgeIntAccess externalAccess>;
+
+        if urbanSpeedInt != null goto label6;
+
+        $stack20 = #Infinity;
+
+        goto label7;
+
+     label6:
+        $stack19 = virtualinvoke urbanSpeedInt.<java.lang.Integer: int intValue()>();
+
+        $stack20 = (double) $stack19;
+
+     label7:
+        interfaceinvoke $stack17.<com.graphhopper.routing.ev.DecimalEncodedValue: void setDecimal(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(0, edgeId, $stack18, $stack20);
+
+        $stack21 = this.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser: com.graphhopper.routing.ev.DecimalEncodedValue ruralMaxSpeedEnc>;
+
+        $stack22 = this.<com.graphhopper.routing.util.parsers.DefaultMaxSpeedParser: com.graphhopper.routing.ev.EdgeIntAccess externalAccess>;
+
+        if ruralSpeedInt != null goto label8;
+
+        $stack24 = #Infinity;
+
+        goto label9;
+
+     label8:
+        $stack23 = virtualinvoke ruralSpeedInt.<java.lang.Integer: int intValue()>();
+
+        $stack24 = (double) $stack23;
+
+     label9:
+        interfaceinvoke $stack21.<com.graphhopper.routing.ev.DecimalEncodedValue: void setDecimal(boolean,int,com.graphhopper.routing.ev.EdgeIntAccess,double)>(0, edgeId, $stack22, $stack24);
+
+        return;
+    }

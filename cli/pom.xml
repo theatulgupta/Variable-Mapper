@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.mapper</groupId>
+        <artifactId>variable-mapper</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>cli</artifactId>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.mapper</groupId>
+            <artifactId>core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mapper</groupId>
+            <artifactId>source-parser</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mapper</groupId>
+            <artifactId>publisher</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.mapper</groupId>
+            <artifactId>llm-mapper</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>info.picocli</groupId>
+            <artifactId>picocli</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-simple</artifactId>
+        </dependency>
+    </dependencies>
+
+    <!-- separate profiles keep Soot and Tai-e's bundled Soot from clashing on the same classpath -->
+    <profiles>
+        <profile>
+            <id>soot</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.mapper</groupId>
+                    <artifactId>soot-adapter</artifactId>
+                    <scope>runtime</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>wala</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.mapper</groupId>
+                    <artifactId>wala-adapter</artifactId>
+                    <scope>runtime</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>taie</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.mapper</groupId>
+                    <artifactId>taie-adapter</artifactId>
+                    <scope>runtime</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>llm-mapper</id>
+        </profile>
+    </profiles>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <mainClass>com.mapper.cli.MapperCli</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

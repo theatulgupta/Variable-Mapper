@@ -1,0 +1,112 @@
+    public void commit()
+    {
+        java.lang.Throwable $stack31, $stack33, ex;
+        long $stack22;
+        java.lang.AssertionError $stack30;
+        org.h2.mvstore.tx.Transaction this;
+        int $stack14, $stack26;
+        boolean $stack8, $stack16, $stack24, $stack28, wasActive, hasChanges, $stack13;
+        org.h2.mvstore.tx.TransactionStore $stack11, $stack15;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        $stack8 = <org.h2.mvstore.tx.Transaction: boolean $assertionsDisabled>;
+
+        if $stack8 != 0 goto label01;
+
+        $stack15 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack14 = this.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack16 = virtualinvoke $stack15.<org.h2.mvstore.tx.TransactionStore: boolean isTransactionClosed(int)>($stack14);
+
+        if $stack16 == false goto label01;
+
+        $stack30 = new java.lang.AssertionError;
+
+        specialinvoke $stack30.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack30;
+
+     label01:
+        ex = null;
+
+        wasActive = 0;
+
+        hasChanges = 0;
+
+     label02:
+        $stack22 = virtualinvoke this.<org.h2.mvstore.tx.Transaction: long setStatus(int)>(3);
+
+        $stack24 = staticinvoke <org.h2.mvstore.tx.Transaction: boolean hasChanges(long)>($stack22);
+
+        hasChanges = $stack24;
+
+        $stack26 = staticinvoke <org.h2.mvstore.tx.Transaction: int getStatus(long)>($stack22);
+
+        $stack28 = staticinvoke <org.h2.mvstore.tx.Transaction: boolean isActive(int)>($stack26);
+
+        wasActive = $stack28;
+
+        if $stack28 == false goto label05;
+
+        if $stack24 == false goto label05;
+
+        $stack11 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        if $stack26 != 3 goto label03;
+
+        $stack13 = 1;
+
+        goto label04;
+
+     label03:
+        $stack13 = 0;
+
+     label04:
+        virtualinvoke $stack11.<org.h2.mvstore.tx.TransactionStore: void commit(org.h2.mvstore.tx.Transaction,boolean)>(this, $stack13);
+
+     label05:
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void markTransactionEnd()>();
+
+     label06:
+        if $stack28 == false goto label12;
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void close(boolean,java.lang.Throwable)>($stack24, null);
+
+        goto label12;
+
+     label07:
+        $stack33 := @caughtexception;
+
+        if wasActive == false goto label08;
+
+        ex = $stack33;
+
+        throw $stack33;
+
+     label08:
+        if wasActive == false goto label12;
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void close(boolean,java.lang.Throwable)>(hasChanges, null);
+
+        goto label12;
+
+     label09:
+        $stack31 := @caughtexception;
+
+     label10:
+        if wasActive == false goto label11;
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void close(boolean,java.lang.Throwable)>(hasChanges, ex);
+
+     label11:
+        throw $stack31;
+
+     label12:
+        return;
+
+        catch java.lang.Throwable from label02 to label06 with label07;
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }

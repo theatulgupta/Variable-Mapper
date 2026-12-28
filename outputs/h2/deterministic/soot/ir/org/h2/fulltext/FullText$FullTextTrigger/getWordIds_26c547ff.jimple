@@ -1,0 +1,175 @@
+    private int[] getWordIds(java.sql.Connection, java.lang.Object[]) throws java.sql.SQLException
+    {
+        java.sql.Connection conn;
+        org.h2.fulltext.IndexInfo $stack14;
+        java.lang.Integer $stack19, $stack28, reader#14;
+        int[] $stack31, prepInsertWord, wordIds#10;
+        java.sql.ResultSet rs;
+        boolean $stack16, $stack24, $stack41;
+        org.h2.fulltext.FullTextSettings $stack18, $stack27, $stack32, $stack43;
+        java.io.Reader reader;
+        java.sql.PreparedStatement prepInsertWord#9;
+        java.lang.Throwable $stack47;
+        java.lang.Object[] row;
+        java.util.HashSet $stack13;
+        int $stack15, $stack20, $stack21, wordIds, i, idx, type, data#15;
+        java.lang.String $stack37, type#13;
+        java.sql.Clob $stack42;
+        java.util.Iterator idx#12;
+        org.h2.fulltext.FullText$FullTextTrigger this;
+        java.lang.Object $stack17, data;
+
+        this := @this: org.h2.fulltext.FullText$FullTextTrigger;
+
+        conn := @parameter0: java.sql.Connection;
+
+        row := @parameter1: java.lang.Object[];
+
+        $stack13 = new java.util.HashSet;
+
+        specialinvoke $stack13.<java.util.HashSet: void <init>()>();
+
+        $stack14 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.IndexInfo index>;
+
+        prepInsertWord = $stack14.<org.h2.fulltext.IndexInfo: int[] indexColumns>;
+
+        wordIds = lengthof prepInsertWord;
+
+        i = 0;
+
+     label01:
+        if i >= wordIds goto label06;
+
+        idx = prepInsertWord[i];
+
+        $stack31 = this.<org.h2.fulltext.FullText$FullTextTrigger: int[] columnTypes>;
+
+        type = $stack31[idx];
+
+        data = row[idx];
+
+        if type != 2005 goto label04;
+
+        if data == null goto label04;
+
+        $stack41 = data instanceof java.io.Reader;
+
+        if $stack41 == false goto label02;
+
+        reader = (java.io.Reader) data;
+
+        goto label03;
+
+     label02:
+        $stack42 = (java.sql.Clob) data;
+
+        reader = interfaceinvoke $stack42.<java.sql.Clob: java.io.Reader getCharacterStream()>();
+
+     label03:
+        $stack43 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>;
+
+        staticinvoke <org.h2.fulltext.FullText: void addWords(org.h2.fulltext.FullTextSettings,java.util.Set,java.io.Reader)>($stack43, $stack13, reader);
+
+        goto label05;
+
+     label04:
+        $stack37 = staticinvoke <org.h2.fulltext.FullText: java.lang.String asString(java.lang.Object,int)>(data, type);
+
+        $stack32 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>;
+
+        staticinvoke <org.h2.fulltext.FullText: void addWords(org.h2.fulltext.FullTextSettings,java.util.Set,java.lang.String)>($stack32, $stack13, $stack37);
+
+     label05:
+        i = i + 1;
+
+        goto label01;
+
+     label06:
+        prepInsertWord#9 = null;
+
+     label07:
+        prepInsertWord#9 = staticinvoke <org.h2.fulltext.FullText$FullTextTrigger: java.sql.PreparedStatement getStatement(java.sql.Connection,int)>(conn, 0);
+
+        $stack15 = virtualinvoke $stack13.<java.util.HashSet: int size()>();
+
+        wordIds#10 = newarray (int)[$stack15];
+
+        i = 0;
+
+        idx#12 = virtualinvoke $stack13.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label08:
+        $stack16 = interfaceinvoke idx#12.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label12;
+
+        $stack17 = interfaceinvoke idx#12.<java.util.Iterator: java.lang.Object next()>();
+
+        type#13 = (java.lang.String) $stack17;
+
+     label09:
+        $stack18 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.fulltext.FullTextSettings: java.lang.Integer getWordId(java.lang.String)>(type#13);
+
+        reader#14 = $stack19;
+
+        if $stack19 != null goto label11;
+
+        interfaceinvoke prepInsertWord#9.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(1, type#13);
+
+        interfaceinvoke prepInsertWord#9.<java.sql.PreparedStatement: boolean execute()>();
+
+        rs = interfaceinvoke prepInsertWord#9.<java.sql.PreparedStatement: java.sql.ResultSet getGeneratedKeys()>();
+
+        $stack24 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack24 == false goto label10;
+
+        data#15 = interfaceinvoke rs.<java.sql.ResultSet: int getInt(int)>(1);
+
+        if data#15 == false goto label10;
+
+        $stack27 = this.<org.h2.fulltext.FullText$FullTextTrigger: org.h2.fulltext.FullTextSettings setting>;
+
+        $stack28 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(data#15);
+
+        virtualinvoke $stack27.<org.h2.fulltext.FullTextSettings: void addWord(java.lang.String,java.lang.Integer)>(type#13, $stack28);
+
+        reader#14 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(data#15);
+
+        goto label11;
+
+     label10:
+        goto label09;
+
+     label11:
+        $stack20 = i;
+
+        i = i + 1;
+
+        $stack21 = virtualinvoke reader#14.<java.lang.Integer: int intValue()>();
+
+        wordIds#10[$stack20] = $stack21;
+
+        goto label08;
+
+     label12:
+        staticinvoke <java.util.Arrays: void sort(int[])>(wordIds#10);
+
+     label13:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepInsertWord#9);
+
+        return wordIds#10;
+
+     label14:
+        $stack47 := @caughtexception;
+
+     label15:
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>(prepInsertWord#9);
+
+        throw $stack47;
+
+        catch java.lang.Throwable from label07 to label13 with label14;
+        catch java.lang.Throwable from label14 to label15 with label14;
+    }

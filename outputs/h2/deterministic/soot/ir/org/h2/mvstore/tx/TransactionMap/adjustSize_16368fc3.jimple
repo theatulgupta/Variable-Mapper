@@ -1,0 +1,191 @@
+    private long adjustSize(org.h2.mvstore.RootReference[], org.h2.mvstore.RootReference, long[], long, long)
+    {
+        org.h2.mvstore.tx.TransactionMap this;
+        byte $stack18, $stack39, $stack41, $stack56;
+        java.lang.Long $stack36;
+        org.h2.mvstore.MVMap $stack23, $stack27, $stack33, $stack50;
+        boolean $stack19, $stack24, $stack37, $stack40, $stack51, $stack55, $stack58;
+        org.h2.mvstore.RootReference undoLogRootReference, mapRootReference;
+        org.h2.mvstore.RootReference[] undoLogRootReferences;
+        org.h2.mvstore.Page $stack22, $stack32;
+        org.h2.mvstore.Cursor cursor_2, cursor_1;
+        org.h2.value.VersionedValue currentValue_2, currentValue_1;
+        long undoLogsTotalSize, $stack17, operationId_2, $stack38, $stack60, size;
+        java.lang.AssertionError $u0, $u1, $u2;
+        long[] committingTransactions;
+        int $stack28, $stack29, $stack47, operationId_1, $i0;
+        org.h2.mvstore.tx.Record op;
+        java.lang.Object $stack26, $stack31, $stack34, $stack35, $stack54;
+
+        this := @this: org.h2.mvstore.tx.TransactionMap;
+
+        undoLogRootReferences := @parameter0: org.h2.mvstore.RootReference[];
+
+        mapRootReference := @parameter1: org.h2.mvstore.RootReference;
+
+        committingTransactions := @parameter2: long[];
+
+        size := @parameter3: long;
+
+        undoLogsTotalSize := @parameter4: long;
+
+        $stack17 = 2L * undoLogsTotalSize;
+
+        $stack18 = $stack17 cmp size;
+
+        $i0 = (int) $stack18;
+
+        if $i0 <= 0 goto label05;
+
+        $stack50 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        cursor_1 = virtualinvoke $stack50.<org.h2.mvstore.MVMap: org.h2.mvstore.Cursor cursor(org.h2.mvstore.RootReference,java.lang.Object,java.lang.Object,boolean)>(mapRootReference, null, null, 0);
+
+     label01:
+        $stack51 = virtualinvoke cursor_1.<org.h2.mvstore.Cursor: boolean hasNext()>();
+
+        if $stack51 == false goto label04;
+
+        virtualinvoke cursor_1.<org.h2.mvstore.Cursor: java.lang.Object next()>();
+
+        $stack54 = virtualinvoke cursor_1.<org.h2.mvstore.Cursor: java.lang.Object getValue()>();
+
+        currentValue_1 = (org.h2.value.VersionedValue) $stack54;
+
+        $stack55 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>;
+
+        if $stack55 != 0 goto label02;
+
+        if currentValue_1 != null goto label02;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label02:
+        $stack60 = virtualinvoke currentValue_1.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack56 = $stack60 cmp 0L;
+
+        if $stack56 == false goto label03;
+
+        $stack58 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap: boolean isIrrelevant(long,org.h2.value.VersionedValue,long[])>($stack60, currentValue_1, committingTransactions);
+
+        if $stack58 == false goto label03;
+
+        size = size - 1L;
+
+     label03:
+        goto label01;
+
+     label04:
+        goto label12;
+
+     label05:
+        $stack19 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>;
+
+        if $stack19 != 0 goto label06;
+
+        if undoLogRootReferences != null goto label06;
+
+        $u1 = new java.lang.AssertionError;
+
+        specialinvoke $u1.<java.lang.AssertionError: void <init>()>();
+
+        throw $u1;
+
+     label06:
+        $stack47 = lengthof undoLogRootReferences;
+
+        operationId_1 = 0;
+
+     label07:
+        if operationId_1 >= $stack47 goto label12;
+
+        undoLogRootReference = undoLogRootReferences[operationId_1];
+
+        if undoLogRootReference == null goto label11;
+
+        $stack22 = undoLogRootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        $stack23 = $stack22.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        cursor_2 = virtualinvoke $stack23.<org.h2.mvstore.MVMap: org.h2.mvstore.Cursor cursor(org.h2.mvstore.RootReference,java.lang.Object,java.lang.Object,boolean)>(undoLogRootReference, null, null, 0);
+
+     label08:
+        $stack24 = virtualinvoke cursor_2.<org.h2.mvstore.Cursor: boolean hasNext()>();
+
+        if $stack24 == false goto label11;
+
+        virtualinvoke cursor_2.<org.h2.mvstore.Cursor: java.lang.Object next()>();
+
+        $stack26 = virtualinvoke cursor_2.<org.h2.mvstore.Cursor: java.lang.Object getValue()>();
+
+        op = (org.h2.mvstore.tx.Record) $stack26;
+
+        $stack28 = op.<org.h2.mvstore.tx.Record: int mapId>;
+
+        $stack27 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        $stack29 = virtualinvoke $stack27.<org.h2.mvstore.MVMap: int getId()>();
+
+        if $stack28 != $stack29 goto label10;
+
+        $stack33 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        $stack32 = mapRootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        $stack31 = op.<org.h2.mvstore.tx.Record: java.lang.Object key>;
+
+        $stack34 = virtualinvoke $stack33.<org.h2.mvstore.MVMap: java.lang.Object get(org.h2.mvstore.Page,java.lang.Object)>($stack32, $stack31);
+
+        currentValue_2 = (org.h2.value.VersionedValue) $stack34;
+
+        if currentValue_2 == null goto label10;
+
+        $stack35 = virtualinvoke cursor_2.<org.h2.mvstore.Cursor: java.lang.Object getKey()>();
+
+        $stack36 = (java.lang.Long) $stack35;
+
+        operationId_2 = virtualinvoke $stack36.<java.lang.Long: long longValue()>();
+
+        $stack37 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>;
+
+        if $stack37 != 0 goto label09;
+
+        $stack41 = operationId_2 cmp 0L;
+
+        if $stack41 != 0 goto label09;
+
+        $u2 = new java.lang.AssertionError;
+
+        specialinvoke $u2.<java.lang.AssertionError: void <init>()>();
+
+        throw $u2;
+
+     label09:
+        $stack38 = virtualinvoke currentValue_2.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack39 = $stack38 cmp operationId_2;
+
+        if $stack39 != 0 goto label10;
+
+        $stack40 = virtualinvoke this.<org.h2.mvstore.tx.TransactionMap: boolean isIrrelevant(long,org.h2.value.VersionedValue,long[])>(operationId_2, currentValue_2, committingTransactions);
+
+        if $stack40 == false goto label10;
+
+        size = size - 1L;
+
+     label10:
+        goto label08;
+
+     label11:
+        operationId_1 = operationId_1 + 1;
+
+        goto label07;
+
+     label12:
+        return size;
+    }

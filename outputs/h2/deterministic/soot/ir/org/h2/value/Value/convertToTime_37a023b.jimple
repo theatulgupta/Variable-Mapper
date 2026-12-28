@@ -1,0 +1,135 @@
+    private org.h2.value.ValueTime convertToTime(org.h2.value.TypeInfo, org.h2.engine.CastDataProvider, int)
+    {
+        long $stack12, $stack15, $stack16, $stack17, $stack18, $stack19, $stack23, $stack25, timeNanos, epochSeconds;
+        org.h2.message.DbException $stack28;
+        byte $stack21;
+        org.h2.util.TimeZoneProvider $stack13;
+        int $stack10, $stack11, $stack14, conversionMode, ts#7;
+        java.lang.String $stack26, $stack27;
+        org.h2.value.ValueTimestampTimeZone ts;
+        org.h2.value.Value this;
+        org.h2.value.TypeInfo targetType;
+        org.h2.engine.CastDataProvider provider;
+        org.h2.value.ValueTimestamp $stack22;
+        org.h2.value.ValueTime v;
+
+        this := @this: org.h2.value.Value;
+
+        targetType := @parameter0: org.h2.value.TypeInfo;
+
+        provider := @parameter1: org.h2.engine.CastDataProvider;
+
+        conversionMode := @parameter2: int;
+
+        $stack10 = virtualinvoke this.<org.h2.value.Value: int getValueType()>();
+
+        tableswitch($stack10)
+        {
+            case 1: goto label5;
+            case 2: goto label5;
+            case 3: goto label6;
+            case 4: goto label5;
+            case 5: goto label6;
+            case 6: goto label6;
+            case 7: goto label6;
+            case 8: goto label6;
+            case 9: goto label6;
+            case 10: goto label6;
+            case 11: goto label6;
+            case 12: goto label6;
+            case 13: goto label6;
+            case 14: goto label6;
+            case 15: goto label6;
+            case 16: goto label6;
+            case 17: goto label6;
+            case 18: goto label1;
+            case 19: goto label2;
+            case 20: goto label3;
+            case 21: goto label4;
+            default: goto label6;
+        };
+
+     label1:
+        v = (org.h2.value.ValueTime) this;
+
+        goto label7;
+
+     label2:
+        $stack25 = virtualinvoke this.<org.h2.value.Value: long getLocalTimeNanos(org.h2.engine.CastDataProvider)>(provider);
+
+        v = staticinvoke <org.h2.value.ValueTime: org.h2.value.ValueTime fromNanos(long)>($stack25);
+
+        goto label7;
+
+     label3:
+        $stack22 = (org.h2.value.ValueTimestamp) this;
+
+        $stack23 = virtualinvoke $stack22.<org.h2.value.ValueTimestamp: long getTimeNanos()>();
+
+        v = staticinvoke <org.h2.value.ValueTime: org.h2.value.ValueTime fromNanos(long)>($stack23);
+
+        goto label7;
+
+     label4:
+        ts = (org.h2.value.ValueTimestampTimeZone) this;
+
+        timeNanos = virtualinvoke ts.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        $stack12 = virtualinvoke ts.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        $stack11 = virtualinvoke ts.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        epochSeconds = staticinvoke <org.h2.util.DateTimeUtils: long getEpochSeconds(long,long,int)>($stack12, timeNanos, $stack11);
+
+        $stack13 = interfaceinvoke provider.<org.h2.engine.CastDataProvider: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        $stack14 = virtualinvoke $stack13.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>(epochSeconds);
+
+        $stack15 = (long) $stack14;
+
+        $stack16 = epochSeconds + $stack15;
+
+        $stack18 = staticinvoke <org.h2.util.DateTimeUtils: long nanosFromLocalSeconds(long)>($stack16);
+
+        $stack17 = timeNanos % 1000000000L;
+
+        $stack19 = $stack18 + $stack17;
+
+        v = staticinvoke <org.h2.value.ValueTime: org.h2.value.ValueTime fromNanos(long)>($stack19);
+
+        goto label7;
+
+     label5:
+        $stack26 = virtualinvoke this.<org.h2.value.Value: java.lang.String getString()>();
+
+        $stack27 = virtualinvoke $stack26.<java.lang.String: java.lang.String trim()>();
+
+        v = staticinvoke <org.h2.value.ValueTime: org.h2.value.ValueTime parse(java.lang.String,org.h2.engine.CastDataProvider)>($stack27, provider);
+
+        goto label7;
+
+     label6:
+        $stack28 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getDataConversionError(int)>(18);
+
+        throw $stack28;
+
+     label7:
+        if conversionMode == false goto label8;
+
+        ts#7 = virtualinvoke targetType.<org.h2.value.TypeInfo: int getScale()>();
+
+        if ts#7 >= 9 goto label8;
+
+        timeNanos = virtualinvoke v.<org.h2.value.ValueTime: long getNanos()>();
+
+        epochSeconds = staticinvoke <org.h2.util.DateTimeUtils: long convertScale(long,int,long)>(timeNanos, ts#7, 86400000000000L);
+
+        $stack21 = epochSeconds cmp timeNanos;
+
+        if $stack21 == false goto label8;
+
+        v = staticinvoke <org.h2.value.ValueTime: org.h2.value.ValueTime fromNanos(long)>(epochSeconds);
+
+     label8:
+        return v;
+    }

@@ -1,0 +1,124 @@
+    private org.h2.value.Value convertToRow(org.h2.value.TypeInfo, org.h2.engine.CastDataProvider, int, java.lang.Object)
+    {
+        org.h2.message.DbException $stack34;
+        int $stack16, length, $stack19, conversionMode, i;
+        org.h2.value.Value this, v1, v2, $stack26, $stack31;
+        java.util.Map$Entry $stack22, $stack28;
+        java.util.Iterator iter;
+        org.h2.value.TypeInfo targetType, componentType, $stack30;
+        org.h2.value.Value[] $stack17, values, newValues;
+        java.util.Set fields;
+        org.h2.value.ExtTypeInfo $stack18;
+        org.h2.value.ExtTypeInfoRow $stack36;
+        java.lang.Object $stack21, $stack23, column, $stack27, $stack29;
+        org.h2.engine.CastDataProvider provider;
+        org.h2.value.ValueRow v;
+
+        this := @this: org.h2.value.Value;
+
+        targetType := @parameter0: org.h2.value.TypeInfo;
+
+        provider := @parameter1: org.h2.engine.CastDataProvider;
+
+        conversionMode := @parameter2: int;
+
+        column := @parameter3: java.lang.Object;
+
+        $stack16 = virtualinvoke this.<org.h2.value.Value: int getValueType()>();
+
+        if $stack16 != 41 goto label1;
+
+        v = (org.h2.value.ValueRow) this;
+
+        goto label2;
+
+     label1:
+        $stack17 = newarray (org.h2.value.Value)[1];
+
+        $stack17[0] = this;
+
+        v = staticinvoke <org.h2.value.ValueRow: org.h2.value.ValueRow get(org.h2.value.Value[])>($stack17);
+
+     label2:
+        $stack18 = virtualinvoke targetType.<org.h2.value.TypeInfo: org.h2.value.ExtTypeInfo getExtTypeInfo()>();
+
+        $stack36 = (org.h2.value.ExtTypeInfoRow) $stack18;
+
+        if $stack36 == null goto label8;
+
+        values = virtualinvoke v.<org.h2.value.ValueRow: org.h2.value.Value[] getList()>();
+
+        length = lengthof values;
+
+        fields = virtualinvoke $stack36.<org.h2.value.ExtTypeInfoRow: java.util.Set getFields()>();
+
+        $stack19 = interfaceinvoke fields.<java.util.Set: int size()>();
+
+        if length == $stack19 goto label3;
+
+        $stack34 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getDataConversionError(org.h2.value.TypeInfo)>(targetType);
+
+        throw $stack34;
+
+     label3:
+        iter = interfaceinvoke fields.<java.util.Set: java.util.Iterator iterator()>();
+
+        i = 0;
+
+     label4:
+        if i >= length goto label8;
+
+        v1 = values[i];
+
+        $stack21 = interfaceinvoke iter.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack22 = (java.util.Map$Entry) $stack21;
+
+        $stack23 = interfaceinvoke $stack22.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        componentType = (org.h2.value.TypeInfo) $stack23;
+
+        v2 = virtualinvoke v1.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider,int,java.lang.Object)>(componentType, provider, conversionMode, column);
+
+        if v1 == v2 goto label7;
+
+        newValues = newarray (org.h2.value.Value)[length];
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(values, 0, newValues, 0, i);
+
+        newValues[i] = v2;
+
+     label5:
+        i = i + 1;
+
+        if i >= length goto label6;
+
+        $stack26 = values[i];
+
+        $stack27 = interfaceinvoke iter.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack28 = (java.util.Map$Entry) $stack27;
+
+        $stack29 = interfaceinvoke $stack28.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack30 = (org.h2.value.TypeInfo) $stack29;
+
+        $stack31 = virtualinvoke $stack26.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider,int,java.lang.Object)>($stack30, provider, conversionMode, column);
+
+        newValues[i] = $stack31;
+
+        goto label5;
+
+     label6:
+        v = staticinvoke <org.h2.value.ValueRow: org.h2.value.ValueRow get(org.h2.value.TypeInfo,org.h2.value.Value[])>(targetType, newValues);
+
+        goto label8;
+
+     label7:
+        i = i + 1;
+
+        goto label4;
+
+     label8:
+        return v;
+    }

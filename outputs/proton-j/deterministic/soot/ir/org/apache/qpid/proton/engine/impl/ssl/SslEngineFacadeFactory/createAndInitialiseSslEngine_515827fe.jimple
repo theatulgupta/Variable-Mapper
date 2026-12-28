@@ -1,0 +1,110 @@
+    private javax.net.ssl.SSLEngine createAndInitialiseSslEngine(org.apache.qpid.proton.engine.SslDomain, org.apache.qpid.proton.engine.SslPeerDetails)
+    {
+        javax.net.ssl.SSLContext sslContext;
+        javax.net.ssl.SSLParameters sslParameters;
+        java.lang.String[] $stack25;
+        org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory this;
+        javax.net.ssl.SSLEngine sslEngine;
+        java.util.logging.Level $stack23, $stack12;
+        org.apache.qpid.proton.engine.SslDomain$VerifyMode $stack7, $stack8, $stack10, $stack11;
+        org.apache.qpid.proton.engine.SslPeerDetails peerDetails;
+        java.lang.String $stack29;
+        org.apache.qpid.proton.engine.SslDomain domain;
+        boolean $stack14, $stack16;
+        org.apache.qpid.proton.engine.SslDomain$Mode mode, $stack9, $stack15;
+        java.util.logging.Logger $stack22, $stack13;
+        java.util.List $stack26;
+        java.lang.StringBuilder $stack21, $stack24, $stack27, $stack28;
+
+        this := @this: org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory;
+
+        domain := @parameter0: org.apache.qpid.proton.engine.SslDomain;
+
+        peerDetails := @parameter1: org.apache.qpid.proton.engine.SslPeerDetails;
+
+        mode = interfaceinvoke domain.<org.apache.qpid.proton.engine.SslDomain: org.apache.qpid.proton.engine.SslDomain$Mode getMode()>();
+
+        sslContext = specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: javax.net.ssl.SSLContext getOrCreateSslContext(org.apache.qpid.proton.engine.SslDomain)>(domain);
+
+        sslEngine = specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: javax.net.ssl.SSLEngine createSslEngine(javax.net.ssl.SSLContext,org.apache.qpid.proton.engine.SslPeerDetails)>(sslContext, peerDetails);
+
+        $stack8 = interfaceinvoke domain.<org.apache.qpid.proton.engine.SslDomain: org.apache.qpid.proton.engine.SslDomain$VerifyMode getPeerAuthentication()>();
+
+        $stack7 = <org.apache.qpid.proton.engine.SslDomain$VerifyMode: org.apache.qpid.proton.engine.SslDomain$VerifyMode ANONYMOUS_PEER>;
+
+        if $stack8 != $stack7 goto label1;
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: void addAnonymousCipherSuites(javax.net.ssl.SSLEngine)>(sslEngine);
+
+        goto label3;
+
+     label1:
+        $stack9 = <org.apache.qpid.proton.engine.SslDomain$Mode: org.apache.qpid.proton.engine.SslDomain$Mode SERVER>;
+
+        if mode != $stack9 goto label2;
+
+        virtualinvoke sslEngine.<javax.net.ssl.SSLEngine: void setNeedClientAuth(boolean)>(1);
+
+     label2:
+        $stack11 = interfaceinvoke domain.<org.apache.qpid.proton.engine.SslDomain: org.apache.qpid.proton.engine.SslDomain$VerifyMode getPeerAuthentication()>();
+
+        $stack10 = <org.apache.qpid.proton.engine.SslDomain$VerifyMode: org.apache.qpid.proton.engine.SslDomain$VerifyMode VERIFY_PEER_NAME>;
+
+        if $stack11 != $stack10 goto label3;
+
+        sslParameters = virtualinvoke sslEngine.<javax.net.ssl.SSLEngine: javax.net.ssl.SSLParameters getSSLParameters()>();
+
+        virtualinvoke sslParameters.<javax.net.ssl.SSLParameters: void setEndpointIdentificationAlgorithm(java.lang.String)>("HTTPS");
+
+        virtualinvoke sslEngine.<javax.net.ssl.SSLEngine: void setSSLParameters(javax.net.ssl.SSLParameters)>(sslParameters);
+
+     label3:
+        $stack13 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.util.logging.Logger _logger>;
+
+        $stack12 = <java.util.logging.Level: java.util.logging.Level FINE>;
+
+        $stack14 = virtualinvoke $stack13.<java.util.logging.Logger: boolean isLoggable(java.util.logging.Level)>($stack12);
+
+        if $stack14 == false goto label4;
+
+        $stack22 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.util.logging.Logger _logger>;
+
+        $stack23 = <java.util.logging.Level: java.util.logging.Level FINE>;
+
+        $stack21 = new java.lang.StringBuilder;
+
+        specialinvoke $stack21.<java.lang.StringBuilder: void <init>()>();
+
+        $stack24 = virtualinvoke $stack21.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>(mode);
+
+        $stack27 = virtualinvoke $stack24.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" Enabled cipher suites ");
+
+        $stack25 = virtualinvoke sslEngine.<javax.net.ssl.SSLEngine: java.lang.String[] getEnabledCipherSuites()>();
+
+        $stack26 = staticinvoke <java.util.Arrays: java.util.List asList(java.lang.Object[])>($stack25);
+
+        $stack28 = virtualinvoke $stack27.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>($stack26);
+
+        $stack29 = virtualinvoke $stack28.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke $stack22.<java.util.logging.Logger: void log(java.util.logging.Level,java.lang.String)>($stack23, $stack29);
+
+     label4:
+        $stack15 = <org.apache.qpid.proton.engine.SslDomain$Mode: org.apache.qpid.proton.engine.SslDomain$Mode CLIENT>;
+
+        if mode != $stack15 goto label5;
+
+        $stack16 = 1;
+
+        goto label6;
+
+     label5:
+        $stack16 = 0;
+
+     label6:
+        virtualinvoke sslEngine.<javax.net.ssl.SSLEngine: void setUseClientMode(boolean)>($stack16);
+
+        staticinvoke <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: void removeSSLv3Support(javax.net.ssl.SSLEngine)>(sslEngine);
+
+        return sslEngine;
+    }

@@ -1,0 +1,218 @@
+    public static org.h2.value.Value parseTimestamp(java.lang.String, org.h2.engine.CastDataProvider, boolean)
+    {
+        boolean $stack13, withTimeZone, $stack69;
+        org.h2.engine.CastDataProvider provider;
+        long $stack17, $stack18, $stack19, $stack24, $stack33, $stack64, dateValue, nanos, timeEnd#29;
+        org.h2.engine.Mode $stack68;
+        org.h2.util.TimeZoneProvider tz, $stack38, $stack31, $stack15;
+        int $stack16, $stack39, $stack46, $stack48, $stack60, $stack70, $stack71, $stack72, $stack73, dateEnd, timeStart, timeEnd, timeZoneStart, offsetEnd, $i0, $i1, $i2;
+        java.lang.String s, $stack40, $stack47;
+        org.h2.value.ValueTimestampTimeZone $stack32;
+        char $stack49;
+        org.h2.value.ValueTimestamp $stack14;
+
+        s := @parameter0: java.lang.String;
+
+        provider := @parameter1: org.h2.engine.CastDataProvider;
+
+        withTimeZone := @parameter2: boolean;
+
+        dateEnd = virtualinvoke s.<java.lang.String: int indexOf(int)>(32);
+
+        if dateEnd >= 0 goto label01;
+
+        dateEnd = virtualinvoke s.<java.lang.String: int indexOf(int)>(84);
+
+        if dateEnd >= 0 goto label01;
+
+        if provider == null goto label01;
+
+        $stack68 = interfaceinvoke provider.<org.h2.engine.CastDataProvider: org.h2.engine.Mode getMode()>();
+
+        $stack69 = $stack68.<org.h2.engine.Mode: boolean allowDB2TimestampFormat>;
+
+        if $stack69 == false goto label01;
+
+        $stack70 = virtualinvoke s.<java.lang.String: int indexOf(int)>(45);
+
+        $stack71 = $stack70 + 1;
+
+        $stack72 = virtualinvoke s.<java.lang.String: int indexOf(int,int)>(45, $stack71);
+
+        $stack73 = $stack72 + 1;
+
+        dateEnd = virtualinvoke s.<java.lang.String: int indexOf(int,int)>(45, $stack73);
+
+     label01:
+        if dateEnd >= 0 goto label02;
+
+        dateEnd = virtualinvoke s.<java.lang.String: int length()>();
+
+        $i0 = (int) -1;
+
+        timeStart = $i0;
+
+        goto label03;
+
+     label02:
+        timeStart = dateEnd + 1;
+
+     label03:
+        $stack64 = staticinvoke <org.h2.util.DateTimeUtils: long parseDateValue(java.lang.String,int,int)>(s, 0, dateEnd);
+
+        dateValue = $stack64;
+
+        tz = null;
+
+        if timeStart >= 0 goto label04;
+
+        nanos = 0L;
+
+        goto label12;
+
+     label04:
+        dateEnd = dateEnd + 1;
+
+        $stack13 = virtualinvoke s.<java.lang.String: boolean endsWith(java.lang.String)>("Z");
+
+        if $stack13 == false goto label05;
+
+        tz = <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider UTC>;
+
+        $stack60 = virtualinvoke s.<java.lang.String: int length()>();
+
+        timeEnd = $stack60 - 1;
+
+        goto label11;
+
+     label05:
+        timeZoneStart = virtualinvoke s.<java.lang.String: int indexOf(int,int)>(43, dateEnd);
+
+        if timeZoneStart >= 0 goto label06;
+
+        timeZoneStart = virtualinvoke s.<java.lang.String: int indexOf(int,int)>(45, dateEnd);
+
+     label06:
+        if timeZoneStart < 0 goto label09;
+
+        $stack46 = timeZoneStart + 1;
+
+        offsetEnd = virtualinvoke s.<java.lang.String: int indexOf(int,int)>(91, $stack46);
+
+        if offsetEnd >= 0 goto label07;
+
+        offsetEnd = virtualinvoke s.<java.lang.String: int length()>();
+
+     label07:
+        $stack47 = virtualinvoke s.<java.lang.String: java.lang.String substring(int,int)>(timeZoneStart, offsetEnd);
+
+        tz = staticinvoke <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider ofId(java.lang.String)>($stack47);
+
+        $stack48 = timeZoneStart - 1;
+
+        $stack49 = virtualinvoke s.<java.lang.String: char charAt(int)>($stack48);
+
+        $i1 = (int) $stack49;
+
+        if $i1 != 32 goto label08;
+
+        $i2 = (int) -1;
+
+        timeZoneStart = timeZoneStart + $i2;
+
+     label08:
+        timeEnd = timeZoneStart;
+
+        goto label11;
+
+     label09:
+        timeZoneStart = virtualinvoke s.<java.lang.String: int indexOf(int,int)>(32, dateEnd);
+
+        if timeZoneStart <= 0 goto label10;
+
+        $stack39 = timeZoneStart + 1;
+
+        $stack40 = virtualinvoke s.<java.lang.String: java.lang.String substring(int)>($stack39);
+
+        tz = staticinvoke <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider ofId(java.lang.String)>($stack40);
+
+        timeEnd = timeZoneStart;
+
+        goto label11;
+
+     label10:
+        timeEnd = virtualinvoke s.<java.lang.String: int length()>();
+
+     label11:
+        nanos = staticinvoke <org.h2.util.DateTimeUtils: long parseTimeNanos(java.lang.String,int,int)>(s, dateEnd, timeEnd);
+
+     label12:
+        if withTimeZone == false goto label18;
+
+        if tz != null goto label15;
+
+        if provider == null goto label13;
+
+        $stack38 = interfaceinvoke provider.<org.h2.engine.CastDataProvider: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        goto label14;
+
+     label13:
+        $stack38 = staticinvoke <org.h2.util.DateTimeUtils: org.h2.util.TimeZoneProvider getTimeZone()>();
+
+     label14:
+        tz = $stack38;
+
+     label15:
+        $stack31 = <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider UTC>;
+
+        if tz == $stack31 goto label16;
+
+        $stack33 = virtualinvoke tz.<org.h2.util.TimeZoneProvider: long getEpochSecondsFromLocal(long,long)>($stack64, nanos);
+
+        timeEnd = virtualinvoke tz.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>($stack33);
+
+        goto label17;
+
+     label16:
+        timeEnd = 0;
+
+     label17:
+        $stack32 = staticinvoke <org.h2.value.ValueTimestampTimeZone: org.h2.value.ValueTimestampTimeZone fromDateValueAndNanos(long,long,int)>($stack64, nanos, timeEnd);
+
+        return $stack32;
+
+     label18:
+        if tz == null goto label21;
+
+        timeEnd#29 = virtualinvoke tz.<org.h2.util.TimeZoneProvider: long getEpochSecondsFromLocal(long,long)>($stack64, nanos);
+
+        if provider == null goto label19;
+
+        $stack15 = interfaceinvoke provider.<org.h2.engine.CastDataProvider: org.h2.util.TimeZoneProvider currentTimeZone()>();
+
+        goto label20;
+
+     label19:
+        $stack15 = staticinvoke <org.h2.util.DateTimeUtils: org.h2.util.TimeZoneProvider getTimeZone()>();
+
+     label20:
+        $stack16 = virtualinvoke $stack15.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>(timeEnd#29);
+
+        $stack17 = (long) $stack16;
+
+        $stack24 = timeEnd#29 + $stack17;
+
+        dateValue = staticinvoke <org.h2.util.DateTimeUtils: long dateValueFromLocalSeconds(long)>($stack24);
+
+        $stack19 = nanos % 1000000000L;
+
+        $stack18 = staticinvoke <org.h2.util.DateTimeUtils: long nanosFromLocalSeconds(long)>($stack24);
+
+        nanos = $stack19 + $stack18;
+
+     label21:
+        $stack14 = staticinvoke <org.h2.value.ValueTimestamp: org.h2.value.ValueTimestamp fromDateValueAndNanos(long,long)>(dateValue, nanos);
+
+        return $stack14;
+    }

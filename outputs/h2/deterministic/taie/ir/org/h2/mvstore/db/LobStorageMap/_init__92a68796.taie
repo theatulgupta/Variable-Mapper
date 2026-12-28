@@ -1,0 +1,81 @@
+%ci0 = 0
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[1@L109] invokespecial this.<init>()
+%v12 = new java.util.concurrent.atomic.AtomicLong
+%c13 = 0L
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[4@L62] invokespecial %v12.<init>(%c13)
+this.<org.h2.mvstore.db.LobStorageMap: java.util.concurrent.atomic.AtomicLong nextLobId> = %v12
+%v14 = new java.util.concurrent.ConcurrentLinkedQueue
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[7@L89] invokespecial %v14.<init>()
+this.<org.h2.mvstore.db.LobStorageMap: java.util.Queue pendingLobRemovals> = %v14
+this.<org.h2.mvstore.db.LobStorageMap: org.h2.engine.Database database> = database
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[10@L111] s = invokevirtual database.getStore()
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[11@L112] txStore = invokevirtual s.getTransactionStore()
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[12@L113] %v17 = invokevirtual s.getMvStore()
+this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore> = %v17
+%v18 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[15@L114] %v19 = invokevirtual %v18.isVersioningRequired()
+if (%v19 == %ci0) goto 26
+%c22 = "H2-lob-cleaner"
+%v21 = new java.util.concurrent.SynchronousQueue
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[19@L115] invokespecial %v21.<init>()
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[20@L115] %v23 = invokestatic org.h2.util.Utils.createSingleThreadExecutor(%c22, %v21)
+this.<org.h2.mvstore.db.LobStorageMap: java.util.concurrent.ThreadPoolExecutor cleanupExecutor> = %v23
+%v24 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[23@L116] %v25 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "accept" <MethodType: java.util.function.LongConsumer (org.h2.mvstore.db.LobStorageMap)>[MethodType: void (long),MethodHandle[REF_invokeSpecial]: <org.h2.mvstore.db.LobStorageMap: void lambda$new$1(long)>,MethodType: void (long)](this)
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[24@L116] invokevirtual %v24.setOldestVersionTracker(%v25)
+goto 27
+this.<org.h2.mvstore.db.LobStorageMap: java.util.concurrent.ThreadPoolExecutor cleanupExecutor> = $null
+%v27 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[28@L134] txCounter = invokevirtual %v27.registerVersionUsage()
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[29@L136] %v29 = invokestatic org.h2.mvstore.db.LobStorageMap.openLobMap(txStore)
+this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap lobMap> = %v29
+%c32 = "tempLobMap"
+%v30 = <org.h2.mvstore.type.LongDataType: org.h2.mvstore.type.LongDataType INSTANCE>
+%v31 = <org.h2.mvstore.type.ByteArrayDataType: org.h2.mvstore.type.ByteArrayDataType INSTANCE>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[34@L137] %v33 = invokevirtual txStore.openMap(%c32, %v30, %v31)
+this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap> = %v33
+%c36 = "lobRef"
+%v34 = <org.h2.mvstore.db.LobStorageMap$BlobReference$Type: org.h2.mvstore.db.LobStorageMap$BlobReference$Type INSTANCE>
+%v35 = <org.h2.mvstore.db.NullValueDataType: org.h2.mvstore.db.NullValueDataType INSTANCE>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[39@L138] %v37 = invokevirtual txStore.openMap(%c36, %v34, %v35)
+this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap refMap> = %v37
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[41@L144] dataMap = invokestatic org.h2.mvstore.db.LobStorageMap.openLobDataMap(txStore)
+%v39 = new org.h2.mvstore.StreamStore
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[43@L145] invokespecial %v39.<init>(dataMap)
+this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.StreamStore streamStore> = %v39
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[45@L147] %v40 = invokevirtual database.isReadOnly()
+if (%v40 != %ci0) goto 73
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[47@L149] %v41 = invokevirtual dataMap.lastKey()
+last = (java.lang.Long) %v41
+if (last == $null) goto 55
+%v43 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.StreamStore streamStore>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[51@L151] %v45 = invokevirtual last.longValue()
+%c44 = 1L
+%v46 = %v45 + %c44
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[54@L151] invokevirtual %v43.setNextKey(%v46)
+%v47 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap lobMap>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[56@L154] %v48 = invokevirtual %v47.lastKey()
+id1 = (java.lang.Long) %v48
+%v50 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[59@L155] %v51 = invokevirtual %v50.lastKey()
+id2 = (java.lang.Long) %v51
+next = 1L
+if (id1 == $null) goto 66
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[63@L158] %v54 = invokevirtual id1.longValue()
+%c53 = 1L
+next = %v54 + %c53
+if (id2 == $null) goto 71
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[67@L161] %v56 = invokevirtual id2.longValue()
+%c55 = 1L
+%v57 = %v56 + %c55
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[70@L161] next = invokestatic java.lang.Math.max(next, %v57)
+%v58 = this.<org.h2.mvstore.db.LobStorageMap: java.util.concurrent.atomic.AtomicLong nextLobId>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[72@L163] invokevirtual %v58.set(next)
+%v59 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[74@L166] invokevirtual %v59.deregisterVersionUsage(txCounter)
+goto 80
+catch %v60
+%v61 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.db.LobStorageMap: void <init>(org.h2.engine.Database)>[78@L166] invokevirtual %v61.deregisterVersionUsage(txCounter)
+throw %v60
+return

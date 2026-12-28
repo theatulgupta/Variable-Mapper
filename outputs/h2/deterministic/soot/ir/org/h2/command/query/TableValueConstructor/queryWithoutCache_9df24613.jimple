@@ -1,0 +1,162 @@
+    protected org.h2.result.ResultInterface queryWithoutCache(long, org.h2.result.ResultTarget)
+    {
+        org.h2.expression.Expression[] $stack19, $stack31;
+        org.h2.table.TableValueConstructorTable $stack23;
+        org.h2.command.query.Query$OffsetFetch offsetFetch;
+        boolean fetchPercent, $stack22, $stack25;
+        org.h2.command.query.TableValueConstructor this;
+        org.h2.result.SortOrder $stack21, $stack59;
+        org.h2.result.ResultTarget target;
+        org.h2.value.TypeInfo $stack42;
+        org.h2.engine.SessionLocal $stack20, $stack32, $stack38, $stack41, $stack48;
+        long limit, offset, fetch;
+        java.util.ArrayList $stack24, row, $stack47;
+        org.h2.table.Column $stack40;
+        int visibleColumnCount, resultColumnCount, i;
+        org.h2.value.Value $stack34, $stack43, $stack44;
+        java.util.Iterator l14;
+        org.h2.value.Value[] values;
+        org.h2.result.LocalResult $stack18, $stack27;
+        org.h2.command.query.TableValueConstructor$TableValueColumnResolver $stack26, $stack29;
+        java.lang.Object $stack28, $stack37;
+        org.h2.expression.Expression $stack33, $stack39;
+        org.h2.table.Column[] $stack56;
+
+        this := @this: org.h2.command.query.TableValueConstructor;
+
+        limit := @parameter0: long;
+
+        target := @parameter1: org.h2.result.ResultTarget;
+
+        offsetFetch = virtualinvoke this.<org.h2.command.query.TableValueConstructor: org.h2.command.query.Query$OffsetFetch getOffsetFetch(long)>(limit);
+
+        offset = offsetFetch.<org.h2.command.query.Query$OffsetFetch: long offset>;
+
+        fetch = offsetFetch.<org.h2.command.query.Query$OffsetFetch: long fetch>;
+
+        fetchPercent = offsetFetch.<org.h2.command.query.Query$OffsetFetch: boolean fetchPercent>;
+
+        visibleColumnCount = this.<org.h2.command.query.TableValueConstructor: int visibleColumnCount>;
+
+        resultColumnCount = this.<org.h2.command.query.TableValueConstructor: int resultColumnCount>;
+
+        $stack18 = new org.h2.result.LocalResult;
+
+        $stack20 = this.<org.h2.command.query.TableValueConstructor: org.h2.engine.SessionLocal session>;
+
+        $stack19 = this.<org.h2.command.query.TableValueConstructor: org.h2.expression.Expression[] expressionArray>;
+
+        specialinvoke $stack18.<org.h2.result.LocalResult: void <init>(org.h2.engine.SessionLocal,org.h2.expression.Expression[],int,int)>($stack20, $stack19, visibleColumnCount, resultColumnCount);
+
+        $stack21 = this.<org.h2.command.query.TableValueConstructor: org.h2.result.SortOrder sort>;
+
+        if $stack21 == null goto label01;
+
+        $stack59 = this.<org.h2.command.query.TableValueConstructor: org.h2.result.SortOrder sort>;
+
+        virtualinvoke $stack18.<org.h2.result.LocalResult: void setSortOrder(org.h2.result.SortOrder)>($stack59);
+
+     label01:
+        $stack22 = this.<org.h2.command.query.TableValueConstructor: boolean distinct>;
+
+        if $stack22 == false goto label02;
+
+        virtualinvoke $stack18.<org.h2.result.LocalResult: void setDistinct()>();
+
+     label02:
+        $stack23 = this.<org.h2.command.query.TableValueConstructor: org.h2.table.TableValueConstructorTable table>;
+
+        $stack56 = virtualinvoke $stack23.<org.h2.table.TableValueConstructorTable: org.h2.table.Column[] getColumns()>();
+
+        if visibleColumnCount != resultColumnCount goto label03;
+
+        $stack48 = this.<org.h2.command.query.TableValueConstructor: org.h2.engine.SessionLocal session>;
+
+        $stack47 = this.<org.h2.command.query.TableValueConstructor: java.util.ArrayList rows>;
+
+        staticinvoke <org.h2.command.query.TableValueConstructor: void getVisibleResult(org.h2.engine.SessionLocal,org.h2.result.ResultTarget,org.h2.table.Column[],java.util.ArrayList)>($stack48, $stack18, $stack56, $stack47);
+
+        goto label10;
+
+     label03:
+        $stack24 = this.<org.h2.command.query.TableValueConstructor: java.util.ArrayList rows>;
+
+        l14 = virtualinvoke $stack24.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label04:
+        $stack25 = interfaceinvoke l14.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label09;
+
+        $stack28 = interfaceinvoke l14.<java.util.Iterator: java.lang.Object next()>();
+
+        row = (java.util.ArrayList) $stack28;
+
+        values = newarray (org.h2.value.Value)[resultColumnCount];
+
+        i = 0;
+
+     label05:
+        if i >= visibleColumnCount goto label06;
+
+        $stack37 = virtualinvoke row.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        $stack39 = (org.h2.expression.Expression) $stack37;
+
+        $stack38 = this.<org.h2.command.query.TableValueConstructor: org.h2.engine.SessionLocal session>;
+
+        $stack43 = virtualinvoke $stack39.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>($stack38);
+
+        $stack40 = $stack56[i];
+
+        $stack42 = virtualinvoke $stack40.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        $stack41 = this.<org.h2.command.query.TableValueConstructor: org.h2.engine.SessionLocal session>;
+
+        $stack44 = virtualinvoke $stack43.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack42, $stack41);
+
+        values[i] = $stack44;
+
+        i = i + 1;
+
+        goto label05;
+
+     label06:
+        $stack29 = this.<org.h2.command.query.TableValueConstructor: org.h2.command.query.TableValueConstructor$TableValueColumnResolver columnResolver>;
+
+        $stack29.<org.h2.command.query.TableValueConstructor$TableValueColumnResolver: org.h2.value.Value[] currentRow> = values;
+
+        i = visibleColumnCount;
+
+     label07:
+        if i >= resultColumnCount goto label08;
+
+        $stack31 = this.<org.h2.command.query.TableValueConstructor: org.h2.expression.Expression[] expressionArray>;
+
+        $stack33 = $stack31[i];
+
+        $stack32 = this.<org.h2.command.query.TableValueConstructor: org.h2.engine.SessionLocal session>;
+
+        $stack34 = virtualinvoke $stack33.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>($stack32);
+
+        values[i] = $stack34;
+
+        i = i + 1;
+
+        goto label07;
+
+     label08:
+        virtualinvoke $stack18.<org.h2.result.LocalResult: void addRow(org.h2.value.Value[])>(values);
+
+        goto label04;
+
+     label09:
+        $stack26 = this.<org.h2.command.query.TableValueConstructor: org.h2.command.query.TableValueConstructor$TableValueColumnResolver columnResolver>;
+
+        $stack26.<org.h2.command.query.TableValueConstructor$TableValueColumnResolver: org.h2.value.Value[] currentRow> = null;
+
+     label10:
+        $stack27 = virtualinvoke this.<org.h2.command.query.TableValueConstructor: org.h2.result.LocalResult finishResult(org.h2.result.LocalResult,long,long,boolean,org.h2.result.ResultTarget)>($stack18, offset, fetch, fetchPercent, target);
+
+        return $stack27;
+    }

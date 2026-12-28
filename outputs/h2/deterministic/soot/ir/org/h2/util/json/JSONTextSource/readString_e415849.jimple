@@ -1,0 +1,137 @@
+    private java.lang.String readString()
+    {
+        char $stack4, $stack8, $stack17;
+        java.lang.IllegalArgumentException $stack9, $stack12, $stack16;
+        int $stack6, ch;
+        java.lang.StringBuilder $stack3, $stack10, $stack14;
+        java.lang.String $stack11;
+        org.h2.util.json.JSONTextSource this;
+        boolean $stack13, inSurrogate;
+
+        this := @this: org.h2.util.json.JSONTextSource;
+
+        $stack3 = this.<org.h2.util.json.JSONTextSource: java.lang.StringBuilder builder>;
+
+        virtualinvoke $stack3.<java.lang.StringBuilder: void setLength(int)>(0);
+
+        inSurrogate = 0;
+
+     label01:
+        $stack6 = virtualinvoke this.<org.h2.util.json.JSONTextSource: int nextChar()>();
+
+        lookupswitch($stack6)
+        {
+            case 34: goto label02;
+            case 92: goto label04;
+            default: goto label13;
+        };
+
+     label02:
+        if inSurrogate == false goto label03;
+
+        $stack12 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack12.<java.lang.IllegalArgumentException: void <init>()>();
+
+        throw $stack12;
+
+     label03:
+        $stack10 = this.<org.h2.util.json.JSONTextSource: java.lang.StringBuilder builder>;
+
+        $stack11 = virtualinvoke $stack10.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        return $stack11;
+
+     label04:
+        ch = virtualinvoke this.<org.h2.util.json.JSONTextSource: int nextChar()>();
+
+        lookupswitch(ch)
+        {
+            case 34: goto label05;
+            case 47: goto label05;
+            case 92: goto label05;
+            case 98: goto label06;
+            case 102: goto label07;
+            case 110: goto label08;
+            case 114: goto label09;
+            case 116: goto label10;
+            case 117: goto label11;
+            default: goto label12;
+        };
+
+     label05:
+        $stack8 = (char) ch;
+
+        virtualinvoke this.<org.h2.util.json.JSONTextSource: void appendNonSurrogate(char,boolean)>($stack8, inSurrogate);
+
+        goto label16;
+
+     label06:
+        virtualinvoke this.<org.h2.util.json.JSONTextSource: void appendNonSurrogate(char,boolean)>(8, inSurrogate);
+
+        goto label16;
+
+     label07:
+        virtualinvoke this.<org.h2.util.json.JSONTextSource: void appendNonSurrogate(char,boolean)>(12, inSurrogate);
+
+        goto label16;
+
+     label08:
+        virtualinvoke this.<org.h2.util.json.JSONTextSource: void appendNonSurrogate(char,boolean)>(10, inSurrogate);
+
+        goto label16;
+
+     label09:
+        virtualinvoke this.<org.h2.util.json.JSONTextSource: void appendNonSurrogate(char,boolean)>(13, inSurrogate);
+
+        goto label16;
+
+     label10:
+        virtualinvoke this.<org.h2.util.json.JSONTextSource: void appendNonSurrogate(char,boolean)>(9, inSurrogate);
+
+        goto label16;
+
+     label11:
+        $stack4 = virtualinvoke this.<org.h2.util.json.JSONTextSource: char readHex()>();
+
+        inSurrogate = virtualinvoke this.<org.h2.util.json.JSONTextSource: boolean appendChar(char,boolean)>($stack4, inSurrogate);
+
+        goto label16;
+
+     label12:
+        $stack9 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack9.<java.lang.IllegalArgumentException: void <init>()>();
+
+        throw $stack9;
+
+     label13:
+        $stack13 = staticinvoke <java.lang.Character: boolean isBmpCodePoint(int)>($stack6);
+
+        if $stack13 == false goto label14;
+
+        $stack17 = (char) $stack6;
+
+        inSurrogate = virtualinvoke this.<org.h2.util.json.JSONTextSource: boolean appendChar(char,boolean)>($stack17, inSurrogate);
+
+        goto label16;
+
+     label14:
+        if inSurrogate == false goto label15;
+
+        $stack16 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack16.<java.lang.IllegalArgumentException: void <init>()>();
+
+        throw $stack16;
+
+     label15:
+        $stack14 = this.<org.h2.util.json.JSONTextSource: java.lang.StringBuilder builder>;
+
+        virtualinvoke $stack14.<java.lang.StringBuilder: java.lang.StringBuilder appendCodePoint(int)>($stack6);
+
+        inSurrogate = 0;
+
+     label16:
+        goto label01;
+    }

@@ -1,0 +1,43 @@
+%ci0 = 0
+%ci4 = 4
+%c8 = -4294967296L
+%v10 = bucket & %c8
+%c9 = 0L
+%v11 = %v10 cmp %c9
+if (%v11 == %ci0) goto 11
+%c14 = "bucket"
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[8@L114] %v13 = invokestatic java.lang.Long.valueOf(bucket)
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[9@L114] %v15 = invokestatic org.h2.message.DbException.getInvalidValueException(%c14, %v13)
+throw %v15
+%c16 = -4294967296L
+%v18 = seed & %c16
+%c17 = 0L
+%v19 = %v18 cmp %c17
+if (%v19 == %ci0) goto 20
+%c21 = "seed"
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[17@L117] %v20 = invokestatic java.lang.Long.valueOf(seed)
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[18@L117] %v22 = invokestatic org.h2.message.DbException.getInvalidValueException(%c21, %v20)
+throw %v22
+%c23 = "SHA-1"
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[21@L119] md = invokestatic org.h2.expression.function.HashFunction.hashImpl(value, %c23)
+if (md != $null) goto 25
+%v26 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>
+return %v26
+%c27 = 0L
+%v28 = seed cmp %c27
+if (%v28 == %ci0) goto 33
+b = newarray byte[%ci4]
+%v31 = <org.h2.util.Bits: java.lang.invoke.VarHandle INT_VH_BE>
+%v32 = (int) seed
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[31@L125] invokevirtual %v31.set(b, %ci0, %v32)
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[32@L126] invokevirtual md.update(b)
+%v33 = <org.h2.util.Bits: java.lang.invoke.VarHandle LONG_VH_BE>
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[34@L128] %v34 = invokevirtual md.digest()
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[35@L128] hc = invokevirtual %v33.get(%v34, %ci0)
+%c36 = 9223372036854775807L
+%v38 = hc & %c36
+%c37 = 1L
+%v39 = bucket + %c37
+%v40 = %v38 % %v39
+<org.h2.expression.function.HashFunction: org.h2.value.Value oraHash(org.h2.value.Value,long,long)>[41@L131] %v41 = invokestatic org.h2.value.ValueBigint.get(%v40)
+return %v41

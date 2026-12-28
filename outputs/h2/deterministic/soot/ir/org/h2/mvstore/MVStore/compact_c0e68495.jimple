@@ -1,0 +1,148 @@
+    public static void compact(java.lang.String, java.lang.String, boolean, org.h2.mvstore.FileStore)
+    {
+        java.lang.Throwable $stack35, $stack37, $stack38, $stack40, $stack41;
+        org.h2.mvstore.MVStore $stack25, $stack31;
+        java.lang.String targetFileName, sourceFileName;
+        boolean compress;
+        org.h2.mvstore.MVStore$Builder $stack11, $stack14, $stack17, $stack23;
+        org.h2.mvstore.FileStore $stack12, $stack15, $stack16, fileStore;
+
+        sourceFileName := @parameter0: java.lang.String;
+
+        targetFileName := @parameter1: java.lang.String;
+
+        compress := @parameter2: boolean;
+
+        fileStore := @parameter3: org.h2.mvstore.FileStore;
+
+     label01:
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>(targetFileName);
+
+        $stack11 = new org.h2.mvstore.MVStore$Builder;
+
+        specialinvoke $stack11.<org.h2.mvstore.MVStore$Builder: void <init>()>();
+
+        if fileStore != null goto label02;
+
+        virtualinvoke $stack11.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder fileName(java.lang.String)>(targetFileName);
+
+        goto label03;
+
+     label02:
+        $stack12 = virtualinvoke fileStore.<org.h2.mvstore.FileStore: org.h2.mvstore.FileStore open(java.lang.String,boolean)>(targetFileName, 0);
+
+        virtualinvoke $stack11.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder adoptFileStore(org.h2.mvstore.FileStore)>($stack12);
+
+     label03:
+        if compress == false goto label04;
+
+        virtualinvoke $stack11.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder compress()>();
+
+     label04:
+        $stack31 = virtualinvoke $stack11.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore open()>();
+
+     label05:
+        if fileStore == null goto label06;
+
+        virtualinvoke fileStore.<org.h2.mvstore.FileStore: void close()>();
+
+        fileStore = null;
+
+     label06:
+        $stack14 = new org.h2.mvstore.MVStore$Builder;
+
+        specialinvoke $stack14.<org.h2.mvstore.MVStore$Builder: void <init>()>();
+
+        $stack17 = virtualinvoke $stack14.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder readOnly()>();
+
+        $stack15 = virtualinvoke $stack31.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore getFileStore()>();
+
+        $stack16 = virtualinvoke $stack15.<org.h2.mvstore.FileStore: org.h2.mvstore.FileStore open(java.lang.String,boolean)>(sourceFileName, 1);
+
+        $stack23 = virtualinvoke $stack17.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder adoptFileStore(org.h2.mvstore.FileStore)>($stack16);
+
+        $stack25 = virtualinvoke $stack23.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore open()>();
+
+     label07:
+        staticinvoke <org.h2.mvstore.MVStore: void compact(org.h2.mvstore.MVStore,org.h2.mvstore.MVStore)>($stack25, $stack31);
+
+     label08:
+        if $stack25 == null goto label14;
+
+        virtualinvoke $stack25.<org.h2.mvstore.MVStore: void close()>();
+
+        goto label14;
+
+     label09:
+        $stack41 := @caughtexception;
+
+        if $stack25 == null goto label13;
+
+     label10:
+        virtualinvoke $stack25.<org.h2.mvstore.MVStore: void close()>();
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack40 := @caughtexception;
+
+        virtualinvoke $stack41.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack40);
+
+     label13:
+        throw $stack41;
+
+     label14:
+        if $stack31 == null goto label20;
+
+        virtualinvoke $stack31.<org.h2.mvstore.MVStore: void close()>();
+
+        goto label20;
+
+     label15:
+        $stack38 := @caughtexception;
+
+        if $stack31 == null goto label19;
+
+     label16:
+        virtualinvoke $stack31.<org.h2.mvstore.MVStore: void close()>();
+
+     label17:
+        goto label19;
+
+     label18:
+        $stack37 := @caughtexception;
+
+        virtualinvoke $stack38.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack37);
+
+     label19:
+        throw $stack38;
+
+     label20:
+        if fileStore == null goto label24;
+
+        virtualinvoke fileStore.<org.h2.mvstore.FileStore: void close()>();
+
+        goto label24;
+
+     label21:
+        $stack35 := @caughtexception;
+
+     label22:
+        if fileStore == null goto label23;
+
+        virtualinvoke fileStore.<org.h2.mvstore.FileStore: void close()>();
+
+     label23:
+        throw $stack35;
+
+     label24:
+        return;
+
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.lang.Throwable from label10 to label11 with label12;
+        catch java.lang.Throwable from label05 to label14 with label15;
+        catch java.lang.Throwable from label16 to label17 with label18;
+        catch java.lang.Throwable from label01 to label20 with label21;
+        catch java.lang.Throwable from label21 to label22 with label21;
+    }

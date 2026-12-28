@@ -1,0 +1,199 @@
+    protected void importOSM()
+    {
+        java.lang.IllegalStateException $stack66;
+        java.util.Date $stack34, $stack38, $stack40;
+        java.util.Map $stack44, $stack48;
+        com.graphhopper.reader.dem.ElevationProvider $stack26;
+        com.graphhopper.GraphHopper this;
+        java.text.DateFormat ex;
+        boolean $stack7, $stack45;
+        com.graphhopper.routing.util.AreaIndex $stack13;
+        java.util.Set $stack49;
+        java.util.List customAreas, $stack11;
+        com.graphhopper.routing.OSMReaderConfig $stack21;
+        com.graphhopper.storage.BaseGraph $stack20, $stack23;
+        com.graphhopper.routing.util.countryrules.CountryRuleFactory $stack14, $stack28, $stack43, $stack46;
+        com.graphhopper.reader.osm.OSMReader $stack19, $stack25, $stack27, $stack29, $stack58;
+        java.lang.String $stack5, $stack6, $stack8, $stack10, $stack16, $stack18, $stack31, $stack32, $stack33, $stack36, $stack41, $stack67, $stack68, $stack71, $stack72;
+        org.slf4j.Logger $stack9, $stack15, $stack17, $stack30, $stack47, $stack63;
+        com.graphhopper.storage.StorableProperties $stack35, $stack39;
+        java.io.IOException $stack69;
+        java.lang.RuntimeException $stack70;
+        java.io.File $stack24;
+        com.graphhopper.routing.util.OSMParsers $stack22;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        $stack5 = this.<com.graphhopper.GraphHopper: java.lang.String osmFile>;
+
+        if $stack5 != null goto label01;
+
+        $stack66 = new java.lang.IllegalStateException;
+
+        $stack67 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>;
+
+        $stack68 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack67) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Couldn\'t load from existing folder: \u0001 but also cannot use file for DataReader as it wasn\'t specified!");
+
+        specialinvoke $stack66.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack68);
+
+        throw $stack66;
+
+     label01:
+        customAreas = staticinvoke <com.graphhopper.util.GHUtility: java.util.List readCountries()>();
+
+        $stack6 = this.<com.graphhopper.GraphHopper: java.lang.String customAreasDirectory>;
+
+        $stack7 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>($stack6);
+
+        if $stack7 == false goto label02;
+
+        $stack63 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        interfaceinvoke $stack63.<org.slf4j.Logger: void info(java.lang.String)>("No custom areas are used, custom_areas.directory not given");
+
+        goto label03;
+
+     label02:
+        $stack9 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack8 = this.<com.graphhopper.GraphHopper: java.lang.String customAreasDirectory>;
+
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack8) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Creating custom area index, reading custom areas from: \'\u0001\'");
+
+        interfaceinvoke $stack9.<org.slf4j.Logger: void info(java.lang.String)>($stack10);
+
+        $stack11 = virtualinvoke this.<com.graphhopper.GraphHopper: java.util.List readCustomAreas()>();
+
+        interfaceinvoke customAreas.<java.util.List: boolean addAll(java.util.Collection)>($stack11);
+
+     label03:
+        $stack13 = new com.graphhopper.routing.util.AreaIndex;
+
+        specialinvoke $stack13.<com.graphhopper.routing.util.AreaIndex: void <init>(java.util.List)>(customAreas);
+
+        $stack14 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.countryrules.CountryRuleFactory countryRuleFactory>;
+
+        if $stack14 == null goto label04;
+
+        $stack43 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.countryrules.CountryRuleFactory countryRuleFactory>;
+
+        $stack44 = virtualinvoke $stack43.<com.graphhopper.routing.util.countryrules.CountryRuleFactory: java.util.Map getCountryToRuleMap()>();
+
+        $stack45 = interfaceinvoke $stack44.<java.util.Map: boolean isEmpty()>();
+
+        if $stack45 == false goto label05;
+
+     label04:
+        $stack15 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        interfaceinvoke $stack15.<org.slf4j.Logger: void info(java.lang.String)>("No country rules available");
+
+        goto label06;
+
+     label05:
+        $stack47 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack46 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.countryrules.CountryRuleFactory countryRuleFactory>;
+
+        $stack48 = virtualinvoke $stack46.<com.graphhopper.routing.util.countryrules.CountryRuleFactory: java.util.Map getCountryToRuleMap()>();
+
+        $stack49 = interfaceinvoke $stack48.<java.util.Map: java.util.Set keySet()>();
+
+        interfaceinvoke $stack47.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Applying rules for the following countries: {}", $stack49);
+
+     label06:
+        $stack17 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack16 = this.<com.graphhopper.GraphHopper: java.lang.String osmFile>;
+
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack16) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("start creating graph from \u0001");
+
+        interfaceinvoke $stack17.<org.slf4j.Logger: void info(java.lang.String)>($stack18);
+
+        $stack19 = new com.graphhopper.reader.osm.OSMReader;
+
+        $stack20 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack23 = virtualinvoke $stack20.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.BaseGraph getBaseGraph()>();
+
+        $stack22 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.OSMParsers osmParsers>;
+
+        $stack21 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.OSMReaderConfig osmReaderConfig>;
+
+        specialinvoke $stack19.<com.graphhopper.reader.osm.OSMReader: void <init>(com.graphhopper.storage.BaseGraph,com.graphhopper.routing.util.OSMParsers,com.graphhopper.routing.OSMReaderConfig)>($stack23, $stack22, $stack21);
+
+        $stack24 = virtualinvoke this.<com.graphhopper.GraphHopper: java.io.File _getOSMFile()>();
+
+        $stack25 = virtualinvoke $stack19.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.reader.osm.OSMReader setFile(java.io.File)>($stack24);
+
+        $stack27 = virtualinvoke $stack25.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.reader.osm.OSMReader setAreaIndex(com.graphhopper.routing.util.AreaIndex)>($stack13);
+
+        $stack26 = this.<com.graphhopper.GraphHopper: com.graphhopper.reader.dem.ElevationProvider eleProvider>;
+
+        $stack29 = virtualinvoke $stack27.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.reader.osm.OSMReader setElevationProvider(com.graphhopper.reader.dem.ElevationProvider)>($stack26);
+
+        $stack28 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.countryrules.CountryRuleFactory countryRuleFactory>;
+
+        $stack58 = virtualinvoke $stack29.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.reader.osm.OSMReader setCountryRuleFactory(com.graphhopper.routing.util.countryrules.CountryRuleFactory)>($stack28);
+
+        $stack30 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack32 = virtualinvoke this.<com.graphhopper.GraphHopper: java.lang.String getBaseGraphString()>();
+
+        $stack31 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack32, $stack31) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("using \u0001, memory:\u0001");
+
+        interfaceinvoke $stack30.<org.slf4j.Logger: void info(java.lang.String)>($stack33);
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void createBaseGraphAndProperties()>();
+
+     label07:
+        virtualinvoke $stack58.<com.graphhopper.reader.osm.OSMReader: void readGraph()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack69 := @caughtexception;
+
+        $stack70 = new java.lang.RuntimeException;
+
+        $stack71 = virtualinvoke this.<com.graphhopper.GraphHopper: java.lang.String getOSMFile()>();
+
+        $stack72 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack71) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot read file \u0001");
+
+        specialinvoke $stack70.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack72, $stack69);
+
+        throw $stack70;
+
+     label10:
+        ex = staticinvoke <com.graphhopper.util.Helper: java.text.DateFormat createFormatter()>();
+
+        $stack35 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties>;
+
+        $stack34 = new java.util.Date;
+
+        specialinvoke $stack34.<java.util.Date: void <init>()>();
+
+        $stack36 = virtualinvoke ex.<java.text.DateFormat: java.lang.String format(java.util.Date)>($stack34);
+
+        virtualinvoke $stack35.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.StorableProperties put(java.lang.String,java.lang.String)>("datareader.import.date", $stack36);
+
+        $stack38 = virtualinvoke $stack58.<com.graphhopper.reader.osm.OSMReader: java.util.Date getDataDate()>();
+
+        if $stack38 == null goto label11;
+
+        $stack39 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties>;
+
+        $stack40 = virtualinvoke $stack58.<com.graphhopper.reader.osm.OSMReader: java.util.Date getDataDate()>();
+
+        $stack41 = virtualinvoke ex.<java.text.DateFormat: java.lang.String format(java.util.Date)>($stack40);
+
+        virtualinvoke $stack39.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.StorableProperties put(java.lang.String,java.lang.String)>("datareader.data.date", $stack41);
+
+     label11:
+        return;
+
+        catch java.io.IOException from label07 to label08 with label09;
+    }

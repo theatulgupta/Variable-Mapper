@@ -1,0 +1,127 @@
+    public final void render(java.lang.String, org.sunflow.core.Display)
+    {
+        org.sunflow.core.Instance bakingInstance;
+        java.lang.Object[] $stack29, $stack31;
+        org.sunflow.SunflowAPI this;
+        org.sunflow.core.Scene $stack8, $stack10, $stack14, $stack15, $stack19, $stack20, $stack41;
+        org.sunflow.core.Camera $stack12;
+        org.sunflow.RenderObjectMap $stack9;
+        org.sunflow.system.UI$Module $stack30, $stack32;
+        java.lang.String optionsName, $stack11, $stack17, $stack51, $stack39;
+        boolean $stack13, $stack55;
+        org.sunflow.core.Display display;
+        org.sunflow.core.Shader shader;
+        org.sunflow.core.ImageSampler $stack24;
+        org.sunflow.system.Plugins $stack16;
+        java.lang.Object $stack18;
+        org.sunflow.core.Options $stack42, opt;
+
+        this := @this: org.sunflow.SunflowAPI;
+
+        optionsName := @parameter0: java.lang.String;
+
+        display := @parameter1: org.sunflow.core.Display;
+
+        $stack9 = this.<org.sunflow.SunflowAPI: org.sunflow.RenderObjectMap renderObjects>;
+
+        $stack8 = this.<org.sunflow.SunflowAPI: org.sunflow.core.Scene scene>;
+
+        virtualinvoke $stack9.<org.sunflow.RenderObjectMap: void updateScene(org.sunflow.core.Scene)>($stack8);
+
+        opt = specialinvoke this.<org.sunflow.SunflowAPI: org.sunflow.core.Options lookupOptions(java.lang.String)>(optionsName);
+
+        if opt != null goto label1;
+
+        $stack42 = new org.sunflow.core.Options;
+
+        specialinvoke $stack42.<org.sunflow.core.Options: void <init>()>();
+
+        opt = $stack42;
+
+     label1:
+        $stack10 = this.<org.sunflow.SunflowAPI: org.sunflow.core.Scene scene>;
+
+        $stack11 = virtualinvoke opt.<org.sunflow.core.Options: java.lang.String getString(java.lang.String,java.lang.String)>("camera", null);
+
+        $stack12 = specialinvoke this.<org.sunflow.SunflowAPI: org.sunflow.core.Camera lookupCamera(java.lang.String)>($stack11);
+
+        virtualinvoke $stack10.<org.sunflow.core.Scene: void setCamera(org.sunflow.core.Camera)>($stack12);
+
+        $stack51 = virtualinvoke opt.<org.sunflow.core.Options: java.lang.String getString(java.lang.String,java.lang.String)>("override.shader", "none");
+
+        $stack55 = virtualinvoke opt.<org.sunflow.core.Options: boolean getBoolean(java.lang.String,boolean)>("override.photons", 0);
+
+        $stack13 = virtualinvoke $stack51.<java.lang.String: boolean equals(java.lang.Object)>("none");
+
+        if $stack13 == false goto label2;
+
+        $stack41 = this.<org.sunflow.SunflowAPI: org.sunflow.core.Scene scene>;
+
+        virtualinvoke $stack41.<org.sunflow.core.Scene: void setShaderOverride(org.sunflow.core.Shader,boolean)>(null, 0);
+
+        goto label4;
+
+     label2:
+        shader = virtualinvoke this.<org.sunflow.SunflowAPI: org.sunflow.core.Shader lookupShader(java.lang.String)>($stack51);
+
+        if shader != null goto label3;
+
+        $stack32 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module API>;
+
+        $stack31 = newarray (java.lang.Object)[1];
+
+        $stack31[0] = $stack51;
+
+        staticinvoke <org.sunflow.system.UI: void printWarning(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack32, "Unable to find shader \"%s\" for override, disabling", $stack31);
+
+     label3:
+        $stack14 = this.<org.sunflow.SunflowAPI: org.sunflow.core.Scene scene>;
+
+        virtualinvoke $stack14.<org.sunflow.core.Scene: void setShaderOverride(org.sunflow.core.Shader,boolean)>(shader, $stack55);
+
+     label4:
+        $stack39 = virtualinvoke opt.<org.sunflow.core.Options: java.lang.String getString(java.lang.String,java.lang.String)>("baking.instance", null);
+
+        if $stack39 == null goto label6;
+
+        bakingInstance = specialinvoke this.<org.sunflow.SunflowAPI: org.sunflow.core.Instance lookupInstance(java.lang.String)>($stack39);
+
+        if bakingInstance != null goto label5;
+
+        $stack30 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module API>;
+
+        $stack29 = newarray (java.lang.Object)[1];
+
+        $stack29[0] = $stack39;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack30, "Unable to bake instance \"%s\" - not found", $stack29);
+
+        return;
+
+     label5:
+        $stack20 = this.<org.sunflow.SunflowAPI: org.sunflow.core.Scene scene>;
+
+        virtualinvoke $stack20.<org.sunflow.core.Scene: void setBakingInstance(org.sunflow.core.Instance)>(bakingInstance);
+
+        goto label7;
+
+     label6:
+        $stack15 = this.<org.sunflow.SunflowAPI: org.sunflow.core.Scene scene>;
+
+        virtualinvoke $stack15.<org.sunflow.core.Scene: void setBakingInstance(org.sunflow.core.Instance)>(null);
+
+     label7:
+        $stack16 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins imageSamplerPlugins>;
+
+        $stack17 = virtualinvoke opt.<org.sunflow.core.Options: java.lang.String getString(java.lang.String,java.lang.String)>("sampler", "bucket");
+
+        $stack18 = virtualinvoke $stack16.<org.sunflow.system.Plugins: java.lang.Object createObject(java.lang.String)>($stack17);
+
+        $stack24 = (org.sunflow.core.ImageSampler) $stack18;
+
+        $stack19 = this.<org.sunflow.SunflowAPI: org.sunflow.core.Scene scene>;
+
+        virtualinvoke $stack19.<org.sunflow.core.Scene: void render(org.sunflow.core.Options,org.sunflow.core.ImageSampler,org.sunflow.core.Display)>(opt, $stack24, display);
+
+        return;
+    }

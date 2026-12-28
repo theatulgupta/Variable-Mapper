@@ -1,0 +1,146 @@
+    private long setStatus(int)
+    {
+        java.lang.Object[] $stack21;
+        long newState, $stack15, $stack17;
+        org.h2.mvstore.tx.Transaction this;
+        int status, $stack19;
+        java.lang.String $stack22, $stack23;
+        boolean $stack11, $stack13, $stack28, valid, $stack27, $stack25, $stack29;
+        java.util.concurrent.atomic.AtomicLong $stack10, $stack12;
+        org.h2.mvstore.MVStoreException $stack24;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        status := @parameter0: int;
+
+     label01:
+        $stack10 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack15 = virtualinvoke $stack10.<java.util.concurrent.atomic.AtomicLong: long get()>();
+
+        $stack17 = staticinvoke <org.h2.mvstore.tx.Transaction: long getLogId(long)>($stack15);
+
+        $stack19 = staticinvoke <org.h2.mvstore.tx.Transaction: int getStatus(long)>($stack15);
+
+        tableswitch(status)
+        {
+            case 0: goto label13;
+            case 1: goto label17;
+            case 2: goto label02;
+            case 3: goto label05;
+            case 4: goto label02;
+            case 5: goto label09;
+            default: goto label17;
+        };
+
+     label02:
+        if $stack19 != 1 goto label03;
+
+        $stack28 = 1;
+
+        goto label04;
+
+     label03:
+        $stack28 = 0;
+
+     label04:
+        valid = $stack28;
+
+        goto label18;
+
+     label05:
+        if $stack19 == 1 goto label06;
+
+        if $stack19 == 2 goto label06;
+
+        if $stack19 != 3 goto label07;
+
+     label06:
+        $stack27 = 1;
+
+        goto label08;
+
+     label07:
+        $stack27 = 0;
+
+     label08:
+        valid = $stack27;
+
+        goto label18;
+
+     label09:
+        if $stack19 == 1 goto label10;
+
+        if $stack19 == 2 goto label10;
+
+        if $stack19 != 4 goto label11;
+
+     label10:
+        $stack25 = 1;
+
+        goto label12;
+
+     label11:
+        $stack25 = 0;
+
+     label12:
+        valid = $stack25;
+
+        goto label18;
+
+     label13:
+        if $stack19 == 3 goto label14;
+
+        if $stack19 == 5 goto label14;
+
+        if $stack19 != 0 goto label15;
+
+     label14:
+        $stack29 = 1;
+
+        goto label16;
+
+     label15:
+        $stack29 = 0;
+
+     label16:
+        valid = $stack29;
+
+        goto label18;
+
+     label17:
+        valid = 0;
+
+     label18:
+        if valid != 0 goto label19;
+
+        $stack21 = newarray (java.lang.Object)[2];
+
+        $stack22 = staticinvoke <org.h2.mvstore.tx.Transaction: java.lang.String getStatusName(int)>($stack19);
+
+        $stack21[0] = $stack22;
+
+        $stack23 = staticinvoke <org.h2.mvstore.tx.Transaction: java.lang.String getStatusName(int)>(status);
+
+        $stack21[1] = $stack23;
+
+        $stack24 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(103, "Transaction was illegally transitioned from {0} to {1}", $stack21);
+
+        throw $stack24;
+
+     label19:
+        $stack11 = staticinvoke <org.h2.mvstore.tx.Transaction: boolean hasRollback(long)>($stack15);
+
+        newState = staticinvoke <org.h2.mvstore.tx.Transaction: long composeState(int,long,boolean)>(status, $stack17, $stack11);
+
+        $stack12 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.concurrent.atomic.AtomicLong: boolean compareAndSet(long,long)>($stack15, newState);
+
+        if $stack13 == false goto label20;
+
+        return $stack15;
+
+     label20:
+        goto label01;
+    }

@@ -1,0 +1,87 @@
+    public java.io.InputStream getInputStream(long, long) throws java.io.IOException
+    {
+        java.lang.Throwable $stack23;
+        byte[] streamStoreId;
+        long lobId, byteCount;
+        org.h2.message.DbException $stack18;
+        org.h2.mvstore.db.LobStorageMap$LobInputStream $stack15;
+        org.h2.mvstore.MVStore $stack10, $stack16, $stack24;
+        java.lang.Long $stack12, $stack20;
+        org.h2.mvstore.MVMap $stack11, $stack19;
+        java.lang.String $stack17;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+        org.h2.mvstore.db.LobStorageMap this;
+        org.h2.mvstore.db.LobStorageMap$BlobMeta value;
+        org.h2.mvstore.StreamStore $stack14;
+        java.lang.Object $stack13, $stack21;
+        java.io.InputStream value#3;
+
+        this := @this: org.h2.mvstore.db.LobStorageMap;
+
+        lobId := @parameter0: long;
+
+        byteCount := @parameter1: long;
+
+        $stack10 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        txCounter = virtualinvoke $stack10.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStore$TxCounter registerVersionUsage()>();
+
+     label1:
+        $stack11 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap tempLobMap>;
+
+        $stack12 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(lobId);
+
+        $stack13 = virtualinvoke $stack11.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>($stack12);
+
+        streamStoreId = (byte[]) $stack13;
+
+        if streamStoreId != null goto label2;
+
+        $stack19 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVMap lobMap>;
+
+        $stack20 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(lobId);
+
+        $stack21 = virtualinvoke $stack19.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>($stack20);
+
+        value = (org.h2.mvstore.db.LobStorageMap$BlobMeta) $stack21;
+
+        streamStoreId = value.<org.h2.mvstore.db.LobStorageMap$BlobMeta: byte[] streamStoreId>;
+
+     label2:
+        if streamStoreId != null goto label3;
+
+        $stack17 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long)>(lobId) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001");
+
+        $stack18 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90039, $stack17);
+
+        throw $stack18;
+
+     label3:
+        $stack14 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.StreamStore streamStore>;
+
+        value#3 = virtualinvoke $stack14.<org.h2.mvstore.StreamStore: java.io.InputStream get(byte[])>(streamStoreId);
+
+        $stack15 = new org.h2.mvstore.db.LobStorageMap$LobInputStream;
+
+        specialinvoke $stack15.<org.h2.mvstore.db.LobStorageMap$LobInputStream: void <init>(org.h2.mvstore.db.LobStorageMap,java.io.InputStream)>(this, value#3);
+
+     label4:
+        $stack16 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack16.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        return $stack15;
+
+     label5:
+        $stack23 := @caughtexception;
+
+     label6:
+        $stack24 = this.<org.h2.mvstore.db.LobStorageMap: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack24.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+        throw $stack23;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

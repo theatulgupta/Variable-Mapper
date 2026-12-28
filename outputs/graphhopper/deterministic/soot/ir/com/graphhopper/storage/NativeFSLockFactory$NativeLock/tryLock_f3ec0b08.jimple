@@ -1,0 +1,205 @@
+    public synchronized boolean tryLock()
+    {
+        java.io.RandomAccessFile $stack9, $stack11, $stack19, $stack43;
+        java.nio.channels.FileLock $stack15, $stack16, $stack46, $stack50;
+        boolean $stack4, $stack6, $stack8, $stack13, $stack18, $stack33, $stack25;
+        java.lang.Exception $stack49;
+        java.lang.Throwable $stack41, $stack45;
+        java.lang.String $stack30, $stack31, $stack38, $stack39, $stack40;
+        com.graphhopper.storage.NativeFSLockFactory$NativeLock this;
+        java.io.IOException $stack52;
+        java.lang.RuntimeException $stack35;
+        java.lang.IllegalArgumentException $stack28;
+        java.io.File $stack5, $stack7, $stack10, $stack29, $stack32, $stack36, $stack37;
+        java.nio.channels.FileChannel $stack12, $stack14, $stack21, $stack42, $stack47, $stack51, $stack17;
+
+        this := @this: com.graphhopper.storage.NativeFSLockFactory$NativeLock;
+
+        $stack4 = virtualinvoke this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: boolean lockExists()>();
+
+        if $stack4 == false goto label01;
+
+        return 0;
+
+     label01:
+        $stack5 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.File lockDir>;
+
+        $stack6 = virtualinvoke $stack5.<java.io.File: boolean exists()>();
+
+        if $stack6 != 0 goto label02;
+
+        $stack32 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.File lockDir>;
+
+        $stack33 = virtualinvoke $stack32.<java.io.File: boolean mkdirs()>();
+
+        if $stack33 != 0 goto label02;
+
+        $stack35 = new java.lang.RuntimeException;
+
+        $stack36 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.File lockDir>;
+
+        $stack39 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack36);
+
+        $stack37 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.File lockFile>;
+
+        $stack38 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack37);
+
+        $stack40 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack39, $stack38) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Directory \u0001 does not exist and cannot be created to place lock file there: \u0001");
+
+        specialinvoke $stack35.<java.lang.RuntimeException: void <init>(java.lang.String)>($stack40);
+
+        throw $stack35;
+
+     label02:
+        $stack7 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.File lockDir>;
+
+        $stack8 = virtualinvoke $stack7.<java.io.File: boolean isDirectory()>();
+
+        if $stack8 != 0 goto label03;
+
+        $stack28 = new java.lang.IllegalArgumentException;
+
+        $stack29 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.File lockDir>;
+
+        $stack30 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack29);
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack30) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("lockDir has to be a directory: \u0001");
+
+        specialinvoke $stack28.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack31);
+
+        throw $stack28;
+
+     label03:
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.lang.Exception failedReason> = null;
+
+        $stack9 = new java.io.RandomAccessFile;
+
+        $stack10 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.File lockFile>;
+
+        specialinvoke $stack9.<java.io.RandomAccessFile: void <init>(java.io.File,java.lang.String)>($stack10, "rw");
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.RandomAccessFile tmpRaFile> = $stack9;
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack52 := @caughtexception;
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.lang.Exception failedReason> = $stack52;
+
+        return 0;
+
+     label06:
+        $stack11 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.RandomAccessFile tmpRaFile>;
+
+        $stack12 = virtualinvoke $stack11.<java.io.RandomAccessFile: java.nio.channels.FileChannel getChannel()>();
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel> = $stack12;
+
+     label07:
+        $stack14 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel>;
+
+        $stack13 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: boolean writeLock>;
+
+        if $stack13 != 0 goto label08;
+
+        $stack25 = 1;
+
+        goto label09;
+
+     label08:
+        $stack25 = 0;
+
+     label09:
+        $stack15 = virtualinvoke $stack14.<java.nio.channels.FileChannel: java.nio.channels.FileLock tryLock(long,long,boolean)>(0L, 9223372036854775807L, $stack25);
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileLock tmpLock> = $stack15;
+
+     label10:
+        $stack16 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileLock tmpLock>;
+
+        if $stack16 != null goto label15;
+
+        $stack21 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel>;
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($stack21);
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel> = null;
+
+        goto label15;
+
+     label11:
+        $stack49 := @caughtexception;
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.lang.Exception failedReason> = $stack49;
+
+     label12:
+        $stack50 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileLock tmpLock>;
+
+        if $stack50 != null goto label15;
+
+        $stack51 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel>;
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($stack51);
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel> = null;
+
+        goto label15;
+
+     label13:
+        $stack45 := @caughtexception;
+
+        $stack46 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileLock tmpLock>;
+
+        if $stack46 != null goto label14;
+
+        $stack47 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel>;
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($stack47);
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel> = null;
+
+     label14:
+        throw $stack45;
+
+     label15:
+        $stack17 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel>;
+
+        if $stack17 != null goto label18;
+
+        $stack19 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.RandomAccessFile tmpRaFile>;
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($stack19);
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.RandomAccessFile tmpRaFile> = null;
+
+        goto label18;
+
+     label16:
+        $stack41 := @caughtexception;
+
+        $stack42 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.nio.channels.FileChannel tmpChannel>;
+
+        if $stack42 != null goto label17;
+
+        $stack43 = this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.RandomAccessFile tmpRaFile>;
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($stack43);
+
+        this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: java.io.RandomAccessFile tmpRaFile> = null;
+
+     label17:
+        throw $stack41;
+
+     label18:
+        $stack18 = virtualinvoke this.<com.graphhopper.storage.NativeFSLockFactory$NativeLock: boolean lockExists()>();
+
+        return $stack18;
+
+        catch java.io.IOException from label03 to label04 with label05;
+        catch java.lang.Exception from label07 to label10 with label11;
+        catch java.lang.Throwable from label07 to label10 with label13;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.lang.Throwable from label06 to label15 with label16;
+    }

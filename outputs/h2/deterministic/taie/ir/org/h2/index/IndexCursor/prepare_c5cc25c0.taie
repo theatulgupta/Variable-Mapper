@@ -1,0 +1,104 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+this.<org.h2.index.IndexCursor: org.h2.engine.SessionLocal session> = s
+this.<org.h2.index.IndexCursor: boolean alwaysFalse> = %ci0
+this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end> = $null
+this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start> = $null
+this.<org.h2.index.IndexCursor: org.h2.value.Value[] inList> = $null
+this.<org.h2.index.IndexCursor: java.lang.Object inColumn> = $null
+this.<org.h2.index.IndexCursor: org.h2.result.ResultInterface inResult> = $null
+this.<org.h2.index.IndexCursor: org.h2.result.SearchRow intersects> = $null
+compoundInCondition = null
+inCondition = null
+inColumnPosition = %ci-1
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[14@L99] %v19 = invokevirtual indexConditions.iterator()
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[15@L99] %v20 = invokeinterface %v19.hasNext()
+if (%v20 == %ci0) goto 82
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[17@L99] %v21 = invokeinterface %v19.next()
+condition = (org.h2.index.IndexCondition) %v21
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[19@L100] %v23 = invokevirtual condition.isAlwaysFalse()
+if (%v23 == %ci0) goto 23
+this.<org.h2.index.IndexCursor: boolean alwaysFalse> = %ci1
+goto 82
+%v25 = this.<org.h2.index.IndexCursor: org.h2.index.Index index>
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[24@L106] %v26 = invokevirtual %v25.isFindUsingFullTableScan()
+if (%v26 == %ci0) goto 27
+goto 15
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[27@L109] %v27 = invokevirtual condition.isCompoundColumns()
+if (%v27 == %ci0) goto 42
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[29@L110] %v29 = invokevirtual condition.getCompareType()
+%c28 = 10
+if (%v29 != %c28) goto 39
+if (compoundInCondition != $null) goto 15
+%v30 = this.<org.h2.index.IndexCursor: org.h2.index.Index index>
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[34@L111] %v31 = invokevirtual condition.getColumns()
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[35@L111] %v32 = invokestatic org.h2.index.IndexCursor.canUseIndexForIn(%v30, %v31)
+if (%v32 == %ci0) goto 15
+compoundInCondition = condition
+goto 15
+%c33 = "Multiple columns can only be used with compound IN lists."
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[40@L116] %v34 = invokestatic org.h2.message.DbException.getInternalError(%c33)
+throw %v34
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[42@L119] column = invokevirtual condition.getColumn()
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[43@L120] %v36 = invokevirtual condition.getCompareType()
+tableswitch (%v36) {10->45, 11->45, 12->45, default->51}
+%v37 = this.<org.h2.index.IndexCursor: org.h2.index.Index index>
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[46@L126] position = invokestatic org.h2.index.IndexCursor.getInColumnPosition(%v37, column, indexConditions)
+if (position <= inColumnPosition) goto 81
+inCondition = condition
+inColumnPosition = position
+goto 81
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[51@L134] v = invokevirtual condition.getCurrentValue(s)
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[52@L135] %v40 = invokestatic org.h2.index.IndexCondition.isSafeValue(column, v)
+if (%v40 != %ci0) goto 55
+goto 81
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[55@L139] isStart = invokevirtual condition.isStart()
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[56@L140] isEnd = invokevirtual condition.isEnd()
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[57@L141] isIntersects = invokevirtual condition.isSpatialIntersects()
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[58@L142] columnId = invokevirtual column.getColumnId()
+if (columnId == %ci-1) goto 69
+%v43 = this.<org.h2.index.IndexCursor: org.h2.table.IndexColumn[] indexColumns>
+idxCol = %v43[columnId]
+if (idxCol == $null) goto 69
+%v45 = idxCol.<org.h2.table.IndexColumn: int sortType>
+%v46 = %v45 & %ci1
+if (%v46 == %ci0) goto 69
+temp = isStart
+isStart = isEnd
+isEnd = temp
+if (isStart == %ci0) goto 73
+%v48 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start>
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[71@L155] %v49 = invokevirtual this.getSearchRow(%v48, columnId, v, %ci1)
+this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start> = %v49
+if (isEnd == %ci0) goto 77
+%v50 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end>
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[75@L158] %v51 = invokevirtual this.getSearchRow(%v50, columnId, v, %ci0)
+this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end> = %v51
+if (isIntersects == %ci0) goto 81
+%v52 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow intersects>
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[79@L161] %v53 = invokevirtual this.getSpatialSearchRow(%v52, columnId, v)
+this.<org.h2.index.IndexCursor: org.h2.result.SearchRow intersects> = %v53
+goto 15
+%v54 = this.<org.h2.index.IndexCursor: boolean alwaysFalse>
+if (%v54 == %ci0) goto 85
+return
+if (compoundInCondition == $null) goto 101
+%v55 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start>
+if (%v55 != $null) goto 103
+%v56 = this.<org.h2.index.IndexCursor: org.h2.result.SearchRow end>
+if (%v56 != $null) goto 103
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[90@L172] columns = invokevirtual compoundInCondition.getColumns()
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[91@L173] %v58 = invokevirtual this.buildSortTypes(columns)
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[92@L173] list = invokevirtual compoundInCondition.getCurrentValueList(s, %v58)
+if (list == $null) goto 100
+this.<org.h2.index.IndexCursor: java.lang.Object inColumn> = columns
+this.<org.h2.index.IndexCursor: org.h2.value.Value[] inList> = list
+this.<org.h2.index.IndexCursor: int inListIndex> = %ci0
+%v60 = this.<org.h2.index.IndexCursor: org.h2.table.Table table>
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[98@L178] %v61 = invokevirtual %v60.getTemplateRow()
+this.<org.h2.index.IndexCursor: org.h2.result.SearchRow start> = %v61
+goto 103
+if (inCondition == $null) goto 103
+<org.h2.index.IndexCursor: void prepare(org.h2.engine.SessionLocal,java.util.ArrayList)>[102@L182] invokevirtual this.prepareIn(s, inCondition, inColumnPosition, indexConditions)
+return

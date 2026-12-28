@@ -1,0 +1,103 @@
+    private boolean existsRow(org.h2.engine.SessionLocal, org.h2.index.Index, org.h2.result.SearchRow, org.h2.result.Row)
+    {
+        long $stack26, $stack27;
+        org.h2.index.Index searchIndex;
+        org.h2.table.Column $stack21;
+        byte $stack28;
+        org.h2.result.Row excluding;
+        int $stack18, $stack19, idx, $stack22, $stack34, i;
+        org.h2.table.Table searchTable;
+        org.h2.result.SearchRow check, found;
+        org.h2.value.Value c, f;
+        boolean $stack16, allEqual;
+        org.h2.constraint.ConstraintReferential this;
+        org.h2.table.IndexColumn[] $stack17;
+        org.h2.engine.SessionLocal session;
+        org.h2.index.Cursor cursor;
+        org.h2.table.Column[] $stack30;
+
+        this := @this: org.h2.constraint.ConstraintReferential;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        searchIndex := @parameter1: org.h2.index.Index;
+
+        check := @parameter2: org.h2.result.SearchRow;
+
+        excluding := @parameter3: org.h2.result.Row;
+
+        searchTable = virtualinvoke searchIndex.<org.h2.index.Index: org.h2.table.Table getTable()>();
+
+        virtualinvoke searchTable.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>(session, 0);
+
+        cursor = virtualinvoke searchIndex.<org.h2.index.Index: org.h2.index.Cursor find(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>(session, check, check, 0);
+
+     label1:
+        $stack16 = interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack16 == false goto label7;
+
+        found = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.SearchRow getSearchRow()>();
+
+        if excluding == null goto label2;
+
+        $stack27 = virtualinvoke found.<org.h2.result.SearchRow: long getKey()>();
+
+        $stack26 = virtualinvoke excluding.<org.h2.result.Row: long getKey()>();
+
+        $stack28 = $stack27 cmp $stack26;
+
+        if $stack28 != 0 goto label2;
+
+        goto label1;
+
+     label2:
+        $stack30 = virtualinvoke searchIndex.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+        allEqual = 1;
+
+        $stack17 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.IndexColumn[] columns>;
+
+        $stack19 = lengthof $stack17;
+
+        $stack18 = lengthof $stack30;
+
+        $stack34 = staticinvoke <java.lang.Math: int min(int,int)>($stack19, $stack18);
+
+        i = 0;
+
+     label3:
+        if i >= $stack34 goto label5;
+
+        $stack21 = $stack30[i];
+
+        idx = virtualinvoke $stack21.<org.h2.table.Column: int getColumnId()>();
+
+        c = virtualinvoke check.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(idx);
+
+        f = virtualinvoke found.<org.h2.result.SearchRow: org.h2.value.Value getValue(int)>(idx);
+
+        $stack22 = virtualinvoke searchTable.<org.h2.table.Table: int compareValues(org.h2.engine.CastDataProvider,org.h2.value.Value,org.h2.value.Value)>(session, c, f);
+
+        if $stack22 == false goto label4;
+
+        allEqual = 0;
+
+        goto label5;
+
+     label4:
+        i = i + 1;
+
+        goto label3;
+
+     label5:
+        if allEqual == false goto label6;
+
+        return 1;
+
+     label6:
+        goto label1;
+
+     label7:
+        return 0;
+    }

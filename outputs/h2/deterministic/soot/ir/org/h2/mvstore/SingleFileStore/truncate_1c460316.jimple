@@ -1,0 +1,69 @@
+    public void truncate(long)
+    {
+        java.lang.Object[] $stack18;
+        org.h2.mvstore.SingleFileStore this;
+        long size, $stack9, $stack10;
+        java.io.IOException $stack11;
+        java.util.concurrent.atomic.AtomicLong $stack5;
+        org.h2.mvstore.MVStoreException $stack21;
+        java.lang.Long $stack20;
+        int attemptCount;
+        java.lang.String $stack19;
+        java.nio.channels.FileChannel $stack7;
+
+        this := @this: org.h2.mvstore.SingleFileStore;
+
+        size := @parameter0: long;
+
+        attemptCount = 0;
+
+     label1:
+        $stack5 = this.<org.h2.mvstore.SingleFileStore: java.util.concurrent.atomic.AtomicLong writeCount>;
+
+        virtualinvoke $stack5.<java.util.concurrent.atomic.AtomicLong: long incrementAndGet()>();
+
+        $stack7 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+        virtualinvoke $stack7.<java.nio.channels.FileChannel: java.nio.channels.FileChannel truncate(long)>(size);
+
+        $stack9 = specialinvoke this.<org.h2.mvstore.RandomAccessStore: long size()>();
+
+        $stack10 = staticinvoke <java.lang.Math: long min(long,long)>($stack9, size);
+
+        virtualinvoke this.<org.h2.mvstore.SingleFileStore: void setSize(long)>($stack10);
+
+     label2:
+        return;
+
+     label3:
+        $stack11 := @caughtexception;
+
+        attemptCount = attemptCount + 1;
+
+        if attemptCount != 10 goto label4;
+
+        $stack18 = newarray (java.lang.Object)[3];
+
+        $stack19 = virtualinvoke this.<org.h2.mvstore.SingleFileStore: java.lang.String getFileName()>();
+
+        $stack18[0] = $stack19;
+
+        $stack20 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(size);
+
+        $stack18[1] = $stack20;
+
+        $stack18[2] = $stack11;
+
+        $stack21 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(2, "Could not truncate file {0} to size {1}", $stack18);
+
+        throw $stack21;
+
+     label4:
+        staticinvoke <java.lang.System: void gc()>();
+
+        staticinvoke <java.lang.Thread: void yield()>();
+
+        goto label1;
+
+        catch java.io.IOException from label1 to label2 with label3;
+    }

@@ -1,0 +1,109 @@
+    private boolean shouldWriteStoreHeader(org.h2.mvstore.SFChunk, boolean)
+    {
+        long $stack11, $stack12, headerVersion, $stack15, $stack16;
+        java.util.HashMap $stack14, $stack18;
+        org.h2.mvstore.Chunk $stack10;
+        java.lang.Integer $stack21;
+        java.util.concurrent.ConcurrentMap $stack22;
+        byte $stack13, $stack17;
+        int $stack20, chunkId, $i0;
+        boolean storeAtEndOfFile, $stack23, writeStoreHeader, $stack25, $stack8;
+        org.h2.mvstore.SFChunk chunk, c;
+        org.h2.mvstore.RandomAccessStore this;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        c := @parameter0: org.h2.mvstore.SFChunk;
+
+        storeAtEndOfFile := @parameter1: boolean;
+
+        writeStoreHeader = 0;
+
+        if storeAtEndOfFile != 0 goto label7;
+
+        $stack10 = this.<org.h2.mvstore.RandomAccessStore: org.h2.mvstore.Chunk lastChunk>;
+
+        chunk = (org.h2.mvstore.SFChunk) $stack10;
+
+        if chunk != null goto label1;
+
+        writeStoreHeader = 1;
+
+        goto label7;
+
+     label1:
+        $stack12 = chunk.<org.h2.mvstore.SFChunk: long next>;
+
+        $stack11 = c.<org.h2.mvstore.SFChunk: long block>;
+
+        $stack13 = $stack12 cmp $stack11;
+
+        if $stack13 == false goto label2;
+
+        writeStoreHeader = 1;
+
+        goto label7;
+
+     label2:
+        $stack14 = this.<org.h2.mvstore.RandomAccessStore: java.util.HashMap storeHeader>;
+
+        headerVersion = staticinvoke <org.h2.mvstore.DataUtils: long readHexLong(java.util.Map,java.lang.String,long)>($stack14, "version", 0L);
+
+        $stack15 = chunk.<org.h2.mvstore.SFChunk: long version>;
+
+        $stack16 = $stack15 - headerVersion;
+
+        $stack17 = $stack16 cmp 20L;
+
+        $i0 = (int) $stack17;
+
+        if $i0 <= 0 goto label3;
+
+        writeStoreHeader = 1;
+
+        goto label7;
+
+     label3:
+        $stack18 = this.<org.h2.mvstore.RandomAccessStore: java.util.HashMap storeHeader>;
+
+        chunkId = staticinvoke <org.h2.mvstore.DataUtils: int readHexInt(java.util.Map,java.lang.String,int)>($stack18, "chunk", 0);
+
+     label4:
+        if writeStoreHeader != 0 goto label7;
+
+        $stack20 = chunk.<org.h2.mvstore.SFChunk: int id>;
+
+        if chunkId > $stack20 goto label7;
+
+        $stack22 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: java.util.concurrent.ConcurrentMap getChunks()>();
+
+        $stack21 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack23 = interfaceinvoke $stack22.<java.util.concurrent.ConcurrentMap: boolean containsKey(java.lang.Object)>($stack21);
+
+        if $stack23 != 0 goto label5;
+
+        $stack25 = 1;
+
+        goto label6;
+
+     label5:
+        $stack25 = 0;
+
+     label6:
+        writeStoreHeader = $stack25;
+
+        chunkId = chunkId + 1;
+
+        goto label4;
+
+     label7:
+        $stack8 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean clearCleanShutdownMark()>();
+
+        if $stack8 == false goto label8;
+
+        writeStoreHeader = 1;
+
+     label8:
+        return writeStoreHeader;
+    }

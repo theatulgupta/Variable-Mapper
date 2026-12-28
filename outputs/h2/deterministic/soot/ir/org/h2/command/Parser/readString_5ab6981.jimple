@@ -1,0 +1,54 @@
+    private java.lang.String readString()
+    {
+        org.h2.message.DbException $stack11, $stack13;
+        org.h2.engine.SessionLocal $stack5, $stack6;
+        org.h2.command.Parser this;
+        int sqlIndex, $stack9;
+        java.lang.String $stack10, s;
+        org.h2.expression.Expression expr, $stack7;
+        org.h2.value.Value $stack8;
+        org.h2.command.Token $stack4;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack4 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        sqlIndex = virtualinvoke $stack4.<org.h2.command.Token: int start()>();
+
+        expr = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+     label1:
+        $stack5 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack7 = virtualinvoke expr.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack5);
+
+        $stack6 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack8 = virtualinvoke $stack7.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>($stack6);
+
+        s = virtualinvoke $stack8.<org.h2.value.Value: java.lang.String getString()>();
+
+        if s == null goto label2;
+
+        $stack9 = virtualinvoke s.<java.lang.String: int length()>();
+
+        if $stack9 > 1000000000 goto label3;
+
+     label2:
+        return s;
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack13 := @caughtexception;
+
+     label5:
+        $stack10 = this.<org.h2.command.Parser: java.lang.String sqlCommand>;
+
+        $stack11 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>($stack10, sqlIndex, "character string");
+
+        throw $stack11;
+
+        catch org.h2.message.DbException from label1 to label2 with label4;
+    }

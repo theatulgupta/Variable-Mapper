@@ -1,0 +1,67 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%v8 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>
+if (%v8 == $null) goto 9
+%v10 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[6@L96] %v11 = invokevirtual %v10.isOpen()
+if (%v11 == %ci0) goto 9
+return
+%v13 = <org.h2.mvstore.cache.FilePathCache: org.h2.mvstore.cache.FilePathCache INSTANCE>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[10@L100] invokevirtual %v13.getScheme()
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[11@L101] f = invokestatic org.h2.store.fs.FilePath.get(fileName)
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[12@L102] parent = invokevirtual f.getParent()
+if (parent == $null) goto 21
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[14@L103] %v16 = invokevirtual parent.exists()
+if (%v16 != %ci0) goto 21
+%c19 = "Directory does not exist: {0}"
+%v18 = newarray java.lang.Object[%ci1]
+%v18[%ci0] = parent
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[19@L104] %v20 = invokestatic org.h2.mvstore.DataUtils.newIllegalArgumentException(%c19, %v18)
+throw %v20
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[21@L107] %v21 = invokevirtual f.exists()
+if (%v21 == %ci0) goto 26
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[23@L107] %v22 = invokevirtual f.canWrite()
+if (%v22 != %ci0) goto 26
+readOnly = %ci1
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[26@L110] invokevirtual this.init(fileName, readOnly)
+if (readOnly == %ci0) goto 30
+%v23 = "r"
+goto 31
+%v23 = "rw"
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[31@L112] %v24 = invokevirtual f.open(%v23)
+this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel> = %v24
+if (encryptionTransformer == $null) goto 40
+%v25 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>
+this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel originalFileChannel> = %v25
+%v26 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[37@L115] %v27 = invokeinterface encryptionTransformer.apply(%v26)
+%v28 = (java.nio.channels.FileChannel) %v27
+this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel> = %v28
+%v29 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[41@L117] %v30 = invokevirtual this.lockFileChannel(%v29, readOnly, fileName)
+this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileLock fileLock> = %v30
+%v31 = this.<org.h2.mvstore.SingleFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[44@L118] invokevirtual %v31.lock()
+%v32 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[46@L120] %v33 = invokevirtual %v32.size()
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[47@L120] invokevirtual this.setSize(%v33)
+%v34 = this.<org.h2.mvstore.SingleFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[49@L122] invokevirtual %v34.unlock()
+goto 55
+catch %v35
+%v36 = this.<org.h2.mvstore.SingleFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[53@L122] invokevirtual %v36.unlock()
+throw %v35
+goto 66
+catch e
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[57@L125] invokevirtual this.close()
+goto 60
+catch %v38
+%c41 = "Could not open file {0}"
+%v40 = newarray java.lang.Object[%ci2]
+%v40[%ci0] = fileName
+%v40[%ci1] = e
+<org.h2.mvstore.SingleFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[64@L126] %v42 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci1, %c41, %v40)
+throw %v42
+return

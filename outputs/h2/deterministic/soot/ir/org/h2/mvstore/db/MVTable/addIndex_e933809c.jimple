@@ -1,0 +1,209 @@
+    public org.h2.index.Index addIndex(org.h2.engine.SessionLocal, java.lang.String, int, org.h2.table.IndexColumn[], int, org.h2.index.IndexType, boolean, java.lang.String)
+    {
+        org.h2.mvstore.db.MVSecondaryIndex $u2;
+        org.h2.mvstore.db.MVPrimaryIndex $stack14, $stack18, $stack41, $stack43;
+        org.h2.mvstore.db.MVTable this;
+        byte $stack20;
+        org.h2.engine.Database $stack12, $stack16, $stack23, $stack34, $stack39, $stack51;
+        boolean $stack13, isSessionTemporary, $stack17, $stack21, $stack25, $stack48, $stack55, create, $stack56, $stack24, $stack56#3_2;
+        org.h2.table.IndexColumn[] cols, cols#2;
+        org.h2.engine.SessionLocal session;
+        java.util.List $stack27;
+        org.h2.mvstore.db.MVIndex index;
+        long $stack19;
+        org.h2.mvstore.db.MVDelegateIndex $u0;
+        org.h2.mvstore.db.MVSpatialIndex $u1;
+        org.h2.index.IndexType indexType;
+        int $stack15, indexId, uniqueColumnCount, $stack26, $stack49, mainIndexColumn, $i0, $i1, $i2, $i3, $i4;
+        java.lang.String indexName, $stack29, indexComment, $stack47;
+        org.h2.mvstore.tx.TransactionStore $stack46;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        indexName := @parameter1: java.lang.String;
+
+        indexId := @parameter2: int;
+
+        cols := @parameter3: org.h2.table.IndexColumn[];
+
+        uniqueColumnCount := @parameter4: int;
+
+        indexType := @parameter5: org.h2.index.IndexType;
+
+        create := @parameter6: boolean;
+
+        indexComment := @parameter7: java.lang.String;
+
+        $stack12 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        cols#2 = staticinvoke <org.h2.mvstore.db.MVTable: org.h2.table.IndexColumn[] prepareColumns(org.h2.engine.Database,org.h2.table.IndexColumn[],org.h2.index.IndexType)>($stack12, cols, indexType);
+
+        $stack13 = virtualinvoke this.<org.h2.mvstore.db.MVTable: boolean isTemporary()>();
+
+        if $stack13 == false goto label01;
+
+        $stack55 = virtualinvoke this.<org.h2.mvstore.db.MVTable: boolean isGlobalTemporary()>();
+
+        if $stack55 != 0 goto label01;
+
+        $stack56#3_2 = 1;
+
+        $stack56 = 1;
+
+        goto label02;
+
+     label01:
+        $stack56#3_2 = 0;
+
+        $stack56 = 0;
+
+     label02:
+        isSessionTemporary = $stack56#3_2;
+
+        if $stack56 != 0 goto label03;
+
+        $stack51 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        virtualinvoke $stack51.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>(session);
+
+     label03:
+        $stack14 = this.<org.h2.mvstore.db.MVTable: org.h2.mvstore.db.MVPrimaryIndex primaryIndex>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.mvstore.db.MVPrimaryIndex: int getMainIndexColumn()>();
+
+        $i0 = (int) -1;
+
+        if $stack15 == $i0 goto label04;
+
+        $i1 = (int) -1;
+
+        $stack49 = $i1;
+
+        goto label05;
+
+     label04:
+        $stack49 = staticinvoke <org.h2.mvstore.db.MVTable: int getMainIndexColumn(org.h2.index.IndexType,org.h2.table.IndexColumn[])>(indexType, cols#2);
+
+     label05:
+        mainIndexColumn = $stack49;
+
+        $stack16 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.engine.Database: boolean isStarting()>();
+
+        if $stack17 == false goto label06;
+
+        $stack46 = this.<org.h2.mvstore.db.MVTable: org.h2.mvstore.tx.TransactionStore transactionStore>;
+
+        $stack47 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(indexId) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("index.\u0001");
+
+        $stack48 = virtualinvoke $stack46.<org.h2.mvstore.tx.TransactionStore: boolean hasMap(java.lang.String)>($stack47);
+
+        if $stack48 == false goto label07;
+
+        $i2 = (int) -1;
+
+        mainIndexColumn = $i2;
+
+        goto label07;
+
+     label06:
+        $stack18 = this.<org.h2.mvstore.db.MVTable: org.h2.mvstore.db.MVPrimaryIndex primaryIndex>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.mvstore.db.MVPrimaryIndex: long getRowCountMax()>();
+
+        $stack20 = $stack19 cmp 0L;
+
+        if $stack20 == false goto label07;
+
+        $i3 = (int) -1;
+
+        mainIndexColumn = $i3;
+
+     label07:
+        $i4 = (int) -1;
+
+        if mainIndexColumn == $i4 goto label08;
+
+        $stack41 = this.<org.h2.mvstore.db.MVTable: org.h2.mvstore.db.MVPrimaryIndex primaryIndex>;
+
+        virtualinvoke $stack41.<org.h2.mvstore.db.MVPrimaryIndex: void setMainIndexColumn(int)>(mainIndexColumn);
+
+        $u0 = new org.h2.mvstore.db.MVDelegateIndex;
+
+        $stack43 = this.<org.h2.mvstore.db.MVTable: org.h2.mvstore.db.MVPrimaryIndex primaryIndex>;
+
+        specialinvoke $u0.<org.h2.mvstore.db.MVDelegateIndex: void <init>(org.h2.mvstore.db.MVTable,int,java.lang.String,org.h2.mvstore.db.MVPrimaryIndex,org.h2.index.IndexType)>(this, indexId, indexName, $stack43, indexType);
+
+        index = $u0;
+
+        goto label10;
+
+     label08:
+        $stack21 = virtualinvoke indexType.<org.h2.index.IndexType: boolean isSpatial()>();
+
+        if $stack21 == false goto label09;
+
+        $u1 = new org.h2.mvstore.db.MVSpatialIndex;
+
+        $stack39 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        specialinvoke $u1.<org.h2.mvstore.db.MVSpatialIndex: void <init>(org.h2.engine.Database,org.h2.mvstore.db.MVTable,int,java.lang.String,org.h2.table.IndexColumn[],int,org.h2.index.IndexType)>($stack39, this, indexId, indexName, cols#2, uniqueColumnCount, indexType);
+
+        index = $u1;
+
+        goto label10;
+
+     label09:
+        $u2 = new org.h2.mvstore.db.MVSecondaryIndex;
+
+        $stack23 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        specialinvoke $u2.<org.h2.mvstore.db.MVSecondaryIndex: void <init>(org.h2.engine.Database,org.h2.mvstore.db.MVTable,int,java.lang.String,org.h2.table.IndexColumn[],int,org.h2.index.IndexType)>($stack23, this, indexId, indexName, cols#2, uniqueColumnCount, indexType);
+
+        index = $u2;
+
+     label10:
+        $stack24 = virtualinvoke index.<org.h2.mvstore.db.MVIndex: boolean needRebuild()>();
+
+        if $stack24 == false goto label11;
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void rebuildIndex(org.h2.engine.SessionLocal,org.h2.mvstore.db.MVIndex,java.lang.String)>(session, index, indexName);
+
+     label11:
+        $stack25 = virtualinvoke this.<org.h2.mvstore.db.MVTable: boolean isTemporary()>();
+
+        virtualinvoke index.<org.h2.mvstore.db.MVIndex: void setTemporary(boolean)>($stack25);
+
+        $stack26 = virtualinvoke this.<org.h2.mvstore.db.MVTable: int getId()>();
+
+        if $stack26 == false goto label13;
+
+        $stack29 = virtualinvoke index.<org.h2.mvstore.db.MVIndex: java.lang.String getCreateSQL()>();
+
+        if $stack29 == null goto label13;
+
+        virtualinvoke index.<org.h2.mvstore.db.MVIndex: void setComment(java.lang.String)>(indexComment);
+
+        if isSessionTemporary == false goto label12;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void addLocalTempTableIndex(org.h2.index.Index)>(index);
+
+        goto label13;
+
+     label12:
+        $stack34 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.Database database>;
+
+        virtualinvoke $stack34.<org.h2.engine.Database: void addSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>(session, index);
+
+     label13:
+        $stack27 = this.<org.h2.mvstore.db.MVTable: java.util.List indexes>;
+
+        interfaceinvoke $stack27.<java.util.List: boolean add(java.lang.Object)>(index);
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void setModified()>();
+
+        return index;
+    }

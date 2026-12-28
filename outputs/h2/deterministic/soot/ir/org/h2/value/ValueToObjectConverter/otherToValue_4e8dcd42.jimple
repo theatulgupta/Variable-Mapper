@@ -1,0 +1,217 @@
+    private static org.h2.value.Value otherToValue(org.h2.engine.Session, java.lang.Object)
+    {
+        byte[] $stack13;
+        java.sql.SQLXML $stack17;
+        org.h2.message.DbException $stack48, $stack50, $stack52, $stack54;
+        org.h2.value.ValueJavaObject $stack14;
+        java.sql.Array array;
+        java.sql.ResultSet $stack43;
+        org.h2.store.DataHandler $stack15, $stack21, $stack27, $stack32, $stack36;
+        boolean $stack5, $stack6, $stack7, $stack8, $stack9, $stack10, $stack11, $stack35;
+        java.io.Reader $stack18, $stack31, e;
+        org.h2.api.JavaObjectSerializer $stack12;
+        org.h2.store.LobStorageInterface $stack19, $stack24, $stack29, $stack34, $stack37;
+        long $stack22, $stack33;
+        org.h2.engine.Session session;
+        java.sql.SQLException $stack47, $stack49, $stack51, $stack53;
+        org.h2.value.ValueLob array#4, $stack20;
+        java.sql.Clob e#5;
+        org.h2.value.Value $stack44, $stack46, e#10;
+        java.lang.Object x, $stack45;
+        java.io.BufferedReader $stack16, $stack30, $stack38;
+        java.sql.Blob e#7;
+        java.io.InputStream $stack23, $stack28;
+
+        session := @parameter0: org.h2.engine.Session;
+
+        x := @parameter1: java.lang.Object;
+
+        $stack5 = x instanceof java.sql.Array;
+
+        if $stack5 == false goto label04;
+
+        array = (java.sql.Array) x;
+
+     label01:
+        $stack45 = interfaceinvoke array.<java.sql.Array: java.lang.Object getArray()>();
+
+        $stack46 = staticinvoke <org.h2.value.ValueToObjectConverter: org.h2.value.Value arrayToValue(org.h2.engine.Session,java.lang.Object)>(session, $stack45);
+
+     label02:
+        return $stack46;
+
+     label03:
+        $stack53 := @caughtexception;
+
+        $stack54 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack53);
+
+        throw $stack54;
+
+     label04:
+        $stack6 = x instanceof java.sql.ResultSet;
+
+        if $stack6 == false goto label05;
+
+        $stack43 = (java.sql.ResultSet) x;
+
+        $stack44 = staticinvoke <org.h2.value.ValueToObjectConverter: org.h2.value.Value resultSetToValue(org.h2.engine.Session,java.sql.ResultSet)>(session, $stack43);
+
+        return $stack44;
+
+     label05:
+        $stack7 = x instanceof java.io.Reader;
+
+        if $stack7 == false goto label07;
+
+        e = (java.io.Reader) x;
+
+        $stack35 = e instanceof java.io.BufferedReader;
+
+        if $stack35 != 0 goto label06;
+
+        $stack38 = new java.io.BufferedReader;
+
+        specialinvoke $stack38.<java.io.BufferedReader: void <init>(java.io.Reader)>(e);
+
+        e = $stack38;
+
+     label06:
+        $stack36 = virtualinvoke session.<org.h2.engine.Session: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack37 = interfaceinvoke $stack36.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        array#4 = interfaceinvoke $stack37.<org.h2.store.LobStorageInterface: org.h2.value.ValueClob createClob(java.io.Reader,long)>(e, -1L);
+
+        goto label22;
+
+     label07:
+        $stack8 = x instanceof java.sql.Clob;
+
+        if $stack8 == false goto label11;
+
+     label08:
+        e#5 = (java.sql.Clob) x;
+
+        $stack30 = new java.io.BufferedReader;
+
+        $stack31 = interfaceinvoke e#5.<java.sql.Clob: java.io.Reader getCharacterStream()>();
+
+        specialinvoke $stack30.<java.io.BufferedReader: void <init>(java.io.Reader)>($stack31);
+
+        $stack32 = virtualinvoke session.<org.h2.engine.Session: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack34 = interfaceinvoke $stack32.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack33 = interfaceinvoke e#5.<java.sql.Clob: long length()>();
+
+        array#4 = interfaceinvoke $stack34.<org.h2.store.LobStorageInterface: org.h2.value.ValueClob createClob(java.io.Reader,long)>($stack30, $stack33);
+
+     label09:
+        goto label22;
+
+     label10:
+        $stack51 := @caughtexception;
+
+        $stack52 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack51);
+
+        throw $stack52;
+
+     label11:
+        $stack9 = x instanceof java.io.InputStream;
+
+        if $stack9 == false goto label12;
+
+        $stack27 = virtualinvoke session.<org.h2.engine.Session: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack29 = interfaceinvoke $stack27.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack28 = (java.io.InputStream) x;
+
+        array#4 = interfaceinvoke $stack29.<org.h2.store.LobStorageInterface: org.h2.value.ValueBlob createBlob(java.io.InputStream,long)>($stack28, -1L);
+
+        goto label22;
+
+     label12:
+        $stack10 = x instanceof java.sql.Blob;
+
+        if $stack10 == false goto label16;
+
+     label13:
+        e#7 = (java.sql.Blob) x;
+
+        $stack21 = virtualinvoke session.<org.h2.engine.Session: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack24 = interfaceinvoke $stack21.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack23 = interfaceinvoke e#7.<java.sql.Blob: java.io.InputStream getBinaryStream()>();
+
+        $stack22 = interfaceinvoke e#7.<java.sql.Blob: long length()>();
+
+        array#4 = interfaceinvoke $stack24.<org.h2.store.LobStorageInterface: org.h2.value.ValueBlob createBlob(java.io.InputStream,long)>($stack23, $stack22);
+
+     label14:
+        goto label22;
+
+     label15:
+        $stack49 := @caughtexception;
+
+        $stack50 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack49);
+
+        throw $stack50;
+
+     label16:
+        $stack11 = x instanceof java.sql.SQLXML;
+
+        if $stack11 == false goto label20;
+
+     label17:
+        $stack15 = virtualinvoke session.<org.h2.engine.Session: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack19 = interfaceinvoke $stack15.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack16 = new java.io.BufferedReader;
+
+        $stack17 = (java.sql.SQLXML) x;
+
+        $stack18 = interfaceinvoke $stack17.<java.sql.SQLXML: java.io.Reader getCharacterStream()>();
+
+        specialinvoke $stack16.<java.io.BufferedReader: void <init>(java.io.Reader)>($stack18);
+
+        array#4 = interfaceinvoke $stack19.<org.h2.store.LobStorageInterface: org.h2.value.ValueClob createClob(java.io.Reader,long)>($stack16, -1L);
+
+     label18:
+        goto label22;
+
+     label19:
+        $stack47 := @caughtexception;
+
+        $stack48 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack47);
+
+        throw $stack48;
+
+     label20:
+        e#10 = staticinvoke <org.h2.util.LegacyDateTimeUtils: org.h2.value.Value legacyObjectToValue(org.h2.engine.CastDataProvider,java.lang.Object)>(session, x);
+
+        if e#10 == null goto label21;
+
+        return e#10;
+
+     label21:
+        $stack12 = virtualinvoke session.<org.h2.engine.Session: org.h2.api.JavaObjectSerializer getJavaObjectSerializer()>();
+
+        $stack13 = staticinvoke <org.h2.util.JdbcUtils: byte[] serialize(java.lang.Object,org.h2.api.JavaObjectSerializer)>(x, $stack12);
+
+        $stack14 = staticinvoke <org.h2.value.ValueJavaObject: org.h2.value.ValueJavaObject getNoCopy(byte[])>($stack13);
+
+        return $stack14;
+
+     label22:
+        $stack20 = virtualinvoke session.<org.h2.engine.Session: org.h2.value.ValueLob addTemporaryLob(org.h2.value.ValueLob)>(array#4);
+
+        return $stack20;
+
+        catch java.sql.SQLException from label01 to label02 with label03;
+        catch java.sql.SQLException from label08 to label09 with label10;
+        catch java.sql.SQLException from label13 to label14 with label15;
+        catch java.sql.SQLException from label17 to label18 with label19;
+    }

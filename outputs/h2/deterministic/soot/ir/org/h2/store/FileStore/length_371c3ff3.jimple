@@ -1,0 +1,85 @@
+    public long length()
+    {
+        org.h2.store.FileStore this;
+        long $stack7, $stack9, $stack12, $stack13, $stack19, len, newLength;
+        org.h2.message.DbException $stack25;
+        byte $stack8, $stack10;
+        java.lang.String $stack16, $stack17, $stack20, $stack21, $stack24;
+        boolean $stack5;
+        java.io.IOException $stack23;
+        java.lang.RuntimeException $stack18, $stack22;
+        java.nio.channels.FileChannel $stack6, $stack14;
+
+        this := @this: org.h2.store.FileStore;
+
+        len = this.<org.h2.store.FileStore: long fileLength>;
+
+        $stack5 = <org.h2.store.FileStore: boolean ASSERT>;
+
+        if $stack5 == false goto label5;
+
+     label1:
+        $stack6 = this.<org.h2.store.FileStore: java.nio.channels.FileChannel file>;
+
+        len = virtualinvoke $stack6.<java.nio.channels.FileChannel: long size()>();
+
+        $stack7 = this.<org.h2.store.FileStore: long fileLength>;
+
+        $stack8 = len cmp $stack7;
+
+        if $stack8 == false goto label2;
+
+        $stack20 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack19 = this.<org.h2.store.FileStore: long fileLength>;
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,long,long)>($stack20, len, $stack19) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("file \u0001 length \u0001 expected \u0001");
+
+        $stack22 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack21);
+
+        throw $stack22;
+
+     label2:
+        $stack9 = len % 16L;
+
+        $stack10 = $stack9 cmp 0L;
+
+        if $stack10 == false goto label3;
+
+        $stack13 = len + 16L;
+
+        $stack12 = len % 16L;
+
+        newLength = $stack13 - $stack12;
+
+        $stack14 = this.<org.h2.store.FileStore: java.nio.channels.FileChannel file>;
+
+        virtualinvoke $stack14.<java.nio.channels.FileChannel: java.nio.channels.FileChannel truncate(long)>(newLength);
+
+        this.<org.h2.store.FileStore: long fileLength> = newLength;
+
+        $stack16 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack17 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,long)>($stack16, len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("unaligned file length \u0001 len \u0001");
+
+        $stack18 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack17);
+
+        throw $stack18;
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack23 := @caughtexception;
+
+        $stack24 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack25 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack23, $stack24);
+
+        throw $stack25;
+
+     label5:
+        return len;
+
+        catch java.io.IOException from label1 to label3 with label4;
+    }

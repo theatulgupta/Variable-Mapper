@@ -1,0 +1,82 @@
+    private edu.ucla.cs.compilers.avrora.avrora.core.Program loadSections(java.io.RandomAccessFile) throws java.io.IOException
+    {
+        java.io.RandomAccessFile fis;
+        byte[] sect;
+        long $stack19;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32 e;
+        edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser this;
+        int $stack11, $stack17, $stack18, $stack20, $stack21, $stack22, cntr;
+        edu.ucla.cs.compilers.avrora.avrora.core.Program p;
+        boolean $stack14, $stack23;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable $stack9, $stack12;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFDataInputStream $stack7;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader $stack8;
+        edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32[] $stack10, $stack13;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser;
+
+        fis := @parameter0: java.io.RandomAccessFile;
+
+        $stack7 = new edu.ucla.cs.compilers.avrora.cck.elf.ELFDataInputStream;
+
+        $stack8 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader header>;
+
+        specialinvoke $stack7.<edu.ucla.cs.compilers.avrora.cck.elf.ELFDataInputStream: void <init>(edu.ucla.cs.compilers.avrora.cck.elf.ELFHeader,java.io.RandomAccessFile)>($stack8, fis);
+
+        p = specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.avrora.core.Program createProgram()>();
+
+        cntr = 0;
+
+     label1:
+        $stack9 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable pht>;
+
+        $stack10 = $stack9.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable: edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32[] entries>;
+
+        $stack11 = lengthof $stack10;
+
+        if cntr >= $stack11 goto label3;
+
+        $stack12 = this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable pht>;
+
+        $stack13 = $stack12.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable: edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32[] entries>;
+
+        e = $stack13[cntr];
+
+        $stack14 = virtualinvoke e.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32: boolean isLoadable()>();
+
+        if $stack14 == false goto label2;
+
+        $stack17 = e.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32: int p_filesz>;
+
+        if $stack17 <= 0 goto label2;
+
+        $stack18 = e.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32: int p_offset>;
+
+        $stack19 = (long) $stack18;
+
+        virtualinvoke fis.<java.io.RandomAccessFile: void seek(long)>($stack19);
+
+        $stack21 = e.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32: int p_offset>;
+
+        $stack20 = e.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32: int p_filesz>;
+
+        sect = virtualinvoke $stack7.<edu.ucla.cs.compilers.avrora.cck.elf.ELFDataInputStream: byte[] read_section(int,int)>($stack21, $stack20);
+
+        $stack22 = e.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32: int p_paddr>;
+
+        virtualinvoke p.<edu.ucla.cs.compilers.avrora.avrora.core.Program: void writeProgramBytes(byte[],int)>(sect, $stack22);
+
+        $stack23 = virtualinvoke e.<edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32: boolean isExecutable()>();
+
+        if $stack23 == false goto label2;
+
+        specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.syntax.elf.ELFParser: void disassembleSection(byte[],edu.ucla.cs.compilers.avrora.cck.elf.ELFProgramHeaderTable$Entry32,edu.ucla.cs.compilers.avrora.avrora.core.Program)>(sect, e, p);
+
+     label2:
+        cntr = cntr + 1;
+
+        goto label1;
+
+     label3:
+        return p;
+    }

@@ -1,0 +1,152 @@
+    public boolean loadExisting()
+    {
+        java.lang.IllegalStateException $stack44, $stack45;
+        com.graphhopper.routing.subnetwork.SubnetworkStorage $stack13;
+        com.graphhopper.routing.lm.LandmarkStorage this;
+        int[] tmpLandmarks;
+        boolean $stack10, $stack12, $stack14;
+        java.util.List $stack32;
+        com.graphhopper.storage.BaseGraph $stack16, $stack41;
+        long $stack27, $stack28, $stack29, maxBytes, bytePos;
+        int nodes, $stack17, $stack19, subnetworks, $stack22, $stack25, $stack26, $stack30, $stack31, $stack37, $stack42, j, i;
+        java.lang.String $stack43;
+        double $stack23, $stack24;
+        java.lang.IllegalArgumentException $stack40;
+        com.graphhopper.storage.DataAccess $stack11, $stack15, $stack18, $stack20, $stack21, $stack36;
+
+        this := @this: com.graphhopper.routing.lm.LandmarkStorage;
+
+        $stack10 = virtualinvoke this.<com.graphhopper.routing.lm.LandmarkStorage: boolean isInitialized()>();
+
+        if $stack10 == false goto label1;
+
+        $stack45 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack45.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Cannot call PrepareLandmarks.loadExisting if already initialized");
+
+        throw $stack45;
+
+     label1:
+        $stack11 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack12 = interfaceinvoke $stack11.<com.graphhopper.storage.DataAccess: boolean loadExisting()>();
+
+        if $stack12 == false goto label8;
+
+        $stack13 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.routing.subnetwork.SubnetworkStorage subnetworkStorage>;
+
+        $stack14 = virtualinvoke $stack13.<com.graphhopper.routing.subnetwork.SubnetworkStorage: boolean loadExisting()>();
+
+        if $stack14 != 0 goto label2;
+
+        $stack44 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack44.<java.lang.IllegalStateException: void <init>(java.lang.String)>("landmark weights loaded but not the subnetworks!?");
+
+        throw $stack44;
+
+     label2:
+        $stack15 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        nodes = interfaceinvoke $stack15.<com.graphhopper.storage.DataAccess: int getHeader(int)>(0);
+
+        $stack16 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack17 = virtualinvoke $stack16.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        if nodes == $stack17 goto label3;
+
+        $stack40 = new java.lang.IllegalArgumentException;
+
+        $stack41 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.BaseGraph graph>;
+
+        $stack42 = virtualinvoke $stack41.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        $stack43 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(nodes, $stack42) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot load landmark data as written for different graph storage with \u0001 nodes, not \u0001");
+
+        specialinvoke $stack40.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack43);
+
+        throw $stack40;
+
+     label3:
+        $stack18 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack19 = interfaceinvoke $stack18.<com.graphhopper.storage.DataAccess: int getHeader(int)>(4);
+
+        this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks> = $stack19;
+
+        $stack20 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        subnetworks = interfaceinvoke $stack20.<com.graphhopper.storage.DataAccess: int getHeader(int)>(8);
+
+        $stack21 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack22 = interfaceinvoke $stack21.<com.graphhopper.storage.DataAccess: int getHeader(int)>(12);
+
+        $stack23 = (double) $stack22;
+
+        $stack24 = $stack23 / 1000000.0;
+
+        this.<com.graphhopper.routing.lm.LandmarkStorage: double factor> = $stack24;
+
+        $stack25 = this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks>;
+
+        $stack26 = $stack25 * 4;
+
+        $stack27 = (long) $stack26;
+
+        this.<com.graphhopper.routing.lm.LandmarkStorage: long LM_ROW_LENGTH> = $stack27;
+
+        $stack29 = this.<com.graphhopper.routing.lm.LandmarkStorage: long LM_ROW_LENGTH>;
+
+        $stack28 = (long) nodes;
+
+        maxBytes = $stack29 * $stack28;
+
+        bytePos = maxBytes;
+
+        j = 0;
+
+     label4:
+        if j >= subnetworks goto label7;
+
+        $stack30 = this.<com.graphhopper.routing.lm.LandmarkStorage: int landmarks>;
+
+        tmpLandmarks = newarray (int)[$stack30];
+
+        i = 0;
+
+     label5:
+        $stack31 = lengthof tmpLandmarks;
+
+        if i >= $stack31 goto label6;
+
+        $stack36 = this.<com.graphhopper.routing.lm.LandmarkStorage: com.graphhopper.storage.DataAccess landmarkWeightDA>;
+
+        $stack37 = interfaceinvoke $stack36.<com.graphhopper.storage.DataAccess: int getInt(long)>(bytePos);
+
+        tmpLandmarks[i] = $stack37;
+
+        bytePos = bytePos + 4L;
+
+        i = i + 1;
+
+        goto label5;
+
+     label6:
+        $stack32 = this.<com.graphhopper.routing.lm.LandmarkStorage: java.util.List landmarkIDs>;
+
+        interfaceinvoke $stack32.<java.util.List: boolean add(java.lang.Object)>(tmpLandmarks);
+
+        j = j + 1;
+
+        goto label4;
+
+     label7:
+        this.<com.graphhopper.routing.lm.LandmarkStorage: boolean initialized> = 1;
+
+        return 1;
+
+     label8:
+        return 0;
+    }

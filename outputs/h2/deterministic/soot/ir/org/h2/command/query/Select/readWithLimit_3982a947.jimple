@@ -1,0 +1,105 @@
+    private void readWithLimit(org.h2.result.ResultTarget, long, boolean, org.h2.command.query.Select$LazyResultQueryFlat)
+    {
+        org.h2.command.query.Select this;
+        long limitRows, $stack8;
+        byte $stack9;
+        int $stack11, $stack14, $stack18, $stack20, $i0;
+        boolean withTies, $stack12, $stack17, $stack22;
+        org.h2.result.ResultTarget result;
+        org.h2.result.SortOrder $stack10, $stack13, $stack19;
+        org.h2.value.Value[] last, row;
+        org.h2.command.query.Select$LazyResultQueryFlat lazyResult;
+
+        this := @this: org.h2.command.query.Select;
+
+        result := @parameter0: org.h2.result.ResultTarget;
+
+        limitRows := @parameter1: long;
+
+        withTies := @parameter2: boolean;
+
+        lazyResult := @parameter3: org.h2.command.query.Select$LazyResultQueryFlat;
+
+        last = null;
+
+     label1:
+        $stack8 = interfaceinvoke result.<org.h2.result.ResultTarget: long getRowCount()>();
+
+        $stack9 = $stack8 cmp limitRows;
+
+        $i0 = (int) $stack9;
+
+        if $i0 >= 0 goto label2;
+
+        $stack22 = virtualinvoke lazyResult.<org.h2.command.query.Select$LazyResultQueryFlat: boolean next()>();
+
+        if $stack22 == false goto label2;
+
+        last = virtualinvoke lazyResult.<org.h2.command.query.Select$LazyResultQueryFlat: org.h2.value.Value[] currentRow()>();
+
+        interfaceinvoke result.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>(last);
+
+        goto label1;
+
+     label2:
+        $stack10 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        if $stack10 == null goto label9;
+
+        if last == null goto label9;
+
+        $stack11 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack11 >= 2147483647 goto label5;
+
+     label3:
+        $stack17 = virtualinvoke lazyResult.<org.h2.command.query.Select$LazyResultQueryFlat: boolean next()>();
+
+        if $stack17 == false goto label9;
+
+        row = virtualinvoke lazyResult.<org.h2.command.query.Select$LazyResultQueryFlat: org.h2.value.Value[] currentRow()>();
+
+        $stack19 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        $stack18 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.result.SortOrder: int compare(org.h2.value.Value[],org.h2.value.Value[],int)>(last, row, $stack18);
+
+        if $stack20 == false goto label4;
+
+        goto label9;
+
+     label4:
+        interfaceinvoke result.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>(row);
+
+        goto label3;
+
+     label5:
+        if withTies == false goto label9;
+
+     label6:
+        $stack12 = virtualinvoke lazyResult.<org.h2.command.query.Select$LazyResultQueryFlat: boolean next()>();
+
+        if $stack12 == false goto label8;
+
+        row = virtualinvoke lazyResult.<org.h2.command.query.Select$LazyResultQueryFlat: org.h2.value.Value[] currentRow()>();
+
+        $stack13 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.result.SortOrder: int compare(org.h2.value.Value[],org.h2.value.Value[])>(last, row);
+
+        if $stack14 == false goto label7;
+
+        goto label8;
+
+     label7:
+        interfaceinvoke result.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>(row);
+
+        goto label6;
+
+     label8:
+        interfaceinvoke result.<org.h2.result.ResultTarget: void limitsWereApplied()>();
+
+     label9:
+        return;
+    }

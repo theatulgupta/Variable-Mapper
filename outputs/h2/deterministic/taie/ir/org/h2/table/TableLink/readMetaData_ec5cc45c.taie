@@ -1,0 +1,199 @@
+%ci0 = 0
+%ci1 = 1
+%v20 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>
+<org.h2.table.TableLink: void readMetaData()>[3@L119] %v21 = invokevirtual %v20.getConnection()
+<org.h2.table.TableLink: void readMetaData()>[4@L119] meta = invokeinterface %v21.getMetaData()
+<org.h2.table.TableLink: void readMetaData()>[5@L120] %v23 = invokeinterface meta.getIdentifierQuoteString()
+this.<org.h2.table.TableLink: java.lang.String identifierQuoteString> = %v23
+<org.h2.table.TableLink: void readMetaData()>[7@L121] columnList = invokestatic org.h2.util.Utils.newSmallArrayList()
+columnMap = new java.util.HashMap
+<org.h2.table.TableLink: void readMetaData()>[9@L122] invokespecial columnMap.<init>()
+schema = null
+%v27 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+%c26 = "("
+<org.h2.table.TableLink: void readMetaData()>[13@L124] isQuery = invokevirtual %v27.startsWith(%c26)
+if (isQuery != %ci0) goto 90
+%v30 = this.<org.h2.table.TableLink: java.lang.String originalSchema>
+%v32 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+<org.h2.table.TableLink: void readMetaData()>[17@L126] rs = invokeinterface meta.getTables($null, %v30, %v32, $null)
+<org.h2.table.TableLink: void readMetaData()>[18@L127] %v34 = invokeinterface rs.next()
+if (%v34 == %ci0) goto 26
+<org.h2.table.TableLink: void readMetaData()>[20@L127] %v35 = invokeinterface rs.next()
+if (%v35 == %ci0) goto 26
+%c37 = 90080
+%v36 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+<org.h2.table.TableLink: void readMetaData()>[24@L128] %v38 = invokestatic org.h2.message.DbException.get(%c37, %v36)
+throw %v38
+if (rs == $null) goto 36
+<org.h2.table.TableLink: void readMetaData()>[27@L130] invokeinterface rs.close()
+goto 36
+catch %v69
+if (rs == $null) goto 35
+<org.h2.table.TableLink: void readMetaData()>[31@L126] invokeinterface rs.close()
+goto 35
+catch %v70
+<org.h2.table.TableLink: void readMetaData()>[34@L126] invokevirtual %v69.addSuppressed(%v70)
+throw %v69
+%v39 = this.<org.h2.table.TableLink: java.lang.String originalSchema>
+%v40 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+<org.h2.table.TableLink: void readMetaData()>[38@L131] rs#1 = invokeinterface meta.getColumns($null, %v39, %v40, $null)
+i = %ci0
+catalog = null
+<org.h2.table.TableLink: void readMetaData()>[41@L134] %v42 = invokeinterface rs#1.next()
+if (%v42 == %ci0) goto 80
+%c43 = "TABLE_CAT"
+<org.h2.table.TableLink: void readMetaData()>[44@L135] thisCatalog = invokeinterface rs#1.getString(%c43)
+if (catalog != $null) goto 47
+catalog = thisCatalog
+%c45 = "TABLE_SCHEM"
+<org.h2.table.TableLink: void readMetaData()>[48@L139] thisSchema = invokeinterface rs#1.getString(%c45)
+if (schema != $null) goto 51
+schema = thisSchema
+<org.h2.table.TableLink: void readMetaData()>[51@L143] %v47 = invokestatic java.util.Objects.equals(catalog, thisCatalog)
+if (%v47 == %ci0) goto 55
+<org.h2.table.TableLink: void readMetaData()>[53@L144] %v48 = invokestatic java.util.Objects.equals(schema, thisSchema)
+if (%v48 != %ci0) goto 58
+<org.h2.table.TableLink: void readMetaData()>[55@L147] invokevirtual columnMap.clear()
+<org.h2.table.TableLink: void readMetaData()>[56@L148] invokevirtual columnList.clear()
+goto 80
+%c49 = "COLUMN_NAME"
+<org.h2.table.TableLink: void readMetaData()>[59@L151] n = invokeinterface rs#1.getString(%c49)
+%c51 = "DATA_TYPE"
+<org.h2.table.TableLink: void readMetaData()>[61@L152] sqlType = invokeinterface rs#1.getInt(%c51)
+%c53 = "TYPE_NAME"
+<org.h2.table.TableLink: void readMetaData()>[63@L153] sqlTypeName = invokeinterface rs#1.getString(%c53)
+%c55 = "COLUMN_SIZE"
+<org.h2.table.TableLink: void readMetaData()>[65@L154] %v56 = invokeinterface rs#1.getInt(%c55)
+precision = (long) %v56
+<org.h2.table.TableLink: void readMetaData()>[67@L155] precision#1 = invokestatic org.h2.table.TableLink.convertPrecision(sqlType, precision)
+%c59 = "DECIMAL_DIGITS"
+<org.h2.table.TableLink: void readMetaData()>[69@L156] scale = invokeinterface rs#1.getInt(%c59)
+<org.h2.table.TableLink: void readMetaData()>[70@L157] scale#1 = invokestatic org.h2.table.TableLink.convertScale(sqlType, scale)
+<org.h2.table.TableLink: void readMetaData()>[71@L158] type = invokestatic org.h2.value.DataType.convertSQLTypeToValueType(sqlType, sqlTypeName)
+col = new org.h2.table.Column
+<org.h2.table.TableLink: void readMetaData()>[73@L159] %v65 = invokestatic org.h2.value.TypeInfo.getTypeInfo(type, precision#1, scale#1, $null)
+%v66 = i
+i = i + %ci1
+<org.h2.table.TableLink: void readMetaData()>[76@L159] invokespecial col.<init>(n, %v65, this, %v66)
+<org.h2.table.TableLink: void readMetaData()>[77@L160] invokevirtual columnList.add(col)
+<org.h2.table.TableLink: void readMetaData()>[78@L161] invokevirtual columnMap.put(n, col)
+goto 41
+if (rs#1 == $null) goto 90
+<org.h2.table.TableLink: void readMetaData()>[81@L163] invokeinterface rs#1.close()
+goto 90
+catch %v67
+if (rs#1 == $null) goto 89
+<org.h2.table.TableLink: void readMetaData()>[85@L131] invokeinterface rs#1.close()
+goto 89
+catch %v68
+<org.h2.table.TableLink: void readMetaData()>[88@L131] invokevirtual %v67.addSuppressed(%v68)
+throw %v67
+%v72 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+%c71 = 46
+<org.h2.table.TableLink: void readMetaData()>[92@L165] %v73 = invokevirtual %v72.indexOf(%c71)
+if (%v73 >= %ci0) goto 100
+<org.h2.table.TableLink: void readMetaData()>[94@L165] %v74 = invokestatic org.h2.util.StringUtils.isNullOrEmpty(schema)
+if (%v74 != %ci0) goto 100
+%v75 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+<org.h2.table.TableLink: void readMetaData()>[97@L166] %v76 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>["."](schema, %v75)
+this.<org.h2.table.TableLink: java.lang.String qualifiedTableName> = %v76
+goto 102
+%v77 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+this.<org.h2.table.TableLink: java.lang.String qualifiedTableName> = %v77
+%v78 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>
+<org.h2.table.TableLink: void readMetaData()>[103@L172] %v79 = invokevirtual %v78.getConnection()
+<org.h2.table.TableLink: void readMetaData()>[104@L172] stat = invokeinterface %v79.createStatement()
+%v81 = this.<org.h2.table.TableLink: java.lang.String qualifiedTableName>
+<org.h2.table.TableLink: void readMetaData()>[106@L173] %v82 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["SELECT * FROM  T WHERE 1=0"](%v81)
+<org.h2.table.TableLink: void readMetaData()>[107@L173] rs#2 = invokeinterface stat.executeQuery(%v82)
+%v84 = rs#2 instanceof org.h2.jdbc.JdbcResultSet
+if (%v84 == %ci0) goto 126
+%v85 = (org.h2.jdbc.JdbcResultSet) rs#2
+<org.h2.table.TableLink: void readMetaData()>[111@L175] result = invokevirtual %v85.getResult()
+<org.h2.table.TableLink: void readMetaData()>[112@L176] invokevirtual columnList.clear()
+<org.h2.table.TableLink: void readMetaData()>[113@L177] invokevirtual columnMap.clear()
+i#1 = %ci0
+<org.h2.table.TableLink: void readMetaData()>[115@L178] l = invokeinterface result.getVisibleColumnCount()
+if (i#1 >= l) goto 125
+<org.h2.table.TableLink: void readMetaData()>[117@L179] n#1 = invokeinterface result.getColumnName(i#1)
+col#1 = new org.h2.table.Column
+<org.h2.table.TableLink: void readMetaData()>[119@L180] %v90 = invokeinterface result.getColumnType(i#1)
+i#1 = i#1 + %ci1
+<org.h2.table.TableLink: void readMetaData()>[121@L180] invokespecial col#1.<init>(n#1, %v90, this, i#1)
+<org.h2.table.TableLink: void readMetaData()>[122@L181] invokevirtual columnList.add(col#1)
+<org.h2.table.TableLink: void readMetaData()>[123@L182] invokevirtual columnMap.put(n#1, col#1)
+goto 116
+goto 153
+<org.h2.table.TableLink: void readMetaData()>[126@L184] %v91 = invokevirtual columnList.isEmpty()
+if (%v91 == %ci0) goto 153
+<org.h2.table.TableLink: void readMetaData()>[128@L186] rsMeta = invokeinterface rs#2.getMetaData()
+i#2 = %ci0
+<org.h2.table.TableLink: void readMetaData()>[130@L187] l#1 = invokeinterface rsMeta.getColumnCount()
+if (i#2 >= l#1) goto 153
+%v94 = i#2 + %ci1
+<org.h2.table.TableLink: void readMetaData()>[133@L188] n#2 = invokeinterface rsMeta.getColumnName(%v94)
+%v96 = i#2 + %ci1
+<org.h2.table.TableLink: void readMetaData()>[135@L189] sqlType#1 = invokeinterface rsMeta.getColumnType(%v96)
+%v98 = i#2 + %ci1
+<org.h2.table.TableLink: void readMetaData()>[137@L190] %v99 = invokeinterface rsMeta.getPrecision(%v98)
+precision#2 = (long) %v99
+<org.h2.table.TableLink: void readMetaData()>[139@L191] precision#3 = invokestatic org.h2.table.TableLink.convertPrecision(sqlType#1, precision#2)
+%v102 = i#2 + %ci1
+<org.h2.table.TableLink: void readMetaData()>[141@L192] scale#2 = invokeinterface rsMeta.getScale(%v102)
+<org.h2.table.TableLink: void readMetaData()>[142@L193] scale#3 = invokestatic org.h2.table.TableLink.convertScale(sqlType#1, scale#2)
+%v105 = i#2 + %ci1
+<org.h2.table.TableLink: void readMetaData()>[144@L194] type#1 = invokestatic org.h2.value.DataType.getValueTypeFromResultSet(rsMeta, %v105)
+col#2 = new org.h2.table.Column
+<org.h2.table.TableLink: void readMetaData()>[146@L195] %v108 = invokestatic org.h2.value.TypeInfo.getTypeInfo(type#1, precision#3, scale#3, $null)
+%v109 = i#2
+i#2 = i#2 + %ci1
+<org.h2.table.TableLink: void readMetaData()>[149@L195] invokespecial col#2.<init>(n#2, %v108, this, %v109)
+<org.h2.table.TableLink: void readMetaData()>[150@L196] invokevirtual columnList.add(col#2)
+<org.h2.table.TableLink: void readMetaData()>[151@L197] invokevirtual columnMap.put(n#2, col#2)
+goto 131
+if (rs#2 == $null) goto 163
+<org.h2.table.TableLink: void readMetaData()>[154@L200] invokeinterface rs#2.close()
+goto 163
+catch %v119
+if (rs#2 == $null) goto 162
+<org.h2.table.TableLink: void readMetaData()>[158@L172] invokeinterface rs#2.close()
+goto 162
+catch %v120
+<org.h2.table.TableLink: void readMetaData()>[161@L172] invokevirtual %v119.addSuppressed(%v120)
+throw %v119
+if (stat == $null) goto 173
+<org.h2.table.TableLink: void readMetaData()>[164@L200] invokeinterface stat.close()
+goto 173
+catch %v121
+if (stat == $null) goto 172
+<org.h2.table.TableLink: void readMetaData()>[168@L172] invokeinterface stat.close()
+goto 172
+catch %v122
+<org.h2.table.TableLink: void readMetaData()>[171@L172] invokevirtual %v121.addSuppressed(%v122)
+throw %v121
+goto 183
+catch e
+%c128 = 42102
+%v124 = newarray java.lang.String[%ci1]
+%v125 = this.<org.h2.table.TableLink: java.lang.String originalTable>
+<org.h2.table.TableLink: void readMetaData()>[178@L201] %v126 = invokestatic java.lang.String.valueOf(e)
+<org.h2.table.TableLink: void readMetaData()>[179@L201] %v127 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>["()"](%v125, %v126)
+%v124[%ci0] = %v127
+<org.h2.table.TableLink: void readMetaData()>[181@L201] %v129 = invokestatic org.h2.message.DbException.get(%c128, e, %v124)
+throw %v129
+%v110 = newarray org.h2.table.Column[%ci0]
+<org.h2.table.TableLink: void readMetaData()>[184@L204] %v111 = invokevirtual columnList.toArray(%v110)
+cols = (org.h2.table.Column[]) %v111
+<org.h2.table.TableLink: void readMetaData()>[186@L205] invokevirtual this.setColumns(cols)
+<org.h2.table.TableLink: void readMetaData()>[187@L206] id = invokevirtual this.getId()
+%v114 = new org.h2.index.LinkedIndex
+<org.h2.table.TableLink: void readMetaData()>[189@L207] %v115 = invokestatic org.h2.table.IndexColumn.wrap(cols)
+<org.h2.table.TableLink: void readMetaData()>[190@L207] %v116 = invokestatic org.h2.index.IndexType.createNonUnique(%ci0)
+<org.h2.table.TableLink: void readMetaData()>[191@L207] invokespecial %v114.<init>(this, id, %v115, %ci0, %v116)
+this.<org.h2.table.TableLink: org.h2.index.LinkedIndex linkedIndex> = %v114
+%v117 = this.<org.h2.table.TableLink: java.util.List indexes>
+%v118 = this.<org.h2.table.TableLink: org.h2.index.LinkedIndex linkedIndex>
+<org.h2.table.TableLink: void readMetaData()>[195@L208] invokeinterface %v117.add(%v118)
+if (isQuery != %ci0) goto 198
+<org.h2.table.TableLink: void readMetaData()>[197@L210] invokevirtual this.readIndexes(meta, columnMap)
+return

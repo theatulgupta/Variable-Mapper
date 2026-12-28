@@ -1,0 +1,92 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%v5 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+if (%v5 == $null) goto 86
+%v7 = this.<org.h2.mvstore.Cursor: boolean reverse>
+if (%v7 == %ci0) goto 9
+increment = %ci-1
+goto 10
+increment = %ci1
+%v12 = this.<org.h2.mvstore.Cursor: java.lang.Object current>
+if (%v12 != $null) goto 86
+%v13 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+page = %v13.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>
+%v14 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+index = %v14.<org.h2.mvstore.CursorPos: int index>
+%v15 = this.<org.h2.mvstore.Cursor: boolean reverse>
+if (%v15 == %ci0) goto 20
+if (index >= %ci0) goto 33
+goto 22
+<org.h2.mvstore.Cursor: boolean hasNext()>[20@L52] %v16 = invokestatic org.h2.mvstore.Cursor.upperBound(page)
+if (index < %v16) goto 33
+tmp = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+%v18 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+%v19 = %v18.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>
+this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos> = %v19
+%v20 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+if (%v20 != $null) goto 29
+return %ci0
+%v21 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos keeper>
+tmp.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent> = %v21
+this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos keeper> = tmp
+goto 81
+<org.h2.mvstore.Cursor: boolean hasNext()>[33@L63] %v22 = invokevirtual page.isLeaf()
+if (%v22 != %ci0) goto 60
+<org.h2.mvstore.Cursor: boolean hasNext()>[35@L64] page = invokevirtual page.getChildPage(index)
+%v23 = this.<org.h2.mvstore.Cursor: boolean reverse>
+if (%v23 == %ci0) goto 41
+<org.h2.mvstore.Cursor: boolean hasNext()>[38@L65] %v24 = invokestatic org.h2.mvstore.Cursor.upperBound(page)
+%v25 = %v24 - %ci1
+goto 42
+%v25 = %ci0
+index = %v25
+%v26 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos keeper>
+if (%v26 != $null) goto 50
+%v27 = new org.h2.mvstore.CursorPos
+%v28 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+<org.h2.mvstore.Cursor: boolean hasNext()>[47@L67] invokespecial %v27.<init>(page, index, %v28)
+this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos> = %v27
+goto 33
+tmp#1 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos keeper>
+%v30 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos keeper>
+%v31 = %v30.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>
+this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos keeper> = %v31
+%v32 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+tmp#1.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent> = %v32
+tmp#1.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page> = page
+tmp#1.<org.h2.mvstore.CursorPos: int index> = index
+this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos> = tmp#1
+goto 33
+%v33 = this.<org.h2.mvstore.Cursor: boolean reverse>
+if (%v33 == %ci0) goto 64
+if (index < %ci0) goto 81
+goto 66
+<org.h2.mvstore.Cursor: boolean hasNext()>[64@L77] %v34 = invokevirtual page.getKeyCount()
+if (index >= %v34) goto 81
+<org.h2.mvstore.Cursor: boolean hasNext()>[66@L78] key = invokevirtual page.getKey(index)
+%v36 = this.<org.h2.mvstore.Cursor: java.lang.Object to>
+if (%v36 == $null) goto 76
+%v37 = page.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Cursor: boolean hasNext()>[70@L79] %v38 = invokevirtual %v37.getKeyType()
+%v39 = this.<org.h2.mvstore.Cursor: java.lang.Object to>
+<org.h2.mvstore.Cursor: boolean hasNext()>[72@L79] %v40 = invokeinterface %v38.compare(key, %v39)
+<org.h2.mvstore.Cursor: boolean hasNext()>[73@L79] %v41 = invokestatic java.lang.Integer.signum(%v40)
+if (%v41 != increment) goto 76
+return %ci0
+this.<org.h2.mvstore.Cursor: java.lang.Object last> = key
+this.<org.h2.mvstore.Cursor: java.lang.Object current> = key
+<org.h2.mvstore.Cursor: boolean hasNext()>[78@L83] %v42 = invokevirtual page.getValue(index)
+this.<org.h2.mvstore.Cursor: java.lang.Object lastValue> = %v42
+this.<org.h2.mvstore.Cursor: org.h2.mvstore.Page lastPage> = page
+%v43 = this.<org.h2.mvstore.Cursor: org.h2.mvstore.CursorPos cursorPos>
+%v44 = %v43.<org.h2.mvstore.CursorPos: int index>
+%v45 = %v44 + increment
+%v43.<org.h2.mvstore.CursorPos: int index> = %v45
+goto 10
+%v46 = this.<org.h2.mvstore.Cursor: java.lang.Object current>
+if (%v46 == $null) goto 90
+%v47 = %ci1
+goto 91
+%v47 = %ci0
+return %v47

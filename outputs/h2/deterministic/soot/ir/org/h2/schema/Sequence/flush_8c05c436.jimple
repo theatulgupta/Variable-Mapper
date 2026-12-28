@@ -1,0 +1,80 @@
+    public void flush(org.h2.engine.SessionLocal)
+    {
+        java.lang.Throwable $stack17, $stack18;
+        org.h2.engine.SessionLocal session, $stack10;
+        org.h2.engine.Database $stack6, $stack7;
+        org.h2.schema.Sequence this;
+        boolean $stack5, $stack8;
+
+        this := @this: org.h2.schema.Sequence;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack5 = virtualinvoke this.<org.h2.schema.Sequence: boolean isTemporary()>();
+
+        if $stack5 == false goto label01;
+
+        return;
+
+     label01:
+        if session == null goto label02;
+
+        $stack7 = this.<org.h2.schema.Sequence: org.h2.engine.Database database>;
+
+        $stack8 = virtualinvoke $stack7.<org.h2.engine.Database: boolean isSysTableLockedBy(org.h2.engine.SessionLocal)>(session);
+
+        if $stack8 != 0 goto label07;
+
+     label02:
+        $stack6 = this.<org.h2.schema.Sequence: org.h2.engine.Database database>;
+
+        $stack10 = virtualinvoke $stack6.<org.h2.engine.Database: org.h2.engine.SessionLocal getSystemSession()>();
+
+        virtualinvoke $stack10.<org.h2.engine.SessionLocal: void lock()>();
+
+     label03:
+        virtualinvoke this.<org.h2.schema.Sequence: void flushInternal(org.h2.engine.SessionLocal)>($stack10);
+
+        virtualinvoke $stack10.<org.h2.engine.SessionLocal: void commit(boolean)>(0);
+
+     label04:
+        virtualinvoke $stack10.<org.h2.engine.SessionLocal: void unlock()>();
+
+        goto label06;
+
+     label05:
+        $stack18 := @caughtexception;
+
+        virtualinvoke $stack10.<org.h2.engine.SessionLocal: void unlock()>();
+
+        throw $stack18;
+
+     label06:
+        goto label12;
+
+     label07:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void lock()>();
+
+     label08:
+        virtualinvoke this.<org.h2.schema.Sequence: void flushInternal(org.h2.engine.SessionLocal)>(session);
+
+     label09:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void unlock()>();
+
+        goto label12;
+
+     label10:
+        $stack17 := @caughtexception;
+
+     label11:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void unlock()>();
+
+        throw $stack17;
+
+     label12:
+        return;
+
+        catch java.lang.Throwable from label03 to label04 with label05;
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+    }

@@ -1,0 +1,259 @@
+    private void lockSocket()
+    {
+        org.h2.util.SortedProperties $stack12;
+        org.h2.message.DbException $stack55, $stack56, $stack58, $stack60, $stack62, $stack66, $stack73, $stack76;
+        java.net.ServerSocket $stack21, $stack22;
+        java.net.InetAddress address;
+        byte $stack40;
+        java.lang.Thread $stack29, $stack32, $stack33;
+        boolean $stack20, $stack35, $stack36, $stack37, $stack43;
+        org.h2.message.Trace $stack64, $stack68;
+        java.lang.Exception $stack63;
+        java.net.Socket $stack57;
+        long $stack39, read;
+        java.net.BindException $stack72;
+        org.h2.store.FileLock this;
+        int portId, $stack48, e;
+        java.net.ConnectException $stack67;
+        java.lang.String $stack13, $stack15, ipAddress, $stack17, $stack18, $stack19, $stack26, $stack30, $stack31, $stack34, m2, ip, port, $stack38, $stack41, $stack42, $stack59, $stack61, $stack69, $stack75;
+        java.util.Properties $stack14, $stack23, $stack25, p2;
+        java.io.IOException $stack65;
+        java.net.UnknownHostException $stack74;
+
+        this := @this: org.h2.store.FileLock;
+
+        this.<org.h2.store.FileLock: java.lang.String method> = "socket";
+
+        $stack12 = new org.h2.util.SortedProperties;
+
+        specialinvoke $stack12.<org.h2.util.SortedProperties: void <init>()>();
+
+        this.<org.h2.store.FileLock: java.util.Properties properties> = $stack12;
+
+        $stack14 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        $stack13 = this.<org.h2.store.FileLock: java.lang.String method>;
+
+        $stack15 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack13);
+
+        virtualinvoke $stack14.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("method", $stack15);
+
+        virtualinvoke this.<org.h2.store.FileLock: void setUniqueId()>();
+
+        ipAddress = staticinvoke <org.h2.util.NetUtils: java.lang.String getLocalAddress()>();
+
+        $stack17 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack18 = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getParent(java.lang.String)>($stack17);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void createDirectories(java.lang.String)>($stack18);
+
+        $stack19 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack20 = staticinvoke <org.h2.store.fs.FileUtils: boolean createFile(java.lang.String)>($stack19);
+
+        if $stack20 != 0 goto label16;
+
+        virtualinvoke this.<org.h2.store.FileLock: void waitUntilOld()>();
+
+        $stack34 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        read = staticinvoke <org.h2.store.FileLock: long aggressiveLastModified(java.lang.String)>($stack34);
+
+        p2 = virtualinvoke this.<org.h2.store.FileLock: java.util.Properties load()>();
+
+        m2 = virtualinvoke p2.<java.util.Properties: java.lang.String getProperty(java.lang.String,java.lang.String)>("method", "socket");
+
+        $stack35 = virtualinvoke m2.<java.lang.String: boolean equals(java.lang.Object)>("file");
+
+        if $stack35 == false goto label01;
+
+        virtualinvoke this.<org.h2.store.FileLock: void lockFile()>();
+
+        return;
+
+     label01:
+        $stack36 = virtualinvoke m2.<java.lang.String: boolean equals(java.lang.Object)>("socket");
+
+        if $stack36 != 0 goto label02;
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(m2) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unsupported lock method \u0001");
+
+        $stack62 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>($stack61, null);
+
+        throw $stack62;
+
+     label02:
+        ip = virtualinvoke p2.<java.util.Properties: java.lang.String getProperty(java.lang.String,java.lang.String)>("ipAddress", ipAddress);
+
+        $stack37 = virtualinvoke ipAddress.<java.lang.String: boolean equals(java.lang.Object)>(ip);
+
+        if $stack37 != 0 goto label03;
+
+        $stack59 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(ip) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Locked by another computer: \u0001");
+
+        $stack60 = virtualinvoke this.<org.h2.store.FileLock: org.h2.message.DbException getExceptionAlreadyInUse(java.lang.String)>($stack59);
+
+        throw $stack60;
+
+     label03:
+        port = virtualinvoke p2.<java.util.Properties: java.lang.String getProperty(java.lang.String,java.lang.String)>("port", "0");
+
+        portId = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(port);
+
+     label04:
+        address = staticinvoke <java.net.InetAddress: java.net.InetAddress getByName(java.lang.String)>(ip);
+
+     label05:
+        goto label07;
+
+     label06:
+        $stack74 := @caughtexception;
+
+        $stack75 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(ip) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unknown host \u0001");
+
+        $stack76 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>($stack75, $stack74);
+
+        throw $stack76;
+
+     label07:
+        e = 0;
+
+     label08:
+        if e >= 3 goto label14;
+
+     label09:
+        $stack57 = new java.net.Socket;
+
+        specialinvoke $stack57.<java.net.Socket: void <init>(java.net.InetAddress,int)>(address, portId);
+
+        virtualinvoke $stack57.<java.net.Socket: void close()>();
+
+        $stack58 = virtualinvoke this.<org.h2.store.FileLock: org.h2.message.DbException getExceptionAlreadyInUse(java.lang.String)>("Locked by another process");
+
+        throw $stack58;
+
+     label10:
+        $stack72 := @caughtexception;
+
+        $stack73 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>("Bind Exception", null);
+
+        throw $stack73;
+
+     label11:
+        $stack67 := @caughtexception;
+
+        $stack68 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        $stack69 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(port) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("socket not connected to port \u0001");
+
+        virtualinvoke $stack68.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack67, $stack69);
+
+        goto label13;
+
+     label12:
+        $stack65 := @caughtexception;
+
+        $stack66 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>("IOException", null);
+
+        throw $stack66;
+
+     label13:
+        e = e + 1;
+
+        goto label08;
+
+     label14:
+        $stack38 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack39 = staticinvoke <org.h2.store.FileLock: long aggressiveLastModified(java.lang.String)>($stack38);
+
+        $stack40 = read cmp $stack39;
+
+        if $stack40 == false goto label15;
+
+        $stack56 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>("Concurrent update", null);
+
+        throw $stack56;
+
+     label15:
+        $stack41 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>($stack41);
+
+        $stack42 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack43 = staticinvoke <org.h2.store.fs.FileUtils: boolean createFile(java.lang.String)>($stack42);
+
+        if $stack43 != 0 goto label16;
+
+        $stack55 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>("Another process was faster", null);
+
+        throw $stack55;
+
+     label16:
+        $stack21 = staticinvoke <org.h2.util.NetUtils: java.net.ServerSocket createServerSocket(int,boolean)>(0, 0);
+
+        this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket> = $stack21;
+
+        $stack22 = this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket>;
+
+        $stack48 = virtualinvoke $stack22.<java.net.ServerSocket: int getLocalPort()>();
+
+        $stack23 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        virtualinvoke $stack23.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("ipAddress", ipAddress);
+
+        $stack25 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        $stack26 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack48);
+
+        virtualinvoke $stack25.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>("port", $stack26);
+
+     label17:
+        goto label19;
+
+     label18:
+        $stack63 := @caughtexception;
+
+        $stack64 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack64.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack63, "lock");
+
+        this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket> = null;
+
+        virtualinvoke this.<org.h2.store.FileLock: void lockFile()>();
+
+        return;
+
+     label19:
+        virtualinvoke this.<org.h2.store.FileLock: java.util.Properties save()>();
+
+        this.<org.h2.store.FileLock: boolean locked> = 1;
+
+        $stack29 = new java.lang.Thread;
+
+        $stack30 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack30) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("H2 File Lock Watchdog (Socket) \u0001");
+
+        specialinvoke $stack29.<java.lang.Thread: void <init>(java.lang.Runnable,java.lang.String)>(this, $stack31);
+
+        this.<org.h2.store.FileLock: java.lang.Thread watchdog> = $stack29;
+
+        $stack32 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        virtualinvoke $stack32.<java.lang.Thread: void setDaemon(boolean)>(1);
+
+        $stack33 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        virtualinvoke $stack33.<java.lang.Thread: void start()>();
+
+        return;
+
+        catch java.net.UnknownHostException from label04 to label05 with label06;
+        catch java.net.BindException from label09 to label10 with label10;
+        catch java.net.ConnectException from label09 to label10 with label11;
+        catch java.io.IOException from label09 to label10 with label12;
+        catch java.lang.Exception from label16 to label17 with label18;
+    }

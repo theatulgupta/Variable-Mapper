@@ -1,0 +1,134 @@
+    private org.h2.value.ValueClob convertToClob(org.h2.value.TypeInfo, int, java.lang.Object)
+    {
+        byte[] small, bytes;
+        org.h2.value.ValueClob v;
+        org.h2.value.lob.LobData data;
+        org.h2.message.DbException $stack10, $stack19;
+        long $stack15, $stack16, $stack20;
+        byte $stack17;
+        java.nio.charset.Charset $stack27, $stack28;
+        int $stack8, $stack9, conversionMode, $i0;
+        org.h2.store.DataHandler $stack21;
+        java.lang.String $stack14, $u0;
+        org.h2.value.Value this;
+        boolean $stack12, $stack13, $stack29;
+        org.h2.value.ValueBlob $stack11;
+        org.h2.value.TypeInfo targetType;
+        java.io.Reader $stack22;
+        org.h2.store.LobStorageInterface $stack23;
+        java.lang.Object column;
+        org.h2.value.lob.LobDataInMemory $stack25;
+
+        this := @this: org.h2.value.Value;
+
+        targetType := @parameter0: org.h2.value.TypeInfo;
+
+        conversionMode := @parameter1: int;
+
+        column := @parameter2: java.lang.Object;
+
+        $stack8 = virtualinvoke this.<org.h2.value.Value: int getValueType()>();
+
+        lookupswitch($stack8)
+        {
+            case 3: goto label1;
+            case 7: goto label3;
+            case 35: goto label2;
+            default: goto label6;
+        };
+
+     label1:
+        v = (org.h2.value.ValueClob) this;
+
+        goto label7;
+
+     label2:
+        $stack9 = virtualinvoke targetType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack10 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getDataConversionError(int)>($stack9);
+
+        throw $stack10;
+
+     label3:
+        $stack11 = (org.h2.value.ValueBlob) this;
+
+        data = $stack11.<org.h2.value.ValueBlob: org.h2.value.lob.LobData lobData>;
+
+        $stack12 = data instanceof org.h2.value.lob.LobDataInMemory;
+
+        if $stack12 == false goto label5;
+
+        $stack25 = (org.h2.value.lob.LobDataInMemory) data;
+
+        small = virtualinvoke $stack25.<org.h2.value.lob.LobDataInMemory: byte[] getSmall()>();
+
+        $u0 = new java.lang.String;
+
+        $stack27 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        specialinvoke $u0.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>(small, $stack27);
+
+        $stack28 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        bytes = virtualinvoke $u0.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack28);
+
+        $stack29 = staticinvoke <java.util.Arrays: boolean equals(byte[],byte[])>(bytes, small);
+
+        if $stack29 == false goto label4;
+
+        bytes = small;
+
+     label4:
+        v = staticinvoke <org.h2.value.ValueClob: org.h2.value.ValueClob createSmall(byte[])>(bytes);
+
+        goto label7;
+
+     label5:
+        $stack13 = data instanceof org.h2.value.lob.LobDataDatabase;
+
+        if $stack13 == false goto label6;
+
+        $stack21 = virtualinvoke data.<org.h2.value.lob.LobData: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack23 = interfaceinvoke $stack21.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack22 = virtualinvoke this.<org.h2.value.Value: java.io.Reader getReader()>();
+
+        v = interfaceinvoke $stack23.<org.h2.store.LobStorageInterface: org.h2.value.ValueClob createClob(java.io.Reader,long)>($stack22, -1L);
+
+        goto label7;
+
+     label6:
+        $stack14 = virtualinvoke this.<org.h2.value.Value: java.lang.String getString()>();
+
+        v = staticinvoke <org.h2.value.ValueClob: org.h2.value.ValueClob createSmall(java.lang.String)>($stack14);
+
+     label7:
+        if conversionMode == false goto label9;
+
+        if conversionMode != 1 goto label8;
+
+        $stack20 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        v = virtualinvoke v.<org.h2.value.ValueClob: org.h2.value.ValueClob convertPrecision(long)>($stack20);
+
+        goto label9;
+
+     label8:
+        $stack16 = virtualinvoke v.<org.h2.value.ValueClob: long charLength()>();
+
+        $stack15 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack17 = $stack16 cmp $stack15;
+
+        $i0 = (int) $stack17;
+
+        if $i0 <= 0 goto label9;
+
+        $stack19 = virtualinvoke v.<org.h2.value.ValueClob: org.h2.message.DbException getValueTooLongException(org.h2.value.TypeInfo,java.lang.Object)>(targetType, column);
+
+        throw $stack19;
+
+     label9:
+        return v;
+    }

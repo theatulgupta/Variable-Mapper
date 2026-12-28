@@ -1,0 +1,163 @@
+    static void internSmooth(com.graphhopper.util.PointList, int, int, double)
+    {
+        byte $stack35, $stack43, $stack59;
+        com.graphhopper.util.PointList pointList;
+        int lastIndex, fromIndex, $stack31, indexWithMaxDelta, i, $i0, $i1, $i2;
+        double $stack33, $stack34, dist2D, $stack36, $stack37, $stack38, averageSlope, $stack40, maxElevationDelta, $stack57, eleFromAverageSlope, $stack58, tmpEleDelta, prevLat, prevLon, $stack65, prevAverageSlopeEle, maxEleDelta, lat, lon, ele, tmpDist2D;
+        com.graphhopper.util.DistanceCalcEarth $stack32, $stack39, $stack56;
+
+        pointList := @parameter0: com.graphhopper.util.PointList;
+
+        fromIndex := @parameter1: int;
+
+        lastIndex := @parameter2: int;
+
+        maxElevationDelta := @parameter3: double;
+
+        $stack31 = lastIndex - fromIndex;
+
+        if $stack31 >= 2 goto label01;
+
+        return;
+
+     label01:
+        prevLat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(fromIndex);
+
+        prevLon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(fromIndex);
+
+        $stack32 = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        $stack34 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(lastIndex);
+
+        $stack33 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(lastIndex);
+
+        dist2D = virtualinvoke $stack32.<com.graphhopper.util.DistanceCalcEarth: double calcDist(double,double,double,double)>(prevLat, prevLon, $stack34, $stack33);
+
+        $stack35 = dist2D cmpl 0.0;
+
+        if $stack35 != 0 goto label02;
+
+        $stack65 = 0.0;
+
+        goto label03;
+
+     label02:
+        $stack37 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(lastIndex);
+
+        $stack36 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(fromIndex);
+
+        $stack38 = $stack37 - $stack36;
+
+        $stack65 = $stack38 / dist2D;
+
+     label03:
+        averageSlope = $stack65;
+
+        prevAverageSlopeEle = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(fromIndex);
+
+        maxEleDelta = -1.0;
+
+        $i0 = (int) -1;
+
+        indexWithMaxDelta = $i0;
+
+        i = fromIndex + 1;
+
+     label04:
+        if i >= lastIndex goto label06;
+
+        lat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        lon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        ele = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(i);
+
+        $stack56 = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        tmpDist2D = virtualinvoke $stack56.<com.graphhopper.util.DistanceCalcEarth: double calcDist(double,double,double,double)>(prevLat, prevLon, lat, lon);
+
+        $stack57 = averageSlope * tmpDist2D;
+
+        eleFromAverageSlope = $stack57 + prevAverageSlopeEle;
+
+        $stack58 = ele - eleFromAverageSlope;
+
+        tmpEleDelta = staticinvoke <java.lang.Math: double abs(double)>($stack58);
+
+        $stack59 = maxEleDelta cmpg tmpEleDelta;
+
+        $i1 = (int) $stack59;
+
+        if $i1 >= 0 goto label05;
+
+        indexWithMaxDelta = i;
+
+        maxEleDelta = tmpEleDelta;
+
+     label05:
+        prevAverageSlopeEle = eleFromAverageSlope;
+
+        prevLat = lat;
+
+        prevLon = lon;
+
+        i = i + 1;
+
+        goto label04;
+
+     label06:
+        if indexWithMaxDelta < 0 goto label07;
+
+        $stack43 = maxElevationDelta cmpl maxEleDelta;
+
+        $i2 = (int) $stack43;
+
+        if $i2 <= 0 goto label10;
+
+     label07:
+        prevLat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(fromIndex);
+
+        prevLon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(fromIndex);
+
+        prevAverageSlopeEle = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(fromIndex);
+
+        i = fromIndex + 1;
+
+     label08:
+        if i >= lastIndex goto label09;
+
+        lat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        lon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        $stack39 = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        ele = virtualinvoke $stack39.<com.graphhopper.util.DistanceCalcEarth: double calcDist(double,double,double,double)>(prevLat, prevLon, lat, lon);
+
+        $stack40 = averageSlope * ele;
+
+        tmpDist2D = $stack40 + prevAverageSlopeEle;
+
+        virtualinvoke pointList.<com.graphhopper.util.PointList: void setElevation(int,double)>(i, tmpDist2D);
+
+        prevAverageSlopeEle = tmpDist2D;
+
+        prevLat = lat;
+
+        prevLon = lon;
+
+        i = i + 1;
+
+        goto label08;
+
+     label09:
+        goto label11;
+
+     label10:
+        staticinvoke <com.graphhopper.reader.dem.EdgeElevationSmoothingRamer: void internSmooth(com.graphhopper.util.PointList,int,int,double)>(pointList, fromIndex, indexWithMaxDelta, maxElevationDelta);
+
+        staticinvoke <com.graphhopper.reader.dem.EdgeElevationSmoothingRamer: void internSmooth(com.graphhopper.util.PointList,int,int,double)>(pointList, indexWithMaxDelta, lastIndex, maxElevationDelta);
+
+     label11:
+        return;
+    }

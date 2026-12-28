@@ -1,0 +1,73 @@
+    public static void recheckOwnerRights(org.h2.engine.SessionLocal)
+    {
+        java.util.ArrayList $stack7;
+        org.h2.schema.Schema $stack12;
+        org.h2.engine.Database database;
+        org.h2.engine.RightOwner owner;
+        org.h2.table.Table table;
+        org.h2.table.TableView view;
+        boolean $stack8, $stack10, $stack13, $stack14, $stack17, recompiled;
+        java.util.Iterator l3;
+        org.h2.engine.SessionLocal session;
+        org.h2.engine.User $stack16;
+        java.lang.Object $stack9;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        database = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        recompiled = 0;
+
+        $stack7 = virtualinvoke database.<org.h2.engine.Database: java.util.ArrayList getAllTablesAndViews()>();
+
+        l3 = virtualinvoke $stack7.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label1:
+        $stack8 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack8 == false goto label4;
+
+        $stack9 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        table = (org.h2.table.Table) $stack9;
+
+        $stack10 = table instanceof org.h2.table.TableView;
+
+        if $stack10 == false goto label3;
+
+        view = (org.h2.table.TableView) table;
+
+        $stack12 = virtualinvoke view.<org.h2.table.TableView: org.h2.schema.Schema getSchema()>();
+
+        owner = virtualinvoke $stack12.<org.h2.schema.Schema: org.h2.engine.RightOwner getOwner()>();
+
+        $stack13 = virtualinvoke view.<org.h2.table.TableView: boolean isInvalid()>();
+
+        if $stack13 != 0 goto label3;
+
+        $stack14 = owner instanceof org.h2.engine.User;
+
+        if $stack14 == false goto label2;
+
+        $stack16 = (org.h2.engine.User) owner;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.engine.User: boolean isAdmin()>();
+
+        if $stack17 != 0 goto label3;
+
+     label2:
+        virtualinvoke view.<org.h2.table.TableView: org.h2.message.DbException recompile(org.h2.engine.SessionLocal,boolean,boolean)>(session, 1, 0);
+
+        recompiled = 1;
+
+     label3:
+        goto label1;
+
+     label4:
+        if recompiled == false goto label5;
+
+        staticinvoke <org.h2.table.TableView: void clearIndexCaches(org.h2.engine.Database)>(database);
+
+     label5:
+        return;
+    }

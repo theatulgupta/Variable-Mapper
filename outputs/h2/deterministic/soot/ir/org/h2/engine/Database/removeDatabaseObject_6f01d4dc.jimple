@@ -1,0 +1,83 @@
+    public void removeDatabaseObject(org.h2.engine.SessionLocal, org.h2.engine.DbObject)
+    {
+        org.h2.engine.DbObject obj;
+        java.lang.Throwable $stack30;
+        org.h2.engine.Comment comment;
+        java.util.concurrent.ConcurrentHashMap map;
+        org.h2.engine.SessionLocal session;
+        java.lang.RuntimeException $stack29;
+        org.h2.engine.Database this;
+        int type, $stack16;
+        java.lang.String objName, $stack28;
+        boolean $stack12, $stack26;
+
+        this := @this: org.h2.engine.Database;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        obj := @parameter1: org.h2.engine.DbObject;
+
+        virtualinvoke this.<org.h2.engine.Database: void checkWritingAllowed()>();
+
+        objName = virtualinvoke obj.<org.h2.engine.DbObject: java.lang.String getName()>();
+
+        type = virtualinvoke obj.<org.h2.engine.DbObject: int getType()>();
+
+        map = virtualinvoke this.<org.h2.engine.Database: java.util.concurrent.ConcurrentHashMap getMap(int)>(type);
+
+        comment = virtualinvoke this.<org.h2.engine.Database: org.h2.engine.Comment findComment(org.h2.engine.DbObject)>(obj);
+
+        virtualinvoke this.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>(session);
+
+        entermonitor this;
+
+     label1:
+        $stack12 = <org.h2.engine.SysProperties: boolean CHECK>;
+
+        if $stack12 == false goto label2;
+
+        $stack26 = virtualinvoke map.<java.util.concurrent.ConcurrentHashMap: boolean containsKey(java.lang.Object)>(objName);
+
+        if $stack26 != 0 goto label2;
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(objName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("not found: \u0001");
+
+        $stack29 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack28);
+
+        throw $stack29;
+
+     label2:
+        if comment == null goto label3;
+
+        virtualinvoke this.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, comment);
+
+     label3:
+        $stack16 = virtualinvoke obj.<org.h2.engine.DbObject: int getId()>();
+
+        virtualinvoke obj.<org.h2.engine.DbObject: void removeChildrenAndResources(org.h2.engine.SessionLocal)>(session);
+
+        virtualinvoke map.<java.util.concurrent.ConcurrentHashMap: java.lang.Object remove(java.lang.Object)>(objName);
+
+        virtualinvoke this.<org.h2.engine.Database: void removeMeta(org.h2.engine.SessionLocal,int)>(session, $stack16);
+
+        virtualinvoke this.<org.h2.engine.Database: void clearQueryCache(int)>($stack16);
+
+        exitmonitor this;
+
+     label4:
+        goto label7;
+
+     label5:
+        $stack30 := @caughtexception;
+
+        exitmonitor this;
+
+     label6:
+        throw $stack30;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

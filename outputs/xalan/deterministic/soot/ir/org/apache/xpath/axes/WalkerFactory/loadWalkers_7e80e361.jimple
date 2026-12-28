@@ -1,0 +1,59 @@
+    static org.apache.xpath.axes.AxesWalker loadWalkers(org.apache.xpath.axes.WalkingIterator, org.apache.xpath.compiler.Compiler, int, int) throws javax.xml.transform.TransformerException
+    {
+        org.apache.xpath.compiler.Compiler compiler;
+        org.apache.xpath.axes.WalkingIterator lpi;
+        int stepIndex, analysis, $stack9, $stack17, stepOpCodePos, $i0;
+        org.apache.xpath.axes.AxesWalker walker, firstWalker, prevWalker;
+
+        lpi := @parameter0: org.apache.xpath.axes.WalkingIterator;
+
+        compiler := @parameter1: org.apache.xpath.compiler.Compiler;
+
+        stepOpCodePos := @parameter2: int;
+
+        stepIndex := @parameter3: int;
+
+        firstWalker = null;
+
+        prevWalker = null;
+
+        analysis = staticinvoke <org.apache.xpath.axes.WalkerFactory: int analyze(org.apache.xpath.compiler.Compiler,int,int)>(compiler, stepOpCodePos, stepIndex);
+
+     label1:
+        $stack9 = virtualinvoke compiler.<org.apache.xpath.compiler.Compiler: int getOp(int)>(stepOpCodePos);
+
+        $i0 = (int) -1;
+
+        if $i0 == $stack9 goto label4;
+
+        walker = staticinvoke <org.apache.xpath.axes.WalkerFactory: org.apache.xpath.axes.AxesWalker createDefaultWalker(org.apache.xpath.compiler.Compiler,int,org.apache.xpath.axes.WalkingIterator,int)>(compiler, stepOpCodePos, lpi, analysis);
+
+        virtualinvoke walker.<org.apache.xpath.axes.AxesWalker: void init(org.apache.xpath.compiler.Compiler,int,int)>(compiler, stepOpCodePos, $stack9);
+
+        virtualinvoke walker.<org.apache.xpath.axes.AxesWalker: void exprSetParent(org.apache.xpath.ExpressionNode)>(lpi);
+
+        if null != firstWalker goto label2;
+
+        firstWalker = walker;
+
+        goto label3;
+
+     label2:
+        virtualinvoke prevWalker.<org.apache.xpath.axes.AxesWalker: void setNextWalker(org.apache.xpath.axes.AxesWalker)>(walker);
+
+        virtualinvoke walker.<org.apache.xpath.axes.AxesWalker: void setPrevWalker(org.apache.xpath.axes.AxesWalker)>(prevWalker);
+
+     label3:
+        prevWalker = walker;
+
+        $stack17 = virtualinvoke compiler.<org.apache.xpath.compiler.Compiler: int getNextStepPos(int)>(stepOpCodePos);
+
+        stepOpCodePos = $stack17;
+
+        if $stack17 >= 0 goto label1;
+
+        goto label4;
+
+     label4:
+        return firstWalker;
+    }

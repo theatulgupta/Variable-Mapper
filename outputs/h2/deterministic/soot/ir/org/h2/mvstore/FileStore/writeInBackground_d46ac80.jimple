@@ -1,0 +1,97 @@
+    void writeInBackground()
+    {
+        java.lang.Throwable $stack26;
+        long $stack9, $stack10, $stack11, $stack14, $stack15, $stack16, $stack17, time;
+        org.h2.mvstore.MVStore $stack3, $stack5, $stack13, $stack18, $stack27, $stack29;
+        byte $stack12;
+        int $stack8, $i0;
+        boolean $stack4, $stack7;
+        org.h2.mvstore.FileStore this;
+        org.h2.mvstore.MVStoreException $stack6, $stack28;
+        java.lang.InterruptedException $stack30;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+     label1:
+        $stack3 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack4 = virtualinvoke $stack3.<org.h2.mvstore.MVStore: boolean isOpen()>();
+
+        if $stack4 == false goto label3;
+
+        $stack5 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack6 = virtualinvoke $stack5.<org.h2.mvstore.MVStore: org.h2.mvstore.MVStoreException getPanicException()>();
+
+        if $stack6 != null goto label3;
+
+        $stack7 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean isReadOnly()>();
+
+        if $stack7 != 0 goto label3;
+
+        time = virtualinvoke this.<org.h2.mvstore.FileStore: long getTimeSinceCreation()>();
+
+        $stack10 = this.<org.h2.mvstore.FileStore: long lastCommitTime>;
+
+        $stack8 = this.<org.h2.mvstore.FileStore: int autoCommitDelay>;
+
+        $stack9 = (long) $stack8;
+
+        $stack11 = $stack10 + $stack9;
+
+        $stack12 = time cmp $stack11;
+
+        $i0 = (int) $stack12;
+
+        if $i0 <= 0 goto label2;
+
+        $stack18 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack18.<org.h2.mvstore.MVStore: long tryCommit()>();
+
+     label2:
+        $stack13 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void doHousekeeping(org.h2.mvstore.MVStore)>($stack13);
+
+        $stack15 = virtualinvoke this.<org.h2.mvstore.FileStore: long getWriteCount()>();
+
+        $stack14 = virtualinvoke this.<org.h2.mvstore.FileStore: long getReadCount()>();
+
+        $stack16 = $stack15 + $stack14;
+
+        $stack17 = $stack16 + 10L;
+
+        this.<org.h2.mvstore.FileStore: long autoCompactLastFileOpCount> = $stack17;
+
+     label3:
+        goto label7;
+
+     label4:
+        $stack30 := @caughtexception;
+
+        goto label7;
+
+     label5:
+        $stack28 := @caughtexception;
+
+        $stack29 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack29.<org.h2.mvstore.MVStore: void panic(org.h2.mvstore.MVStoreException)>($stack28);
+
+        goto label7;
+
+     label6:
+        $stack26 := @caughtexception;
+
+        $stack27 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack27.<org.h2.mvstore.MVStore: void panic(java.lang.Throwable)>($stack26);
+
+     label7:
+        return;
+
+        catch java.lang.InterruptedException from label1 to label3 with label4;
+        catch org.h2.mvstore.MVStoreException from label1 to label3 with label5;
+        catch java.lang.Throwable from label1 to label3 with label6;
+    }

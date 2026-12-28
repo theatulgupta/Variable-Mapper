@@ -1,0 +1,78 @@
+    private synchronized boolean waitForThisToEnd(int, org.h2.mvstore.tx.Transaction, long)
+    {
+        long time, rollbackCount, $stack11, $stack15, $stack16, $stack17, $stack19;
+        org.h2.mvstore.tx.Transaction this, waiter;
+        byte $stack12;
+        int $stack9, $stack14, millis, $stack18, $stack24, $i0;
+        boolean $stack10;
+        java.lang.InterruptedException $stack26;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        millis := @parameter0: int;
+
+        waiter := @parameter1: org.h2.mvstore.tx.Transaction;
+
+        rollbackCount := @parameter2: long;
+
+        time = staticinvoke <java.lang.System: long nanoTime()>();
+
+        this.<org.h2.mvstore.tx.Transaction: boolean notificationRequested> = 1;
+
+     label1:
+        $stack9 = virtualinvoke this.<org.h2.mvstore.tx.Transaction: int getStatus()>();
+
+        $stack10 = staticinvoke <org.h2.mvstore.tx.Transaction: boolean isActive(int)>($stack9);
+
+        if $stack10 == false goto label7;
+
+        $stack11 = this.<org.h2.mvstore.tx.Transaction: long lastRollback>;
+
+        $stack12 = $stack11 cmp rollbackCount;
+
+        $i0 = (int) $stack12;
+
+        if $i0 > 0 goto label7;
+
+        $stack14 = virtualinvoke waiter.<org.h2.mvstore.tx.Transaction: int getStatus()>();
+
+        if $stack14 == 1 goto label2;
+
+        virtualinvoke waiter.<org.h2.mvstore.tx.Transaction: void tryThrowDeadLockException(boolean)>(1);
+
+     label2:
+        $stack15 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack16 = $stack15 - time;
+
+        $stack17 = $stack16 / 1000000L;
+
+        $stack18 = (int) $stack17;
+
+        $stack24 = millis - $stack18;
+
+        if $stack24 > 0 goto label3;
+
+        return 0;
+
+     label3:
+        $stack19 = (long) $stack24;
+
+        virtualinvoke this.<java.lang.Object: void wait(long)>($stack19);
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack26 := @caughtexception;
+
+        return 0;
+
+     label6:
+        goto label1;
+
+     label7:
+        return 1;
+
+        catch java.lang.InterruptedException from label3 to label4 with label5;
+    }

@@ -1,0 +1,88 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci7 = 7
+%v8 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>
+if (%v8 == $null) goto 10
+%v10 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[7@L118] %v11 = invokevirtual %v10.isOpen()
+if (%v11 == %ci0) goto 10
+return
+%v13 = <org.h2.mvstore.cache.FilePathCache: org.h2.mvstore.cache.FilePathCache INSTANCE>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[11@L122] invokevirtual %v13.getScheme()
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[12@L123] f = invokestatic org.h2.store.fs.FilePath.get(fileName)
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[13@L124] parent = invokevirtual f.getParent()
+if (parent == $null) goto 22
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[15@L125] %v16 = invokevirtual parent.exists()
+if (%v16 != %ci0) goto 22
+%c19 = "Directory does not exist: {0}"
+%v18 = newarray java.lang.Object[%ci1]
+%v18[%ci0] = parent
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[20@L126] %v20 = invokestatic org.h2.mvstore.DataUtils.newIllegalArgumentException(%c19, %v18)
+throw %v20
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[22@L129] %v21 = invokevirtual f.exists()
+if (%v21 == %ci0) goto 27
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[24@L129] %v22 = invokevirtual f.canWrite()
+if (%v22 != %ci0) goto 27
+readOnly = %ci1
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[27@L132] invokevirtual this.init(fileName, readOnly)
+if (readOnly == %ci0) goto 31
+%v23 = "r"
+goto 32
+%v23 = "rw"
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[32@L134] %v24 = invokevirtual f.open(%v23)
+this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel> = %v24
+if (encryptionTransformer == $null) goto 41
+%v25 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>
+this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel originalFileChannel> = %v25
+%v26 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[38@L137] %v27 = invokeinterface encryptionTransformer.apply(%v26)
+%v28 = (java.nio.channels.FileChannel) %v27
+this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel> = %v28
+%v31 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>
+%c30 = 0L
+%c29 = 9223372036854775807L
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[44@L140] %v32 = invokevirtual %v31.tryLock(%c30, %c29, readOnly)
+this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock> = %v32
+goto 54
+catch e
+%c48 = "The file is locked: {0}"
+%v47 = newarray java.lang.Object[%ci2]
+%v47[%ci0] = fileName
+%v47[%ci1] = e
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[52@L142] %v49 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci7, %c48, %v47)
+throw %v49
+%v33 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileLock fileLock>
+if (%v33 != $null) goto 64
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[56@L147] invokevirtual this.close()
+goto 59
+catch %v34
+%c37 = "The file is locked: {0}"
+%v36 = newarray java.lang.Object[%ci1]
+%v36[%ci0] = fileName
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[62@L148] %v38 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci7, %c37, %v36)
+throw %v38
+%v39 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[65@L152] invokevirtual %v39.lock()
+%v40 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.channels.FileChannel fileChannel>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[67@L154] %v41 = invokevirtual %v40.size()
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[68@L154] invokevirtual this.setSize(%v41)
+%v42 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[70@L156] invokevirtual %v42.unlock()
+goto 76
+catch %v43
+%v44 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.concurrent.locks.ReentrantLock saveChunkLock>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[74@L156] invokevirtual %v44.unlock()
+throw %v43
+goto 87
+catch e#1
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[78@L159] invokevirtual this.close()
+goto 81
+catch %v51
+%c53 = "Could not open file {0}"
+%v52 = newarray java.lang.Object[%ci2]
+%v52[%ci0] = fileName
+%v52[%ci1] = e#1
+<org.h2.mvstore.AppendOnlyMultiFileStore: void open(java.lang.String,boolean,java.util.function.Function)>[85@L160] %v54 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci1, %c53, %v52)
+throw %v54
+return

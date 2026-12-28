@@ -1,0 +1,154 @@
+    private boolean updateRoles(org.h2.security.auth.AuthenticationInfo, org.h2.engine.User, org.h2.engine.Database) throws org.h2.security.auth.AuthenticationException
+    {
+        java.lang.Throwable $stack30;
+        org.h2.engine.Right $stack18, $u2;
+        org.h2.api.UserToRolesMapper currentUserToRolesMapper;
+        org.h2.security.auth.AuthenticationInfo authenticationInfo;
+        java.util.HashSet $u0;
+        org.h2.engine.Database database;
+        int $stack23, $i0;
+        java.lang.String currentUserToRolesMapper#10;
+        boolean $stack13, $stack17, $stack20, $stack28, updatedDb, $stack14;
+        java.util.Iterator l6;
+        java.util.Collection currentRoles;
+        org.h2.engine.SessionLocal $stack24, $stack25, systemSession;
+        org.h2.engine.Role currentRoles#11, $u1;
+        java.util.List $stack12;
+        org.h2.security.auth.DefaultAuthenticator this;
+        org.h2.engine.User user;
+        java.lang.Object $stack15, $stack26;
+
+        this := @this: org.h2.security.auth.DefaultAuthenticator;
+
+        authenticationInfo := @parameter0: org.h2.security.auth.AuthenticationInfo;
+
+        user := @parameter1: org.h2.engine.User;
+
+        database := @parameter2: org.h2.engine.Database;
+
+        updatedDb = 0;
+
+        $u0 = new java.util.HashSet;
+
+        specialinvoke $u0.<java.util.HashSet: void <init>()>();
+
+        $stack12 = this.<org.h2.security.auth.DefaultAuthenticator: java.util.List userToRolesMappers>;
+
+        l6 = interfaceinvoke $stack12.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack13 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack13 == false goto label03;
+
+        $stack26 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        currentUserToRolesMapper = (org.h2.api.UserToRolesMapper) $stack26;
+
+        currentRoles = interfaceinvoke currentUserToRolesMapper.<org.h2.api.UserToRolesMapper: java.util.Collection mapUserToRoles(org.h2.security.auth.AuthenticationInfo)>(authenticationInfo);
+
+        if currentRoles == null goto label02;
+
+        $stack28 = interfaceinvoke currentRoles.<java.util.Collection: boolean isEmpty()>();
+
+        if $stack28 != 0 goto label02;
+
+        interfaceinvoke $u0.<java.util.Set: boolean addAll(java.util.Collection)>(currentRoles);
+
+     label02:
+        goto label01;
+
+     label03:
+        l6 = interfaceinvoke $u0.<java.util.Set: java.util.Iterator iterator()>();
+
+     label04:
+        $stack14 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label13;
+
+        $stack15 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        currentUserToRolesMapper#10 = (java.lang.String) $stack15;
+
+        if currentUserToRolesMapper#10 == null goto label04;
+
+        $stack17 = virtualinvoke currentUserToRolesMapper#10.<java.lang.String: boolean isEmpty()>();
+
+        if $stack17 == false goto label05;
+
+        goto label04;
+
+     label05:
+        currentRoles#11 = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.Role findRole(java.lang.String)>(currentUserToRolesMapper#10);
+
+        if currentRoles#11 != null goto label10;
+
+        $stack20 = virtualinvoke this.<org.h2.security.auth.DefaultAuthenticator: boolean isCreateMissingRoles()>();
+
+        if $stack20 == false goto label10;
+
+        systemSession = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.SessionLocal getSystemSession()>();
+
+        virtualinvoke systemSession.<org.h2.engine.SessionLocal: void lock()>();
+
+     label06:
+        $u1 = new org.h2.engine.Role;
+
+        $stack23 = virtualinvoke database.<org.h2.engine.Database: int allocateObjectId()>();
+
+        specialinvoke $u1.<org.h2.engine.Role: void <init>(org.h2.engine.Database,int,java.lang.String,boolean)>(database, $stack23, currentUserToRolesMapper#10, 0);
+
+        currentRoles#11 = $u1;
+
+        $stack24 = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.SessionLocal getSystemSession()>();
+
+        virtualinvoke database.<org.h2.engine.Database: void addDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack24, $u1);
+
+        $stack25 = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.SessionLocal getSystemSession()>();
+
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void commit(boolean)>(0);
+
+        updatedDb = 1;
+
+     label07:
+        virtualinvoke systemSession.<org.h2.engine.SessionLocal: void unlock()>();
+
+        goto label10;
+
+     label08:
+        $stack30 := @caughtexception;
+
+     label09:
+        virtualinvoke systemSession.<org.h2.engine.SessionLocal: void unlock()>();
+
+        throw $stack30;
+
+     label10:
+        if currentRoles#11 != null goto label11;
+
+        goto label04;
+
+     label11:
+        $stack18 = virtualinvoke user.<org.h2.engine.User: org.h2.engine.Right getRightForRole(org.h2.engine.Role)>(currentRoles#11);
+
+        if $stack18 != null goto label12;
+
+        $u2 = new org.h2.engine.Right;
+
+        $i0 = (int) -1;
+
+        specialinvoke $u2.<org.h2.engine.Right: void <init>(org.h2.engine.Database,int,org.h2.engine.RightOwner,org.h2.engine.Role)>(database, $i0, user, currentRoles#11);
+
+        virtualinvoke $u2.<org.h2.engine.Right: void setTemporary(boolean)>(1);
+
+        virtualinvoke user.<org.h2.engine.User: void grantRole(org.h2.engine.Role,org.h2.engine.Right)>(currentRoles#11, $u2);
+
+     label12:
+        goto label04;
+
+     label13:
+        return updatedDb;
+
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+    }

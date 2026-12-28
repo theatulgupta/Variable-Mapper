@@ -1,0 +1,71 @@
+    private void downloadToFile(java.io.File, java.lang.String) throws java.io.IOException
+    {
+        com.graphhopper.reader.dem.AbstractTiffElevationProvider this;
+        long $stack15;
+        java.lang.RuntimeException $stack16;
+        java.io.File downloadFile;
+        java.lang.InterruptedException $stack10;
+        java.net.SocketTimeoutException $stack13;
+        int trial;
+        com.graphhopper.util.Downloader $stack8;
+        java.lang.String url, $stack9;
+        boolean $stack7;
+
+        this := @this: com.graphhopper.reader.dem.AbstractTiffElevationProvider;
+
+        downloadFile := @parameter0: java.io.File;
+
+        url := @parameter1: java.lang.String;
+
+        $stack7 = virtualinvoke downloadFile.<java.io.File: boolean exists()>();
+
+        if $stack7 != 0 goto label9;
+
+        trial = 0;
+
+     label1:
+        if trial >= 3 goto label9;
+
+     label2:
+        $stack8 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: com.graphhopper.util.Downloader downloader>;
+
+        $stack9 = virtualinvoke downloadFile.<java.io.File: java.lang.String getAbsolutePath()>();
+
+        virtualinvoke $stack8.<com.graphhopper.util.Downloader: void downloadFile(java.lang.String,java.lang.String)>(url, $stack9);
+
+     label3:
+        return;
+
+     label4:
+        $stack13 := @caughtexception;
+
+        if trial < 2 goto label5;
+
+        $stack16 = new java.lang.RuntimeException;
+
+        specialinvoke $stack16.<java.lang.RuntimeException: void <init>(java.lang.Throwable)>($stack13);
+
+        throw $stack16;
+
+     label5:
+        $stack15 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: long sleep>;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>($stack15);
+
+     label6:
+        goto label8;
+
+     label7:
+        $stack10 := @caughtexception;
+
+     label8:
+        trial = trial + 1;
+
+        goto label1;
+
+     label9:
+        return;
+
+        catch java.net.SocketTimeoutException from label2 to label3 with label4;
+        catch java.lang.InterruptedException from label5 to label6 with label7;
+    }

@@ -1,0 +1,46 @@
+    private java.sql.Connection getConnectionNow() throws java.sql.SQLException
+    {
+        java.lang.IllegalStateException $stack13;
+        java.sql.Connection $stack9;
+        java.util.concurrent.atomic.AtomicBoolean $stack3;
+        javax.sql.ConnectionPoolDataSource $stack7;
+        javax.sql.PooledConnection pc;
+        java.lang.Object $stack6;
+        java.util.Queue $stack5;
+        org.h2.jdbcx.JdbcConnectionPool this;
+        boolean $stack4;
+
+        this := @this: org.h2.jdbcx.JdbcConnectionPool;
+
+        $stack3 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicBoolean isDisposed>;
+
+        $stack4 = virtualinvoke $stack3.<java.util.concurrent.atomic.AtomicBoolean: boolean get()>();
+
+        if $stack4 == false goto label1;
+
+        $stack13 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack13.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Connection pool has been disposed.");
+
+        throw $stack13;
+
+     label1:
+        $stack5 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.Queue recycledConnections>;
+
+        $stack6 = interfaceinvoke $stack5.<java.util.Queue: java.lang.Object poll()>();
+
+        pc = (javax.sql.PooledConnection) $stack6;
+
+        if pc != null goto label2;
+
+        $stack7 = this.<org.h2.jdbcx.JdbcConnectionPool: javax.sql.ConnectionPoolDataSource dataSource>;
+
+        pc = interfaceinvoke $stack7.<javax.sql.ConnectionPoolDataSource: javax.sql.PooledConnection getPooledConnection()>();
+
+     label2:
+        $stack9 = interfaceinvoke pc.<javax.sql.PooledConnection: java.sql.Connection getConnection()>();
+
+        interfaceinvoke pc.<javax.sql.PooledConnection: void addConnectionEventListener(javax.sql.ConnectionEventListener)>(this);
+
+        return $stack9;
+    }

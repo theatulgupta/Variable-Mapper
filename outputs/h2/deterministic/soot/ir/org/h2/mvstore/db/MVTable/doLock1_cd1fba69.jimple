@@ -1,0 +1,158 @@
+    private void doLock1(org.h2.engine.SessionLocal, int)
+    {
+        org.h2.message.DbException $stack28, $stack45, $stack52;
+        org.h2.mvstore.db.MVTable this;
+        byte $stack14, $stack16, $stack20;
+        boolean $stack11, $stack13, $stack50, checkDeadlock;
+        org.h2.engine.SessionLocal session, $stack49;
+        long $stack15, $stack18, $stack19, $stack38, $stack41, max, sleep;
+        java.util.ArrayList sessions;
+        int lockType, $stack25, $stack29, $i0, $i1, $i2, $i3;
+        org.h2.mvstore.db.MVTable$TraceLockEvent $stack10, $stack17, $stack24;
+        java.lang.String $stack26, $stack27, $stack44, $stack51;
+        java.lang.InterruptedException $stack53;
+        java.lang.Object $stack47;
+        java.util.ArrayDeque $stack12, $stack46;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        lockType := @parameter1: int;
+
+        $stack10 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_REQUESTING_FOR>;
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void traceLock(org.h2.engine.SessionLocal,int,org.h2.mvstore.db.MVTable$TraceLockEvent,java.lang.String)>(session, lockType, $stack10, "");
+
+        max = 0L;
+
+        checkDeadlock = 0;
+
+     label01:
+        $stack11 = this.<org.h2.mvstore.db.MVTable: boolean dropped>;
+
+        if $stack11 == false goto label02;
+
+        $stack51 = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        $i0 = (int) 42102;
+
+        $stack52 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, $stack51);
+
+        throw $stack52;
+
+     label02:
+        $stack12 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.ArrayDeque: boolean isEmpty()>();
+
+        if $stack13 != 0 goto label03;
+
+        $stack46 = this.<org.h2.mvstore.db.MVTable: java.util.ArrayDeque waitingSessions>;
+
+        $stack47 = virtualinvoke $stack46.<java.util.ArrayDeque: java.lang.Object getFirst()>();
+
+        if $stack47 != session goto label03;
+
+        $stack49 = this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession>;
+
+        if $stack49 != null goto label03;
+
+        $stack50 = virtualinvoke this.<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>(session, lockType);
+
+        if $stack50 == false goto label03;
+
+        return;
+
+     label03:
+        if checkDeadlock == false goto label05;
+
+        sessions = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.util.ArrayList checkDeadlock(org.h2.engine.SessionLocal,org.h2.engine.SessionLocal,java.util.Set)>(session, null, null);
+
+        if sessions == null goto label04;
+
+        $stack44 = staticinvoke <org.h2.mvstore.db.MVTable: java.lang.String getDeadlockDetails(java.util.ArrayList,int)>(sessions, lockType);
+
+        $i1 = (int) 40001;
+
+        $stack45 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i1, $stack44);
+
+        throw $stack45;
+
+     label04:
+        goto label06;
+
+     label05:
+        checkDeadlock = 1;
+
+     label06:
+        $stack41 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack14 = max cmp 0L;
+
+        if $stack14 != 0 goto label07;
+
+        $stack29 = virtualinvoke session.<org.h2.engine.SessionLocal: int getLockTimeout()>();
+
+        max = staticinvoke <org.h2.util.Utils: long nanoTimePlusMillis(long,int)>($stack41, $stack29);
+
+        goto label08;
+
+     label07:
+        $stack15 = $stack41 - max;
+
+        $stack16 = $stack15 cmp 0L;
+
+        $i2 = (int) $stack16;
+
+        if $i2 < 0 goto label08;
+
+        $stack24 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_TIMEOUT_AFTER>;
+
+        $stack25 = virtualinvoke session.<org.h2.engine.SessionLocal: int getLockTimeout()>();
+
+        $stack26 = staticinvoke <java.lang.Integer: java.lang.String toString(int)>($stack25);
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void traceLock(org.h2.engine.SessionLocal,int,org.h2.mvstore.db.MVTable$TraceLockEvent,java.lang.String)>(session, lockType, $stack24, $stack26);
+
+        $stack27 = virtualinvoke this.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        $i3 = (int) 50200;
+
+        $stack28 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i3, $stack27);
+
+        throw $stack28;
+
+     label08:
+        $stack17 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_WAITING_FOR>;
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void traceLock(org.h2.engine.SessionLocal,int,org.h2.mvstore.db.MVTable$TraceLockEvent,java.lang.String)>(session, lockType, $stack17, "");
+
+        $stack18 = max - $stack41;
+
+        $stack19 = $stack18 / 1000000L;
+
+        $stack38 = staticinvoke <java.lang.Math: long min(long,long)>(100L, $stack19);
+
+        sleep = $stack38;
+
+        $stack20 = $stack38 cmp 0L;
+
+        if $stack20 != 0 goto label09;
+
+        sleep = 1L;
+
+     label09:
+        virtualinvoke this.<java.lang.Object: void wait(long)>(sleep);
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack53 := @caughtexception;
+
+     label12:
+        goto label01;
+
+        catch java.lang.InterruptedException from label08 to label10 with label11;
+    }

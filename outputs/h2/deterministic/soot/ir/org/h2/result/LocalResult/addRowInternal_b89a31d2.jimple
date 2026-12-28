@@ -1,0 +1,128 @@
+    private transient void addRowInternal(org.h2.value.Value[])
+    {
+        byte $stack26;
+        boolean $stack4;
+        java.util.Collection $stack29;
+        org.h2.result.SortOrder $stack32, $stack37;
+        org.h2.value.ValueRow distinctRow;
+        long $stack7, $stack8, $stack15, $stack31, $stack22, $stack25, $stack24;
+        java.util.ArrayList $stack5, $stack9;
+        org.h2.result.ResultExternal $stack13, $stack28;
+        int $stack10, $stack11, $stack14, $stack30, $stack38, $stack21, $stack23, $i0;
+        org.h2.value.Value[] values, previous;
+        org.h2.result.LocalResult this;
+        java.util.TreeMap $stack12, $stack16, $stack18, $stack27, $stack20;
+        java.lang.Object $stack17;
+
+        this := @this: org.h2.result.LocalResult;
+
+        values := @parameter0: org.h2.value.Value[];
+
+        $stack4 = virtualinvoke this.<org.h2.result.LocalResult: boolean isAnyDistinct()>();
+
+        if $stack4 == false goto label5;
+
+        $stack12 = this.<org.h2.result.LocalResult: java.util.TreeMap distinctRows>;
+
+        if $stack12 == null goto label4;
+
+        distinctRow = virtualinvoke this.<org.h2.result.LocalResult: org.h2.value.ValueRow getDistinctRow(org.h2.value.Value[])>(values);
+
+        $stack16 = this.<org.h2.result.LocalResult: java.util.TreeMap distinctRows>;
+
+        $stack17 = virtualinvoke $stack16.<java.util.TreeMap: java.lang.Object get(java.lang.Object)>(distinctRow);
+
+        previous = (org.h2.value.Value[]) $stack17;
+
+        if previous == null goto label1;
+
+        $stack32 = this.<org.h2.result.LocalResult: org.h2.result.SortOrder sort>;
+
+        if $stack32 == null goto label2;
+
+        $stack37 = this.<org.h2.result.LocalResult: org.h2.result.SortOrder sort>;
+
+        $stack38 = virtualinvoke $stack37.<org.h2.result.SortOrder: int compare(org.h2.value.Value[],org.h2.value.Value[])>(previous, values);
+
+        if $stack38 <= 0 goto label2;
+
+     label1:
+        $stack18 = this.<org.h2.result.LocalResult: java.util.TreeMap distinctRows>;
+
+        virtualinvoke $stack18.<java.util.TreeMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(distinctRow, values);
+
+     label2:
+        $stack20 = this.<org.h2.result.LocalResult: java.util.TreeMap distinctRows>;
+
+        $stack21 = virtualinvoke $stack20.<java.util.TreeMap: int size()>();
+
+        $stack22 = (long) $stack21;
+
+        this.<org.h2.result.LocalResult: long rowCount> = $stack22;
+
+        $stack25 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        $stack23 = this.<org.h2.result.LocalResult: int maxMemoryRows>;
+
+        $stack24 = (long) $stack23;
+
+        $stack26 = $stack25 cmp $stack24;
+
+        $i0 = (int) $stack26;
+
+        if $i0 <= 0 goto label3;
+
+        virtualinvoke this.<org.h2.result.LocalResult: void createExternalResult()>();
+
+        $stack28 = this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external>;
+
+        $stack27 = this.<org.h2.result.LocalResult: java.util.TreeMap distinctRows>;
+
+        $stack29 = virtualinvoke $stack27.<java.util.TreeMap: java.util.Collection values()>();
+
+        $stack30 = interfaceinvoke $stack28.<org.h2.result.ResultExternal: int addRows(java.util.Collection)>($stack29);
+
+        $stack31 = (long) $stack30;
+
+        this.<org.h2.result.LocalResult: long rowCount> = $stack31;
+
+        this.<org.h2.result.LocalResult: java.util.TreeMap distinctRows> = null;
+
+     label3:
+        goto label6;
+
+     label4:
+        $stack13 = this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external>;
+
+        $stack14 = interfaceinvoke $stack13.<org.h2.result.ResultExternal: int addRow(org.h2.value.Value[])>(values);
+
+        $stack15 = (long) $stack14;
+
+        this.<org.h2.result.LocalResult: long rowCount> = $stack15;
+
+        goto label6;
+
+     label5:
+        $stack5 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        virtualinvoke $stack5.<java.util.ArrayList: boolean add(java.lang.Object)>(values);
+
+        $stack7 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        $stack8 = $stack7 + 1L;
+
+        this.<org.h2.result.LocalResult: long rowCount> = $stack8;
+
+        $stack9 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack11 = virtualinvoke $stack9.<java.util.ArrayList: int size()>();
+
+        $stack10 = this.<org.h2.result.LocalResult: int maxMemoryRows>;
+
+        if $stack11 <= $stack10 goto label6;
+
+        virtualinvoke this.<org.h2.result.LocalResult: void addRowsToDisk()>();
+
+     label6:
+        return;
+    }

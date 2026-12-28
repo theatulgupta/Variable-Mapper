@@ -1,0 +1,263 @@
+    private void applyOffsetAndLimit()
+    {
+        org.h2.message.DbException $stack65;
+        byte $stack10, $stack15, $stack49, $stack50, $stack56, $stack60, $stack63, $stack66, $stack74, $stack12, $stack20;
+        java.lang.Long $stack64;
+        boolean $stack8, $stack13, clearAll, $stack77, $stack61, $stack61#10_2;
+        org.h2.result.SortOrder $stack19, $stack39;
+        java.util.List $stack24;
+        long $stack9, offset, $stack14, $stack18, $stack43, $stack44, $stack48, $stack67, $stack68, $stack69, limit, $stack11, remaining, $stack57;
+        org.h2.result.ResultExternal $stack16, $stack17;
+        java.util.ArrayList $stack23, $stack25, $stack32, $stack34, $stack38, $stack47, $u0;
+        int $stack22, $stack26, $stack31, $stack35, $stack42, remaining#14, $i0, $i1, $i2, $i3, $i4, $i5;
+        org.h2.value.Value[] expected, $stack41;
+        org.h2.result.LocalResult this;
+        java.lang.Object $stack33, $stack40;
+
+        this := @this: org.h2.result.LocalResult;
+
+        $stack8 = this.<org.h2.result.LocalResult: boolean limitsWereApplied>;
+
+        if $stack8 == false goto label01;
+
+        return;
+
+     label01:
+        $stack9 = this.<org.h2.result.LocalResult: long offset>;
+
+        offset = staticinvoke <java.lang.Math: long max(long,long)>($stack9, 0L);
+
+        limit = this.<org.h2.result.LocalResult: long limit>;
+
+        $stack10 = offset cmp 0L;
+
+        if $stack10 != 0 goto label02;
+
+        $stack74 = limit cmp 0L;
+
+        $i0 = (int) $stack74;
+
+        if $i0 >= 0 goto label02;
+
+        $stack77 = this.<org.h2.result.LocalResult: boolean fetchPercent>;
+
+        if $stack77 == false goto label03;
+
+     label02:
+        $stack11 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        $stack12 = $stack11 cmp 0L;
+
+        if $stack12 != 0 goto label04;
+
+     label03:
+        return;
+
+     label04:
+        $stack13 = this.<org.h2.result.LocalResult: boolean fetchPercent>;
+
+        if $stack13 == false goto label07;
+
+        $stack63 = limit cmp 0L;
+
+        $i1 = (int) $stack63;
+
+        if $i1 < 0 goto label05;
+
+        $stack66 = limit cmp 100L;
+
+        $i2 = (int) $stack66;
+
+        if $i2 <= 0 goto label06;
+
+     label05:
+        $stack64 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(limit);
+
+        $stack65 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("FETCH PERCENT", $stack64);
+
+        throw $stack65;
+
+     label06:
+        $stack67 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        $stack68 = limit * $stack67;
+
+        $stack69 = $stack68 + 99L;
+
+        limit = $stack69 / 100L;
+
+     label07:
+        $stack14 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        $stack15 = offset cmp $stack14;
+
+        $i3 = (int) $stack15;
+
+        if $i3 >= 0 goto label08;
+
+        $stack60 = limit cmp 0L;
+
+        if $stack60 != 0 goto label09;
+
+     label08:
+        $stack61#10_2 = 1;
+
+        $stack61 = 1;
+
+        goto label10;
+
+     label09:
+        $stack61#10_2 = 0;
+
+        $stack61 = 0;
+
+     label10:
+        clearAll = $stack61;
+
+        if $stack61#10_2 != 0 goto label14;
+
+        $stack48 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        remaining = $stack48 - offset;
+
+        $stack49 = limit cmp 0L;
+
+        $i4 = (int) $stack49;
+
+        if $i4 >= 0 goto label11;
+
+        $stack57 = remaining;
+
+        goto label12;
+
+     label11:
+        $stack57 = staticinvoke <java.lang.Math: long min(long,long)>(remaining, limit);
+
+     label12:
+        limit = $stack57;
+
+        $stack50 = offset cmp 0L;
+
+        if $stack50 != 0 goto label13;
+
+        $stack56 = remaining cmp $stack57;
+
+        $i5 = (int) $stack56;
+
+        if $i5 > 0 goto label13;
+
+        return;
+
+     label13:
+        goto label15;
+
+     label14:
+        limit = 0L;
+
+     label15:
+        this.<org.h2.result.LocalResult: java.util.TreeMap distinctRows> = null;
+
+        this.<org.h2.result.LocalResult: long rowCount> = limit;
+
+        $stack16 = this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external>;
+
+        if $stack16 != null goto label21;
+
+        if clearAll == false goto label16;
+
+        $stack47 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        virtualinvoke $stack47.<java.util.ArrayList: void clear()>();
+
+        return;
+
+     label16:
+        $stack18 = offset + limit;
+
+        remaining#14 = (int) $stack18;
+
+        $stack19 = this.<org.h2.result.LocalResult: org.h2.result.SortOrder withTiesSortOrder>;
+
+        if $stack19 == null goto label18;
+
+        $stack32 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack31 = remaining#14 - 1;
+
+        $stack33 = virtualinvoke $stack32.<java.util.ArrayList: java.lang.Object get(int)>($stack31);
+
+        expected = (org.h2.value.Value[]) $stack33;
+
+     label17:
+        $stack34 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack35 = virtualinvoke $stack34.<java.util.ArrayList: int size()>();
+
+        if remaining#14 >= $stack35 goto label18;
+
+        $stack39 = this.<org.h2.result.LocalResult: org.h2.result.SortOrder withTiesSortOrder>;
+
+        $stack38 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack40 = virtualinvoke $stack38.<java.util.ArrayList: java.lang.Object get(int)>(remaining#14);
+
+        $stack41 = (org.h2.value.Value[]) $stack40;
+
+        $stack42 = virtualinvoke $stack39.<org.h2.result.SortOrder: int compare(org.h2.value.Value[],org.h2.value.Value[])>(expected, $stack41);
+
+        if $stack42 != 0 goto label18;
+
+        remaining#14 = remaining#14 + 1;
+
+        $stack43 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        $stack44 = $stack43 + 1L;
+
+        this.<org.h2.result.LocalResult: long rowCount> = $stack44;
+
+        goto label17;
+
+     label18:
+        $stack20 = offset cmp 0L;
+
+        if $stack20 != 0 goto label19;
+
+        $stack25 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack26 = virtualinvoke $stack25.<java.util.ArrayList: int size()>();
+
+        if remaining#14 == $stack26 goto label20;
+
+     label19:
+        $u0 = new java.util.ArrayList;
+
+        $stack23 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack22 = (int) offset;
+
+        $stack24 = virtualinvoke $stack23.<java.util.ArrayList: java.util.List subList(int,int)>($stack22, remaining#14);
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>(java.util.Collection)>($stack24);
+
+        this.<org.h2.result.LocalResult: java.util.ArrayList rows> = $u0;
+
+     label20:
+        goto label23;
+
+     label21:
+        if clearAll == false goto label22;
+
+        $stack17 = this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external>;
+
+        interfaceinvoke $stack17.<org.h2.result.ResultExternal: void close()>();
+
+        this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external> = null;
+
+        return;
+
+     label22:
+        virtualinvoke this.<org.h2.result.LocalResult: void trimExternal(long,long)>(offset, limit);
+
+     label23:
+        return;
+    }

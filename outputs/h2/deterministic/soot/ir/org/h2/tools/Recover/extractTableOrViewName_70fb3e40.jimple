@@ -1,0 +1,124 @@
+    private static java.lang.String extractTableOrViewName(java.lang.String)
+    {
+        int $stack7, $stack8, $stack20, $stack24, $stack25, indexTable, indexView, i, $stack10, $i0, $i1, $i2, $i3, $i4;
+        java.lang.String $stack6, $stack16, $stack19, $stack23, sql, sql#6;
+        boolean $stack9, ignore, $stack18;
+        char ch;
+
+        sql := @parameter0: java.lang.String;
+
+        indexTable = virtualinvoke sql.<java.lang.String: int indexOf(java.lang.String)>(" TABLE ");
+
+        indexView = virtualinvoke sql.<java.lang.String: int indexOf(java.lang.String)>(" VIEW ");
+
+        if indexTable <= 0 goto label02;
+
+        if indexView <= 0 goto label02;
+
+        if indexTable >= indexView goto label01;
+
+        $i0 = (int) -1;
+
+        indexView = $i0;
+
+        goto label02;
+
+     label01:
+        $i1 = (int) -1;
+
+        indexTable = $i1;
+
+     label02:
+        if indexView <= 0 goto label03;
+
+        $stack23 = " VIEW ";
+
+        $stack24 = virtualinvoke $stack23.<java.lang.String: int length()>();
+
+        $stack25 = indexView + $stack24;
+
+        sql#6 = virtualinvoke sql.<java.lang.String: java.lang.String substring(int)>($stack25);
+
+        goto label05;
+
+     label03:
+        if indexTable <= 0 goto label04;
+
+        $stack6 = " TABLE ";
+
+        $stack7 = virtualinvoke $stack6.<java.lang.String: int length()>();
+
+        $stack8 = indexTable + $stack7;
+
+        sql#6 = virtualinvoke sql.<java.lang.String: java.lang.String substring(int)>($stack8);
+
+        goto label05;
+
+     label04:
+        return "UNKNOWN";
+
+     label05:
+        $stack9 = virtualinvoke sql#6.<java.lang.String: boolean startsWith(java.lang.String)>("IF NOT EXISTS ");
+
+        if $stack9 == false goto label06;
+
+        $stack19 = "IF NOT EXISTS ";
+
+        $stack20 = virtualinvoke $stack19.<java.lang.String: int length()>();
+
+        sql#6 = virtualinvoke sql#6.<java.lang.String: java.lang.String substring(int)>($stack20);
+
+     label06:
+        ignore = 0;
+
+        i = 0;
+
+     label07:
+        $stack10 = virtualinvoke sql#6.<java.lang.String: int length()>();
+
+        if i >= $stack10 goto label13;
+
+        ch = virtualinvoke sql#6.<java.lang.String: char charAt(int)>(i);
+
+        $i2 = (int) ch;
+
+        if $i2 != 34 goto label10;
+
+        if ignore != 0 goto label08;
+
+        $stack18 = 1;
+
+        goto label09;
+
+     label08:
+        $stack18 = 0;
+
+     label09:
+        ignore = $stack18;
+
+        goto label12;
+
+     label10:
+        if ignore != 0 goto label12;
+
+        $i3 = (int) ch;
+
+        if $i3 <= 32 goto label11;
+
+        $i4 = (int) ch;
+
+        if $i4 != 40 goto label12;
+
+     label11:
+        $stack16 = virtualinvoke sql#6.<java.lang.String: java.lang.String substring(int,int)>(0, i);
+
+        return $stack16;
+
+     label12:
+        i = i + 1;
+
+        goto label07;
+
+     label13:
+        return "UNKNOWN";
+    }

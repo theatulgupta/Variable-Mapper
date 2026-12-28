@@ -1,0 +1,74 @@
+    protected long readHeader(java.io.RandomAccessFile) throws java.io.IOException
+    {
+        java.io.RandomAccessFile raFile;
+        long $stack6, bytes;
+        byte $stack7;
+        int[] $stack12, $stack14;
+        int $stack10, $stack13, $stack15, i;
+        java.lang.String versionHint, $stack8, $stack19, $stack20;
+        com.graphhopper.storage.AbstractDataAccess this;
+        boolean $stack9;
+        java.lang.IllegalArgumentException $stack18;
+
+        this := @this: com.graphhopper.storage.AbstractDataAccess;
+
+        raFile := @parameter0: java.io.RandomAccessFile;
+
+        virtualinvoke raFile.<java.io.RandomAccessFile: void seek(long)>(0L);
+
+        $stack6 = virtualinvoke raFile.<java.io.RandomAccessFile: long length()>();
+
+        $stack7 = $stack6 cmp 0L;
+
+        if $stack7 != 0 goto label1;
+
+        return -1L;
+
+     label1:
+        versionHint = virtualinvoke raFile.<java.io.RandomAccessFile: java.lang.String readUTF()>();
+
+        $stack8 = "GH";
+
+        $stack9 = virtualinvoke $stack8.<java.lang.String: boolean equals(java.lang.Object)>(versionHint);
+
+        if $stack9 != 0 goto label2;
+
+        $stack18 = new java.lang.IllegalArgumentException;
+
+        $stack19 = virtualinvoke this.<com.graphhopper.storage.AbstractDataAccess: java.lang.String getFullName()>();
+
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack19, versionHint) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Not a GraphHopper file \u0001! Expected \'GH\' as file marker but was \u0001");
+
+        specialinvoke $stack18.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack20);
+
+        throw $stack18;
+
+     label2:
+        bytes = virtualinvoke raFile.<java.io.RandomAccessFile: long readLong()>();
+
+        $stack10 = virtualinvoke raFile.<java.io.RandomAccessFile: int readInt()>();
+
+        virtualinvoke this.<com.graphhopper.storage.AbstractDataAccess: com.graphhopper.storage.DataAccess setSegmentSize(int)>($stack10);
+
+        i = 0;
+
+     label3:
+        $stack12 = this.<com.graphhopper.storage.AbstractDataAccess: int[] header>;
+
+        $stack13 = lengthof $stack12;
+
+        if i >= $stack13 goto label4;
+
+        $stack14 = this.<com.graphhopper.storage.AbstractDataAccess: int[] header>;
+
+        $stack15 = virtualinvoke raFile.<java.io.RandomAccessFile: int readInt()>();
+
+        $stack14[i] = $stack15;
+
+        i = i + 1;
+
+        goto label3;
+
+     label4:
+        return bytes;
+    }

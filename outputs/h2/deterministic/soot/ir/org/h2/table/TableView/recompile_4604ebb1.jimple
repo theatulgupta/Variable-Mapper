@@ -1,0 +1,89 @@
+    public synchronized org.h2.message.DbException recompile(org.h2.engine.SessionLocal, boolean, boolean)
+    {
+        java.util.Iterator $stack23;
+        org.h2.message.DbException e_2, $stack18, $stack13;
+        org.h2.engine.SessionLocal session;
+        java.util.ArrayList $stack10;
+        org.h2.engine.Database $stack14;
+        java.lang.Object $stack16;
+        java.lang.String $stack8;
+        org.h2.table.TableView this, v;
+        java.util.concurrent.CopyOnWriteArrayList $stack11;
+        boolean clearIndexCache, force, $stack12;
+
+        this := @this: org.h2.table.TableView;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        force := @parameter1: boolean;
+
+        clearIndexCache := @parameter2: boolean;
+
+     label01:
+        $stack8 = this.<org.h2.table.TableView: java.lang.String querySQL>;
+
+        virtualinvoke this.<org.h2.table.TableView: org.h2.command.query.Query compileViewQuery(org.h2.engine.SessionLocal,java.lang.String)>(session, $stack8);
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack18 := @caughtexception;
+
+        if force != 0 goto label04;
+
+        return $stack18;
+
+     label04:
+        $stack10 = new java.util.ArrayList;
+
+        $stack11 = virtualinvoke this.<org.h2.table.TableView: java.util.concurrent.CopyOnWriteArrayList getDependentViews()>();
+
+        specialinvoke $stack10.<java.util.ArrayList: void <init>(java.util.Collection)>($stack11);
+
+        virtualinvoke this.<org.h2.table.TableView: void initColumnsAndTables(org.h2.engine.SessionLocal)>(session);
+
+        $stack23 = virtualinvoke $stack10.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label05:
+        $stack12 = interfaceinvoke $stack23.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label07;
+
+        $stack16 = interfaceinvoke $stack23.<java.util.Iterator: java.lang.Object next()>();
+
+        v = (org.h2.table.TableView) $stack16;
+
+        e_2 = virtualinvoke v.<org.h2.table.TableView: org.h2.message.DbException recompile(org.h2.engine.SessionLocal,boolean,boolean)>(session, force, 0);
+
+        if e_2 == null goto label06;
+
+        if force != 0 goto label06;
+
+        return e_2;
+
+     label06:
+        goto label05;
+
+     label07:
+        if clearIndexCache == false goto label08;
+
+        $stack14 = this.<org.h2.table.TableView: org.h2.engine.Database database>;
+
+        staticinvoke <org.h2.table.TableView: void clearIndexCaches(org.h2.engine.Database)>($stack14);
+
+     label08:
+        if force == false goto label09;
+
+        $stack13 = null;
+
+        goto label10;
+
+     label09:
+        $stack13 = this.<org.h2.table.TableView: org.h2.message.DbException createException>;
+
+     label10:
+        return $stack13;
+
+        catch org.h2.message.DbException from label01 to label02 with label03;
+    }

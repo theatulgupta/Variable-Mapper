@@ -1,0 +1,152 @@
+    public com.graphhopper.isochrone.algorithm.Triangulator$Result triangulate(com.graphhopper.storage.index.Snap, com.graphhopper.routing.querygraph.QueryGraph, com.graphhopper.isochrone.algorithm.ShortestPathTree, java.util.function.ToDoubleFunction, double)
+    {
+        org.locationtech.jts.triangulate.ConformingDelaunayTriangulator $stack27;
+        com.graphhopper.isochrone.algorithm.ShortestPathTree shortestPathTree;
+        java.util.stream.Collector $stack24;
+        boolean $stack30, $stack32, $stack36;
+        com.graphhopper.isochrone.algorithm.Triangulator$Result $stack33;
+        com.graphhopper.routing.RouterConfig $stack18;
+        java.util.Collection constraintVertices, $stack31, $stack34;
+        com.graphhopper.routing.querygraph.QueryGraph queryGraph;
+        java.util.stream.Stream $stack23, $stack25;
+        java.util.function.ToDoubleFunction fz;
+        org.locationtech.jts.geom.Geometry convexHull;
+        com.graphhopper.storage.index.Snap snap;
+        org.locationtech.jts.triangulate.quadedge.Vertex vertex;
+        java.util.function.Function $stack22;
+        java.util.ArrayList $stack15, $stack28, $stack29;
+        com.graphhopper.isochrone.algorithm.JTSTriangulator this;
+        org.locationtech.jts.triangulate.quadedge.QuadEdgeSubdivision tin;
+        int $stack17, $stack19, $stack20, $stack21, $stack40;
+        java.lang.String $stack41;
+        double tolerance;
+        java.util.Iterator triangulation;
+        java.lang.IllegalArgumentException $stack38, $stack39;
+        java.util.function.Consumer $stack16;
+        com.graphhopper.isochrone.algorithm.ReadableTriangulation triangulation#2;
+        com.graphhopper.storage.NodeAccess na;
+        java.lang.Object $stack26, $stack35;
+
+        this := @this: com.graphhopper.isochrone.algorithm.JTSTriangulator;
+
+        snap := @parameter0: com.graphhopper.storage.index.Snap;
+
+        queryGraph := @parameter1: com.graphhopper.routing.querygraph.QueryGraph;
+
+        shortestPathTree := @parameter2: com.graphhopper.isochrone.algorithm.ShortestPathTree;
+
+        fz := @parameter3: java.util.function.ToDoubleFunction;
+
+        tolerance := @parameter4: double;
+
+        na = virtualinvoke queryGraph.<com.graphhopper.routing.querygraph.QueryGraph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+        $stack15 = new java.util.ArrayList;
+
+        specialinvoke $stack15.<java.util.ArrayList: void <init>()>();
+
+        $stack17 = virtualinvoke snap.<com.graphhopper.storage.index.Snap: int getClosestNode()>();
+
+        $stack16 = staticinvoke <com.graphhopper.isochrone.algorithm.JTSTriangulator$lambda_triangulate_0__122: java.util.function.Consumer bootstrap$(java.util.function.ToDoubleFunction,com.graphhopper.storage.NodeAccess,java.util.Collection,com.graphhopper.routing.querygraph.QueryGraph)>(fz, na, $stack15, queryGraph);
+
+        virtualinvoke shortestPathTree.<com.graphhopper.isochrone.algorithm.ShortestPathTree: void search(int,java.util.function.Consumer)>($stack17, $stack16);
+
+        $stack21 = interfaceinvoke $stack15.<java.util.Collection: int size()>();
+
+        $stack18 = this.<com.graphhopper.isochrone.algorithm.JTSTriangulator: com.graphhopper.routing.RouterConfig routerConfig>;
+
+        $stack19 = virtualinvoke $stack18.<com.graphhopper.routing.RouterConfig: int getMaxVisitedNodes()>();
+
+        $stack20 = $stack19 / 3;
+
+        if $stack21 <= $stack20 goto label1;
+
+        $stack39 = new java.lang.IllegalArgumentException;
+
+        $stack40 = interfaceinvoke $stack15.<java.util.Collection: int size()>();
+
+        $stack41 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack40) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Too many nodes would be included in post processing (\u0001). Let us know if you need this increased.");
+
+        specialinvoke $stack39.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack41);
+
+        throw $stack39;
+
+     label1:
+        $stack23 = interfaceinvoke $stack15.<java.util.Collection: java.util.stream.Stream stream()>();
+
+        $stack22 = staticinvoke <com.graphhopper.isochrone.algorithm.JTSTriangulator$init__123: java.util.function.Function bootstrap$()>();
+
+        $stack25 = interfaceinvoke $stack23.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack22);
+
+        $stack24 = staticinvoke <java.util.stream.Collectors: java.util.stream.Collector toList()>();
+
+        $stack26 = interfaceinvoke $stack25.<java.util.stream.Stream: java.lang.Object collect(java.util.stream.Collector)>($stack24);
+
+        constraintVertices = (java.util.Collection) $stack26;
+
+        $stack27 = new org.locationtech.jts.triangulate.ConformingDelaunayTriangulator;
+
+        specialinvoke $stack27.<org.locationtech.jts.triangulate.ConformingDelaunayTriangulator: void <init>(java.util.Collection,double)>(constraintVertices, tolerance);
+
+        $stack28 = new java.util.ArrayList;
+
+        specialinvoke $stack28.<java.util.ArrayList: void <init>()>();
+
+        $stack29 = new java.util.ArrayList;
+
+        specialinvoke $stack29.<java.util.ArrayList: void <init>()>();
+
+        virtualinvoke $stack27.<org.locationtech.jts.triangulate.ConformingDelaunayTriangulator: void setConstraints(java.util.List,java.util.List)>($stack28, $stack29);
+
+        virtualinvoke $stack27.<org.locationtech.jts.triangulate.ConformingDelaunayTriangulator: void formInitialDelaunay()>();
+
+        virtualinvoke $stack27.<org.locationtech.jts.triangulate.ConformingDelaunayTriangulator: void enforceConstraints()>();
+
+        convexHull = virtualinvoke $stack27.<org.locationtech.jts.triangulate.ConformingDelaunayTriangulator: org.locationtech.jts.geom.Geometry getConvexHull()>();
+
+        $stack30 = convexHull instanceof org.locationtech.jts.geom.Polygon;
+
+        if $stack30 != 0 goto label2;
+
+        $stack38 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack38.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Too few points found. Please try a different \'point\' or a larger \'time_limit\'.");
+
+        throw $stack38;
+
+     label2:
+        tin = virtualinvoke $stack27.<org.locationtech.jts.triangulate.ConformingDelaunayTriangulator: org.locationtech.jts.triangulate.quadedge.QuadEdgeSubdivision getSubdivision()>();
+
+        $stack31 = virtualinvoke tin.<org.locationtech.jts.triangulate.quadedge.QuadEdgeSubdivision: java.util.Collection getVertices(boolean)>(1);
+
+        triangulation = interfaceinvoke $stack31.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label3:
+        $stack32 = interfaceinvoke triangulation.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack32 == false goto label5;
+
+        $stack35 = interfaceinvoke triangulation.<java.util.Iterator: java.lang.Object next()>();
+
+        vertex = (org.locationtech.jts.triangulate.quadedge.Vertex) $stack35;
+
+        $stack36 = virtualinvoke tin.<org.locationtech.jts.triangulate.quadedge.QuadEdgeSubdivision: boolean isFrameVertex(org.locationtech.jts.triangulate.quadedge.Vertex)>(vertex);
+
+        if $stack36 == false goto label4;
+
+        virtualinvoke vertex.<org.locationtech.jts.triangulate.quadedge.Vertex: void setZ(double)>(1.7976931348623157E308);
+
+     label4:
+        goto label3;
+
+     label5:
+        triangulation#2 = staticinvoke <com.graphhopper.isochrone.algorithm.ReadableTriangulation: com.graphhopper.isochrone.algorithm.ReadableTriangulation wrap(org.locationtech.jts.triangulate.quadedge.QuadEdgeSubdivision)>(tin);
+
+        $stack33 = new com.graphhopper.isochrone.algorithm.Triangulator$Result;
+
+        $stack34 = interfaceinvoke triangulation#2.<com.graphhopper.isochrone.algorithm.ReadableTriangulation: java.util.Collection getEdges()>();
+
+        specialinvoke $stack33.<com.graphhopper.isochrone.algorithm.Triangulator$Result: void <init>(com.graphhopper.isochrone.algorithm.ReadableTriangulation,java.util.Collection)>(triangulation#2, $stack34);
+
+        return $stack33;
+    }

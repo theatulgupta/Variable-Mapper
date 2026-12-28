@@ -1,0 +1,37 @@
+%ci0 = 0
+%v5 = this.<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] rawBlob>
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[2@L55] blob = invokestatic org.openstreetmap.osmosis.osmbinary.Fileformat$Blob.parseFrom(%v5)
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[3@L58] %v7 = invokevirtual blob.hasRaw()
+if (%v7 == %ci0) goto 8
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[5@L59] %v9 = invokevirtual blob.getRaw()
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[6@L59] blobData = invokevirtual %v9.toByteArray()
+goto 36
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[8@L60] %v10 = invokevirtual blob.hasZlibData()
+if (%v10 == %ci0) goto 32
+inflater = new java.util.zip.Inflater
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[11@L61] invokespecial inflater.<init>()
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[12@L62] %v12 = invokevirtual blob.getZlibData()
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[13@L62] %v13 = invokevirtual %v12.toByteArray()
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[14@L62] invokevirtual inflater.setInput(%v13)
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[15@L63] %v14 = invokevirtual blob.getRawSize()
+blobData = newarray byte[%v14]
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[17@L65] invokevirtual inflater.inflate(blobData)
+goto 24
+catch e
+%v19 = new java.lang.RuntimeException
+%c20 = "Unable to decompress PBF blob."
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[22@L67] invokespecial %v19.<init>(%c20, e)
+throw %v19
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[24@L69] %v15 = invokevirtual inflater.finished()
+if (%v15 != %ci0) goto 30
+%v16 = new java.lang.RuntimeException
+%c17 = "PBF blob contains incomplete compressed data."
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[28@L70] invokespecial %v16.<init>(%c17)
+throw %v16
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[30@L72] invokevirtual inflater.end()
+goto 36
+%v21 = new java.lang.RuntimeException
+%c22 = "PBF blob uses unsupported compression, only raw or zlib may be used."
+<com.graphhopper.reader.osm.pbf.PbfBlobDecoder: byte[] readBlobContent()>[34@L74] invokespecial %v21.<init>(%c22)
+throw %v21
+return blobData

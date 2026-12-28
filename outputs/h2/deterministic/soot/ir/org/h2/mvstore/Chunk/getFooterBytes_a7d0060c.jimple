@@ -1,0 +1,60 @@
+    byte[] getFooterBytes()
+    {
+        byte[] bytes, $stack15;
+        long $stack7;
+        org.h2.mvstore.Chunk this;
+        java.nio.charset.Charset $stack8, $stack13;
+        int $stack5, $stack6, $stack10, checksum, $stack11;
+        java.lang.StringBuilder $stack4;
+        java.lang.String $stack9, $stack14;
+
+        this := @this: org.h2.mvstore.Chunk;
+
+        $stack4 = new java.lang.StringBuilder;
+
+        specialinvoke $stack4.<java.lang.StringBuilder: void <init>(int)>(128);
+
+        $stack5 = this.<org.h2.mvstore.Chunk: int id>;
+
+        staticinvoke <org.h2.mvstore.DataUtils: void appendMap(java.lang.StringBuilder,java.lang.String,int)>($stack4, "chunk", $stack5);
+
+        $stack6 = this.<org.h2.mvstore.Chunk: int len>;
+
+        staticinvoke <org.h2.mvstore.DataUtils: void appendMap(java.lang.StringBuilder,java.lang.String,int)>($stack4, "len", $stack6);
+
+        $stack7 = this.<org.h2.mvstore.Chunk: long version>;
+
+        staticinvoke <org.h2.mvstore.DataUtils: void appendMap(java.lang.StringBuilder,java.lang.String,long)>($stack4, "version", $stack7);
+
+        $stack9 = virtualinvoke $stack4.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack8 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        bytes = virtualinvoke $stack9.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack8);
+
+        $stack10 = lengthof bytes;
+
+        checksum = staticinvoke <org.h2.mvstore.DataUtils: int getFletcher32(byte[],int,int)>(bytes, 0, $stack10);
+
+        staticinvoke <org.h2.mvstore.DataUtils: void appendMap(java.lang.StringBuilder,java.lang.String,int)>($stack4, "fletcher", checksum);
+
+     label1:
+        $stack11 = virtualinvoke $stack4.<java.lang.StringBuilder: int length()>();
+
+        if $stack11 >= 127 goto label2;
+
+        virtualinvoke $stack4.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(32);
+
+        goto label1;
+
+     label2:
+        virtualinvoke $stack4.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(10);
+
+        $stack14 = virtualinvoke $stack4.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack13 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        $stack15 = virtualinvoke $stack14.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack13);
+
+        return $stack15;
+    }

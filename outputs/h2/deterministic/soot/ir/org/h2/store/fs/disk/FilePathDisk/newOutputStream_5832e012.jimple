@@ -1,0 +1,73 @@
+    public java.io.OutputStream newOutputStream(boolean) throws java.io.IOException
+    {
+        java.io.OutputStream $stack13, $stack25;
+        org.h2.store.fs.disk.FilePathDisk this;
+        java.nio.file.StandardOpenOption $stack19, $stack20;
+        java.lang.String[] $stack6;
+        java.io.IOException $stack24;
+        java.nio.file.attribute.FileAttribute[] $stack9;
+        java.nio.file.OpenOption[] options, $stack18;
+        java.lang.String $stack7, $stack8;
+        java.nio.file.Path file, $stack22;
+        boolean append;
+
+        this := @this: org.h2.store.fs.disk.FilePathDisk;
+
+        append := @parameter0: boolean;
+
+        $stack7 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack6 = newarray (java.lang.String)[0];
+
+        file = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack7, $stack6);
+
+        if append == false goto label1;
+
+        $stack18 = newarray (java.nio.file.OpenOption)[2];
+
+        $stack19 = <java.nio.file.StandardOpenOption: java.nio.file.StandardOpenOption CREATE>;
+
+        $stack18[0] = $stack19;
+
+        $stack20 = <java.nio.file.StandardOpenOption: java.nio.file.StandardOpenOption APPEND>;
+
+        $stack18[1] = $stack20;
+
+        goto label2;
+
+     label1:
+        $stack18 = newarray (java.nio.file.OpenOption)[0];
+
+     label2:
+        options = $stack18;
+
+     label3:
+        $stack22 = interfaceinvoke file.<java.nio.file.Path: java.nio.file.Path getParent()>();
+
+        if $stack22 == null goto label4;
+
+        $stack9 = newarray (java.nio.file.attribute.FileAttribute)[0];
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path createDirectories(java.nio.file.Path,java.nio.file.attribute.FileAttribute[])>($stack22, $stack9);
+
+     label4:
+        $stack13 = staticinvoke <java.nio.file.Files: java.io.OutputStream newOutputStream(java.nio.file.Path,java.nio.file.OpenOption[])>(file, options);
+
+        $stack8 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        staticinvoke <org.h2.util.IOUtils: void trace(java.lang.String,java.lang.String,java.lang.Object)>("openFileOutputStream", $stack8, $stack13);
+
+     label5:
+        return $stack13;
+
+     label6:
+        $stack24 := @caughtexception;
+
+        staticinvoke <org.h2.store.fs.disk.FilePathDisk: void freeMemoryAndFinalize()>();
+
+        $stack25 = staticinvoke <java.nio.file.Files: java.io.OutputStream newOutputStream(java.nio.file.Path,java.nio.file.OpenOption[])>(file, options);
+
+        return $stack25;
+
+        catch java.io.IOException from label3 to label5 with label6;
+    }

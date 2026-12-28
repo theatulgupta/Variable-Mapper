@@ -1,0 +1,143 @@
+    private org.h2.expression.analysis.WindowFunction readWindowFunction(java.lang.String)
+    {
+        org.h2.expression.analysis.WindowFunction $stack8;
+        java.lang.Object[] $stack26;
+        org.h2.expression.Expression[] args;
+        org.h2.command.query.Select $stack7, $stack9;
+        org.h2.message.DbException $stack27, $stack43;
+        org.h2.command.Parser this;
+        org.h2.expression.analysis.WindowFunctionType type;
+        int[] $stack10;
+        int numArgs, numArgsMax, i, $stack11, $stack12;
+        java.lang.String name;
+        boolean $stack13, $stack31;
+        org.h2.expression.Expression $stack28, $stack37;
+
+        this := @this: org.h2.command.Parser;
+
+        name := @parameter0: java.lang.String;
+
+        type = staticinvoke <org.h2.expression.analysis.WindowFunctionType: org.h2.expression.analysis.WindowFunctionType get(java.lang.String)>(name);
+
+        if type != null goto label01;
+
+        return null;
+
+     label01:
+        $stack7 = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        if $stack7 != null goto label02;
+
+        $stack43 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack43;
+
+     label02:
+        numArgs = staticinvoke <org.h2.expression.analysis.WindowFunction: int getMinArgumentCount(org.h2.expression.analysis.WindowFunctionType)>(type);
+
+        args = null;
+
+        if numArgs <= 0 goto label11;
+
+        numArgsMax = staticinvoke <org.h2.expression.analysis.WindowFunction: int getMaxArgumentCount(org.h2.expression.analysis.WindowFunctionType)>(type);
+
+        args = newarray (org.h2.expression.Expression)[numArgsMax];
+
+        if numArgs != numArgsMax goto label06;
+
+        i = 0;
+
+     label03:
+        if i >= numArgs goto label05;
+
+        if i <= 0 goto label04;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(109);
+
+     label04:
+        $stack37 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        args[i] = $stack37;
+
+        i = i + 1;
+
+        goto label03;
+
+     label05:
+        goto label11;
+
+     label06:
+        i = 0;
+
+     label07:
+        if i >= numArgsMax goto label09;
+
+        if i <= 0 goto label08;
+
+        $stack31 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack31 != 0 goto label08;
+
+        goto label09;
+
+     label08:
+        $stack28 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        args[i] = $stack28;
+
+        i = i + 1;
+
+        goto label07;
+
+     label09:
+        if i >= numArgs goto label10;
+
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack27;
+
+     label10:
+        if i == numArgsMax goto label11;
+
+        $stack26 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],int)>(args, i);
+
+        args = (org.h2.expression.Expression[]) $stack26;
+
+     label11:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        $stack8 = new org.h2.expression.analysis.WindowFunction;
+
+        $stack9 = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        specialinvoke $stack8.<org.h2.expression.analysis.WindowFunction: void <init>(org.h2.expression.analysis.WindowFunctionType,org.h2.command.query.Select,org.h2.expression.Expression[])>(type, $stack9, args);
+
+        $stack10 = <org.h2.command.Parser$1: int[] $SwitchMap$org$h2$expression$analysis$WindowFunctionType>;
+
+        $stack11 = virtualinvoke type.<org.h2.expression.analysis.WindowFunctionType: int ordinal()>();
+
+        $stack12 = $stack10[$stack11];
+
+        tableswitch($stack12)
+        {
+            case 1: goto label12;
+            case 2: goto label13;
+            case 3: goto label13;
+            case 4: goto label13;
+            case 5: goto label13;
+            default: goto label14;
+        };
+
+     label12:
+        virtualinvoke this.<org.h2.command.Parser: void readFromFirstOrLast(org.h2.expression.analysis.WindowFunction)>($stack8);
+
+     label13:
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIgnoreNulls(boolean)>(0);
+
+        virtualinvoke $stack8.<org.h2.expression.analysis.WindowFunction: void setIgnoreNulls(boolean)>($stack13);
+
+     label14:
+        virtualinvoke this.<org.h2.command.Parser: void readOver(org.h2.expression.analysis.DataAnalysisOperation)>($stack8);
+
+        return $stack8;
+    }

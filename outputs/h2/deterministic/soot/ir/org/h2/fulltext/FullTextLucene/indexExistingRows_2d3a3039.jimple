@@ -1,0 +1,71 @@
+    private static void indexExistingRows(java.sql.Connection, java.lang.String, java.lang.String) throws java.sql.SQLException
+    {
+        java.sql.Connection conn;
+        java.lang.Object[] row;
+        java.sql.ResultSet rs;
+        int columnCount, $stack16, i;
+        java.lang.String schema, table, $stack10, $stack11, sql;
+        org.h2.fulltext.FullTextLucene$FullTextTrigger $stack9;
+        boolean $stack14;
+        java.sql.Statement $stack12;
+        java.lang.Object $stack17;
+        java.sql.ResultSetMetaData $stack13;
+
+        conn := @parameter0: java.sql.Connection;
+
+        schema := @parameter1: java.lang.String;
+
+        table := @parameter2: java.lang.String;
+
+        $stack9 = new org.h2.fulltext.FullTextLucene$FullTextTrigger;
+
+        specialinvoke $stack9.<org.h2.fulltext.FullTextLucene$FullTextTrigger: void <init>()>();
+
+        virtualinvoke $stack9.<org.h2.fulltext.FullTextLucene$FullTextTrigger: void init(java.sql.Connection,java.lang.String,java.lang.String,java.lang.String,boolean,int)>(conn, schema, null, table, 0, 1);
+
+        $stack11 = staticinvoke <org.h2.util.StringUtils: java.lang.String quoteIdentifier(java.lang.String)>(schema);
+
+        $stack10 = staticinvoke <org.h2.util.StringUtils: java.lang.String quoteIdentifier(java.lang.String)>(table);
+
+        sql = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack11, $stack10) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SELECT * FROM \u0001.\u0001");
+
+        $stack12 = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+        rs = interfaceinvoke $stack12.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>(sql);
+
+        $stack13 = interfaceinvoke rs.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        columnCount = interfaceinvoke $stack13.<java.sql.ResultSetMetaData: int getColumnCount()>();
+
+     label1:
+        $stack14 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack14 == false goto label4;
+
+        row = newarray (java.lang.Object)[columnCount];
+
+        i = 0;
+
+     label2:
+        if i >= columnCount goto label3;
+
+        $stack16 = i + 1;
+
+        $stack17 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.Object getObject(int)>($stack16);
+
+        row[i] = $stack17;
+
+        i = i + 1;
+
+        goto label2;
+
+     label3:
+        virtualinvoke $stack9.<org.h2.fulltext.FullTextLucene$FullTextTrigger: void insert(java.lang.Object[],boolean)>(row, 0);
+
+        goto label1;
+
+     label4:
+        virtualinvoke $stack9.<org.h2.fulltext.FullTextLucene$FullTextTrigger: void commitIndex()>();
+
+        return;
+    }

@@ -1,0 +1,131 @@
+    public void <init>(org.h2.engine.Database, org.h2.mvstore.db.MVTable, int, org.h2.table.IndexColumn[], org.h2.index.IndexType)
+    {
+        org.h2.mvstore.tx.TransactionMap $stack18, $stack19, $stack23, $stack28;
+        org.h2.mvstore.db.MVPrimaryIndex this;
+        org.h2.mvstore.tx.Transaction t;
+        org.h2.mvstore.db.MVTable table, $stack15;
+        java.lang.Long $stack31;
+        org.h2.mvstore.MVMap $stack20, $stack24;
+        org.h2.engine.Database db;
+        boolean $stack21, $stack22, $stack34, $stack35;
+        org.h2.table.IndexColumn[] columns;
+        org.h2.mvstore.type.LongDataType $stack16;
+        long $stack27;
+        org.h2.result.RowFactory $stack12;
+        org.h2.mvstore.db.RowDataType valueType;
+        org.h2.index.IndexType indexType;
+        int id, $stack13, $i0;
+        java.lang.String $stack9, $stack10, $stack14, $stack17;
+        java.util.concurrent.atomic.AtomicLong $stack26, $u0;
+        java.lang.Object $stack25;
+
+        this := @this: org.h2.mvstore.db.MVPrimaryIndex;
+
+        db := @parameter0: org.h2.engine.Database;
+
+        table := @parameter1: org.h2.mvstore.db.MVTable;
+
+        id := @parameter2: int;
+
+        columns := @parameter3: org.h2.table.IndexColumn[];
+
+        indexType := @parameter4: org.h2.index.IndexType;
+
+        $stack9 = virtualinvoke table.<org.h2.mvstore.db.MVTable: java.lang.String getName()>();
+
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack9) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001_DATA");
+
+        specialinvoke this.<org.h2.mvstore.db.MVIndex: void <init>(org.h2.table.Table,int,java.lang.String,org.h2.table.IndexColumn[],int,org.h2.index.IndexType)>(table, id, $stack10, columns, 0, indexType);
+
+        $u0 = new java.util.concurrent.atomic.AtomicLong;
+
+        specialinvoke $u0.<java.util.concurrent.atomic.AtomicLong: void <init>()>();
+
+        this.<org.h2.mvstore.db.MVPrimaryIndex: java.util.concurrent.atomic.AtomicLong lastKey> = $u0;
+
+        $i0 = (int) -1;
+
+        this.<org.h2.mvstore.db.MVPrimaryIndex: int mainIndexColumn> = $i0;
+
+        this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.db.MVTable mvTable> = table;
+
+        $stack12 = virtualinvoke table.<org.h2.mvstore.db.MVTable: org.h2.result.RowFactory getRowFactory()>();
+
+        valueType = virtualinvoke $stack12.<org.h2.result.RowFactory: org.h2.mvstore.db.RowDataType getRowDataType()>();
+
+        $stack13 = virtualinvoke this.<org.h2.mvstore.db.MVPrimaryIndex: int getId()>();
+
+        $stack14 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack13) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("table.\u0001");
+
+        this.<org.h2.mvstore.db.MVPrimaryIndex: java.lang.String mapName> = $stack14;
+
+        $stack15 = this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.db.MVTable mvTable>;
+
+        t = virtualinvoke $stack15.<org.h2.mvstore.db.MVTable: org.h2.mvstore.tx.Transaction getTransactionBegin()>();
+
+        $stack17 = this.<org.h2.mvstore.db.MVPrimaryIndex: java.lang.String mapName>;
+
+        $stack16 = <org.h2.mvstore.type.LongDataType: org.h2.mvstore.type.LongDataType INSTANCE>;
+
+        $stack18 = virtualinvoke t.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionMap openMap(java.lang.String,org.h2.mvstore.type.DataType,org.h2.mvstore.type.DataType)>($stack17, $stack16, valueType);
+
+        this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.tx.TransactionMap dataMap> = $stack18;
+
+        $stack19 = this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.tx.TransactionMap dataMap>;
+
+        $stack20 = $stack19.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        $stack21 = virtualinvoke table.<org.h2.mvstore.db.MVTable: boolean isPersistData()>();
+
+        if $stack21 == false goto label1;
+
+        $stack34 = virtualinvoke indexType.<org.h2.index.IndexType: boolean isPersistent()>();
+
+        if $stack34 != 0 goto label2;
+
+     label1:
+        $stack35 = 1;
+
+        goto label3;
+
+     label2:
+        $stack35 = 0;
+
+     label3:
+        virtualinvoke $stack20.<org.h2.mvstore.MVMap: void setVolatile(boolean)>($stack35);
+
+        $stack22 = virtualinvoke db.<org.h2.engine.Database: boolean isStarting()>();
+
+        if $stack22 != 0 goto label4;
+
+        $stack28 = this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.tx.TransactionMap dataMap>;
+
+        virtualinvoke $stack28.<org.h2.mvstore.tx.TransactionMap: void clear()>();
+
+     label4:
+        virtualinvoke t.<org.h2.mvstore.tx.Transaction: void commit()>();
+
+        $stack23 = this.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.mvstore.tx.TransactionMap dataMap>;
+
+        $stack24 = $stack23.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        $stack25 = virtualinvoke $stack24.<org.h2.mvstore.MVMap: java.lang.Object lastKey()>();
+
+        $stack31 = (java.lang.Long) $stack25;
+
+        $stack26 = this.<org.h2.mvstore.db.MVPrimaryIndex: java.util.concurrent.atomic.AtomicLong lastKey>;
+
+        if $stack31 != null goto label5;
+
+        $stack27 = 0L;
+
+        goto label6;
+
+     label5:
+        $stack27 = virtualinvoke $stack31.<java.lang.Long: long longValue()>();
+
+     label6:
+        virtualinvoke $stack26.<java.util.concurrent.atomic.AtomicLong: void set(long)>($stack27);
+
+        return;
+    }

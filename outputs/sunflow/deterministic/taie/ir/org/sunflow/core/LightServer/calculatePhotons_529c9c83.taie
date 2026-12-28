@@ -1,0 +1,137 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+if (map != $null) goto 5
+return %ci1
+%v18 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v19 = %v18.length
+if (%v19 != %ci0) goto 14
+%v21 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c23 = "Unable to trace %s photons, no lights in scene"
+%v22 = newarray java.lang.Object[%ci1]
+%v22[%ci0] = type
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[12@L114] invokestatic org.sunflow.system.UI.printError(%v21, %c23, %v22)
+return %ci0
+%v24 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v25 = %v24.length
+histogram = newarray float[%v25]
+%v27 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v28 = %v27[%ci0]
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[19@L118] %v29 = invokeinterface %v28.getPower()
+histogram[%ci0] = %v29
+i = %ci1
+%v30 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v31 = %v30.length
+if (i >= %v31) goto 34
+%v32 = i - %ci1
+%v33 = histogram[%v32]
+%v34 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>
+%v35 = %v34[i]
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[29@L120] %v36 = invokeinterface %v35.getPower()
+%v37 = %v33 + %v36
+histogram[i] = %v37
+i = i + %ci1
+goto 22
+%v38 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c40 = "Tracing %s photons ..."
+%v39 = newarray java.lang.Object[%ci1]
+%v39[%ci0] = type
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[38@L121] invokestatic org.sunflow.system.UI.printInfo(%v38, %c40, %v39)
+%v41 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[40@L122] %v42 = invokevirtual %v41.getBounds()
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[41@L122] invokeinterface map.prepare(options, %v42)
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[42@L123] numEmittedPhotons = invokeinterface map.numEmit()
+if (numEmittedPhotons <= %ci0) goto 50
+%v44 = histogram.length
+%v45 = %v44 - %ci1
+%v47 = histogram[%v45]
+%c46 = 0.0F
+%v48 = %v47 cmpg %c46
+if (%v48 > %ci0) goto 56
+%v94 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c96 = "Photon mapping enabled, but no %s photons to emit"
+%v95 = newarray java.lang.Object[%ci1]
+%v95[%ci0] = type
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[54@L125] invokestatic org.sunflow.system.UI.printError(%v94, %c96, %v95)
+return %ci0
+%v49 = new java.lang.StringBuilder
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[57@L128] invokespecial %v49.<init>()
+%c50 = "Tracing "
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[59@L128] %v51 = invokevirtual %v49.append(%c50)
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[60@L128] %v53 = invokevirtual %v51.append(type)
+%c52 = " photons"
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[62@L128] %v54 = invokevirtual %v53.append(%c52)
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[63@L128] %v55 = invokevirtual %v54.toString()
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[64@L128] invokestatic org.sunflow.system.UI.taskStart(%v55, %ci0, numEmittedPhotons)
+%v56 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[66@L129] %v57 = invokevirtual %v56.getThreads()
+photonThreads = newarray java.lang.Thread[%v57]
+%c60 = 1.0F
+%v59 = (float) numEmittedPhotons
+scale = %c60 / %v59
+%v62 = photonThreads.length
+delta = numEmittedPhotons / %v62
+this.<org.sunflow.core.LightServer: int photonCounter> = %ci0
+photonTimer = new org.sunflow.system.Timer
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[75@L133] invokespecial photonTimer.<init>()
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[76@L134] invokevirtual photonTimer.start()
+i#1 = %ci0
+%v65 = photonThreads.length
+if (i#1 >= %v65) goto 102
+threadID = i#1
+start = threadID * delta
+%v68 = photonThreads.length
+%v69 = %v68 - %ci1
+if (threadID != %v69) goto 87
+end = numEmittedPhotons
+goto 89
+%v70 = threadID + %ci1
+end = %v70 * delta
+%v72 = new java.lang.Thread
+%v73 = new org.sunflow.core.LightServer$1
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[91@L139] invokespecial %v73.<init>(this, start, end, seed, histogram, scale, map)
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[92@L139] invokespecial %v72.<init>(%v73)
+photonThreads[i#1] = %v72
+%v74 = photonThreads[i#1]
+%v75 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[96@L176] %v76 = invokevirtual %v75.getThreadPriority()
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[97@L176] invokevirtual %v74.setPriority(%v76)
+%v77 = photonThreads[i#1]
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[99@L177] invokevirtual %v77.start()
+i#1 = i#1 + %ci1
+goto 78
+i#2 = %ci0
+%v78 = photonThreads.length
+if (i#2 >= %v78) goto 122
+%v79 = photonThreads[i#2]
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[106@L181] invokevirtual %v79.join()
+goto 120
+catch %v80
+%v82 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c88 = "Photon thread %d of %d was interrupted"
+%v83 = newarray java.lang.Object[%ci2]
+%v84 = i#2 + %ci1
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[113@L183] %v85 = invokestatic java.lang.Integer.valueOf(%v84)
+%v83[%ci0] = %v85
+%v86 = photonThreads.length
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[116@L183] %v87 = invokestatic java.lang.Integer.valueOf(%v86)
+%v83[%ci1] = %v87
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[118@L183] invokestatic org.sunflow.system.UI.printError(%v82, %c88, %v83)
+return %ci0
+i#2 = i#2 + %ci1
+goto 103
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[122@L187] %v89 = invokestatic org.sunflow.system.UI.taskCanceled()
+if (%v89 == %ci0) goto 126
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[124@L188] invokestatic org.sunflow.system.UI.taskStop()
+return %ci0
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[126@L191] invokevirtual photonTimer.end()
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[127@L192] invokestatic org.sunflow.system.UI.taskStop()
+%v90 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>
+%c93 = "Tracing time for %s photons: %s"
+%v91 = newarray java.lang.Object[%ci2]
+%v91[%ci0] = type
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[132@L193] %v92 = invokevirtual photonTimer.toString()
+%v91[%ci1] = %v92
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[134@L193] invokestatic org.sunflow.system.UI.printInfo(%v90, %c93, %v91)
+<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>[135@L194] invokeinterface map.init()
+return %ci1

@@ -1,0 +1,347 @@
+    public void select(long) throws java.io.IOException
+    {
+        byte $stack15, $stack31, $stack33, $stack50, $stack77, $stack82, $stack83, $stack85, $stack87, $stack17;
+        java.util.Set $stack24, $stack27, $stack59, $stack62;
+        java.nio.channels.Selector $stack18, $stack23, $stack26, $stack56, $stack58, $stack61;
+        long now, $stack64, timeout, deadline, d, $stack88, delta#7;
+        org.apache.qpid.proton.amqp.Symbol $stack92;
+        java.lang.String $stack93;
+        org.apache.qpid.proton.reactor.impl.SelectorImpl this;
+        java.nio.channels.SelectionKey key, selectable_1#30;
+        java.io.IOException $stack89;
+        java.nio.channels.SocketChannel $stack71;
+        boolean $stack29, $stack38, $stack39, $stack40, $stack60, $stack63, $stack68, $stack76, $stack25;
+        org.apache.qpid.proton.engine.Transport transport;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $u0;
+        org.apache.qpid.proton.reactor.Selectable $stack74, selectable_1, d#31;
+        java.util.HashSet $stack20, $stack21, $stack22, $stack28, $stack34, $stack42, $stack44, $stack47, $stack75, $stack94, $stack16;
+        org.apache.qpid.proton.reactor.impl.SelectableImpl selectable_2;
+        int $stack97, $stack98, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8;
+        java.util.Iterator $stack55, delta, d#22;
+        java.nio.channels.SelectableChannel $stack70;
+        java.lang.Object $stack30, $stack36, $stack37, $stack67, $stack73, $stack84, $stack90;
+
+        this := @this: org.apache.qpid.proton.reactor.impl.SelectorImpl;
+
+        timeout := @parameter0: long;
+
+        now = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        $stack15 = timeout cmp 0L;
+
+        $i0 = (int) $stack15;
+
+        if $i0 <= 0 goto label07;
+
+        deadline = 0L;
+
+        $stack75 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet selectables>;
+
+        delta = virtualinvoke $stack75.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label01:
+        $stack76 = interfaceinvoke delta.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack76 == false goto label05;
+
+        $stack84 = interfaceinvoke delta.<java.util.Iterator: java.lang.Object next()>();
+
+        selectable_1 = (org.apache.qpid.proton.reactor.Selectable) $stack84;
+
+        d = interfaceinvoke selectable_1.<org.apache.qpid.proton.reactor.Selectable: long getDeadline()>();
+
+        $stack85 = d cmp 0L;
+
+        $i1 = (int) $stack85;
+
+        if $i1 <= 0 goto label04;
+
+        $stack87 = deadline cmp 0L;
+
+        if $stack87 != 0 goto label02;
+
+        $stack88 = d;
+
+        goto label03;
+
+     label02:
+        $stack88 = staticinvoke <java.lang.Math: long min(long,long)>(deadline, d);
+
+     label03:
+        deadline = $stack88;
+
+     label04:
+        goto label01;
+
+     label05:
+        $stack77 = deadline cmp 0L;
+
+        $i2 = (int) $stack77;
+
+        if $i2 <= 0 goto label07;
+
+        delta#7 = deadline - now;
+
+        $stack82 = delta#7 cmp 0L;
+
+        $i3 = (int) $stack82;
+
+        if $i3 >= 0 goto label06;
+
+        timeout = 0L;
+
+        goto label07;
+
+     label06:
+        $stack83 = delta#7 cmp timeout;
+
+        $i4 = (int) $stack83;
+
+        if $i4 >= 0 goto label07;
+
+        timeout = delta#7;
+
+     label07:
+        $stack16 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet error>;
+
+        virtualinvoke $stack16.<java.util.HashSet: void clear()>();
+
+        deadline = 0L;
+
+        $stack17 = timeout cmp 0L;
+
+        $i5 = (int) $stack17;
+
+        if $i5 <= 0 goto label19;
+
+        delta#7 = timeout;
+
+     label08:
+        $stack50 = delta#7 cmp 0L;
+
+        $i6 = (int) $stack50;
+
+        if $i6 <= 0 goto label18;
+
+        $stack56 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>;
+
+        virtualinvoke $stack56.<java.nio.channels.Selector: int select(long)>(delta#7);
+
+        deadline = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+        $stack58 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>;
+
+        $stack59 = virtualinvoke $stack58.<java.nio.channels.Selector: java.util.Set selectedKeys()>();
+
+        d#22 = interfaceinvoke $stack59.<java.util.Set: java.util.Iterator iterator()>();
+
+     label09:
+        $stack60 = interfaceinvoke d#22.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack60 == false goto label16;
+
+        $stack67 = interfaceinvoke d#22.<java.util.Iterator: java.lang.Object next()>();
+
+        key = (java.nio.channels.SelectionKey) $stack67;
+
+        $stack68 = virtualinvoke key.<java.nio.channels.SelectionKey: boolean isConnectable()>();
+
+        if $stack68 == false goto label15;
+
+     label10:
+        $stack70 = virtualinvoke key.<java.nio.channels.SelectionKey: java.nio.channels.SelectableChannel channel()>();
+
+        $stack71 = (java.nio.channels.SocketChannel) $stack70;
+
+        virtualinvoke $stack71.<java.nio.channels.SocketChannel: boolean finishConnect()>();
+
+        $stack73 = virtualinvoke key.<java.nio.channels.SelectionKey: java.lang.Object attachment()>();
+
+        $stack74 = (org.apache.qpid.proton.reactor.Selectable) $stack73;
+
+        virtualinvoke this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: void update(org.apache.qpid.proton.reactor.Selectable)>($stack74);
+
+     label11:
+        goto label14;
+
+     label12:
+        $stack89 := @caughtexception;
+
+        $stack90 = virtualinvoke key.<java.nio.channels.SelectionKey: java.lang.Object attachment()>();
+
+        selectable_2 = (org.apache.qpid.proton.reactor.impl.SelectableImpl) $stack90;
+
+        $u0 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        specialinvoke $u0.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>()>();
+
+        $stack92 = staticinvoke <org.apache.qpid.proton.amqp.Symbol: org.apache.qpid.proton.amqp.Symbol getSymbol(java.lang.String)>("proton:io");
+
+        virtualinvoke $u0.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setCondition(org.apache.qpid.proton.amqp.Symbol)>($stack92);
+
+        $stack93 = virtualinvoke $stack89.<java.io.IOException: java.lang.String getMessage()>();
+
+        virtualinvoke $u0.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setDescription(java.lang.String)>($stack93);
+
+        transport = virtualinvoke selectable_2.<org.apache.qpid.proton.reactor.impl.SelectableImpl: org.apache.qpid.proton.engine.Transport getTransport()>();
+
+        if transport == null goto label13;
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($u0);
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void close_tail()>();
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void close_head()>();
+
+        $stack97 = interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: int pending()>();
+
+        $stack98 = staticinvoke <java.lang.Math: int max(int,int)>(0, $stack97);
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void pop(int)>($stack98);
+
+     label13:
+        $stack94 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet error>;
+
+        virtualinvoke $stack94.<java.util.HashSet: boolean add(java.lang.Object)>(selectable_2);
+
+     label14:
+        interfaceinvoke d#22.<java.util.Iterator: void remove()>();
+
+     label15:
+        goto label09;
+
+     label16:
+        $stack61 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>;
+
+        $stack62 = virtualinvoke $stack61.<java.nio.channels.Selector: java.util.Set selectedKeys()>();
+
+        $stack63 = interfaceinvoke $stack62.<java.util.Set: boolean isEmpty()>();
+
+        if $stack63 != 0 goto label17;
+
+        goto label18;
+
+     label17:
+        $stack64 = deadline - now;
+
+        delta#7 = delta#7 - $stack64;
+
+        goto label08;
+
+     label18:
+        goto label20;
+
+     label19:
+        $stack18 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>;
+
+        virtualinvoke $stack18.<java.nio.channels.Selector: int selectNow()>();
+
+        deadline = staticinvoke <java.lang.System: long currentTimeMillis()>();
+
+     label20:
+        $stack20 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet readable>;
+
+        virtualinvoke $stack20.<java.util.HashSet: void clear()>();
+
+        $stack21 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet writeable>;
+
+        virtualinvoke $stack21.<java.util.HashSet: void clear()>();
+
+        $stack22 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet expired>;
+
+        virtualinvoke $stack22.<java.util.HashSet: void clear()>();
+
+        $stack23 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>;
+
+        $stack24 = virtualinvoke $stack23.<java.nio.channels.Selector: java.util.Set selectedKeys()>();
+
+        $stack55 = interfaceinvoke $stack24.<java.util.Set: java.util.Iterator iterator()>();
+
+     label21:
+        $stack25 = interfaceinvoke $stack55.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label25;
+
+        $stack36 = interfaceinvoke $stack55.<java.util.Iterator: java.lang.Object next()>();
+
+        selectable_1#30 = (java.nio.channels.SelectionKey) $stack36;
+
+        $stack37 = virtualinvoke selectable_1#30.<java.nio.channels.SelectionKey: java.lang.Object attachment()>();
+
+        d#31 = (org.apache.qpid.proton.reactor.Selectable) $stack37;
+
+        $stack38 = virtualinvoke selectable_1#30.<java.nio.channels.SelectionKey: boolean isReadable()>();
+
+        if $stack38 == false goto label22;
+
+        $stack47 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet readable>;
+
+        virtualinvoke $stack47.<java.util.HashSet: boolean add(java.lang.Object)>(d#31);
+
+     label22:
+        $stack39 = virtualinvoke selectable_1#30.<java.nio.channels.SelectionKey: boolean isAcceptable()>();
+
+        if $stack39 == false goto label23;
+
+        $stack44 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet readable>;
+
+        virtualinvoke $stack44.<java.util.HashSet: boolean add(java.lang.Object)>(d#31);
+
+     label23:
+        $stack40 = virtualinvoke selectable_1#30.<java.nio.channels.SelectionKey: boolean isWritable()>();
+
+        if $stack40 == false goto label24;
+
+        $stack42 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet writeable>;
+
+        virtualinvoke $stack42.<java.util.HashSet: boolean add(java.lang.Object)>(d#31);
+
+     label24:
+        goto label21;
+
+     label25:
+        $stack26 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.nio.channels.Selector selector>;
+
+        $stack27 = virtualinvoke $stack26.<java.nio.channels.Selector: java.util.Set selectedKeys()>();
+
+        interfaceinvoke $stack27.<java.util.Set: void clear()>();
+
+        $stack28 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet selectables>;
+
+        delta = virtualinvoke $stack28.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label26:
+        $stack29 = interfaceinvoke delta.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack29 == false goto label28;
+
+        $stack30 = interfaceinvoke delta.<java.util.Iterator: java.lang.Object next()>();
+
+        selectable_1 = (org.apache.qpid.proton.reactor.Selectable) $stack30;
+
+        d = interfaceinvoke selectable_1.<org.apache.qpid.proton.reactor.Selectable: long getDeadline()>();
+
+        $stack31 = d cmp 0L;
+
+        $i7 = (int) $stack31;
+
+        if $i7 <= 0 goto label27;
+
+        $stack33 = deadline cmp d;
+
+        $i8 = (int) $stack33;
+
+        if $i8 < 0 goto label27;
+
+        $stack34 = this.<org.apache.qpid.proton.reactor.impl.SelectorImpl: java.util.HashSet expired>;
+
+        virtualinvoke $stack34.<java.util.HashSet: boolean add(java.lang.Object)>(selectable_1);
+
+     label27:
+        goto label26;
+
+     label28:
+        return;
+
+        catch java.io.IOException from label10 to label11 with label12;
+    }

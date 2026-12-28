@@ -1,0 +1,88 @@
+    private void applyDispositionByEntries(org.apache.qpid.proton.amqp.UnsignedInteger, long, org.apache.qpid.proton.amqp.transport.Disposition, java.util.Map)
+    {
+        long range, $stack12;
+        org.apache.qpid.proton.amqp.UnsignedInteger id, first;
+        byte $stack13;
+        java.util.Map unsettledDeliveries;
+        org.apache.qpid.proton.engine.impl.TransportSession this;
+        org.apache.qpid.proton.engine.impl.DeliveryImpl delivery;
+        int $i0;
+        org.apache.qpid.proton.amqp.transport.DeliveryState $stack16, $stack25;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack20;
+        boolean $stack10, $stack17;
+        org.apache.qpid.proton.engine.impl.SessionImpl $stack18;
+        java.util.Iterator idIterator;
+        org.apache.qpid.proton.amqp.transport.Disposition disposition;
+        java.util.Set deliveryIDs;
+        org.apache.qpid.proton.engine.Event$Type $stack19;
+        java.lang.Object $stack11, $stack15;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportSession;
+
+        first := @parameter0: org.apache.qpid.proton.amqp.UnsignedInteger;
+
+        range := @parameter1: long;
+
+        disposition := @parameter2: org.apache.qpid.proton.amqp.transport.Disposition;
+
+        unsettledDeliveries := @parameter3: java.util.Map;
+
+        deliveryIDs = interfaceinvoke unsettledDeliveries.<java.util.Map: java.util.Set keySet()>();
+
+        idIterator = interfaceinvoke deliveryIDs.<java.util.Set: java.util.Iterator iterator()>();
+
+     label1:
+        $stack10 = interfaceinvoke idIterator.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack10 == false goto label5;
+
+        $stack11 = interfaceinvoke idIterator.<java.util.Iterator: java.lang.Object next()>();
+
+        id = (org.apache.qpid.proton.amqp.UnsignedInteger) $stack11;
+
+        $stack12 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: long getSequenceRange(org.apache.qpid.proton.amqp.UnsignedInteger,org.apache.qpid.proton.amqp.UnsignedInteger)>(first, id);
+
+        $stack13 = $stack12 cmp range;
+
+        $i0 = (int) $stack13;
+
+        if $i0 > 0 goto label4;
+
+        $stack15 = interfaceinvoke unsettledDeliveries.<java.util.Map: java.lang.Object get(java.lang.Object)>(id);
+
+        delivery = (org.apache.qpid.proton.engine.impl.DeliveryImpl) $stack15;
+
+        $stack16 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.transport.DeliveryState getState()>();
+
+        if $stack16 == null goto label2;
+
+        $stack25 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.transport.DeliveryState getState()>();
+
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setRemoteDeliveryState(org.apache.qpid.proton.amqp.transport.DeliveryState)>($stack25);
+
+     label2:
+        $stack17 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: boolean getSettled()>();
+
+        if $stack17 == false goto label3;
+
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setRemoteSettled(boolean)>(1);
+
+        interfaceinvoke idIterator.<java.util.Iterator: void remove()>();
+
+     label3:
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void updateWork()>();
+
+        $stack18 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        $stack20 = virtualinvoke $stack18.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl getConnection()>();
+
+        $stack19 = <org.apache.qpid.proton.engine.Event$Type: org.apache.qpid.proton.engine.Event$Type DELIVERY>;
+
+        virtualinvoke $stack20.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EventImpl put(org.apache.qpid.proton.engine.Event$Type,java.lang.Object)>($stack19, delivery);
+
+     label4:
+        goto label1;
+
+     label5:
+        return;
+    }

@@ -1,0 +1,104 @@
+    public void run()
+    {
+        java.lang.Throwable $stack12;
+        java.io.DataInputStream $stack7;
+        java.net.Socket $stack4, $stack5;
+        boolean $stack8;
+        java.io.OutputStream $stack6, $stack10;
+        org.h2.server.pg.PgServerThread this;
+        java.io.EOFException $stack17;
+        java.lang.Exception $stack14;
+        org.h2.server.pg.PgServer $stack3, $stack9, $stack13, $stack15, $stack16, $stack18;
+        java.io.InputStream ins;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+     label1:
+        $stack3 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack3.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Connect");
+
+        $stack4 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        ins = virtualinvoke $stack4.<java.net.Socket: java.io.InputStream getInputStream()>();
+
+        $stack5 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        $stack6 = virtualinvoke $stack5.<java.net.Socket: java.io.OutputStream getOutputStream()>();
+
+        this.<org.h2.server.pg.PgServerThread: java.io.OutputStream out> = $stack6;
+
+        $stack7 = new java.io.DataInputStream;
+
+        specialinvoke $stack7.<java.io.DataInputStream: void <init>(java.io.InputStream)>(ins);
+
+        this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataInRaw> = $stack7;
+
+     label2:
+        $stack8 = this.<org.h2.server.pg.PgServerThread: boolean stop>;
+
+        if $stack8 != 0 goto label3;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void process()>();
+
+        $stack10 = this.<org.h2.server.pg.PgServerThread: java.io.OutputStream out>;
+
+        virtualinvoke $stack10.<java.io.OutputStream: void flush()>();
+
+        goto label2;
+
+     label3:
+        $stack9 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack9.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Disconnect");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void close()>();
+
+        goto label8;
+
+     label4:
+        $stack17 := @caughtexception;
+
+        $stack18 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack18.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Disconnect");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void close()>();
+
+        goto label8;
+
+     label5:
+        $stack14 := @caughtexception;
+
+        $stack15 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack15.<org.h2.server.pg.PgServer: void traceError(java.lang.Exception)>($stack14);
+
+     label6:
+        $stack16 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack16.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Disconnect");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void close()>();
+
+        goto label8;
+
+     label7:
+        $stack12 := @caughtexception;
+
+        $stack13 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack13.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Disconnect");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void close()>();
+
+        throw $stack12;
+
+     label8:
+        return;
+
+        catch java.io.EOFException from label1 to label3 with label4;
+        catch java.lang.Exception from label1 to label3 with label5;
+        catch java.lang.Throwable from label1 to label3 with label7;
+        catch java.lang.Throwable from label5 to label6 with label7;
+    }

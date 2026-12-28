@@ -1,0 +1,142 @@
+    public synchronized void unlock()
+    {
+        java.lang.Throwable $stack23, $stack26;
+        java.net.ServerSocket $stack12, $stack7;
+        org.h2.store.FileLock this;
+        java.lang.Thread $stack5, $stack8, $stack9, $stack22;
+        java.lang.String $stack6, $stack21;
+        boolean $stack4, $stack19;
+        org.h2.message.Trace $stack25, $stack28, $stack31;
+        java.util.Properties $stack17, $stack18;
+        java.lang.Exception $stack24, $stack27, $stack30;
+
+        this := @this: org.h2.store.FileLock;
+
+        $stack4 = this.<org.h2.store.FileLock: boolean locked>;
+
+        if $stack4 != 0 goto label01;
+
+        return;
+
+     label01:
+        this.<org.h2.store.FileLock: boolean locked> = 0;
+
+     label02:
+        $stack5 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        if $stack5 == null goto label03;
+
+        $stack22 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        virtualinvoke $stack22.<java.lang.Thread: void interrupt()>();
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack30 := @caughtexception;
+
+        $stack31 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack31.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack30, "unlock");
+
+     label05:
+        $stack6 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        if $stack6 == null goto label06;
+
+        $stack18 = virtualinvoke this.<org.h2.store.FileLock: java.util.Properties load()>();
+
+        $stack17 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        $stack19 = virtualinvoke $stack18.<java.util.Properties: boolean equals(java.lang.Object)>($stack17);
+
+        if $stack19 == false goto label06;
+
+        $stack21 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        staticinvoke <org.h2.store.fs.FileUtils: void delete(java.lang.String)>($stack21);
+
+     label06:
+        $stack7 = this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket>;
+
+        if $stack7 == null goto label07;
+
+        $stack12 = this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket>;
+
+        virtualinvoke $stack12.<java.net.ServerSocket: void close()>();
+
+     label07:
+        this.<org.h2.store.FileLock: java.lang.String fileName> = null;
+
+        this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket> = null;
+
+        goto label11;
+
+     label08:
+        $stack27 := @caughtexception;
+
+        $stack28 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack28.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack27, "unlock");
+
+     label09:
+        this.<org.h2.store.FileLock: java.lang.String fileName> = null;
+
+        this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket> = null;
+
+        goto label11;
+
+     label10:
+        $stack26 := @caughtexception;
+
+        this.<org.h2.store.FileLock: java.lang.String fileName> = null;
+
+        this.<org.h2.store.FileLock: java.net.ServerSocket serverSocket> = null;
+
+        throw $stack26;
+
+     label11:
+        $stack8 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        if $stack8 == null goto label12;
+
+        $stack9 = this.<org.h2.store.FileLock: java.lang.Thread watchdog>;
+
+        virtualinvoke $stack9.<java.lang.Thread: void join()>();
+
+     label12:
+        this.<org.h2.store.FileLock: java.lang.Thread watchdog> = null;
+
+        goto label16;
+
+     label13:
+        $stack24 := @caughtexception;
+
+        $stack25 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack25.<org.h2.message.Trace: void debug(java.lang.Throwable,java.lang.String)>($stack24, "unlock");
+
+     label14:
+        this.<org.h2.store.FileLock: java.lang.Thread watchdog> = null;
+
+        goto label16;
+
+     label15:
+        $stack23 := @caughtexception;
+
+        this.<org.h2.store.FileLock: java.lang.Thread watchdog> = null;
+
+        throw $stack23;
+
+     label16:
+        return;
+
+        catch java.lang.Exception from label02 to label03 with label04;
+        catch java.lang.Exception from label05 to label07 with label08;
+        catch java.lang.Throwable from label05 to label07 with label10;
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.lang.Exception from label11 to label12 with label13;
+        catch java.lang.Throwable from label11 to label12 with label15;
+        catch java.lang.Throwable from label13 to label14 with label15;
+    }

@@ -1,0 +1,69 @@
+    protected final void writeChunk(org.h2.mvstore.SFChunk, org.h2.mvstore.WriteBuffer)
+    {
+        long $stack7, filePos, $stack10, $stack11, $stack12;
+        org.h2.mvstore.WriteBuffer buffer;
+        java.nio.ByteBuffer $stack8;
+        byte $stack13;
+        int $stack9, $i0;
+        boolean storeAtEndOfFile, $stack19, $stack15, $stack15#1_2;
+        org.h2.mvstore.SFChunk chunk;
+        org.h2.mvstore.RandomAccessStore this;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        chunk := @parameter0: org.h2.mvstore.SFChunk;
+
+        buffer := @parameter1: org.h2.mvstore.WriteBuffer;
+
+        $stack7 = chunk.<org.h2.mvstore.SFChunk: long block>;
+
+        filePos = $stack7 * 4096L;
+
+        $stack8 = virtualinvoke buffer.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer getBuffer()>();
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void writeFully(org.h2.mvstore.Chunk,long,java.nio.ByteBuffer)>(chunk, filePos, $stack8);
+
+        $stack9 = virtualinvoke buffer.<org.h2.mvstore.WriteBuffer: int limit()>();
+
+        $stack10 = (long) $stack9;
+
+        $stack12 = filePos + $stack10;
+
+        $stack11 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long size()>();
+
+        $stack13 = $stack12 cmp $stack11;
+
+        $i0 = (int) $stack13;
+
+        if $i0 < 0 goto label1;
+
+        $stack15#1_2 = 1;
+
+        $stack15 = 1;
+
+        goto label2;
+
+     label1:
+        $stack15#1_2 = 0;
+
+        $stack15 = 0;
+
+     label2:
+        storeAtEndOfFile = $stack15;
+
+        $stack19 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean shouldWriteStoreHeader(org.h2.mvstore.SFChunk,boolean)>(chunk, $stack15#1_2);
+
+        this.<org.h2.mvstore.RandomAccessStore: org.h2.mvstore.Chunk lastChunk> = chunk;
+
+        if $stack19 == false goto label3;
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void writeStoreHeader()>();
+
+     label3:
+        if storeAtEndOfFile != 0 goto label4;
+
+        virtualinvoke this.<org.h2.mvstore.RandomAccessStore: void shrinkStoreIfPossible(int)>(1);
+
+     label4:
+        return;
+    }

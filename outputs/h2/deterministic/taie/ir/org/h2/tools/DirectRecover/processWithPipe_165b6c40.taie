@@ -1,0 +1,240 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[3@L283] list = invokestatic org.h2.store.FileLister.getDatabaseFiles(dir, db, %ci1)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[4@L284] %v23 = invokevirtual list.isEmpty()
+if (%v23 == %ci0) goto 8
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[6@L285] invokevirtual this.printNoDatabaseFilesFound(dir, db)
+return
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[8@L289] %v25 = invokevirtual list.size()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[9@L289] %v26 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["Found  database files to process"](%v25)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[10@L289] invokevirtual this.debug(%v26)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[11@L290] executor = invokestatic java.util.concurrent.Executors.newFixedThreadPool(%ci2)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[12@L293] %v29 = invokevirtual list.iterator()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[13@L293] %v30 = invokeinterface %v29.hasNext()
+if (%v30 == %ci0) goto 160
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[15@L293] %v31 = invokeinterface %v29.next()
+fileName = (java.lang.String) %v31
+%c33 = ".mv.db"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[18@L294] %v34 = invokevirtual fileName.endsWith(%c33)
+if (%v34 == %ci0) goto 159
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[20@L295] %v35 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Processing file: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[21@L295] invokevirtual this.debug(%v35)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[22@L297] %v37 = invokevirtual fileName.length()
+%c36 = ".mv.db"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[24@L297] %v38 = invokevirtual %c36.length()
+%v39 = %v37 - %v38
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[26@L296] f = invokevirtual fileName.substring(%ci0, %v39)
+progressBar = null
+%v41 = this.<org.h2.tools.DirectRecover: boolean showProgress>
+if (%v41 == %ci0) goto 38
+%v42 = new java.io.File
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[31@L301] invokespecial %v42.<init>(fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[32@L301] dbName = invokevirtual %v42.getName()
+%v44 = new org.h2.tools.DirectRecover$ProgressBar
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[34@L302] %v46 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Processing "](dbName)
+%c45 = 50
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[36@L302] invokespecial %v44.<init>(%v46, %c45)
+progressBar = %v44
+pipeWriter = null
+pipeReader = null
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[40@L309] %v47 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Creating pipes for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[41@L309] invokevirtual this.debug(%v47)
+%v48 = new java.io.PipedWriter
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[43@L311] invokespecial %v48.<init>()
+pipeWriter = %v48
+%v49 = new java.io.PipedReader
+%c50 = 262144
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[47@L312] invokespecial %v49.<init>(pipeWriter, %c50)
+pipeReader = %v49
+finalPipeWriter = pipeWriter
+finalPipeReader = pipeReader
+finalProgressBar = progressBar
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[52@L318] %v54 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Starting dump task for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[53@L318] invokevirtual this.debug(%v54)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[54@L320] %v55 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "run" <MethodType: java.lang.Runnable (org.h2.tools.DirectRecover,java.lang.String,java.io.PipedWriter)>[MethodType: void (),MethodHandle[REF_invokeSpecial]: <org.h2.tools.DirectRecover: void lambda$processWithPipe$0(java.lang.String,java.io.PipedWriter)>,MethodType: void ()](this, fileName, finalPipeWriter)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[55@L320] dumpTask = invokestatic java.util.concurrent.CompletableFuture.runAsync(%v55, executor)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[56@L335] %v57 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Starting SQL task for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[57@L335] invokevirtual this.debug(%v57)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[58@L337] %v58 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "run" <MethodType: java.lang.Runnable (org.h2.tools.DirectRecover,java.lang.String,java.lang.String,java.io.PipedReader,org.h2.tools.DirectRecover$ProgressBar)>[MethodType: void (),MethodHandle[REF_invokeSpecial]: <org.h2.tools.DirectRecover: void lambda$processWithPipe$1(java.lang.String,java.lang.String,java.io.PipedReader,org.h2.tools.DirectRecover$ProgressBar)>,MethodType: void ()](this, fileName, f, finalPipeReader, finalProgressBar)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[59@L337] sqlTask = invokestatic java.util.concurrent.CompletableFuture.runAsync(%v58, executor)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[60@L353] %v60 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Waiting for both tasks to complete for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[61@L353] invokevirtual this.debug(%v60)
+%v61 = newarray java.util.concurrent.CompletableFuture[%ci2]
+%v61[%ci0] = dumpTask
+%v61[%ci1] = sqlTask
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[65@L356] %v62 = invokestatic java.util.concurrent.CompletableFuture.allOf(%v61)
+%c64 = 1L
+%v63 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit DAYS>
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[68@L357] invokevirtual %v62.get(%c64, %v63)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[69@L358] %v65 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Both tasks completed successfully for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[70@L358] invokevirtual this.debug(%v65)
+if (progressBar == $null) goto 73
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[72@L360] invokevirtual progressBar.finish()
+goto 83
+catch %v67
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[75@L363] %v68 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["TIMEOUT: Processing timed out 1 day for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[76@L363] invokevirtual this.debug(%v68)
+%c69 = "Processing timed out after 1 day"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[78@L364] invokevirtual this.trace(%c69)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[79@L365] invokevirtual dumpTask.cancel(%ci1)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[80@L366] invokevirtual sqlTask.cancel(%ci1)
+if (progressBar == $null) goto 83
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[82@L368] invokevirtual progressBar.finish()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[83@L376] %v70 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Cleaning up pipes for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[84@L376] invokevirtual this.debug(%v70)
+if (pipeWriter == $null) goto 94
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[86@L380] invokevirtual pipeWriter.close()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[87@L381] %v71 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["PipeWriter closed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[88@L381] invokevirtual this.debug(%v71)
+goto 94
+catch e
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[91@L383] %v73 = invokevirtual e.getMessage()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[92@L383] %v74 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error closing PipeWriter: "](%v73)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[93@L383] invokevirtual this.debug(%v74)
+if (pipeReader == $null) goto 103
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[95@L388] invokevirtual pipeReader.close()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[96@L389] %v75 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["PipeReader closed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[97@L389] invokevirtual this.debug(%v75)
+goto 103
+catch e#1
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[100@L391] %v77 = invokevirtual e#1.getMessage()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[101@L391] %v78 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error closing PipeReader: "](%v77)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[102@L391] invokevirtual this.debug(%v78)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[103@L394] %v79 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Pipe cleanup completed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[104@L394] invokevirtual this.debug(%v79)
+goto 159
+catch e#2
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[107@L373] %v81 = invokevirtual e#2.getMessage()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[108@L373] %v82 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>["ERROR: Exception processing : "](fileName, %v81)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[109@L373] invokevirtual this.debug(%v82)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[110@L374] %v83 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error processing "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[111@L374] invokevirtual this.traceError(%v83, e#2)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[112@L376] %v84 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Cleaning up pipes for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[113@L376] invokevirtual this.debug(%v84)
+if (pipeWriter == $null) goto 123
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[115@L380] invokevirtual pipeWriter.close()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[116@L381] %v85 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["PipeWriter closed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[117@L381] invokevirtual this.debug(%v85)
+goto 123
+catch e#3
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[120@L383] %v87 = invokevirtual e#3.getMessage()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[121@L383] %v88 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error closing PipeWriter: "](%v87)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[122@L383] invokevirtual this.debug(%v88)
+if (pipeReader == $null) goto 132
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[124@L388] invokevirtual pipeReader.close()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[125@L389] %v89 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["PipeReader closed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[126@L389] invokevirtual this.debug(%v89)
+goto 132
+catch e#4
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[129@L391] %v91 = invokevirtual e#4.getMessage()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[130@L391] %v92 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error closing PipeReader: "](%v91)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[131@L391] invokevirtual this.debug(%v92)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[132@L394] %v93 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Pipe cleanup completed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[133@L394] invokevirtual this.debug(%v93)
+goto 159
+catch %v94
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[136@L376] %v95 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Cleaning up pipes for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[137@L376] invokevirtual this.debug(%v95)
+if (pipeWriter == $null) goto 147
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[139@L380] invokevirtual pipeWriter.close()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[140@L381] %v96 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["PipeWriter closed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[141@L381] invokevirtual this.debug(%v96)
+goto 147
+catch e#5
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[144@L383] %v98 = invokevirtual e#5.getMessage()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[145@L383] %v99 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error closing PipeWriter: "](%v98)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[146@L383] invokevirtual this.debug(%v99)
+if (pipeReader == $null) goto 156
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[148@L388] invokevirtual pipeReader.close()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[149@L389] %v100 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["PipeReader closed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[150@L389] invokevirtual this.debug(%v100)
+goto 156
+catch e#6
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[153@L391] %v102 = invokevirtual e#6.getMessage()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[154@L391] %v103 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Error closing PipeReader: "](%v102)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[155@L391] invokevirtual this.debug(%v103)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[156@L394] %v104 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Pipe cleanup completed for: "](fileName)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[157@L394] invokevirtual this.debug(%v104)
+throw %v94
+goto 13
+%c105 = "Shutting down executor"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[161@L399] invokevirtual this.debug(%c105)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[162@L401] invokeinterface executor.shutdown()
+%c106 = "Waiting for executor termination (30 seconds)"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[164@L403] invokevirtual this.debug(%c106)
+%c108 = 30L
+%v107 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[167@L404] %v109 = invokeinterface executor.awaitTermination(%c108, %v107)
+if (%v109 != %ci0) goto 187
+%c110 = "Executor did not terminate gracefully, forcing shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[170@L405] invokevirtual this.debug(%c110)
+%c111 = "Executor did not terminate gracefully, forcing shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[172@L406] invokevirtual this.trace(%c111)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[173@L407] invokeinterface executor.shutdownNow()
+%c113 = 10L
+%v112 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[176@L408] %v114 = invokeinterface executor.awaitTermination(%c113, %v112)
+if (%v114 != %ci0) goto 184
+%c115 = "Executor did not terminate after force shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[179@L409] invokevirtual this.debug(%c115)
+%v117 = <java.lang.System: java.io.PrintStream err>
+%c116 = "Executor did not terminate"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[182@L410] invokevirtual %v117.println(%c116)
+goto 189
+%c118 = "Executor terminated after force shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[185@L412] invokevirtual this.debug(%c118)
+goto 189
+%c119 = "Executor terminated gracefully"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[188@L415] invokevirtual this.debug(%c119)
+goto 196
+catch %v120
+%c121 = "Interrupted while waiting for executor termination"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[192@L418] invokevirtual this.debug(%c121)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[193@L419] invokeinterface executor.shutdownNow()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[194@L420] %v122 = invokestatic java.lang.Thread.currentThread()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[195@L420] invokevirtual %v122.interrupt()
+%c123 = "Executor shutdown completed"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[197@L422] invokevirtual this.debug(%c123)
+goto 239
+catch %v124
+%c125 = "Shutting down executor"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[201@L399] invokevirtual this.debug(%c125)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[202@L401] invokeinterface executor.shutdown()
+%c126 = "Waiting for executor termination (30 seconds)"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[204@L403] invokevirtual this.debug(%c126)
+%c128 = 30L
+%v127 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[207@L404] %v129 = invokeinterface executor.awaitTermination(%c128, %v127)
+if (%v129 != %ci0) goto 227
+%c130 = "Executor did not terminate gracefully, forcing shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[210@L405] invokevirtual this.debug(%c130)
+%c131 = "Executor did not terminate gracefully, forcing shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[212@L406] invokevirtual this.trace(%c131)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[213@L407] invokeinterface executor.shutdownNow()
+%c133 = 10L
+%v132 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[216@L408] %v134 = invokeinterface executor.awaitTermination(%c133, %v132)
+if (%v134 != %ci0) goto 224
+%c135 = "Executor did not terminate after force shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[219@L409] invokevirtual this.debug(%c135)
+%v137 = <java.lang.System: java.io.PrintStream err>
+%c136 = "Executor did not terminate"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[222@L410] invokevirtual %v137.println(%c136)
+goto 229
+%c138 = "Executor terminated after force shutdown"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[225@L412] invokevirtual this.debug(%c138)
+goto 229
+%c139 = "Executor terminated gracefully"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[228@L415] invokevirtual this.debug(%c139)
+goto 236
+catch %v140
+%c141 = "Interrupted while waiting for executor termination"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[232@L418] invokevirtual this.debug(%c141)
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[233@L419] invokeinterface executor.shutdownNow()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[234@L420] %v142 = invokestatic java.lang.Thread.currentThread()
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[235@L420] invokevirtual %v142.interrupt()
+%c143 = "Executor shutdown completed"
+<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>[237@L422] invokevirtual this.debug(%c143)
+throw %v124
+return

@@ -1,0 +1,139 @@
+    private static org.h2.table.IndexColumn[] prepareColumns(org.h2.engine.Database, org.h2.table.IndexColumn[], org.h2.index.IndexType)
+    {
+        org.h2.message.DbException $stack33;
+        org.h2.table.Column $stack18, $stack26, column;
+        org.h2.index.IndexType indexType;
+        org.h2.engine.Database database;
+        int sortTypeNew, $stack20, $stack21, l, defaultNullOrdering, i#11, column#15;
+        java.lang.String $stack17, $stack32;
+        boolean $stack10, $stack11, $stack29;
+        org.h2.mode.DefaultNullOrdering defaultNullOrdering#13;
+        org.h2.table.IndexColumn[] cols, i;
+        org.h2.table.IndexColumn $stack16, $stack19, c;
+        java.lang.Object $stack13;
+
+        database := @parameter0: org.h2.engine.Database;
+
+        cols := @parameter1: org.h2.table.IndexColumn[];
+
+        indexType := @parameter2: org.h2.index.IndexType;
+
+        $stack10 = virtualinvoke indexType.<org.h2.index.IndexType: boolean isPrimaryKey()>();
+
+        if $stack10 == false goto label06;
+
+        i = cols;
+
+        l = lengthof cols;
+
+        defaultNullOrdering = 0;
+
+     label01:
+        if defaultNullOrdering >= l goto label03;
+
+        c = i[defaultNullOrdering];
+
+        column = c.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack29 = virtualinvoke column.<org.h2.table.Column: boolean isNullable()>();
+
+        if $stack29 == false goto label02;
+
+        $stack32 = virtualinvoke column.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack33 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90023, $stack32);
+
+        throw $stack33;
+
+     label02:
+        defaultNullOrdering = defaultNullOrdering + 1;
+
+        goto label01;
+
+     label03:
+        i = cols;
+
+        l = lengthof cols;
+
+        defaultNullOrdering = 0;
+
+     label04:
+        if defaultNullOrdering >= l goto label05;
+
+        c = i[defaultNullOrdering];
+
+        $stack26 = c.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        virtualinvoke $stack26.<org.h2.table.Column: void setPrimaryKey(boolean)>(1);
+
+        defaultNullOrdering = defaultNullOrdering + 1;
+
+        goto label04;
+
+     label05:
+        goto label11;
+
+     label06:
+        $stack11 = virtualinvoke indexType.<org.h2.index.IndexType: boolean isSpatial()>();
+
+        if $stack11 != 0 goto label11;
+
+        i#11 = 0;
+
+        l = lengthof cols;
+
+     label07:
+        if i#11 >= l goto label08;
+
+        $stack19 = cols[i#11];
+
+        $stack20 = $stack19.<org.h2.table.IndexColumn: int sortType>;
+
+        $stack21 = $stack20 & 6;
+
+        if $stack21 == false goto label08;
+
+        i#11 = i#11 + 1;
+
+        goto label07;
+
+     label08:
+        if i#11 == l goto label11;
+
+        $stack13 = virtualinvoke cols.<java.lang.Object: java.lang.Object clone()>();
+
+        cols = (org.h2.table.IndexColumn[]) $stack13;
+
+        defaultNullOrdering#13 = virtualinvoke database.<org.h2.engine.Database: org.h2.mode.DefaultNullOrdering getDefaultNullOrdering()>();
+
+     label09:
+        if i#11 >= l goto label11;
+
+        c = cols[i#11];
+
+        column#15 = c.<org.h2.table.IndexColumn: int sortType>;
+
+        sortTypeNew = virtualinvoke defaultNullOrdering#13.<org.h2.mode.DefaultNullOrdering: int addExplicitNullOrdering(int)>(column#15);
+
+        if sortTypeNew == column#15 goto label10;
+
+        $stack16 = new org.h2.table.IndexColumn;
+
+        $stack17 = c.<org.h2.table.IndexColumn: java.lang.String columnName>;
+
+        specialinvoke $stack16.<org.h2.table.IndexColumn: void <init>(java.lang.String,int)>($stack17, sortTypeNew);
+
+        $stack18 = c.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack16.<org.h2.table.IndexColumn: org.h2.table.Column column> = $stack18;
+
+        cols[i#11] = $stack16;
+
+     label10:
+        i#11 = i#11 + 1;
+
+        goto label09;
+
+     label11:
+        return cols;
+    }

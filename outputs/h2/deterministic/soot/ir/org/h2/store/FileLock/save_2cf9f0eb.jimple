@@ -1,0 +1,95 @@
+    public java.util.Properties save()
+    {
+        java.lang.Throwable $stack23, $stack24;
+        long $stack7;
+        org.h2.message.DbException $stack22;
+        org.h2.store.FileLock this;
+        java.lang.String $stack4, $stack6, $stack13, $stack14, $stack20, $stack21;
+        boolean $stack9;
+        java.io.OutputStream out;
+        org.h2.message.Trace $stack8, $stack12;
+        java.util.Properties $stack5, $stack10, $stack11;
+        java.io.IOException $stack19;
+
+        this := @this: org.h2.store.FileLock;
+
+     label01:
+        $stack4 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        out = staticinvoke <org.h2.store.fs.FileUtils: java.io.OutputStream newOutputStream(java.lang.String,boolean)>($stack4, 0);
+
+     label02:
+        $stack5 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        virtualinvoke $stack5.<java.util.Properties: void store(java.io.OutputStream,java.lang.String)>(out, "FileLock");
+
+     label03:
+        if out == null goto label09;
+
+        virtualinvoke out.<java.io.OutputStream: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack24 := @caughtexception;
+
+        if out == null goto label08;
+
+     label05:
+        virtualinvoke out.<java.io.OutputStream: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack23 := @caughtexception;
+
+        virtualinvoke $stack24.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack23);
+
+     label08:
+        throw $stack24;
+
+     label09:
+        $stack6 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack7 = staticinvoke <org.h2.store.FileLock: long aggressiveLastModified(java.lang.String)>($stack6);
+
+        this.<org.h2.store.FileLock: long lastWrite> = $stack7;
+
+        $stack8 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.message.Trace: boolean isDebugEnabled()>();
+
+        if $stack9 == false goto label10;
+
+        $stack12 = this.<org.h2.store.FileLock: org.h2.message.Trace trace>;
+
+        $stack11 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+        $stack13 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack11);
+
+        $stack14 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack13) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("save \u0001");
+
+        virtualinvoke $stack12.<org.h2.message.Trace: void debug(java.lang.String)>($stack14);
+
+     label10:
+        $stack10 = this.<org.h2.store.FileLock: java.util.Properties properties>;
+
+     label11:
+        return $stack10;
+
+     label12:
+        $stack19 := @caughtexception;
+
+        $stack20 = this.<org.h2.store.FileLock: java.lang.String fileName>;
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack20) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Could not save properties \u0001");
+
+        $stack22 = staticinvoke <org.h2.store.FileLock: org.h2.message.DbException getExceptionFatal(java.lang.String,java.lang.Throwable)>($stack21, $stack19);
+
+        throw $stack22;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.io.IOException from label01 to label11 with label12;
+    }

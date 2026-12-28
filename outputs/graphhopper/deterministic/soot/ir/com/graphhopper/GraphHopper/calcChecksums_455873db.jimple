@@ -1,0 +1,246 @@
+    private void calcChecksums()
+    {
+        java.lang.Integer $stack15;
+        java.util.Map $stack12, $stack16, $stack18, $stack20, $stack27, $stack56;
+        com.graphhopper.GraphHopper this;
+        java.util.stream.Stream $stack23, $stack24;
+        com.graphhopper.routing.util.AllEdgesIterator edge;
+        java.lang.Double $stack38, $stack44;
+        double[] checksums_fwd, checksums_bwd;
+        com.graphhopper.config.Profile profile;
+        java.lang.String $stack32, $stack33, $stack36, $stack39, $stack42, $stack45, $stack49, $stack50, $stack53, $stack54;
+        com.graphhopper.storage.StorableProperties $stack35, $stack41;
+        boolean $stack11, $stack26, $stack29, $stack61, $stack65;
+        java.util.Collection $stack21, $stack28;
+        java.util.List weightings;
+        com.graphhopper.storage.BaseGraph $stack25;
+        java.util.function.Function $stack22;
+        com.graphhopper.util.StopWatch sw, $stack31;
+        int $stack14, $stack17, $stack19, $stack57, $stack62, $stack66, i;
+        double $stack37, $stack43, $stack48, $stack52, $stack67, $stack68, $stack69, $stack70, $stack74, $stack75, $stack85, $stack86, $stack91, weightFwd, $stack84, weightBwd, $stack73;
+        org.slf4j.Logger $stack13, $stack30, $stack47, $stack51;
+        java.util.Iterator weightFwd#9;
+        com.graphhopper.routing.weighting.Weighting $stack60, $stack64;
+        java.lang.Object $stack34, $stack59, $stack63;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        $stack11 = this.<com.graphhopper.GraphHopper: boolean calcChecksums>;
+
+        if $stack11 != 0 goto label01;
+
+        return;
+
+     label01:
+        $stack13 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack12 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack14 = interfaceinvoke $stack12.<java.util.Map: int size()>();
+
+        $stack15 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack14);
+
+        interfaceinvoke $stack13.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object)>("Calculating checksums for {} profiles", $stack15);
+
+        sw = staticinvoke <com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch started()>();
+
+        $stack16 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack17 = interfaceinvoke $stack16.<java.util.Map: int size()>();
+
+        checksums_fwd = newarray (double)[$stack17];
+
+        $stack18 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack19 = interfaceinvoke $stack18.<java.util.Map: int size()>();
+
+        checksums_bwd = newarray (double)[$stack19];
+
+        $stack20 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack21 = interfaceinvoke $stack20.<java.util.Map: java.util.Collection values()>();
+
+        $stack23 = interfaceinvoke $stack21.<java.util.Collection: java.util.stream.Stream stream()>();
+
+        $stack22 = staticinvoke <com.graphhopper.GraphHopper$lambda_calcChecksums_24__105: java.util.function.Function bootstrap$(com.graphhopper.GraphHopper)>(this);
+
+        $stack24 = interfaceinvoke $stack23.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack22);
+
+        weightings = interfaceinvoke $stack24.<java.util.stream.Stream: java.util.List toList()>();
+
+        $stack25 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        edge = virtualinvoke $stack25.<com.graphhopper.storage.BaseGraph: com.graphhopper.routing.util.AllEdgesIterator getAllEdges()>();
+
+     label02:
+        $stack26 = interfaceinvoke edge.<com.graphhopper.routing.util.AllEdgesIterator: boolean next()>();
+
+        if $stack26 == false goto label11;
+
+        i = 0;
+
+     label03:
+        $stack56 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack57 = interfaceinvoke $stack56.<java.util.Map: int size()>();
+
+        if i >= $stack57 goto label10;
+
+        $stack59 = interfaceinvoke weightings.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack60 = (com.graphhopper.routing.weighting.Weighting) $stack59;
+
+        weightFwd = interfaceinvoke $stack60.<com.graphhopper.routing.weighting.Weighting: double calcEdgeWeight(com.graphhopper.util.EdgeIteratorState,boolean)>(edge, 0);
+
+        $stack61 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(weightFwd);
+
+        if $stack61 == false goto label04;
+
+        weightFwd = -1.0;
+
+     label04:
+        $stack85 = weightFwd;
+
+        $stack62 = i % 2;
+
+        if $stack62 != 0 goto label05;
+
+        $stack84 = -1.0;
+
+        goto label06;
+
+     label05:
+        $stack84 = 1.0;
+
+     label06:
+        $stack86 = $stack85 * $stack84;
+
+        $stack63 = interfaceinvoke weightings.<java.util.List: java.lang.Object get(int)>(i);
+
+        $stack64 = (com.graphhopper.routing.weighting.Weighting) $stack63;
+
+        $stack91 = interfaceinvoke $stack64.<com.graphhopper.routing.weighting.Weighting: double calcEdgeWeight(com.graphhopper.util.EdgeIteratorState,boolean)>(edge, 1);
+
+        weightBwd = $stack91;
+
+        $stack65 = staticinvoke <java.lang.Double: boolean isInfinite(double)>($stack91);
+
+        if $stack65 == false goto label07;
+
+        weightBwd = -1.0;
+
+     label07:
+        $stack74 = weightBwd;
+
+        $stack66 = i % 2;
+
+        if $stack66 != 0 goto label08;
+
+        $stack73 = -1.0;
+
+        goto label09;
+
+     label08:
+        $stack73 = 1.0;
+
+     label09:
+        $stack75 = $stack74 * $stack73;
+
+        $stack67 = checksums_fwd[i];
+
+        $stack68 = $stack67 + $stack86;
+
+        checksums_fwd[i] = $stack68;
+
+        $stack69 = checksums_bwd[i];
+
+        $stack70 = $stack69 + $stack75;
+
+        checksums_bwd[i] = $stack70;
+
+        i = i + 1;
+
+        goto label03;
+
+     label10:
+        goto label02;
+
+     label11:
+        i = 0;
+
+        $stack27 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack28 = interfaceinvoke $stack27.<java.util.Map: java.util.Collection values()>();
+
+        weightFwd#9 = interfaceinvoke $stack28.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label12:
+        $stack29 = interfaceinvoke weightFwd#9.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack29 == false goto label13;
+
+        $stack34 = interfaceinvoke weightFwd#9.<java.util.Iterator: java.lang.Object next()>();
+
+        profile = (com.graphhopper.config.Profile) $stack34;
+
+        $stack35 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties>;
+
+        $stack36 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack39 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack36) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("checksum.fwd.\u0001");
+
+        $stack37 = checksums_fwd[i];
+
+        $stack38 = staticinvoke <java.lang.Double: java.lang.Double valueOf(double)>($stack37);
+
+        virtualinvoke $stack35.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.StorableProperties put(java.lang.String,java.lang.Object)>($stack39, $stack38);
+
+        $stack41 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties>;
+
+        $stack42 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack45 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack42) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("checksum.bwd.\u0001");
+
+        $stack43 = checksums_bwd[i];
+
+        $stack44 = staticinvoke <java.lang.Double: java.lang.Double valueOf(double)>($stack43);
+
+        virtualinvoke $stack41.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.StorableProperties put(java.lang.String,java.lang.Object)>($stack45, $stack44);
+
+        $stack47 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack49 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack48 = checksums_fwd[i];
+
+        $stack50 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double)>($stack49, $stack48) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("checksum.fwd.\u0001: \u0001");
+
+        interfaceinvoke $stack47.<org.slf4j.Logger: void info(java.lang.String)>($stack50);
+
+        $stack51 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack53 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack52 = checksums_bwd[i];
+
+        $stack54 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double)>($stack53, $stack52) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("checksum.bwd.\u0001: \u0001");
+
+        interfaceinvoke $stack51.<org.slf4j.Logger: void info(java.lang.String)>($stack54);
+
+        i = i + 1;
+
+        goto label12;
+
+     label13:
+        $stack30 = <com.graphhopper.GraphHopper: org.slf4j.Logger logger>;
+
+        $stack31 = virtualinvoke sw.<com.graphhopper.util.StopWatch: com.graphhopper.util.StopWatch stop()>();
+
+        $stack32 = virtualinvoke $stack31.<com.graphhopper.util.StopWatch: java.lang.String getTimeString()>();
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack32) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Calculating checksums took: \u0001");
+
+        interfaceinvoke $stack30.<org.slf4j.Logger: void info(java.lang.String)>($stack33);
+
+        return;
+    }

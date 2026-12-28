@@ -1,0 +1,130 @@
+    private void splitSegmentAtSplitNodes(java.util.List, com.graphhopper.reader.ReaderWay)
+    {
+        com.graphhopper.reader.ReaderWay way;
+        long $stack14, $stack21;
+        java.util.ArrayList $stack9, $stack31, $stack34, segment;
+        int $stack10, $stack11, $stack25, $stack26, i;
+        java.lang.Boolean $stack28;
+        com.graphhopper.reader.osm.SegmentNode node, barrierFrom, barrierTo;
+        com.graphhopper.reader.osm.OSMNodeData $stack15, $stack22, $stack24;
+        boolean $stack16, $stack27;
+        java.util.List parentSegment;
+        com.graphhopper.reader.osm.WaySegmentParser $stack13, $stack20, $stack23;
+        java.lang.Object $stack12;
+        com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler this;
+
+        this := @this: com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler;
+
+        parentSegment := @parameter0: java.util.List;
+
+        way := @parameter1: com.graphhopper.reader.ReaderWay;
+
+        $stack9 = new java.util.ArrayList;
+
+        specialinvoke $stack9.<java.util.ArrayList: void <init>()>();
+
+        segment = $stack9;
+
+        i = 0;
+
+     label1:
+        $stack10 = interfaceinvoke parentSegment.<java.util.List: int size()>();
+
+        if i >= $stack10 goto label6;
+
+        $stack12 = interfaceinvoke parentSegment.<java.util.List: java.lang.Object get(int)>(i);
+
+        node = (com.graphhopper.reader.osm.SegmentNode) $stack12;
+
+        $stack13 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler: com.graphhopper.reader.osm.WaySegmentParser this$0>;
+
+        $stack15 = $stack13.<com.graphhopper.reader.osm.WaySegmentParser: com.graphhopper.reader.osm.OSMNodeData nodeData>;
+
+        $stack14 = node.<com.graphhopper.reader.osm.SegmentNode: long osmNodeId>;
+
+        $stack16 = virtualinvoke $stack15.<com.graphhopper.reader.osm.OSMNodeData: boolean isSplitNode(long)>($stack14);
+
+        if $stack16 == false goto label4;
+
+        $stack20 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler: com.graphhopper.reader.osm.WaySegmentParser this$0>;
+
+        $stack22 = $stack20.<com.graphhopper.reader.osm.WaySegmentParser: com.graphhopper.reader.osm.OSMNodeData nodeData>;
+
+        $stack21 = node.<com.graphhopper.reader.osm.SegmentNode: long osmNodeId>;
+
+        virtualinvoke $stack22.<com.graphhopper.reader.osm.OSMNodeData: void unsetSplitNode(long)>($stack21);
+
+        barrierFrom = node;
+
+        $stack23 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler: com.graphhopper.reader.osm.WaySegmentParser this$0>;
+
+        $stack24 = $stack23.<com.graphhopper.reader.osm.WaySegmentParser: com.graphhopper.reader.osm.OSMNodeData nodeData>;
+
+        barrierTo = virtualinvoke $stack24.<com.graphhopper.reader.osm.OSMNodeData: com.graphhopper.reader.osm.SegmentNode addCopyOfNode(com.graphhopper.reader.osm.SegmentNode)>(node);
+
+        $stack25 = interfaceinvoke parentSegment.<java.util.List: int size()>();
+
+        $stack26 = $stack25 - 1;
+
+        if i != $stack26 goto label2;
+
+        barrierFrom = barrierTo;
+
+        barrierTo = node;
+
+     label2:
+        $stack27 = interfaceinvoke segment.<java.util.List: boolean isEmpty()>();
+
+        if $stack27 != 0 goto label3;
+
+        interfaceinvoke segment.<java.util.List: boolean add(java.lang.Object)>(barrierFrom);
+
+        virtualinvoke this.<com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler: void handleSegment(java.util.List,com.graphhopper.reader.ReaderWay)>(segment, way);
+
+        $stack34 = new java.util.ArrayList;
+
+        specialinvoke $stack34.<java.util.ArrayList: void <init>()>();
+
+        segment = $stack34;
+
+     label3:
+        $stack28 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>(1);
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void setTag(java.lang.String,java.lang.Object)>("gh:barrier_edge", $stack28);
+
+        interfaceinvoke segment.<java.util.List: boolean add(java.lang.Object)>(barrierFrom);
+
+        interfaceinvoke segment.<java.util.List: boolean add(java.lang.Object)>(barrierTo);
+
+        virtualinvoke this.<com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler: void handleSegment(java.util.List,com.graphhopper.reader.ReaderWay)>(segment, way);
+
+        virtualinvoke way.<com.graphhopper.reader.ReaderWay: void removeTag(java.lang.String)>("gh:barrier_edge");
+
+        $stack31 = new java.util.ArrayList;
+
+        specialinvoke $stack31.<java.util.ArrayList: void <init>()>();
+
+        segment = $stack31;
+
+        interfaceinvoke $stack31.<java.util.List: boolean add(java.lang.Object)>(barrierTo);
+
+        goto label5;
+
+     label4:
+        interfaceinvoke segment.<java.util.List: boolean add(java.lang.Object)>(node);
+
+     label5:
+        i = i + 1;
+
+        goto label1;
+
+     label6:
+        $stack11 = interfaceinvoke segment.<java.util.List: int size()>();
+
+        if $stack11 <= 1 goto label7;
+
+        virtualinvoke this.<com.graphhopper.reader.osm.WaySegmentParser$Pass2Handler: void handleSegment(java.util.List,com.graphhopper.reader.ReaderWay)>(segment, way);
+
+     label7:
+        return;
+    }

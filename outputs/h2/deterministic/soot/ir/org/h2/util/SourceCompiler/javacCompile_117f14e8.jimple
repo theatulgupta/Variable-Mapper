@@ -1,0 +1,111 @@
+    byte[] javacCompile(java.lang.String, java.lang.String, java.lang.String)
+    {
+        java.lang.Throwable $stack36;
+        byte[] $stack15, $stack20;
+        org.h2.message.DbException $stack39, $stack41;
+        java.nio.charset.Charset $stack13;
+        java.nio.file.attribute.FileAttribute[] $stack10, $stack25;
+        java.nio.file.OpenOption[] $stack14;
+        java.lang.String packageName, className, $stack11, $stack12, source, $stack18, $stack24, $stack37;
+        java.nio.file.Path compileDir, $stack29, $stack32, e;
+        java.io.IOException $stack40;
+        java.lang.Exception $stack38;
+        java.lang.Class $stack17;
+        org.h2.util.SourceCompiler this;
+
+        this := @this: org.h2.util.SourceCompiler;
+
+        packageName := @parameter0: java.lang.String;
+
+        className := @parameter1: java.lang.String;
+
+        source := @parameter2: java.lang.String;
+
+     label01:
+        $stack10 = newarray (java.nio.file.attribute.FileAttribute)[0];
+
+        compileDir = staticinvoke <java.nio.file.Files: java.nio.file.Path createTempDirectory(java.lang.String,java.nio.file.attribute.FileAttribute[])>("h2javac", $stack10);
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack40 := @caughtexception;
+
+        $stack41 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack40);
+
+        throw $stack41;
+
+     label04:
+        e = compileDir;
+
+        if packageName == null goto label05;
+
+        $stack24 = virtualinvoke packageName.<java.lang.String: java.lang.String replace(char,char)>(46, 47);
+
+        e = interfaceinvoke compileDir.<java.nio.file.Path: java.nio.file.Path resolve(java.lang.String)>($stack24);
+
+        $stack25 = newarray (java.nio.file.attribute.FileAttribute)[0];
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path createDirectories(java.nio.file.Path,java.nio.file.attribute.FileAttribute[])>(e, $stack25);
+
+     label05:
+        $stack11 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(className) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.java");
+
+        $stack29 = interfaceinvoke e.<java.nio.file.Path: java.nio.file.Path resolve(java.lang.String)>($stack11);
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(className) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.class");
+
+        $stack32 = interfaceinvoke e.<java.nio.file.Path: java.nio.file.Path resolve(java.lang.String)>($stack12);
+
+        $stack13 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        $stack15 = virtualinvoke source.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack13);
+
+        $stack14 = newarray (java.nio.file.OpenOption)[0];
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path write(java.nio.file.Path,byte[],java.nio.file.OpenOption[])>($stack29, $stack15, $stack14);
+
+        $stack17 = <org.h2.util.SourceCompiler: java.lang.Class JAVAC_SUN>;
+
+        if $stack17 == null goto label06;
+
+        staticinvoke <org.h2.util.SourceCompiler: void javacSun(java.nio.file.Path,java.nio.file.Path)>(compileDir, $stack29);
+
+        goto label07;
+
+     label06:
+        staticinvoke <org.h2.util.SourceCompiler: void javacProcess(java.nio.file.Path,java.nio.file.Path)>(compileDir, $stack29);
+
+     label07:
+        $stack20 = staticinvoke <java.nio.file.Files: byte[] readAllBytes(java.nio.file.Path)>($stack32);
+
+     label08:
+        $stack18 = interfaceinvoke compileDir.<java.nio.file.Path: java.lang.String toString()>();
+
+        staticinvoke <org.h2.store.fs.FileUtils: void deleteRecursive(java.lang.String,boolean)>($stack18, 1);
+
+        return $stack20;
+
+     label09:
+        $stack38 := @caughtexception;
+
+        $stack39 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack38);
+
+        throw $stack39;
+
+     label10:
+        $stack36 := @caughtexception;
+
+     label11:
+        $stack37 = interfaceinvoke compileDir.<java.nio.file.Path: java.lang.String toString()>();
+
+        staticinvoke <org.h2.store.fs.FileUtils: void deleteRecursive(java.lang.String,boolean)>($stack37, 1);
+
+        throw $stack36;
+
+        catch java.io.IOException from label01 to label02 with label03;
+        catch java.lang.Exception from label04 to label08 with label09;
+        catch java.lang.Throwable from label04 to label08 with label10;
+        catch java.lang.Throwable from label09 to label11 with label10;
+    }

@@ -1,0 +1,57 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[3@L778] idle = invokevirtual this.isIdle()
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[4@L779] rewritableChunksFillRate = invokevirtual this.getRewritableChunksFillRate()
+if (idle == %ci0) goto 9
+%v17 = this.<org.h2.mvstore.RandomAccessStore: boolean stopIdleHousekeeping>
+if (%v17 == %ci0) goto 9
+return
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[9@L783] autoCommitMemory = invokevirtual mvStore.getAutoCommitMemory()
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[10@L784] fileFillRate = invokevirtual this.getFillRate()
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[11@L785] %v20 = invokevirtual this.size()
+%v21 = (long) fileFillRate
+%v23 = %v20 * %v21
+%c22 = 100L
+chunksTotalSize = %v23 / %c22
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[16@L786] %v25 = invokevirtual this.isFragmented()
+if (%v25 == %ci0) goto 22
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[18@L786] %v26 = invokevirtual this.getAutoCompactFillRate()
+if (fileFillRate >= %v26) goto 22
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[20@L787] %v27 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "call" <MethodType: java.util.concurrent.Callable (org.h2.mvstore.RandomAccessStore,int,boolean,org.h2.mvstore.MVStore)>[MethodType: java.lang.Object (),MethodHandle[REF_invokeSpecial]: <org.h2.mvstore.RandomAccessStore: java.lang.Boolean lambda$doHousekeeping$3(int,boolean,org.h2.mvstore.MVStore)>,MethodType: java.lang.Boolean ()](this, autoCommitMemory, idle, mvStore)
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[21@L787] invokevirtual mvStore.tryExecuteUnderStoreLock(%v27)
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[22@L797] chunksFillRate = invokevirtual this.getChunksFillRate()
+%c31 = 50
+%v30 = rewritableChunksFillRate / %ci2
+adjustedUpFillRate = %c31 + %v30
+if (idle == %ci0) goto 29
+fillRateToCompare = rewritableChunksFillRate
+goto 30
+fillRateToCompare = adjustedUpFillRate
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[30@L800] %v34 = invokevirtual this.getTargetFillRate(idle)
+if (fillRateToCompare >= %v34) goto 38
+if (idle == %ci0) goto 35
+targetFillRate = adjustedUpFillRate
+goto 36
+targetFillRate = rewritableChunksFillRate
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[36@L802] %v36 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "call" <MethodType: java.util.concurrent.Callable (org.h2.mvstore.RandomAccessStore,int,boolean,int)>[MethodType: java.lang.Object (),MethodHandle[REF_invokeSpecial]: <org.h2.mvstore.RandomAccessStore: java.lang.Boolean lambda$doHousekeeping$4(int,boolean,int)>,MethodType: java.lang.Boolean ()](this, autoCommitMemory, idle, targetFillRate)
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[37@L802] invokevirtual mvStore.tryExecuteUnderStoreLock(%v36)
+this.<org.h2.mvstore.RandomAccessStore: boolean stopIdleHousekeeping> = %ci0
+if (idle == %ci0) goto 56
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[40@L815] currentChunksFillRate = invokevirtual this.getChunksFillRate()
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[41@L816] %v38 = invokevirtual this.size()
+<org.h2.mvstore.RandomAccessStore: void doHousekeeping(org.h2.mvstore.MVStore)>[42@L816] %v39 = invokevirtual this.getFillRate()
+%v40 = (long) %v39
+%v42 = %v38 * %v40
+%c41 = 100L
+currentTotalChunksSize = %v42 / %c41
+%v44 = currentTotalChunksSize cmp chunksTotalSize
+if (%v44 > %ci0) goto 52
+%v45 = currentTotalChunksSize cmp chunksTotalSize
+if (%v45 != %ci0) goto 54
+if (currentChunksFillRate > chunksFillRate) goto 54
+%v47 = %ci1
+goto 55
+%v47 = %ci0
+this.<org.h2.mvstore.RandomAccessStore: boolean stopIdleHousekeeping> = %v47
+return

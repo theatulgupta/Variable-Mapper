@@ -1,0 +1,84 @@
+%ci0 = 0
+%ci1 = 1
+xts = this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS xts>
+if (xts == $null) goto 5
+return xts
+%v9 = <org.h2.store.fs.encrypt.FileEncrypt: boolean $assertionsDisabled>
+if (%v9 != %ci0) goto 14
+%v12 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>
+%c11 = 0L
+%v13 = %v12 cmp %c11
+if (%v13 == %ci0) goto 14
+%v14 = new java.lang.AssertionError
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[12@L109] invokespecial %v14.<init>()
+throw %v14
+%v15 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[15@L110] %v17 = invokevirtual %v15.size()
+%c16 = 4096L
+sz = %v17 - %c16
+%c18 = 0L
+%v19 = sz cmp %c18
+if (%v19 < %ci0) goto 23
+existingFile = %ci1
+goto 24
+existingFile = %ci0
+%v22 = this.<org.h2.store.fs.encrypt.FileEncrypt: byte[] encryptionKey>
+if (%v22 == $null) goto 59
+if (existingFile == %ci0) goto 35
+%c23 = 8
+salt = newarray byte[%c23]
+%v24 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>
+%v25 = <org.h2.store.fs.encrypt.FileEncrypt: int SALT_POS>
+%v26 = (long) %v25
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[32@L116] %v27 = invokestatic java.nio.ByteBuffer.wrap(salt)
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[33@L116] invokestatic org.h2.store.fs.encrypt.FileEncrypt.readFully(%v24, %v26, %v27)
+goto 47
+%v29 = <org.h2.store.fs.encrypt.FileEncrypt: byte[] HEADER>
+%c28 = 4096
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[37@L118] header = invokestatic java.util.Arrays.copyOf(%v29, %c28)
+%c31 = 8
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[39@L119] salt = invokestatic org.h2.util.MathUtils.secureRandomBytes(%c31)
+%v32 = <org.h2.store.fs.encrypt.FileEncrypt: int SALT_POS>
+%v33 = salt.length
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[42@L120] invokestatic java.lang.System.arraycopy(salt, %ci0, header, %v32, %v33)
+%v34 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>
+%c36 = 0L
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[45@L121] %v35 = invokestatic java.nio.ByteBuffer.wrap(header)
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[46@L121] invokestatic org.h2.store.fs.encrypt.FileEncrypt.writeFully(%v34, %c36, %v35)
+cipher = new org.h2.security.AES
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[48@L123] invokespecial cipher.<init>()
+%v40 = this.<org.h2.store.fs.encrypt.FileEncrypt: byte[] encryptionKey>
+%c39 = 10
+%c38 = 16
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[52@L124] %v41 = invokestatic org.h2.security.SHA256.getPBKDF2(%v40, salt, %c39, %c38)
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[53@L124] invokevirtual cipher.setKey(%v41)
+this.<org.h2.store.fs.encrypt.FileEncrypt: byte[] encryptionKey> = $null
+%v42 = new org.h2.store.fs.encrypt.XTS
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[56@L126] invokespecial %v42.<init>(cipher)
+xts#1 = %v42
+goto 73
+if (existingFile != %ci0) goto 70
+%c43 = 4096
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[61@L129] byteBuffer = invokestatic java.nio.ByteBuffer.allocateDirect(%c43)
+%v45 = this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.FileEncrypt source>
+%v47 = %v45.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>
+%c46 = 0L
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[65@L130] invokestatic org.h2.store.fs.encrypt.FileEncrypt.readFully(%v47, %c46, byteBuffer)
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[66@L131] invokevirtual byteBuffer.flip()
+%v49 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>
+%c48 = 0L
+<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS createXTS()>[69@L132] invokestatic org.h2.store.fs.encrypt.FileEncrypt.writeFully(%v49, %c48, byteBuffer)
+%v50 = this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.FileEncrypt source>
+xts#1 = %v50.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS xts>
+this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.FileEncrypt source> = $null
+if (existingFile == %ci0) goto 82
+%c51 = 4095L
+%v53 = sz & %c51
+%c52 = 0L
+%v54 = %v53 cmp %c52
+if (%v54 == %ci0) goto 81
+%c55 = 4096L
+sz = sz - %c55
+this.<org.h2.store.fs.encrypt.FileEncrypt: long size> = sz
+this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS xts> = xts#1
+return xts#1

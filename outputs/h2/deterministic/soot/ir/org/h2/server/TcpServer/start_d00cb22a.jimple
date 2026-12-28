@@ -1,0 +1,55 @@
+    public synchronized void start() throws java.sql.SQLException
+    {
+        org.h2.server.TcpServer this;
+        org.h2.message.DbException $stack7;
+        java.net.ServerSocket $stack4, $stack5, $stack10;
+        int $stack3, $stack6;
+        boolean $stack2, $stack8, $stack9;
+
+        this := @this: org.h2.server.TcpServer;
+
+        this.<org.h2.server.TcpServer: boolean stop> = 0;
+
+     label1:
+        $stack3 = this.<org.h2.server.TcpServer: int port>;
+
+        $stack2 = this.<org.h2.server.TcpServer: boolean ssl>;
+
+        $stack4 = staticinvoke <org.h2.util.NetUtils: java.net.ServerSocket createServerSocket(int,boolean)>($stack3, $stack2);
+
+        this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket> = $stack4;
+
+     label2:
+        goto label5;
+
+     label3:
+        $stack7 := @caughtexception;
+
+        $stack8 = this.<org.h2.server.TcpServer: boolean portIsSet>;
+
+        if $stack8 != 0 goto label4;
+
+        $stack9 = this.<org.h2.server.TcpServer: boolean ssl>;
+
+        $stack10 = staticinvoke <org.h2.util.NetUtils: java.net.ServerSocket createServerSocket(int,boolean)>(0, $stack9);
+
+        this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket> = $stack10;
+
+        goto label5;
+
+     label4:
+        throw $stack7;
+
+     label5:
+        $stack5 = this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket>;
+
+        $stack6 = virtualinvoke $stack5.<java.net.ServerSocket: int getLocalPort()>();
+
+        this.<org.h2.server.TcpServer: int port> = $stack6;
+
+        virtualinvoke this.<org.h2.server.TcpServer: void initManagementDb()>();
+
+        return;
+
+        catch org.h2.message.DbException from label1 to label2 with label3;
+    }

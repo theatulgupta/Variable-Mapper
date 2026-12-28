@@ -1,0 +1,225 @@
+    public double getEle(double, double)
+    {
+        com.graphhopper.reader.dem.AbstractTiffElevationProvider this;
+        java.util.Map $stack20, $stack36;
+        java.lang.Exception $stack105;
+        javax.net.ssl.SSLException $stack100;
+        com.graphhopper.reader.dem.HeightTile $stack26, demProvider;
+        long $stack48, $stack50, $stack51, $stack52;
+        java.awt.image.Raster $stack63;
+        java.lang.String name, $stack38, $stack44, $stack45, $stack54, $stack103, $stack104, $stack107, $stack108, zippedURL;
+        java.io.IOException $stack97;
+        java.io.File $stack24, $stack41, $stack42, $stack43, $stack68;
+        java.lang.IllegalStateException $stack101;
+        com.graphhopper.storage.Directory $stack39;
+        boolean $stack13, $stack25, $stack34, $stack46, loadExisting, $stack22;
+        int $stack15, $stack18, $stack27, $stack29, $stack30, $stack32, $stack33, $stack47, $stack49, $stack55, $stack72, $stack75;
+        double $stack14, $stack16, $stack17, $stack19, $stack23, $stack28, $stack31, lat, lon, lat#3, lon#4;
+        org.slf4j.Logger $stack106;
+        com.graphhopper.storage.DataAccess $stack91, $stack99;
+        java.lang.Object $stack21;
+        java.lang.Class $stack102;
+
+        this := @this: com.graphhopper.reader.dem.AbstractTiffElevationProvider;
+
+        lat := @parameter0: double;
+
+        lon := @parameter1: double;
+
+        $stack13 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: boolean isOutsideSupportedArea(double,double)>(lat, lon);
+
+        if $stack13 == false goto label01;
+
+        return 0.0;
+
+     label01:
+        $stack14 = lat * 1.0E7;
+
+        $stack15 = (int) $stack14;
+
+        $stack16 = (double) $stack15;
+
+        lat#3 = $stack16 / 1.0E7;
+
+        $stack17 = lon * 1.0E7;
+
+        $stack18 = (int) $stack17;
+
+        $stack19 = (double) $stack18;
+
+        lon#4 = $stack19 / 1.0E7;
+
+        name = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.lang.String getFileName(double,double)>(lat#3, lon#4);
+
+        $stack20 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.util.Map cacheData>;
+
+        $stack21 = interfaceinvoke $stack20.<java.util.Map: java.lang.Object get(java.lang.Object)>(name);
+
+        demProvider = (com.graphhopper.reader.dem.HeightTile) $stack21;
+
+        if demProvider != null goto label12;
+
+        $stack24 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.io.File cacheDir>;
+
+        $stack25 = virtualinvoke $stack24.<java.io.File: boolean exists()>();
+
+        if $stack25 != 0 goto label02;
+
+        $stack68 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.io.File cacheDir>;
+
+        virtualinvoke $stack68.<java.io.File: boolean mkdirs()>();
+
+     label02:
+        $stack72 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int getMinLatForTile(double)>(lat#3);
+
+        $stack75 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int getMinLonForTile(double)>(lon#4);
+
+        $stack26 = new com.graphhopper.reader.dem.HeightTile;
+
+        $stack33 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int WIDTH>;
+
+        $stack32 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int HEIGHT>;
+
+        $stack27 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int LON_DEGREE>;
+
+        $stack28 = (double) $stack27;
+
+        $stack31 = $stack28 * 1.0E7;
+
+        $stack30 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int LON_DEGREE>;
+
+        $stack29 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int LAT_DEGREE>;
+
+        specialinvoke $stack26.<com.graphhopper.reader.dem.HeightTile: void <init>(int,int,int,int,double,int,int)>($stack72, $stack75, $stack33, $stack32, $stack31, $stack30, $stack29);
+
+        demProvider = $stack26;
+
+        $stack34 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: boolean interpolate>;
+
+        virtualinvoke $stack26.<com.graphhopper.reader.dem.HeightTile: com.graphhopper.reader.dem.HeightTile setInterpolate(boolean)>($stack34);
+
+        $stack36 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.util.Map cacheData>;
+
+        interfaceinvoke $stack36.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>(name, $stack26);
+
+        $stack39 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: com.graphhopper.storage.Directory getDirectory()>();
+
+        $stack38 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.gh");
+
+        $stack91 = interfaceinvoke $stack39.<com.graphhopper.storage.Directory: com.graphhopper.storage.DataAccess create(java.lang.String)>($stack38);
+
+        virtualinvoke $stack26.<com.graphhopper.reader.dem.HeightTile: void setHeights(com.graphhopper.storage.DataAccess)>($stack91);
+
+        loadExisting = 0;
+
+     label03:
+        loadExisting = interfaceinvoke $stack91.<com.graphhopper.storage.DataAccess: boolean loadExisting()>();
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack105 := @caughtexception;
+
+        $stack106 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: org.slf4j.Logger logger>;
+
+        $stack107 = virtualinvoke $stack105.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack108 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(name, $stack107) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("cannot load \u0001, error: \u0001");
+
+        interfaceinvoke $stack106.<org.slf4j.Logger: void warn(java.lang.String)>($stack108);
+
+     label06:
+        if loadExisting != 0 goto label12;
+
+        $stack41 = new java.io.File;
+
+        $stack43 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.io.File cacheDir>;
+
+        $stack42 = new java.io.File;
+
+        $stack44 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.lang.String getFileNameOfLocalFile(double,double)>(lat#3, lon#4);
+
+        specialinvoke $stack42.<java.io.File: void <init>(java.lang.String)>($stack44);
+
+        $stack45 = virtualinvoke $stack42.<java.io.File: java.lang.String getName()>();
+
+        specialinvoke $stack41.<java.io.File: void <init>(java.io.File,java.lang.String)>($stack43, $stack45);
+
+        $stack46 = virtualinvoke $stack41.<java.io.File: boolean exists()>();
+
+        if $stack46 != 0 goto label11;
+
+     label07:
+        zippedURL = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.lang.String getDownloadURL(double,double)>(lat#3, lon#4);
+
+        virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: void downloadToFile(java.io.File,java.lang.String)>($stack41, zippedURL);
+
+     label08:
+        goto label11;
+
+     label09:
+        $stack100 := @caughtexception;
+
+        $stack101 = new java.lang.IllegalStateException;
+
+        $stack102 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack103 = virtualinvoke $stack102.<java.lang.Class: java.lang.String getSimpleName()>();
+
+        $stack104 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack103) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SSL problem with elevation provider \u0001");
+
+        specialinvoke $stack101.<java.lang.IllegalStateException: void <init>(java.lang.String,java.lang.Throwable)>($stack104, $stack100);
+
+        throw $stack101;
+
+     label10:
+        $stack97 := @caughtexception;
+
+        virtualinvoke $stack26.<com.graphhopper.reader.dem.HeightTile: com.graphhopper.reader.dem.HeightTile setSeaLevel(boolean)>(1);
+
+        $stack99 = interfaceinvoke $stack91.<com.graphhopper.storage.DataAccess: com.graphhopper.storage.DataAccess create(long)>(10L);
+
+        interfaceinvoke $stack99.<com.graphhopper.storage.DataAccess: void flush()>();
+
+        return 0.0;
+
+     label11:
+        $stack47 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int WIDTH>;
+
+        $stack48 = (long) $stack47;
+
+        $stack51 = 2L * $stack48;
+
+        $stack49 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int HEIGHT>;
+
+        $stack50 = (long) $stack49;
+
+        $stack52 = $stack51 * $stack50;
+
+        interfaceinvoke $stack91.<com.graphhopper.storage.DataAccess: com.graphhopper.storage.DataAccess create(long)>($stack52);
+
+        $stack54 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.tif");
+
+        $stack63 = virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: java.awt.image.Raster readFile(java.io.File,java.lang.String)>($stack41, $stack54);
+
+        $stack55 = this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: int WIDTH>;
+
+        virtualinvoke this.<com.graphhopper.reader.dem.AbstractTiffElevationProvider: void fillDataAccessWithElevationData(java.awt.image.Raster,com.graphhopper.storage.DataAccess,int)>($stack63, $stack91, $stack55);
+
+     label12:
+        $stack22 = virtualinvoke demProvider.<com.graphhopper.reader.dem.HeightTile: boolean isSeaLevel()>();
+
+        if $stack22 == false goto label13;
+
+        return 0.0;
+
+     label13:
+        $stack23 = virtualinvoke demProvider.<com.graphhopper.reader.dem.HeightTile: double getHeight(double,double)>(lat#3, lon#4);
+
+        return $stack23;
+
+        catch java.lang.Exception from label03 to label04 with label05;
+        catch javax.net.ssl.SSLException from label07 to label08 with label09;
+        catch java.io.IOException from label07 to label08 with label10;
+    }

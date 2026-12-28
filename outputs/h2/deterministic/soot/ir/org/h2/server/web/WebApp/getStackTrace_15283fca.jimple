@@ -1,0 +1,90 @@
+    private java.lang.String getStackTrace(int, java.lang.Throwable, boolean)
+    {
+        java.lang.Throwable e;
+        java.sql.SQLException se;
+        int id, $stack14, code;
+        java.lang.String $stack12, $stack15, $stack26, $stack28, $stack31, $stack35, stackTrace, error, $stack19, $stack21;
+        boolean isH2, $stack13;
+        java.io.PrintWriter $stack11;
+        org.h2.server.web.WebServer $stack34;
+        java.io.StringWriter $stack10;
+        org.h2.server.web.WebApp this;
+        java.lang.OutOfMemoryError $stack33;
+
+        this := @this: org.h2.server.web.WebApp;
+
+        id := @parameter0: int;
+
+        e := @parameter1: java.lang.Throwable;
+
+        isH2 := @parameter2: boolean;
+
+     label1:
+        $stack10 = new java.io.StringWriter;
+
+        specialinvoke $stack10.<java.io.StringWriter: void <init>()>();
+
+        $stack11 = new java.io.PrintWriter;
+
+        specialinvoke $stack11.<java.io.PrintWriter: void <init>(java.io.Writer)>($stack10);
+
+        virtualinvoke e.<java.lang.Throwable: void printStackTrace(java.io.PrintWriter)>($stack11);
+
+        stackTrace = virtualinvoke $stack10.<java.io.StringWriter: java.lang.String toString()>();
+
+        stackTrace = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeHtml(java.lang.String)>(stackTrace);
+
+        if isH2 == false goto label2;
+
+        stackTrace = staticinvoke <org.h2.server.web.WebApp: java.lang.String linkToSource(java.lang.String)>(stackTrace);
+
+     label2:
+        $stack26 = staticinvoke <org.h2.util.StringUtils: java.lang.String replaceAll(java.lang.String,java.lang.String,java.lang.String)>(stackTrace, "\t", "&nbsp;&nbsp;&nbsp;&nbsp;");
+
+        $stack12 = virtualinvoke e.<java.lang.Throwable: java.lang.String getMessage()>();
+
+        $stack28 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeHtml(java.lang.String)>($stack12);
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>(id, $stack28) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("<a class=\"error\" href=\"#\" onclick=\"var x=document.getElementById(\'st\u0001\').style;x.display=x.display==\'\'?\'none\':\'\';\">\u0001</a>");
+
+        error = $stack31;
+
+        $stack13 = e instanceof java.sql.SQLException;
+
+        if $stack13 == false goto label3;
+
+        se = (java.sql.SQLException) e;
+
+        $stack15 = virtualinvoke se.<java.sql.SQLException: java.lang.String getSQLState()>();
+
+        $stack14 = virtualinvoke se.<java.sql.SQLException: int getErrorCode()>();
+
+        error = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,int)>($stack31, $stack15, $stack14) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 \u0001/\u0001");
+
+        if isH2 == false goto label3;
+
+        code = virtualinvoke se.<java.sql.SQLException: int getErrorCode()>();
+
+        error = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>(error, code) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 <a href=\"https://h2database.com/javadoc/org/h2/api/ErrorCode.html#c\u0001\">(${text.a.help})</a>");
+
+     label3:
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int,java.lang.String)>(error, id, $stack26) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001<span style=\"display: none;\" id=\"st\u0001\"><br />\u0001</span>");
+
+        $stack21 = staticinvoke <org.h2.server.web.WebApp: java.lang.String formatAsError(java.lang.String)>($stack19);
+
+     label4:
+        return $stack21;
+
+     label5:
+        $stack33 := @caughtexception;
+
+        $stack34 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebServer server>;
+
+        virtualinvoke $stack34.<org.h2.server.web.WebServer: void traceError(java.lang.Throwable)>(e);
+
+        $stack35 = virtualinvoke e.<java.lang.Throwable: java.lang.String toString()>();
+
+        return $stack35;
+
+        catch java.lang.OutOfMemoryError from label1 to label4 with label5;
+    }

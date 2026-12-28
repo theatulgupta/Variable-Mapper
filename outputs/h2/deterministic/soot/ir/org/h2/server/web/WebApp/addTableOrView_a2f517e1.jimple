@@ -1,0 +1,215 @@
+    private static int addTableOrView(org.h2.bnf.context.DbSchema, boolean, java.lang.StringBuilder, int, java.sql.DatabaseMetaData, boolean, java.lang.String, boolean, boolean, org.h2.bnf.context.DbTableOrView, boolean, java.util.concurrent.atomic.AtomicReference, java.lang.String) throws java.sql.SQLException
+    {
+        org.h2.bnf.context.DbTableOrView table;
+        java.sql.ResultSet rs;
+        boolean mainSchema, isView, showColumns, notManyTables, isOracle, $stack57;
+        java.sql.PreparedStatement prep;
+        org.h2.bnf.context.DbSchema schema;
+        java.lang.StringBuilder builder, $stack20, $stack21, $stack22, $stack23, $stack24, $stack27, $stack28, $stack29, $stack30, $stack32, $stack59, $stack60, $stack61, $stack63, $stack64, $stack35, $stack36, $stack39, $stack40, $stack41, $stack42;
+        java.lang.Throwable $stack83, $stack84;
+        java.sql.DatabaseMetaData meta;
+        java.util.concurrent.atomic.AtomicReference prepRef;
+        java.sql.SQLException $stack82;
+        int treeIndex, treeIndex#5;
+        java.lang.String indentation, $stack25, $stack26, $stack53, $stack54, $stack56, indentNode, $stack62, $stack73, $stack75, tab, $stack66, sql, $stack33, $stack34, $stack37, $stack38;
+        java.lang.Object $stack55;
+
+        schema := @parameter0: org.h2.bnf.context.DbSchema;
+
+        mainSchema := @parameter1: boolean;
+
+        builder := @parameter2: java.lang.StringBuilder;
+
+        treeIndex := @parameter3: int;
+
+        meta := @parameter4: java.sql.DatabaseMetaData;
+
+        showColumns := @parameter5: boolean;
+
+        indentation := @parameter6: java.lang.String;
+
+        isOracle := @parameter7: boolean;
+
+        notManyTables := @parameter8: boolean;
+
+        table := @parameter9: org.h2.bnf.context.DbTableOrView;
+
+        isView := @parameter10: boolean;
+
+        prepRef := @parameter11: java.util.concurrent.atomic.AtomicReference;
+
+        indentNode := @parameter12: java.lang.String;
+
+        tab = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: java.lang.String getQuotedName()>();
+
+        if mainSchema != 0 goto label01;
+
+        $stack73 = schema.<org.h2.bnf.context.DbSchema: java.lang.String quotedName>;
+
+        tab = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack73, tab) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.\u0001");
+
+     label01:
+        $stack75 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeIdentifier(java.lang.String)>(tab);
+
+        $stack20 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack21 = virtualinvoke $stack20.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack22 = virtualinvoke $stack21.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(indentation);
+
+        $stack23 = virtualinvoke $stack22.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" \'");
+
+        if isView == false goto label02;
+
+        $stack66 = "view";
+
+        goto label03;
+
+     label02:
+        $stack66 = "table";
+
+     label03:
+        $stack24 = virtualinvoke $stack23.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack66);
+
+        $stack27 = virtualinvoke $stack24.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', \'");
+
+        $stack25 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: java.lang.String getName()>();
+
+        $stack26 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack25);
+
+        $stack28 = virtualinvoke $stack27.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack26);
+
+        $stack29 = virtualinvoke $stack28.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', \'javascript:ins(\\\'");
+
+        $stack30 = virtualinvoke $stack29.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack75);
+
+        virtualinvoke $stack30.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\\\',true)\');\n");
+
+        treeIndex#5 = treeIndex + 1;
+
+        if showColumns == false goto label17;
+
+        $stack32 = new java.lang.StringBuilder;
+
+        specialinvoke $stack32.<java.lang.StringBuilder: void <init>()>();
+
+        treeIndex#5 = staticinvoke <org.h2.server.web.WebApp: int addColumns(boolean,org.h2.bnf.context.DbTableOrView,java.lang.StringBuilder,int,boolean,java.lang.StringBuilder)>(mainSchema, table, builder, treeIndex#5, notManyTables, $stack32);
+
+        if isView == false goto label15;
+
+        $stack55 = virtualinvoke prepRef.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        prep = (java.sql.PreparedStatement) $stack55;
+
+        if prep == null goto label14;
+
+        $stack56 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: java.lang.String getName()>();
+
+        interfaceinvoke prep.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(2, $stack56);
+
+     label04:
+        rs = interfaceinvoke prep.<java.sql.PreparedStatement: java.sql.ResultSet executeQuery()>();
+
+     label05:
+        $stack57 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack57 == false goto label06;
+
+        sql = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(int)>(1);
+
+        if sql == null goto label06;
+
+        $stack59 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack60 = virtualinvoke $stack59.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex#5);
+
+        $stack61 = virtualinvoke $stack60.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(indentNode);
+
+        $stack63 = virtualinvoke $stack61.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" \'type\', \'");
+
+        $stack62 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>(sql);
+
+        $stack64 = virtualinvoke $stack63.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack62);
+
+        virtualinvoke $stack64.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex#5 = treeIndex#5 + 1;
+
+     label06:
+        if rs == null goto label12;
+
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+        goto label12;
+
+     label07:
+        $stack84 := @caughtexception;
+
+        if rs == null goto label11;
+
+     label08:
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack83 := @caughtexception;
+
+        virtualinvoke $stack84.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack83);
+
+     label11:
+        throw $stack84;
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack82 := @caughtexception;
+
+        virtualinvoke prepRef.<java.util.concurrent.atomic.AtomicReference: void set(java.lang.Object)>(null);
+
+     label14:
+        goto label16;
+
+     label15:
+        if isOracle != 0 goto label16;
+
+        if notManyTables == false goto label16;
+
+        $stack54 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: java.lang.String getName()>();
+
+        $stack53 = schema.<org.h2.bnf.context.DbSchema: java.lang.String name>;
+
+        treeIndex#5 = staticinvoke <org.h2.server.web.WebApp: int addIndexes(boolean,java.sql.DatabaseMetaData,java.lang.String,java.lang.String,java.lang.StringBuilder,int)>(mainSchema, meta, $stack54, $stack53, builder, treeIndex#5);
+
+     label16:
+        $stack35 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("addTable(\'");
+
+        $stack33 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: java.lang.String getName()>();
+
+        $stack34 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeJavaScript(java.lang.String)>($stack33);
+
+        $stack36 = virtualinvoke $stack35.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack34);
+
+        $stack39 = virtualinvoke $stack36.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', \'");
+
+        $stack37 = virtualinvoke $stack32.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack38 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeJavaScript(java.lang.String)>($stack37);
+
+        $stack40 = virtualinvoke $stack39.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack38);
+
+        $stack41 = virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', ");
+
+        $stack42 = virtualinvoke $stack41.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        virtualinvoke $stack42.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(");\n");
+
+     label17:
+        return treeIndex#5;
+
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.lang.Throwable from label08 to label09 with label10;
+        catch java.sql.SQLException from label04 to label12 with label13;
+    }

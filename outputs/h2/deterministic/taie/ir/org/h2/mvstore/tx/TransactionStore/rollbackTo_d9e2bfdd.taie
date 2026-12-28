@@ -1,0 +1,24 @@
+%ci0 = 0
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[1@L835] transactionId = invokevirtual t.getId()
+%v13 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>
+undoLog = %v13[transactionId]
+decisionMaker = new org.h2.mvstore.tx.RollbackDecisionMaker
+%v16 = (long) transactionId
+%v17 = t.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore$RollbackListener listener>
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[7@L837] invokespecial decisionMaker.<init>(this, %v16, toLogId, %v17)
+%c18 = 1L
+logId = maxLogId - %c18
+%v19 = logId cmp toLogId
+if (%v19 < %ci0) goto 19
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[12@L839] %v21 = invokestatic org.h2.mvstore.tx.TransactionStore.getOperationId(transactionId, logId)
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[13@L839] undoKey = invokestatic java.lang.Long.valueOf(%v21)
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[14@L840] invokevirtual undoLog.operate(undoKey, $null, decisionMaker)
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[15@L841] invokevirtual decisionMaker.reset()
+%c24 = 1L
+logId = logId - %c24
+goto 10
+%v25 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicLong rollbackCounter>
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[20@L843] %v26 = invokevirtual %v25.incrementAndGet()
+t.<org.h2.mvstore.tx.Transaction: long lastRollback> = %v26
+<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>[22@L844] invokevirtual t.notifyAllWaitingTransactions()
+return

@@ -1,0 +1,175 @@
+    public void checkExistingData(org.h2.engine.SessionLocal)
+    {
+        org.h2.message.DbException $stack32;
+        org.h2.engine.Database $stack7;
+        boolean $stack8, $stack29;
+        org.h2.constraint.ConstraintReferential this;
+        org.h2.table.IndexColumn[] $stack10, $stack16, $stack19, $stack25, $stack34, $stack40;
+        org.h2.engine.SessionLocal session;
+        org.h2.result.ResultInterface i#3;
+        org.h2.table.IndexColumn $stack35, $stack41;
+        java.lang.StringBuilder $stack9, $stack14, $stack23, $stack37, $stack38;
+        java.lang.Throwable $stack59, $stack60, $stack61;
+        org.h2.table.Column $stack36, $stack42;
+        int i, l;
+        java.lang.String $stack27, $stack31;
+        org.h2.table.Table $stack13, $stack22;
+        org.h2.command.Prepared $stack28;
+
+        this := @this: org.h2.constraint.ConstraintReferential;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack7 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack8 = virtualinvoke $stack7.<org.h2.engine.Database: boolean isStarting()>();
+
+        if $stack8 == false goto label01;
+
+        return;
+
+     label01:
+        $stack9 = new java.lang.StringBuilder;
+
+        specialinvoke $stack9.<java.lang.StringBuilder: void <init>(java.lang.String)>("SELECT 1 FROM (SELECT ");
+
+        $stack10 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.IndexColumn[] columns>;
+
+        staticinvoke <org.h2.table.IndexColumn: java.lang.StringBuilder writeColumns(java.lang.StringBuilder,org.h2.table.IndexColumn[],int)>($stack9, $stack10, -2147483648);
+
+        virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" FROM ");
+
+        $stack13 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.Table table>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.table.Table: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack9, 0);
+
+        virtualinvoke $stack14.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" WHERE ");
+
+        $stack16 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.IndexColumn[] columns>;
+
+        staticinvoke <org.h2.table.IndexColumn: java.lang.StringBuilder writeColumns(java.lang.StringBuilder,org.h2.table.IndexColumn[],java.lang.String,java.lang.String,int)>($stack9, $stack16, " AND ", " IS NOT NULL ", -2147483648);
+
+        virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" ORDER BY ");
+
+        $stack19 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.IndexColumn[] columns>;
+
+        staticinvoke <org.h2.table.IndexColumn: java.lang.StringBuilder writeColumns(java.lang.StringBuilder,org.h2.table.IndexColumn[],int)>($stack9, $stack19, 0);
+
+        virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(") C WHERE NOT EXISTS(SELECT 1 FROM ");
+
+        $stack22 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.Table refTable>;
+
+        $stack23 = virtualinvoke $stack22.<org.h2.table.Table: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack9, 0);
+
+        virtualinvoke $stack23.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" P WHERE ");
+
+        i = 0;
+
+        $stack25 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.IndexColumn[] columns>;
+
+        l = lengthof $stack25;
+
+     label02:
+        if i >= l goto label04;
+
+        if i <= 0 goto label03;
+
+        virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" AND ");
+
+     label03:
+        virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("C.");
+
+        $stack34 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.IndexColumn[] columns>;
+
+        $stack35 = $stack34[i];
+
+        $stack36 = $stack35.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack37 = virtualinvoke $stack36.<org.h2.table.Column: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack9, 0);
+
+        $stack38 = virtualinvoke $stack37.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(61);
+
+        virtualinvoke $stack38.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("P.");
+
+        $stack40 = this.<org.h2.constraint.ConstraintReferential: org.h2.table.IndexColumn[] refColumns>;
+
+        $stack41 = $stack40[i];
+
+        $stack42 = $stack41.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        virtualinvoke $stack42.<org.h2.table.Column: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack9, 0);
+
+        i = i + 1;
+
+        goto label02;
+
+     label04:
+        virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void startStatementWithinTransaction(org.h2.command.Command)>(null);
+
+     label05:
+        $stack27 = virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack28 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.command.Prepared prepare(java.lang.String)>($stack27);
+
+        i#3 = virtualinvoke $stack28.<org.h2.command.Prepared: org.h2.result.ResultInterface query(long)>(1L);
+
+     label06:
+        $stack29 = interfaceinvoke i#3.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack29 == false goto label07;
+
+        $stack31 = virtualinvoke this.<org.h2.constraint.ConstraintReferential: java.lang.String getShortDescription(org.h2.index.Index,org.h2.result.SearchRow)>(null, null);
+
+        $stack32 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(23506, $stack31);
+
+        throw $stack32;
+
+     label07:
+        if i#3 == null goto label13;
+
+        interfaceinvoke i#3.<org.h2.result.ResultInterface: void close()>();
+
+        goto label13;
+
+     label08:
+        $stack61 := @caughtexception;
+
+        if i#3 == null goto label12;
+
+     label09:
+        interfaceinvoke i#3.<org.h2.result.ResultInterface: void close()>();
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack60 := @caughtexception;
+
+        virtualinvoke $stack61.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack60);
+
+     label12:
+        throw $stack61;
+
+     label13:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void endStatement()>();
+
+        goto label16;
+
+     label14:
+        $stack59 := @caughtexception;
+
+     label15:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void endStatement()>();
+
+        throw $stack59;
+
+     label16:
+        return;
+
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label09 to label10 with label11;
+        catch java.lang.Throwable from label05 to label13 with label14;
+        catch java.lang.Throwable from label14 to label15 with label14;
+    }

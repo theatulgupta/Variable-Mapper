@@ -1,0 +1,296 @@
+    private java.lang.String autoCompleteList()
+    {
+        org.h2.bnf.Bnf $stack88;
+        java.util.Set $stack34;
+        java.lang.Throwable $stack105;
+        java.util.ArrayList $u2;
+        java.lang.String query, tQuery, type, $stack59, $stack92, sql, lastSql, $stack25, n, space, key, value, $stack62, $stack66, $stack68, $stack72, $stack56;
+        java.util.Map$Entry entry;
+        java.util.Properties $stack18;
+        java.io.StringReader $u0;
+        org.h2.server.web.WebSession $stack30, $stack37;
+        boolean $stack20, $stack27, $stack29, $stack36, $stack38, $stack54, $stack60, $stack81, $stack86, $stack95, $stack101, lowercase, $stack21, $stack35, $stack55;
+        org.h2.server.web.WebServer $stack106;
+        org.h2.server.web.WebApp this;
+        java.util.HashMap map;
+        org.h2.util.ScriptReader $u1;
+        int $stack28, $stack31, $stack52, $stack79, $stack80, $stack33, $i0, $i1, $i2, $i3, $i4;
+        java.util.Iterator $stack84;
+        char $stack51, $stack53, $stack85, $stack90, $stack100, last;
+        java.lang.Object $stack19, $stack48, $stack49, $stack50;
+
+        this := @this: org.h2.server.web.WebApp;
+
+        $stack18 = this.<org.h2.server.web.WebApp: java.util.Properties attributes>;
+
+        $stack19 = virtualinvoke $stack18.<java.util.Properties: java.lang.Object get(java.lang.Object)>("query");
+
+        query = (java.lang.String) $stack19;
+
+        lowercase = 0;
+
+        tQuery = virtualinvoke query.<java.lang.String: java.lang.String trim()>();
+
+        $stack20 = virtualinvoke tQuery.<java.lang.String: boolean isEmpty()>();
+
+        if $stack20 != 0 goto label01;
+
+        $stack100 = virtualinvoke tQuery.<java.lang.String: char charAt(int)>(0);
+
+        $stack101 = staticinvoke <java.lang.Character: boolean isLowerCase(char)>($stack100);
+
+        if $stack101 == false goto label01;
+
+        lowercase = 1;
+
+     label01:
+        sql = query;
+
+        $stack21 = virtualinvoke query.<java.lang.String: boolean endsWith(java.lang.String)>(";");
+
+        if $stack21 == false goto label02;
+
+        sql = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(query) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 ");
+
+     label02:
+        $u1 = new org.h2.util.ScriptReader;
+
+        $u0 = new java.io.StringReader;
+
+        specialinvoke $u0.<java.io.StringReader: void <init>(java.lang.String)>(sql);
+
+        specialinvoke $u1.<org.h2.util.ScriptReader: void <init>(java.io.Reader)>($u0);
+
+        virtualinvoke $u1.<org.h2.util.ScriptReader: void setSkipRemarks(boolean)>(1);
+
+        lastSql = "";
+
+     label03:
+        $stack25 = virtualinvoke $u1.<org.h2.util.ScriptReader: java.lang.String readStatement()>();
+
+        if $stack25 != null goto label04;
+
+        goto label05;
+
+     label04:
+        lastSql = $stack25;
+
+        goto label03;
+
+     label05:
+        $stack27 = virtualinvoke $u1.<org.h2.util.ScriptReader: boolean isInsideRemark()>();
+
+        if $stack27 == false goto label07;
+
+        $stack95 = virtualinvoke $u1.<org.h2.util.ScriptReader: boolean isBlockRemark()>();
+
+        if $stack95 == false goto label06;
+
+        n = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>("") <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("1#(End Remark)# */\n\u0001");
+
+        goto label21;
+
+     label06:
+        n = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>("") <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("1#(Newline)#\n\u0001");
+
+        goto label21;
+
+     label07:
+        sql = lastSql;
+
+     label08:
+        $stack28 = virtualinvoke sql.<java.lang.String: int length()>();
+
+        if $stack28 <= 0 goto label09;
+
+        $stack90 = virtualinvoke sql.<java.lang.String: char charAt(int)>(0);
+
+        $i0 = (int) $stack90;
+
+        if $i0 > 32 goto label09;
+
+        sql = virtualinvoke sql.<java.lang.String: java.lang.String substring(int)>(1);
+
+        goto label08;
+
+     label09:
+        $stack92 = virtualinvoke sql.<java.lang.String: java.lang.String trim()>();
+
+        $stack29 = virtualinvoke $stack92.<java.lang.String: boolean isEmpty()>();
+
+        if $stack29 != 0 goto label10;
+
+        $stack85 = virtualinvoke $stack92.<java.lang.String: char charAt(int)>(0);
+
+        $stack86 = staticinvoke <java.lang.Character: boolean isLowerCase(char)>($stack85);
+
+        if $stack86 == false goto label10;
+
+        lowercase = 1;
+
+     label10:
+        $stack30 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack88 = virtualinvoke $stack30.<org.h2.server.web.WebSession: org.h2.bnf.Bnf getBnf()>();
+
+        if $stack88 != null goto label12;
+
+     label11:
+        return "autoCompleteList.jsp";
+
+     label12:
+        map = virtualinvoke $stack88.<org.h2.bnf.Bnf: java.util.HashMap getNextTokenList(java.lang.String)>(sql);
+
+        space = "";
+
+        $stack31 = virtualinvoke sql.<java.lang.String: int length()>();
+
+        if $stack31 <= 0 goto label13;
+
+        $stack79 = virtualinvoke sql.<java.lang.String: int length()>();
+
+        $stack80 = $stack79 - 1;
+
+        last = virtualinvoke sql.<java.lang.String: char charAt(int)>($stack80);
+
+        $stack81 = staticinvoke <java.lang.Character: boolean isWhitespace(char)>(last);
+
+        if $stack81 != 0 goto label13;
+
+        $i1 = (int) last;
+
+        if $i1 == 46 goto label13;
+
+        $i2 = (int) last;
+
+        if $i2 < 32 goto label13;
+
+        $i3 = (int) last;
+
+        if $i3 == 39 goto label13;
+
+        $i4 = (int) last;
+
+        if $i4 == 34 goto label13;
+
+        space = " ";
+
+     label13:
+        $u2 = new java.util.ArrayList;
+
+        $stack33 = virtualinvoke map.<java.util.HashMap: int size()>();
+
+        specialinvoke $u2.<java.util.ArrayList: void <init>(int)>($stack33);
+
+        $stack34 = virtualinvoke map.<java.util.HashMap: java.util.Set entrySet()>();
+
+        $stack84 = interfaceinvoke $stack34.<java.util.Set: java.util.Iterator iterator()>();
+
+     label14:
+        $stack35 = interfaceinvoke $stack84.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack35 == false goto label18;
+
+        $stack48 = interfaceinvoke $stack84.<java.util.Iterator: java.lang.Object next()>();
+
+        entry = (java.util.Map$Entry) $stack48;
+
+        $stack49 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        key = (java.lang.String) $stack49;
+
+        $stack50 = interfaceinvoke entry.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        value = (java.lang.String) $stack50;
+
+        $stack51 = virtualinvoke key.<java.lang.String: char charAt(int)>(0);
+
+        type = staticinvoke <java.lang.String: java.lang.String valueOf(char)>($stack51);
+
+        $stack52 = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(type);
+
+        if $stack52 <= 2 goto label15;
+
+        goto label14;
+
+     label15:
+        key = virtualinvoke key.<java.lang.String: java.lang.String substring(int)>(2);
+
+        $stack53 = virtualinvoke key.<java.lang.String: char charAt(int)>(0);
+
+        $stack54 = staticinvoke <java.lang.Character: boolean isLetter(char)>($stack53);
+
+        if $stack54 == false goto label16;
+
+        if lowercase == false goto label16;
+
+        key = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>(key);
+
+        value = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>(value);
+
+     label16:
+        $stack55 = virtualinvoke key.<java.lang.String: boolean equals(java.lang.Object)>(value);
+
+        if $stack55 == false goto label17;
+
+        $stack59 = ".";
+
+        $stack60 = virtualinvoke $stack59.<java.lang.String: boolean equals(java.lang.Object)>(value);
+
+        if $stack60 != 0 goto label17;
+
+        value = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(space, value) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\u0001");
+
+     label17:
+        $stack62 = staticinvoke <org.h2.util.StringUtils: java.lang.String urlEncode(java.lang.String)>(key);
+
+        $stack66 = virtualinvoke $stack62.<java.lang.String: java.lang.String replace(char,char)>(43, 32);
+
+        $stack68 = staticinvoke <org.h2.util.StringUtils: java.lang.String urlEncode(java.lang.String)>(value);
+
+        $stack72 = virtualinvoke $stack68.<java.lang.String: java.lang.String replace(char,char)>(43, 32);
+
+        $stack56 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,java.lang.String)>(type, $stack66, $stack72) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001#\u0001#\u0001");
+
+        virtualinvoke $u2.<java.util.ArrayList: boolean add(java.lang.Object)>($stack56);
+
+        goto label14;
+
+     label18:
+        staticinvoke <java.util.Collections: void sort(java.util.List)>($u2);
+
+        $stack36 = virtualinvoke query.<java.lang.String: boolean endsWith(java.lang.String)>("\n");
+
+        if $stack36 != 0 goto label19;
+
+        $stack38 = virtualinvoke tQuery.<java.lang.String: boolean endsWith(java.lang.String)>(";");
+
+        if $stack38 == false goto label20;
+
+     label19:
+        virtualinvoke $u2.<java.util.ArrayList: void add(int,java.lang.Object)>(0, "1#(Newline)#\n");
+
+     label20:
+        n = staticinvoke <java.lang.String: java.lang.String join(java.lang.CharSequence,java.lang.Iterable)>("|", $u2);
+
+     label21:
+        $stack37 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack37.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("autoCompleteList", n);
+
+     label22:
+        goto label24;
+
+     label23:
+        $stack105 := @caughtexception;
+
+        $stack106 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebServer server>;
+
+        virtualinvoke $stack106.<org.h2.server.web.WebServer: void traceError(java.lang.Throwable)>($stack105);
+
+     label24:
+        return "autoCompleteList.jsp";
+
+        catch java.lang.Throwable from label01 to label11 with label23;
+        catch java.lang.Throwable from label12 to label22 with label23;
+    }

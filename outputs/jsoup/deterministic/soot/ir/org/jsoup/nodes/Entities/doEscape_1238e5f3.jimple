@@ -1,0 +1,103 @@
+    private static void doEscape(java.lang.String, org.jsoup.internal.QuietAppendable, org.jsoup.nodes.Entities$EscapeMode, java.nio.charset.Charset, int)
+    {
+        org.jsoup.nodes.Entities$EscapeMode mode;
+        org.jsoup.nodes.Entities$CoreCharset coreCharset;
+        java.nio.charset.Charset charset;
+        int length, codePoint, options, $stack14, $stack29, $stack30, offset, $stack15;
+        java.lang.String $stack13, data;
+        boolean $stack18, lastWasWhite, reachedNonWhite, skipped;
+        org.jsoup.internal.QuietAppendable accum;
+        java.nio.charset.CharsetEncoder fallback;
+
+        data := @parameter0: java.lang.String;
+
+        accum := @parameter1: org.jsoup.internal.QuietAppendable;
+
+        mode := @parameter2: org.jsoup.nodes.Entities$EscapeMode;
+
+        charset := @parameter3: java.nio.charset.Charset;
+
+        options := @parameter4: int;
+
+        $stack13 = virtualinvoke charset.<java.nio.charset.Charset: java.lang.String name()>();
+
+        coreCharset = staticinvoke <org.jsoup.nodes.Entities$CoreCharset: org.jsoup.nodes.Entities$CoreCharset byName(java.lang.String)>($stack13);
+
+        fallback = staticinvoke <org.jsoup.nodes.Entities: java.nio.charset.CharsetEncoder encoderFor(java.nio.charset.Charset)>(charset);
+
+        length = virtualinvoke data.<java.lang.String: int length()>();
+
+        lastWasWhite = 0;
+
+        reachedNonWhite = 0;
+
+        skipped = 0;
+
+        offset = 0;
+
+     label1:
+        if offset >= length goto label8;
+
+        codePoint = virtualinvoke data.<java.lang.String: int codePointAt(int)>(offset);
+
+        $stack14 = options & 4;
+
+        if $stack14 == false goto label6;
+
+        $stack18 = staticinvoke <org.jsoup.internal.StringUtil: boolean isWhitespace(int)>(codePoint);
+
+        if $stack18 == false goto label5;
+
+        $stack29 = options & 8;
+
+        if $stack29 == false goto label2;
+
+        if reachedNonWhite != 0 goto label2;
+
+        goto label7;
+
+     label2:
+        if lastWasWhite == false goto label3;
+
+        goto label7;
+
+     label3:
+        $stack30 = options & 16;
+
+        if $stack30 == false goto label4;
+
+        skipped = 1;
+
+        goto label7;
+
+     label4:
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(char)>(32);
+
+        lastWasWhite = 1;
+
+        goto label7;
+
+     label5:
+        lastWasWhite = 0;
+
+        reachedNonWhite = 1;
+
+        if skipped == false goto label6;
+
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(char)>(32);
+
+        skipped = 0;
+
+     label6:
+        staticinvoke <org.jsoup.nodes.Entities: void appendEscaped(int,org.jsoup.internal.QuietAppendable,int,org.jsoup.nodes.Entities$EscapeMode,org.jsoup.nodes.Entities$CoreCharset,java.nio.charset.CharsetEncoder)>(codePoint, accum, options, mode, coreCharset, fallback);
+
+     label7:
+        $stack15 = staticinvoke <java.lang.Character: int charCount(int)>(codePoint);
+
+        offset = offset + $stack15;
+
+        goto label1;
+
+     label8:
+        return;
+    }

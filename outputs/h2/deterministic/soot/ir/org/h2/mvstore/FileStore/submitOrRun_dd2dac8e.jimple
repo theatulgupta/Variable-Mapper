@@ -1,0 +1,57 @@
+    public static void submitOrRun(java.util.concurrent.ThreadPoolExecutor, java.lang.Runnable, boolean, int) throws java.util.concurrent.ExecutionException
+    {
+        java.util.concurrent.ThreadPoolExecutor executor;
+        java.util.concurrent.BlockingQueue $stack7;
+        java.lang.Runnable action;
+        java.util.concurrent.RejectedExecutionException $stack10;
+        java.util.concurrent.Future future;
+        java.lang.InterruptedException $stack12;
+        int threshold, $stack8;
+        boolean syncRun;
+
+        executor := @parameter0: java.util.concurrent.ThreadPoolExecutor;
+
+        action := @parameter1: java.lang.Runnable;
+
+        syncRun := @parameter2: boolean;
+
+        threshold := @parameter3: int;
+
+        if executor == null goto label7;
+
+     label1:
+        future = virtualinvoke executor.<java.util.concurrent.ThreadPoolExecutor: java.util.concurrent.Future submit(java.lang.Runnable)>(action);
+
+        if syncRun != 0 goto label2;
+
+        $stack7 = virtualinvoke executor.<java.util.concurrent.ThreadPoolExecutor: java.util.concurrent.BlockingQueue getQueue()>();
+
+        $stack8 = interfaceinvoke $stack7.<java.util.concurrent.BlockingQueue: int size()>();
+
+        if $stack8 <= threshold goto label5;
+
+     label2:
+        interfaceinvoke future.<java.util.concurrent.Future: java.lang.Object get()>();
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack12 := @caughtexception;
+
+     label5:
+        return;
+
+     label6:
+        $stack10 := @caughtexception;
+
+        staticinvoke <org.h2.util.Utils: void shutdownExecutor(java.util.concurrent.ThreadPoolExecutor)>(executor);
+
+     label7:
+        interfaceinvoke action.<java.lang.Runnable: void run()>();
+
+        return;
+
+        catch java.lang.InterruptedException from label2 to label3 with label4;
+        catch java.util.concurrent.RejectedExecutionException from label1 to label5 with label6;
+    }

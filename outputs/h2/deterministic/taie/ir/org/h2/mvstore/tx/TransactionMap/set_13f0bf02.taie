@@ -1,0 +1,88 @@
+%ci-2 = -2
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%ci5 = 5
+%ci6 = 6
+mapName = null
+%v12 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>
+if (%v12 != %ci0) goto 18
+%v14 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[13@L361] %v15 = invokevirtual %v14.getBlockerId()
+if (%v15 == %ci0) goto 18
+%v16 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[16@L361] invokespecial %v16.<init>()
+throw %v16
+%v17 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>
+%v18 = %v17.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>
+%v19 = %v18.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicLong rollbackCounter>
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[21@L363] rollbackCount = invokevirtual %v19.get()
+%v22 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[23@L368] %v23 = invokevirtual %v22.operate(key, $null, decisionMaker)
+result = (org.h2.value.VersionedValue) %v23
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[25@L370] decision = invokevirtual decisionMaker.getDecision()
+%v26 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>
+if (%v26 != %ci0) goto 32
+if (decision != $null) goto 32
+%v27 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[30@L371] invokespecial %v27.<init>()
+throw %v27
+%v28 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>
+if (%v28 != %ci0) goto 39
+%v29 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision REPEAT>
+if (decision != %v29) goto 39
+%v30 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[37@L372] invokespecial %v30.<init>()
+throw %v30
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[39@L373] blockingTransaction = invokevirtual decisionMaker.getBlockingTransaction()
+%v32 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision ABORT>
+if (decision != %v32) goto 43
+if (blockingTransaction != $null) goto 56
+%v56 = this.<org.h2.mvstore.tx.TransactionMap: boolean hasChanges>
+%v57 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision ABORT>
+if (decision == %v57) goto 48
+%v58 = %ci1
+goto 49
+%v58 = %ci0
+%v59 = %v56 | %v58
+this.<org.h2.mvstore.tx.TransactionMap: boolean hasChanges> = %v59
+if (result != $null) goto 54
+res = null
+goto 55
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[54@L377] res = invokevirtual result.getCurrentValue()
+return res
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[56@L379] invokevirtual decisionMaker.reset()
+if (timeoutMillis != %ci-2) goto 59
+return $null
+if (mapName != $null) goto 62
+%v34 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[61@L384] mapName = invokevirtual %v34.getName()
+if (timeoutMillis == %ci0) goto 66
+%v35 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[64@L387] %v36 = invokevirtual %v35.waitFor(blockingTransaction, mapName, key, timeoutMillis, rollbackCount)
+if (%v36 != %ci0) goto 10
+%c54 = 101
+%c53 = "Map entry <{0}> with key <{1}> and value {2} is locked by tx {3} and can not be updated by tx {4} within allocated time interval {5} ms."
+%v38 = newarray java.lang.Object[%ci6]
+%v38[%ci0] = mapName
+%v38[%ci1] = key
+%v38[%ci2] = result
+%v42 = blockingTransaction.<org.h2.mvstore.tx.Transaction: int transactionId>
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[73@L392] %v43 = invokestatic java.lang.Integer.valueOf(%v42)
+%v38[%ci3] = %v43
+%v45 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>
+%v46 = %v45.<org.h2.mvstore.tx.Transaction: int transactionId>
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[77@L392] %v47 = invokestatic java.lang.Integer.valueOf(%v46)
+%v38[%ci4] = %v47
+if (timeoutMillis != %ci-1) goto 83
+%v50 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>
+%v51 = %v50.<org.h2.mvstore.tx.Transaction: int timeoutMillis>
+goto 84
+%v51 = timeoutMillis
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[84@L393] %v52 = invokestatic java.lang.Integer.valueOf(%v51)
+%v38[%ci5] = %v52
+<org.h2.mvstore.tx.TransactionMap: java.lang.Object set(java.lang.Object,org.h2.mvstore.tx.TxDecisionMaker,int)>[86@L389] %v55 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%c54, %c53, %v38)
+throw %v55

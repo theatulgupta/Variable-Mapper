@@ -1,0 +1,42 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.server.TcpServer: void listen()>[2@L255] %v6 = invokestatic java.lang.Thread.currentThread()
+this.<org.h2.server.TcpServer: java.lang.Thread listenerThread> = %v6
+%v7 = this.<org.h2.server.TcpServer: java.lang.Thread listenerThread>
+<org.h2.server.TcpServer: void listen()>[5@L256] threadName = invokevirtual %v7.getName()
+%v9 = this.<org.h2.server.TcpServer: boolean stop>
+if (%v9 != %ci0) goto 32
+%v11 = this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket>
+<org.h2.server.TcpServer: void listen()>[9@L259] s = invokevirtual %v11.accept()
+<org.h2.server.TcpServer: void listen()>[10@L260] invokestatic org.h2.util.Utils10.setTcpQuickack(s, %ci1)
+id = this.<org.h2.server.TcpServer: int nextThreadId>
+%v15 = id + %ci1
+this.<org.h2.server.TcpServer: int nextThreadId> = %v15
+c = new org.h2.server.TcpServerThread
+<org.h2.server.TcpServer: void listen()>[15@L262] invokespecial c.<init>(s, this, id)
+%v17 = this.<org.h2.server.TcpServer: java.util.Set running>
+<org.h2.server.TcpServer: void listen()>[17@L263] invokeinterface %v17.add(c)
+%v18 = this.<org.h2.server.TcpServer: boolean virtualThreads>
+if (%v18 == %ci0) goto 22
+<org.h2.server.TcpServer: void listen()>[20@L266] thread = invokestatic org.h2.util.Utils21.newVirtualThread(c)
+goto 27
+%v19 = new java.lang.Thread
+<org.h2.server.TcpServer: void listen()>[23@L268] invokespecial %v19.<init>(c)
+thread = %v19
+%v20 = this.<org.h2.server.TcpServer: boolean isDaemon>
+<org.h2.server.TcpServer: void listen()>[26@L269] invokevirtual thread.setDaemon(%v20)
+<org.h2.server.TcpServer: void listen()>[27@L271] %v21 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,int)>[" thread-"](threadName, id)
+<org.h2.server.TcpServer: void listen()>[28@L271] invokevirtual thread.setName(%v21)
+<org.h2.server.TcpServer: void listen()>[29@L272] invokevirtual c.setThread(thread)
+<org.h2.server.TcpServer: void listen()>[30@L273] invokevirtual thread.start()
+goto 6
+%v22 = this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket>
+<org.h2.server.TcpServer: void listen()>[33@L275] %v23 = invokestatic org.h2.util.NetUtils.closeSilently(%v22)
+this.<org.h2.server.TcpServer: java.net.ServerSocket serverSocket> = %v23
+goto 40
+catch e
+%v25 = this.<org.h2.server.TcpServer: boolean stop>
+if (%v25 != %ci0) goto 40
+<org.h2.server.TcpServer: void listen()>[39@L278] invokestatic org.h2.message.DbException.traceThrowable(e)
+<org.h2.server.TcpServer: void listen()>[40@L281] invokevirtual this.stopManagementDb()
+return

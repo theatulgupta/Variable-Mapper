@@ -1,0 +1,437 @@
+    private boolean process() throws java.io.IOException
+    {
+        byte[] $stack28, $stack38, $stack51, $stack90, $stack93, $stack105, $stack106, $stack109, $stack125, $stack119, sessionId#18;
+        java.net.InetAddress $stack27, $stack35;
+        byte $stack152;
+        java.lang.StringBuilder $stack29, $stack32, $stack33, $u1;
+        java.lang.String head, $stack19, $stack21, $stack39, $stack47, $stack56, $stack58, $stack84, $stack87, $stack104, $stack115, $stack116, $stack122, $stack123, $stack134, $stack136, $stack153, file, key, attrib, sessionId, $stack126, s, $stack44, $stack71, $u3;
+        java.util.Properties $stack139, $stack140, $u0;
+        org.h2.server.web.WebSession $stack43, $stack76, $stack79, $stack97, $stack113, $stack142;
+        org.h2.util.NetworkConnectionInfo $u2;
+        org.h2.server.web.WebThread this;
+        boolean get, $stack12, $stack15, keepAlive, $stack20, $stack25, $stack41, $stack67, $stack75, $stack124, $stack155, $stack91, $stack45;
+        org.h2.server.web.WebServer $stack24, $stack46, $stack121, $stack141, $stack42;
+        java.net.Socket $stack26, $stack30, $stack34, $stack36;
+        java.util.HashMap $stack77, $stack80, $stack98;
+        java.nio.charset.Charset $stack49, $stack74, $stack78, $stack88, $stack99, $stack103;
+        int $stack13, $stack14, $stack18, paramIndex, $stack31, $stack37, $stack40, $stack48, $stack100, $stack101, $stack138, $i0;
+        java.io.OutputStream $stack50, $stack52, $stack53, $stack89, $stack92, $stack94, $stack95, $stack102, $stack107, $stack108, $stack110, $stack111;
+        java.util.Iterator it;
+        char $stack16;
+        java.lang.Object $stack81, $stack96;
+
+        this := @this: org.h2.server.web.WebThread;
+
+        head = virtualinvoke this.<org.h2.server.web.WebThread: java.lang.String readHeaderLine()>();
+
+        get = virtualinvoke head.<java.lang.String: boolean startsWith(java.lang.String)>("GET ");
+
+        if get != 0 goto label01;
+
+        $stack155 = virtualinvoke head.<java.lang.String: boolean startsWith(java.lang.String)>("POST ");
+
+        if $stack155 == false goto label02;
+
+     label01:
+        $stack12 = virtualinvoke head.<java.lang.String: boolean endsWith(java.lang.String)>(" HTTP/1.1");
+
+        if $stack12 != 0 goto label03;
+
+     label02:
+        virtualinvoke this.<org.h2.server.web.WebThread: void writeSimple(java.lang.String,java.lang.String)>("HTTP/1.1 400 Bad Request", "Bad request");
+
+        return 0;
+
+     label03:
+        if get == false goto label04;
+
+        $stack152 = 4;
+
+        goto label05;
+
+     label04:
+        $stack152 = 5;
+
+     label05:
+        $stack13 = virtualinvoke head.<java.lang.String: int length()>();
+
+        $stack14 = $stack13 - 9;
+
+        $stack153 = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int,int)>(head, $stack152, $stack14);
+
+        $stack15 = virtualinvoke $stack153.<java.lang.String: boolean isEmpty()>();
+
+        if $stack15 != 0 goto label06;
+
+        $stack16 = virtualinvoke $stack153.<java.lang.String: char charAt(int)>(0);
+
+        $i0 = (int) $stack16;
+
+        if $i0 == 47 goto label07;
+
+     label06:
+        virtualinvoke this.<org.h2.server.web.WebThread: void writeSimple(java.lang.String,java.lang.String)>("HTTP/1.1 400 Bad Request", "Bad request");
+
+        return 0;
+
+     label07:
+        $u0 = new java.util.Properties;
+
+        specialinvoke $u0.<java.util.Properties: void <init>()>();
+
+        this.<org.h2.server.web.WebThread: java.util.Properties attributes> = $u0;
+
+        keepAlive = virtualinvoke this.<org.h2.server.web.WebThread: boolean parseHeader()>();
+
+        $stack18 = this.<org.h2.server.web.WebThread: int dataLength>;
+
+        if $stack18 >= 0 goto label08;
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void writeSimple(java.lang.String,java.lang.String)>("HTTP/1.1 400 Bad Request", "Bad request");
+
+        return 0;
+
+     label08:
+        $stack19 = this.<org.h2.server.web.WebThread: java.lang.String host>;
+
+        $stack20 = virtualinvoke this.<org.h2.server.web.WebThread: boolean checkHost(java.lang.String)>($stack19);
+
+        if $stack20 != 0 goto label09;
+
+        return 0;
+
+     label09:
+        file = virtualinvoke $stack153.<java.lang.String: java.lang.String substring(int)>(1);
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(head, file) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001: \u0001");
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void trace(java.lang.String)>($stack21);
+
+        file = virtualinvoke this.<org.h2.server.web.WebThread: java.lang.String getAllowedFile(java.lang.String)>(file);
+
+        paramIndex = virtualinvoke file.<java.lang.String: int indexOf(int)>(63);
+
+        this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session> = null;
+
+        key = null;
+
+        if paramIndex < 0 goto label10;
+
+        $stack138 = paramIndex + 1;
+
+        attrib = virtualinvoke file.<java.lang.String: java.lang.String substring(int)>($stack138);
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void parseAttributes(java.lang.String)>(attrib);
+
+        $stack139 = this.<org.h2.server.web.WebThread: java.util.Properties attributes>;
+
+        sessionId = virtualinvoke $stack139.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("jsessionid");
+
+        $stack140 = this.<org.h2.server.web.WebThread: java.util.Properties attributes>;
+
+        key = virtualinvoke $stack140.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("key");
+
+        file = virtualinvoke file.<java.lang.String: java.lang.String substring(int,int)>(0, paramIndex);
+
+        $stack141 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        $stack142 = virtualinvoke $stack141.<org.h2.server.web.WebServer: org.h2.server.web.WebSession getSession(java.lang.String)>(sessionId);
+
+        this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session> = $stack142;
+
+     label10:
+        virtualinvoke this.<org.h2.server.web.WebThread: void parseBodyAttributes()>();
+
+        $stack134 = file;
+
+        $u2 = new org.h2.util.NetworkConnectionInfo;
+
+        $u1 = new java.lang.StringBuilder;
+
+        $stack24 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        $stack25 = virtualinvoke $stack24.<org.h2.server.web.WebServer: boolean getSSL()>();
+
+        if $stack25 == false goto label11;
+
+        $stack126 = "https://";
+
+        goto label12;
+
+     label11:
+        $stack126 = "http://";
+
+     label12:
+        specialinvoke $u1.<java.lang.StringBuilder: void <init>(java.lang.String)>($stack126);
+
+        $stack26 = this.<org.h2.server.web.WebThread: java.net.Socket socket>;
+
+        $stack27 = virtualinvoke $stack26.<java.net.Socket: java.net.InetAddress getLocalAddress()>();
+
+        $stack28 = virtualinvoke $stack27.<java.net.InetAddress: byte[] getAddress()>();
+
+        $stack29 = staticinvoke <org.h2.util.NetUtils: java.lang.StringBuilder ipToShortForm(java.lang.StringBuilder,byte[],boolean)>($u1, $stack28, 1);
+
+        $stack32 = virtualinvoke $stack29.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(58);
+
+        $stack30 = this.<org.h2.server.web.WebThread: java.net.Socket socket>;
+
+        $stack31 = virtualinvoke $stack30.<java.net.Socket: int getLocalPort()>();
+
+        $stack33 = virtualinvoke $stack32.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack31);
+
+        $stack39 = virtualinvoke $stack33.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack34 = this.<org.h2.server.web.WebThread: java.net.Socket socket>;
+
+        $stack35 = virtualinvoke $stack34.<java.net.Socket: java.net.InetAddress getInetAddress()>();
+
+        $stack38 = virtualinvoke $stack35.<java.net.InetAddress: byte[] getAddress()>();
+
+        $stack36 = this.<org.h2.server.web.WebThread: java.net.Socket socket>;
+
+        $stack37 = virtualinvoke $stack36.<java.net.Socket: int getPort()>();
+
+        specialinvoke $u2.<org.h2.util.NetworkConnectionInfo: void <init>(java.lang.String,byte[],int,java.lang.String)>($stack39, $stack38, $stack37, null);
+
+        $stack136 = virtualinvoke this.<org.h2.server.web.WebThread: java.lang.String processRequest(java.lang.String,org.h2.util.NetworkConnectionInfo)>($stack134, $u2);
+
+        $stack40 = virtualinvoke $stack136.<java.lang.String: int length()>();
+
+        if $stack40 != 0 goto label13;
+
+        return 1;
+
+     label13:
+        $stack41 = this.<org.h2.server.web.WebThread: boolean cache>;
+
+        if $stack41 == false goto label14;
+
+        $stack116 = this.<org.h2.server.web.WebThread: java.lang.String ifModifiedSince>;
+
+        if $stack116 == null goto label14;
+
+        $stack122 = this.<org.h2.server.web.WebThread: java.lang.String ifModifiedSince>;
+
+        $stack121 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        $stack123 = virtualinvoke $stack121.<org.h2.server.web.WebServer: java.lang.String getStartDateTime()>();
+
+        $stack124 = virtualinvoke $stack122.<java.lang.String: boolean equals(java.lang.Object)>($stack123);
+
+        if $stack124 == false goto label14;
+
+        $stack125 = (byte[]) null;
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void writeSimple(java.lang.String,byte[])>("HTTP/1.1 304 Not Modified", $stack125);
+
+        return keepAlive;
+
+     label14:
+        $stack42 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        $stack119 = virtualinvoke $stack42.<org.h2.server.web.WebServer: byte[] getFile(java.lang.String)>($stack136);
+
+        sessionId#18 = $stack119;
+
+        if $stack119 != null goto label15;
+
+        $stack115 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack136) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("File not found: \u0001");
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void writeSimple(java.lang.String,java.lang.String)>("HTTP/1.1 404 Not Found", $stack115);
+
+        return keepAlive;
+
+     label15:
+        $stack43 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        if $stack43 == null goto label21;
+
+        $stack67 = virtualinvoke $stack136.<java.lang.String: boolean endsWith(java.lang.String)>(".jsp");
+
+        if $stack67 == false goto label21;
+
+        if key == null goto label16;
+
+        $stack113 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack113.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("key", key);
+
+     label16:
+        $u3 = new java.lang.String;
+
+        $stack74 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        specialinvoke $u3.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>($stack119, $stack74);
+
+        $stack75 = <org.h2.engine.SysProperties: boolean CONSOLE_STREAM>;
+
+        if $stack75 == false goto label20;
+
+        $stack79 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        $stack80 = $stack79.<org.h2.server.web.WebSession: java.util.HashMap map>;
+
+        $stack81 = virtualinvoke $stack80.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>("chunks");
+
+        it = (java.util.Iterator) $stack81;
+
+        if it == null goto label20;
+
+        $stack87 = this.<org.h2.server.web.WebThread: java.lang.String mimeType>;
+
+        attrib = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>("HTTP/1.1 200 OK\r\n", $stack87) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Content-Type: \u0001\r\n");
+
+        attrib = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(attrib) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Cache-Control: no-cache\r\n");
+
+        attrib = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(attrib) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Transfer-Encoding: chunked\r\n");
+
+        attrib = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(attrib) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\r\n");
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void trace(java.lang.String)>(attrib);
+
+        $stack89 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        $stack88 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        $stack90 = virtualinvoke attrib.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack88);
+
+        virtualinvoke $stack89.<java.io.OutputStream: void write(byte[])>($stack90);
+
+     label17:
+        $stack91 = interfaceinvoke it.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack91 == false goto label19;
+
+        $stack96 = interfaceinvoke it.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (java.lang.String) $stack96;
+
+        $stack97 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        $stack98 = $stack97.<org.h2.server.web.WebSession: java.util.HashMap map>;
+
+        s = staticinvoke <org.h2.server.web.PageParser: java.lang.String parse(java.lang.String,java.util.Map)>(s, $stack98);
+
+        $stack99 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        sessionId#18 = virtualinvoke s.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack99);
+
+        $stack100 = lengthof sessionId#18;
+
+        if $stack100 != 0 goto label18;
+
+        goto label17;
+
+     label18:
+        $stack102 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        $stack101 = lengthof sessionId#18;
+
+        $stack104 = staticinvoke <java.lang.Integer: java.lang.String toHexString(int)>($stack101);
+
+        $stack103 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        $stack105 = virtualinvoke $stack104.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack103);
+
+        virtualinvoke $stack102.<java.io.OutputStream: void write(byte[])>($stack105);
+
+        $stack107 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        $stack106 = <org.h2.server.web.WebThread: byte[] RN>;
+
+        virtualinvoke $stack107.<java.io.OutputStream: void write(byte[])>($stack106);
+
+        $stack108 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        virtualinvoke $stack108.<java.io.OutputStream: void write(byte[])>(sessionId#18);
+
+        $stack110 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        $stack109 = <org.h2.server.web.WebThread: byte[] RN>;
+
+        virtualinvoke $stack110.<java.io.OutputStream: void write(byte[])>($stack109);
+
+        $stack111 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        virtualinvoke $stack111.<java.io.OutputStream: void flush()>();
+
+        goto label17;
+
+     label19:
+        $stack92 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        virtualinvoke $stack92.<java.io.OutputStream: void write(int)>(48);
+
+        $stack94 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        $stack93 = <org.h2.server.web.WebThread: byte[] RNRN>;
+
+        virtualinvoke $stack94.<java.io.OutputStream: void write(byte[])>($stack93);
+
+        $stack95 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        virtualinvoke $stack95.<java.io.OutputStream: void flush()>();
+
+        return keepAlive;
+
+     label20:
+        $stack76 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebSession session>;
+
+        $stack77 = $stack76.<org.h2.server.web.WebSession: java.util.HashMap map>;
+
+        $stack84 = staticinvoke <org.h2.server.web.PageParser: java.lang.String parse(java.lang.String,java.util.Map)>($u3, $stack77);
+
+        $stack78 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        sessionId#18 = virtualinvoke $stack84.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack78);
+
+     label21:
+        $stack44 = this.<org.h2.server.web.WebThread: java.lang.String mimeType>;
+
+        $stack71 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>("HTTP/1.1 200 OK\r\n", $stack44) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Content-Type: \u0001\r\n");
+
+        $stack45 = this.<org.h2.server.web.WebThread: boolean cache>;
+
+        if $stack45 != 0 goto label22;
+
+        attrib = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack71) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Cache-Control: no-cache\r\n");
+
+        goto label23;
+
+     label22:
+        attrib = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack71) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Cache-Control: max-age=10\r\n");
+
+        $stack46 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        $stack47 = virtualinvoke $stack46.<org.h2.server.web.WebServer: java.lang.String getStartDateTime()>();
+
+        attrib = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(attrib, $stack47) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Last-Modified: \u0001\r\n");
+
+     label23:
+        $stack48 = lengthof sessionId#18;
+
+        $stack56 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>(attrib, $stack48) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001Content-Length: \u0001\r\n");
+
+        $stack58 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack56) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\r\n");
+
+        virtualinvoke this.<org.h2.server.web.WebThread: void trace(java.lang.String)>($stack58);
+
+        $stack50 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        $stack49 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        $stack51 = virtualinvoke $stack58.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack49);
+
+        virtualinvoke $stack50.<java.io.OutputStream: void write(byte[])>($stack51);
+
+        $stack52 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        virtualinvoke $stack52.<java.io.OutputStream: void write(byte[])>(sessionId#18);
+
+        $stack53 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        virtualinvoke $stack53.<java.io.OutputStream: void flush()>();
+
+        return keepAlive;
+    }

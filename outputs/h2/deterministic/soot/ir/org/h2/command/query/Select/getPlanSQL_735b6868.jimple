@@ -1,0 +1,357 @@
+    public java.lang.StringBuilder getPlanSQL(java.lang.StringBuilder, int)
+    {
+        org.h2.command.query.ForUpdate $stack50, $stack24;
+        java.lang.StringBuilder builder, $stack35, $stack36, $stack40, $stack41, $stack109, $stack147, $stack148;
+        java.lang.Object[] $stack10;
+        org.h2.table.TableFilter $stack116, $stack121, $stack153, i_1#10;
+        java.util.ArrayList $stack9, $stack18, $stack38, $stack80, $stack81, $stack112, $stack114, $stack119, $stack151;
+        java.lang.String $stack129;
+        org.h2.expression.Expression $stack54, $stack75, $stack83, $stack96, $stack97, $stack107, $stack128, $stack16, $stack21, $stack23;
+        org.h2.expression.Expression[] $stack8, exprList, $stack144, $stack146;
+        int[] $stack17, $stack93, $stack94;
+        boolean $stack11, $stack13, $stack15, $stack19, $stack26, $stack27, $stack32, $stack76, $stack122, isJoin, $stack30;
+        org.h2.result.SortOrder $stack37;
+        org.h2.command.query.Select this;
+        int sqlFlags, $stack25, $stack28, $stack29, $stack34, $stack39, $stack72, $stack73, $stack95, i_1, $stack14, count, i_2, isJoin#23, $stack20, $stack22;
+        java.lang.Object $stack82, $stack115, $stack120, $stack152;
+
+        this := @this: org.h2.command.query.Select;
+
+        builder := @parameter0: java.lang.StringBuilder;
+
+        sqlFlags := @parameter1: int;
+
+        virtualinvoke this.<org.h2.command.query.Select: void writeWithList(java.lang.StringBuilder,int)>(builder, sqlFlags);
+
+        $stack9 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack8 = newarray (org.h2.expression.Expression)[0];
+
+        $stack10 = virtualinvoke $stack9.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack8);
+
+        exprList = (org.h2.expression.Expression[]) $stack10;
+
+        $stack11 = this.<org.h2.command.query.Select: boolean isExplicitTable>;
+
+        if $stack11 == false goto label01;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("TABLE ");
+
+        $stack151 = this.<org.h2.command.query.Select: java.util.ArrayList filters>;
+
+        $stack152 = virtualinvoke $stack151.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        $stack153 = (org.h2.table.TableFilter) $stack152;
+
+        virtualinvoke $stack153.<org.h2.table.TableFilter: java.lang.StringBuilder getPlanSQL(java.lang.StringBuilder,boolean,int)>(builder, 0, sqlFlags);
+
+        goto label24;
+
+     label01:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("SELECT");
+
+        $stack13 = virtualinvoke this.<org.h2.command.query.Select: boolean isAnyDistinct()>();
+
+        if $stack13 == false goto label02;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" DISTINCT");
+
+        $stack144 = this.<org.h2.command.query.Select: org.h2.expression.Expression[] distinctExpressions>;
+
+        if $stack144 == null goto label02;
+
+        $stack147 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" ON(");
+
+        $stack146 = this.<org.h2.command.query.Select: org.h2.expression.Expression[] distinctExpressions>;
+
+        $stack148 = staticinvoke <org.h2.expression.Expression: java.lang.StringBuilder writeExpressions(java.lang.StringBuilder,org.h2.expression.Expression[],int)>($stack147, $stack146, sqlFlags);
+
+        virtualinvoke $stack148.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+     label02:
+        i_1 = 0;
+
+     label03:
+        $stack14 = this.<org.h2.command.query.Select: int visibleColumnCount>;
+
+        if i_1 >= $stack14 goto label05;
+
+        if i_1 <= 0 goto label04;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(44);
+
+     label04:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(10);
+
+        $stack128 = exprList[i_1];
+
+        $stack129 = virtualinvoke $stack128.<org.h2.expression.Expression: java.lang.String getSQL(int,int)>(sqlFlags, 2);
+
+        staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder indent(java.lang.StringBuilder,java.lang.String,int,boolean)>(builder, $stack129, 4, 0);
+
+        i_1 = i_1 + 1;
+
+        goto label03;
+
+     label05:
+        i_1#10 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        if i_1#10 != null goto label09;
+
+        $stack112 = this.<org.h2.command.query.Select: java.util.ArrayList topFilters>;
+
+        count = virtualinvoke $stack112.<java.util.ArrayList: int size()>();
+
+        if count != 1 goto label06;
+
+        $stack119 = this.<org.h2.command.query.Select: java.util.ArrayList topFilters>;
+
+        $stack120 = virtualinvoke $stack119.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        $stack121 = (org.h2.table.TableFilter) $stack120;
+
+        $stack122 = virtualinvoke $stack121.<org.h2.table.TableFilter: boolean hasFromClause()>();
+
+        if $stack122 == false goto label08;
+
+     label06:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nFROM ");
+
+        isJoin = 0;
+
+        i_2 = 0;
+
+     label07:
+        if i_2 >= count goto label08;
+
+        $stack114 = this.<org.h2.command.query.Select: java.util.ArrayList topFilters>;
+
+        $stack115 = virtualinvoke $stack114.<java.util.ArrayList: java.lang.Object get(int)>(i_2);
+
+        $stack116 = (org.h2.table.TableFilter) $stack115;
+
+        isJoin = staticinvoke <org.h2.command.query.Select: boolean getPlanFromFilter(java.lang.StringBuilder,int,org.h2.table.TableFilter,boolean)>(builder, sqlFlags, $stack116, isJoin);
+
+        i_2 = i_2 + 1;
+
+        goto label07;
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack15 = virtualinvoke i_1#10.<org.h2.table.TableFilter: boolean hasFromClause()>();
+
+        if $stack15 == false goto label10;
+
+        $stack109 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nFROM ");
+
+        staticinvoke <org.h2.command.query.Select: boolean getPlanFromFilter(java.lang.StringBuilder,int,org.h2.table.TableFilter,boolean)>($stack109, sqlFlags, i_1#10, 0);
+
+     label10:
+        $stack16 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>;
+
+        if $stack16 == null goto label11;
+
+        $stack107 = this.<org.h2.command.query.Select: org.h2.expression.Expression condition>;
+
+        staticinvoke <org.h2.command.query.Select: void getFilterSQL(java.lang.StringBuilder,java.lang.String,org.h2.expression.Expression,int)>(builder, "\nWHERE ", $stack107, sqlFlags);
+
+     label11:
+        $stack17 = this.<org.h2.command.query.Select: int[] groupIndex>;
+
+        if $stack17 == null goto label15;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nGROUP BY ");
+
+        count = 0;
+
+        $stack93 = this.<org.h2.command.query.Select: int[] groupIndex>;
+
+        isJoin#23 = lengthof $stack93;
+
+     label12:
+        if count >= isJoin#23 goto label14;
+
+        if count <= 0 goto label13;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label13:
+        $stack94 = this.<org.h2.command.query.Select: int[] groupIndex>;
+
+        $stack95 = $stack94[count];
+
+        $stack96 = exprList[$stack95];
+
+        $stack97 = virtualinvoke $stack96.<org.h2.expression.Expression: org.h2.expression.Expression getNonAliasExpression()>();
+
+        virtualinvoke $stack97.<org.h2.expression.Expression: java.lang.StringBuilder getUnenclosedSQL(java.lang.StringBuilder,int)>(builder, sqlFlags);
+
+        count = count + 1;
+
+        goto label12;
+
+     label14:
+        goto label23;
+
+     label15:
+        $stack18 = this.<org.h2.command.query.Select: java.util.ArrayList group>;
+
+        if $stack18 == null goto label19;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nGROUP BY ");
+
+        count = 0;
+
+        $stack80 = this.<org.h2.command.query.Select: java.util.ArrayList group>;
+
+        isJoin#23 = virtualinvoke $stack80.<java.util.ArrayList: int size()>();
+
+     label16:
+        if count >= isJoin#23 goto label18;
+
+        if count <= 0 goto label17;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label17:
+        $stack81 = this.<org.h2.command.query.Select: java.util.ArrayList group>;
+
+        $stack82 = virtualinvoke $stack81.<java.util.ArrayList: java.lang.Object get(int)>(count);
+
+        $stack83 = (org.h2.expression.Expression) $stack82;
+
+        virtualinvoke $stack83.<org.h2.expression.Expression: java.lang.StringBuilder getUnenclosedSQL(java.lang.StringBuilder,int)>(builder, sqlFlags);
+
+        count = count + 1;
+
+        goto label16;
+
+     label18:
+        goto label23;
+
+     label19:
+        $stack19 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack19 == false goto label23;
+
+        $stack54 = this.<org.h2.command.query.Select: org.h2.expression.Expression having>;
+
+        if $stack54 != null goto label23;
+
+        $stack72 = this.<org.h2.command.query.Select: int havingIndex>;
+
+        if $stack72 >= 0 goto label23;
+
+        count = 0;
+
+     label20:
+        $stack73 = this.<org.h2.command.query.Select: int visibleColumnCount>;
+
+        if count >= $stack73 goto label22;
+
+        $stack75 = exprList[count];
+
+        $stack76 = staticinvoke <org.h2.command.query.Select: boolean containsAggregate(org.h2.expression.Expression)>($stack75);
+
+        if $stack76 == false goto label21;
+
+        goto label23;
+
+     label21:
+        count = count + 1;
+
+        goto label20;
+
+     label22:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\nGROUP BY ()");
+
+     label23:
+        $stack21 = this.<org.h2.command.query.Select: org.h2.expression.Expression having>;
+
+        $stack20 = this.<org.h2.command.query.Select: int havingIndex>;
+
+        staticinvoke <org.h2.command.query.Select: void getFilterSQL(java.lang.StringBuilder,java.lang.String,org.h2.expression.Expression[],org.h2.expression.Expression,int,int)>(builder, "\nHAVING ", exprList, $stack21, $stack20, sqlFlags);
+
+        $stack23 = this.<org.h2.command.query.Select: org.h2.expression.Expression qualify>;
+
+        $stack22 = this.<org.h2.command.query.Select: int qualifyIndex>;
+
+        staticinvoke <org.h2.command.query.Select: void getFilterSQL(java.lang.StringBuilder,java.lang.String,org.h2.expression.Expression[],org.h2.expression.Expression,int,int)>(builder, "\nQUALIFY ", exprList, $stack23, $stack22, sqlFlags);
+
+     label24:
+        virtualinvoke this.<org.h2.command.query.Select: void appendEndOfQueryToSQL(java.lang.StringBuilder,int,org.h2.expression.Expression[])>(builder, sqlFlags, exprList);
+
+        $stack24 = this.<org.h2.command.query.Select: org.h2.command.query.ForUpdate forUpdate>;
+
+        if $stack24 == null goto label25;
+
+        $stack50 = this.<org.h2.command.query.Select: org.h2.command.query.ForUpdate forUpdate>;
+
+        virtualinvoke $stack50.<org.h2.command.query.ForUpdate: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>(builder, sqlFlags);
+
+     label25:
+        $stack25 = sqlFlags & 8;
+
+        if $stack25 == false goto label30;
+
+        $stack26 = this.<org.h2.command.query.Select: boolean isQuickAggregateQuery>;
+
+        if $stack26 == false goto label26;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\n/* direct lookup */");
+
+     label26:
+        $stack27 = this.<org.h2.command.query.Select: boolean isDistinctQuery>;
+
+        if $stack27 == false goto label27;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\n/* distinct */");
+
+     label27:
+        $stack28 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack28 != 2147483647 goto label28;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\n/* index sorted */");
+
+        goto label29;
+
+     label28:
+        $stack29 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        if $stack29 <= 0 goto label29;
+
+        $stack35 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\n/* index sorted: ");
+
+        $stack34 = this.<org.h2.command.query.Select: int indexSortedColumns>;
+
+        $stack36 = virtualinvoke $stack35.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack34);
+
+        $stack40 = virtualinvoke $stack36.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" of ");
+
+        $stack37 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        $stack38 = virtualinvoke $stack37.<org.h2.result.SortOrder: java.util.ArrayList getOrderList()>();
+
+        $stack39 = virtualinvoke $stack38.<java.util.ArrayList: int size()>();
+
+        $stack41 = virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack39);
+
+        virtualinvoke $stack41.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" columns */");
+
+     label29:
+        $stack30 = this.<org.h2.command.query.Select: boolean isGroupQuery>;
+
+        if $stack30 == false goto label30;
+
+        $stack32 = this.<org.h2.command.query.Select: boolean isGroupSortedQuery>;
+
+        if $stack32 == false goto label30;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\n/* group sorted */");
+
+     label30:
+        return builder;
+    }

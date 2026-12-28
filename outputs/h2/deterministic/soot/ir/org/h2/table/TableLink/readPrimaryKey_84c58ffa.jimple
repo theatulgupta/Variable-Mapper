@@ -1,0 +1,72 @@
+    private java.lang.String readPrimaryKey(java.sql.ResultSet, java.util.HashMap) throws java.sql.SQLException
+    {
+        java.util.HashMap columnMap;
+        java.util.ArrayList list;
+        org.h2.table.Column column;
+        org.h2.table.TableLink this;
+        java.sql.ResultSet rs;
+        org.h2.index.IndexType $stack18;
+        int $stack11, $stack16, $stack19, $stack9;
+        java.lang.Object $stack10;
+        java.lang.String col, pkName;
+        boolean $stack8, $stack13;
+
+        this := @this: org.h2.table.TableLink;
+
+        rs := @parameter0: java.sql.ResultSet;
+
+        columnMap := @parameter1: java.util.HashMap;
+
+        pkName = null;
+
+        list = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label1:
+        $stack16 = interfaceinvoke rs.<java.sql.ResultSet: int getInt(java.lang.String)>("KEY_SEQ");
+
+        $stack8 = staticinvoke <org.h2.util.StringUtils: boolean isNullOrEmpty(java.lang.String)>(pkName);
+
+        if $stack8 == false goto label2;
+
+        pkName = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("PK_NAME");
+
+     label2:
+        $stack9 = virtualinvoke list.<java.util.ArrayList: int size()>();
+
+        if $stack9 >= $stack16 goto label3;
+
+        virtualinvoke list.<java.util.ArrayList: boolean add(java.lang.Object)>(null);
+
+        goto label2;
+
+     label3:
+        col = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        $stack10 = virtualinvoke columnMap.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(col);
+
+        column = (org.h2.table.Column) $stack10;
+
+        if $stack16 != 0 goto label4;
+
+        virtualinvoke list.<java.util.ArrayList: boolean add(java.lang.Object)>(column);
+
+        goto label5;
+
+     label4:
+        $stack11 = $stack16 - 1;
+
+        virtualinvoke list.<java.util.ArrayList: java.lang.Object set(int,java.lang.Object)>($stack11, column);
+
+     label5:
+        $stack13 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack13 != 0 goto label1;
+
+        $stack19 = virtualinvoke list.<java.util.ArrayList: int size()>();
+
+        $stack18 = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createPrimaryKey(boolean,boolean)>(0, 0);
+
+        virtualinvoke this.<org.h2.table.TableLink: void addIndex(java.util.List,int,org.h2.index.IndexType)>(list, $stack19, $stack18);
+
+        return pkName;
+    }

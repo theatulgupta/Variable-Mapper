@@ -1,0 +1,126 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%v23 = this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue>
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[6@L101] %v24 = invokevirtual %v23.poll()
+first = (org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket) %v24
+if (first != $null) goto 10
+return %ci0
+%v29 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>
+%c28 = 16
+ds = %v29 / %c28
+%v31 = this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue>
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[14@L105] %v32 = invokevirtual %v31.isEmpty()
+if (%v32 != %ci0) goto 18
+useMask = %ci1
+goto 19
+useMask = %ci0
+%v36 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>
+%v38 = %ci2 * %v36
+%c37 = 16
+%v39 = %v38 / %c37
+mask = %v39 - %ci1
+pixels = %ci0
+i = %ci0
+y = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y>
+%c41 = 16
+if (i >= %c41) goto 85
+%v42 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+if (y >= %v42) goto 85
+j = %ci0
+x = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x>
+%c43 = 16
+if (j >= %c43) goto 82
+%v44 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>
+if (x >= %v44) goto 82
+if (useMask == %ci0) goto 43
+%v45 = x & mask
+if (%v45 != %ci0) goto 43
+%v46 = y & mask
+if (%v46 != %ci0) goto 43
+goto 79
+%c47 = 32767
+%v49 = x & %c47
+%c48 = 15
+%v51 = %v49 << %c48
+%c50 = 32767
+%v53 = y & %c50
+%c52 = 15
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[50@L113] %v54 = invokestatic org.sunflow.math.QMC.sigma(%v53, %c52)
+instance = %v51 + %v54
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[52@L114] time = invokestatic org.sunflow.math.QMC.halton(%ci1, instance)
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[53@L115] lensU = invokestatic org.sunflow.math.QMC.halton(%ci2, instance)
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[54@L116] lensV = invokestatic org.sunflow.math.QMC.halton(%ci3, instance)
+%v60 = this.<org.sunflow.core.renderer.ProgressiveRenderer: org.sunflow.core.Scene scene>
+%v61 = (float) x
+%v62 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+%v63 = %v62 - %ci1
+%v64 = %v63 - y
+%v66 = (float) %v64
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[61@L117] state = invokevirtual %v60.getRadiance(istate, %v61, %v66, lensU, lensV, time, instance, %ci4, $null)
+if (state == $null) goto 65
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[63@L142] c = invokevirtual state.getResult()
+goto 66
+c = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>
+pixels = pixels + %ci1
+%v69 = this.<org.sunflow.core.renderer.ProgressiveRenderer: org.sunflow.core.Display display>
+%v70 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>
+%v71 = %v70 - x
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[70@L121] %v72 = invokestatic java.lang.Math.min(ds, %v71)
+%v73 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+%v74 = %v73 - y
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[73@L121] %v76 = invokestatic java.lang.Math.min(ds, %v74)
+if (state != $null) goto 77
+%v75 = 0.0F
+goto 78
+%v75 = 1.0F
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[78@L121] invokeinterface %v69.imageFill(x, y, %v72, %v76, c, %v75)
+j = j + %ci1
+x = x + ds
+goto 33
+i = i + %ci1
+y = y + ds
+goto 27
+%v78 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>
+%c77 = 32
+if (%v78 < %c77) goto 125
+%v79 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>
+size = %v79 >>> %ci1
+i#1 = %ci0
+if (i#1 >= %ci2) goto 125
+%v81 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y>
+%v82 = i#1 * size
+%v83 = %v81 + %v82
+%v84 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+if (%v83 >= %v84) goto 123
+j#1 = %ci0
+if (j#1 >= %ci2) goto 123
+%v85 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x>
+%v86 = j#1 * size
+%v87 = %v85 + %v86
+%v88 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>
+if (%v87 >= %v88) goto 121
+b = new org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[105@L131] invokespecial b.<init>($null)
+%v90 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x>
+%v91 = j#1 * size
+%v92 = %v90 + %v91
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x> = %v92
+%v93 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y>
+%v94 = i#1 * size
+%v95 = %v93 + %v94
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y> = %v95
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size> = size
+%c97 = 1.0F
+%v96 = (float) size
+%v98 = %c97 / %v96
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: float constrast> = %v98
+%v99 = this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue>
+<org.sunflow.core.renderer.ProgressiveRenderer: int progressiveRenderNext(org.sunflow.core.IntersectionState)>[120@L136] invokevirtual %v99.put(b)
+j#1 = j#1 + %ci1
+goto 98
+i#1 = i#1 + %ci1
+goto 91
+return pixels

@@ -1,0 +1,95 @@
+    public long update()
+    {
+        long result, $stack23;
+        org.h2.message.DbException $stack29;
+        org.h2.table.Column column;
+        java.lang.Long $stack24;
+        org.h2.engine.Database $stack26;
+        int l4, l5;
+        org.h2.schema.Sequence sequence;
+        java.lang.String $stack28;
+        org.h2.table.Table $stack8, $stack11, $stack14, $stack17, $stack19, $stack27;
+        boolean $stack9, $stack18;
+        org.h2.engine.SessionLocal $stack10, $stack13, $stack16, $stack25;
+        org.h2.engine.User $stack12;
+        org.h2.command.ddl.TruncateTable this;
+        org.h2.table.Column[] l3;
+
+        this := @this: org.h2.command.ddl.TruncateTable;
+
+        $stack8 = this.<org.h2.command.ddl.TruncateTable: org.h2.table.Table table>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.table.Table: boolean canTruncate()>();
+
+        if $stack9 != 0 goto label1;
+
+        $stack27 = this.<org.h2.command.ddl.TruncateTable: org.h2.table.Table table>;
+
+        $stack28 = virtualinvoke $stack27.<org.h2.table.Table: java.lang.String getTraceSQL()>();
+
+        $stack29 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90106, $stack28);
+
+        throw $stack29;
+
+     label1:
+        $stack10 = this.<org.h2.command.ddl.TruncateTable: org.h2.engine.SessionLocal session>;
+
+        $stack12 = virtualinvoke $stack10.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        $stack11 = this.<org.h2.command.ddl.TruncateTable: org.h2.table.Table table>;
+
+        virtualinvoke $stack12.<org.h2.engine.User: void checkTableRight(org.h2.table.Table,int)>($stack11, 2);
+
+        $stack14 = this.<org.h2.command.ddl.TruncateTable: org.h2.table.Table table>;
+
+        $stack13 = this.<org.h2.command.ddl.TruncateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack14.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>($stack13, 2);
+
+        $stack17 = this.<org.h2.command.ddl.TruncateTable: org.h2.table.Table table>;
+
+        $stack16 = this.<org.h2.command.ddl.TruncateTable: org.h2.engine.SessionLocal session>;
+
+        result = virtualinvoke $stack17.<org.h2.table.Table: long truncate(org.h2.engine.SessionLocal)>($stack16);
+
+        $stack18 = this.<org.h2.command.ddl.TruncateTable: boolean restart>;
+
+        if $stack18 == false goto label4;
+
+        $stack19 = this.<org.h2.command.ddl.TruncateTable: org.h2.table.Table table>;
+
+        l3 = virtualinvoke $stack19.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        l4 = lengthof l3;
+
+        l5 = 0;
+
+     label2:
+        if l5 >= l4 goto label4;
+
+        column = l3[l5];
+
+        sequence = virtualinvoke column.<org.h2.table.Column: org.h2.schema.Sequence getSequence()>();
+
+        if sequence == null goto label3;
+
+        $stack23 = virtualinvoke sequence.<org.h2.schema.Sequence: long getStartValue()>();
+
+        $stack24 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack23);
+
+        virtualinvoke sequence.<org.h2.schema.Sequence: void modify(java.lang.Long,java.lang.Long,java.lang.Long,java.lang.Long,java.lang.Long,org.h2.schema.Sequence$Cycle,java.lang.Long)>($stack24, null, null, null, null, null, null);
+
+        $stack26 = virtualinvoke this.<org.h2.command.ddl.TruncateTable: org.h2.engine.Database getDatabase()>();
+
+        $stack25 = this.<org.h2.command.ddl.TruncateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack26.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack25, sequence);
+
+     label3:
+        l5 = l5 + 1;
+
+        goto label2;
+
+     label4:
+        return result;
+    }

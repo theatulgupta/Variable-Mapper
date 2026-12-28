@@ -1,0 +1,161 @@
+    private void fillEdges(com.graphhopper.routing.SPTEntry, java.util.PriorityQueue, com.carrotsearch.hppc.IntObjectMap, com.graphhopper.storage.RoutingCHEdgeExplorer, boolean)
+    {
+        com.graphhopper.storage.RoutingCHEdgeExplorer explorer;
+        com.graphhopper.storage.RoutingCHEdgeIterator iter;
+        java.util.PriorityQueue prioQueue;
+        com.graphhopper.routing.SPTEntry currEdge, $stack23, $stack45, $stack57, entry, $stack38;
+        byte $stack21;
+        int $stack13, $stack46, $stack47, $stack50, $stack54, $stack17, $stack25, $stack24, $i0;
+        com.graphhopper.routing.util.TraversalMode $stack18;
+        boolean reverse, $stack15, $stack16, $stack14, $stack30, $stack28;
+        double weight, $stack20;
+        com.graphhopper.routing.AbstractBidirCHAlgo this;
+        com.carrotsearch.hppc.IntObjectMap bestWeightMap;
+        java.lang.Object $stack19;
+
+        this := @this: com.graphhopper.routing.AbstractBidirCHAlgo;
+
+        currEdge := @parameter0: com.graphhopper.routing.SPTEntry;
+
+        prioQueue := @parameter1: java.util.PriorityQueue;
+
+        bestWeightMap := @parameter2: com.carrotsearch.hppc.IntObjectMap;
+
+        explorer := @parameter3: com.graphhopper.storage.RoutingCHEdgeExplorer;
+
+        reverse := @parameter4: boolean;
+
+        $stack13 = currEdge.<com.graphhopper.routing.SPTEntry: int adjNode>;
+
+        iter = interfaceinvoke explorer.<com.graphhopper.storage.RoutingCHEdgeExplorer: com.graphhopper.storage.RoutingCHEdgeIterator setBaseNode(int)>($stack13);
+
+     label01:
+        $stack14 = interfaceinvoke iter.<com.graphhopper.storage.RoutingCHEdgeIterator: boolean next()>();
+
+        if $stack14 == false goto label14;
+
+        $stack15 = virtualinvoke this.<com.graphhopper.routing.AbstractBidirCHAlgo: boolean accept(com.graphhopper.storage.RoutingCHEdgeIteratorState,com.graphhopper.routing.SPTEntry,boolean)>(iter, currEdge, reverse);
+
+        if $stack15 != 0 goto label02;
+
+        goto label01;
+
+     label02:
+        weight = virtualinvoke this.<com.graphhopper.routing.AbstractBidirCHAlgo: double calcWeight(com.graphhopper.storage.RoutingCHEdgeIteratorState,com.graphhopper.routing.SPTEntry,boolean)>(iter, currEdge, reverse);
+
+        $stack16 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(weight);
+
+        if $stack16 == false goto label03;
+
+        goto label01;
+
+     label03:
+        if reverse == false goto label04;
+
+        $stack17 = interfaceinvoke iter.<com.graphhopper.storage.RoutingCHEdgeIterator: int getOrigEdgeKeyFirst()>();
+
+        goto label05;
+
+     label04:
+        $stack17 = interfaceinvoke iter.<com.graphhopper.storage.RoutingCHEdgeIterator: int getOrigEdgeKeyLast()>();
+
+     label05:
+        $stack50 = staticinvoke <com.graphhopper.util.GHUtility: int getEdgeFromEdgeKey(int)>($stack17);
+
+        $stack18 = this.<com.graphhopper.routing.AbstractBidirCHAlgo: com.graphhopper.routing.util.TraversalMode traversalMode>;
+
+        $stack54 = virtualinvoke $stack18.<com.graphhopper.routing.util.TraversalMode: int createTraversalId(com.graphhopper.storage.RoutingCHEdgeIteratorState,boolean)>(iter, reverse);
+
+        $stack19 = interfaceinvoke bestWeightMap.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object get(int)>($stack54);
+
+        $stack57 = (com.graphhopper.routing.SPTEntry) $stack19;
+
+        if $stack57 != null goto label06;
+
+        $stack47 = interfaceinvoke iter.<com.graphhopper.storage.RoutingCHEdgeIterator: int getEdge()>();
+
+        $stack46 = interfaceinvoke iter.<com.graphhopper.storage.RoutingCHEdgeIterator: int getAdjNode()>();
+
+        entry = virtualinvoke this.<com.graphhopper.routing.AbstractBidirCHAlgo: com.graphhopper.routing.SPTEntry createEntry(int,int,int,double,com.graphhopper.routing.SPTEntry,boolean)>($stack47, $stack46, $stack50, weight, currEdge, reverse);
+
+        interfaceinvoke bestWeightMap.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object put(int,java.lang.Object)>($stack54, entry);
+
+        virtualinvoke prioQueue.<java.util.PriorityQueue: boolean add(java.lang.Object)>(entry);
+
+        goto label12;
+
+     label06:
+        $stack20 = virtualinvoke $stack57.<com.graphhopper.routing.SPTEntry: double getWeightOfVisitedPath()>();
+
+        $stack21 = $stack20 cmpl weight;
+
+        $i0 = (int) $stack21;
+
+        if $i0 <= 0 goto label01;
+
+        virtualinvoke $stack57.<com.graphhopper.routing.SPTEntry: void setDeleted()>();
+
+        if reverse == false goto label08;
+
+        $stack45 = this.<com.graphhopper.routing.AbstractBidirCHAlgo: com.graphhopper.routing.SPTEntry bestBwdEntry>;
+
+        if $stack57 != $stack45 goto label07;
+
+        $stack30 = 1;
+
+        goto label10;
+
+     label07:
+        $stack30 = 0;
+
+        goto label10;
+
+     label08:
+        $stack23 = this.<com.graphhopper.routing.AbstractBidirCHAlgo: com.graphhopper.routing.SPTEntry bestFwdEntry>;
+
+        if $stack57 != $stack23 goto label09;
+
+        $stack30 = 1;
+
+        goto label10;
+
+     label09:
+        $stack30 = 0;
+
+     label10:
+        $stack25 = interfaceinvoke iter.<com.graphhopper.storage.RoutingCHEdgeIterator: int getEdge()>();
+
+        $stack24 = interfaceinvoke iter.<com.graphhopper.storage.RoutingCHEdgeIterator: int getAdjNode()>();
+
+        $stack38 = virtualinvoke this.<com.graphhopper.routing.AbstractBidirCHAlgo: com.graphhopper.routing.SPTEntry createEntry(int,int,int,double,com.graphhopper.routing.SPTEntry,boolean)>($stack25, $stack24, $stack50, weight, currEdge, reverse);
+
+        entry = $stack38;
+
+        interfaceinvoke bestWeightMap.<com.carrotsearch.hppc.IntObjectMap: java.lang.Object put(int,java.lang.Object)>($stack54, $stack38);
+
+        virtualinvoke prioQueue.<java.util.PriorityQueue: boolean add(java.lang.Object)>($stack38);
+
+        if $stack30 == false goto label12;
+
+        if reverse == false goto label11;
+
+        this.<com.graphhopper.routing.AbstractBidirCHAlgo: com.graphhopper.routing.SPTEntry bestBwdEntry> = $stack38;
+
+        goto label12;
+
+     label11:
+        this.<com.graphhopper.routing.AbstractBidirCHAlgo: com.graphhopper.routing.SPTEntry bestFwdEntry> = $stack38;
+
+     label12:
+        $stack28 = this.<com.graphhopper.routing.AbstractBidirCHAlgo: boolean updateBestPath>;
+
+        if $stack28 == false goto label13;
+
+        virtualinvoke this.<com.graphhopper.routing.AbstractBidirCHAlgo: void updateBestPath(double,com.graphhopper.routing.SPTEntry,int,int,boolean)>(#Infinity, entry, $stack50, $stack54, reverse);
+
+     label13:
+        goto label01;
+
+     label14:
+        return;
+    }

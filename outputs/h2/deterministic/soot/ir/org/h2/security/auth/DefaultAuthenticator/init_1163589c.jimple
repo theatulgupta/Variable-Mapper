@@ -1,0 +1,133 @@
+    public void init(org.h2.engine.Database) throws org.h2.security.auth.AuthConfigException
+    {
+        java.lang.Throwable $stack20;
+        java.lang.Object[] $stack17, $stack23;
+        java.net.URL $stack15, h2AuthenticatorConfigurationUrl;
+        org.h2.engine.Database database;
+        java.lang.String $stack25, $stack26, configFile;
+        boolean $stack7, $stack8, $stack10, $stack12, $stack14;
+        org.h2.message.Trace trace;
+        java.lang.Exception $stack22;
+        org.h2.security.auth.AuthConfigException $stack24;
+        org.h2.security.auth.DefaultAuthenticator this;
+
+        this := @this: org.h2.security.auth.DefaultAuthenticator;
+
+        database := @parameter0: org.h2.engine.Database;
+
+        $stack7 = this.<org.h2.security.auth.DefaultAuthenticator: boolean skipDefaultInitialization>;
+
+        if $stack7 == false goto label01;
+
+        return;
+
+     label01:
+        $stack8 = this.<org.h2.security.auth.DefaultAuthenticator: boolean initialized>;
+
+        if $stack8 == false goto label02;
+
+        return;
+
+     label02:
+        entermonitor this;
+
+     label03:
+        $stack10 = this.<org.h2.security.auth.DefaultAuthenticator: boolean initialized>;
+
+        if $stack10 == false goto label05;
+
+        exitmonitor this;
+
+     label04:
+        return;
+
+     label05:
+        trace = virtualinvoke database.<org.h2.engine.Database: org.h2.message.Trace getTrace(int)>(2);
+
+        h2AuthenticatorConfigurationUrl = null;
+
+     label06:
+        configFile = <org.h2.engine.SysProperties: java.lang.String AUTH_CONFIG_FILE>;
+
+        if configFile == null goto label08;
+
+        $stack14 = virtualinvoke trace.<org.h2.message.Trace: boolean isDebugEnabled()>();
+
+        if $stack14 == false goto label07;
+
+        $stack17 = newarray (java.lang.Object)[1];
+
+        $stack17[0] = configFile;
+
+        virtualinvoke trace.<org.h2.message.Trace: void debug(java.lang.String,java.lang.Object[])>("DefaultAuthenticator.config: configuration read from system property h2auth.configurationfile={0}", $stack17);
+
+     label07:
+        $stack15 = new java.net.URL;
+
+        specialinvoke $stack15.<java.net.URL: void <init>(java.lang.String)>(configFile);
+
+        h2AuthenticatorConfigurationUrl = $stack15;
+
+     label08:
+        if h2AuthenticatorConfigurationUrl != null goto label10;
+
+        $stack12 = virtualinvoke trace.<org.h2.message.Trace: boolean isDebugEnabled()>();
+
+        if $stack12 == false goto label09;
+
+        virtualinvoke trace.<org.h2.message.Trace: void debug(java.lang.String)>("DefaultAuthenticator.config: default configuration");
+
+     label09:
+        virtualinvoke this.<org.h2.security.auth.DefaultAuthenticator: void defaultConfiguration()>();
+
+        goto label11;
+
+     label10:
+        virtualinvoke this.<org.h2.security.auth.DefaultAuthenticator: void configureFromUrl(java.net.URL)>(h2AuthenticatorConfigurationUrl);
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack22 := @caughtexception;
+
+        $stack23 = newarray (java.lang.Object)[1];
+
+        $stack23[0] = h2AuthenticatorConfigurationUrl;
+
+        virtualinvoke trace.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String,java.lang.Object[])>($stack22, "DefaultAuthenticator.config: an error occurred during configuration from {0} ", $stack23);
+
+        $stack24 = new org.h2.security.auth.AuthConfigException;
+
+        $stack25 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(h2AuthenticatorConfigurationUrl);
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack25) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Failed to configure authentication from \u0001");
+
+        specialinvoke $stack24.<org.h2.security.auth.AuthConfigException: void <init>(java.lang.String,java.lang.Throwable)>($stack26, $stack22);
+
+        throw $stack24;
+
+     label13:
+        this.<org.h2.security.auth.DefaultAuthenticator: boolean initialized> = 1;
+
+        exitmonitor this;
+
+     label14:
+        goto label17;
+
+     label15:
+        $stack20 := @caughtexception;
+
+        exitmonitor this;
+
+     label16:
+        throw $stack20;
+
+     label17:
+        return;
+
+        catch java.lang.Exception from label06 to label11 with label12;
+        catch java.lang.Throwable from label03 to label04 with label15;
+        catch java.lang.Throwable from label05 to label14 with label15;
+        catch java.lang.Throwable from label15 to label16 with label15;
+    }

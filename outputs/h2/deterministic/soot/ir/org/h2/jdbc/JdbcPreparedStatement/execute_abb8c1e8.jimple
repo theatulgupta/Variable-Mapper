@@ -1,0 +1,172 @@
+    public boolean execute() throws java.sql.SQLException
+    {
+        org.h2.result.ResultWithGeneratedKeys scrollable#8;
+        org.h2.jdbc.JdbcConnection $stack19, $stack29;
+        boolean $stack12, lazy, returnsResultSet, $stack47, scrollable, $stack30;
+        org.h2.command.CommandInterface $stack10, $stack11, $stack14, $stack18, $stack25, $stack28;
+        org.h2.result.ResultInterface $stack35, updatable;
+        java.lang.Throwable $stack50, $stack52, $stack53;
+        long $stack15, $stack24;
+        java.util.HashMap $stack27;
+        org.h2.engine.Session session;
+        java.sql.SQLException $stack51;
+        int $stack21, $stack22, $stack23, id;
+        org.h2.jdbc.JdbcResultSet $stack17, $stack26;
+        java.lang.Object $stack13;
+        org.h2.jdbc.JdbcPreparedStatement this;
+
+        this := @this: org.h2.jdbc.JdbcPreparedStatement;
+
+     label01:
+        id = staticinvoke <org.h2.jdbc.JdbcPreparedStatement: int getNextId(int)>(4);
+
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void debugCodeCall(java.lang.String)>("execute");
+
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void checkClosed()>();
+
+        session = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.engine.Session session>;
+
+        virtualinvoke session.<org.h2.engine.Session: void lock()>();
+
+     label02:
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void closeOldResultSet()>();
+
+        lazy = 0;
+
+     label03:
+        $stack10 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void setExecutingStatement(org.h2.command.CommandInterface)>($stack10);
+
+        $stack11 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        $stack12 = interfaceinvoke $stack11.<org.h2.command.CommandInterface: boolean isQuery()>();
+
+        if $stack12 == false goto label08;
+
+        returnsResultSet = 1;
+
+        $stack21 = this.<org.h2.jdbc.JdbcPreparedStatement: int resultSetType>;
+
+        if $stack21 == 1003 goto label04;
+
+        $stack47 = 1;
+
+        goto label05;
+
+     label04:
+        $stack47 = 0;
+
+     label05:
+        scrollable = $stack47;
+
+        $stack22 = this.<org.h2.jdbc.JdbcPreparedStatement: int resultSetConcurrency>;
+
+        if $stack22 != 1008 goto label06;
+
+        $stack30 = 1;
+
+        goto label07;
+
+     label06:
+        $stack30 = 0;
+
+     label07:
+        $stack25 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        $stack24 = this.<org.h2.jdbc.JdbcPreparedStatement: long maxRows>;
+
+        $stack23 = this.<org.h2.jdbc.JdbcPreparedStatement: int fetchSize>;
+
+        $stack35 = interfaceinvoke $stack25.<org.h2.command.CommandInterface: org.h2.result.ResultInterface executeQuery(long,int,boolean)>($stack24, $stack23, scrollable);
+
+        lazy = interfaceinvoke $stack35.<org.h2.result.ResultInterface: boolean isLazy()>();
+
+        $stack26 = new org.h2.jdbc.JdbcResultSet;
+
+        $stack29 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.jdbc.JdbcConnection conn>;
+
+        $stack28 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        $stack27 = this.<org.h2.jdbc.JdbcPreparedStatement: java.util.HashMap cachedColumnLabelMap>;
+
+        specialinvoke $stack26.<org.h2.jdbc.JdbcResultSet: void <init>(org.h2.jdbc.JdbcConnection,org.h2.jdbc.JdbcPreparedStatement,org.h2.command.CommandInterface,org.h2.result.ResultInterface,int,boolean,boolean,java.util.HashMap)>($stack29, this, $stack28, $stack35, id, scrollable, $stack30, $stack27);
+
+        this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.jdbc.JdbcResultSet resultSet> = $stack26;
+
+        goto label09;
+
+     label08:
+        returnsResultSet = 0;
+
+        $stack14 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        $stack13 = this.<org.h2.jdbc.JdbcPreparedStatement: java.lang.Object generatedKeysRequest>;
+
+        scrollable#8 = interfaceinvoke $stack14.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>($stack13);
+
+        $stack15 = virtualinvoke scrollable#8.<org.h2.result.ResultWithGeneratedKeys: long getUpdateCount()>();
+
+        this.<org.h2.jdbc.JdbcPreparedStatement: long updateCount> = $stack15;
+
+        updatable = virtualinvoke scrollable#8.<org.h2.result.ResultWithGeneratedKeys: org.h2.result.ResultInterface getGeneratedKeys()>();
+
+        if updatable == null goto label09;
+
+        $stack17 = new org.h2.jdbc.JdbcResultSet;
+
+        $stack19 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.jdbc.JdbcConnection conn>;
+
+        $stack18 = this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.command.CommandInterface command>;
+
+        specialinvoke $stack17.<org.h2.jdbc.JdbcResultSet: void <init>(org.h2.jdbc.JdbcConnection,org.h2.jdbc.JdbcStatement,org.h2.command.CommandInterface,org.h2.result.ResultInterface,int,boolean,boolean,boolean)>($stack19, this, $stack18, updatable, id, 1, 0, 0);
+
+        this.<org.h2.jdbc.JdbcPreparedStatement: org.h2.jdbc.JdbcResultSet generatedKeys> = $stack17;
+
+     label09:
+        if lazy != 0 goto label13;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void setExecutingStatement(org.h2.command.CommandInterface)>(null);
+
+        goto label13;
+
+     label10:
+        $stack53 := @caughtexception;
+
+     label11:
+        if lazy != 0 goto label12;
+
+        virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: void setExecutingStatement(org.h2.command.CommandInterface)>(null);
+
+     label12:
+        throw $stack53;
+
+     label13:
+        virtualinvoke session.<org.h2.engine.Session: void unlock()>();
+
+        goto label16;
+
+     label14:
+        $stack52 := @caughtexception;
+
+     label15:
+        virtualinvoke session.<org.h2.engine.Session: void unlock()>();
+
+        throw $stack52;
+
+     label16:
+        return returnsResultSet;
+
+     label17:
+        $stack50 := @caughtexception;
+
+        $stack51 = virtualinvoke this.<org.h2.jdbc.JdbcPreparedStatement: java.sql.SQLException logAndConvert(java.lang.Throwable)>($stack50);
+
+        throw $stack51;
+
+        catch java.lang.Throwable from label03 to label09 with label10;
+        catch java.lang.Throwable from label10 to label11 with label10;
+        catch java.lang.Throwable from label02 to label13 with label14;
+        catch java.lang.Throwable from label14 to label15 with label14;
+        catch java.lang.Throwable from label01 to label16 with label17;
+    }

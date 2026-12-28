@@ -1,0 +1,83 @@
+    private org.h2.expression.Expression readFunction(org.h2.schema.Schema, java.lang.String)
+    {
+        org.h2.expression.analysis.WindowFunction e_2#4;
+        org.h2.expression.aggregate.AggregateType $stack13;
+        org.h2.message.DbException $stack8;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema schema;
+        org.h2.engine.Database $stack7;
+        java.lang.String name, upperName;
+        org.h2.expression.Expression $stack11, $stack15, e_1, e_2;
+        boolean allowOverride;
+
+        this := @this: org.h2.command.Parser;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        name := @parameter1: java.lang.String;
+
+        upperName = virtualinvoke this.<org.h2.command.Parser: java.lang.String upperName(java.lang.String)>(name);
+
+        if schema == null goto label1;
+
+        $stack15 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readFunctionWithSchema(org.h2.schema.Schema,java.lang.String,java.lang.String)>(schema, name, upperName);
+
+        return $stack15;
+
+     label1:
+        $stack7 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        allowOverride = virtualinvoke $stack7.<org.h2.engine.Database: boolean isAllowBuiltinAliasOverride()>();
+
+        if allowOverride == false goto label2;
+
+        e_1 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readUserDefinedFunctionIf(org.h2.schema.Schema,java.lang.String)>(null, name);
+
+        if e_1 == null goto label2;
+
+        return e_1;
+
+     label2:
+        $stack13 = staticinvoke <org.h2.expression.aggregate.Aggregate: org.h2.expression.aggregate.AggregateType getAggregateType(java.lang.String)>(upperName);
+
+        if $stack13 == null goto label3;
+
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readAggregate(org.h2.expression.aggregate.AggregateType,java.lang.String)>($stack13, upperName);
+
+        return $stack11;
+
+     label3:
+        e_2 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readBuiltinFunctionIf(java.lang.String)>(upperName);
+
+        if e_2 == null goto label4;
+
+        return e_2;
+
+     label4:
+        e_2#4 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.analysis.WindowFunction readWindowFunction(java.lang.String)>(upperName);
+
+        if e_2#4 == null goto label5;
+
+        return e_2#4;
+
+     label5:
+        e_2 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readCompatibilityFunction(java.lang.String)>(upperName);
+
+        if e_2 == null goto label6;
+
+        return e_2;
+
+     label6:
+        if allowOverride != 0 goto label7;
+
+        e_2 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readUserDefinedFunctionIf(org.h2.schema.Schema,java.lang.String)>(null, name);
+
+        if e_2 == null goto label7;
+
+        return e_2;
+
+     label7:
+        $stack8 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90022, name);
+
+        throw $stack8;
+    }

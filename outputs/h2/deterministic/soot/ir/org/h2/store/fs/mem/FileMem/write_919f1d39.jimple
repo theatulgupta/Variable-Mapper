@@ -1,0 +1,73 @@
+    public int write(java.nio.ByteBuffer, long) throws java.io.IOException
+    {
+        org.h2.store.fs.mem.FileMemData $stack8, $stack9;
+        byte[] $stack13;
+        long position;
+        java.nio.ByteBuffer src;
+        int len, $stack10, $stack11, $stack12, $stack15, $stack16;
+        boolean $stack5, $stack6, $stack7;
+        org.h2.store.fs.mem.FileMem this;
+        java.nio.channels.ClosedChannelException $stack19;
+        java.nio.channels.NonWritableChannelException $stack18;
+
+        this := @this: org.h2.store.fs.mem.FileMem;
+
+        src := @parameter0: java.nio.ByteBuffer;
+
+        position := @parameter1: long;
+
+        $stack5 = this.<org.h2.store.fs.mem.FileMem: boolean closed>;
+
+        if $stack5 == false goto label1;
+
+        $stack19 = new java.nio.channels.ClosedChannelException;
+
+        specialinvoke $stack19.<java.nio.channels.ClosedChannelException: void <init>()>();
+
+        throw $stack19;
+
+     label1:
+        $stack6 = this.<org.h2.store.fs.mem.FileMem: boolean readOnly>;
+
+        if $stack6 == false goto label2;
+
+        $stack18 = new java.nio.channels.NonWritableChannelException;
+
+        specialinvoke $stack18.<java.nio.channels.NonWritableChannelException: void <init>()>();
+
+        throw $stack18;
+
+     label2:
+        len = virtualinvoke src.<java.nio.ByteBuffer: int remaining()>();
+
+        if len != 0 goto label3;
+
+        return 0;
+
+     label3:
+        $stack8 = this.<org.h2.store.fs.mem.FileMem: org.h2.store.fs.mem.FileMemData data>;
+
+        $stack7 = this.<org.h2.store.fs.mem.FileMem: boolean readOnly>;
+
+        virtualinvoke $stack8.<org.h2.store.fs.mem.FileMemData: void touch(boolean)>($stack7);
+
+        $stack9 = this.<org.h2.store.fs.mem.FileMem: org.h2.store.fs.mem.FileMemData data>;
+
+        $stack13 = virtualinvoke src.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack11 = virtualinvoke src.<java.nio.ByteBuffer: int arrayOffset()>();
+
+        $stack10 = virtualinvoke src.<java.nio.ByteBuffer: int position()>();
+
+        $stack12 = $stack11 + $stack10;
+
+        virtualinvoke $stack9.<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>(position, $stack13, $stack12, len, 1);
+
+        $stack15 = virtualinvoke src.<java.nio.ByteBuffer: int position()>();
+
+        $stack16 = $stack15 + len;
+
+        virtualinvoke src.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>($stack16);
+
+        return len;
+    }

@@ -1,0 +1,95 @@
+    private static void onShutdown()
+    {
+        java.lang.Throwable $stack11, $stack14;
+        org.h2.message.Trace $stack13;
+        java.util.Iterator l1;
+        java.util.Set $stack7;
+        java.lang.RuntimeException $stack12, root;
+        org.h2.engine.Database database;
+        java.lang.Object $stack9;
+        java.util.WeakHashMap $stack6;
+        boolean $stack8;
+
+        entermonitor class "Lorg/h2/engine/OnExitDatabaseCloser;";
+
+     label01:
+        <org.h2.engine.OnExitDatabaseCloser: boolean terminated> = 1;
+
+        exitmonitor class "Lorg/h2/engine/OnExitDatabaseCloser;";
+
+     label02:
+        goto label05;
+
+     label03:
+        $stack14 := @caughtexception;
+
+        exitmonitor class "Lorg/h2/engine/OnExitDatabaseCloser;";
+
+     label04:
+        throw $stack14;
+
+     label05:
+        root = null;
+
+        $stack6 = <org.h2.engine.OnExitDatabaseCloser: java.util.WeakHashMap DATABASES>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.WeakHashMap: java.util.Set keySet()>();
+
+        l1 = interfaceinvoke $stack7.<java.util.Set: java.util.Iterator iterator()>();
+
+     label06:
+        $stack8 = interfaceinvoke l1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack8 == false goto label15;
+
+        $stack9 = interfaceinvoke l1.<java.util.Iterator: java.lang.Object next()>();
+
+        database = (org.h2.engine.Database) $stack9;
+
+     label07:
+        virtualinvoke database.<org.h2.engine.Database: void onShutdown()>();
+
+     label08:
+        goto label14;
+
+     label09:
+        $stack12 := @caughtexception;
+
+     label10:
+        $stack13 = virtualinvoke database.<org.h2.engine.Database: org.h2.message.Trace getTrace(int)>(2);
+
+        virtualinvoke $stack13.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack12, "could not close the database");
+
+     label11:
+        goto label14;
+
+     label12:
+        $stack11 := @caughtexception;
+
+        virtualinvoke $stack12.<java.lang.RuntimeException: void addSuppressed(java.lang.Throwable)>($stack11);
+
+        if root != null goto label13;
+
+        root = $stack12;
+
+        goto label14;
+
+     label13:
+        virtualinvoke root.<java.lang.RuntimeException: void addSuppressed(java.lang.Throwable)>($stack12);
+
+     label14:
+        goto label06;
+
+     label15:
+        if root == null goto label16;
+
+        throw root;
+
+     label16:
+        return;
+
+        catch java.lang.Throwable from label01 to label02 with label03;
+        catch java.lang.Throwable from label03 to label04 with label03;
+        catch java.lang.RuntimeException from label07 to label08 with label09;
+        catch java.lang.Throwable from label10 to label11 with label12;
+    }

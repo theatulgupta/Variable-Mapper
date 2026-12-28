@@ -1,0 +1,80 @@
+    private void parseTableColumnDefinition(org.h2.command.ddl.CommandWithColumns, org.h2.schema.Schema, java.lang.String, boolean)
+    {
+        org.h2.command.ddl.CommandWithColumns command;
+        org.h2.command.Parser this;
+        org.h2.table.Column $stack20, $stack26;
+        org.h2.schema.Schema schema;
+        org.h2.command.ddl.DefineCommand c;
+        int $stack19, $stack22;
+        java.lang.String tableName, columnName;
+        boolean forCreateTable, $stack8, $stack9;
+        org.h2.command.ddl.AlterTableAddConstraint $stack18;
+        org.h2.value.TypeInfo $stack21;
+        org.h2.engine.SessionLocal $stack17;
+
+        this := @this: org.h2.command.Parser;
+
+        command := @parameter0: org.h2.command.ddl.CommandWithColumns;
+
+        schema := @parameter1: org.h2.schema.Schema;
+
+        tableName := @parameter2: java.lang.String;
+
+        forCreateTable := @parameter3: boolean;
+
+        c = virtualinvoke this.<org.h2.command.Parser: org.h2.command.ddl.DefineCommand parseTableConstraintIf(java.lang.String,org.h2.schema.Schema,boolean)>(tableName, schema, 0);
+
+        if c == null goto label1;
+
+        virtualinvoke command.<org.h2.command.ddl.CommandWithColumns: void addConstraintCommand(org.h2.command.ddl.DefineCommand)>(c);
+
+        return;
+
+     label1:
+        columnName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        if forCreateTable == false goto label3;
+
+        $stack19 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack19 == 109 goto label2;
+
+        $stack22 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack22 != 106 goto label3;
+
+     label2:
+        $stack20 = new org.h2.table.Column;
+
+        $stack21 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_UNKNOWN>;
+
+        specialinvoke $stack20.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>(columnName, $stack21);
+
+        virtualinvoke command.<org.h2.command.ddl.CommandWithColumns: void addColumn(org.h2.table.Column)>($stack20);
+
+        return;
+
+     label3:
+        $stack26 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.Column parseColumnForTable(java.lang.String,boolean)>(columnName, 1);
+
+        $stack8 = virtualinvoke $stack26.<org.h2.table.Column: boolean hasIdentityOptions()>();
+
+        if $stack8 == false goto label4;
+
+        $stack9 = virtualinvoke $stack26.<org.h2.table.Column: boolean isPrimaryKey()>();
+
+        if $stack9 == false goto label4;
+
+        $stack17 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack18 = staticinvoke <org.h2.command.Parser: org.h2.command.ddl.AlterTableAddConstraint newPrimaryKeyConstraintCommand(org.h2.engine.SessionLocal,org.h2.schema.Schema,java.lang.String,org.h2.table.Column)>($stack17, schema, tableName, $stack26);
+
+        virtualinvoke command.<org.h2.command.ddl.CommandWithColumns: void addConstraintCommand(org.h2.command.ddl.DefineCommand)>($stack18);
+
+     label4:
+        virtualinvoke command.<org.h2.command.ddl.CommandWithColumns: void addColumn(org.h2.table.Column)>($stack26);
+
+        virtualinvoke this.<org.h2.command.Parser: void readColumnConstraints(org.h2.command.ddl.CommandWithColumns,org.h2.schema.Schema,java.lang.String,org.h2.table.Column)>(command, schema, tableName, $stack26);
+
+        return;
+    }

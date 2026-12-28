@@ -1,0 +1,190 @@
+    public final org.h2.result.ResultInterface query(long, org.h2.result.ResultTarget)
+    {
+        org.h2.mvstore.tx.Transaction $stack22;
+        byte $stack27, $stack42, $stack44;
+        int[] $stack32, $stack47, $stack48;
+        org.h2.engine.Database $stack14;
+        boolean $stack11, $stack12, $stack15, $stack20, isStable, $stack34, $stack46, $stack49, $stack56, $stack65, $stack57, $stack57#9_2;
+        org.h2.result.ResultTarget target;
+        org.h2.engine.SessionLocal $stack19, $stack21, $stack50, $stack25;
+        org.h2.result.ResultInterface $stack33, $stack51, $stack52, $stack53, $stack54, $stack55, $stack67, $stack13, $stack26, $stack39;
+        long limit, $stack41, $stack43, $stack61, $stack63;
+        int $i0, $i1;
+        org.h2.value.Value[] $stack45, $stack59;
+        org.h2.engine.IsolationLevel $stack23, $stack24;
+        org.h2.command.query.Query this;
+
+        this := @this: org.h2.command.query.Query;
+
+        limit := @parameter0: long;
+
+        target := @parameter1: org.h2.result.ResultTarget;
+
+        $stack11 = virtualinvoke this.<org.h2.command.query.Query: boolean isUnion()>();
+
+        if $stack11 == false goto label1;
+
+        $stack67 = virtualinvoke this.<org.h2.command.query.Query: org.h2.result.ResultInterface queryWithoutCacheLazyCheck(long,org.h2.result.ResultTarget)>(limit, target);
+
+        return $stack67;
+
+     label1:
+        virtualinvoke this.<org.h2.command.query.Query: void fireBeforeSelectTriggers()>();
+
+        $stack12 = virtualinvoke this.<org.h2.command.query.Query: boolean getNoCache()>();
+
+        if $stack12 != 0 goto label2;
+
+        $stack14 = virtualinvoke this.<org.h2.command.query.Query: org.h2.engine.Database getDatabase()>();
+
+        $stack15 = virtualinvoke $stack14.<org.h2.engine.Database: boolean getOptimizeReuseResults()>();
+
+        if $stack15 == false goto label2;
+
+        $stack19 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.engine.SessionLocal: boolean isLazyQueryExecution()>();
+
+        if $stack20 == false goto label3;
+
+        $stack65 = this.<org.h2.command.query.Query: boolean neverLazy>;
+
+        if $stack65 != 0 goto label3;
+
+     label2:
+        $stack13 = virtualinvoke this.<org.h2.command.query.Query: org.h2.result.ResultInterface queryWithoutCacheLazyCheck(long,org.h2.result.ResultTarget)>(limit, target);
+
+        return $stack13;
+
+     label3:
+        $stack21 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.engine.SessionLocal: org.h2.mvstore.tx.Transaction getTransaction()>();
+
+        $stack24 = virtualinvoke $stack22.<org.h2.mvstore.tx.Transaction: org.h2.engine.IsolationLevel getIsolationLevel()>();
+
+        $stack23 = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_UNCOMMITTED>;
+
+        if $stack24 == $stack23 goto label4;
+
+        $stack56 = virtualinvoke this.<org.h2.command.query.Query: boolean isUpdatedInCurrentTransaction()>();
+
+        if $stack56 != 0 goto label4;
+
+        $stack57#9_2 = 1;
+
+        $stack57 = 1;
+
+        goto label5;
+
+     label4:
+        $stack57#9_2 = 0;
+
+        $stack57 = 0;
+
+     label5:
+        isStable = $stack57;
+
+        $stack59 = virtualinvoke this.<org.h2.command.query.Query: org.h2.value.Value[] getParameterValues()>();
+
+        $stack25 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>;
+
+        $stack61 = virtualinvoke $stack25.<org.h2.engine.SessionLocal: long getStatementModificationDataId()>();
+
+        $stack63 = virtualinvoke this.<org.h2.command.query.Query: long getMaxDataModificationId()>();
+
+        $stack26 = this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult>;
+
+        if $stack26 == null goto label6;
+
+        $stack33 = this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult>;
+
+        $stack34 = interfaceinvoke $stack33.<org.h2.result.ResultInterface: boolean isClosed()>();
+
+        if $stack34 != 0 goto label6;
+
+        if $stack57#9_2 == false goto label6;
+
+        $stack41 = this.<org.h2.command.query.Query: long lastEvaluated>;
+
+        $stack42 = $stack63 cmp $stack41;
+
+        $i0 = (int) $stack42;
+
+        if $i0 > 0 goto label6;
+
+        $stack43 = this.<org.h2.command.query.Query: long lastLimit>;
+
+        $stack44 = limit cmp $stack43;
+
+        if $stack44 != 0 goto label6;
+
+        $stack45 = this.<org.h2.command.query.Query: org.h2.value.Value[] lastParameters>;
+
+        $stack46 = staticinvoke <org.h2.command.query.Query: boolean sameParameters(org.h2.value.Value[],org.h2.value.Value[])>($stack59, $stack45);
+
+        if $stack46 == false goto label6;
+
+        $stack48 = this.<org.h2.command.query.Query: int[] inPredicateSortTypes>;
+
+        $stack47 = this.<org.h2.command.query.Query: int[] lastInPredicateSortTypes>;
+
+        $stack49 = staticinvoke <java.util.Arrays: boolean equals(int[],int[])>($stack48, $stack47);
+
+        if $stack49 == false goto label6;
+
+        $stack51 = this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult>;
+
+        $stack50 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>;
+
+        $stack52 = interfaceinvoke $stack51.<org.h2.result.ResultInterface: org.h2.result.ResultInterface createShallowCopy(org.h2.engine.Session)>($stack50);
+
+        this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult> = $stack52;
+
+        $stack53 = this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult>;
+
+        if $stack53 == null goto label6;
+
+        $stack54 = this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult>;
+
+        interfaceinvoke $stack54.<org.h2.result.ResultInterface: void reset()>();
+
+        $stack55 = this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult>;
+
+        return $stack55;
+
+     label6:
+        virtualinvoke this.<org.h2.command.query.Query: void closeLastResult()>();
+
+        $stack39 = virtualinvoke this.<org.h2.command.query.Query: org.h2.result.ResultInterface queryWithoutCacheLazyCheck(long,org.h2.result.ResultTarget)>(limit, target);
+
+        if isStable == false goto label7;
+
+        $stack27 = $stack63 cmp $stack61;
+
+        $i1 = (int) $stack27;
+
+        if $i1 > 0 goto label7;
+
+        this.<org.h2.command.query.Query: org.h2.value.Value[] lastParameters> = $stack59;
+
+        this.<org.h2.command.query.Query: org.h2.result.ResultInterface lastResult> = $stack39;
+
+        $stack32 = this.<org.h2.command.query.Query: int[] inPredicateSortTypes>;
+
+        this.<org.h2.command.query.Query: int[] lastInPredicateSortTypes> = $stack32;
+
+        this.<org.h2.command.query.Query: long lastEvaluated> = $stack61;
+
+        this.<org.h2.command.query.Query: long lastLimit> = limit;
+
+        goto label8;
+
+     label7:
+        virtualinvoke this.<org.h2.command.query.Query: void resetLastResult()>();
+
+     label8:
+        this.<org.h2.command.query.Query: java.lang.Boolean lastExists> = null;
+
+        return $stack39;
+    }

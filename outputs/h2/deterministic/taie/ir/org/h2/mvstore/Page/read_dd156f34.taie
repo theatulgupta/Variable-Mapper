@@ -1,0 +1,145 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%ci6 = 6
+%v19 = this.<org.h2.mvstore.Page: long pos>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[7@L597] chunkId = invokestatic org.h2.mvstore.DataUtils.getPageChunkId(%v19)
+%v21 = this.<org.h2.mvstore.Page: long pos>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[9@L598] offset = invokestatic org.h2.mvstore.DataUtils.getPageOffset(%v21)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[10@L600] start = invokevirtual buff.position()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[11@L601] pageLength = invokevirtual buff.getInt()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[12@L602] %v26 = invokevirtual buff.remaining()
+remaining = %v26 + %ci4
+if (pageLength > remaining) goto 16
+if (pageLength >= %ci4) goto 26
+%c103 = "File corrupted in chunk {0}, expected page length 4..{1}, got {2}"
+%v99 = newarray java.lang.Object[%ci3]
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[18@L605] %v100 = invokestatic java.lang.Integer.valueOf(chunkId)
+%v99[%ci0] = %v100
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[20@L605] %v101 = invokestatic java.lang.Integer.valueOf(remaining)
+%v99[%ci1] = %v101
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[22@L606] %v102 = invokestatic java.lang.Integer.valueOf(pageLength)
+%v99[%ci2] = %v102
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[24@L604] %v104 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c103, %v99)
+throw %v104
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[26@L609] check = invokevirtual buff.getShort()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[27@L611] %v29 = invokestatic org.h2.mvstore.DataUtils.getCheckValue(chunkId)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[28@L611] %v30 = invokestatic org.h2.mvstore.DataUtils.getCheckValue(offset)
+%v31 = %v29 ^ %v30
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[30@L612] %v32 = invokestatic org.h2.mvstore.DataUtils.getCheckValue(pageLength)
+checkTest = %v31 ^ %v32
+%v34 = (short) checkTest
+if (check == %v34) goto 44
+%c44 = "File corrupted in chunk {0}, expected check value {1}, got {2}"
+%v37 = newarray java.lang.Object[%ci3]
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[36@L615] %v39 = invokestatic java.lang.Integer.valueOf(chunkId)
+%v37[%ci0] = %v39
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[38@L615] %v41 = invokestatic java.lang.Integer.valueOf(checkTest)
+%v37[%ci1] = %v41
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[40@L615] %v43 = invokestatic java.lang.Short.valueOf(check)
+%v37[%ci2] = %v43
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[42@L614] %v45 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c44, %v37)
+throw %v45
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[44@L618] %v46 = invokestatic org.h2.mvstore.DataUtils.readVarInt(buff)
+this.<org.h2.mvstore.Page: int pageNo> = %v46
+%v47 = this.<org.h2.mvstore.Page: int pageNo>
+if (%v47 >= %ci0) goto 57
+%c52 = "File corrupted in chunk {0}, got negative page No {1}"
+%v48 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[50@L621] %v49 = invokestatic java.lang.Integer.valueOf(chunkId)
+%v48[%ci0] = %v49
+%v50 = this.<org.h2.mvstore.Page: int pageNo>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[53@L621] %v51 = invokestatic java.lang.Integer.valueOf(%v50)
+%v48[%ci1] = %v51
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[55@L620] %v53 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c52, %v48)
+throw %v53
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[57@L624] mapId = invokestatic org.h2.mvstore.DataUtils.readVarInt(buff)
+%v55 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[59@L625] %v56 = invokevirtual %v55.getId()
+if (mapId == %v56) goto 73
+%c63 = "File corrupted in chunk {0}, expected map id {1}, got {2}"
+%v57 = newarray java.lang.Object[%ci3]
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[63@L627] %v58 = invokestatic java.lang.Integer.valueOf(chunkId)
+%v57[%ci0] = %v58
+%v59 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[66@L627] %v60 = invokevirtual %v59.getId()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[67@L627] %v61 = invokestatic java.lang.Integer.valueOf(%v60)
+%v57[%ci1] = %v61
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[69@L627] %v62 = invokestatic java.lang.Integer.valueOf(mapId)
+%v57[%ci2] = %v62
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[71@L626] %v64 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c63, %v57)
+throw %v64
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[73@L630] keyCount = invokestatic org.h2.mvstore.DataUtils.readVarInt(buff)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[74@L631] %v66 = invokevirtual this.createKeyStorage(keyCount)
+this.<org.h2.mvstore.Page: java.lang.Object[] keys> = %v66
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[76@L632] type = invokevirtual buff.get()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[77@L633] %v68 = invokevirtual this.isLeaf()
+%v69 = type & %ci1
+if (%v69 != %ci0) goto 82
+%v70 = %ci1
+goto 83
+%v70 = %ci0
+if (%v68 == %v70) goto 98
+%c76 = "File corrupted in chunk {0}, expected node type {1}, got {2}"
+%v71 = newarray java.lang.Object[%ci3]
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[86@L637] %v72 = invokestatic java.lang.Integer.valueOf(chunkId)
+%v71[%ci0] = %v72
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[88@L637] %v73 = invokevirtual this.isLeaf()
+if (%v73 == %ci0) goto 92
+%v74 = "0"
+goto 93
+%v74 = "1"
+%v71[%ci1] = %v74
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[94@L637] %v75 = invokestatic java.lang.Integer.valueOf(type)
+%v71[%ci2] = %v75
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[96@L634] %v77 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c76, %v71)
+throw %v77
+%v78 = start + pageLength
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[99@L641] invokevirtual buff.limit(%v78)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[100@L643] %v79 = invokevirtual this.isLeaf()
+if (%v79 != %ci0) goto 103
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[102@L644] invokevirtual this.readPayLoad(buff)
+%v80 = type & %ci2
+if (%v80 == %ci0) goto 107
+compressed = %ci1
+goto 108
+compressed = %ci0
+if (compressed == %ci0) goto 135
+%v82 = type & %ci6
+if (%v82 != %ci6) goto 115
+%v83 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[112@L651] %v84 = invokevirtual %v83.getStore()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[113@L651] compressor = invokevirtual %v84.getCompressorHigh()
+goto 118
+%v85 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[116@L653] %v86 = invokevirtual %v85.getStore()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[117@L653] compressor = invokevirtual %v86.getCompressorFast()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[118@L655] lenAdd = invokestatic org.h2.mvstore.DataUtils.readVarInt(buff)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[119@L656] compLen = invokevirtual buff.remaining()
+pos = %ci0
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[121@L659] %v89 = invokevirtual buff.hasArray()
+if (%v89 == %ci0) goto 128
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[123@L660] comp = invokevirtual buff.array()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[124@L661] %v90 = invokevirtual buff.arrayOffset()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[125@L661] %v91 = invokevirtual buff.position()
+pos = %v90 + %v91
+goto 130
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[128@L663] comp = invokestatic org.h2.util.Utils.newBytes(compLen)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[129@L664] invokevirtual buff.get(comp)
+l = compLen + lenAdd
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[131@L667] buff = invokestatic java.nio.ByteBuffer.allocate(l)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[132@L669] %v93 = invokevirtual buff.array()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[133@L668] %v94 = invokevirtual buff.arrayOffset()
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[134@L668] invokeinterface compressor.expand(comp, pos, compLen, %v93, %v94, l)
+%v95 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[136@L671] %v96 = invokevirtual %v95.getKeyType()
+%v97 = this.<org.h2.mvstore.Page: java.lang.Object[] keys>
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[138@L671] invokeinterface %v96.read(buff, %v97, keyCount)
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[139@L672] %v98 = invokevirtual this.isLeaf()
+if (%v98 == %ci0) goto 142
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[141@L673] invokevirtual this.readPayLoad(buff)
+this.<org.h2.mvstore.Page: int diskSpaceUsed> = pageLength
+<org.h2.mvstore.Page: void read(java.nio.ByteBuffer)>[143@L676] invokevirtual this.recalculateMemory()
+return

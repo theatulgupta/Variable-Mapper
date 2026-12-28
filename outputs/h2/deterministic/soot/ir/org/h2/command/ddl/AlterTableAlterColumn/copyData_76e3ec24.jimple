@@ -1,0 +1,62 @@
+    private void copyData(org.h2.table.Table, java.util.ArrayList, boolean)
+    {
+        java.lang.Throwable $stack10;
+        org.h2.message.DbException $stack9;
+        org.h2.engine.SessionLocal $stack7, $stack8, $stack11;
+        org.h2.command.ddl.AlterTableAlterColumn this;
+        java.util.ArrayList sequences;
+        org.h2.table.Table table;
+        boolean $stack6, locked, createConstraints;
+
+        this := @this: org.h2.command.ddl.AlterTableAlterColumn;
+
+        table := @parameter0: org.h2.table.Table;
+
+        sequences := @parameter1: java.util.ArrayList;
+
+        createConstraints := @parameter2: boolean;
+
+        $stack6 = virtualinvoke table.<org.h2.table.Table: boolean isTemporary()>();
+
+        if $stack6 == false goto label1;
+
+        $stack9 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>("TEMP TABLE");
+
+        throw $stack9;
+
+     label1:
+        $stack7 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.engine.SessionLocal session>;
+
+        locked = virtualinvoke $stack7.<org.h2.engine.SessionLocal: boolean keepTableLock(org.h2.table.Table)>(table);
+
+     label2:
+        virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: void copyData0(org.h2.table.Table,java.util.ArrayList,boolean)>(table, sequences, createConstraints);
+
+     label3:
+        if locked == false goto label7;
+
+        $stack8 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack8.<org.h2.engine.SessionLocal: void restoreTableLock(org.h2.table.Table)>(table);
+
+        goto label7;
+
+     label4:
+        $stack10 := @caughtexception;
+
+     label5:
+        if locked == false goto label6;
+
+        $stack11 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack11.<org.h2.engine.SessionLocal: void restoreTableLock(org.h2.table.Table)>(table);
+
+     label6:
+        throw $stack10;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label2 to label3 with label4;
+        catch java.lang.Throwable from label4 to label5 with label4;
+    }

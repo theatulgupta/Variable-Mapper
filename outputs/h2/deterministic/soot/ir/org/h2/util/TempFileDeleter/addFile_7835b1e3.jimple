@@ -1,0 +1,62 @@
+    public synchronized java.lang.ref.Reference addFile(java.lang.Object, java.lang.Object)
+    {
+        java.lang.ref.PhantomReference $stack6;
+        org.h2.util.TempFileDeleter this;
+        java.util.HashMap $stack8;
+        org.h2.message.DbException $stack24;
+        java.lang.ref.ReferenceQueue $stack7;
+        java.lang.Object resource, monitor;
+        java.lang.String $stack22, $stack23, $stack11;
+        boolean $stack4, $stack5, $stack20;
+
+        this := @this: org.h2.util.TempFileDeleter;
+
+        resource := @parameter0: java.lang.Object;
+
+        monitor := @parameter1: java.lang.Object;
+
+        $stack4 = resource instanceof java.lang.String;
+
+        if $stack4 != 0 goto label1;
+
+        $stack20 = resource instanceof java.lang.AutoCloseable;
+
+        if $stack20 != 0 goto label1;
+
+        $stack22 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(resource);
+
+        $stack23 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack22) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unsupported resource \u0001");
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>($stack23);
+
+        throw $stack24;
+
+     label1:
+        $stack5 = resource instanceof java.lang.String;
+
+        if $stack5 == false goto label2;
+
+        $stack11 = (java.lang.String) resource;
+
+        goto label3;
+
+     label2:
+        $stack11 = "-";
+
+     label3:
+        staticinvoke <org.h2.util.IOUtils: void trace(java.lang.String,java.lang.String,java.lang.Object)>("TempFileDeleter.addFile", $stack11, monitor);
+
+        $stack6 = new java.lang.ref.PhantomReference;
+
+        $stack7 = this.<org.h2.util.TempFileDeleter: java.lang.ref.ReferenceQueue queue>;
+
+        specialinvoke $stack6.<java.lang.ref.PhantomReference: void <init>(java.lang.Object,java.lang.ref.ReferenceQueue)>(monitor, $stack7);
+
+        $stack8 = this.<org.h2.util.TempFileDeleter: java.util.HashMap refMap>;
+
+        virtualinvoke $stack8.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack6, resource);
+
+        virtualinvoke this.<org.h2.util.TempFileDeleter: void deleteUnused()>();
+
+        return $stack6;
+    }

@@ -1,0 +1,59 @@
+    byte[] readFile(java.io.File) throws java.io.IOException
+    {
+        byte[] buffer, $stack15;
+        java.util.zip.ZipInputStream $u0;
+        java.io.BufferedInputStream $u1;
+        java.io.ByteArrayOutputStream $u2;
+        com.graphhopper.reader.dem.HGTProvider this;
+        java.io.File file;
+        java.nio.file.OpenOption[] $stack8;
+        int $stack14, $i0;
+        java.nio.file.Path $stack9;
+        java.io.InputStream is;
+
+        this := @this: com.graphhopper.reader.dem.HGTProvider;
+
+        file := @parameter0: java.io.File;
+
+        $stack9 = virtualinvoke file.<java.io.File: java.nio.file.Path toPath()>();
+
+        $stack8 = newarray (java.nio.file.OpenOption)[0];
+
+        is = staticinvoke <java.nio.file.Files: java.io.InputStream newInputStream(java.nio.file.Path,java.nio.file.OpenOption[])>($stack9, $stack8);
+
+        $u0 = new java.util.zip.ZipInputStream;
+
+        specialinvoke $u0.<java.util.zip.ZipInputStream: void <init>(java.io.InputStream)>(is);
+
+        virtualinvoke $u0.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+        $u1 = new java.io.BufferedInputStream;
+
+        specialinvoke $u1.<java.io.BufferedInputStream: void <init>(java.io.InputStream)>($u0);
+
+        $u2 = new java.io.ByteArrayOutputStream;
+
+        specialinvoke $u2.<java.io.ByteArrayOutputStream: void <init>()>();
+
+        $i0 = (int) 65535;
+
+        buffer = newarray (byte)[$i0];
+
+     label1:
+        $stack14 = virtualinvoke $u1.<java.io.BufferedInputStream: int read(byte[])>(buffer);
+
+        if $stack14 <= 0 goto label2;
+
+        virtualinvoke $u2.<java.io.ByteArrayOutputStream: void write(byte[],int,int)>(buffer, 0, $stack14);
+
+        goto label1;
+
+     label2:
+        virtualinvoke $u2.<java.io.ByteArrayOutputStream: void flush()>();
+
+        staticinvoke <com.graphhopper.util.Helper: void close(java.io.Closeable)>($u1);
+
+        $stack15 = virtualinvoke $u2.<java.io.ByteArrayOutputStream: byte[] toByteArray()>();
+
+        return $stack15;
+    }

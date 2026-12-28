@@ -1,0 +1,83 @@
+    public java.lang.StringBuilder getSQL(java.lang.StringBuilder, int)
+    {
+        byte[] $stack6, $stack10;
+        org.h2.value.lob.LobData $stack17;
+        long $stack12, $stack19, $stack23, $stack24;
+        byte $stack25;
+        int sqlFlags, $stack3, $stack4, $i0;
+        boolean $stack18;
+        org.h2.value.ValueBlob this;
+        java.lang.StringBuilder builder, $stack7, $stack11, $stack13, $stack14, $stack20, $stack21;
+
+        this := @this: org.h2.value.ValueBlob;
+
+        builder := @parameter0: java.lang.StringBuilder;
+
+        sqlFlags := @parameter1: int;
+
+        $stack3 = sqlFlags & 2;
+
+        if $stack3 == false goto label2;
+
+        $stack17 = this.<org.h2.value.ValueBlob: org.h2.value.lob.LobData lobData>;
+
+        $stack18 = $stack17 instanceof org.h2.value.lob.LobDataInMemory;
+
+        if $stack18 == false goto label1;
+
+        $stack24 = this.<org.h2.value.ValueBlob: long octetLength>;
+
+        $stack23 = <org.h2.engine.SysProperties: long MAX_TRACE_DATA_LENGTH>;
+
+        $stack25 = $stack24 cmp $stack23;
+
+        $i0 = (int) $stack25;
+
+        if $i0 <= 0 goto label2;
+
+     label1:
+        $stack20 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("CAST(REPEAT(CHAR(0), ");
+
+        $stack19 = this.<org.h2.value.ValueBlob: long octetLength>;
+
+        $stack21 = virtualinvoke $stack20.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack19);
+
+        virtualinvoke $stack21.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(") AS BINARY VARYING");
+
+        virtualinvoke this.<org.h2.value.ValueBlob: void formatLobDataComment(java.lang.StringBuilder)>(builder);
+
+        goto label4;
+
+     label2:
+        $stack4 = sqlFlags & 6;
+
+        if $stack4 != 0 goto label3;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("CAST(X\'");
+
+        $stack10 = virtualinvoke this.<org.h2.value.ValueBlob: byte[] getBytesNoCopy()>();
+
+        $stack11 = staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder convertBytesToHex(java.lang.StringBuilder,byte[])>(builder, $stack10);
+
+        $stack13 = virtualinvoke $stack11.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\' AS BINARY LARGE OBJECT(");
+
+        $stack12 = this.<org.h2.value.ValueBlob: long octetLength>;
+
+        $stack14 = virtualinvoke $stack13.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack12);
+
+        virtualinvoke $stack14.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("))");
+
+        goto label4;
+
+     label3:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("X\'");
+
+        $stack6 = virtualinvoke this.<org.h2.value.ValueBlob: byte[] getBytesNoCopy()>();
+
+        $stack7 = staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder convertBytesToHex(java.lang.StringBuilder,byte[])>(builder, $stack6);
+
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(39);
+
+     label4:
+        return builder;
+    }

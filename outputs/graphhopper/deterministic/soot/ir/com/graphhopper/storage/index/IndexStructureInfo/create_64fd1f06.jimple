@@ -1,0 +1,244 @@
+    public static com.graphhopper.storage.index.IndexStructureInfo create(com.graphhopper.util.shapes.BBox, int)
+    {
+        byte[] shifts;
+        byte $stack49, $stack56, $stack63, $stack64, $stack36, tmpNo, tmpNo#11_2;
+        com.carrotsearch.hppc.IntArrayList $u1;
+        com.graphhopper.util.shapes.BBox bounds, $u0;
+        com.graphhopper.geohash.SpatialKeyAlgo $u6;
+        long $stack41, $stack51, parts;
+        java.lang.String $stack60, $stack61;
+        com.graphhopper.storage.index.IndexStructureInfo $u7;
+        java.lang.IllegalStateException $u2, $u3, $u4;
+        int[] $stack68;
+        boolean $stack17;
+        int minResolutionInMeter, $stack37, depth, $stack38, $stack42, $stack45, $stack47, $stack50, $stack54, $stack55, lastEntry, i1, i, $i0, $i1, $i2, $i3;
+        double $stack18, $stack19, $stack20, $stack21, $stack22, $stack23, $stack24, $stack25, $stack26, $stack27, $stack28, $stack30, $stack31, $stack32, $stack33, $stack34, $stack39, $stack40, $stack71, $stack82, $stack91, $stack94, $stack97, tmp;
+        com.graphhopper.storage.index.PixelGridTraversal $u5;
+        com.graphhopper.util.DistanceCalcEarth $stack29;
+
+        bounds := @parameter0: com.graphhopper.util.shapes.BBox;
+
+        minResolutionInMeter := @parameter1: int;
+
+        $stack17 = virtualinvoke bounds.<com.graphhopper.util.shapes.BBox: boolean isValid()>();
+
+        if $stack17 != 0 goto label01;
+
+        $u0 = new com.graphhopper.util.shapes.BBox;
+
+        specialinvoke $u0.<com.graphhopper.util.shapes.BBox: void <init>(double,double,double,double)>(-10.0, 10.0, -10.0, 10.0);
+
+        bounds = $u0;
+
+     label01:
+        $stack18 = bounds.<com.graphhopper.util.shapes.BBox: double maxLat>;
+
+        $stack21 = staticinvoke <java.lang.Math: double abs(double)>($stack18);
+
+        $stack19 = bounds.<com.graphhopper.util.shapes.BBox: double minLat>;
+
+        $stack20 = staticinvoke <java.lang.Math: double abs(double)>($stack19);
+
+        $stack82 = staticinvoke <java.lang.Math: double min(double,double)>($stack21, $stack20);
+
+        $stack23 = bounds.<com.graphhopper.util.shapes.BBox: double maxLat>;
+
+        $stack22 = bounds.<com.graphhopper.util.shapes.BBox: double minLat>;
+
+        $stack24 = $stack23 - $stack22;
+
+        $stack25 = $stack24 / 360.0;
+
+        $stack33 = $stack25 * 4.003017359204114E7;
+
+        $stack27 = bounds.<com.graphhopper.util.shapes.BBox: double maxLon>;
+
+        $stack26 = bounds.<com.graphhopper.util.shapes.BBox: double minLon>;
+
+        $stack28 = $stack27 - $stack26;
+
+        $stack31 = $stack28 / 360.0;
+
+        $stack29 = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        $stack30 = virtualinvoke $stack29.<com.graphhopper.util.DistanceCalcEarth: double calcCircumference(double)>($stack82);
+
+        $stack32 = $stack31 * $stack30;
+
+        $stack91 = staticinvoke <java.lang.Math: double max(double,double)>($stack33, $stack32);
+
+        $stack34 = (double) minResolutionInMeter;
+
+        $stack94 = $stack91 / $stack34;
+
+        $stack97 = $stack94 * $stack94;
+
+        $u1 = new com.carrotsearch.hppc.IntArrayList;
+
+        specialinvoke $u1.<com.carrotsearch.hppc.IntArrayList: void <init>()>();
+
+        tmp = $stack97 / 4.0;
+
+     label02:
+        $stack36 = tmp cmpl 1.0;
+
+        $i0 = (int) $stack36;
+
+        if $i0 <= 0 goto label05;
+
+        $stack63 = tmp cmpl 16.0;
+
+        $i1 = (int) $stack63;
+
+        if $i1 < 0 goto label03;
+
+        tmpNo = 16;
+
+        tmpNo#11_2 = 16;
+
+        tmpNo = 16;
+
+        goto label04;
+
+     label03:
+        $stack64 = tmp cmpl 4.0;
+
+        $i2 = (int) $stack64;
+
+        if $i2 < 0 goto label05;
+
+        tmpNo = 4;
+
+        tmpNo#11_2 = 4;
+
+        tmpNo = 4;
+
+     label04:
+        virtualinvoke $u1.<com.carrotsearch.hppc.IntArrayList: void add(int)>(tmpNo#11_2);
+
+        $stack71 = (double) tmpNo;
+
+        tmp = tmp / $stack71;
+
+        goto label02;
+
+     label05:
+        virtualinvoke $u1.<com.carrotsearch.hppc.IntArrayList: void add(int)>(4);
+
+        $stack68 = virtualinvoke $u1.<com.carrotsearch.hppc.IntArrayList: int[] toArray()>();
+
+        $stack37 = lengthof $stack68;
+
+        if $stack37 >= 1 goto label06;
+
+        $u2 = new java.lang.IllegalStateException;
+
+        specialinvoke $u2.<java.lang.IllegalStateException: void <init>(java.lang.String)>("depth needs to be at least 1");
+
+        throw $u2;
+
+     label06:
+        depth = lengthof $stack68;
+
+        shifts = newarray (byte)[depth];
+
+        lastEntry = $stack68[0];
+
+        i1 = 0;
+
+     label07:
+        if i1 >= depth goto label09;
+
+        $stack54 = $stack68[i1];
+
+        if lastEntry >= $stack54 goto label08;
+
+        $u3 = new java.lang.IllegalStateException;
+
+        $stack60 = staticinvoke <java.util.Arrays: java.lang.String toString(int[])>($stack68);
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack60) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("entries should decrease or stay but was:\u0001");
+
+        specialinvoke $u3.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack61);
+
+        throw $u3;
+
+     label08:
+        lastEntry = $stack68[i1];
+
+        $stack55 = $stack68[i1];
+
+        $stack56 = staticinvoke <com.graphhopper.storage.index.IndexStructureInfo: byte getShift(int)>($stack55);
+
+        shifts[i1] = $stack56;
+
+        i1 = i1 + 1;
+
+        goto label07;
+
+     label09:
+        i1 = 0;
+
+        parts = 1L;
+
+        i = 0;
+
+     label10:
+        $stack38 = lengthof shifts;
+
+        if i >= $stack38 goto label11;
+
+        $stack49 = shifts[i];
+
+        $i3 = (int) $stack49;
+
+        i1 = i1 + $i3;
+
+        $stack50 = $stack68[i];
+
+        $stack51 = (long) $stack50;
+
+        parts = parts * $stack51;
+
+        i = i + 1;
+
+        goto label10;
+
+     label11:
+        if i1 <= 64 goto label12;
+
+        $u4 = new java.lang.IllegalStateException;
+
+        specialinvoke $u4.<java.lang.IllegalStateException: void <init>(java.lang.String)>("sum of all shifts does not fit into a long variable");
+
+        throw $u4;
+
+     label12:
+        $stack39 = (double) parts;
+
+        $stack40 = staticinvoke <java.lang.Math: double sqrt(double)>($stack39);
+
+        $stack41 = staticinvoke <java.lang.Math: long round(double)>($stack40);
+
+        $stack42 = (int) $stack41;
+
+        parts = (long) $stack42;
+
+        $u7 = new com.graphhopper.storage.index.IndexStructureInfo;
+
+        $u5 = new com.graphhopper.storage.index.PixelGridTraversal;
+
+        $stack45 = (int) parts;
+
+        specialinvoke $u5.<com.graphhopper.storage.index.PixelGridTraversal: void <init>(int,com.graphhopper.util.shapes.BBox)>($stack45, bounds);
+
+        $u6 = new com.graphhopper.geohash.SpatialKeyAlgo;
+
+        specialinvoke $u6.<com.graphhopper.geohash.SpatialKeyAlgo: void <init>(int,com.graphhopper.util.shapes.BBox)>(i1, bounds);
+
+        $stack47 = (int) parts;
+
+        specialinvoke $u7.<com.graphhopper.storage.index.IndexStructureInfo: void <init>(int[],byte[],com.graphhopper.storage.index.PixelGridTraversal,com.graphhopper.geohash.SpatialKeyAlgo,com.graphhopper.util.shapes.BBox,int)>($stack68, shifts, $u5, $u6, bounds, $stack47);
+
+        return $u7;
+    }

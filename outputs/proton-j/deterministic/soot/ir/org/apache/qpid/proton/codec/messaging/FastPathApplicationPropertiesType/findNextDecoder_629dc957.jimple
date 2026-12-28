@@ -1,0 +1,69 @@
+    private static org.apache.qpid.proton.codec.TypeConstructor findNextDecoder(org.apache.qpid.proton.codec.DecoderImpl, org.apache.qpid.proton.codec.ReadableBuffer, org.apache.qpid.proton.codec.TypeConstructor)
+    {
+        org.apache.qpid.proton.codec.DecodeException $u0;
+        org.apache.qpid.proton.codec.PrimitiveTypeEncoding primitiveConstructor;
+        org.apache.qpid.proton.codec.ReadableBuffer buffer;
+        byte $stack8, encodingCode;
+        int $stack5, $i0, $i1;
+        org.apache.qpid.proton.codec.DecoderImpl decoder;
+        boolean $stack7;
+        org.apache.qpid.proton.codec.TypeConstructor $stack12, previousConstructor;
+
+        decoder := @parameter0: org.apache.qpid.proton.codec.DecoderImpl;
+
+        buffer := @parameter1: org.apache.qpid.proton.codec.ReadableBuffer;
+
+        previousConstructor := @parameter2: org.apache.qpid.proton.codec.TypeConstructor;
+
+        if previousConstructor != null goto label1;
+
+        $stack12 = virtualinvoke decoder.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.TypeConstructor readConstructor()>();
+
+        return $stack12;
+
+     label1:
+        $stack5 = interfaceinvoke buffer.<org.apache.qpid.proton.codec.ReadableBuffer: int position()>();
+
+        encodingCode = interfaceinvoke buffer.<org.apache.qpid.proton.codec.ReadableBuffer: byte get(int)>($stack5);
+
+        if encodingCode == false goto label2;
+
+        $stack7 = previousConstructor instanceof org.apache.qpid.proton.codec.PrimitiveTypeEncoding;
+
+        if $stack7 != 0 goto label3;
+
+     label2:
+        previousConstructor = virtualinvoke decoder.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.TypeConstructor readConstructor()>();
+
+        goto label5;
+
+     label3:
+        primitiveConstructor = (org.apache.qpid.proton.codec.PrimitiveTypeEncoding) previousConstructor;
+
+        $stack8 = interfaceinvoke primitiveConstructor.<org.apache.qpid.proton.codec.PrimitiveTypeEncoding: byte getEncodingCode()>();
+
+        $i0 = (int) encodingCode;
+
+        $i1 = (int) $stack8;
+
+        if $i0 == $i1 goto label4;
+
+        previousConstructor = virtualinvoke decoder.<org.apache.qpid.proton.codec.DecoderImpl: org.apache.qpid.proton.codec.TypeConstructor readConstructor()>();
+
+        goto label5;
+
+     label4:
+        interfaceinvoke buffer.<org.apache.qpid.proton.codec.ReadableBuffer: byte get()>();
+
+     label5:
+        if previousConstructor != null goto label6;
+
+        $u0 = new org.apache.qpid.proton.codec.DecodeException;
+
+        specialinvoke $u0.<org.apache.qpid.proton.codec.DecodeException: void <init>(java.lang.String)>("Unknown constructor found in Map encoding: ");
+
+        throw $u0;
+
+     label6:
+        return previousConstructor;
+    }

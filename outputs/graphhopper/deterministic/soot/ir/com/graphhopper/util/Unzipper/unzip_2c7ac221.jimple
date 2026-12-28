@@ -1,0 +1,157 @@
+    public void unzip(java.io.InputStream, java.io.File, java.util.function.LongConsumer) throws java.io.IOException
+    {
+        java.lang.Throwable $stack52, $stack53;
+        byte[] $stack51;
+        java.util.zip.ZipInputStream $u0;
+        long $stack19, $stack30, $stack37, $stack38, sumBytes;
+        byte $stack20, $stack31;
+        int $stack22, $i0, $i1;
+        java.util.zip.ZipEntry ze;
+        boolean $stack16, $stack18;
+        double $stack24, $stack25, $stack26, $stack27, $stack39, $stack40, factor;
+        java.io.FileOutputStream $u1;
+        java.io.File toFolder, $stack41, $stack35;
+        java.util.function.LongConsumer progressListener;
+        com.graphhopper.util.Unzipper this;
+        java.io.InputStream fromIs;
+
+        this := @this: com.graphhopper.util.Unzipper;
+
+        fromIs := @parameter0: java.io.InputStream;
+
+        toFolder := @parameter1: java.io.File;
+
+        progressListener := @parameter2: java.util.function.LongConsumer;
+
+        $stack16 = virtualinvoke toFolder.<java.io.File: boolean exists()>();
+
+        if $stack16 != 0 goto label01;
+
+        virtualinvoke toFolder.<java.io.File: boolean mkdirs()>();
+
+     label01:
+        sumBytes = 0L;
+
+        $u0 = new java.util.zip.ZipInputStream;
+
+        specialinvoke $u0.<java.util.zip.ZipInputStream: void <init>(java.io.InputStream)>(fromIs);
+
+     label02:
+        ze = virtualinvoke $u0.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+        $stack51 = newarray (byte)[8192];
+
+     label03:
+        if ze == null goto label11;
+
+        $stack18 = virtualinvoke ze.<java.util.zip.ZipEntry: boolean isDirectory()>();
+
+        if $stack18 == false goto label04;
+
+        $stack41 = virtualinvoke this.<com.graphhopper.util.Unzipper: java.io.File getVerifiedFile(java.io.File,java.util.zip.ZipEntry)>(toFolder, ze);
+
+        virtualinvoke $stack41.<java.io.File: boolean mkdir()>();
+
+        goto label10;
+
+     label04:
+        factor = 1.0;
+
+        $stack19 = virtualinvoke ze.<java.util.zip.ZipEntry: long getCompressedSize()>();
+
+        $stack20 = $stack19 cmp 0L;
+
+        $i0 = (int) $stack20;
+
+        if $i0 <= 0 goto label05;
+
+        $stack30 = virtualinvoke ze.<java.util.zip.ZipEntry: long getSize()>();
+
+        $stack31 = $stack30 cmp 0L;
+
+        $i1 = (int) $stack31;
+
+        if $i1 <= 0 goto label05;
+
+        $stack37 = virtualinvoke ze.<java.util.zip.ZipEntry: long getCompressedSize()>();
+
+        $stack40 = (double) $stack37;
+
+        $stack38 = virtualinvoke ze.<java.util.zip.ZipEntry: long getSize()>();
+
+        $stack39 = (double) $stack38;
+
+        factor = $stack40 / $stack39;
+
+     label05:
+        $stack35 = virtualinvoke this.<com.graphhopper.util.Unzipper: java.io.File getVerifiedFile(java.io.File,java.util.zip.ZipEntry)>(toFolder, ze);
+
+        $u1 = new java.io.FileOutputStream;
+
+        specialinvoke $u1.<java.io.FileOutputStream: void <init>(java.io.File)>($stack35);
+
+     label06:
+        $stack22 = virtualinvoke $u0.<java.util.zip.ZipInputStream: int read(byte[])>($stack51);
+
+        if $stack22 <= 0 goto label07;
+
+        virtualinvoke $u1.<java.io.FileOutputStream: void write(byte[],int,int)>($stack51, 0, $stack22);
+
+        $stack26 = (double) sumBytes;
+
+        $stack24 = (double) $stack22;
+
+        $stack25 = $stack24 * factor;
+
+        $stack27 = $stack26 + $stack25;
+
+        sumBytes = (long) $stack27;
+
+        if progressListener == null goto label06;
+
+        interfaceinvoke progressListener.<java.util.function.LongConsumer: void accept(long)>(sumBytes);
+
+        goto label06;
+
+     label07:
+        virtualinvoke $u1.<java.io.FileOutputStream: void close()>();
+
+        goto label10;
+
+     label08:
+        $stack53 := @caughtexception;
+
+     label09:
+        virtualinvoke $u1.<java.io.FileOutputStream: void close()>();
+
+        throw $stack53;
+
+     label10:
+        ze = virtualinvoke $u0.<java.util.zip.ZipInputStream: java.util.zip.ZipEntry getNextEntry()>();
+
+        goto label03;
+
+     label11:
+        virtualinvoke $u0.<java.util.zip.ZipInputStream: void closeEntry()>();
+
+     label12:
+        virtualinvoke $u0.<java.util.zip.ZipInputStream: void close()>();
+
+        goto label15;
+
+     label13:
+        $stack52 := @caughtexception;
+
+     label14:
+        virtualinvoke $u0.<java.util.zip.ZipInputStream: void close()>();
+
+        throw $stack52;
+
+     label15:
+        return;
+
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+        catch java.lang.Throwable from label02 to label12 with label13;
+        catch java.lang.Throwable from label13 to label14 with label13;
+    }

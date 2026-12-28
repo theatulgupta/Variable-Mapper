@@ -1,0 +1,98 @@
+    public boolean next()
+    {
+        org.h2.message.DbException $stack23;
+        org.h2.table.Column $stack11;
+        org.h2.table.TableLink $stack3, $stack7, $stack21;
+        java.sql.SQLException $stack22;
+        java.sql.ResultSet $stack2, $stack10, $stack18;
+        org.h2.result.Row $stack4, $stack5, $stack8;
+        int $stack6, $stack13, $stack14, result#3;
+        java.lang.String $stack19;
+        org.h2.value.Value $stack15;
+        boolean result;
+        org.h2.value.TypeInfo $stack12;
+        org.h2.engine.SessionLocal $stack9;
+        java.sql.PreparedStatement $stack20;
+        org.h2.index.LinkedCursor this;
+
+        this := @this: org.h2.index.LinkedCursor;
+
+     label1:
+        $stack2 = this.<org.h2.index.LinkedCursor: java.sql.ResultSet rs>;
+
+        result = interfaceinvoke $stack2.<java.sql.ResultSet: boolean next()>();
+
+        if result != 0 goto label3;
+
+        $stack18 = this.<org.h2.index.LinkedCursor: java.sql.ResultSet rs>;
+
+        interfaceinvoke $stack18.<java.sql.ResultSet: void close()>();
+
+        $stack21 = this.<org.h2.index.LinkedCursor: org.h2.table.TableLink tableLink>;
+
+        $stack20 = this.<org.h2.index.LinkedCursor: java.sql.PreparedStatement prep>;
+
+        $stack19 = this.<org.h2.index.LinkedCursor: java.lang.String sql>;
+
+        virtualinvoke $stack21.<org.h2.table.TableLink: void reusePreparedStatement(java.sql.PreparedStatement,java.lang.String)>($stack20, $stack19);
+
+        this.<org.h2.index.LinkedCursor: org.h2.result.Row current> = null;
+
+     label2:
+        return 0;
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack22 := @caughtexception;
+
+        $stack23 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack22);
+
+        throw $stack23;
+
+     label5:
+        $stack3 = this.<org.h2.index.LinkedCursor: org.h2.table.TableLink tableLink>;
+
+        $stack4 = virtualinvoke $stack3.<org.h2.table.TableLink: org.h2.result.Row getTemplateRow()>();
+
+        this.<org.h2.index.LinkedCursor: org.h2.result.Row current> = $stack4;
+
+        result#3 = 0;
+
+     label6:
+        $stack5 = this.<org.h2.index.LinkedCursor: org.h2.result.Row current>;
+
+        $stack6 = virtualinvoke $stack5.<org.h2.result.Row: int getColumnCount()>();
+
+        if result#3 >= $stack6 goto label7;
+
+        $stack8 = this.<org.h2.index.LinkedCursor: org.h2.result.Row current>;
+
+        $stack9 = this.<org.h2.index.LinkedCursor: org.h2.engine.SessionLocal session>;
+
+        $stack10 = this.<org.h2.index.LinkedCursor: java.sql.ResultSet rs>;
+
+        $stack14 = result#3 + 1;
+
+        $stack7 = this.<org.h2.index.LinkedCursor: org.h2.table.TableLink tableLink>;
+
+        $stack11 = virtualinvoke $stack7.<org.h2.table.TableLink: org.h2.table.Column getColumn(int)>(result#3);
+
+        $stack12 = virtualinvoke $stack11.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        $stack13 = virtualinvoke $stack12.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack15 = staticinvoke <org.h2.value.ValueToObjectConverter2: org.h2.value.Value readValue(org.h2.engine.Session,java.sql.ResultSet,int,int)>($stack9, $stack10, $stack14, $stack13);
+
+        virtualinvoke $stack8.<org.h2.result.Row: void setValue(int,org.h2.value.Value)>(result#3, $stack15);
+
+        result#3 = result#3 + 1;
+
+        goto label6;
+
+     label7:
+        return 1;
+
+        catch java.sql.SQLException from label1 to label2 with label4;
+    }

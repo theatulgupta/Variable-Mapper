@@ -1,0 +1,121 @@
+    public long charLength()
+    {
+        java.lang.Throwable $stack27, $stack28;
+        byte[] $stack21;
+        org.h2.value.lob.LobData $stack7, $stack18;
+        long $stack9, $stack14, p;
+        org.h2.message.DbException $stack26;
+        byte $stack6;
+        java.nio.charset.Charset $stack20;
+        int $stack10, $stack22, $i0;
+        java.lang.String $u0;
+        boolean $stack8;
+        org.h2.value.ValueBlob this;
+        java.io.IOException $stack25;
+        java.io.Reader r;
+        org.h2.value.lob.LobDataInMemory $stack19;
+
+        this := @this: org.h2.value.ValueBlob;
+
+        p = this.<org.h2.value.ValueBlob: long charLength>;
+
+        $stack6 = p cmp 0L;
+
+        $i0 = (int) $stack6;
+
+        if $i0 >= 0 goto label14;
+
+        $stack7 = this.<org.h2.value.ValueBlob: org.h2.value.lob.LobData lobData>;
+
+        $stack8 = $stack7 instanceof org.h2.value.lob.LobDataInMemory;
+
+        if $stack8 == false goto label01;
+
+        $u0 = new java.lang.String;
+
+        $stack18 = this.<org.h2.value.ValueBlob: org.h2.value.lob.LobData lobData>;
+
+        $stack19 = (org.h2.value.lob.LobDataInMemory) $stack18;
+
+        $stack21 = virtualinvoke $stack19.<org.h2.value.lob.LobDataInMemory: byte[] getSmall()>();
+
+        $stack20 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>;
+
+        specialinvoke $u0.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>($stack21, $stack20);
+
+        $stack22 = virtualinvoke $u0.<java.lang.String: int length()>();
+
+        p = (long) $stack22;
+
+        goto label13;
+
+     label01:
+        r = virtualinvoke this.<org.h2.value.ValueBlob: java.io.Reader getReader()>();
+
+     label02:
+        p = 0L;
+
+     label03:
+        $stack9 = virtualinvoke r.<java.io.Reader: long skip(long)>(9223372036854775807L);
+
+        $stack14 = p + $stack9;
+
+        p = $stack14;
+
+        $stack10 = virtualinvoke r.<java.io.Reader: int read()>();
+
+        if $stack10 >= 0 goto label04;
+
+        goto label05;
+
+     label04:
+        p = $stack14 + 1L;
+
+        goto label03;
+
+     label05:
+        if r == null goto label11;
+
+        virtualinvoke r.<java.io.Reader: void close()>();
+
+        goto label11;
+
+     label06:
+        $stack28 := @caughtexception;
+
+        if r == null goto label10;
+
+     label07:
+        virtualinvoke r.<java.io.Reader: void close()>();
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack27 := @caughtexception;
+
+        virtualinvoke $stack28.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack27);
+
+     label10:
+        throw $stack28;
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack25 := @caughtexception;
+
+        $stack26 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack25, null);
+
+        throw $stack26;
+
+     label13:
+        this.<org.h2.value.ValueBlob: long charLength> = p;
+
+     label14:
+        return p;
+
+        catch java.lang.Throwable from label02 to label05 with label06;
+        catch java.lang.Throwable from label07 to label08 with label09;
+        catch java.io.IOException from label01 to label11 with label12;
+    }

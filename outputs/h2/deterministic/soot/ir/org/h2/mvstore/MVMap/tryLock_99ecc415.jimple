@@ -1,0 +1,108 @@
+    protected org.h2.mvstore.RootReference tryLock(org.h2.mvstore.RootReference, int)
+    {
+        java.lang.Throwable $stack25;
+        java.lang.AssertionError $stack24;
+        org.h2.mvstore.MVMap this;
+        int attempt, $stack10, estimatedContention, $stack11, $stack12, $stack13, $stack14, $stack15;
+        boolean $stack9, $stack20;
+        org.h2.mvstore.RootReference rootReference, lockedRootReference, $stack22;
+        java.lang.InterruptedException $stack27;
+        java.lang.Object $stack16, $stack17;
+
+        this := @this: org.h2.mvstore.MVMap;
+
+        rootReference := @parameter0: org.h2.mvstore.RootReference;
+
+        attempt := @parameter1: int;
+
+        lockedRootReference = virtualinvoke rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.RootReference tryLock(int)>(attempt);
+
+        if lockedRootReference == null goto label01;
+
+        return lockedRootReference;
+
+     label01:
+        $stack9 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>;
+
+        if $stack9 != 0 goto label02;
+
+        $stack20 = virtualinvoke rootReference.<org.h2.mvstore.RootReference: boolean isLockedByCurrentThread()>();
+
+        if $stack20 == false goto label02;
+
+        $stack24 = new java.lang.AssertionError;
+
+        specialinvoke $stack24.<java.lang.AssertionError: void <init>(java.lang.Object)>(rootReference);
+
+        throw $stack24;
+
+     label02:
+        $stack22 = rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.RootReference previous>;
+
+        $stack10 = <org.h2.mvstore.MVMap: int CPU_COUNT>;
+
+        if attempt >= $stack10 goto label03;
+
+        staticinvoke <java.lang.Thread: void onSpinWait()>();
+
+        goto label13;
+
+     label03:
+        estimatedContention = staticinvoke <org.h2.mvstore.MVMap: int estimateContention(org.h2.mvstore.RootReference,org.h2.mvstore.RootReference)>(rootReference, $stack22);
+
+        $stack14 = <org.h2.mvstore.MVMap: int CPU_COUNT>;
+
+        $stack11 = <org.h2.mvstore.MVMap: int CPU_COUNT>;
+
+        $stack12 = $stack11 + estimatedContention;
+
+        $stack13 = $stack12 / 2;
+
+        $stack15 = $stack14 + $stack13;
+
+        if attempt >= $stack15 goto label04;
+
+        staticinvoke <java.lang.Thread: void yield()>();
+
+        goto label13;
+
+     label04:
+        $stack16 = this.<org.h2.mvstore.MVMap: java.lang.Object lock>;
+
+        entermonitor $stack16;
+
+     label05:
+        this.<org.h2.mvstore.MVMap: boolean notificationRequested> = 1;
+
+     label06:
+        $stack17 = this.<org.h2.mvstore.MVMap: java.lang.Object lock>;
+
+        virtualinvoke $stack17.<java.lang.Object: void wait(long)>(1L);
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack27 := @caughtexception;
+
+     label09:
+        exitmonitor $stack16;
+
+     label10:
+        goto label13;
+
+     label11:
+        $stack25 := @caughtexception;
+
+        exitmonitor $stack16;
+
+     label12:
+        throw $stack25;
+
+     label13:
+        return null;
+
+        catch java.lang.InterruptedException from label06 to label07 with label08;
+        catch java.lang.Throwable from label05 to label10 with label11;
+        catch java.lang.Throwable from label11 to label12 with label11;
+    }

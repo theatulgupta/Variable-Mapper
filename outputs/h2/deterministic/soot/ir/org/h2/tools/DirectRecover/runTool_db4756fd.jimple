@@ -1,0 +1,212 @@
+    public transient void runTool(java.lang.String[]) throws java.sql.SQLException
+    {
+        boolean $stack15, $stack42, $stack44, $stack46, $stack48, $stack49, $stack50, trace;
+        org.h2.tools.DirectRecover this;
+        java.lang.String[] args;
+        org.h2.tools.CompressionType $stack9, $stack10, $stack14, $stack23, $stack28, $stack29, $stack30, $stack31, $stack55, $stack11;
+        java.sql.SQLException $stack57;
+        int $stack37, i;
+        java.lang.String $stack25, $stack26, arg, $stack41, $stack43, $stack45, $stack47, $stack54, compressArg, $stack58, dir, db, $stack12, $stack13;
+        java.io.PrintStream $stack24, $stack27, $stack33, $stack34, $stack35, $stack36, $stack32;
+        java.lang.IllegalArgumentException $stack56;
+
+        this := @this: org.h2.tools.DirectRecover;
+
+        args := @parameter0: java.lang.String[];
+
+        dir = ".";
+
+        db = null;
+
+        trace = 0;
+
+        i = 0;
+
+     label01:
+        if args == null goto label13;
+
+        $stack37 = lengthof args;
+
+        if i >= $stack37 goto label13;
+
+        arg = args[i];
+
+        $stack41 = "-dir";
+
+        $stack42 = virtualinvoke $stack41.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack42 == false goto label02;
+
+        i = i + 1;
+
+        dir = args[i];
+
+        goto label12;
+
+     label02:
+        $stack43 = "-db";
+
+        $stack44 = virtualinvoke $stack43.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack44 == false goto label03;
+
+        i = i + 1;
+
+        db = args[i];
+
+        goto label12;
+
+     label03:
+        $stack45 = "-trace";
+
+        $stack46 = virtualinvoke $stack45.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack46 == false goto label04;
+
+        trace = 1;
+
+        this.<org.h2.tools.DirectRecover: boolean debugMode> = 1;
+
+        this.<org.h2.tools.DirectRecover: boolean showProgress> = 0;
+
+        goto label12;
+
+     label04:
+        $stack47 = "-compress";
+
+        $stack48 = virtualinvoke $stack47.<java.lang.String: boolean equals(java.lang.Object)>(arg);
+
+        if $stack48 == false goto label09;
+
+        i = i + 1;
+
+        $stack54 = args[i];
+
+        compressArg = virtualinvoke $stack54.<java.lang.String: java.lang.String toUpperCase()>();
+
+     label05:
+        $stack55 = staticinvoke <org.h2.tools.CompressionType: org.h2.tools.CompressionType valueOf(java.lang.String)>(compressArg);
+
+        this.<org.h2.tools.DirectRecover: org.h2.tools.CompressionType compressionType> = $stack55;
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack56 := @caughtexception;
+
+        $stack57 = new java.sql.SQLException;
+
+        $stack58 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(compressArg) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Invalid compression type: \u0001. Valid options: none, gzip, zip, bzip2, kanzi");
+
+        specialinvoke $stack57.<java.sql.SQLException: void <init>(java.lang.String)>($stack58);
+
+        throw $stack57;
+
+     label08:
+        goto label12;
+
+     label09:
+        $stack49 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-help");
+
+        if $stack49 != 0 goto label10;
+
+        $stack50 = virtualinvoke arg.<java.lang.String: boolean equals(java.lang.Object)>("-?");
+
+        if $stack50 == false goto label11;
+
+     label10:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void showUsage()>();
+
+        return;
+
+     label11:
+        virtualinvoke this.<org.h2.tools.DirectRecover: java.sql.SQLException showUsageAndThrowUnsupportedOption(java.lang.String)>(arg);
+
+     label12:
+        i = i + 1;
+
+        goto label01;
+
+     label13:
+        this.<org.h2.tools.Recover: boolean trace> = trace;
+
+        $stack10 = this.<org.h2.tools.DirectRecover: org.h2.tools.CompressionType compressionType>;
+
+        $stack9 = <org.h2.tools.CompressionType: org.h2.tools.CompressionType NONE>;
+
+        if $stack10 == $stack9 goto label16;
+
+        $stack14 = this.<org.h2.tools.DirectRecover: org.h2.tools.CompressionType compressionType>;
+
+        $stack15 = virtualinvoke this.<org.h2.tools.DirectRecover: boolean isCompressionAvailable(org.h2.tools.CompressionType)>($stack14);
+
+        if $stack15 != 0 goto label16;
+
+        $stack24 = <java.lang.System: java.io.PrintStream err>;
+
+        $stack23 = this.<org.h2.tools.DirectRecover: org.h2.tools.CompressionType compressionType>;
+
+        $stack25 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack23);
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack25) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("WARNING: \u0001 compression library not found in classpath.");
+
+        virtualinvoke $stack24.<java.io.PrintStream: void println(java.lang.String)>($stack26);
+
+        $stack27 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack27.<java.io.PrintStream: void println(java.lang.String)>("Falling back to uncompressed output (.sql files).");
+
+        $stack29 = this.<org.h2.tools.DirectRecover: org.h2.tools.CompressionType compressionType>;
+
+        $stack28 = <org.h2.tools.CompressionType: org.h2.tools.CompressionType BZIP2>;
+
+        if $stack29 != $stack28 goto label14;
+
+        $stack35 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack35.<java.io.PrintStream: void println(java.lang.String)>("To enable BZIP2: Add commons-compress.jar to classpath");
+
+        $stack36 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack36.<java.io.PrintStream: void println(java.lang.String)>("Download from: https://commons.apache.org/proper/commons-compress/");
+
+        goto label15;
+
+     label14:
+        $stack31 = this.<org.h2.tools.DirectRecover: org.h2.tools.CompressionType compressionType>;
+
+        $stack30 = <org.h2.tools.CompressionType: org.h2.tools.CompressionType KANZI>;
+
+        if $stack31 != $stack30 goto label15;
+
+        $stack33 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack33.<java.io.PrintStream: void println(java.lang.String)>("To enable KANZI: Add kanzi.jar to classpath");
+
+        $stack34 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack34.<java.io.PrintStream: void println(java.lang.String)>("Download from: https://github.com/flanglet/kanzi-java");
+
+     label15:
+        $stack32 = <java.lang.System: java.io.PrintStream err>;
+
+        virtualinvoke $stack32.<java.io.PrintStream: void println()>();
+
+     label16:
+        $stack11 = this.<org.h2.tools.DirectRecover: org.h2.tools.CompressionType compressionType>;
+
+        $stack12 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack11);
+
+        $stack13 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Starting DirectRecover with compression: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack13);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void processWithPipe(java.lang.String,java.lang.String)>(dir, db);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("DirectRecover completed successfully");
+
+        return;
+
+        catch java.lang.IllegalArgumentException from label05 to label06 with label07;
+    }

@@ -1,0 +1,105 @@
+    long readWrite(long, byte[], int, int, boolean)
+    {
+        org.h2.store.fs.mem.FileMemData this;
+        byte[] block, b, p2;
+        long $stack14, end, $stack15, $stack17, $stack18, $stack19, $stack20, $stack21, $stack22, $stack24, $stack37, $stack38, pos;
+        byte $stack16;
+        int l, page, blockOffset, $stack35, off, len, $i0;
+        boolean write, $stack23;
+
+        this := @this: org.h2.store.fs.mem.FileMemData;
+
+        pos := @parameter0: long;
+
+        b := @parameter1: byte[];
+
+        off := @parameter2: int;
+
+        len := @parameter3: int;
+
+        write := @parameter4: boolean;
+
+        $stack14 = (long) len;
+
+        end = pos + $stack14;
+
+        $stack15 = this.<org.h2.store.fs.mem.FileMemData: long length>;
+
+        $stack16 = end cmp $stack15;
+
+        $i0 = (int) $stack16;
+
+        if $i0 <= 0 goto label2;
+
+        if write == false goto label1;
+
+        virtualinvoke this.<org.h2.store.fs.mem.FileMemData: void changeLength(long)>(end);
+
+        goto label2;
+
+     label1:
+        $stack37 = this.<org.h2.store.fs.mem.FileMemData: long length>;
+
+        $stack38 = $stack37 - pos;
+
+        len = (int) $stack38;
+
+     label2:
+        if len <= 0 goto label6;
+
+        $stack19 = (long) len;
+
+        $stack17 = pos & 1023L;
+
+        $stack18 = 1024L - $stack17;
+
+        $stack20 = staticinvoke <java.lang.Math: long min(long,long)>($stack19, $stack18);
+
+        l = (int) $stack20;
+
+        $stack21 = pos >>> 10;
+
+        page = (int) $stack21;
+
+        block = virtualinvoke this.<org.h2.store.fs.mem.FileMemData: byte[] expand(int)>(page);
+
+        $stack22 = pos & 1023L;
+
+        blockOffset = (int) $stack22;
+
+        if write == false goto label3;
+
+        $stack35 = lengthof block;
+
+        p2 = staticinvoke <java.util.Arrays: byte[] copyOf(byte[],int)>(block, $stack35);
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(b, off, p2, blockOffset, l);
+
+        virtualinvoke this.<org.h2.store.fs.mem.FileMemData: void setPage(int,byte[],byte[],boolean)>(page, block, p2, 1);
+
+        goto label4;
+
+     label3:
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(block, blockOffset, b, off, l);
+
+     label4:
+        $stack23 = this.<org.h2.store.fs.mem.FileMemData: boolean compress>;
+
+        if $stack23 == false goto label5;
+
+        virtualinvoke this.<org.h2.store.fs.mem.FileMemData: void compressLater(int)>(page);
+
+     label5:
+        off = off + l;
+
+        $stack24 = (long) l;
+
+        pos = pos + $stack24;
+
+        len = len - l;
+
+        goto label2;
+
+     label6:
+        return pos;
+    }

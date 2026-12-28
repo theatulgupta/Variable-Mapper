@@ -1,0 +1,35 @@
+%ci0 = 0
+%ci1 = 1
+%v9 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[3@L251] %v10 = invokevirtual %v9.writeLock()
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[4@L251] invokevirtual %v10.lock()
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[5@L253] invokevirtual this.changeLength(newLength)
+%c11 = 65536L
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[7@L254] end = invokestatic org.h2.util.MathUtils.roundUpLong(newLength, %c11)
+%v13 = end cmp newLength
+if (%v13 == %ci0) goto 25
+%c15 = 16
+%v16 = newLength >>> %c15
+lastPage = (int) %v16
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[13@L257] d = invokevirtual this.expandPage(lastPage)
+%c19 = 65535L
+%v20 = newLength & %c19
+i = (int) %v20
+%c21 = 65536
+if (i >= %c21) goto 22
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[19@L259] invokevirtual d.put(i, %ci0)
+i = i + %ci1
+goto 17
+%v23 = this.<org.h2.store.fs.niomem.FileNioMemData: boolean compress>
+if (%v23 == %ci0) goto 25
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[24@L262] invokevirtual this.addToCompressLaterCache(lastPage)
+%v24 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[26@L266] %v25 = invokevirtual %v24.writeLock()
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[27@L266] invokevirtual %v25.unlock()
+goto 34
+catch %v26
+%v27 = this.<org.h2.store.fs.niomem.FileNioMemData: java.util.concurrent.locks.ReentrantReadWriteLock rwLock>
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[31@L266] %v28 = invokevirtual %v27.writeLock()
+<org.h2.store.fs.niomem.FileNioMemData: void truncate(long)>[32@L266] invokevirtual %v28.unlock()
+throw %v26
+return

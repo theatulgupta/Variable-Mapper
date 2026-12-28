@@ -1,0 +1,165 @@
+    private java.lang.String editResult()
+    {
+        java.sql.Connection $stack44;
+        org.h2.server.web.WebSession $stack9, $stack14, $stack17, $stack19, $stack34;
+        java.sql.ResultSet rs;
+        boolean $stack36, $stack31, insert, $stack31#3_2;
+        org.h2.server.web.WebApp this;
+        java.sql.ResultSetMetaData $stack22;
+        java.lang.Throwable $stack33;
+        org.h2.bnf.context.DbContents $stack35;
+        int row, op, $stack24, $stack27, i, $stack23, $i0;
+        java.lang.String $stack11, $stack13, $stack16, $stack18, $stack26, x, $stack37, $stack38, $stack39, $stack42, $stack53, result, error;
+        java.util.Properties $stack10, $stack12, $stack25;
+        java.lang.Object $stack15;
+
+        this := @this: org.h2.server.web.WebApp;
+
+        $stack9 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        rs = $stack9.<org.h2.server.web.WebSession: java.sql.ResultSet result>;
+
+        $stack10 = this.<org.h2.server.web.WebApp: java.util.Properties attributes>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("row");
+
+        row = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack11);
+
+        $stack12 = this.<org.h2.server.web.WebApp: java.util.Properties attributes>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("op");
+
+        op = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>($stack13);
+
+        result = "";
+
+        error = "";
+
+     label01:
+        if op != 1 goto label10;
+
+        if row >= 0 goto label02;
+
+        $stack31#3_2 = 1;
+
+        $stack31 = 1;
+
+        goto label03;
+
+     label02:
+        $stack31#3_2 = 0;
+
+        $stack31 = 0;
+
+     label03:
+        insert = $stack31;
+
+        if $stack31#3_2 == false goto label04;
+
+        interfaceinvoke rs.<java.sql.ResultSet: void moveToInsertRow()>();
+
+        goto label05;
+
+     label04:
+        interfaceinvoke rs.<java.sql.ResultSet: boolean absolute(int)>(row);
+
+     label05:
+        i = 0;
+
+     label06:
+        $stack22 = interfaceinvoke rs.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        $stack23 = interfaceinvoke $stack22.<java.sql.ResultSetMetaData: int getColumnCount()>();
+
+        if i >= $stack23 goto label07;
+
+        $stack25 = this.<org.h2.server.web.WebApp: java.util.Properties attributes>;
+
+        $stack24 = i + 1;
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(row, $stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("r\u0001c\u0001");
+
+        x = virtualinvoke $stack25.<java.util.Properties: java.lang.String getProperty(java.lang.String)>($stack26);
+
+        $stack27 = i + 1;
+
+        virtualinvoke this.<org.h2.server.web.WebApp: void unescapeData(java.lang.String,java.sql.ResultSet,int)>(x, rs, $stack27);
+
+        i = i + 1;
+
+        goto label06;
+
+     label07:
+        if insert == false goto label08;
+
+        interfaceinvoke rs.<java.sql.ResultSet: void insertRow()>();
+
+        goto label09;
+
+     label08:
+        interfaceinvoke rs.<java.sql.ResultSet: void updateRow()>();
+
+     label09:
+        goto label12;
+
+     label10:
+        if op != 2 goto label11;
+
+        interfaceinvoke rs.<java.sql.ResultSet: boolean absolute(int)>(row);
+
+        interfaceinvoke rs.<java.sql.ResultSet: void deleteRow()>();
+
+        goto label12;
+
+     label11:
+        if op != 3 goto label12;
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack33 := @caughtexception;
+
+        $stack34 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack35 = virtualinvoke $stack34.<org.h2.server.web.WebSession: org.h2.bnf.context.DbContents getContents()>();
+
+        $stack36 = virtualinvoke $stack35.<org.h2.bnf.context.DbContents: boolean isH2()>();
+
+        $stack37 = virtualinvoke this.<org.h2.server.web.WebApp: java.lang.String getStackTrace(int,java.lang.Throwable,boolean)>(0, $stack33, $stack36);
+
+        result = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack37) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("<br />\u0001");
+
+        $stack38 = virtualinvoke $stack33.<java.lang.Throwable: java.lang.String getMessage()>();
+
+        $stack39 = staticinvoke <org.h2.server.web.PageParser: java.lang.String escapeHtml(java.lang.String)>($stack38);
+
+        error = staticinvoke <org.h2.server.web.WebApp: java.lang.String formatAsError(java.lang.String)>($stack39);
+
+     label14:
+        $stack14 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.server.web.WebSession: java.lang.Object get(java.lang.String)>("resultSetSQL");
+
+        $stack16 = (java.lang.String) $stack15;
+
+        $stack42 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack16) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("@edit \u0001");
+
+        $stack17 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack44 = virtualinvoke $stack17.<org.h2.server.web.WebSession: java.sql.Connection getConnection()>();
+
+        $i0 = (int) -1;
+
+        $stack18 = virtualinvoke this.<org.h2.server.web.WebApp: java.lang.String getResult(java.sql.Connection,int,java.lang.String,boolean,boolean)>($stack44, $i0, $stack42, 1, 1);
+
+        $stack53 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,java.lang.String)>(error, $stack18, result) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\u0001\u0001");
+
+        $stack19 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack19.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("result", $stack53);
+
+        return "result.jsp";
+
+        catch java.lang.Throwable from label01 to label12 with label13;
+    }

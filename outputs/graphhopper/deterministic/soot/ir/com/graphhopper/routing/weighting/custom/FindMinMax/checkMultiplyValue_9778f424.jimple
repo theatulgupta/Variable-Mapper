@@ -1,0 +1,88 @@
+    private static void checkMultiplyValue(java.util.List, com.graphhopper.routing.ev.EncodedValueLookup)
+    {
+        byte $stack12, $stack14;
+        int $i0, $i1;
+        java.lang.String $stack10, $stack17, $stack18, $stack21, $stack22;
+        boolean $stack5;
+        double $stack11, $stack13, $stack16, $stack20;
+        java.util.Iterator l2;
+        com.graphhopper.json.Statement$Op $stack7, $stack8;
+        java.lang.IllegalArgumentException $u0, $u1;
+        com.graphhopper.routing.ev.EncodedValueLookup lookup;
+        java.util.List list;
+        java.lang.Object $stack6;
+        com.graphhopper.json.Statement statement;
+        com.graphhopper.json.MinMax minMax;
+
+        list := @parameter0: java.util.List;
+
+        lookup := @parameter1: com.graphhopper.routing.ev.EncodedValueLookup;
+
+        l2 = interfaceinvoke list.<java.util.List: java.util.Iterator iterator()>();
+
+     label1:
+        $stack5 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack5 == false goto label4;
+
+        $stack6 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        statement = (com.graphhopper.json.Statement) $stack6;
+
+        $stack8 = virtualinvoke statement.<com.graphhopper.json.Statement: com.graphhopper.json.Statement$Op operation()>();
+
+        $stack7 = <com.graphhopper.json.Statement$Op: com.graphhopper.json.Statement$Op MULTIPLY>;
+
+        if $stack8 != $stack7 goto label3;
+
+        $stack10 = virtualinvoke statement.<com.graphhopper.json.Statement: java.lang.String value()>();
+
+        minMax = staticinvoke <com.graphhopper.routing.weighting.custom.ValueExpressionVisitor: com.graphhopper.json.MinMax findMinMax(java.lang.String,com.graphhopper.routing.ev.EncodedValueLookup)>($stack10, lookup);
+
+        $stack11 = minMax.<com.graphhopper.json.MinMax: double max>;
+
+        $stack12 = $stack11 cmpl 1.0;
+
+        $i0 = (int) $stack12;
+
+        if $i0 <= 0 goto label2;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        $stack21 = virtualinvoke statement.<com.graphhopper.json.Statement: java.lang.String value()>();
+
+        $stack20 = minMax.<com.graphhopper.json.MinMax: double max>;
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double)>($stack21, $stack20) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("maximum of value \'\u0001\' cannot be larger than 1, but was: \u0001");
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack22);
+
+        throw $u0;
+
+     label2:
+        $stack13 = minMax.<com.graphhopper.json.MinMax: double min>;
+
+        $stack14 = $stack13 cmpg 0.0;
+
+        $i1 = (int) $stack14;
+
+        if $i1 >= 0 goto label3;
+
+        $u1 = new java.lang.IllegalArgumentException;
+
+        $stack17 = virtualinvoke statement.<com.graphhopper.json.Statement: java.lang.String value()>();
+
+        $stack16 = minMax.<com.graphhopper.json.MinMax: double min>;
+
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,double)>($stack17, $stack16) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("minimum of value \'\u0001\' cannot be smaller than 0, but was: \u0001");
+
+        specialinvoke $u1.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack18);
+
+        throw $u1;
+
+     label3:
+        goto label1;
+
+     label4:
+        return;
+    }

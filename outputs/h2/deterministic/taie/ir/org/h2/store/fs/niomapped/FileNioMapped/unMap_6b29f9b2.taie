@@ -1,0 +1,35 @@
+%ci0 = 0
+%v4 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>
+if (%v4 != $null) goto 4
+return
+%v6 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[5@L52] invokevirtual %v6.force()
+%v7 = <org.h2.engine.SysProperties: boolean NIO_CLEANER_HACK>
+if (%v7 == %ci0) goto 13
+%v9 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[9@L58] %v10 = invokestatic org.h2.util.MemoryUnmapper.unmap(%v9)
+if (%v10 == %ci0) goto 13
+this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped> = $null
+return
+bufferWeakRef = new java.lang.ref.WeakReference
+%v12 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[15@L63] invokespecial bufferWeakRef.<init>(%v12)
+this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped> = $null
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[17@L65] %v14 = invokestatic java.lang.System.nanoTime()
+%c13 = 10000000000L
+stopAt = %v14 + %c13
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[20@L66] %v16 = invokevirtual bufferWeakRef.get()
+if (%v16 == $null) goto 34
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[22@L67] %v17 = invokestatic java.lang.System.nanoTime()
+%v19 = %v17 - stopAt
+%c18 = 0L
+%v20 = %v19 cmp %c18
+if (%v20 <= %ci0) goto 31
+%v21 = new java.io.IOException
+%c22 = "Timeout (10000 ms) reached while trying to GC mapped buffer"
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[29@L68] invokespecial %v21.<init>(%c22)
+throw %v21
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[31@L70] invokestatic java.lang.System.gc()
+<org.h2.store.fs.niomapped.FileNioMapped: void unMap()>[32@L71] invokestatic java.lang.Thread.yield()
+goto 20
+return

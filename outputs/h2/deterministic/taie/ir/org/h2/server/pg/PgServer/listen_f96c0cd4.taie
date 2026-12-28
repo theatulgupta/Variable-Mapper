@@ -1,0 +1,42 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.server.pg.PgServer: void listen()>[2@L195] %v6 = invokestatic java.lang.Thread.currentThread()
+<org.h2.server.pg.PgServer: void listen()>[3@L195] threadName = invokevirtual %v6.getName()
+%v8 = this.<org.h2.server.pg.PgServer: boolean stop>
+if (%v8 != %ci0) goto 36
+%v10 = this.<org.h2.server.pg.PgServer: java.net.ServerSocket serverSocket>
+<org.h2.server.pg.PgServer: void listen()>[7@L198] s = invokevirtual %v10.accept()
+<org.h2.server.pg.PgServer: void listen()>[8@L199] %v12 = invokevirtual this.allow(s)
+if (%v12 != %ci0) goto 14
+%c13 = "Connection not allowed"
+<org.h2.server.pg.PgServer: void listen()>[11@L200] invokevirtual this.trace(%c13)
+<org.h2.server.pg.PgServer: void listen()>[12@L201] invokevirtual s.close()
+goto 35
+<org.h2.server.pg.PgServer: void listen()>[14@L203] invokestatic org.h2.util.Utils10.setTcpQuickack(s, %ci1)
+c = new org.h2.server.pg.PgServerThread
+<org.h2.server.pg.PgServer: void listen()>[16@L204] invokespecial c.<init>(s, this)
+%v16 = this.<org.h2.server.pg.PgServer: java.util.Set running>
+<org.h2.server.pg.PgServer: void listen()>[18@L205] invokeinterface %v16.add(c)
+%v17 = this.<org.h2.server.pg.PgServer: java.util.concurrent.atomic.AtomicInteger pid>
+<org.h2.server.pg.PgServer: void listen()>[20@L206] id = invokevirtual %v17.incrementAndGet()
+<org.h2.server.pg.PgServer: void listen()>[21@L207] invokevirtual c.setProcessId(id)
+%v19 = this.<org.h2.server.pg.PgServer: boolean virtualThreads>
+if (%v19 == %ci0) goto 26
+<org.h2.server.pg.PgServer: void listen()>[24@L210] thread = invokestatic org.h2.util.Utils21.newVirtualThread(c)
+goto 31
+%v20 = new java.lang.Thread
+<org.h2.server.pg.PgServer: void listen()>[27@L212] invokespecial %v20.<init>(c)
+thread = %v20
+%v21 = this.<org.h2.server.pg.PgServer: boolean isDaemon>
+<org.h2.server.pg.PgServer: void listen()>[30@L213] invokevirtual thread.setDaemon(%v21)
+<org.h2.server.pg.PgServer: void listen()>[31@L215] %v22 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,int)>[" thread-"](threadName, id)
+<org.h2.server.pg.PgServer: void listen()>[32@L215] invokevirtual thread.setName(%v22)
+<org.h2.server.pg.PgServer: void listen()>[33@L216] invokevirtual c.setThread(thread)
+<org.h2.server.pg.PgServer: void listen()>[34@L217] invokevirtual thread.start()
+goto 4
+goto 41
+catch e
+%v24 = this.<org.h2.server.pg.PgServer: boolean stop>
+if (%v24 != %ci0) goto 41
+<org.h2.server.pg.PgServer: void listen()>[40@L222] invokevirtual e.printStackTrace()
+return

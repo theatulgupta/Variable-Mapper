@@ -1,0 +1,59 @@
+    private void sendError(java.lang.Throwable, boolean)
+    {
+        java.lang.Throwable t;
+        org.h2.server.TcpServer $stack15;
+        org.h2.value.Transfer $stack6, $stack7, $stack13;
+        org.h2.message.DbException $stack4;
+        org.h2.server.TcpServerThread this;
+        java.lang.Exception $stack12;
+        java.sql.SQLException $stack5;
+        boolean withStatus, $stack14;
+
+        this := @this: org.h2.server.TcpServerThread;
+
+        t := @parameter0: java.lang.Throwable;
+
+        withStatus := @parameter1: boolean;
+
+     label1:
+        if withStatus == false goto label2;
+
+        $stack7 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        virtualinvoke $stack7.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(0);
+
+     label2:
+        $stack4 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>(t);
+
+        $stack5 = virtualinvoke $stack4.<org.h2.message.DbException: java.sql.SQLException getSQLException()>();
+
+        virtualinvoke this.<org.h2.server.TcpServerThread: void sendSQLException(java.sql.SQLException)>($stack5);
+
+        $stack6 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        virtualinvoke $stack6.<org.h2.value.Transfer: void flush()>();
+
+     label3:
+        goto label6;
+
+     label4:
+        $stack12 := @caughtexception;
+
+        $stack13 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.value.Transfer: boolean isClosed()>();
+
+        if $stack14 != 0 goto label5;
+
+        $stack15 = this.<org.h2.server.TcpServerThread: org.h2.server.TcpServer server>;
+
+        virtualinvoke $stack15.<org.h2.server.TcpServer: void traceError(java.lang.Throwable)>($stack12);
+
+     label5:
+        this.<org.h2.server.TcpServerThread: boolean stop> = 1;
+
+     label6:
+        return;
+
+        catch java.lang.Exception from label1 to label3 with label4;
+    }

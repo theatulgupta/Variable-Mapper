@@ -1,0 +1,237 @@
+    protected void loadOrPrepareLM(boolean)
+    {
+        com.graphhopper.routing.util.EncodingManager $stack17;
+        com.graphhopper.routing.lm.LandmarkStorage $stack55;
+        java.util.Map $stack46, $stack52, $stack76;
+        com.graphhopper.GraphHopper this;
+        java.util.stream.Collector $stack22, $stack27;
+        java.util.stream.Stream $stack21, $stack23, $stack26, $stack28, $stack37, $stack38, $stack40, $stack41;
+        java.util.LinkedHashMap $stack30;
+        com.graphhopper.config.Profile $stack49, $stack79;
+        java.lang.String $stack47, $stack51, $stack56, $stack61, $stack71, $stack72, $stack75, $stack77, $stack81, $stack82, $stack85, $stack86, $stack62;
+        java.lang.IllegalStateException $stack60;
+        boolean $stack14, closeEarly, $stack33, $stack35, $stack42, $stack43, $stack58, $stack73, $stack83;
+        java.util.function.Predicate $stack25, $stack36, $stack39;
+        java.util.List $stack13, $stack16, loadedConfigs, configsToPrepare, prepared, $stack32, lmConfigs#3, profile#4;
+        java.util.Optional $stack65, $stack68;
+        com.graphhopper.config.LMProfile lmp, profile;
+        com.graphhopper.storage.BaseGraph $stack18;
+        java.util.function.Function $stack20;
+        int $stack50, $stack80;
+        java.util.Iterator l7, lmConfigs;
+        java.lang.IllegalArgumentException $stack84;
+        java.util.function.Consumer $stack44;
+        com.graphhopper.routing.lm.LMPreparationHandler $stack12, $stack15, $stack19, $stack31;
+        com.graphhopper.routing.lm.PrepareLandmarks $stack54;
+        java.lang.Object $stack24, $stack29, $stack34, $stack48, $stack53, $stack70, $stack78;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        closeEarly := @parameter0: boolean;
+
+        $stack12 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack13 = virtualinvoke $stack12.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List getLMProfiles()>();
+
+        lmConfigs = interfaceinvoke $stack13.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack14 = interfaceinvoke lmConfigs.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label03;
+
+        $stack70 = interfaceinvoke lmConfigs.<java.util.Iterator: java.lang.Object next()>();
+
+        profile = (com.graphhopper.config.LMProfile) $stack70;
+
+        $stack71 = virtualinvoke profile.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+        $stack72 = virtualinvoke this.<com.graphhopper.GraphHopper: java.lang.String getLMProfileVersion(java.lang.String)>($stack71);
+
+        $stack73 = virtualinvoke $stack72.<java.lang.String: boolean isEmpty()>();
+
+        if $stack73 != 0 goto label02;
+
+        $stack75 = virtualinvoke profile.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+        $stack82 = virtualinvoke this.<com.graphhopper.GraphHopper: java.lang.String getLMProfileVersion(java.lang.String)>($stack75);
+
+        $stack76 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack77 = virtualinvoke profile.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+        $stack78 = interfaceinvoke $stack76.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack77);
+
+        $stack79 = (com.graphhopper.config.Profile) $stack78;
+
+        $stack80 = virtualinvoke $stack79.<com.graphhopper.config.Profile: int getVersion()>();
+
+        $stack81 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack80) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001");
+
+        $stack83 = virtualinvoke $stack82.<java.lang.String: boolean equals(java.lang.Object)>($stack81);
+
+        if $stack83 != 0 goto label02;
+
+        $stack84 = new java.lang.IllegalArgumentException;
+
+        $stack85 = virtualinvoke profile.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+        $stack86 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack85) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("LM preparation of \u0001 already exists in storage and doesn\'t match configuration");
+
+        specialinvoke $stack84.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack86);
+
+        throw $stack84;
+
+     label02:
+        goto label01;
+
+     label03:
+        $stack15 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack16 = virtualinvoke $stack15.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List getLMProfiles()>();
+
+        lmConfigs#3 = virtualinvoke this.<com.graphhopper.GraphHopper: java.util.List createLMConfigs(java.util.List)>($stack16);
+
+        $stack19 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack18 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack17 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        profile#4 = virtualinvoke $stack19.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List load(java.util.List,com.graphhopper.storage.BaseGraph,com.graphhopper.routing.ev.EncodedValueLookup)>(lmConfigs#3, $stack18, $stack17);
+
+        $stack21 = interfaceinvoke profile#4.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack20 = staticinvoke <com.graphhopper.GraphHopper$getLMConfig__107: java.util.function.Function bootstrap$()>();
+
+        $stack23 = interfaceinvoke $stack21.<java.util.stream.Stream: java.util.stream.Stream map(java.util.function.Function)>($stack20);
+
+        $stack22 = staticinvoke <java.util.stream.Collectors: java.util.stream.Collector toList()>();
+
+        $stack24 = interfaceinvoke $stack23.<java.util.stream.Stream: java.lang.Object collect(java.util.stream.Collector)>($stack22);
+
+        loadedConfigs = (java.util.List) $stack24;
+
+        $stack26 = interfaceinvoke lmConfigs#3.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack25 = staticinvoke <com.graphhopper.GraphHopper$lambda_loadOrPrepareLM_26__108: java.util.function.Predicate bootstrap$(java.util.List)>(loadedConfigs);
+
+        $stack28 = interfaceinvoke $stack26.<java.util.stream.Stream: java.util.stream.Stream filter(java.util.function.Predicate)>($stack25);
+
+        $stack27 = staticinvoke <java.util.stream.Collectors: java.util.stream.Collector toList()>();
+
+        $stack29 = interfaceinvoke $stack28.<java.util.stream.Stream: java.lang.Object collect(java.util.stream.Collector)>($stack27);
+
+        configsToPrepare = (java.util.List) $stack29;
+
+        prepared = virtualinvoke this.<com.graphhopper.GraphHopper: java.util.List prepareLM(boolean,java.util.List)>(closeEarly, configsToPrepare);
+
+        $stack30 = new java.util.LinkedHashMap;
+
+        specialinvoke $stack30.<java.util.LinkedHashMap: void <init>()>();
+
+        this.<com.graphhopper.GraphHopper: java.util.Map landmarks> = $stack30;
+
+        $stack31 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.lm.LMPreparationHandler lmPreparationHandler>;
+
+        $stack32 = virtualinvoke $stack31.<com.graphhopper.routing.lm.LMPreparationHandler: java.util.List getLMProfiles()>();
+
+        l7 = interfaceinvoke $stack32.<java.util.List: java.util.Iterator iterator()>();
+
+     label04:
+        $stack33 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack33 == false goto label10;
+
+        $stack34 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        lmp = (com.graphhopper.config.LMProfile) $stack34;
+
+        $stack35 = virtualinvoke lmp.<com.graphhopper.config.LMProfile: boolean usesOtherPreparation()>();
+
+        if $stack35 == false goto label05;
+
+        $stack62 = virtualinvoke lmp.<com.graphhopper.config.LMProfile: java.lang.String getPreparationProfile()>();
+
+        goto label06;
+
+     label05:
+        $stack62 = virtualinvoke lmp.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+     label06:
+        $stack37 = interfaceinvoke profile#4.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack36 = staticinvoke <com.graphhopper.GraphHopper$lambda_loadOrPrepareLM_27__109: java.util.function.Predicate bootstrap$(java.lang.String)>($stack62);
+
+        $stack38 = interfaceinvoke $stack37.<java.util.stream.Stream: java.util.stream.Stream filter(java.util.function.Predicate)>($stack36);
+
+        $stack65 = interfaceinvoke $stack38.<java.util.stream.Stream: java.util.Optional findFirst()>();
+
+        $stack40 = interfaceinvoke prepared.<java.util.List: java.util.stream.Stream stream()>();
+
+        $stack39 = staticinvoke <com.graphhopper.GraphHopper$lambda_loadOrPrepareLM_28__110: java.util.function.Predicate bootstrap$(java.lang.String)>($stack62);
+
+        $stack41 = interfaceinvoke $stack40.<java.util.stream.Stream: java.util.stream.Stream filter(java.util.function.Predicate)>($stack39);
+
+        $stack68 = interfaceinvoke $stack41.<java.util.stream.Stream: java.util.Optional findFirst()>();
+
+        $stack42 = virtualinvoke $stack65.<java.util.Optional: boolean isPresent()>();
+
+        if $stack42 == false goto label07;
+
+        $stack58 = virtualinvoke $stack68.<java.util.Optional: boolean isPresent()>();
+
+        if $stack58 == false goto label07;
+
+        $stack60 = new java.lang.IllegalStateException;
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack62) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("LM should be either loaded or prepared, but not both: \u0001");
+
+        specialinvoke $stack60.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack61);
+
+        throw $stack60;
+
+     label07:
+        $stack43 = virtualinvoke $stack68.<java.util.Optional: boolean isPresent()>();
+
+        if $stack43 == false goto label08;
+
+        $stack51 = virtualinvoke lmp.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+        $stack46 = this.<com.graphhopper.GraphHopper: java.util.Map profilesByName>;
+
+        $stack47 = virtualinvoke lmp.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+        $stack48 = interfaceinvoke $stack46.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack47);
+
+        $stack49 = (com.graphhopper.config.Profile) $stack48;
+
+        $stack50 = virtualinvoke $stack49.<com.graphhopper.config.Profile: int getVersion()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void setLMProfileVersion(java.lang.String,int)>($stack51, $stack50);
+
+        $stack52 = this.<com.graphhopper.GraphHopper: java.util.Map landmarks>;
+
+        $stack56 = virtualinvoke lmp.<com.graphhopper.config.LMProfile: java.lang.String getProfile()>();
+
+        $stack53 = virtualinvoke $stack68.<java.util.Optional: java.lang.Object get()>();
+
+        $stack54 = (com.graphhopper.routing.lm.PrepareLandmarks) $stack53;
+
+        $stack55 = virtualinvoke $stack54.<com.graphhopper.routing.lm.PrepareLandmarks: com.graphhopper.routing.lm.LandmarkStorage getLandmarkStorage()>();
+
+        interfaceinvoke $stack52.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack56, $stack55);
+
+        goto label09;
+
+     label08:
+        $stack44 = staticinvoke <com.graphhopper.GraphHopper$lambda_loadOrPrepareLM_29__111: java.util.function.Consumer bootstrap$(com.graphhopper.GraphHopper,com.graphhopper.config.LMProfile)>(this, lmp);
+
+        virtualinvoke $stack65.<java.util.Optional: void ifPresent(java.util.function.Consumer)>($stack44);
+
+     label09:
+        goto label04;
+
+     label10:
+        return;
+    }

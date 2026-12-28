@@ -1,0 +1,439 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%ci5 = 5
+%ci6 = 6
+pw = new java.io.PrintWriter
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[9@L107] invokespecial pw.<init>(writer, %ci1)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[10@L108] %v53 = invokestatic org.h2.store.fs.FilePath.get(fileName)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[11@L108] %v54 = invokevirtual %v53.exists()
+if (%v54 != %ci0) goto 16
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[13@L109] %v56 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["File not found: "](fileName)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[14@L109] invokevirtual pw.println(%v56)
+return
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[16@L112] size = invokestatic org.h2.store.fs.FileUtils.size(fileName)
+%c67 = "File %s, %d bytes, %d MB\n"
+%v59 = newarray java.lang.Object[%ci3]
+%v59[%ci0] = fileName
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[20@L113] %v60 = invokestatic java.lang.Long.valueOf(size)
+%v59[%ci1] = %v60
+%c62 = 1024L
+%v64 = size / %c62
+%c63 = 1024L
+%v65 = %v64 / %c63
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[26@L113] %v66 = invokestatic java.lang.Long.valueOf(%v65)
+%v59[%ci2] = %v66
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[28@L113] invokevirtual pw.printf(%c67, %v59)
+blockSize = 4096
+mapSizesTotal = new java.util.TreeMap
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[31@L115] invokespecial mapSizesTotal.<init>()
+pageSizeTotal = 0L
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[33@L118] %v71 = invokestatic org.h2.store.fs.FilePath.get(fileName)
+%c70 = "r"
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[35@L118] file = invokevirtual %v71.open(%c70)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[36@L119] fileSize = invokevirtual file.size()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[37@L120] %v74 = invokestatic java.lang.Long.toHexString(fileSize)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[38@L120] len = invokevirtual %v74.length()
+%c76 = 4096
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[40@L121] buffer = invokestatic java.nio.ByteBuffer.allocate(%c76)
+pageCount = 0L
+readFileHeaderCount = %ci0
+pos = 0L
+%v78 = pos cmp fileSize
+if (%v78 >= %ci0) goto 377
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[46@L125] invokevirtual buffer.rewind()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[47@L131] invokestatic org.h2.mvstore.DataUtils.readFully(file, pos, buffer)
+goto 58
+catch %v241
+%v242 = (long) blockSize
+pos = pos + %v242
+%c245 = "ERROR illegal position %d%n"
+%v243 = newarray java.lang.Object[%ci1]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[54@L134] %v244 = invokestatic java.lang.Long.valueOf(pos)
+%v243[%ci0] = %v244
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[56@L134] invokevirtual pw.printf(%c245, %v243)
+goto 44
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[58@L137] invokevirtual buffer.rewind()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[59@L138] headerType = invokevirtual buffer.get()
+%c80 = 72
+if (headerType != %c80) goto 78
+if (readFileHeaderCount >= %ci2) goto 78
+%v81 = new java.lang.String
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[64@L140] %v82 = invokevirtual buffer.array()
+%v83 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[66@L140] invokespecial %v81.<init>(%v82, %v83)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[67@L140] header = invokevirtual %v81.trim()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[68@L141] %v85 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["%0x fileHeader %s%n"](len)
+%v86 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[70@L142] %v87 = invokestatic java.lang.Long.valueOf(pos)
+%v86[%ci0] = %v87
+%v86[%ci1] = header
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[73@L141] invokevirtual pw.printf(%v85, %v86)
+%v88 = (long) blockSize
+pos = pos + %v88
+readFileHeaderCount = readFileHeaderCount + %ci1
+goto 44
+%c89 = 99
+if (headerType == %c89) goto 83
+%v90 = (long) blockSize
+pos = pos + %v90
+goto 44
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[83@L151] invokevirtual buffer.position(%ci0)
+c = new org.h2.mvstore.SFChunk
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[85@L154] %v92 = invokestatic org.h2.mvstore.Chunk.readChunkHeader(buffer)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[86@L154] invokespecial c.<init>(%v92)
+%v93 = (long) blockSize
+%v94 = pos / %v93
+c.<org.h2.mvstore.Chunk: long block> = %v94
+goto 95
+catch %v239
+%v240 = (long) blockSize
+pos = pos + %v240
+goto 44
+%v95 = c.<org.h2.mvstore.Chunk: int len>
+if (%v95 > %ci0) goto 100
+%v96 = (long) blockSize
+pos = pos + %v96
+goto 44
+%v98 = c.<org.h2.mvstore.Chunk: int len>
+%c97 = 4096
+length = %v98 * %c97
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[103@L169] %v100 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["%n%0x chunkHeader %s%n"](len)
+%v101 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[105@L169] %v102 = invokestatic java.lang.Long.valueOf(pos)
+%v101[%ci0] = %v102
+%v101[%ci1] = c
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[108@L169] invokevirtual pw.printf(%v100, %v101)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[109@L170] chunk = invokestatic java.nio.ByteBuffer.allocate(length)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[110@L171] invokestatic org.h2.mvstore.DataUtils.readFully(file, pos, chunk)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[111@L172] p = invokevirtual buffer.position()
+%v104 = (long) length
+pos = pos + %v104
+remaining = c.<org.h2.mvstore.Chunk: int pageCount>
+%v105 = c.<org.h2.mvstore.Chunk: int pageCount>
+%v106 = (long) %v105
+pageCount = pageCount + %v106
+mapSizes = new java.util.TreeMap
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[119@L176] invokespecial mapSizes.<init>()
+pageSizeSum = %ci0
+if (remaining <= %ci0) goto 330
+start = p
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[123@L182] invokevirtual chunk.position(p)
+goto 132
+catch %v203
+%c206 = "ERROR illegal position %d%n"
+%v204 = newarray java.lang.Object[%ci1]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[128@L185] %v205 = invokestatic java.lang.Integer.valueOf(p)
+%v204[%ci0] = %v205
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[130@L185] invokevirtual pw.printf(%c206, %v204)
+goto 330
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[132@L188] pageSize = invokevirtual chunk.getInt()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[133@L190] invokevirtual chunk.getShort()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[134@L191] invokestatic org.h2.mvstore.DataUtils.readVarInt(chunk)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[135@L192] mapId = invokestatic org.h2.mvstore.DataUtils.readVarInt(chunk)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[136@L193] entries = invokestatic org.h2.mvstore.DataUtils.readVarInt(chunk)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[137@L194] type = invokevirtual chunk.get()
+%v113 = type & %ci2
+if (%v113 == %ci0) goto 142
+compressed = %ci1
+goto 143
+compressed = %ci0
+%v115 = type & %ci1
+if (%v115 == %ci0) goto 147
+node = %ci1
+goto 148
+node = %ci0
+if (details == %ci0) goto 178
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[149@L198] %v118 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["+%0x %s, map %x, %d entries, %d bytes, maxLen %x%n"](len)
+%v119 = newarray java.lang.Object[%ci6]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[151@L201] %v120 = invokestatic java.lang.Integer.valueOf(p)
+%v119[%ci0] = %v120
+if (node == %ci0) goto 156
+%v121 = "node"
+goto 157
+%v121 = "leaf"
+if (compressed == %ci0) goto 160
+%v122 = " compressed"
+goto 161
+%v122 = ""
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[161@L203] %v123 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>[""](%v121, %v122)
+%v119[%ci1] = %v123
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[163@L204] %v124 = invokestatic java.lang.Integer.valueOf(mapId)
+%v119[%ci2] = %v124
+if (node == %ci0) goto 168
+%v125 = entries + %ci1
+goto 169
+%v125 = entries
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[169@L205] %v126 = invokestatic java.lang.Integer.valueOf(%v125)
+%v119[%ci3] = %v126
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[171@L206] %v128 = invokestatic java.lang.Integer.valueOf(pageSize)
+%v119[%ci4] = %v128
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[173@L207] %v130 = invokestatic org.h2.mvstore.DataUtils.composePagePos(%ci0, %ci0, pageSize, %ci0)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[174@L207] %v131 = invokestatic org.h2.mvstore.DataUtils.getPageMaxLength(%v130)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[175@L207] %v132 = invokestatic java.lang.Integer.valueOf(%v131)
+%v119[%ci5] = %v132
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[177@L198] invokevirtual pw.printf(%v118, %v119)
+p = p + pageSize
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[179@L211] %v133 = invokestatic java.lang.Integer.valueOf(mapId)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[180@L211] %v134 = invokevirtual mapSizes.get(%v133)
+mapSize = (java.lang.Integer) %v134
+if (mapSize != $null) goto 184
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[183@L213] mapSize = invokestatic java.lang.Integer.valueOf(%ci0)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[184@L215] %v136 = invokestatic java.lang.Integer.valueOf(mapId)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[185@L215] %v137 = invokevirtual mapSize.intValue()
+%v138 = %v137 + pageSize
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[187@L215] %v139 = invokestatic java.lang.Integer.valueOf(%v138)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[188@L215] invokevirtual mapSizes.put(%v136, %v139)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[189@L216] %v140 = invokestatic java.lang.Integer.valueOf(mapId)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[190@L216] %v141 = invokevirtual mapSizesTotal.get(%v140)
+total = (java.lang.Long) %v141
+if (total != $null) goto 195
+%c142 = 0L
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[194@L218] total = invokestatic java.lang.Long.valueOf(%c142)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[195@L220] %v143 = invokestatic java.lang.Integer.valueOf(mapId)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[196@L220] %v144 = invokevirtual total.longValue()
+%v145 = (long) pageSize
+%v146 = %v144 + %v145
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[199@L220] %v147 = invokestatic java.lang.Long.valueOf(%v146)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[200@L220] invokevirtual mapSizesTotal.put(%v143, %v147)
+pageSizeSum = pageSizeSum + pageSize
+%v148 = (long) pageSize
+pageSizeTotal = pageSizeTotal + %v148
+remaining = remaining + %ci-1
+children = null
+counts = null
+if (node == %ci0) goto 224
+%v150 = entries + %ci1
+children = newarray long[%v150]
+i = %ci0
+if (i > entries) goto 216
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[212@L229] %v151 = invokevirtual chunk.getLong()
+children[i] = %v151
+i = i + %ci1
+goto 211
+%v152 = entries + %ci1
+counts = newarray long[%v152]
+i#1 = %ci0
+if (i#1 > entries) goto 224
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[220@L233] s = invokestatic org.h2.mvstore.DataUtils.readVarLong(chunk)
+counts[i#1] = s
+i#1 = i#1 + %ci1
+goto 219
+keys = newarray java.lang.String[entries]
+if (mapId != %ci0) goto 310
+if (details == %ci0) goto 310
+if (compressed == %ci0) goto 245
+%v155 = type & %ci6
+if (%v155 == %ci6) goto 232
+fast = %ci1
+goto 233
+fast = %ci0
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[233@L242] compressor = invokestatic org.h2.mvstore.MVStoreTool.getCompressor(fast)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[234@L243] lenAdd = invokestatic org.h2.mvstore.DataUtils.readVarInt(chunk)
+%v159 = pageSize + start
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[236@L244] %v160 = invokevirtual chunk.position()
+compLen = %v159 - %v160
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[238@L245] comp = invokestatic org.h2.util.Utils.newBytes(compLen)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[239@L246] invokevirtual chunk.get(comp)
+l = compLen + lenAdd
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[241@L248] data = invokestatic java.nio.ByteBuffer.allocate(l)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[242@L249] %v164 = invokevirtual data.array()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[243@L249] invokeinterface compressor.expand(comp, %ci0, compLen, %v164, %ci0, l)
+goto 246
+data = chunk
+i#2 = %ci0
+if (i#2 >= entries) goto 253
+%v165 = <org.h2.mvstore.type.StringDataType: org.h2.mvstore.type.StringDataType INSTANCE>
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[249@L254] k = invokevirtual %v165.read(data)
+keys[i#2] = k
+i#2 = i#2 + %ci1
+goto 247
+if (node == %ci0) goto 293
+i#3 = %ci0
+if (i#3 >= entries) goto 273
+cp = children[i#3]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[257@L261] %v168 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["    %d children < %s @ chunk %x +%0x%n"](len)
+%v169 = newarray java.lang.Object[%ci4]
+%v170 = counts[i#3]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[260@L264] %v171 = invokestatic java.lang.Long.valueOf(%v170)
+%v169[%ci0] = %v171
+%v172 = keys[i#3]
+%v169[%ci1] = %v172
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[264@L266] %v173 = invokestatic org.h2.mvstore.DataUtils.getPageChunkId(cp)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[265@L266] %v174 = invokestatic java.lang.Integer.valueOf(%v173)
+%v169[%ci2] = %v174
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[267@L267] %v175 = invokestatic org.h2.mvstore.DataUtils.getPageOffset(cp)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[268@L267] %v176 = invokestatic java.lang.Integer.valueOf(%v175)
+%v169[%ci3] = %v176
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[270@L261] invokevirtual pw.printf(%v168, %v169)
+i#3 = i#3 + %ci1
+goto 255
+cp#1 = children[entries]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[274@L270] %v178 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["    %d children >= %s @ chunk %x +%0x%n"](len)
+%v179 = newarray java.lang.Object[%ci4]
+%v180 = counts[entries]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[277@L272] %v181 = invokestatic java.lang.Long.valueOf(%v180)
+%v179[%ci0] = %v181
+%v182 = keys.length
+if (entries > %v182) goto 283
+%v183 = null
+goto 284
+%v183 = keys[entries]
+%v179[%ci1] = %v183
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[285@L274] %v184 = invokestatic org.h2.mvstore.DataUtils.getPageChunkId(cp#1)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[286@L274] %v185 = invokestatic java.lang.Integer.valueOf(%v184)
+%v179[%ci2] = %v185
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[288@L275] %v186 = invokestatic org.h2.mvstore.DataUtils.getPageOffset(cp#1)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[289@L275] %v187 = invokestatic java.lang.Integer.valueOf(%v186)
+%v179[%ci3] = %v187
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[291@L270] invokevirtual pw.printf(%v178, %v179)
+goto 309
+values = newarray java.lang.String[entries]
+i#4 = %ci0
+if (i#4 >= entries) goto 301
+%v189 = <org.h2.mvstore.type.StringDataType: org.h2.mvstore.type.StringDataType INSTANCE>
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[297@L280] v = invokevirtual %v189.read(data)
+values[i#4] = v
+i#4 = i#4 + %ci1
+goto 295
+i#5 = %ci0
+if (i#5 >= entries) goto 309
+%v191 = keys[i#5]
+%v192 = values[i#5]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[305@L284] %v193 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>["     = "](%v191, %v192)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[306@L284] invokevirtual pw.println(%v193)
+i#5 = i#5 + %ci1
+goto 302
+goto 329
+if (node == %ci0) goto 329
+if (details == %ci0) goto 329
+i#6 = %ci0
+if (i#6 > entries) goto 329
+cp#2 = children[i#6]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[315@L292] %v195 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["    %d children @ chunk %x +%0x%n"](len)
+%v196 = newarray java.lang.Object[%ci3]
+%v197 = counts[i#6]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[318@L294] %v198 = invokestatic java.lang.Long.valueOf(%v197)
+%v196[%ci0] = %v198
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[320@L295] %v199 = invokestatic org.h2.mvstore.DataUtils.getPageChunkId(cp#2)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[321@L295] %v200 = invokestatic java.lang.Integer.valueOf(%v199)
+%v196[%ci1] = %v200
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[323@L296] %v201 = invokestatic org.h2.mvstore.DataUtils.getPageOffset(cp#2)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[324@L296] %v202 = invokestatic java.lang.Integer.valueOf(%v201)
+%v196[%ci2] = %v202
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[326@L292] invokevirtual pw.printf(%v195, %v196)
+i#6 = i#6 + %ci1
+goto 313
+goto 121
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[330@L301] pageSizeSum#1 = invokestatic java.lang.Math.max(%ci1, pageSizeSum)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[331@L302] %v208 = invokevirtual mapSizes.keySet()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[332@L302] %v209 = invokeinterface %v208.iterator()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[333@L302] %v210 = invokeinterface %v209.hasNext()
+if (%v210 == %ci0) goto 352
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[335@L302] %v211 = invokeinterface %v209.next()
+mapId#1 = (java.lang.Integer) %v211
+%c216 = 100
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[338@L303] %v213 = invokevirtual mapSizes.get(mapId#1)
+%v214 = (java.lang.Integer) %v213
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[340@L303] %v215 = invokevirtual %v214.intValue()
+%v217 = %c216 * %v215
+percent = %v217 / pageSizeSum#1
+%c222 = "map %x: %d bytes, %d%%%n"
+%v219 = newarray java.lang.Object[%ci3]
+%v219[%ci0] = mapId#1
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[346@L304] %v220 = invokevirtual mapSizes.get(mapId#1)
+%v219[%ci1] = %v220
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[348@L304] %v221 = invokestatic java.lang.Integer.valueOf(percent)
+%v219[%ci2] = %v221
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[350@L304] invokevirtual pw.printf(%c222, %v219)
+goto 333
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[352@L306] %v224 = invokevirtual chunk.limit()
+%c223 = 128
+footerPos = %v224 - %c223
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[355@L308] invokevirtual chunk.position(footerPos)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[356@L309] %v226 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["+%0x chunkFooter %s%n"](len)
+%v227 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[358@L311] %v228 = invokestatic java.lang.Integer.valueOf(footerPos)
+%v227[%ci0] = %v228
+%v229 = new java.lang.String
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[361@L312] %v230 = invokevirtual chunk.array()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[362@L312] %v231 = invokevirtual chunk.position()
+%c233 = 128
+%v232 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[365@L312] invokespecial %v229.<init>(%v230, %v231, %c233, %v232)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[366@L313] %v234 = invokevirtual %v229.trim()
+%v227[%ci1] = %v234
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[368@L309] invokevirtual pw.printf(%v226, %v227)
+goto 376
+catch %v235
+%c238 = "ERROR illegal footer position %d%n"
+%v236 = newarray java.lang.Object[%ci1]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[373@L316] %v237 = invokestatic java.lang.Integer.valueOf(footerPos)
+%v236[%ci0] = %v237
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[375@L316] invokevirtual pw.printf(%c238, %v236)
+goto 44
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[377@L319] %v246 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["%n%0x eof%n"](len)
+%v247 = newarray java.lang.Object[%ci1]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[379@L319] %v248 = invokestatic java.lang.Long.valueOf(fileSize)
+%v247[%ci0] = %v248
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[381@L319] invokevirtual pw.printf(%v246, %v247)
+%c250 = "\n"
+%v249 = newarray java.lang.Object[%ci0]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[384@L320] invokevirtual pw.printf(%c250, %v249)
+%c251 = 1L
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[386@L321] pageCount#1 = invokestatic java.lang.Math.max(%c251, pageCount)
+%c258 = "page size total: %d bytes, page count: %d, average page size: %d bytes\n"
+%v253 = newarray java.lang.Object[%ci3]
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[389@L323] %v254 = invokestatic java.lang.Long.valueOf(pageSizeTotal)
+%v253[%ci0] = %v254
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[391@L323] %v255 = invokestatic java.lang.Long.valueOf(pageCount#1)
+%v253[%ci1] = %v255
+%v256 = pageSizeTotal / pageCount#1
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[394@L323] %v257 = invokestatic java.lang.Long.valueOf(%v256)
+%v253[%ci2] = %v257
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[396@L322] invokevirtual pw.printf(%c258, %v253)
+%c259 = 1L
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[398@L324] pageSizeTotal#1 = invokestatic java.lang.Math.max(%c259, pageSizeTotal)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[399@L325] %v261 = invokevirtual mapSizesTotal.keySet()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[400@L325] %v262 = invokeinterface %v261.iterator()
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[401@L325] %v263 = invokeinterface %v262.hasNext()
+if (%v263 == %ci0) goto 421
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[403@L325] %v264 = invokeinterface %v262.next()
+mapId#2 = (java.lang.Integer) %v264
+%c269 = 100L
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[406@L326] %v266 = invokevirtual mapSizesTotal.get(mapId#2)
+%v267 = (java.lang.Long) %v266
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[408@L326] %v268 = invokevirtual %v267.longValue()
+%v270 = %c269 * %v268
+%v271 = %v270 / pageSizeTotal#1
+percent#1 = (int) %v271
+%c276 = "map %x: %d bytes, %d%%%n"
+%v273 = newarray java.lang.Object[%ci3]
+%v273[%ci0] = mapId#2
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[415@L327] %v274 = invokevirtual mapSizesTotal.get(mapId#2)
+%v273[%ci1] = %v274
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[417@L327] %v275 = invokestatic java.lang.Integer.valueOf(percent#1)
+%v273[%ci2] = %v275
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[419@L327] invokevirtual pw.printf(%c276, %v273)
+goto 401
+if (file == $null) goto 431
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[422@L329] invokevirtual file.close()
+goto 431
+catch %v277
+if (file == $null) goto 430
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[426@L118] invokevirtual file.close()
+goto 430
+catch %v278
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[429@L118] invokevirtual %v277.addSuppressed(%v278)
+throw %v277
+goto 437
+catch e
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[433@L330] %v280 = invokestatic java.lang.String.valueOf(e)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[434@L330] %v281 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["ERROR: "](%v280)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[435@L330] invokevirtual pw.println(%v281)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[436@L331] invokevirtual e.printStackTrace(pw)
+<org.h2.mvstore.MVStoreTool: void dump(java.lang.String,java.io.Writer,boolean)>[437@L334] invokevirtual pw.flush()
+return

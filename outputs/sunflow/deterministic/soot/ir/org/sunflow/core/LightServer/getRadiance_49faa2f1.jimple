@@ -1,0 +1,91 @@
+    org.sunflow.core.ShadingState getRadiance(float, float, float, int, int, org.sunflow.core.Ray, org.sunflow.core.IntersectionState, org.sunflow.core.ShadingCache)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.core.IntersectionState istate;
+        org.sunflow.core.Instance $stack14;
+        org.sunflow.core.LightServer this;
+        org.sunflow.core.Scene $stack12;
+        org.sunflow.core.Ray r;
+        org.sunflow.image.Color $stack15, $stack16, $stack17, c, $stack24;
+        int i, d;
+        boolean $stack13;
+        org.sunflow.core.Shader shader;
+        org.sunflow.core.ShadingCache cache;
+        float time, rx, ry;
+
+        this := @this: org.sunflow.core.LightServer;
+
+        rx := @parameter0: float;
+
+        ry := @parameter1: float;
+
+        time := @parameter2: float;
+
+        i := @parameter3: int;
+
+        d := @parameter4: int;
+
+        r := @parameter5: org.sunflow.core.Ray;
+
+        istate := @parameter6: org.sunflow.core.IntersectionState;
+
+        cache := @parameter7: org.sunflow.core.ShadingCache;
+
+        istate.<org.sunflow.core.IntersectionState: float time> = time;
+
+        $stack12 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>;
+
+        virtualinvoke $stack12.<org.sunflow.core.Scene: void trace(org.sunflow.core.Ray,org.sunflow.core.IntersectionState)>(r, istate);
+
+        $stack13 = virtualinvoke istate.<org.sunflow.core.IntersectionState: boolean hit()>();
+
+        if $stack13 == false goto label4;
+
+        state = staticinvoke <org.sunflow.core.ShadingState: org.sunflow.core.ShadingState createState(org.sunflow.core.IntersectionState,float,float,float,org.sunflow.core.Ray,int,int,org.sunflow.core.LightServer)>(istate, rx, ry, time, r, i, d, this);
+
+        $stack14 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.Instance getInstance()>();
+
+        virtualinvoke $stack14.<org.sunflow.core.Instance: void prepareShadingState(org.sunflow.core.ShadingState)>(state);
+
+        shader = specialinvoke this.<org.sunflow.core.LightServer: org.sunflow.core.Shader getShader(org.sunflow.core.ShadingState)>(state);
+
+        if shader != null goto label1;
+
+        $stack24 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void setResult(org.sunflow.image.Color)>($stack24);
+
+        return state;
+
+     label1:
+        if cache == null goto label2;
+
+        c = virtualinvoke cache.<org.sunflow.core.ShadingCache: org.sunflow.image.Color lookup(org.sunflow.core.ShadingState,org.sunflow.core.Shader)>(state, shader);
+
+        if c == null goto label2;
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void setResult(org.sunflow.image.Color)>(c);
+
+        return state;
+
+     label2:
+        $stack15 = interfaceinvoke shader.<org.sunflow.core.Shader: org.sunflow.image.Color getRadiance(org.sunflow.core.ShadingState)>(state);
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void setResult(org.sunflow.image.Color)>($stack15);
+
+        if cache == null goto label3;
+
+        $stack17 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color getResult()>();
+
+        virtualinvoke cache.<org.sunflow.core.ShadingCache: void add(org.sunflow.core.ShadingState,org.sunflow.core.Shader,org.sunflow.image.Color)>(state, shader, $stack17);
+
+     label3:
+        $stack16 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color getResult()>();
+
+        staticinvoke <org.sunflow.core.LightServer: void checkNanInf(org.sunflow.image.Color)>($stack16);
+
+        return state;
+
+     label4:
+        return null;
+    }

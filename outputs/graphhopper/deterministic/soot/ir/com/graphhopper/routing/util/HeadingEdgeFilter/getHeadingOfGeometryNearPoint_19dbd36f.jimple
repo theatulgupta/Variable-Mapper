@@ -1,0 +1,141 @@
+    static double getHeadingOfGeometryNearPoint(com.graphhopper.util.EdgeIteratorState, com.graphhopper.util.shapes.GHPoint, double)
+    {
+        com.graphhopper.util.AngleCalc $stack24;
+        byte $stack35, $stack36;
+        boolean $stack30;
+        com.graphhopper.util.EdgeIteratorState edgeState;
+        com.graphhopper.util.PointList points;
+        int $stack21, $stack22, $stack23, $stack26, $stack27, $stack33, $stack34, closestPoint, i, $i0, $i1, $i2;
+        double fromLon_1, toLat_1, toLon_1, $stack25, fromLat, fromLon_2, toLat_2, toLon_2, $stack28, $stack29, $stack31, $stack32, maxDistance, $stack39, $stack40, $stack41, $stack44, $stack45, $stack46, closestDistance, $stack47, distance, i#6;
+        com.graphhopper.util.DistanceCalcEarth calcDist;
+        com.graphhopper.util.shapes.GHPoint point;
+        com.graphhopper.util.FetchMode $stack20;
+
+        edgeState := @parameter0: com.graphhopper.util.EdgeIteratorState;
+
+        point := @parameter1: com.graphhopper.util.shapes.GHPoint;
+
+        maxDistance := @parameter2: double;
+
+        calcDist = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        closestDistance = #Infinity;
+
+        $stack20 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        points = interfaceinvoke edgeState.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.PointList fetchWayGeometry(com.graphhopper.util.FetchMode)>($stack20);
+
+        $i0 = (int) -1;
+
+        closestPoint = $i0;
+
+        i = 1;
+
+     label1:
+        $stack21 = virtualinvoke points.<com.graphhopper.util.PointList: int size()>();
+
+        if i >= $stack21 goto label7;
+
+        $stack26 = i - 1;
+
+        fromLat = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>($stack26);
+
+        $stack27 = i - 1;
+
+        fromLon_2 = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>($stack27);
+
+        toLat_2 = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        toLon_2 = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        $stack29 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack28 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $stack30 = interfaceinvoke calcDist.<com.graphhopper.util.DistanceCalc: boolean validEdgeDistance(double,double,double,double,double,double)>($stack29, $stack28, fromLat, fromLon_2, toLat_2, toLon_2);
+
+        if $stack30 == false goto label2;
+
+        $stack45 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack44 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $stack46 = interfaceinvoke calcDist.<com.graphhopper.util.DistanceCalc: double calcNormalizedEdgeDistance(double,double,double,double,double,double)>($stack45, $stack44, fromLat, fromLon_2, toLat_2, toLon_2);
+
+        $stack47 = interfaceinvoke calcDist.<com.graphhopper.util.DistanceCalc: double calcDenormalizedDist(double)>($stack46);
+
+        goto label3;
+
+     label2:
+        $stack32 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack31 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $stack47 = interfaceinvoke calcDist.<com.graphhopper.util.DistanceCalc: double calcDist(double,double,double,double)>(fromLat, fromLon_2, $stack32, $stack31);
+
+     label3:
+        distance = $stack47;
+
+        $stack33 = virtualinvoke points.<com.graphhopper.util.PointList: int size()>();
+
+        $stack34 = $stack33 - 1;
+
+        if i != $stack34 goto label4;
+
+        $stack40 = point.<com.graphhopper.util.shapes.GHPoint: double lat>;
+
+        $stack39 = point.<com.graphhopper.util.shapes.GHPoint: double lon>;
+
+        $stack41 = interfaceinvoke calcDist.<com.graphhopper.util.DistanceCalc: double calcDist(double,double,double,double)>(toLat_2, toLon_2, $stack40, $stack39);
+
+        distance = staticinvoke <java.lang.Math: double min(double,double)>($stack47, $stack41);
+
+     label4:
+        $stack35 = distance cmpl maxDistance;
+
+        $i1 = (int) $stack35;
+
+        if $i1 <= 0 goto label5;
+
+        goto label6;
+
+     label5:
+        $stack36 = distance cmpg closestDistance;
+
+        $i2 = (int) $stack36;
+
+        if $i2 >= 0 goto label6;
+
+        closestDistance = distance;
+
+        closestPoint = i;
+
+     label6:
+        i = i + 1;
+
+        goto label1;
+
+     label7:
+        if closestPoint >= 0 goto label8;
+
+        return #NaN;
+
+     label8:
+        $stack22 = closestPoint - 1;
+
+        i#6 = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>($stack22);
+
+        $stack23 = closestPoint - 1;
+
+        fromLon_1 = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>($stack23);
+
+        toLat_1 = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(closestPoint);
+
+        toLon_1 = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(closestPoint);
+
+        $stack24 = <com.graphhopper.util.AngleCalc: com.graphhopper.util.AngleCalc ANGLE_CALC>;
+
+        $stack25 = virtualinvoke $stack24.<com.graphhopper.util.AngleCalc: double calcAzimuth(double,double,double,double)>(i#6, fromLon_1, toLat_1, toLon_1);
+
+        return $stack25;
+    }

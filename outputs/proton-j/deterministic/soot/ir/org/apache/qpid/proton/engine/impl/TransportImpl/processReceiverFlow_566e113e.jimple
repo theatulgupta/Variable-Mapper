@@ -1,0 +1,135 @@
+    private void processReceiverFlow()
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.engine.impl.ReceiverImpl receiver;
+        org.apache.qpid.proton.amqp.UnsignedInteger $stack18, $stack19, $stack37, $stack38;
+        org.apache.qpid.proton.engine.impl.TransportSession transportSession, transportLink#20;
+        int credits;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack6, $stack9, $stack10;
+        org.apache.qpid.proton.engine.impl.EndpointImpl endpoint;
+        boolean $stack7, $stack8, $stack11, $stack17, $stack20, $stack21, $stack22, $stack29, $stack30, $stack31, $stack39;
+        org.apache.qpid.proton.engine.impl.SessionImpl $stack24, receiver#19;
+        org.apache.qpid.proton.engine.impl.TransportLink transportLink;
+        org.apache.qpid.proton.engine.EndpointState $stack13, $stack14, $stack25, $stack26;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        $stack6 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack6 == null goto label7;
+
+        $stack7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent>;
+
+        if $stack7 == false goto label7;
+
+        $stack8 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>;
+
+        if $stack8 != 0 goto label7;
+
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        endpoint = virtualinvoke $stack9.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EndpointImpl getTransportHead()>();
+
+     label1:
+        if endpoint == null goto label4;
+
+        $stack22 = endpoint instanceof org.apache.qpid.proton.engine.impl.ReceiverImpl;
+
+        if $stack22 == false goto label3;
+
+        receiver = (org.apache.qpid.proton.engine.impl.ReceiverImpl) endpoint;
+
+        transportLink = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.TransportLink getTransportState(org.apache.qpid.proton.engine.impl.LinkImpl)>(receiver);
+
+        $stack24 = virtualinvoke receiver.<org.apache.qpid.proton.engine.impl.ReceiverImpl: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        transportSession = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.TransportSession getTransportState(org.apache.qpid.proton.engine.impl.SessionImpl)>($stack24);
+
+        $stack26 = virtualinvoke receiver.<org.apache.qpid.proton.engine.impl.ReceiverImpl: org.apache.qpid.proton.engine.EndpointState getLocalState()>();
+
+        $stack25 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState ACTIVE>;
+
+        if $stack26 != $stack25 goto label3;
+
+        $stack29 = virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: boolean isLocalChannelSet()>();
+
+        if $stack29 == false goto label3;
+
+        $stack30 = virtualinvoke receiver.<org.apache.qpid.proton.engine.impl.ReceiverImpl: boolean detached()>();
+
+        if $stack30 != 0 goto label3;
+
+        credits = virtualinvoke receiver.<org.apache.qpid.proton.engine.impl.ReceiverImpl: int clearUnsentCredits()>();
+
+        if credits != 0 goto label2;
+
+        $stack31 = virtualinvoke receiver.<org.apache.qpid.proton.engine.impl.ReceiverImpl: boolean getDrain()>();
+
+        if $stack31 != 0 goto label2;
+
+        $stack38 = virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger getIncomingWindowSize()>();
+
+        $stack37 = <org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger ZERO>;
+
+        $stack39 = virtualinvoke $stack38.<org.apache.qpid.proton.amqp.UnsignedInteger: boolean equals(java.lang.Object)>($stack37);
+
+        if $stack39 == false goto label3;
+
+     label2:
+        virtualinvoke transportLink.<org.apache.qpid.proton.engine.impl.TransportLink: void addCredit(int)>(credits);
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFlow(org.apache.qpid.proton.engine.impl.TransportSession,org.apache.qpid.proton.engine.impl.TransportLink)>(transportSession, transportLink);
+
+     label3:
+        endpoint = virtualinvoke endpoint.<org.apache.qpid.proton.engine.impl.EndpointImpl: org.apache.qpid.proton.engine.impl.EndpointImpl transportNext()>();
+
+        goto label1;
+
+     label4:
+        $stack10 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        endpoint = virtualinvoke $stack10.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EndpointImpl getTransportHead()>();
+
+     label5:
+        if endpoint == null goto label7;
+
+        $stack11 = endpoint instanceof org.apache.qpid.proton.engine.impl.SessionImpl;
+
+        if $stack11 == false goto label6;
+
+        receiver#19 = (org.apache.qpid.proton.engine.impl.SessionImpl) endpoint;
+
+        transportLink#20 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.TransportSession getTransportState(org.apache.qpid.proton.engine.impl.SessionImpl)>(receiver#19);
+
+        $stack14 = virtualinvoke receiver#19.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.engine.EndpointState getLocalState()>();
+
+        $stack13 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState ACTIVE>;
+
+        if $stack14 != $stack13 goto label6;
+
+        $stack17 = virtualinvoke transportLink#20.<org.apache.qpid.proton.engine.impl.TransportSession: boolean isLocalChannelSet()>();
+
+        if $stack17 == false goto label6;
+
+        $stack19 = virtualinvoke transportLink#20.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger getIncomingWindowSize()>();
+
+        $stack18 = <org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger ZERO>;
+
+        $stack20 = virtualinvoke $stack19.<org.apache.qpid.proton.amqp.UnsignedInteger: boolean equals(java.lang.Object)>($stack18);
+
+        if $stack20 == false goto label6;
+
+        $stack21 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _conditionSet>;
+
+        if $stack21 != 0 goto label6;
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFlow(org.apache.qpid.proton.engine.impl.TransportSession,org.apache.qpid.proton.engine.impl.TransportLink)>(transportLink#20, null);
+
+     label6:
+        endpoint = virtualinvoke endpoint.<org.apache.qpid.proton.engine.impl.EndpointImpl: org.apache.qpid.proton.engine.impl.EndpointImpl transportNext()>();
+
+        goto label5;
+
+     label7:
+        return;
+    }

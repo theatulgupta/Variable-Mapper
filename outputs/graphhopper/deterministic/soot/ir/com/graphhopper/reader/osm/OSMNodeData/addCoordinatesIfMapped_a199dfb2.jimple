@@ -1,0 +1,75 @@
+    public long addCoordinatesIfMapped(long, double, double, java.util.function.DoubleSupplier)
+    {
+        java.lang.IllegalStateException $stack21;
+        long osmNodeId, nodeType;
+        byte $stack11, $stack12, $stack15, $stack16, $stack20;
+        com.graphhopper.reader.osm.OSMNodeData this;
+        java.lang.String $stack22;
+        com.graphhopper.coll.LongLongMap $stack10;
+        double lat, lon, $stack13, $stack17;
+        java.util.function.DoubleSupplier getEle;
+
+        this := @this: com.graphhopper.reader.osm.OSMNodeData;
+
+        osmNodeId := @parameter0: long;
+
+        lat := @parameter1: double;
+
+        lon := @parameter2: double;
+
+        getEle := @parameter3: java.util.function.DoubleSupplier;
+
+        $stack10 = this.<com.graphhopper.reader.osm.OSMNodeData: com.graphhopper.coll.LongLongMap idsByOsmNodeIds>;
+
+        nodeType = interfaceinvoke $stack10.<com.graphhopper.coll.LongLongMap: long get(long)>(osmNodeId);
+
+        $stack11 = nodeType cmp -1L;
+
+        if $stack11 != 0 goto label1;
+
+        return nodeType;
+
+     label1:
+        $stack12 = nodeType cmp -2L;
+
+        if $stack12 == false goto label2;
+
+        $stack15 = nodeType cmp 2L;
+
+        if $stack15 != 0 goto label3;
+
+     label2:
+        $stack13 = interfaceinvoke getEle.<java.util.function.DoubleSupplier: double getAsDouble()>();
+
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMNodeData: long addTowerNode(long,double,double,double)>(osmNodeId, lat, lon, $stack13);
+
+        goto label6;
+
+     label3:
+        $stack16 = nodeType cmp 1L;
+
+        if $stack16 == false goto label4;
+
+        $stack20 = nodeType cmp 0L;
+
+        if $stack20 != 0 goto label5;
+
+     label4:
+        $stack17 = interfaceinvoke getEle.<java.util.function.DoubleSupplier: double getAsDouble()>();
+
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMNodeData: long addPillarNode(long,double,double,double)>(osmNodeId, lat, lon, $stack17);
+
+        goto label6;
+
+     label5:
+        $stack21 = new java.lang.IllegalStateException;
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,long)>(nodeType, osmNodeId) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unknown node type: \u0001, or coordinates already set. Possibly duplicate OSM node ID: \u0001");
+
+        specialinvoke $stack21.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack22);
+
+        throw $stack21;
+
+     label6:
+        return nodeType;
+    }

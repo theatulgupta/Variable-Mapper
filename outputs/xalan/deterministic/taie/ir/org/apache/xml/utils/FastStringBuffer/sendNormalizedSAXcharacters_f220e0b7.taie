@@ -1,0 +1,58 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci4 = 4
+%v12 = edgeTreatmentFlags & %ci1
+if (%v12 == %ci0) goto 8
+processingLeadingWhitespace = %ci1
+goto 9
+processingLeadingWhitespace = %ci0
+%v16 = edgeTreatmentFlags & %ci4
+if (%v16 == %ci0) goto 13
+%v17 = %ci1
+goto 14
+%v17 = %ci0
+seenWhitespace = %v17
+currPos = start
+limit = start + length
+if (processingLeadingWhitespace == %ci0) goto 26
+if (currPos >= limit) goto 24
+%v19 = ch[currPos]
+<org.apache.xml.utils.FastStringBuffer: int sendNormalizedSAXcharacters(char[],int,int,org.xml.sax.ContentHandler,int)>[20@L1142] %v20 = invokestatic org.apache.xml.utils.XMLCharacterRecognizer.isWhiteSpace(%v19)
+if (%v20 == %ci0) goto 24
+currPos = currPos + %ci1
+goto 18
+if (currPos != limit) goto 26
+return edgeTreatmentFlags
+if (currPos >= limit) goto 51
+startNonWhitespace = currPos
+if (currPos >= limit) goto 34
+%v22 = ch[currPos]
+<org.apache.xml.utils.FastStringBuffer: int sendNormalizedSAXcharacters(char[],int,int,org.xml.sax.ContentHandler,int)>[30@L1158] %v23 = invokestatic org.apache.xml.utils.XMLCharacterRecognizer.isWhiteSpace(%v22)
+if (%v23 != %ci0) goto 34
+currPos = currPos + %ci1
+goto 28
+if (startNonWhitespace == currPos) goto 41
+if (seenWhitespace == %ci0) goto 39
+%v24 = <org.apache.xml.utils.FastStringBuffer: char[] SINGLE_SPACE>
+<org.apache.xml.utils.FastStringBuffer: int sendNormalizedSAXcharacters(char[],int,int,org.xml.sax.ContentHandler,int)>[37@L1165] invokeinterface handler.characters(%v24, %ci0, %ci1)
+seenWhitespace = %ci0
+%v25 = currPos - startNonWhitespace
+<org.apache.xml.utils.FastStringBuffer: int sendNormalizedSAXcharacters(char[],int,int,org.xml.sax.ContentHandler,int)>[40@L1168] invokeinterface handler.characters(ch, startNonWhitespace, %v25)
+startWhitespace = currPos
+if (currPos >= limit) goto 48
+%v27 = ch[currPos]
+<org.apache.xml.utils.FastStringBuffer: int sendNormalizedSAXcharacters(char[],int,int,org.xml.sax.ContentHandler,int)>[44@L1176] %v28 = invokestatic org.apache.xml.utils.XMLCharacterRecognizer.isWhiteSpace(%v27)
+if (%v28 == %ci0) goto 48
+currPos = currPos + %ci1
+goto 42
+if (startWhitespace == currPos) goto 50
+seenWhitespace = %ci1
+goto 26
+if (seenWhitespace == %ci0) goto 54
+%v29 = %ci4
+goto 55
+%v29 = %ci0
+%v31 = edgeTreatmentFlags & %ci2
+%v32 = %v29 | %v31
+return %v32

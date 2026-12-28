@@ -1,0 +1,129 @@
+    protected void doHousekeeping(org.h2.mvstore.MVStore) throws java.lang.InterruptedException
+    {
+        long $stack14, $stack15, $stack16, $stack21, $stack22, $stack23, currentTotalChunksSize, $stack61;
+        java.util.concurrent.Callable $stack28, $stack51;
+        org.h2.mvstore.MVStore mvStore;
+        byte $stack24, $stack25;
+        int rewritableChunksFillRate, $stack19, $stack20, $stack43, $stack55, $stack57, $stack45, $stack18, $stack49, $stack39, $stack33, targetFillRate, $i0;
+        boolean idle, $stack17, $stack53, $stack26;
+        org.h2.mvstore.RandomAccessStore this;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        mvStore := @parameter0: org.h2.mvstore.MVStore;
+
+        idle = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean isIdle()>();
+
+        rewritableChunksFillRate = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: int getRewritableChunksFillRate()>();
+
+        if idle == false goto label01;
+
+        $stack53 = this.<org.h2.mvstore.RandomAccessStore: boolean stopIdleHousekeeping>;
+
+        if $stack53 == false goto label01;
+
+        return;
+
+     label01:
+        $stack55 = virtualinvoke mvStore.<org.h2.mvstore.MVStore: int getAutoCommitMemory()>();
+
+        $stack57 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: int getFillRate()>();
+
+        $stack15 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long size()>();
+
+        $stack14 = (long) $stack57;
+
+        $stack16 = $stack15 * $stack14;
+
+        $stack61 = $stack16 / 100L;
+
+        $stack17 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean isFragmented()>();
+
+        if $stack17 == false goto label02;
+
+        $stack43 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: int getAutoCompactFillRate()>();
+
+        if $stack57 >= $stack43 goto label02;
+
+        $stack51 = staticinvoke <org.h2.mvstore.RandomAccessStore$lambda_doHousekeeping_3__523: java.util.concurrent.Callable bootstrap$(org.h2.mvstore.RandomAccessStore,int,boolean,org.h2.mvstore.MVStore)>(this, $stack55, idle, mvStore);
+
+        virtualinvoke mvStore.<org.h2.mvstore.MVStore: java.lang.Object tryExecuteUnderStoreLock(java.util.concurrent.Callable)>($stack51);
+
+     label02:
+        $stack45 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: int getChunksFillRate()>();
+
+        $stack18 = rewritableChunksFillRate / 2;
+
+        $stack49 = 50 + $stack18;
+
+        if idle == false goto label03;
+
+        $stack39 = rewritableChunksFillRate;
+
+        goto label04;
+
+     label03:
+        $stack39 = $stack49;
+
+     label04:
+        $stack19 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: int getTargetFillRate(boolean)>(idle);
+
+        if $stack39 >= $stack19 goto label07;
+
+        if idle == false goto label05;
+
+        $stack33 = $stack49;
+
+        goto label06;
+
+     label05:
+        $stack33 = rewritableChunksFillRate;
+
+     label06:
+        $stack28 = staticinvoke <org.h2.mvstore.RandomAccessStore$lambda_doHousekeeping_4__522: java.util.concurrent.Callable bootstrap$(org.h2.mvstore.RandomAccessStore,int,boolean,int)>(this, $stack55, idle, $stack33);
+
+        virtualinvoke mvStore.<org.h2.mvstore.MVStore: java.lang.Object tryExecuteUnderStoreLock(java.util.concurrent.Callable)>($stack28);
+
+     label07:
+        this.<org.h2.mvstore.RandomAccessStore: boolean stopIdleHousekeeping> = 0;
+
+        if idle == false goto label11;
+
+        targetFillRate = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: int getChunksFillRate()>();
+
+        $stack22 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long size()>();
+
+        $stack20 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: int getFillRate()>();
+
+        $stack21 = (long) $stack20;
+
+        $stack23 = $stack22 * $stack21;
+
+        currentTotalChunksSize = $stack23 / 100L;
+
+        $stack24 = currentTotalChunksSize cmp $stack61;
+
+        $i0 = (int) $stack24;
+
+        if $i0 > 0 goto label08;
+
+        $stack25 = currentTotalChunksSize cmp $stack61;
+
+        if $stack25 != 0 goto label09;
+
+        if targetFillRate > $stack45 goto label09;
+
+     label08:
+        $stack26 = 1;
+
+        goto label10;
+
+     label09:
+        $stack26 = 0;
+
+     label10:
+        this.<org.h2.mvstore.RandomAccessStore: boolean stopIdleHousekeeping> = $stack26;
+
+     label11:
+        return;
+    }

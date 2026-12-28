@@ -1,0 +1,146 @@
+    static int sendNormalizedSAXcharacters(char[], int, int, org.xml.sax.ContentHandler, int) throws org.xml.sax.SAXException
+    {
+        byte $stack17;
+        int edgeTreatmentFlags, $stack11, $stack12, start, length, $stack13, $stack14, startNonWhitespace, startWhitespace, $stack26, $stack50, currPos;
+        org.xml.sax.ContentHandler handler;
+        boolean processingLeadingWhitespace, $stack21, $stack35, $stack41, $stack52, $stack46, seenWhitespace;
+        char $stack20, $stack34, $stack40;
+        char[] ch, $stack28;
+
+        ch := @parameter0: char[];
+
+        start := @parameter1: int;
+
+        length := @parameter2: int;
+
+        handler := @parameter3: org.xml.sax.ContentHandler;
+
+        edgeTreatmentFlags := @parameter4: int;
+
+        $stack11 = edgeTreatmentFlags & 1;
+
+        if $stack11 == false goto label01;
+
+        $stack52 = 1;
+
+        goto label02;
+
+     label01:
+        $stack52 = 0;
+
+     label02:
+        processingLeadingWhitespace = $stack52;
+
+        $stack12 = edgeTreatmentFlags & 4;
+
+        if $stack12 == false goto label03;
+
+        $stack46 = 1;
+
+        goto label04;
+
+     label03:
+        $stack46 = 0;
+
+     label04:
+        seenWhitespace = $stack46;
+
+        currPos = start;
+
+        $stack50 = start + length;
+
+        if processingLeadingWhitespace == false goto label07;
+
+     label05:
+        if currPos >= $stack50 goto label06;
+
+        $stack40 = ch[currPos];
+
+        $stack41 = staticinvoke <org.apache.xml.utils.XMLCharacterRecognizer: boolean isWhiteSpace(char)>($stack40);
+
+        if $stack41 == false goto label06;
+
+        currPos = currPos + 1;
+
+        goto label05;
+
+     label06:
+        if currPos != $stack50 goto label07;
+
+        return edgeTreatmentFlags;
+
+     label07:
+        if currPos >= $stack50 goto label15;
+
+        startNonWhitespace = currPos;
+
+     label08:
+        if currPos >= $stack50 goto label09;
+
+        $stack34 = ch[currPos];
+
+        $stack35 = staticinvoke <org.apache.xml.utils.XMLCharacterRecognizer: boolean isWhiteSpace(char)>($stack34);
+
+        if $stack35 != 0 goto label09;
+
+        currPos = currPos + 1;
+
+        goto label08;
+
+     label09:
+        if startNonWhitespace == currPos goto label11;
+
+        if seenWhitespace == false goto label10;
+
+        $stack28 = <org.apache.xml.utils.FastStringBuffer: char[] SINGLE_SPACE>;
+
+        interfaceinvoke handler.<org.xml.sax.ContentHandler: void characters(char[],int,int)>($stack28, 0, 1);
+
+        seenWhitespace = 0;
+
+     label10:
+        $stack26 = currPos - startNonWhitespace;
+
+        interfaceinvoke handler.<org.xml.sax.ContentHandler: void characters(char[],int,int)>(ch, startNonWhitespace, $stack26);
+
+     label11:
+        startWhitespace = currPos;
+
+     label12:
+        if currPos >= $stack50 goto label13;
+
+        $stack20 = ch[currPos];
+
+        $stack21 = staticinvoke <org.apache.xml.utils.XMLCharacterRecognizer: boolean isWhiteSpace(char)>($stack20);
+
+        if $stack21 == false goto label13;
+
+        currPos = currPos + 1;
+
+        goto label12;
+
+     label13:
+        if startWhitespace == currPos goto label14;
+
+        seenWhitespace = 1;
+
+     label14:
+        goto label07;
+
+     label15:
+        if seenWhitespace == false goto label16;
+
+        $stack17 = 4;
+
+        goto label17;
+
+     label16:
+        $stack17 = 0;
+
+     label17:
+        $stack13 = edgeTreatmentFlags & 2;
+
+        $stack14 = $stack17 | $stack13;
+
+        return $stack14;
+    }

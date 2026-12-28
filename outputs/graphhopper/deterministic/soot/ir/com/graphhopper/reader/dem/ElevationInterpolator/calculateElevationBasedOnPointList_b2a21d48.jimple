@@ -1,0 +1,159 @@
+    public double calculateElevationBasedOnPointList(double, double, com.graphhopper.util.PointList)
+    {
+        com.graphhopper.reader.dem.ElevationInterpolator this;
+        byte $stack32;
+        com.graphhopper.util.PointList pointList;
+        double[] vs, eles;
+        int size, index_1, index_2, $i0;
+        double $stack22, $stack23, $stack24, $stack25, $stack26, lati, loni, lat, dlati, lon, dloni, $stack29, $stack30, l2, $stack31, $stack33, $stack34, $stack37, $stack38, $stack39, $stack40, $stack41, $stack42, $stack43, $stack44, $stack45, $stack46, $stack47, $stack48, $stack49, $stack50, $stack51, $stack52, $stack53, $stack54, $stack55, v, index_1#3;
+        java.lang.IllegalArgumentException $u0;
+
+        this := @this: com.graphhopper.reader.dem.ElevationInterpolator;
+
+        lat := @parameter0: double;
+
+        lon := @parameter1: double;
+
+        pointList := @parameter2: com.graphhopper.util.PointList;
+
+        size = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        if size != 0 goto label1;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("At least one point is required in the pointList.");
+
+        throw $u0;
+
+     label1:
+        if size != 1 goto label2;
+
+        $stack55 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(0);
+
+        return $stack55;
+
+     label2:
+        if size != 2 goto label3;
+
+        $stack53 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(0);
+
+        $stack52 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(0);
+
+        $stack51 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(0);
+
+        $stack50 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(1);
+
+        $stack49 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(1);
+
+        $stack48 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(1);
+
+        $stack54 = virtualinvoke this.<com.graphhopper.reader.dem.ElevationInterpolator: double calculateElevationBasedOnTwoPoints(double,double,double,double,double,double,double,double)>(lat, lon, $stack53, $stack52, $stack51, $stack50, $stack49, $stack48);
+
+        return $stack54;
+
+     label3:
+        if size != 3 goto label4;
+
+        $stack46 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(0);
+
+        $stack45 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(0);
+
+        $stack44 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(0);
+
+        $stack43 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(1);
+
+        $stack42 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(1);
+
+        $stack41 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(1);
+
+        $stack40 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(2);
+
+        $stack39 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(2);
+
+        $stack38 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(2);
+
+        $stack47 = virtualinvoke this.<com.graphhopper.reader.dem.ElevationInterpolator: double calculateElevationBasedOnThreePoints(double,double,double,double,double,double,double,double,double,double,double)>(lat, lon, $stack46, $stack45, $stack44, $stack43, $stack42, $stack41, $stack40, $stack39, $stack38);
+
+        return $stack47;
+
+     label4:
+        vs = newarray (double)[size];
+
+        eles = newarray (double)[size];
+
+        v = 0.0;
+
+        index_1 = 0;
+
+     label5:
+        if index_1 >= size goto label7;
+
+        lati = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(index_1);
+
+        loni = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(index_1);
+
+        dlati = lati - lat;
+
+        dloni = loni - lon;
+
+        $stack30 = dlati * dlati;
+
+        $stack29 = dloni * dloni;
+
+        l2 = $stack30 + $stack29;
+
+        $stack31 = virtualinvoke pointList.<com.graphhopper.util.PointList: double getEle(int)>(index_1);
+
+        eles[index_1] = $stack31;
+
+        $stack32 = l2 cmpg 1.0000000000000002E-10;
+
+        $i0 = (int) $stack32;
+
+        if $i0 >= 0 goto label6;
+
+        $stack37 = eles[index_1];
+
+        return $stack37;
+
+     label6:
+        $stack33 = 1.0 / l2;
+
+        vs[index_1] = $stack33;
+
+        $stack34 = vs[index_1];
+
+        v = v + $stack34;
+
+        index_1 = index_1 + 1;
+
+        goto label5;
+
+     label7:
+        index_1#3 = 0.0;
+
+        index_2 = 0;
+
+     label8:
+        if index_2 >= size goto label9;
+
+        $stack24 = eles[index_2];
+
+        $stack23 = vs[index_2];
+
+        $stack25 = $stack24 * $stack23;
+
+        $stack26 = $stack25 / v;
+
+        index_1#3 = index_1#3 + $stack26;
+
+        index_2 = index_2 + 1;
+
+        goto label8;
+
+     label9:
+        $stack22 = staticinvoke <com.graphhopper.util.Helper: double round2(double)>(index_1#3);
+
+        return $stack22;
+    }

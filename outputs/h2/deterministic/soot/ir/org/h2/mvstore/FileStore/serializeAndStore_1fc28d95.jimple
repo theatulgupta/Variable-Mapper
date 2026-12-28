@@ -1,0 +1,206 @@
+    private void serializeAndStore(boolean, java.util.ArrayList, long, org.h2.mvstore.MVStore$TxCounter)
+    {
+        java.lang.Integer $stack22, $stack32, $stack16;
+        java.lang.Runnable $stack26;
+        org.h2.mvstore.WriteBuffer $stack44;
+        boolean $stack19, syncRun, $stack27, $stack34;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.ConcurrentHashMap $stack21, $stack31, $stack55, $stack15;
+        org.h2.mvstore.Page p;
+        java.lang.Throwable $stack59, $stack61, $stack67;
+        java.util.concurrent.ThreadPoolExecutor $stack25;
+        long $stack35, time, $stack13;
+        java.lang.AssertionError $stack54;
+        org.h2.mvstore.Chunk lastChunk, $stack39;
+        java.util.ArrayList changed;
+        org.h2.mvstore.MVStore $stack62, $stack65, $stack18;
+        int $stack20, $stack56, chunkId, $stack14;
+        java.lang.String $stack57, $stack58;
+        java.util.concurrent.locks.ReentrantLock $stack12, $stack24, $stack60, $stack63, $stack66;
+        org.h2.mvstore.MVStore$TxCounter txCounter;
+        java.util.Iterator t;
+        org.h2.mvstore.MVStoreException $stack64;
+        java.lang.Object $stack29, $stack33;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        syncRun := @parameter0: boolean;
+
+        changed := @parameter1: java.util.ArrayList;
+
+        time := @parameter2: long;
+
+        txCounter := @parameter3: org.h2.mvstore.MVStore$TxCounter;
+
+        $stack12 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack12.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label01:
+        chunkId = this.<org.h2.mvstore.FileStore: int lastChunkId>;
+
+        if chunkId == false goto label03;
+
+        chunkId = chunkId & 67108863;
+
+        $stack31 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack32 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack33 = virtualinvoke $stack31.<java.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($stack32);
+
+        lastChunk = (org.h2.mvstore.Chunk) $stack33;
+
+        $stack34 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack34 != 0 goto label02;
+
+        if lastChunk != null goto label02;
+
+        $stack54 = new java.lang.AssertionError;
+
+        $stack56 = this.<org.h2.mvstore.FileStore: int lastChunkId>;
+
+        $stack55 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack57 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack55);
+
+        $stack58 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,java.lang.String)>($stack56, chunkId, $stack57) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 (\u0001) \u0001");
+
+        specialinvoke $stack54.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack58);
+
+        throw $stack54;
+
+     label02:
+        $stack35 = lastChunk.<org.h2.mvstore.Chunk: long time>;
+
+        time = staticinvoke <java.lang.Math: long max(long,long)>($stack35, time);
+
+     label03:
+        $stack13 = txCounter.<org.h2.mvstore.MVStore$TxCounter: long version>;
+
+        $stack39 = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk createChunk(long,long)>(time, $stack13);
+
+        $stack15 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack14 = $stack39.<org.h2.mvstore.Chunk: int id>;
+
+        $stack16 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack14);
+
+        virtualinvoke $stack15.<java.util.concurrent.ConcurrentHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack16, $stack39);
+
+        $stack44 = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.WriteBuffer getWriteBuffer()>();
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void serializeToBuffer(org.h2.mvstore.WriteBuffer,java.util.ArrayList,org.h2.mvstore.Chunk)>($stack44, changed, $stack39);
+
+        $stack18 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack18.<org.h2.mvstore.MVStore: void deregisterVersionUsage(org.h2.mvstore.MVStore$TxCounter)>(txCounter);
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack67 := @caughtexception;
+
+        this.<org.h2.mvstore.FileStore: int lastChunkId> = chunkId;
+
+        throw $stack67;
+
+     label06:
+        $stack19 = virtualinvoke $stack39.<org.h2.mvstore.Chunk: boolean isLive()>();
+
+        if $stack19 == false goto label09;
+
+        $stack25 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ThreadPoolExecutor bufferSaveExecutor>;
+
+        $stack26 = staticinvoke <org.h2.mvstore.FileStore$lambda_serializeAndStore_3__1025: java.lang.Runnable bootstrap$(org.h2.mvstore.FileStore,org.h2.mvstore.Chunk,org.h2.mvstore.WriteBuffer)>(this, $stack39, $stack44);
+
+        staticinvoke <org.h2.mvstore.FileStore: void submitOrRun(java.util.concurrent.ThreadPoolExecutor,java.lang.Runnable,boolean,int)>($stack25, $stack26, syncRun, 5);
+
+        t = virtualinvoke changed.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label07:
+        $stack27 = interfaceinvoke t.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack27 == false goto label08;
+
+        $stack29 = interfaceinvoke t.<java.util.Iterator: java.lang.Object next()>();
+
+        p = (org.h2.mvstore.Page) $stack29;
+
+        virtualinvoke p.<org.h2.mvstore.Page: void releaseSavedPages()>();
+
+        goto label07;
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack21 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack20 = $stack39.<org.h2.mvstore.Chunk: int id>;
+
+        $stack22 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack20);
+
+        virtualinvoke $stack21.<java.util.concurrent.ConcurrentHashMap: java.lang.Object remove(java.lang.Object)>($stack22);
+
+        this.<org.h2.mvstore.FileStore: int lastChunkId> = chunkId;
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void releaseWriteBuffer(org.h2.mvstore.WriteBuffer)>($stack44);
+
+     label10:
+        $stack24 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack24.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label17;
+
+     label11:
+        $stack64 := @caughtexception;
+
+        $stack65 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack65.<org.h2.mvstore.MVStore: void panic(org.h2.mvstore.MVStoreException)>($stack64);
+
+     label12:
+        $stack66 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack66.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label17;
+
+     label13:
+        $stack61 := @caughtexception;
+
+        $stack62 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack62.<org.h2.mvstore.MVStore: void panic(java.lang.Throwable)>($stack61);
+
+     label14:
+        $stack63 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack63.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label17;
+
+     label15:
+        $stack59 := @caughtexception;
+
+     label16:
+        $stack60 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack60.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack59;
+
+     label17:
+        return;
+
+        catch java.lang.Throwable from label03 to label04 with label05;
+        catch org.h2.mvstore.MVStoreException from label01 to label10 with label11;
+        catch java.lang.Throwable from label01 to label10 with label13;
+        catch java.lang.Throwable from label11 to label12 with label15;
+        catch java.lang.Throwable from label13 to label14 with label15;
+        catch java.lang.Throwable from label15 to label16 with label15;
+    }

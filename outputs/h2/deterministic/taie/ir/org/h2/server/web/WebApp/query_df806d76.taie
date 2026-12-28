@@ -1,0 +1,72 @@
+%ci0 = 0
+%ci1 = 1
+%v10 = this.<org.h2.server.web.WebApp: java.util.Properties attributes>
+%c9 = "sql"
+<org.h2.server.web.WebApp: java.lang.String query()>[4@L1088] %v11 = invokevirtual %v10.getProperty(%c9)
+<org.h2.server.web.WebApp: java.lang.String query()>[5@L1088] sql = invokevirtual %v11.trim()
+r = new org.h2.util.ScriptReader
+%v14 = new java.io.StringReader
+<org.h2.server.web.WebApp: java.lang.String query()>[8@L1090] invokespecial %v14.<init>(sql)
+<org.h2.server.web.WebApp: java.lang.String query()>[9@L1090] invokespecial r.<init>(%v14)
+list = new java.util.ArrayList
+<org.h2.server.web.WebApp: java.lang.String query()>[11@L1091] invokespecial list.<init>()
+<org.h2.server.web.WebApp: java.lang.String query()>[12@L1093] s = invokevirtual r.readStatement()
+if (s != $null) goto 15
+goto 17
+<org.h2.server.web.WebApp: java.lang.String query()>[15@L1097] invokevirtual list.add(s)
+goto 12
+%v18 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+<org.h2.server.web.WebApp: java.lang.String query()>[18@L1099] conn = invokevirtual %v18.getConnection()
+%v20 = <org.h2.engine.SysProperties: boolean CONSOLE_STREAM>
+if (%v20 == %ci0) goto 46
+%v22 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebServer server>
+<org.h2.server.web.WebApp: java.lang.String query()>[22@L1100] %v23 = invokevirtual %v22.getAllowChunked()
+if (%v23 == %ci0) goto 46
+page = new java.lang.String
+%v26 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebServer server>
+%c25 = "result.jsp"
+<org.h2.server.web.WebApp: java.lang.String query()>[27@L1101] %v27 = invokevirtual %v26.getFile(%c25)
+%v28 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset UTF_8>
+<org.h2.server.web.WebApp: java.lang.String query()>[29@L1101] invokespecial page.<init>(%v27, %v28)
+%c29 = "${result}"
+<org.h2.server.web.WebApp: java.lang.String query()>[31@L1102] idx = invokevirtual page.indexOf(%c29)
+<org.h2.server.web.WebApp: java.lang.String query()>[32@L1105] %v31 = invokevirtual page.substring(%ci0, idx)
+<org.h2.server.web.WebApp: java.lang.String query()>[33@L1105] invokevirtual list.add(%ci0, %v31)
+%c32 = "${result}"
+<org.h2.server.web.WebApp: java.lang.String query()>[35@L1106] %v33 = invokevirtual %c32.length()
+%v34 = idx + %v33
+<org.h2.server.web.WebApp: java.lang.String query()>[37@L1106] %v35 = invokevirtual page.substring(%v34)
+<org.h2.server.web.WebApp: java.lang.String query()>[38@L1106] invokevirtual list.add(%v35)
+%v36 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+%c38 = "chunks"
+%v37 = new org.h2.server.web.WebApp$1
+<org.h2.server.web.WebApp: java.lang.String query()>[42@L1107] invokespecial %v37.<init>(this, list, conn)
+<org.h2.server.web.WebApp: java.lang.String query()>[43@L1107] invokevirtual %v36.put(%c38, %v37)
+%c39 = "result.jsp"
+return %c39
+buff = new java.lang.StringBuilder
+<org.h2.server.web.WebApp: java.lang.String query()>[47@L1127] invokespecial buff.<init>()
+i = %ci0
+<org.h2.server.web.WebApp: java.lang.String query()>[49@L1128] %v41 = invokevirtual list.size()
+if (i >= %v41) goto 57
+<org.h2.server.web.WebApp: java.lang.String query()>[51@L1129] %v42 = invokevirtual list.get(i)
+s#1 = (java.lang.String) %v42
+<org.h2.server.web.WebApp: java.lang.String query()>[53@L1130] %v44 = invokevirtual list.size()
+<org.h2.server.web.WebApp: java.lang.String query()>[54@L1130] invokevirtual this.query(conn, s#1, i, %v44, buff)
+i = i + %ci1
+goto 49
+<org.h2.server.web.WebApp: java.lang.String query()>[57@L1132] result = invokevirtual buff.toString()
+%v48 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+%c47 = "result"
+<org.h2.server.web.WebApp: java.lang.String query()>[60@L1133] invokevirtual %v48.put(%c47, result)
+goto 70
+catch e
+%v50 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+%c55 = "result"
+%v51 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+<org.h2.server.web.WebApp: java.lang.String query()>[66@L1135] %v52 = invokevirtual %v51.getContents()
+<org.h2.server.web.WebApp: java.lang.String query()>[67@L1135] %v53 = invokevirtual %v52.isH2()
+<org.h2.server.web.WebApp: java.lang.String query()>[68@L1135] %v54 = invokevirtual this.getStackTrace(%ci0, e, %v53)
+<org.h2.server.web.WebApp: java.lang.String query()>[69@L1135] invokevirtual %v50.put(%c55, %v54)
+%c56 = "result.jsp"
+return %c56

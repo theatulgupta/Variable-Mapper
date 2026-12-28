@@ -1,0 +1,192 @@
+    public void removeSchemaObject(org.h2.engine.SessionLocal, org.h2.schema.SchemaObject)
+    {
+        org.h2.message.DbException $stack23, $stack28;
+        org.h2.index.Index table_1#2;
+        org.h2.schema.Schema $stack12, $stack19, $stack24;
+        org.h2.engine.Database this;
+        boolean $stack13, $stack43, $stack44, $stack45, $stack46, $stack47, $stack48;
+        org.h2.engine.Comment $stack41;
+        org.h2.engine.SessionLocal session;
+        org.h2.schema.Domain d;
+        org.h2.constraint.Constraint$Type $stack34, $stack35;
+        java.lang.Throwable $stack49;
+        org.h2.schema.SchemaObject obj;
+        java.lang.String[] $stack20, $stack25;
+        int type, $stack15, $stack32;
+        java.lang.String $stack21, $stack22, $stack26, $stack27;
+        org.h2.table.Table t, table_1, table_2;
+        org.h2.constraint.Constraint table_1#4;
+
+        this := @this: org.h2.engine.Database;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        obj := @parameter1: org.h2.schema.SchemaObject;
+
+        type = virtualinvoke obj.<org.h2.schema.SchemaObject: int getType()>();
+
+        if type != 0 goto label02;
+
+        table_1 = (org.h2.table.Table) obj;
+
+        $stack47 = virtualinvoke table_1.<org.h2.table.Table: boolean isTemporary()>();
+
+        if $stack47 == false goto label01;
+
+        $stack48 = virtualinvoke table_1.<org.h2.table.Table: boolean isGlobalTemporary()>();
+
+        if $stack48 != 0 goto label01;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void removeLocalTempTable(org.h2.table.Table)>(table_1);
+
+        return;
+
+     label01:
+        goto label05;
+
+     label02:
+        if type != 1 goto label04;
+
+        table_1#2 = (org.h2.index.Index) obj;
+
+        table_2 = virtualinvoke table_1#2.<org.h2.index.Index: org.h2.table.Table getTable()>();
+
+        $stack45 = virtualinvoke table_2.<org.h2.table.Table: boolean isTemporary()>();
+
+        if $stack45 == false goto label03;
+
+        $stack46 = virtualinvoke table_2.<org.h2.table.Table: boolean isGlobalTemporary()>();
+
+        if $stack46 != 0 goto label03;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void removeLocalTempTableIndex(org.h2.index.Index)>(table_1#2);
+
+        return;
+
+     label03:
+        goto label05;
+
+     label04:
+        if type != 5 goto label05;
+
+        table_1#4 = (org.h2.constraint.Constraint) obj;
+
+        $stack35 = virtualinvoke table_1#4.<org.h2.constraint.Constraint: org.h2.constraint.Constraint$Type getConstraintType()>();
+
+        $stack34 = <org.h2.constraint.Constraint$Type: org.h2.constraint.Constraint$Type DOMAIN>;
+
+        if $stack35 == $stack34 goto label05;
+
+        table_2 = virtualinvoke table_1#4.<org.h2.constraint.Constraint: org.h2.table.Table getTable()>();
+
+        $stack43 = virtualinvoke table_2.<org.h2.table.Table: boolean isTemporary()>();
+
+        if $stack43 == false goto label05;
+
+        $stack44 = virtualinvoke table_2.<org.h2.table.Table: boolean isGlobalTemporary()>();
+
+        if $stack44 != 0 goto label05;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void removeLocalTempTableConstraint(org.h2.constraint.Constraint)>(table_1#4);
+
+        return;
+
+     label05:
+        virtualinvoke this.<org.h2.engine.Database: void checkWritingAllowed()>();
+
+        virtualinvoke this.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>(session);
+
+        entermonitor this;
+
+     label06:
+        $stack41 = virtualinvoke this.<org.h2.engine.Database: org.h2.engine.Comment findComment(org.h2.engine.DbObject)>(obj);
+
+        if $stack41 == null goto label07;
+
+        virtualinvoke this.<org.h2.engine.Database: void removeDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, $stack41);
+
+     label07:
+        $stack12 = virtualinvoke obj.<org.h2.schema.SchemaObject: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke $stack12.<org.h2.schema.Schema: void remove(org.h2.schema.SchemaObject)>(obj);
+
+        $stack32 = virtualinvoke obj.<org.h2.schema.SchemaObject: int getId()>();
+
+        $stack13 = this.<org.h2.engine.Database: boolean starting>;
+
+        if $stack13 != 0 goto label10;
+
+        t = virtualinvoke this.<org.h2.engine.Database: org.h2.table.Table getDependentTable(org.h2.schema.SchemaObject,org.h2.table.Table)>(obj, null);
+
+        if t == null goto label08;
+
+        $stack24 = virtualinvoke obj.<org.h2.schema.SchemaObject: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke $stack24.<org.h2.schema.Schema: void add(org.h2.schema.SchemaObject)>(obj);
+
+        $stack25 = newarray (java.lang.String)[2];
+
+        $stack26 = virtualinvoke obj.<org.h2.schema.SchemaObject: java.lang.String getTraceSQL()>();
+
+        $stack25[0] = $stack26;
+
+        $stack27 = virtualinvoke t.<org.h2.table.Table: java.lang.String getTraceSQL()>();
+
+        $stack25[1] = $stack27;
+
+        $stack28 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90107, $stack25);
+
+        throw $stack28;
+
+     label08:
+        d = virtualinvoke this.<org.h2.engine.Database: org.h2.schema.Domain getDependentDomain(org.h2.schema.SchemaObject)>(obj);
+
+        if d == null goto label09;
+
+        $stack19 = virtualinvoke obj.<org.h2.schema.SchemaObject: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke $stack19.<org.h2.schema.Schema: void add(org.h2.schema.SchemaObject)>(obj);
+
+        $stack20 = newarray (java.lang.String)[2];
+
+        $stack21 = virtualinvoke obj.<org.h2.schema.SchemaObject: java.lang.String getTraceSQL()>();
+
+        $stack20[0] = $stack21;
+
+        $stack22 = virtualinvoke d.<org.h2.schema.Domain: java.lang.String getTraceSQL()>();
+
+        $stack20[1] = $stack22;
+
+        $stack23 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90107, $stack20);
+
+        throw $stack23;
+
+     label09:
+        virtualinvoke obj.<org.h2.schema.SchemaObject: void removeChildrenAndResources(org.h2.engine.SessionLocal)>(session);
+
+     label10:
+        virtualinvoke this.<org.h2.engine.Database: void removeMeta(org.h2.engine.SessionLocal,int)>(session, $stack32);
+
+        exitmonitor this;
+
+     label11:
+        goto label14;
+
+     label12:
+        $stack49 := @caughtexception;
+
+        exitmonitor this;
+
+     label13:
+        throw $stack49;
+
+     label14:
+        $stack15 = virtualinvoke obj.<org.h2.schema.SchemaObject: int getId()>();
+
+        virtualinvoke this.<org.h2.engine.Database: void clearQueryCache(int)>($stack15);
+
+        return;
+
+        catch java.lang.Throwable from label06 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+    }

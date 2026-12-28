@@ -1,0 +1,1196 @@
+    private void process() throws java.io.IOException
+    {
+        byte[] data, $stack37, $stack47;
+        byte $stack134, $stack152, ci;
+        org.h2.engine.SessionLocal $stack49, $stack70, $stack88;
+        java.lang.StringBuilder $stack38, $stack41, $stack42, $u6;
+        long $stack73, $stack129;
+        short $stack173, $stack180, key#40, ci#63, e#66, type#70;
+        org.h2.server.pg.PgServerThread this, c;
+        java.io.StringReader $u10;
+        java.io.ByteArrayInputStream $u2;
+        int[] $stack91, $stack130, $stack141, $stack147, $stack171, $stack172, $stack176, c#41, $stack98, length#64;
+        org.h2.result.ResultInterface $stack142, $stack150, length#94;
+        java.io.DataInputStream $stack16, $stack17, $stack238, $u3;
+        org.h2.util.TimeZoneProvider $stack193;
+        int $stack18, $stack40, $stack46, $stack101, $stack115, $stack119, $stack177, version, $stack185, $stack186, $stack190, $stack199, $stack208, $stack210, $stack211, $stack227, $stack240, x, len, pid, key, length, ci#42, e, type, i, c#85, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8, $i9, $i10, $i11, $i12, $i13, $i14, $i15, $i16, $i17, $i18;
+        java.lang.Object $stack95, $stack124, $stack139, $stack145, $stack157, $stack160, $stack166;
+        org.h2.message.DbException $stack215;
+        java.net.InetAddress $stack36, $stack44;
+        org.h2.value.TypeInfo $stack97;
+        java.lang.Exception $stack243, $stack252, $stack253, $stack254, $stack255, $stack256, $stack257, $stack258;
+        java.lang.Throwable $stack242, $stack245, $stack246, $stack248, $stack249, $stack251;
+        java.util.ArrayList $stack113, $stack148, type#67;
+        org.h2.server.pg.PgServerThread$Portal c#75, key#84, $u9;
+        java.lang.String $stack27, $stack29, $stack48, $stack75, $stack84, $stack85, $stack86, $stack87, $stack92, $stack125, $stack133, $stack137, $stack143, $stack151, $stack155, $stack164, $stack167, $stack188, $stack192, $stack197, $stack213, $stack226, $stack234, $stack260, key#12, $stack195, pid#33, c#35, length#37;
+        java.util.Properties $u4;
+        org.h2.result.ResultWithGeneratedKeys $stack72, $stack128;
+        org.h2.util.NetworkConnectionInfo $u7;
+        org.h2.command.Command $stack89, $stack90, $stack146, $stack149, $stack170, ci#81, length#87;
+        boolean $stack15, $stack21, $stack32, $stack71, $stack79, $stack127, $stack189, $stack191, $stack217, $stack218, $stack219, $stack220;
+        java.io.EOFException $u0, $u1;
+        java.net.Socket $stack35, $stack39, $stack43, $stack45;
+        java.util.HashMap $stack93, $stack123, $stack138, $stack144, $stack156, $stack159, $stack165, $stack168;
+        org.h2.server.pg.PgServerThread$Prepared $stack140, $stack158, c#62, ci#86, $u8;
+        java.lang.String[] $stack214;
+        org.h2.util.ScriptReader $u11;
+        org.h2.expression.ParameterInterface $stack96;
+        java.io.OutputStream $stack222;
+        char $stack205, $stack209, $stack232, pid#72;
+        org.h2.server.pg.PgServer $stack22, $stack30, $stack31, $stack65, $stack66, $stack67, $stack82, $stack108, $stack122, $stack126, $stack135, $stack136, $stack153, $stack154, $stack162, $stack183, $stack184, $stack187, $stack212, $stack221, $stack223, $stack224, $stack225, $stack233, $stack259, $stack194;
+        org.h2.engine.ConnectionInfo $u5;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        $stack15 = this.<org.h2.server.pg.PgServerThread: boolean initDone>;
+
+        if $stack15 == false goto label001;
+
+        $stack238 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataInRaw>;
+
+        x = virtualinvoke $stack238.<java.io.DataInputStream: int read()>();
+
+        if x >= 0 goto label002;
+
+        this.<org.h2.server.pg.PgServerThread: boolean stop> = 1;
+
+        return;
+
+     label001:
+        x = 0;
+
+     label002:
+        $stack16 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataInRaw>;
+
+        $stack240 = virtualinvoke $stack16.<java.io.DataInputStream: int readInt()>();
+
+        $i0 = (int) -4;
+
+        len = $stack240 + $i0;
+
+        if len >= 0 goto label003;
+
+        $u0 = new java.io.EOFException;
+
+        specialinvoke $u0.<java.io.EOFException: void <init>()>();
+
+        throw $u0;
+
+     label003:
+        $stack17 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataInRaw>;
+
+        data = virtualinvoke $stack17.<java.io.DataInputStream: byte[] readNBytes(int)>(len);
+
+        $stack18 = lengthof data;
+
+        if $stack18 == len goto label004;
+
+        $u1 = new java.io.EOFException;
+
+        specialinvoke $u1.<java.io.EOFException: void <init>()>();
+
+        throw $u1;
+
+     label004:
+        $u3 = new java.io.DataInputStream;
+
+        $u2 = new java.io.ByteArrayInputStream;
+
+        specialinvoke $u2.<java.io.ByteArrayInputStream: void <init>(byte[],int,int)>(data, 0, len);
+
+        specialinvoke $u3.<java.io.DataInputStream: void <init>(java.io.InputStream)>($u2);
+
+        this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn> = $u3;
+
+        $stack21 = this.<org.h2.server.pg.PgServerThread: boolean skipUntilSync>;
+
+        if $stack21 == false goto label005;
+
+        if x == 83 goto label005;
+
+        if x == 81 goto label005;
+
+        if x == 88 goto label005;
+
+        return;
+
+     label005:
+        lookupswitch(x)
+        {
+            case 0: goto label006;
+            case 66: goto label047;
+            case 67: goto label058;
+            case 68: goto label064;
+            case 69: goto label076;
+            case 80: goto label038;
+            case 81: goto label087;
+            case 83: goto label086;
+            case 88: goto label116;
+            case 112: goto label031;
+            default: goto label117;
+        };
+
+     label006:
+        $stack183 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack183.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Init");
+
+        version = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        if version != 80877102 goto label009;
+
+        $stack223 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack223.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("CancelRequest");
+
+        pid = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        key = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        $stack224 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        c = virtualinvoke $stack224.<org.h2.server.pg.PgServer: org.h2.server.pg.PgServerThread getThread(int)>(pid);
+
+        if c == null goto label007;
+
+        $stack227 = c.<org.h2.server.pg.PgServerThread: int secret>;
+
+        if key != $stack227 goto label007;
+
+        virtualinvoke c.<org.h2.server.pg.PgServerThread: void cancelRequest()>();
+
+        goto label008;
+
+     label007:
+        $stack225 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack226 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(pid, key) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Invalid CancelRequest: pid=\u0001, key=\u0001");
+
+        virtualinvoke $stack225.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack226);
+
+     label008:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void close()>();
+
+        goto label118;
+
+     label009:
+        if version != 80877103 goto label010;
+
+        $stack221 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack221.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("SSLRequest");
+
+        $stack222 = this.<org.h2.server.pg.PgServerThread: java.io.OutputStream out>;
+
+        virtualinvoke $stack222.<java.io.OutputStream: void write(int)>(78);
+
+        goto label118;
+
+     label010:
+        $stack184 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack184.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("StartupMessage");
+
+        $stack187 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack186 = version >> 16;
+
+        $stack185 = version & 255;
+
+        $stack188 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,int)>(version, $stack186, $stack185) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>(" version \u0001 (\u0001.\u0001)");
+
+        virtualinvoke $stack187.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack188);
+
+     label011:
+        $stack197 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $stack189 = virtualinvoke $stack197.<java.lang.String: boolean isEmpty()>();
+
+        if $stack189 == false goto label012;
+
+        goto label030;
+
+     label012:
+        key#12 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        ci = -1;
+
+        $stack190 = virtualinvoke $stack197.<java.lang.String: int hashCode()>();
+
+        lookupswitch($stack190)
+        {
+            case -2012536775: goto label017;
+            case -47218873: goto label015;
+            case 3599307: goto label013;
+            case 1744042627: goto label016;
+            case 1789464955: goto label014;
+            default: goto label018;
+        };
+
+     label013:
+        $stack218 = virtualinvoke $stack197.<java.lang.String: boolean equals(java.lang.Object)>("user");
+
+        if $stack218 == false goto label018;
+
+        ci = 0;
+
+        goto label018;
+
+     label014:
+        $stack191 = virtualinvoke $stack197.<java.lang.String: boolean equals(java.lang.Object)>("database");
+
+        if $stack191 == false goto label018;
+
+        ci = 1;
+
+        goto label018;
+
+     label015:
+        $stack219 = virtualinvoke $stack197.<java.lang.String: boolean equals(java.lang.Object)>("client_encoding");
+
+        if $stack219 == false goto label018;
+
+        ci = 2;
+
+        goto label018;
+
+     label016:
+        $stack217 = virtualinvoke $stack197.<java.lang.String: boolean equals(java.lang.Object)>("DateStyle");
+
+        if $stack217 == false goto label018;
+
+        ci = 3;
+
+        goto label018;
+
+     label017:
+        $stack220 = virtualinvoke $stack197.<java.lang.String: boolean equals(java.lang.Object)>("TimeZone");
+
+        if $stack220 == false goto label018;
+
+        ci = 4;
+
+     label018:
+        tableswitch(ci)
+        {
+            case 0: goto label019;
+            case 1: goto label020;
+            case 2: goto label022;
+            case 3: goto label024;
+            case 4: goto label026;
+            default: goto label029;
+        };
+
+     label019:
+        this.<org.h2.server.pg.PgServerThread: java.lang.String userName> = key#12;
+
+        goto label029;
+
+     label020:
+        $stack211 = virtualinvoke key#12.<java.lang.String: int indexOf(int)>(59);
+
+        if $stack211 < 0 goto label021;
+
+        $stack214 = newarray (java.lang.String)[2];
+
+        $stack214[0] = key#12;
+
+        $stack214[1] = "database";
+
+        $stack215 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90008, $stack214);
+
+        throw $stack215;
+
+     label021:
+        $stack212 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack213 = virtualinvoke $stack212.<org.h2.server.pg.PgServer: java.lang.String checkKeyAndGetDatabaseName(java.lang.String)>(key#12);
+
+        this.<org.h2.server.pg.PgServerThread: java.lang.String databaseName> = $stack213;
+
+        goto label029;
+
+     label022:
+        length = virtualinvoke key#12.<java.lang.String: int length()>();
+
+        if length < 2 goto label023;
+
+        $stack205 = virtualinvoke key#12.<java.lang.String: char charAt(int)>(0);
+
+        $i1 = (int) $stack205;
+
+        if $i1 != 39 goto label023;
+
+        $stack208 = length - 1;
+
+        $stack209 = virtualinvoke key#12.<java.lang.String: char charAt(int)>($stack208);
+
+        $i2 = (int) $stack209;
+
+        if $i2 != 39 goto label023;
+
+        $stack210 = length - 1;
+
+        key#12 = virtualinvoke key#12.<java.lang.String: java.lang.String substring(int,int)>(1, $stack210);
+
+     label023:
+        this.<org.h2.server.pg.PgServerThread: java.lang.String clientEncoding> = key#12;
+
+        goto label029;
+
+     label024:
+        $stack199 = virtualinvoke key#12.<java.lang.String: int indexOf(int)>(44);
+
+        if $stack199 >= 0 goto label025;
+
+        key#12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(key#12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001, MDY");
+
+     label025:
+        this.<org.h2.server.pg.PgServerThread: java.lang.String dateStyle> = key#12;
+
+        goto label029;
+
+     label026:
+        $stack192 = staticinvoke <org.h2.server.pg.PgServerThread: java.lang.String pgTimeZone(java.lang.String)>(key#12);
+
+        $stack193 = staticinvoke <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider ofId(java.lang.String)>($stack192);
+
+        this.<org.h2.server.pg.PgServerThread: org.h2.util.TimeZoneProvider timeZone> = $stack193;
+
+     label027:
+        goto label029;
+
+     label028:
+        $stack258 := @caughtexception;
+
+        $stack259 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack260 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(key#12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unknown TimeZone: \u0001");
+
+        virtualinvoke $stack259.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack260);
+
+     label029:
+        $stack194 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack195 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack197, key#12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>(" param \u0001=\u0001");
+
+        virtualinvoke $stack194.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack195);
+
+        goto label011;
+
+     label030:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendAuthenticationCleartextPassword()>();
+
+        this.<org.h2.server.pg.PgServerThread: boolean initDone> = 1;
+
+        goto label118;
+
+     label031:
+        $stack22 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack22.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("PasswordMessage");
+
+        pid#33 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+     label032:
+        $u4 = new java.util.Properties;
+
+        specialinvoke $u4.<java.util.Properties: void <init>()>();
+
+        virtualinvoke $u4.<java.util.Properties: java.lang.Object put(java.lang.Object,java.lang.Object)>("MODE", "PostgreSQL");
+
+        virtualinvoke $u4.<java.util.Properties: java.lang.Object put(java.lang.Object,java.lang.Object)>("DATABASE_TO_LOWER", "TRUE");
+
+        virtualinvoke $u4.<java.util.Properties: java.lang.Object put(java.lang.Object,java.lang.Object)>("DEFAULT_NULL_ORDERING", "HIGH");
+
+        $stack27 = this.<org.h2.server.pg.PgServerThread: java.lang.String databaseName>;
+
+        c#35 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack27) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("jdbc:h2:\u0001");
+
+        $u5 = new org.h2.engine.ConnectionInfo;
+
+        $stack29 = this.<org.h2.server.pg.PgServerThread: java.lang.String userName>;
+
+        specialinvoke $u5.<org.h2.engine.ConnectionInfo: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object)>(c#35, $u4, $stack29, pid#33);
+
+        $stack30 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        length#37 = virtualinvoke $stack30.<org.h2.server.pg.PgServer: java.lang.String getBaseDir()>();
+
+        if length#37 != null goto label033;
+
+        length#37 = staticinvoke <org.h2.engine.SysProperties: java.lang.String getBaseDir()>();
+
+     label033:
+        if length#37 == null goto label034;
+
+        virtualinvoke $u5.<org.h2.engine.ConnectionInfo: void setBaseDir(java.lang.String)>(length#37);
+
+     label034:
+        $stack31 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack32 = virtualinvoke $stack31.<org.h2.server.pg.PgServer: boolean getIfExists()>();
+
+        if $stack32 == false goto label035;
+
+        virtualinvoke $u5.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("FORBID_CREATION", "TRUE");
+
+     label035:
+        $u7 = new org.h2.util.NetworkConnectionInfo;
+
+        $u6 = new java.lang.StringBuilder;
+
+        specialinvoke $u6.<java.lang.StringBuilder: void <init>(java.lang.String)>("pg://");
+
+        $stack35 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        $stack36 = virtualinvoke $stack35.<java.net.Socket: java.net.InetAddress getLocalAddress()>();
+
+        $stack37 = virtualinvoke $stack36.<java.net.InetAddress: byte[] getAddress()>();
+
+        $stack38 = staticinvoke <org.h2.util.NetUtils: java.lang.StringBuilder ipToShortForm(java.lang.StringBuilder,byte[],boolean)>($u6, $stack37, 1);
+
+        $stack41 = virtualinvoke $stack38.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(58);
+
+        $stack39 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        $stack40 = virtualinvoke $stack39.<java.net.Socket: int getLocalPort()>();
+
+        $stack42 = virtualinvoke $stack41.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack40);
+
+        $stack48 = virtualinvoke $stack42.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack43 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        $stack44 = virtualinvoke $stack43.<java.net.Socket: java.net.InetAddress getInetAddress()>();
+
+        $stack47 = virtualinvoke $stack44.<java.net.InetAddress: byte[] getAddress()>();
+
+        $stack45 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        $stack46 = virtualinvoke $stack45.<java.net.Socket: int getPort()>();
+
+        specialinvoke $u7.<org.h2.util.NetworkConnectionInfo: void <init>(java.lang.String,byte[],int,java.lang.String)>($stack48, $stack47, $stack46, null);
+
+        virtualinvoke $u5.<org.h2.engine.ConnectionInfo: void setNetworkConnectionInfo(org.h2.util.NetworkConnectionInfo)>($u7);
+
+        $stack49 = staticinvoke <org.h2.engine.Engine: org.h2.engine.SessionLocal createSession(org.h2.engine.ConnectionInfo)>($u5);
+
+        this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session> = $stack49;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void initDb()>();
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendAuthenticationOk()>();
+
+     label036:
+        goto label118;
+
+     label037:
+        $stack257 := @caughtexception;
+
+        virtualinvoke $stack257.<java.lang.Exception: void printStackTrace()>();
+
+        this.<org.h2.server.pg.PgServerThread: boolean stop> = 1;
+
+        goto label118;
+
+     label038:
+        $stack82 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack82.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Parse");
+
+        $u8 = new org.h2.server.pg.PgServerThread$Prepared;
+
+        specialinvoke $u8.<org.h2.server.pg.PgServerThread$Prepared: void <init>()>();
+
+        $stack84 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $u8.<org.h2.server.pg.PgServerThread$Prepared: java.lang.String name> = $stack84;
+
+        $stack85 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $stack86 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String getSQL(java.lang.String)>($stack85);
+
+        $u8.<org.h2.server.pg.PgServerThread$Prepared: java.lang.String sql> = $stack86;
+
+        key#40 = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        c#41 = null;
+
+        $i3 = (int) key#40;
+
+        if $i3 <= 0 goto label040;
+
+        $i4 = (int) key#40;
+
+        c#41 = newarray (int)[$i4];
+
+        ci#42 = 0;
+
+     label039:
+        $i5 = (int) key#40;
+
+        if ci#42 >= $i5 goto label040;
+
+        $stack119 = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        c#41[ci#42] = $stack119;
+
+        ci#42 = ci#42 + 1;
+
+        goto label039;
+
+     label040:
+        $stack88 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack87 = $u8.<org.h2.server.pg.PgServerThread$Prepared: java.lang.String sql>;
+
+        $stack89 = virtualinvoke $stack88.<org.h2.engine.SessionLocal: org.h2.command.Command prepareLocal(java.lang.String)>($stack87);
+
+        $u8.<org.h2.server.pg.PgServerThread$Prepared: org.h2.command.Command prep> = $stack89;
+
+        $stack90 = $u8.<org.h2.server.pg.PgServerThread$Prepared: org.h2.command.Command prep>;
+
+        $stack113 = virtualinvoke $stack90.<org.h2.command.Command: java.util.ArrayList getParameters()>();
+
+        $stack115 = virtualinvoke $stack113.<java.util.ArrayList: int size()>();
+
+        $stack91 = newarray (int)[$stack115];
+
+        $u8.<org.h2.server.pg.PgServerThread$Prepared: int[] paramType> = $stack91;
+
+        e = 0;
+
+     label041:
+        if e >= $stack115 goto label044;
+
+        $i6 = (int) key#40;
+
+        if e >= $i6 goto label042;
+
+        $stack101 = c#41[e];
+
+        if $stack101 == false goto label042;
+
+        type = c#41[e];
+
+        $stack108 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack108.<org.h2.server.pg.PgServer: void checkType(int)>(type);
+
+        goto label043;
+
+     label042:
+        $stack95 = virtualinvoke $stack113.<java.util.ArrayList: java.lang.Object get(int)>(e);
+
+        $stack96 = (org.h2.expression.ParameterInterface) $stack95;
+
+        $stack97 = interfaceinvoke $stack96.<org.h2.expression.ParameterInterface: org.h2.value.TypeInfo getType()>();
+
+        type = staticinvoke <org.h2.server.pg.PgServer: int convertType(org.h2.value.TypeInfo)>($stack97);
+
+     label043:
+        $stack98 = $u8.<org.h2.server.pg.PgServerThread$Prepared: int[] paramType>;
+
+        $stack98[e] = type;
+
+        e = e + 1;
+
+        goto label041;
+
+     label044:
+        $stack93 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap prepared>;
+
+        $stack92 = $u8.<org.h2.server.pg.PgServerThread$Prepared: java.lang.String name>;
+
+        virtualinvoke $stack93.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack92, $u8);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendParseComplete()>();
+
+     label045:
+        goto label118;
+
+     label046:
+        $stack256 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.Exception)>($stack256);
+
+        goto label118;
+
+     label047:
+        $stack162 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack162.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Bind");
+
+        $u9 = new org.h2.server.pg.PgServerThread$Portal;
+
+        specialinvoke $u9.<org.h2.server.pg.PgServerThread$Portal: void <init>()>();
+
+        $stack164 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $u9.<org.h2.server.pg.PgServerThread$Portal: java.lang.String name> = $stack164;
+
+        key#12 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $stack165 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap prepared>;
+
+        $stack166 = virtualinvoke $stack165.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(key#12);
+
+        c#62 = (org.h2.server.pg.PgServerThread$Prepared) $stack166;
+
+        if c#62 != null goto label048;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.String)>("Prepared not found");
+
+        goto label118;
+
+     label048:
+        $u9.<org.h2.server.pg.PgServerThread$Portal: org.h2.server.pg.PgServerThread$Prepared prep> = c#62;
+
+        $stack168 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap portals>;
+
+        $stack167 = $u9.<org.h2.server.pg.PgServerThread$Portal: java.lang.String name>;
+
+        virtualinvoke $stack168.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack167, $u9);
+
+        ci#63 = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        $i7 = (int) ci#63;
+
+        length#64 = newarray (int)[$i7];
+
+        e = 0;
+
+     label049:
+        $i8 = (int) ci#63;
+
+        if e >= $i8 goto label050;
+
+        $stack180 = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        $i9 = (int) $stack180;
+
+        length#64[e] = $i9;
+
+        e = e + 1;
+
+        goto label049;
+
+     label050:
+        e#66 = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+     label051:
+        $stack170 = c#62.<org.h2.server.pg.PgServerThread$Prepared: org.h2.command.Command prep>;
+
+        type#67 = virtualinvoke $stack170.<org.h2.command.Command: java.util.ArrayList getParameters()>();
+
+        i = 0;
+
+     label052:
+        $i10 = (int) e#66;
+
+        if i >= $i10 goto label053;
+
+        $stack176 = c#62.<org.h2.server.pg.PgServerThread$Prepared: int[] paramType>;
+
+        $stack177 = $stack176[i];
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setParameter(java.util.ArrayList,int,int,int[])>(type#67, $stack177, i, length#64);
+
+        i = i + 1;
+
+        goto label052;
+
+     label053:
+        goto label055;
+
+     label054:
+        $stack255 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.Exception)>($stack255);
+
+        goto label118;
+
+     label055:
+        type#70 = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        $i11 = (int) type#70;
+
+        $stack171 = newarray (int)[$i11];
+
+        $u9.<org.h2.server.pg.PgServerThread$Portal: int[] resultColumnFormat> = $stack171;
+
+        i = 0;
+
+     label056:
+        $i12 = (int) type#70;
+
+        if i >= $i12 goto label057;
+
+        $stack172 = $u9.<org.h2.server.pg.PgServerThread$Portal: int[] resultColumnFormat>;
+
+        $stack173 = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        $i13 = (int) $stack173;
+
+        $stack172[i] = $i13;
+
+        i = i + 1;
+
+        goto label056;
+
+     label057:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendBindComplete()>();
+
+        goto label118;
+
+     label058:
+        $stack152 = virtualinvoke this.<org.h2.server.pg.PgServerThread: byte readByte()>();
+
+        pid#72 = (char) $stack152;
+
+        key#12 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $stack153 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack153.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Close");
+
+        $i14 = (int) pid#72;
+
+        if $i14 != 83 goto label060;
+
+        $stack159 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap prepared>;
+
+        $stack160 = virtualinvoke $stack159.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>(key#12);
+
+        c#62 = (org.h2.server.pg.PgServerThread$Prepared) $stack160;
+
+        if c#62 == null goto label059;
+
+        virtualinvoke c#62.<org.h2.server.pg.PgServerThread$Prepared: void close()>();
+
+     label059:
+        goto label063;
+
+     label060:
+        $i15 = (int) pid#72;
+
+        if $i15 != 80 goto label062;
+
+        $stack156 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap portals>;
+
+        $stack157 = virtualinvoke $stack156.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>(key#12);
+
+        c#75 = (org.h2.server.pg.PgServerThread$Portal) $stack157;
+
+        if c#75 == null goto label061;
+
+        $stack158 = c#75.<org.h2.server.pg.PgServerThread$Portal: org.h2.server.pg.PgServerThread$Prepared prep>;
+
+        virtualinvoke $stack158.<org.h2.server.pg.PgServerThread$Prepared: void closeResult()>();
+
+     label061:
+        goto label063;
+
+     label062:
+        $stack154 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack155 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (char)>(pid#72) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("expected S or P, got \u0001");
+
+        virtualinvoke $stack154.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack155);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.String)>("expected S or P");
+
+        goto label118;
+
+     label063:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendCloseComplete()>();
+
+        goto label118;
+
+     label064:
+        $stack134 = virtualinvoke this.<org.h2.server.pg.PgServerThread: byte readByte()>();
+
+        pid#72 = (char) $stack134;
+
+        key#12 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $stack135 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack135.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Describe");
+
+        $i16 = (int) pid#72;
+
+        if $i16 != 83 goto label069;
+
+        $stack144 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap prepared>;
+
+        $stack145 = virtualinvoke $stack144.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(key#12);
+
+        c#62 = (org.h2.server.pg.PgServerThread$Prepared) $stack145;
+
+        if c#62 != null goto label065;
+
+        $stack151 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(key#12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Prepared not found: \u0001");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.String)>($stack151);
+
+        goto label068;
+
+     label065:
+        $stack146 = c#62.<org.h2.server.pg.PgServerThread$Prepared: org.h2.command.Command prep>;
+
+        $stack148 = virtualinvoke $stack146.<org.h2.command.Command: java.util.ArrayList getParameters()>();
+
+        $stack147 = c#62.<org.h2.server.pg.PgServerThread$Prepared: int[] paramType>;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendParameterDescription(java.util.ArrayList,int[])>($stack148, $stack147);
+
+        $stack149 = c#62.<org.h2.server.pg.PgServerThread$Prepared: org.h2.command.Command prep>;
+
+        $stack150 = virtualinvoke $stack149.<org.h2.command.Command: org.h2.result.ResultInterface getMetaData()>();
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>($stack150, null);
+
+     label066:
+        goto label068;
+
+     label067:
+        $stack254 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.Exception)>($stack254);
+
+     label068:
+        goto label118;
+
+     label069:
+        $i17 = (int) pid#72;
+
+        if $i17 != 80 goto label075;
+
+        $stack138 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap portals>;
+
+        $stack139 = virtualinvoke $stack138.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(key#12);
+
+        c#75 = (org.h2.server.pg.PgServerThread$Portal) $stack139;
+
+        if c#75 != null goto label070;
+
+        $stack143 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(key#12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Portal not found: \u0001");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.String)>($stack143);
+
+        goto label074;
+
+     label070:
+        $stack140 = c#75.<org.h2.server.pg.PgServerThread$Portal: org.h2.server.pg.PgServerThread$Prepared prep>;
+
+        ci#81 = $stack140.<org.h2.server.pg.PgServerThread$Prepared: org.h2.command.Command prep>;
+
+     label071:
+        $stack142 = virtualinvoke ci#81.<org.h2.command.Command: org.h2.result.ResultInterface getMetaData()>();
+
+        $stack141 = c#75.<org.h2.server.pg.PgServerThread$Portal: int[] resultColumnFormat>;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>($stack142, $stack141);
+
+     label072:
+        goto label074;
+
+     label073:
+        $stack253 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.Exception)>($stack253);
+
+     label074:
+        goto label118;
+
+     label075:
+        $stack136 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack137 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (char)>(pid#72) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("expected S or P, got \u0001");
+
+        virtualinvoke $stack136.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack137);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.String)>("expected S or P");
+
+        goto label118;
+
+     label076:
+        pid#33 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $stack122 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack122.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Execute");
+
+        $stack123 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap portals>;
+
+        $stack124 = virtualinvoke $stack123.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(pid#33);
+
+        key#84 = (org.h2.server.pg.PgServerThread$Portal) $stack124;
+
+        if key#84 != null goto label077;
+
+        $stack133 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(pid#33) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Portal not found: \u0001");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorResponse(java.lang.String)>($stack133);
+
+        goto label118;
+
+     label077:
+        c#85 = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        ci#86 = key#84.<org.h2.server.pg.PgServerThread$Portal: org.h2.server.pg.PgServerThread$Prepared prep>;
+
+        length#87 = ci#86.<org.h2.server.pg.PgServerThread$Prepared: org.h2.command.Command prep>;
+
+        $stack126 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack125 = ci#86.<org.h2.server.pg.PgServerThread$Prepared: java.lang.String sql>;
+
+        virtualinvoke $stack126.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack125);
+
+     label078:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(length#87);
+
+        $stack127 = virtualinvoke length#87.<org.h2.command.Command: boolean isQuery()>();
+
+        if $stack127 == false goto label079;
+
+        $stack130 = key#84.<org.h2.server.pg.PgServerThread$Portal: int[] resultColumnFormat>;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void executeQuery(org.h2.server.pg.PgServerThread$Prepared,org.h2.command.Command,int[],int)>(ci#86, length#87, $stack130, c#85);
+
+        goto label080;
+
+     label079:
+        $stack128 = virtualinvoke length#87.<org.h2.command.Command: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+        $stack129 = virtualinvoke $stack128.<org.h2.result.ResultWithGeneratedKeys: long getUpdateCount()>();
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendCommandComplete(org.h2.command.Command,long)>(length#87, $stack129);
+
+     label080:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(null);
+
+        goto label085;
+
+     label081:
+        $stack252 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorOrCancelResponse(java.lang.Exception)>($stack252);
+
+     label082:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(null);
+
+        goto label085;
+
+     label083:
+        $stack251 := @caughtexception;
+
+     label084:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(null);
+
+        throw $stack251;
+
+     label085:
+        goto label118;
+
+     label086:
+        $stack66 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack66.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Sync");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendReadyForQuery()>();
+
+        goto label118;
+
+     label087:
+        $stack67 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack67.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Query");
+
+        pid#33 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String readString()>();
+
+        $u11 = new org.h2.util.ScriptReader;
+
+        $u10 = new java.io.StringReader;
+
+        specialinvoke $u10.<java.io.StringReader: void <init>(java.lang.String)>(pid#33);
+
+        specialinvoke $u11.<org.h2.util.ScriptReader: void <init>(java.io.Reader)>($u10);
+
+     label088:
+        $stack75 = virtualinvoke $u11.<org.h2.util.ScriptReader: java.lang.String readStatement()>();
+
+        if $stack75 != null goto label089;
+
+        goto label115;
+
+     label089:
+        c#35 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.lang.String getSQL(java.lang.String)>($stack75);
+
+     label090:
+        $stack70 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        ci#81 = virtualinvoke $stack70.<org.h2.engine.SessionLocal: org.h2.command.Command prepareLocal(java.lang.String)>(c#35);
+
+     label091:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(ci#81);
+
+        $stack71 = virtualinvoke ci#81.<org.h2.command.Command: boolean isQuery()>();
+
+        if $stack71 == false goto label102;
+
+        $i18 = (int) -1;
+
+        length#94 = virtualinvoke ci#81.<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(0L, $i18, 0);
+
+     label092:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendRowDescription(org.h2.result.ResultInterface,int[])>(length#94, null);
+
+     label093:
+        $stack79 = interfaceinvoke length#94.<org.h2.result.ResultInterface: boolean next()>();
+
+        if $stack79 == false goto label094;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendDataRow(org.h2.result.ResultInterface,int[])>(length#94, null);
+
+        goto label093;
+
+     label094:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendCommandComplete(org.h2.command.Command,long)>(ci#81, 0L);
+
+     label095:
+        if length#94 == null goto label101;
+
+        interfaceinvoke length#94.<org.h2.result.ResultInterface: void close()>();
+
+        goto label101;
+
+     label096:
+        $stack249 := @caughtexception;
+
+        if length#94 == null goto label100;
+
+     label097:
+        interfaceinvoke length#94.<org.h2.result.ResultInterface: void close()>();
+
+     label098:
+        goto label100;
+
+     label099:
+        $stack248 := @caughtexception;
+
+        virtualinvoke $stack249.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack248);
+
+     label100:
+        throw $stack249;
+
+     label101:
+        goto label103;
+
+     label102:
+        $stack72 = virtualinvoke ci#81.<org.h2.command.Command: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+        $stack73 = virtualinvoke $stack72.<org.h2.result.ResultWithGeneratedKeys: long getUpdateCount()>();
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendCommandComplete(org.h2.command.Command,long)>(ci#81, $stack73);
+
+     label103:
+        if ci#81 == null goto label109;
+
+        virtualinvoke ci#81.<org.h2.command.Command: void close()>();
+
+        goto label109;
+
+     label104:
+        $stack246 := @caughtexception;
+
+        if ci#81 == null goto label108;
+
+     label105:
+        virtualinvoke ci#81.<org.h2.command.Command: void close()>();
+
+     label106:
+        goto label108;
+
+     label107:
+        $stack245 := @caughtexception;
+
+        virtualinvoke $stack246.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack245);
+
+     label108:
+        throw $stack246;
+
+     label109:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(null);
+
+        goto label114;
+
+     label110:
+        $stack243 := @caughtexception;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendErrorOrCancelResponse(java.lang.Exception)>($stack243);
+
+     label111:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(null);
+
+        goto label115;
+
+     label112:
+        $stack242 := @caughtexception;
+
+     label113:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void setActiveRequest(org.h2.command.Command)>(null);
+
+        throw $stack242;
+
+     label114:
+        goto label088;
+
+     label115:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void sendReadyForQuery()>();
+
+        goto label118;
+
+     label116:
+        $stack65 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack65.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Terminate");
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void close()>();
+
+        goto label118;
+
+     label117:
+        $stack233 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack232 = (char) x;
+
+        $stack234 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,char)>(x, $stack232) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unsupported: \u0001 (\u0001)");
+
+        virtualinvoke $stack233.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack234);
+
+     label118:
+        return;
+
+        catch java.lang.Exception from label026 to label027 with label028;
+        catch java.lang.Exception from label032 to label036 with label037;
+        catch java.lang.Exception from label040 to label045 with label046;
+        catch java.lang.Exception from label051 to label053 with label054;
+        catch java.lang.Exception from label065 to label066 with label067;
+        catch java.lang.Exception from label071 to label072 with label073;
+        catch java.lang.Exception from label078 to label080 with label081;
+        catch java.lang.Throwable from label078 to label080 with label083;
+        catch java.lang.Throwable from label081 to label082 with label083;
+        catch java.lang.Throwable from label083 to label084 with label083;
+        catch java.lang.Throwable from label092 to label095 with label096;
+        catch java.lang.Throwable from label097 to label098 with label099;
+        catch java.lang.Throwable from label091 to label103 with label104;
+        catch java.lang.Throwable from label105 to label106 with label107;
+        catch java.lang.Exception from label090 to label109 with label110;
+        catch java.lang.Throwable from label090 to label109 with label112;
+        catch java.lang.Throwable from label110 to label111 with label112;
+        catch java.lang.Throwable from label112 to label113 with label112;
+    }

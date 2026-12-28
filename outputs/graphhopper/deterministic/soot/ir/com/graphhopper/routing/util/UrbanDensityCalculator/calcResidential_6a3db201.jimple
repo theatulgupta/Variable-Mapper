@@ -1,0 +1,68 @@
+    private static void calcResidential(com.graphhopper.storage.Graph, com.graphhopper.routing.ev.EnumEncodedValue, com.graphhopper.routing.ev.EnumEncodedValue, com.graphhopper.routing.ev.BooleanEncodedValue, double, double, int)
+    {
+        com.graphhopper.routing.ev.UrbanDensity $stack16;
+        int $stack12, threads, $stack14, edge;
+        java.util.function.BiConsumer $stack13;
+        com.graphhopper.storage.Graph graph;
+        com.graphhopper.routing.ev.EnumEncodedValue roadClassEnc, urbanDensityEnc;
+        double radius, sensitivity;
+        boolean $stack15;
+        com.graphhopper.util.EdgeIteratorState $stack17;
+        boolean[] isResidential;
+        com.graphhopper.routing.ev.BooleanEncodedValue roadClassLinkEnc;
+        java.util.function.ToDoubleFunction calcRoadFactor;
+
+        graph := @parameter0: com.graphhopper.storage.Graph;
+
+        urbanDensityEnc := @parameter1: com.graphhopper.routing.ev.EnumEncodedValue;
+
+        roadClassEnc := @parameter2: com.graphhopper.routing.ev.EnumEncodedValue;
+
+        roadClassLinkEnc := @parameter3: com.graphhopper.routing.ev.BooleanEncodedValue;
+
+        radius := @parameter4: double;
+
+        sensitivity := @parameter5: double;
+
+        threads := @parameter6: int;
+
+        calcRoadFactor = staticinvoke <com.graphhopper.routing.util.UrbanDensityCalculator$lambda_calcResidential_0__162: java.util.function.ToDoubleFunction bootstrap$(com.graphhopper.routing.ev.EnumEncodedValue,com.graphhopper.routing.ev.BooleanEncodedValue)>(roadClassEnc, roadClassLinkEnc);
+
+        $stack12 = interfaceinvoke graph.<com.graphhopper.storage.Graph: int getEdges()>();
+
+        isResidential = newarray (boolean)[$stack12];
+
+        $stack13 = staticinvoke <com.graphhopper.routing.util.UrbanDensityCalculator$lambda_calcResidential_1__163: java.util.function.BiConsumer bootstrap$(double,java.util.function.ToDoubleFunction,boolean[],double)>(radius, calcRoadFactor, isResidential, sensitivity);
+
+        staticinvoke <com.graphhopper.routing.util.RoadDensityCalculator: void calcRoadDensities(com.graphhopper.storage.Graph,java.util.function.BiConsumer,int)>(graph, $stack13, threads);
+
+        edge = 0;
+
+     label1:
+        $stack14 = lengthof isResidential;
+
+        if edge >= $stack14 goto label4;
+
+        $stack17 = interfaceinvoke graph.<com.graphhopper.storage.Graph: com.graphhopper.util.EdgeIteratorState getEdgeIteratorState(int,int)>(edge, -2147483648);
+
+        $stack15 = isResidential[edge];
+
+        if $stack15 == false goto label2;
+
+        $stack16 = <com.graphhopper.routing.ev.UrbanDensity: com.graphhopper.routing.ev.UrbanDensity RESIDENTIAL>;
+
+        goto label3;
+
+     label2:
+        $stack16 = <com.graphhopper.routing.ev.UrbanDensity: com.graphhopper.routing.ev.UrbanDensity RURAL>;
+
+     label3:
+        interfaceinvoke $stack17.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.EnumEncodedValue,java.lang.Enum)>(urbanDensityEnc, $stack16);
+
+        edge = edge + 1;
+
+        goto label1;
+
+     label4:
+        return;
+    }

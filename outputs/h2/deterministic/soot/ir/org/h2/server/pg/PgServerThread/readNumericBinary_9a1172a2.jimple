@@ -1,0 +1,181 @@
+    private org.h2.value.Value readNumericBinary(int) throws java.io.IOException
+    {
+        org.h2.message.DbException $stack25, $stack38, $stack43, $stack46, $stack48;
+        java.lang.Integer $stack45, $stack47;
+        java.math.BigDecimal $stack16, $u0, $u1;
+        java.lang.Short $stack24, $stack37, $stack42;
+        org.h2.value.ValueDecfloat $stack44;
+        java.math.BigInteger $stack26, $stack28, $stack29, $stack35, n;
+        org.h2.value.ValueNumeric $stack17, $stack36;
+        long $stack27;
+        short len, weight, sign, scale, $stack11, c;
+        int paramLen, $stack9, $stack10, $stack13, $stack14, $stack15, i, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8, $i9, $i10, $i11, $i12;
+        org.h2.server.pg.PgServerThread this;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        paramLen := @parameter0: int;
+
+        if paramLen >= 8 goto label01;
+
+        $stack47 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(paramLen);
+
+        $stack48 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("numeric binary length", $stack47);
+
+        throw $stack48;
+
+     label01:
+        len = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        weight = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        sign = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        scale = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        $i0 = (int) len;
+
+        $stack9 = $i0 * 2;
+
+        $stack10 = $stack9 + 8;
+
+        if $stack10 == paramLen goto label02;
+
+        $stack45 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(paramLen);
+
+        $stack46 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("numeric binary length", $stack45);
+
+        throw $stack46;
+
+     label02:
+        $i1 = (int) sign;
+
+        $i2 = (int) -16384;
+
+        if $i1 != $i2 goto label03;
+
+        $stack44 = <org.h2.value.ValueDecfloat: org.h2.value.ValueDecfloat NAN>;
+
+        return $stack44;
+
+     label03:
+        if sign == false goto label04;
+
+        $i3 = (int) sign;
+
+        if $i3 == 16384 goto label04;
+
+        $stack42 = staticinvoke <java.lang.Short: java.lang.Short valueOf(short)>(sign);
+
+        $stack43 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("numeric sign", $stack42);
+
+        throw $stack43;
+
+     label04:
+        $stack11 = scale & 16383;
+
+        $i4 = (int) $stack11;
+
+        $i5 = (int) scale;
+
+        if $i4 == $i5 goto label05;
+
+        $stack37 = staticinvoke <java.lang.Short: java.lang.Short valueOf(short)>(scale);
+
+        $stack38 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("numeric scale", $stack37);
+
+        throw $stack38;
+
+     label05:
+        if len != 0 goto label08;
+
+        if scale != 0 goto label06;
+
+        $stack36 = <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric ZERO>;
+
+        goto label07;
+
+     label06:
+        $u0 = new java.math.BigDecimal;
+
+        $stack35 = <java.math.BigInteger: java.math.BigInteger ZERO>;
+
+        $i6 = (int) scale;
+
+        specialinvoke $u0.<java.math.BigDecimal: void <init>(java.math.BigInteger,int)>($stack35, $i6);
+
+        $stack36 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($u0);
+
+     label07:
+        return $stack36;
+
+     label08:
+        n = <java.math.BigInteger: java.math.BigInteger ZERO>;
+
+        i = 0;
+
+     label09:
+        $i7 = (int) len;
+
+        if i >= $i7 goto label12;
+
+        c = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        $i8 = (int) c;
+
+        if $i8 < 0 goto label10;
+
+        $i9 = (int) c;
+
+        if $i9 <= 9999 goto label11;
+
+     label10:
+        $stack24 = staticinvoke <java.lang.Short: java.lang.Short valueOf(short)>(c);
+
+        $stack25 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("numeric chunk", $stack24);
+
+        throw $stack25;
+
+     label11:
+        $stack26 = <org.h2.server.pg.PgServerThread: java.math.BigInteger NUMERIC_CHUNK_MULTIPLIER>;
+
+        $stack29 = virtualinvoke n.<java.math.BigInteger: java.math.BigInteger multiply(java.math.BigInteger)>($stack26);
+
+        $stack27 = (long) c;
+
+        $stack28 = staticinvoke <java.math.BigInteger: java.math.BigInteger valueOf(long)>($stack27);
+
+        n = virtualinvoke $stack29.<java.math.BigInteger: java.math.BigInteger add(java.math.BigInteger)>($stack28);
+
+        i = i + 1;
+
+        goto label09;
+
+     label12:
+        if sign == false goto label13;
+
+        n = virtualinvoke n.<java.math.BigInteger: java.math.BigInteger negate()>();
+
+     label13:
+        $u1 = new java.math.BigDecimal;
+
+        $i10 = (int) len;
+
+        $i11 = (int) weight;
+
+        $stack13 = $i10 - $i11;
+
+        $stack14 = $stack13 - 1;
+
+        $stack15 = $stack14 * 4;
+
+        specialinvoke $u1.<java.math.BigDecimal: void <init>(java.math.BigInteger,int)>(n, $stack15);
+
+        $i12 = (int) scale;
+
+        $stack16 = virtualinvoke $u1.<java.math.BigDecimal: java.math.BigDecimal setScale(int)>($i12);
+
+        $stack17 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>($stack16);
+
+        return $stack17;
+    }

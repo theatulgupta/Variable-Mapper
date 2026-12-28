@@ -1,0 +1,116 @@
+    protected void readPayLoad(java.nio.ByteBuffer)
+    {
+        long s, position, $stack31, i_1#2;
+        java.lang.AssertionError $u0;
+        java.nio.ByteBuffer buff;
+        long[] p;
+        byte $stack21, $stack22, $stack30, $stack15;
+        int keyCount, $stack11, $stack13, $stack20, i_1, i_2, $i0;
+        org.h2.mvstore.Page$NonLeaf this;
+        org.h2.mvstore.Page$PageReference $stack16, $u1;
+        boolean $stack14;
+        org.h2.mvstore.Page$PageReference[] $stack12, $stack17;
+
+        this := @this: org.h2.mvstore.Page$NonLeaf;
+
+        buff := @parameter0: java.nio.ByteBuffer;
+
+        keyCount = virtualinvoke this.<org.h2.mvstore.Page$NonLeaf: int getKeyCount()>();
+
+        $stack11 = keyCount + 1;
+
+        $stack12 = staticinvoke <org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.Page$PageReference[] createRefStorage(int)>($stack11);
+
+        this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.Page$PageReference[] children> = $stack12;
+
+        $stack13 = keyCount + 1;
+
+        p = newarray (long)[$stack13];
+
+        i_1 = 0;
+
+     label1:
+        if i_1 > keyCount goto label2;
+
+        $stack31 = virtualinvoke buff.<java.nio.ByteBuffer: long getLong()>();
+
+        p[i_1] = $stack31;
+
+        i_1 = i_1 + 1;
+
+        goto label1;
+
+     label2:
+        i_1#2 = 0L;
+
+        i_2 = 0;
+
+     label3:
+        if i_2 > keyCount goto label9;
+
+        s = staticinvoke <org.h2.mvstore.DataUtils: long readVarLong(java.nio.ByteBuffer)>(buff);
+
+        position = p[i_2];
+
+        $stack14 = <org.h2.mvstore.Page$NonLeaf: boolean $assertionsDisabled>;
+
+        if $stack14 != 0 goto label6;
+
+        $stack21 = position cmp 0L;
+
+        if $stack21 != 0 goto label4;
+
+        $stack30 = s cmp 0L;
+
+        if $stack30 != 0 goto label5;
+
+        goto label6;
+
+     label4:
+        $stack22 = s cmp 0L;
+
+        $i0 = (int) $stack22;
+
+        if $i0 >= 0 goto label6;
+
+     label5:
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label6:
+        i_1#2 = i_1#2 + s;
+
+        $stack17 = this.<org.h2.mvstore.Page$NonLeaf: org.h2.mvstore.Page$PageReference[] children>;
+
+        $stack20 = i_2;
+
+        $stack15 = position cmp 0L;
+
+        if $stack15 != 0 goto label7;
+
+        $stack16 = staticinvoke <org.h2.mvstore.Page$PageReference: org.h2.mvstore.Page$PageReference empty()>();
+
+        goto label8;
+
+     label7:
+        $u1 = new org.h2.mvstore.Page$PageReference;
+
+        $stack16 = $u1;
+
+        specialinvoke $u1.<org.h2.mvstore.Page$PageReference: void <init>(long,long)>(position, s);
+
+     label8:
+        $stack17[$stack20] = $stack16;
+
+        i_2 = i_2 + 1;
+
+        goto label3;
+
+     label9:
+        this.<org.h2.mvstore.Page$NonLeaf: long totalCount> = i_1#2;
+
+        return;
+    }

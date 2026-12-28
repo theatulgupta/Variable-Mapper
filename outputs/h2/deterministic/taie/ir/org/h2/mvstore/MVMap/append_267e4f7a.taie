@@ -1,0 +1,34 @@
+%ci0 = 0
+%ci1 = 1
+%v6 = this.<org.h2.mvstore.MVMap: boolean singleWriter>
+if (%v6 == %ci0) goto 32
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[4@L1366] invokevirtual this.beforeWrite()
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[5@L1367] %v9 = invokevirtual this.getRoot()
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[6@L1367] rootReference = invokevirtual this.lockRoot(%v9, %ci1)
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[7@L1368] appendCounter = invokevirtual rootReference.getAppendCounter()
+%v11 = this.<org.h2.mvstore.MVMap: int keysPerPage>
+if (appendCounter < %v11) goto 19
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[10@L1371] rootReference#1 = invokevirtual this.flushAppendBuffer(rootReference, %ci0)
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[11@L1372] appendCounter = invokevirtual rootReference#1.getAppendCounter()
+%v13 = <org.h2.mvstore.MVMap: boolean $assertionsDisabled>
+if (%v13 != %ci0) goto 19
+%v14 = this.<org.h2.mvstore.MVMap: int keysPerPage>
+if (appendCounter < %v14) goto 19
+%v15 = new java.lang.AssertionError
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[17@L1373] invokespecial %v15.<init>()
+throw %v15
+%v16 = this.<org.h2.mvstore.MVMap: java.lang.Object[] keysBuffer>
+%v16[appendCounter] = key
+%v17 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+if (%v17 == $null) goto 25
+%v19 = this.<org.h2.mvstore.MVMap: java.lang.Object[] valuesBuffer>
+%v19[appendCounter] = value
+appendCounter = appendCounter + %ci1
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[26@L1381] invokevirtual this.unlockRoot(appendCounter)
+goto 31
+catch %v20
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[29@L1381] invokevirtual this.unlockRoot(appendCounter)
+throw %v20
+goto 33
+<org.h2.mvstore.MVMap: void append(java.lang.Object,java.lang.Object)>[32@L1384] invokevirtual this.put(key, value)
+return

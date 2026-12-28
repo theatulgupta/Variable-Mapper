@@ -1,0 +1,99 @@
+    private static int getDimensionSystem1(org.locationtech.jts.geom.Geometry)
+    {
+        org.locationtech.jts.geom.CoordinateSequence $stack15, $stack18, $stack20;
+        org.locationtech.jts.geom.LinearRing $stack14;
+        int l, d, i, $i0;
+        boolean $stack5, $stack6, $stack7, $stack8;
+        org.locationtech.jts.geom.Point $stack19;
+        java.lang.IllegalArgumentException $u0;
+        org.locationtech.jts.geom.GeometryCollection gc;
+        org.locationtech.jts.geom.LineString $stack17;
+        org.locationtech.jts.geom.Polygon $stack13;
+        org.locationtech.jts.geom.Geometry geometry, $stack10;
+
+        geometry := @parameter0: org.locationtech.jts.geom.Geometry;
+
+        $stack5 = geometry instanceof org.locationtech.jts.geom.Point;
+
+        if $stack5 == false goto label1;
+
+        $stack19 = (org.locationtech.jts.geom.Point) geometry;
+
+        $stack20 = virtualinvoke $stack19.<org.locationtech.jts.geom.Point: org.locationtech.jts.geom.CoordinateSequence getCoordinateSequence()>();
+
+        d = staticinvoke <org.h2.util.geometry.JTSUtils: int getDimensionSystemFromSequence(org.locationtech.jts.geom.CoordinateSequence)>($stack20);
+
+        goto label8;
+
+     label1:
+        $stack6 = geometry instanceof org.locationtech.jts.geom.LineString;
+
+        if $stack6 == false goto label2;
+
+        $stack17 = (org.locationtech.jts.geom.LineString) geometry;
+
+        $stack18 = virtualinvoke $stack17.<org.locationtech.jts.geom.LineString: org.locationtech.jts.geom.CoordinateSequence getCoordinateSequence()>();
+
+        d = staticinvoke <org.h2.util.geometry.JTSUtils: int getDimensionSystemFromSequence(org.locationtech.jts.geom.CoordinateSequence)>($stack18);
+
+        goto label8;
+
+     label2:
+        $stack7 = geometry instanceof org.locationtech.jts.geom.Polygon;
+
+        if $stack7 == false goto label3;
+
+        $stack13 = (org.locationtech.jts.geom.Polygon) geometry;
+
+        $stack14 = virtualinvoke $stack13.<org.locationtech.jts.geom.Polygon: org.locationtech.jts.geom.LinearRing getExteriorRing()>();
+
+        $stack15 = virtualinvoke $stack14.<org.locationtech.jts.geom.LinearRing: org.locationtech.jts.geom.CoordinateSequence getCoordinateSequence()>();
+
+        d = staticinvoke <org.h2.util.geometry.JTSUtils: int getDimensionSystemFromSequence(org.locationtech.jts.geom.CoordinateSequence)>($stack15);
+
+        goto label8;
+
+     label3:
+        $stack8 = geometry instanceof org.locationtech.jts.geom.GeometryCollection;
+
+        if $stack8 == false goto label7;
+
+        $i0 = (int) -1;
+
+        d = $i0;
+
+        gc = (org.locationtech.jts.geom.GeometryCollection) geometry;
+
+        i = 0;
+
+        l = virtualinvoke gc.<org.locationtech.jts.geom.GeometryCollection: int getNumGeometries()>();
+
+     label4:
+        if i >= l goto label6;
+
+        $stack10 = virtualinvoke gc.<org.locationtech.jts.geom.GeometryCollection: org.locationtech.jts.geom.Geometry getGeometryN(int)>(i);
+
+        d = staticinvoke <org.h2.util.geometry.JTSUtils: int getDimensionSystem1(org.locationtech.jts.geom.Geometry)>($stack10);
+
+        if d < 0 goto label5;
+
+        goto label6;
+
+     label5:
+        i = i + 1;
+
+        goto label4;
+
+     label6:
+        goto label8;
+
+     label7:
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>()>();
+
+        throw $u0;
+
+     label8:
+        return d;
+    }

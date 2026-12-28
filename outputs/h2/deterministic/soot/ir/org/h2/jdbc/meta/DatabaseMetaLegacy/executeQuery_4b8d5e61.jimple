@@ -1,0 +1,80 @@
+    private transient org.h2.result.ResultInterface executeQuery(java.lang.String, org.h2.value.Value[])
+    {
+        java.lang.Throwable $stack25;
+        java.util.ArrayList parameters;
+        org.h2.engine.Session $stack8, $stack9, $stack10, $stack26;
+        int l, i;
+        java.lang.String sql;
+        org.h2.expression.ParameterInterface $stack22;
+        org.h2.value.Value $stack21;
+        org.h2.command.CommandInterface command;
+        org.h2.value.Value[] args;
+        org.h2.result.ResultInterface $stack15;
+        org.h2.jdbc.meta.DatabaseMetaLegacy this;
+        java.lang.Object $stack20;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLegacy;
+
+        sql := @parameter0: java.lang.String;
+
+        args := @parameter1: org.h2.value.Value[];
+
+        virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLegacy: void checkClosed()>();
+
+        $stack8 = this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.engine.Session session>;
+
+        virtualinvoke $stack8.<org.h2.engine.Session: void lock()>();
+
+     label1:
+        $stack9 = this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.engine.Session session>;
+
+        command = virtualinvoke $stack9.<org.h2.engine.Session: org.h2.command.CommandInterface prepareCommand(java.lang.String)>(sql);
+
+        l = lengthof args;
+
+        if l <= 0 goto label3;
+
+        parameters = interfaceinvoke command.<org.h2.command.CommandInterface: java.util.ArrayList getParameters()>();
+
+        i = 0;
+
+     label2:
+        if i >= l goto label3;
+
+        $stack20 = virtualinvoke parameters.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        $stack22 = (org.h2.expression.ParameterInterface) $stack20;
+
+        $stack21 = args[i];
+
+        interfaceinvoke $stack22.<org.h2.expression.ParameterInterface: void setValue(org.h2.value.Value,boolean)>($stack21, 1);
+
+        i = i + 1;
+
+        goto label2;
+
+     label3:
+        $stack15 = interfaceinvoke command.<org.h2.command.CommandInterface: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(0L, 2147483647, 0);
+
+        interfaceinvoke command.<org.h2.command.CommandInterface: void close()>();
+
+     label4:
+        $stack10 = this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.engine.Session session>;
+
+        virtualinvoke $stack10.<org.h2.engine.Session: void unlock()>();
+
+        return $stack15;
+
+     label5:
+        $stack25 := @caughtexception;
+
+     label6:
+        $stack26 = this.<org.h2.jdbc.meta.DatabaseMetaLegacy: org.h2.engine.Session session>;
+
+        virtualinvoke $stack26.<org.h2.engine.Session: void unlock()>();
+
+        throw $stack25;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

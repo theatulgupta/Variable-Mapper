@@ -1,0 +1,279 @@
+    boolean build(org.sunflow.core.Options)
+    {
+        org.sunflow.core.LightServer this;
+        org.sunflow.system.Timer $stack25;
+        org.sunflow.core.Scene $stack90;
+        java.lang.Integer $stack37, $stack40, $stack46, $stack50, $stack54;
+        java.lang.Object[] $stack31, $stack33, $stack38, $stack41, $stack43, $stack47, $stack51, $stack55, $stack57, $stack59, $stack62, $stack66;
+        org.sunflow.system.UI$Module $stack32, $stack36, $stack39, $stack42, $stack45, $stack49, $stack53, $stack56, $stack58, $stack61, $stack64, $stack67;
+        java.lang.String giEngineType, caustics, $stack68, $stack85, $stack69;
+        org.sunflow.core.LightSource[] $stack26, $stack34, $stack98;
+        org.sunflow.system.Plugins $stack13, $stack16;
+        org.sunflow.core.GIEngine $stack15, $stack28, $stack91;
+        boolean $stack30, $stack63, $stack92;
+        org.sunflow.core.Shader $stack60;
+        int $stack7, $stack8, $stack9, $stack10, $stack11, $stack12, $stack19, $stack20, $stack21, $stack22, $stack23, $stack24, $stack27, $stack35, $stack44, $stack48, $stack52, $stack100, numLightSamples, i;
+        java.lang.Boolean $stack65;
+        org.sunflow.core.LightSource $stack99;
+        java.lang.Object $stack14, $stack17;
+        org.sunflow.core.CausticPhotonMapInterface $stack18, $stack29;
+        org.sunflow.core.Options options;
+
+        this := @this: org.sunflow.core.LightServer;
+
+        options := @parameter0: org.sunflow.core.Options;
+
+        $stack7 = this.<org.sunflow.core.LightServer: int maxDiffuseDepth>;
+
+        $stack8 = virtualinvoke options.<org.sunflow.core.Options: int getInt(java.lang.String,int)>("depths.diffuse", $stack7);
+
+        this.<org.sunflow.core.LightServer: int maxDiffuseDepth> = $stack8;
+
+        $stack9 = this.<org.sunflow.core.LightServer: int maxReflectionDepth>;
+
+        $stack10 = virtualinvoke options.<org.sunflow.core.Options: int getInt(java.lang.String,int)>("depths.reflection", $stack9);
+
+        this.<org.sunflow.core.LightServer: int maxReflectionDepth> = $stack10;
+
+        $stack11 = this.<org.sunflow.core.LightServer: int maxRefractionDepth>;
+
+        $stack12 = virtualinvoke options.<org.sunflow.core.Options: int getInt(java.lang.String,int)>("depths.refraction", $stack11);
+
+        this.<org.sunflow.core.LightServer: int maxRefractionDepth> = $stack12;
+
+        giEngineType = virtualinvoke options.<org.sunflow.core.Options: java.lang.String getString(java.lang.String,java.lang.String)>("gi.engine", null);
+
+        $stack13 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins giEnginePlugins>;
+
+        $stack14 = virtualinvoke $stack13.<org.sunflow.system.Plugins: java.lang.Object createObject(java.lang.String)>(giEngineType);
+
+        $stack15 = (org.sunflow.core.GIEngine) $stack14;
+
+        this.<org.sunflow.core.LightServer: org.sunflow.core.GIEngine giEngine> = $stack15;
+
+        caustics = virtualinvoke options.<org.sunflow.core.Options: java.lang.String getString(java.lang.String,java.lang.String)>("caustics", null);
+
+        $stack16 = <org.sunflow.PluginRegistry: org.sunflow.system.Plugins causticPhotonMapPlugins>;
+
+        $stack17 = virtualinvoke $stack16.<org.sunflow.system.Plugins: java.lang.Object createObject(java.lang.String)>(caustics);
+
+        $stack18 = (org.sunflow.core.CausticPhotonMapInterface) $stack17;
+
+        this.<org.sunflow.core.LightServer: org.sunflow.core.CausticPhotonMapInterface causticPhotonMap> = $stack18;
+
+        $stack19 = this.<org.sunflow.core.LightServer: int maxDiffuseDepth>;
+
+        $stack20 = staticinvoke <java.lang.Math: int max(int,int)>(0, $stack19);
+
+        this.<org.sunflow.core.LightServer: int maxDiffuseDepth> = $stack20;
+
+        $stack21 = this.<org.sunflow.core.LightServer: int maxReflectionDepth>;
+
+        $stack22 = staticinvoke <java.lang.Math: int max(int,int)>(0, $stack21);
+
+        this.<org.sunflow.core.LightServer: int maxReflectionDepth> = $stack22;
+
+        $stack23 = this.<org.sunflow.core.LightServer: int maxRefractionDepth>;
+
+        $stack24 = staticinvoke <java.lang.Math: int max(int,int)>(0, $stack23);
+
+        this.<org.sunflow.core.LightServer: int maxRefractionDepth> = $stack24;
+
+        $stack25 = new org.sunflow.system.Timer;
+
+        specialinvoke $stack25.<org.sunflow.system.Timer: void <init>()>();
+
+        virtualinvoke $stack25.<org.sunflow.system.Timer: void start()>();
+
+        numLightSamples = 0;
+
+        i = 0;
+
+     label1:
+        $stack26 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack27 = lengthof $stack26;
+
+        if i >= $stack27 goto label2;
+
+        $stack98 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack99 = $stack98[i];
+
+        $stack100 = interfaceinvoke $stack99.<org.sunflow.core.LightSource: int getNumSamples()>();
+
+        numLightSamples = numLightSamples + $stack100;
+
+        i = i + 1;
+
+        goto label1;
+
+     label2:
+        $stack28 = this.<org.sunflow.core.LightServer: org.sunflow.core.GIEngine giEngine>;
+
+        if $stack28 == null goto label3;
+
+        $stack91 = this.<org.sunflow.core.LightServer: org.sunflow.core.GIEngine giEngine>;
+
+        $stack90 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>;
+
+        $stack92 = interfaceinvoke $stack91.<org.sunflow.core.GIEngine: boolean init(org.sunflow.core.Options,org.sunflow.core.Scene)>(options, $stack90);
+
+        if $stack92 != 0 goto label3;
+
+        return 0;
+
+     label3:
+        $stack29 = this.<org.sunflow.core.LightServer: org.sunflow.core.CausticPhotonMapInterface causticPhotonMap>;
+
+        $stack30 = virtualinvoke this.<org.sunflow.core.LightServer: boolean calculatePhotons(org.sunflow.core.PhotonStore,java.lang.String,int,org.sunflow.core.Options)>($stack29, "caustic", 0, options);
+
+        if $stack30 != 0 goto label4;
+
+        return 0;
+
+     label4:
+        virtualinvoke $stack25.<org.sunflow.system.Timer: void end()>();
+
+        $stack32 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack31 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack32, "Light Server stats:", $stack31);
+
+        $stack36 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack33 = newarray (java.lang.Object)[1];
+
+        $stack34 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack35 = lengthof $stack34;
+
+        $stack37 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack35);
+
+        $stack33[0] = $stack37;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack36, "  * Light sources found: %d", $stack33);
+
+        $stack39 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack38 = newarray (java.lang.Object)[1];
+
+        $stack40 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(numLightSamples);
+
+        $stack38[0] = $stack40;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack39, "  * Light samples:       %d", $stack38);
+
+        $stack42 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack41 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack42, "  * Max raytrace depth:", $stack41);
+
+        $stack45 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack43 = newarray (java.lang.Object)[1];
+
+        $stack44 = this.<org.sunflow.core.LightServer: int maxDiffuseDepth>;
+
+        $stack46 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack44);
+
+        $stack43[0] = $stack46;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack45, "      - Diffuse          %d", $stack43);
+
+        $stack49 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack47 = newarray (java.lang.Object)[1];
+
+        $stack48 = this.<org.sunflow.core.LightServer: int maxReflectionDepth>;
+
+        $stack50 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack48);
+
+        $stack47[0] = $stack50;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack49, "      - Reflection       %d", $stack47);
+
+        $stack53 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack51 = newarray (java.lang.Object)[1];
+
+        $stack52 = this.<org.sunflow.core.LightServer: int maxRefractionDepth>;
+
+        $stack54 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack52);
+
+        $stack51[0] = $stack54;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack53, "      - Refraction       %d", $stack51);
+
+        $stack56 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack55 = newarray (java.lang.Object)[1];
+
+        if giEngineType != null goto label5;
+
+        $stack85 = "none";
+
+        goto label6;
+
+     label5:
+        $stack85 = giEngineType;
+
+     label6:
+        $stack55[0] = $stack85;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack56, "  * GI engine            %s", $stack55);
+
+        $stack58 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack57 = newarray (java.lang.Object)[1];
+
+        if caustics != null goto label7;
+
+        $stack69 = "none";
+
+        goto label8;
+
+     label7:
+        $stack69 = caustics;
+
+     label8:
+        $stack57[0] = $stack69;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack58, "  * Caustics:            %s", $stack57);
+
+        $stack61 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack59 = newarray (java.lang.Object)[1];
+
+        $stack60 = this.<org.sunflow.core.LightServer: org.sunflow.core.Shader shaderOverride>;
+
+        $stack59[0] = $stack60;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack61, "  * Shader override:     %b", $stack59);
+
+        $stack64 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack62 = newarray (java.lang.Object)[1];
+
+        $stack63 = this.<org.sunflow.core.LightServer: boolean shaderOverridePhotons>;
+
+        $stack65 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>($stack63);
+
+        $stack62[0] = $stack65;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack64, "  * Photon override:     %b", $stack62);
+
+        $stack67 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack66 = newarray (java.lang.Object)[1];
+
+        $stack68 = virtualinvoke $stack25.<org.sunflow.system.Timer: java.lang.String toString()>();
+
+        $stack66[0] = $stack68;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack67, "  * Build time:          %s", $stack66);
+
+        return 1;
+    }

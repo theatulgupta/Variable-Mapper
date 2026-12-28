@@ -1,0 +1,154 @@
+    public static java.text.Collator getCollator(java.lang.String)
+    {
+        java.util.Locale $stack21, $stack23, locale_1#16, locale_2;
+        boolean $stack7, $stack8, $stack9, $stack12, $stack16, $stack22, $stack25;
+        org.h2.value.CharsetCollator $stack26;
+        java.nio.charset.Charset $stack30;
+        int $stack10, $stack20, $stack28, $stack32, $stack38, $stack34, locale_1, language#20, country#21;
+        java.lang.String $stack15, $stack19, $stack24, $stack27, $stack29, $stack31, $stack37, name, language, country;
+        java.text.Collator $stack18, result;
+        java.util.Locale[] locale_1#19;
+
+        name := @parameter0: java.lang.String;
+
+        result = null;
+
+        $stack7 = virtualinvoke name.<java.lang.String: boolean startsWith(java.lang.String)>("ICU4J_");
+
+        if $stack7 == false goto label01;
+
+        $stack37 = "ICU4J_";
+
+        $stack38 = virtualinvoke $stack37.<java.lang.String: int length()>();
+
+        name = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack38);
+
+        goto label03;
+
+     label01:
+        $stack8 = virtualinvoke name.<java.lang.String: boolean startsWith(java.lang.String)>("DEFAULT_");
+
+        if $stack8 == false goto label02;
+
+        $stack31 = "DEFAULT_";
+
+        $stack32 = virtualinvoke $stack31.<java.lang.String: int length()>();
+
+        name = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack32);
+
+        goto label03;
+
+     label02:
+        $stack9 = virtualinvoke name.<java.lang.String: boolean startsWith(java.lang.String)>("CHARSET_");
+
+        if $stack9 == false goto label03;
+
+        $stack26 = new org.h2.value.CharsetCollator;
+
+        $stack27 = "CHARSET_";
+
+        $stack28 = virtualinvoke $stack27.<java.lang.String: int length()>();
+
+        $stack29 = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack28);
+
+        $stack30 = staticinvoke <java.nio.charset.Charset: java.nio.charset.Charset forName(java.lang.String)>($stack29);
+
+        specialinvoke $stack26.<org.h2.value.CharsetCollator: void <init>(java.nio.charset.Charset)>($stack30);
+
+        return $stack26;
+
+     label03:
+        $stack34 = virtualinvoke name.<java.lang.String: int length()>();
+
+        if $stack34 != 2 goto label05;
+
+        $stack23 = new java.util.Locale;
+
+        $stack24 = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>(name);
+
+        specialinvoke $stack23.<java.util.Locale: void <init>(java.lang.String,java.lang.String)>($stack24, "");
+
+        $stack25 = staticinvoke <org.h2.value.CompareMode: boolean compareLocaleNames(java.util.Locale,java.lang.String)>($stack23, name);
+
+        if $stack25 == false goto label04;
+
+        result = staticinvoke <java.text.Collator: java.text.Collator getInstance(java.util.Locale)>($stack23);
+
+     label04:
+        goto label08;
+
+     label05:
+        if $stack34 != 5 goto label07;
+
+        locale_1 = virtualinvoke name.<java.lang.String: int indexOf(int)>(95);
+
+        if locale_1 < 0 goto label06;
+
+        $stack19 = virtualinvoke name.<java.lang.String: java.lang.String substring(int,int)>(0, locale_1);
+
+        language = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>($stack19);
+
+        $stack20 = locale_1 + 1;
+
+        country = virtualinvoke name.<java.lang.String: java.lang.String substring(int)>($stack20);
+
+        $stack21 = new java.util.Locale;
+
+        specialinvoke $stack21.<java.util.Locale: void <init>(java.lang.String,java.lang.String)>(language, country);
+
+        $stack22 = staticinvoke <org.h2.value.CompareMode: boolean compareLocaleNames(java.util.Locale,java.lang.String)>($stack21, name);
+
+        if $stack22 == false goto label06;
+
+        result = staticinvoke <java.text.Collator: java.text.Collator getInstance(java.util.Locale)>($stack21);
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack10 = virtualinvoke name.<java.lang.String: int indexOf(int)>(45);
+
+        if $stack10 <= 0 goto label08;
+
+        locale_1#16 = staticinvoke <java.util.Locale: java.util.Locale forLanguageTag(java.lang.String)>(name);
+
+        $stack15 = virtualinvoke locale_1#16.<java.util.Locale: java.lang.String getLanguage()>();
+
+        $stack16 = virtualinvoke $stack15.<java.lang.String: boolean isEmpty()>();
+
+        if $stack16 != 0 goto label08;
+
+        $stack18 = staticinvoke <java.text.Collator: java.text.Collator getInstance(java.util.Locale)>(locale_1#16);
+
+        return $stack18;
+
+     label08:
+        if result != null goto label11;
+
+        locale_1#19 = staticinvoke <org.h2.value.CompareMode: java.util.Locale[] getCollationLocales(boolean)>(0);
+
+        language#20 = lengthof locale_1#19;
+
+        country#21 = 0;
+
+     label09:
+        if country#21 >= language#20 goto label11;
+
+        locale_2 = locale_1#19[country#21];
+
+        $stack12 = staticinvoke <org.h2.value.CompareMode: boolean compareLocaleNames(java.util.Locale,java.lang.String)>(locale_2, name);
+
+        if $stack12 == false goto label10;
+
+        result = staticinvoke <java.text.Collator: java.text.Collator getInstance(java.util.Locale)>(locale_2);
+
+        goto label11;
+
+     label10:
+        country#21 = country#21 + 1;
+
+        goto label09;
+
+     label11:
+        return result;
+    }

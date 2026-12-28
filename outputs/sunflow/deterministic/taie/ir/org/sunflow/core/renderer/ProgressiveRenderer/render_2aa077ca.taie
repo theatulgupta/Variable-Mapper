@@ -1,0 +1,90 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+this.<org.sunflow.core.renderer.ProgressiveRenderer: org.sunflow.core.Display display> = display
+%v10 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>
+%v12 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[6@L40] invokeinterface display.imageBegin(%v10, %v12, %ci0)
+b = new org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[8@L42] invokespecial b.<init>($null)
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y> = %ci0
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x> = %ci0
+%v15 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>
+%v16 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[13@L44] s = invokestatic java.lang.Math.max(%v15, %v16)
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size> = %ci1
+%v19 = b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>
+if (%v19 >= s) goto 21
+%v20 = b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>
+%v21 = %v20 << %ci1
+b.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size> = %v21
+goto 15
+%v22 = new java.util.concurrent.PriorityBlockingQueue
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[22@L48] invokespecial %v22.<init>()
+this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue> = %v22
+%v23 = this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue>
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[25@L49] invokevirtual %v23.add(b)
+%c27 = "Progressive Render"
+%v24 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>
+%v25 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+%v26 = %v24 * %v25
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[30@L50] invokestatic org.sunflow.system.UI.taskStart(%c27, %ci0, %v26)
+t = new org.sunflow.system.Timer
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[32@L51] invokespecial t.<init>()
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[33@L52] invokevirtual t.start()
+this.<org.sunflow.core.renderer.ProgressiveRenderer: int counter> = %ci0
+%v29 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>
+%v30 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>
+%v31 = %v29 * %v30
+this.<org.sunflow.core.renderer.ProgressiveRenderer: int counterMax> = %v31
+%v32 = this.<org.sunflow.core.renderer.ProgressiveRenderer: org.sunflow.core.Scene scene>
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[40@L56] %v33 = invokevirtual %v32.getThreads()
+renderThreads = newarray org.sunflow.core.renderer.ProgressiveRenderer$SmallBucketThread[%v33]
+i = %ci0
+%v35 = renderThreads.length
+if (i >= %v35) goto 52
+%v36 = new org.sunflow.core.renderer.ProgressiveRenderer$SmallBucketThread
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[46@L58] invokespecial %v36.<init>(this, $null)
+renderThreads[i] = %v36
+%v37 = renderThreads[i]
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[49@L59] invokevirtual %v37.start()
+i = i + %ci1
+goto 43
+i#1 = %ci0
+%v38 = renderThreads.length
+if (i#1 >= %v38) goto 80
+%v39 = renderThreads[i#1]
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[56@L63] invokevirtual %v39.join()
+%v40 = renderThreads[i#1]
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[58@L67] invokevirtual %v40.updateStats()
+goto 78
+catch %v41
+%v43 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module IPR>
+%c49 = "Thread %d of %d was interrupted"
+%v44 = newarray java.lang.Object[%ci2]
+%v45 = i#1 + %ci1
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[65@L65] %v46 = invokestatic java.lang.Integer.valueOf(%v45)
+%v44[%ci0] = %v46
+%v47 = renderThreads.length
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[68@L65] %v48 = invokestatic java.lang.Integer.valueOf(%v47)
+%v44[%ci1] = %v48
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[70@L65] invokestatic org.sunflow.system.UI.printError(%v43, %c49, %v44)
+%v50 = renderThreads[i#1]
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[72@L67] invokevirtual %v50.updateStats()
+goto 78
+catch %v51
+%v52 = renderThreads[i#1]
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[76@L67] invokevirtual %v52.updateStats()
+throw %v51
+i#1 = i#1 + %ci1
+goto 53
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[80@L70] invokestatic org.sunflow.system.UI.taskStop()
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[81@L71] invokevirtual t.end()
+%v53 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module IPR>
+%c56 = "Rendering time: %s"
+%v54 = newarray java.lang.Object[%ci1]
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[85@L72] %v55 = invokevirtual t.toString()
+%v54[%ci0] = %v55
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[87@L72] invokestatic org.sunflow.system.UI.printInfo(%v53, %c56, %v54)
+<org.sunflow.core.renderer.ProgressiveRenderer: void render(org.sunflow.core.Display)>[88@L73] invokeinterface display.imageEnd()
+return

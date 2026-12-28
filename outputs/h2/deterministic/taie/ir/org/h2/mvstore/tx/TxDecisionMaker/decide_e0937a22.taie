@@ -1,0 +1,51 @@
+%ci0 = 0
+%v7 = <org.h2.mvstore.tx.TxDecisionMaker: boolean $assertionsDisabled>
+if (%v7 != %ci0) goto 8
+%v9 = this.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decision>
+if (%v9 == $null) goto 8
+%v11 = new java.lang.AssertionError
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[6@L74] invokespecial %v11.<init>()
+throw %v11
+if (existingValue == $null) goto 16
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[9@L80] id = invokevirtual existingValue.getOperationId()
+%c13 = 0L
+%v14 = id cmp %c13
+if (%v14 == %ci0) goto 16
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[13@L82] blockingId = invokestatic org.h2.mvstore.tx.TransactionStore.getTransactionId(id)
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[14@L82] %v16 = invokevirtual this.isThisTransaction(blockingId)
+if (%v16 == %ci0) goto 22
+if (existingValue != $null) goto 19
+%v27 = null
+goto 20
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[19@L115] %v27 = invokevirtual existingValue.getCommittedValue()
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[20@L83] invokevirtual this.logAndDecideToPut(existingValue, %v27)
+goto 49
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[22@L84] %v17 = invokevirtual this.isCommitted(blockingId)
+if (%v17 == %ci0) goto 31
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[24@L89] currentValue = invokevirtual existingValue.getCurrentValue()
+if (currentValue != $null) goto 28
+%v19 = null
+goto 29
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[28@L115] %v19 = invokestatic org.h2.mvstore.tx.VersionedValueCommitted.getInstance(currentValue)
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[29@L90] invokevirtual this.logAndDecideToPut(%v19, currentValue)
+goto 49
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[31@L92] %v20 = invokevirtual this.getBlockingTransaction()
+if (%v20 == $null) goto 38
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[33@L96] %v21 = invokevirtual existingValue.getCurrentValue()
+this.<org.h2.mvstore.tx.TxDecisionMaker: java.lang.Object lastValue> = %v21
+%v22 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision ABORT>
+this.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decision> = %v22
+goto 49
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[38@L98] %v23 = invokevirtual this.isRepeatedOperation(id)
+if (%v23 == %ci0) goto 47
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[40@L106] committedValue = invokevirtual existingValue.getCommittedValue()
+if (committedValue != $null) goto 44
+%v25 = null
+goto 45
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[44@L115] %v25 = invokestatic org.h2.mvstore.tx.VersionedValueCommitted.getInstance(committedValue)
+<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decide(org.h2.value.VersionedValue,org.h2.value.VersionedValue)>[45@L107] invokevirtual this.logAndDecideToPut(%v25, committedValue)
+goto 49
+%v26 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision REPEAT>
+this.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decision> = %v26
+%v28 = this.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision decision>
+return %v28

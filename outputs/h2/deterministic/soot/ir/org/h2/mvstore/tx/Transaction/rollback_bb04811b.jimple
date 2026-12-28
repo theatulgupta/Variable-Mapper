@@ -1,0 +1,94 @@
+    public void rollback()
+    {
+        java.lang.Throwable $stack13, $stack15, ex;
+        long logId, lastState;
+        org.h2.mvstore.tx.Transaction this;
+        byte $stack10;
+        int $stack9, $i0;
+        org.h2.mvstore.tx.TransactionStore $stack11;
+        boolean wasActive, hasChanges, hasChanges#3_1, hasChanges#3_3;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void markTransactionEnd()>();
+
+        ex = null;
+
+        wasActive = 0;
+
+        hasChanges = 0;
+
+        hasChanges#3_3 = 0;
+
+        hasChanges = 0;
+
+        hasChanges#3_1 = 0;
+
+     label1:
+        lastState = virtualinvoke this.<org.h2.mvstore.tx.Transaction: long setStatus(int)>(5);
+
+        $stack9 = staticinvoke <org.h2.mvstore.tx.Transaction: int getStatus(long)>(lastState);
+
+        wasActive = staticinvoke <org.h2.mvstore.tx.Transaction: boolean isActive(int)>($stack9);
+
+        logId = staticinvoke <org.h2.mvstore.tx.Transaction: long getLogId(long)>(lastState);
+
+        $stack10 = logId cmp 0L;
+
+        $i0 = (int) $stack10;
+
+        if $i0 <= 0 goto label2;
+
+        hasChanges = 1;
+
+        hasChanges#3_3 = 1;
+
+        hasChanges = 1;
+
+        hasChanges#3_1 = 1;
+
+        $stack11 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        virtualinvoke $stack11.<org.h2.mvstore.tx.TransactionStore: void rollbackTo(org.h2.mvstore.tx.Transaction,long,long)>(this, logId, 0L);
+
+     label2:
+        if wasActive == false goto label8;
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void close(boolean,java.lang.Throwable)>(hasChanges, null);
+
+        goto label8;
+
+     label3:
+        $stack15 := @caughtexception;
+
+        if wasActive == false goto label4;
+
+        ex = $stack15;
+
+        throw $stack15;
+
+     label4:
+        if wasActive == false goto label8;
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void close(boolean,java.lang.Throwable)>(hasChanges#3_3, null);
+
+        goto label8;
+
+     label5:
+        $stack13 := @caughtexception;
+
+     label6:
+        if wasActive == false goto label7;
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void close(boolean,java.lang.Throwable)>(hasChanges#3_1, ex);
+
+     label7:
+        throw $stack13;
+
+     label8:
+        return;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+        catch java.lang.Throwable from label3 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

@@ -1,0 +1,150 @@
+    void endTransaction(org.h2.mvstore.tx.Transaction, boolean)
+    {
+        org.h2.mvstore.tx.VersionedBitSet $stack13, $stack49, $stack16;
+        java.lang.Integer $stack35;
+        java.util.concurrent.atomic.AtomicReferenceArray $stack9;
+        org.h2.mvstore.tx.Transaction t;
+        org.h2.mvstore.MVMap $stack31, $stack34;
+        boolean $stack8, hasChanges, $stack23, $stack32, $stack37, $stack43, $stack50, $stack12, original, $stack18;
+        java.lang.AssertionError $stack45, $stack57;
+        java.util.concurrent.atomic.AtomicReference $stack14, $stack46, $stack10;
+        org.h2.mvstore.MVStore $stack19, $stack21, $stack24, $stack25, $stack28, $stack17;
+        int $stack22, max, $stack26, $stack27, $stack48, $stack53, clone;
+        org.h2.mvstore.tx.TransactionStore this;
+        java.lang.Object $stack47, $stack11;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        t := @parameter0: org.h2.mvstore.tx.Transaction;
+
+        hasChanges := @parameter1: boolean;
+
+        $stack8 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack8 != 0 goto label1;
+
+        $stack46 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>;
+
+        $stack47 = virtualinvoke $stack46.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        $stack49 = (org.h2.mvstore.tx.VersionedBitSet) $stack47;
+
+        $stack48 = t.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack50 = virtualinvoke $stack49.<org.h2.mvstore.tx.VersionedBitSet: boolean get(int)>($stack48);
+
+        if $stack50 == false goto label1;
+
+        $stack57 = new java.lang.AssertionError;
+
+        specialinvoke $stack57.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack57;
+
+     label1:
+        virtualinvoke t.<org.h2.mvstore.tx.Transaction: void closeIt()>();
+
+        $stack53 = t.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack9 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReferenceArray transactions>;
+
+        virtualinvoke $stack9.<java.util.concurrent.atomic.AtomicReferenceArray: void set(int,java.lang.Object)>($stack53, null);
+
+     label2:
+        $stack10 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.concurrent.atomic.AtomicReference: java.lang.Object get()>();
+
+        $stack16 = (org.h2.mvstore.tx.VersionedBitSet) $stack11;
+
+        $stack12 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack12 != 0 goto label3;
+
+        $stack37 = virtualinvoke $stack16.<org.h2.mvstore.tx.VersionedBitSet: boolean get(int)>($stack53);
+
+        if $stack37 != 0 goto label3;
+
+        $stack45 = new java.lang.AssertionError;
+
+        specialinvoke $stack45.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack45;
+
+     label3:
+        $stack13 = new org.h2.mvstore.tx.VersionedBitSet;
+
+        specialinvoke $stack13.<org.h2.mvstore.tx.VersionedBitSet: void <init>(org.h2.mvstore.tx.VersionedBitSet,int)>($stack16, $stack53);
+
+        $stack14 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>;
+
+        $stack43 = virtualinvoke $stack14.<java.util.concurrent.atomic.AtomicReference: boolean compareAndSet(java.lang.Object,java.lang.Object)>($stack16, $stack13);
+
+        if $stack43 == false goto label2;
+
+        if hasChanges == false goto label7;
+
+        original = t.<org.h2.mvstore.tx.Transaction: boolean wasStored>;
+
+        if original == false goto label4;
+
+        $stack31 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap preparedTransactions>;
+
+        $stack32 = virtualinvoke $stack31.<org.h2.mvstore.MVMap: boolean isClosed()>();
+
+        if $stack32 != 0 goto label4;
+
+        $stack34 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap preparedTransactions>;
+
+        $stack35 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack53);
+
+        virtualinvoke $stack34.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack35);
+
+     label4:
+        $stack17 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.mvstore.MVStore: boolean isVersioningRequired()>();
+
+        if $stack18 == false goto label7;
+
+        if original != 0 goto label5;
+
+        $stack21 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.mvstore.MVStore: int getAutoCommitDelay()>();
+
+        if $stack22 != 0 goto label6;
+
+     label5:
+        $stack19 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        virtualinvoke $stack19.<org.h2.mvstore.MVStore: long commit()>();
+
+        goto label7;
+
+     label6:
+        $stack23 = virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: boolean isUndoEmpty()>();
+
+        if $stack23 == false goto label7;
+
+        $stack24 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        clone = virtualinvoke $stack24.<org.h2.mvstore.MVStore: int getUnsavedMemory()>();
+
+        $stack25 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        max = virtualinvoke $stack25.<org.h2.mvstore.MVStore: int getAutoCommitMemory()>();
+
+        $stack27 = clone * 4;
+
+        $stack26 = max * 3;
+
+        if $stack27 <= $stack26 goto label7;
+
+        $stack28 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        virtualinvoke $stack28.<org.h2.mvstore.MVStore: long tryCommit()>();
+
+     label7:
+        return;
+    }

@@ -1,0 +1,113 @@
+    private static boolean isAmqpValueDescriptor(java.nio.ByteBuffer)
+    {
+        long $stack7, value#3;
+        java.nio.ByteBuffer buf;
+        short value#5, $s0;
+        byte type, $stack8, $stack13, $stack16, value;
+        int $stack10, $stack15, value#6, $i0, $i1;
+        boolean $stack4, $stack5, $stack11, $stack12, $stack14, $stack9, $stack17;
+        java.lang.IllegalArgumentException $u0;
+
+        buf := @parameter0: java.nio.ByteBuffer;
+
+        $stack4 = virtualinvoke buf.<java.nio.ByteBuffer: boolean hasRemaining()>();
+
+        if $stack4 == false goto label10;
+
+        type = virtualinvoke buf.<java.nio.ByteBuffer: byte get()>();
+
+        $i0 = (int) type;
+
+        lookupswitch($i0)
+        {
+            case -128: goto label04;
+            case -93: goto label07;
+            case -77: goto label08;
+            case 83: goto label01;
+            default: goto label09;
+        };
+
+     label01:
+        $stack5 = virtualinvoke buf.<java.nio.ByteBuffer: boolean hasRemaining()>();
+
+        if $stack5 == false goto label10;
+
+        value = virtualinvoke buf.<java.nio.ByteBuffer: byte get()>();
+
+        $stack7 = (long) value;
+
+        $stack8 = $stack7 cmp 119L;
+
+        if $stack8 != 0 goto label02;
+
+        $stack9 = 1;
+
+        goto label03;
+
+     label02:
+        $stack9 = 0;
+
+     label03:
+        return $stack9;
+
+     label04:
+        $stack15 = virtualinvoke buf.<java.nio.ByteBuffer: int remaining()>();
+
+        if $stack15 < 8 goto label10;
+
+        value#3 = virtualinvoke buf.<java.nio.ByteBuffer: long getLong()>();
+
+        $stack16 = value#3 cmp 119L;
+
+        if $stack16 != 0 goto label05;
+
+        $stack17 = 1;
+
+        goto label06;
+
+     label05:
+        $stack17 = 0;
+
+     label06:
+        return $stack17;
+
+     label07:
+        $stack12 = virtualinvoke buf.<java.nio.ByteBuffer: boolean hasRemaining()>();
+
+        if $stack12 == false goto label10;
+
+        $stack13 = virtualinvoke buf.<java.nio.ByteBuffer: byte get()>();
+
+        $s0 = (short) $stack13;
+
+        value#5 = $s0 & 255;
+
+        $i1 = (int) value#5;
+
+        $stack14 = staticinvoke <org.apache.qpid.proton.codec.impl.DataDecoder: boolean checkSymbolContentIsAmqpValue(java.nio.ByteBuffer,int)>(buf, $i1);
+
+        return $stack14;
+
+     label08:
+        $stack10 = virtualinvoke buf.<java.nio.ByteBuffer: int remaining()>();
+
+        if $stack10 < 4 goto label10;
+
+        value#6 = virtualinvoke buf.<java.nio.ByteBuffer: int getInt()>();
+
+        staticinvoke <org.apache.qpid.proton.codec.impl.DataValidationSupport: void validateSizeInitial(java.lang.String,int)>("Symbol", value#6);
+
+        $stack11 = staticinvoke <org.apache.qpid.proton.codec.impl.DataDecoder: boolean checkSymbolContentIsAmqpValue(java.nio.ByteBuffer,int)>(buf, value#6);
+
+        return $stack11;
+
+     label09:
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Reserved non-ulong/non-symbol described-type descriptors not supported by this decoder");
+
+        throw $u0;
+
+     label10:
+        return 0;
+    }

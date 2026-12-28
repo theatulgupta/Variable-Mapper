@@ -1,0 +1,73 @@
+    org.h2.mvstore.MVMap getMap(int)
+    {
+        java.lang.AssertionError $stack9;
+        org.h2.mvstore.MVStore $stack5;
+        java.util.concurrent.atomic.AtomicInteger $stack6;
+        org.h2.mvstore.MVMap map;
+        int mapId, storeState;
+        org.h2.mvstore.tx.TransactionStore this;
+        java.lang.String $stack10, $stack12;
+        boolean initialized, $stack7, $stack13, $stack13#2_2;
+
+        this := @this: org.h2.mvstore.tx.TransactionStore;
+
+        mapId := @parameter0: int;
+
+        $stack5 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVStore store>;
+
+        map = virtualinvoke $stack5.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap getMap(int)>(mapId);
+
+        if map != null goto label6;
+
+        $stack6 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicInteger state>;
+
+        storeState = virtualinvoke $stack6.<java.util.concurrent.atomic.AtomicInteger: int get()>();
+
+        if storeState < 2 goto label1;
+
+        $stack13#2_2 = 1;
+
+        $stack13 = 1;
+
+        goto label2;
+
+     label1:
+        $stack13#2_2 = 0;
+
+        $stack13 = 0;
+
+     label2:
+        initialized = $stack13;
+
+        if $stack13#2_2 != 0 goto label3;
+
+        map = virtualinvoke this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap openMap(int)>(mapId);
+
+     label3:
+        $stack7 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack7 != 0 goto label6;
+
+        if map != null goto label6;
+
+        $stack9 = new java.lang.AssertionError;
+
+        if initialized == false goto label4;
+
+        $stack12 = "";
+
+        goto label5;
+
+     label4:
+        $stack12 = " during initialization";
+
+     label5:
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>(mapId, $stack12) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("map with id \u0001 is missing\u0001");
+
+        specialinvoke $stack9.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack10);
+
+        throw $stack9;
+
+     label6:
+        return map;
+    }

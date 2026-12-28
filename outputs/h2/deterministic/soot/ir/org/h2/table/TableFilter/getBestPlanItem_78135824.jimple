@@ -1,0 +1,279 @@
+    public org.h2.table.PlanItem getBestPlanItem(org.h2.engine.SessionLocal, org.h2.table.TableFilter[], int, org.h2.command.query.AllColumnsForPlan, boolean)
+    {
+        org.h2.table.PlanItem $stack45, $stack48, $stack54, $stack57, $stack90, item1, item, $u0;
+        byte $stack64;
+        org.h2.engine.SessionLocal s;
+        org.h2.table.TableFilter this, $stack38, $stack39, $stack40, $stack44, $stack53, $stack37;
+        java.util.ArrayList $stack19, $stack23, $stack26, $stack72, $stack78;
+        org.h2.table.Column $stack71, column;
+        org.h2.index.Index $stack102, $stack103;
+        org.h2.command.query.AllColumnsForPlan allColumnsSet;
+        int[] $stack108, masks;
+        boolean $stack20, isSelectCommand, $stack67, $stack69, $stack70, $stack24;
+        org.h2.result.SortOrder sortOrder;
+        org.h2.table.TableFilter[] filters;
+        org.h2.index.IndexCondition condition;
+        org.h2.command.query.Select $stack18, $stack111;
+        int $stack29, $stack32, $stack73, $stack74, $stack75, l14, id, $stack79, $stack80, $stack81, $stack106, filter, l15, columns#12, $i0;
+        org.h2.table.Table $stack21, $stack25, $stack101;
+        double $stack27, $stack28, $stack30, $stack31, $stack33, $stack34, $stack35, $stack36, $stack46, $stack47, $stack49, $stack50, $stack51, $stack55, $stack56, $stack58, $stack59, $stack60, $stack62, $stack63, $stack104;
+        java.util.Iterator $stack110;
+        java.lang.Object $stack66;
+        org.h2.table.Column[] $stack22, columns;
+
+        this := @this: org.h2.table.TableFilter;
+
+        s := @parameter0: org.h2.engine.SessionLocal;
+
+        filters := @parameter1: org.h2.table.TableFilter[];
+
+        filter := @parameter2: int;
+
+        allColumnsSet := @parameter3: org.h2.command.query.AllColumnsForPlan;
+
+        isSelectCommand := @parameter4: boolean;
+
+        item1 = null;
+
+        sortOrder = null;
+
+        $stack18 = this.<org.h2.table.TableFilter: org.h2.command.query.Select select>;
+
+        if $stack18 == null goto label01;
+
+        $stack111 = this.<org.h2.table.TableFilter: org.h2.command.query.Select select>;
+
+        sortOrder = virtualinvoke $stack111.<org.h2.command.query.Select: org.h2.result.SortOrder getSortOrder()>();
+
+     label01:
+        $stack19 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack20 = virtualinvoke $stack19.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack20 == false goto label02;
+
+        $u0 = new org.h2.table.PlanItem;
+
+        specialinvoke $u0.<org.h2.table.PlanItem: void <init>()>();
+
+        item1 = $u0;
+
+        $stack101 = this.<org.h2.table.TableFilter: org.h2.table.Table table>;
+
+        $stack102 = virtualinvoke $stack101.<org.h2.table.Table: org.h2.index.Index getScanIndex(org.h2.engine.SessionLocal,int[],org.h2.table.TableFilter[],int,org.h2.result.SortOrder,org.h2.command.query.AllColumnsForPlan)>(s, null, filters, filter, sortOrder, allColumnsSet);
+
+        virtualinvoke $u0.<org.h2.table.PlanItem: void setIndex(org.h2.index.Index)>($stack102);
+
+        $stack103 = virtualinvoke $u0.<org.h2.table.PlanItem: org.h2.index.Index getIndex()>();
+
+        $stack104 = virtualinvoke $stack103.<org.h2.index.Index: double getCost(org.h2.engine.SessionLocal,int[],org.h2.table.TableFilter[],int,org.h2.result.SortOrder,org.h2.command.query.AllColumnsForPlan,boolean)>(s, null, filters, filter, sortOrder, allColumnsSet, isSelectCommand);
+
+        $u0.<org.h2.table.PlanItem: double cost> = $stack104;
+
+     label02:
+        $stack21 = this.<org.h2.table.TableFilter: org.h2.table.Table table>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        $stack106 = lengthof $stack22;
+
+        $stack108 = newarray (int)[$stack106];
+
+        masks = $stack108;
+
+        $stack23 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack110 = virtualinvoke $stack23.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label03:
+        $stack24 = interfaceinvoke $stack110.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label10;
+
+        $stack66 = interfaceinvoke $stack110.<java.util.Iterator: java.lang.Object next()>();
+
+        condition = (org.h2.index.IndexCondition) $stack66;
+
+        $stack67 = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isEvaluatable()>();
+
+        if $stack67 == false goto label09;
+
+        $stack69 = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isAlwaysFalse()>();
+
+        if $stack69 == false goto label04;
+
+        masks = null;
+
+        goto label10;
+
+     label04:
+        $stack70 = virtualinvoke condition.<org.h2.index.IndexCondition: boolean isCompoundColumns()>();
+
+        if $stack70 == false goto label08;
+
+        columns = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.table.Column[] getColumns()>();
+
+        l14 = lengthof columns;
+
+        l15 = 0;
+
+     label05:
+        if l15 >= l14 goto label07;
+
+        column = columns[l15];
+
+        id = virtualinvoke column.<org.h2.table.Column: int getColumnId()>();
+
+        if id < 0 goto label06;
+
+        $stack79 = $stack108[id];
+
+        $stack78 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack80 = virtualinvoke condition.<org.h2.index.IndexCondition: int getMask(java.util.ArrayList)>($stack78);
+
+        $stack81 = $stack79 | $stack80;
+
+        $stack108[id] = $stack81;
+
+     label06:
+        l15 = l15 + 1;
+
+        goto label05;
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack71 = virtualinvoke condition.<org.h2.index.IndexCondition: org.h2.table.Column getColumn()>();
+
+        columns#12 = virtualinvoke $stack71.<org.h2.table.Column: int getColumnId()>();
+
+        if columns#12 < 0 goto label09;
+
+        $stack73 = $stack108[columns#12];
+
+        $stack72 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack74 = virtualinvoke condition.<org.h2.index.IndexCondition: int getMask(java.util.ArrayList)>($stack72);
+
+        $stack75 = $stack73 | $stack74;
+
+        $stack108[columns#12] = $stack75;
+
+     label09:
+        goto label03;
+
+     label10:
+        $stack25 = this.<org.h2.table.TableFilter: org.h2.table.Table table>;
+
+        $stack90 = virtualinvoke $stack25.<org.h2.table.Table: org.h2.table.PlanItem getBestPlanItem(org.h2.engine.SessionLocal,int[],org.h2.table.TableFilter[],int,org.h2.result.SortOrder,org.h2.command.query.AllColumnsForPlan,boolean)>(s, masks, filters, filter, sortOrder, allColumnsSet, isSelectCommand);
+
+        item = $stack90;
+
+        virtualinvoke $stack90.<org.h2.table.PlanItem: void setMasks(int[])>(masks);
+
+        $stack27 = $stack90.<org.h2.table.PlanItem: double cost>;
+
+        $stack28 = $stack90.<org.h2.table.PlanItem: double cost>;
+
+        $stack26 = this.<org.h2.table.TableFilter: java.util.ArrayList indexConditions>;
+
+        $stack29 = virtualinvoke $stack26.<java.util.ArrayList: int size()>();
+
+        $stack30 = (double) $stack29;
+
+        $stack31 = $stack28 * $stack30;
+
+        $stack34 = $stack31 / 100.0;
+
+        $stack32 = filter + 1;
+
+        $stack33 = (double) $stack32;
+
+        $stack35 = $stack34 / $stack33;
+
+        $stack36 = $stack27 - $stack35;
+
+        $stack90.<org.h2.table.PlanItem: double cost> = $stack36;
+
+        if item1 == null goto label11;
+
+        $stack63 = item1.<org.h2.table.PlanItem: double cost>;
+
+        $stack62 = $stack90.<org.h2.table.PlanItem: double cost>;
+
+        $stack64 = $stack63 cmpg $stack62;
+
+        $i0 = (int) $stack64;
+
+        if $i0 >= 0 goto label11;
+
+        item = item1;
+
+     label11:
+        $stack37 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter nestedJoin>;
+
+        if $stack37 == null goto label12;
+
+        virtualinvoke this.<org.h2.table.TableFilter: void setEvaluatable(boolean)>(1);
+
+        $stack53 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter nestedJoin>;
+
+        $stack54 = virtualinvoke $stack53.<org.h2.table.TableFilter: org.h2.table.PlanItem getBestPlanItem(org.h2.engine.SessionLocal,org.h2.table.TableFilter[],int,org.h2.command.query.AllColumnsForPlan,boolean)>(s, filters, filter, allColumnsSet, isSelectCommand);
+
+        virtualinvoke item.<org.h2.table.PlanItem: void setNestedJoinPlan(org.h2.table.PlanItem)>($stack54);
+
+        $stack55 = item.<org.h2.table.PlanItem: double cost>;
+
+        $stack56 = item.<org.h2.table.PlanItem: double cost>;
+
+        $stack57 = virtualinvoke item.<org.h2.table.PlanItem: org.h2.table.PlanItem getNestedJoinPlan()>();
+
+        $stack58 = $stack57.<org.h2.table.PlanItem: double cost>;
+
+        $stack59 = $stack56 * $stack58;
+
+        $stack60 = $stack55 + $stack59;
+
+        item.<org.h2.table.PlanItem: double cost> = $stack60;
+
+     label12:
+        $stack38 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter join>;
+
+        if $stack38 == null goto label14;
+
+        virtualinvoke this.<org.h2.table.TableFilter: void setEvaluatable(boolean)>(1);
+
+     label13:
+        filter = filter + 1;
+
+        $stack40 = filters[filter];
+
+        $stack39 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter join>;
+
+        if $stack40 != $stack39 goto label13;
+
+        $stack44 = this.<org.h2.table.TableFilter: org.h2.table.TableFilter join>;
+
+        $stack45 = virtualinvoke $stack44.<org.h2.table.TableFilter: org.h2.table.PlanItem getBestPlanItem(org.h2.engine.SessionLocal,org.h2.table.TableFilter[],int,org.h2.command.query.AllColumnsForPlan,boolean)>(s, filters, filter, allColumnsSet, isSelectCommand);
+
+        virtualinvoke item.<org.h2.table.PlanItem: void setJoinPlan(org.h2.table.PlanItem)>($stack45);
+
+        $stack46 = item.<org.h2.table.PlanItem: double cost>;
+
+        $stack47 = item.<org.h2.table.PlanItem: double cost>;
+
+        $stack48 = virtualinvoke item.<org.h2.table.PlanItem: org.h2.table.PlanItem getJoinPlan()>();
+
+        $stack49 = $stack48.<org.h2.table.PlanItem: double cost>;
+
+        $stack50 = $stack47 * $stack49;
+
+        $stack51 = $stack46 + $stack50;
+
+        item.<org.h2.table.PlanItem: double cost> = $stack51;
+
+     label14:
+        return item;
+    }

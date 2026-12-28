@@ -1,0 +1,404 @@
+    private static org.h2.engine.SessionLocal openSession(org.h2.engine.ConnectionInfo, boolean, boolean, java.lang.String)
+    {
+        byte[] $stack37, $stack49, $stack55;
+        org.h2.message.DbException $stack47, $stack73, $stack85, authenticator#28;
+        org.h2.engine.Engine$DatabaseHolder databaseHolder, authenticator, $u0;
+        java.util.Map $stack75, $stack76;
+        org.h2.engine.Database $stack81, database, $u1;
+        org.h2.engine.RightOwner rightOwner;
+        org.h2.engine.SessionLocal authenticator#29;
+        java.lang.Exception $stack83;
+        org.h2.security.auth.Authenticator $stack45, authenticator#21;
+        java.lang.Throwable $stack90, $stack92;
+        java.lang.Object[] $stack28;
+        java.lang.String name, cipher, $stack34, $stack35, $stack43, $stack48, $stack53, $stack87, $stack88, p, fileName;
+        org.h2.engine.User user, $u2;
+        org.h2.security.auth.AuthenticationInfo $u3;
+        org.h2.util.NetworkConnectionInfo $stack25;
+        boolean openNew, $stack16, $stack19, ifExists, forbidCreation, $stack24, $stack26, $stack27, $stack38, $stack40, $stack50, $stack59, $stack62, $stack69, $stack71, $stack72, opened, p#13, $stack22, opened#1_2;
+        org.h2.message.Trace $stack36, $stack89;
+        java.util.Collection $stack21;
+        java.lang.String[] $stack84;
+        java.util.function.Function $stack77;
+        int $stack54, $i0;
+        org.h2.security.auth.AuthenticationException $stack86;
+        java.util.Iterator $stack68;
+        org.h2.engine.ConnectionInfo ci;
+        java.lang.Object $stack58, $stack78;
+
+        ci := @parameter0: org.h2.engine.ConnectionInfo;
+
+        ifExists := @parameter1: boolean;
+
+        forbidCreation := @parameter2: boolean;
+
+        cipher := @parameter3: java.lang.String;
+
+        name = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getName()>();
+
+        virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean removeProperty(java.lang.String,boolean)>("NO_UPGRADE", 0);
+
+        openNew = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean getProperty(java.lang.String,boolean)>("OPEN_NEW", 0);
+
+        opened = 0;
+
+        opened#1_2 = 0;
+
+        opened = 0;
+
+        user = null;
+
+        $stack16 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean isUnnamedInMemory()>();
+
+        if $stack16 != 0 goto label06;
+
+        $stack75 = <org.h2.engine.Engine: java.util.Map DATABASES>;
+
+        entermonitor $stack75;
+
+     label01:
+        $stack76 = <org.h2.engine.Engine: java.util.Map DATABASES>;
+
+        $stack77 = staticinvoke <org.h2.engine.Engine$lambda_openSession_0__111: java.util.function.Function bootstrap$()>();
+
+        $stack78 = interfaceinvoke $stack76.<java.util.Map: java.lang.Object computeIfAbsent(java.lang.Object,java.util.function.Function)>(name, $stack77);
+
+        databaseHolder = (org.h2.engine.Engine$DatabaseHolder) $stack78;
+
+        exitmonitor $stack75;
+
+     label02:
+        goto label05;
+
+     label03:
+        $stack92 := @caughtexception;
+
+        exitmonitor $stack75;
+
+     label04:
+        throw $stack92;
+
+     label05:
+        goto label07;
+
+     label06:
+        $u0 = new org.h2.engine.Engine$DatabaseHolder;
+
+        specialinvoke $u0.<org.h2.engine.Engine$DatabaseHolder: void <init>()>();
+
+        databaseHolder = $u0;
+
+     label07:
+        authenticator = databaseHolder;
+
+        entermonitor databaseHolder;
+
+     label08:
+        $stack81 = databaseHolder.<org.h2.engine.Engine$DatabaseHolder: org.h2.engine.Database database>;
+
+        database = $stack81;
+
+        if $stack81 == null goto label09;
+
+        if openNew == false goto label20;
+
+     label09:
+        $stack19 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean isPersistent()>();
+
+        if $stack19 == false goto label14;
+
+        p = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getProperty(java.lang.String)>("MV_STORE");
+
+        fileName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.mv.db");
+
+        if p != null goto label11;
+
+        $stack71 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(fileName);
+
+        if $stack71 != 0 goto label12;
+
+        staticinvoke <org.h2.engine.Engine: void throwNotFound(boolean,boolean,java.lang.String)>(ifExists, forbidCreation, name);
+
+        fileName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.data.db");
+
+        $stack72 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(fileName);
+
+        if $stack72 == false goto label10;
+
+        $stack73 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getFileVersionError(java.lang.String)>(fileName);
+
+        throw $stack73;
+
+     label10:
+        fileName = null;
+
+        goto label12;
+
+     label11:
+        $stack62 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(fileName);
+
+        if $stack62 != 0 goto label12;
+
+        staticinvoke <org.h2.engine.Engine: void throwNotFound(boolean,boolean,java.lang.String)>(ifExists, forbidCreation, name);
+
+        fileName = null;
+
+     label12:
+        if fileName == null goto label13;
+
+        $stack69 = staticinvoke <org.h2.store.fs.FileUtils: boolean canWrite(java.lang.String)>(fileName);
+
+        if $stack69 != 0 goto label13;
+
+        virtualinvoke ci.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("ACCESS_MODE_DATA", "r");
+
+     label13:
+        goto label15;
+
+     label14:
+        staticinvoke <org.h2.engine.Engine: void throwNotFound(boolean,boolean,java.lang.String)>(ifExists, forbidCreation, name);
+
+     label15:
+        $u1 = new org.h2.engine.Database;
+
+        specialinvoke $u1.<org.h2.engine.Database: void <init>(org.h2.engine.ConnectionInfo,java.lang.String)>(ci, cipher);
+
+        database = $u1;
+
+        opened = 1;
+
+        opened#1_2 = 1;
+
+        opened = 1;
+
+        p#13 = 0;
+
+        $stack21 = virtualinvoke $u1.<org.h2.engine.Database: java.util.Collection getAllUsersAndRoles()>();
+
+        $stack68 = interfaceinvoke $stack21.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label16:
+        $stack22 = interfaceinvoke $stack68.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack22 == false goto label18;
+
+        $stack58 = interfaceinvoke $stack68.<java.util.Iterator: java.lang.Object next()>();
+
+        rightOwner = (org.h2.engine.RightOwner) $stack58;
+
+        $stack59 = rightOwner instanceof org.h2.engine.User;
+
+        if $stack59 == false goto label17;
+
+        p#13 = 1;
+
+        goto label18;
+
+     label17:
+        goto label16;
+
+     label18:
+        if p#13 != 0 goto label19;
+
+        $u2 = new org.h2.engine.User;
+
+        $stack54 = virtualinvoke $u1.<org.h2.engine.Database: int allocateObjectId()>();
+
+        $stack53 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getUserName()>();
+
+        specialinvoke $u2.<org.h2.engine.User: void <init>(org.h2.engine.Database,int,java.lang.String,boolean)>($u1, $stack54, $stack53, 0);
+
+        user = $u2;
+
+        virtualinvoke $u2.<org.h2.engine.User: void setAdmin(boolean)>(1);
+
+        $stack55 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: byte[] getUserPasswordHash()>();
+
+        virtualinvoke $u2.<org.h2.engine.User: void setUserPasswordHash(byte[])>($stack55);
+
+        virtualinvoke $u1.<org.h2.engine.Database: void setMasterUser(org.h2.engine.User)>($u2);
+
+     label19:
+        databaseHolder.<org.h2.engine.Engine$DatabaseHolder: org.h2.engine.Database database> = $u1;
+
+     label20:
+        exitmonitor authenticator;
+
+     label21:
+        goto label24;
+
+     label22:
+        $stack90 := @caughtexception;
+
+        exitmonitor authenticator;
+
+     label23:
+        throw $stack90;
+
+     label24:
+        if opened == false goto label25;
+
+        virtualinvoke database.<org.h2.engine.Database: void opened()>();
+
+     label25:
+        $stack24 = virtualinvoke database.<org.h2.engine.Database: boolean isClosing()>();
+
+        if $stack24 == false goto label26;
+
+        return null;
+
+     label26:
+        if user != null goto label33;
+
+        $stack37 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: byte[] getFilePasswordHash()>();
+
+        $stack38 = virtualinvoke database.<org.h2.engine.Database: boolean validateFilePasswordHash(java.lang.String,byte[])>(cipher, $stack37);
+
+        if $stack38 == false goto label31;
+
+        $stack43 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getProperty(java.lang.String)>("AUTHREALM");
+
+        if $stack43 != null goto label27;
+
+        $stack48 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getUserName()>();
+
+        user = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.User findUser(java.lang.String)>($stack48);
+
+        if user == null goto label31;
+
+        $stack49 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: byte[] getUserPasswordHash()>();
+
+        $stack50 = virtualinvoke user.<org.h2.engine.User: boolean validateUserPasswordHash(byte[])>($stack49);
+
+        if $stack50 != 0 goto label31;
+
+        user = null;
+
+        goto label31;
+
+     label27:
+        authenticator#21 = virtualinvoke database.<org.h2.engine.Database: org.h2.security.auth.Authenticator getAuthenticator()>();
+
+        if authenticator#21 != null goto label28;
+
+        $stack47 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90144, name);
+
+        throw $stack47;
+
+     label28:
+        $u3 = new org.h2.security.auth.AuthenticationInfo;
+
+        specialinvoke $u3.<org.h2.security.auth.AuthenticationInfo: void <init>(org.h2.engine.ConnectionInfo)>(ci);
+
+        $stack45 = virtualinvoke database.<org.h2.engine.Database: org.h2.security.auth.Authenticator getAuthenticator()>();
+
+        user = interfaceinvoke $stack45.<org.h2.security.auth.Authenticator: org.h2.engine.User authenticate(org.h2.security.auth.AuthenticationInfo,org.h2.engine.Database)>($u3, database);
+
+     label29:
+        goto label31;
+
+     label30:
+        $stack86 := @caughtexception;
+
+        $stack89 = virtualinvoke database.<org.h2.engine.Database: org.h2.message.Trace getTrace(int)>(2);
+
+        $stack87 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getUserName()>();
+
+        $stack88 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack87) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("an error occurred during authentication; user: \"\u0001\"");
+
+        virtualinvoke $stack89.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack86, $stack88);
+
+     label31:
+        if opened#1_2 == false goto label33;
+
+        if user == null goto label32;
+
+        $stack40 = virtualinvoke user.<org.h2.engine.User: boolean isAdmin()>();
+
+        if $stack40 != 0 goto label33;
+
+     label32:
+        virtualinvoke database.<org.h2.engine.Database: void setEventListener(org.h2.api.DatabaseEventListener)>(null);
+
+     label33:
+        if user != null goto label34;
+
+        authenticator#28 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(28000);
+
+        $stack36 = virtualinvoke database.<org.h2.engine.Database: org.h2.message.Trace getTrace(int)>(2);
+
+        $stack34 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getUserName()>();
+
+        $stack35 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack34) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("wrong user or password; user: \"\u0001\"");
+
+        virtualinvoke $stack36.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>(authenticator#28, $stack35);
+
+        virtualinvoke database.<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>(null);
+
+        throw authenticator#28;
+
+     label34:
+        virtualinvoke ci.<org.h2.engine.ConnectionInfo: void cleanAuthenticationInfo()>();
+
+        staticinvoke <org.h2.engine.Engine: void checkClustering(org.h2.engine.ConnectionInfo,org.h2.engine.Database)>(ci, database);
+
+        $stack25 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: org.h2.util.NetworkConnectionInfo getNetworkConnectionInfo()>();
+
+        authenticator#29 = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.SessionLocal createSession(org.h2.engine.User,org.h2.util.NetworkConnectionInfo)>(user, $stack25);
+
+        if authenticator#29 != null goto label35;
+
+        return null;
+
+     label35:
+        $stack26 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean getProperty(java.lang.String,boolean)>("OLD_INFORMATION_SCHEMA", 0);
+
+        if $stack26 == false goto label36;
+
+        virtualinvoke authenticator#29.<org.h2.engine.SessionLocal: void setOldInformationSchema(boolean)>(1);
+
+     label36:
+        $stack27 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean getProperty(java.lang.String,boolean)>("JMX", 0);
+
+        if $stack27 == false goto label41;
+
+     label37:
+        $stack28 = newarray (java.lang.Object)[2];
+
+        $stack28[0] = ci;
+
+        $stack28[1] = database;
+
+        staticinvoke <org.h2.util.Utils: java.lang.Object callStaticMethod(java.lang.String,java.lang.Object[])>("org.h2.jmx.DatabaseInfo.registerMBean", $stack28);
+
+     label38:
+        goto label40;
+
+     label39:
+        $stack83 := @caughtexception;
+
+        virtualinvoke database.<org.h2.engine.Database: void removeSession(org.h2.engine.SessionLocal)>(authenticator#29);
+
+        $stack84 = newarray (java.lang.String)[1];
+
+        $stack84[0] = "JMX";
+
+        $i0 = (int) 50100;
+
+        $stack85 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>($i0, $stack83, $stack84);
+
+        throw $stack85;
+
+     label40:
+        <org.h2.engine.Engine: boolean JMX> = 1;
+
+     label41:
+        return authenticator#29;
+
+        catch java.lang.Throwable from label01 to label02 with label03;
+        catch java.lang.Throwable from label03 to label04 with label03;
+        catch java.lang.Throwable from label08 to label21 with label22;
+        catch java.lang.Throwable from label22 to label23 with label22;
+        catch org.h2.security.auth.AuthenticationException from label28 to label29 with label30;
+        catch java.lang.Exception from label37 to label38 with label39;
+    }

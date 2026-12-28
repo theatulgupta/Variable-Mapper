@@ -1,0 +1,228 @@
+    private static org.h2.value.Value regexpReplace(org.h2.engine.SessionLocal, java.lang.String, java.lang.String, java.lang.String, int, int, java.lang.String)
+    {
+        org.h2.message.DbException $stack67, $stack70;
+        java.util.regex.Matcher $stack19, $stack39;
+        boolean $stack13, $stack21, $stack41, $stack43, $stack44, $stack44#25_2;
+        java.util.regex.PatternSyntaxException $stack68;
+        org.h2.engine.SessionLocal session;
+        java.lang.StringBuilder $u0;
+        java.util.regex.Pattern $stack16;
+        org.h2.engine.Mode$ModeEnum $stack15, $stack14;
+        java.lang.String[] $stack66, $stack69;
+        org.h2.engine.Mode mode;
+        java.lang.StringBuffer $u1;
+        int position, $stack47, $stack49, $stack56, $stack63, occurrence, i, $stack51, $stack18, $stack17, index, $i0, $i1, $i2, $i3;
+        java.lang.String regexpMode, regexp, input, $stack23, $stack31, replacement;
+        org.h2.value.Value $stack24, $stack32;
+        char c, $stack60;
+        java.lang.RuntimeException $stack65;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        input := @parameter1: java.lang.String;
+
+        regexp := @parameter2: java.lang.String;
+
+        replacement := @parameter3: java.lang.String;
+
+        position := @parameter4: int;
+
+        occurrence := @parameter5: int;
+
+        regexpMode := @parameter6: java.lang.String;
+
+        mode = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Mode getMode()>();
+
+        $stack13 = mode.<org.h2.engine.Mode: boolean regexpReplaceBackslashReferences>;
+
+        if $stack13 == false goto label08;
+
+        $stack49 = virtualinvoke replacement.<java.lang.String: int indexOf(int)>(92);
+
+        if $stack49 >= 0 goto label01;
+
+        $stack63 = virtualinvoke replacement.<java.lang.String: int indexOf(int)>(36);
+
+        if $stack63 < 0 goto label08;
+
+     label01:
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        i = 0;
+
+     label02:
+        $stack51 = virtualinvoke replacement.<java.lang.String: int length()>();
+
+        if i >= $stack51 goto label07;
+
+        c = virtualinvoke replacement.<java.lang.String: char charAt(int)>(i);
+
+        $i0 = (int) c;
+
+        if $i0 != 36 goto label03;
+
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(92);
+
+        goto label06;
+
+     label03:
+        $i1 = (int) c;
+
+        if $i1 != 92 goto label06;
+
+        i = i + 1;
+
+        $stack56 = virtualinvoke replacement.<java.lang.String: int length()>();
+
+        if i >= $stack56 goto label06;
+
+        c = virtualinvoke replacement.<java.lang.String: char charAt(int)>(i);
+
+        $i2 = (int) c;
+
+        if $i2 < 48 goto label04;
+
+        $i3 = (int) c;
+
+        if $i3 > 57 goto label04;
+
+        $stack60 = 36;
+
+        goto label05;
+
+     label04:
+        $stack60 = 92;
+
+     label05:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>($stack60);
+
+     label06:
+        virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(c);
+
+        i = i + 1;
+
+        goto label02;
+
+     label07:
+        replacement = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label08:
+        $stack15 = virtualinvoke mode.<org.h2.engine.Mode: org.h2.engine.Mode$ModeEnum getEnum()>();
+
+        $stack14 = <org.h2.engine.Mode$ModeEnum: org.h2.engine.Mode$ModeEnum PostgreSQL>;
+
+        if $stack15 != $stack14 goto label09;
+
+        $stack44#25_2 = 1;
+
+        $stack44 = 1;
+
+        goto label10;
+
+     label09:
+        $stack44#25_2 = 0;
+
+        $stack44 = 0;
+
+     label10:
+        $stack47 = staticinvoke <org.h2.expression.function.RegexpFunction: int makeRegexpFlags(java.lang.String,boolean)>(regexpMode, $stack44);
+
+        if $stack44#25_2 == false goto label12;
+
+        if regexpMode == null goto label11;
+
+        $stack41 = virtualinvoke regexpMode.<java.lang.String: boolean isEmpty()>();
+
+        if $stack41 != 0 goto label11;
+
+        $stack43 = virtualinvoke regexpMode.<java.lang.String: boolean contains(java.lang.CharSequence)>("g");
+
+        if $stack43 != 0 goto label12;
+
+     label11:
+        occurrence = 1;
+
+     label12:
+        $stack16 = staticinvoke <java.util.regex.Pattern: java.util.regex.Pattern compile(java.lang.String,int)>(regexp, $stack47);
+
+        $stack19 = virtualinvoke $stack16.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>(input);
+
+        $stack18 = position - 1;
+
+        $stack17 = virtualinvoke input.<java.lang.String: int length()>();
+
+        $stack39 = virtualinvoke $stack19.<java.util.regex.Matcher: java.util.regex.Matcher region(int,int)>($stack18, $stack17);
+
+        if occurrence != 0 goto label14;
+
+        $stack31 = virtualinvoke $stack39.<java.util.regex.Matcher: java.lang.String replaceAll(java.lang.String)>(replacement);
+
+        $stack32 = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String,org.h2.engine.CastDataProvider)>($stack31, session);
+
+     label13:
+        return $stack32;
+
+     label14:
+        $u1 = new java.lang.StringBuffer;
+
+        specialinvoke $u1.<java.lang.StringBuffer: void <init>()>();
+
+        index = 1;
+
+     label15:
+        $stack21 = virtualinvoke $stack39.<java.util.regex.Matcher: boolean find()>();
+
+        if $stack21 == false goto label17;
+
+        if index != occurrence goto label16;
+
+        virtualinvoke $stack39.<java.util.regex.Matcher: java.util.regex.Matcher appendReplacement(java.lang.StringBuffer,java.lang.String)>($u1, replacement);
+
+        goto label17;
+
+     label16:
+        index = index + 1;
+
+        goto label15;
+
+     label17:
+        virtualinvoke $stack39.<java.util.regex.Matcher: java.lang.StringBuffer appendTail(java.lang.StringBuffer)>($u1);
+
+        $stack23 = virtualinvoke $u1.<java.lang.StringBuffer: java.lang.String toString()>();
+
+        $stack24 = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String,org.h2.engine.CastDataProvider)>($stack23, session);
+
+     label18:
+        return $stack24;
+
+     label19:
+        $stack68 := @caughtexception;
+
+        $stack69 = newarray (java.lang.String)[1];
+
+        $stack69[0] = regexp;
+
+        $stack70 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(22025, $stack68, $stack69);
+
+        throw $stack70;
+
+     label20:
+        $stack65 := @caughtexception;
+
+        $stack66 = newarray (java.lang.String)[1];
+
+        $stack66[0] = replacement;
+
+        $stack67 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(22025, $stack65, $stack66);
+
+        throw $stack67;
+
+        catch java.util.regex.PatternSyntaxException from label12 to label13 with label19;
+        catch java.util.regex.PatternSyntaxException from label14 to label18 with label19;
+        catch java.lang.StringIndexOutOfBoundsException from label12 to label13 with label20;
+        catch java.lang.IllegalArgumentException from label12 to label13 with label20;
+        catch java.lang.StringIndexOutOfBoundsException from label14 to label18 with label20;
+        catch java.lang.IllegalArgumentException from label14 to label18 with label20;
+    }

@@ -1,0 +1,26 @@
+%ci0 = 0
+<org.h2.mvstore.RandomAccessStore: void shrinkIfPossible(int)>[1@L757] %v7 = invokevirtual this.isReadOnly()
+if (%v7 == %ci0) goto 4
+return
+<org.h2.mvstore.RandomAccessStore: void shrinkIfPossible(int)>[4@L760] end = invokevirtual this.getFileLengthInUse()
+<org.h2.mvstore.RandomAccessStore: void shrinkIfPossible(int)>[5@L761] fileSize = invokevirtual this.size()
+%v11 = end cmp fileSize
+if (%v11 < %ci0) goto 9
+return
+if (minPercent <= %ci0) goto 15
+%v13 = fileSize - end
+%c12 = 4096L
+%v14 = %v13 cmp %c12
+if (%v14 >= %ci0) goto 15
+return
+%c18 = 100L
+%c15 = 100L
+%v16 = end * %c15
+%v17 = %v16 / fileSize
+%v19 = %c18 - %v17
+savedPercent = (int) %v19
+if (savedPercent >= minPercent) goto 23
+return
+<org.h2.mvstore.RandomAccessStore: void shrinkIfPossible(int)>[23@L772] invokevirtual this.sync()
+<org.h2.mvstore.RandomAccessStore: void shrinkIfPossible(int)>[24@L773] invokevirtual this.truncate(end)
+return

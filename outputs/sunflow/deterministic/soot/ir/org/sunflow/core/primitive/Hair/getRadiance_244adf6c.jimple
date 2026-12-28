@@ -1,0 +1,123 @@
+    public org.sunflow.image.Color getRadiance(org.sunflow.core.ShadingState)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.image.Color diff, spec, $stack21, $stack22, $stack24, $stack25, $stack32, $stack42, c#2;
+        boolean $stack20;
+        float $stack23, dotTL, $stack28, $stack29, sinTL, dotTH, $stack36, $stack37, sinTH, s;
+        org.sunflow.core.LightSample ls;
+        org.sunflow.core.Ray $stack15, $stack27;
+        org.sunflow.math.OrthoNormalBasis $stack19;
+        double $stack30, $stack31, $stack38, $stack39, $stack40, $stack41;
+        java.util.Iterator c;
+        org.sunflow.core.primitive.Hair this;
+        org.sunflow.math.Vector3 v, $stack17, $stack18, t, l;
+        java.lang.Object $stack26;
+
+        this := @this: org.sunflow.core.primitive.Hair;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void initLightSamples()>();
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void initCausticSamples()>();
+
+        $stack15 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.Ray getRay()>();
+
+        v = virtualinvoke $stack15.<org.sunflow.core.Ray: org.sunflow.math.Vector3 getDirection()>();
+
+        virtualinvoke v.<org.sunflow.math.Vector3: org.sunflow.math.Vector3 negate()>();
+
+        $stack17 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack17.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack19 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.OrthoNormalBasis getBasis()>();
+
+        $stack18 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack18.<org.sunflow.math.Vector3: void <init>(float,float,float)>(0.0F, 1.0F, 0.0F);
+
+        t = virtualinvoke $stack19.<org.sunflow.math.OrthoNormalBasis: org.sunflow.math.Vector3 transform(org.sunflow.math.Vector3)>($stack18);
+
+        diff = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color black()>();
+
+        spec = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color black()>();
+
+        c = virtualinvoke state.<org.sunflow.core.ShadingState: java.util.Iterator iterator()>();
+
+     label1:
+        $stack20 = interfaceinvoke c.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack20 == false goto label2;
+
+        $stack26 = interfaceinvoke c.<java.util.Iterator: java.lang.Object next()>();
+
+        ls = (org.sunflow.core.LightSample) $stack26;
+
+        $stack27 = virtualinvoke ls.<org.sunflow.core.LightSample: org.sunflow.core.Ray getShadowRay()>();
+
+        l = virtualinvoke $stack27.<org.sunflow.core.Ray: org.sunflow.math.Vector3 getDirection()>();
+
+        dotTL = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>(t, l);
+
+        $stack28 = dotTL * dotTL;
+
+        $stack29 = 1.0F - $stack28;
+
+        $stack30 = (double) $stack29;
+
+        $stack31 = staticinvoke <java.lang.Math: double sqrt(double)>($stack30);
+
+        sinTL = (float) $stack31;
+
+        $stack32 = virtualinvoke ls.<org.sunflow.core.LightSample: org.sunflow.image.Color getDiffuseRadiance()>();
+
+        virtualinvoke diff.<org.sunflow.image.Color: org.sunflow.image.Color madd(float,org.sunflow.image.Color)>(sinTL, $stack32);
+
+        staticinvoke <org.sunflow.math.Vector3: org.sunflow.math.Vector3 add(org.sunflow.math.Vector3,org.sunflow.math.Vector3,org.sunflow.math.Vector3)>(v, l, $stack17);
+
+        virtualinvoke $stack17.<org.sunflow.math.Vector3: org.sunflow.math.Vector3 normalize()>();
+
+        dotTH = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>(t, $stack17);
+
+        $stack36 = dotTH * dotTH;
+
+        $stack37 = 1.0F - $stack36;
+
+        $stack38 = (double) $stack37;
+
+        $stack39 = staticinvoke <java.lang.Math: double sqrt(double)>($stack38);
+
+        sinTH = (float) $stack39;
+
+        $stack40 = (double) sinTH;
+
+        $stack41 = staticinvoke <java.lang.Math: double pow(double,double)>($stack40, 10.0);
+
+        s = (float) $stack41;
+
+        $stack42 = virtualinvoke ls.<org.sunflow.core.LightSample: org.sunflow.image.Color getSpecularRadiance()>();
+
+        virtualinvoke spec.<org.sunflow.image.Color: org.sunflow.image.Color madd(float,org.sunflow.image.Color)>(s, $stack42);
+
+        goto label1;
+
+     label2:
+        $stack21 = new org.sunflow.image.Color;
+
+        specialinvoke $stack21.<org.sunflow.image.Color: void <init>()>();
+
+        c#2 = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color,org.sunflow.image.Color,org.sunflow.image.Color)>(diff, spec, $stack21);
+
+        $stack24 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color traceTransparency()>();
+
+        $stack23 = virtualinvoke state.<org.sunflow.core.ShadingState: float getV()>();
+
+        $stack22 = new org.sunflow.image.Color;
+
+        specialinvoke $stack22.<org.sunflow.image.Color: void <init>()>();
+
+        $stack25 = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color blend(org.sunflow.image.Color,org.sunflow.image.Color,float,org.sunflow.image.Color)>(c#2, $stack24, $stack23, $stack22);
+
+        return $stack25;
+    }

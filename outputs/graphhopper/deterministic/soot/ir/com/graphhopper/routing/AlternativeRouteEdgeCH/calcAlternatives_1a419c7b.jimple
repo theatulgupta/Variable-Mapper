@@ -1,0 +1,222 @@
+    java.util.List calcAlternatives(int, int)
+    {
+        com.carrotsearch.hppc.predicates.IntObjectPredicate $stack33, $stack36;
+        byte $stack62, $stack64;
+        com.carrotsearch.hppc.IntIndexedContainer svNodes;
+        java.util.function.ToDoubleFunction $stack38;
+        com.graphhopper.storage.RoutingCHGraph $stack44, $stack48, $stack52, $stack53;
+        java.util.ArrayList $u1;
+        com.graphhopper.storage.Graph $stack49, $stack54;
+        com.graphhopper.routing.AlternativeRouteEdgeCH this;
+        com.graphhopper.routing.AlternativeRouteEdgeCH$AlternativeInfo $u0, $u5;
+        com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD $u3, $u4;
+        boolean $stack26, $stack66, $stack40;
+        com.graphhopper.util.EdgeIteratorState $stack50;
+        java.util.List $stack28, $stack41, $stack68, $stack70, $stack75;
+        java.util.HashMap $u2;
+        com.graphhopper.routing.AlternativeRouteEdgeCH$PotentialAlternativeInfo potentialAlternativeInfo;
+        int s, t, v, tailSv, $stack45, $stack46, $stack47, u, $stack55, $stack56, $stack57, $stack65, vIndex, $stack71, $stack72, $i0, $i1, $i2, $i3;
+        double sharedDistanceWithShortest, $stack58, detourLength, $stack59, directLength, $stack60, $stack61, share, $stack63;
+        java.util.Iterator l6;
+        com.graphhopper.routing.Path bestPath, suvPath, uvtPath, path;
+        com.carrotsearch.hppc.IntObjectMap $stack32, $stack35;
+        java.lang.Object $stack42;
+        java.util.Comparator $stack39;
+
+        this := @this: com.graphhopper.routing.AlternativeRouteEdgeCH;
+
+        s := @parameter0: int;
+
+        t := @parameter1: int;
+
+        virtualinvoke this.<com.graphhopper.routing.AlternativeRouteEdgeCH: void checkAlreadyRun()>();
+
+        virtualinvoke this.<com.graphhopper.routing.AlternativeRouteEdgeCH: void init(int,double,int,double)>(s, 0.0, t, 0.0);
+
+        virtualinvoke this.<com.graphhopper.routing.AlternativeRouteEdgeCH: void runAlgo()>();
+
+        bestPath = virtualinvoke this.<com.graphhopper.routing.AlternativeRouteEdgeCH: com.graphhopper.routing.Path extractPath()>();
+
+        $stack26 = virtualinvoke bestPath.<com.graphhopper.routing.Path: boolean isFound()>();
+
+        if $stack26 != 0 goto label1;
+
+        $stack75 = staticinvoke <java.util.Collections: java.util.List emptyList()>();
+
+        return $stack75;
+
+     label1:
+        $stack28 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: java.util.List alternatives>;
+
+        $u0 = new com.graphhopper.routing.AlternativeRouteEdgeCH$AlternativeInfo;
+
+        specialinvoke $u0.<com.graphhopper.routing.AlternativeRouteEdgeCH$AlternativeInfo: void <init>(com.graphhopper.routing.Path,double)>(bestPath, 0.0);
+
+        interfaceinvoke $stack28.<java.util.List: boolean add(java.lang.Object)>($u0);
+
+        $u1 = new java.util.ArrayList;
+
+        specialinvoke $u1.<java.util.ArrayList: void <init>()>();
+
+        $u2 = new java.util.HashMap;
+
+        specialinvoke $u2.<java.util.HashMap: void <init>()>();
+
+        $stack32 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: com.carrotsearch.hppc.IntObjectMap bestWeightMapTo>;
+
+        $stack33 = staticinvoke <com.graphhopper.routing.AlternativeRouteEdgeCH$lambda_calcAlternatives_0__133: com.carrotsearch.hppc.predicates.IntObjectPredicate bootstrap$(java.util.Map)>($u2);
+
+        interfaceinvoke $stack32.<com.carrotsearch.hppc.IntObjectMap: com.carrotsearch.hppc.predicates.IntObjectPredicate forEach(com.carrotsearch.hppc.predicates.IntObjectPredicate)>($stack33);
+
+        $stack35 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: com.carrotsearch.hppc.IntObjectMap bestWeightMapFrom>;
+
+        $stack36 = staticinvoke <com.graphhopper.routing.AlternativeRouteEdgeCH$lambda_calcAlternatives_1__134: com.carrotsearch.hppc.predicates.IntObjectPredicate bootstrap$(com.graphhopper.routing.AlternativeRouteEdgeCH,java.util.Map,com.graphhopper.routing.Path,java.util.ArrayList)>(this, $u2, bestPath, $u1);
+
+        interfaceinvoke $stack35.<com.carrotsearch.hppc.IntObjectMap: com.carrotsearch.hppc.predicates.IntObjectPredicate forEach(com.carrotsearch.hppc.predicates.IntObjectPredicate)>($stack36);
+
+        $stack38 = staticinvoke <com.graphhopper.routing.AlternativeRouteEdgeCH$lambda_calcAlternatives_2__135: java.util.function.ToDoubleFunction bootstrap$()>();
+
+        $stack39 = staticinvoke <java.util.Comparator: java.util.Comparator comparingDouble(java.util.function.ToDoubleFunction)>($stack38);
+
+        virtualinvoke $u1.<java.util.ArrayList: void sort(java.util.Comparator)>($stack39);
+
+        l6 = virtualinvoke $u1.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label2:
+        $stack40 = interfaceinvoke l6.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack40 == false goto label7;
+
+        $stack42 = interfaceinvoke l6.<java.util.Iterator: java.lang.Object next()>();
+
+        potentialAlternativeInfo = (com.graphhopper.routing.AlternativeRouteEdgeCH$PotentialAlternativeInfo) $stack42;
+
+        v = potentialAlternativeInfo.<com.graphhopper.routing.AlternativeRouteEdgeCH$PotentialAlternativeInfo: int v>;
+
+        tailSv = potentialAlternativeInfo.<com.graphhopper.routing.AlternativeRouteEdgeCH$PotentialAlternativeInfo: int edgeIn>;
+
+        $u3 = new com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD;
+
+        $stack44 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: com.graphhopper.storage.RoutingCHGraph graph>;
+
+        specialinvoke $u3.<com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD: void <init>(com.graphhopper.storage.RoutingCHGraph)>($stack44);
+
+        $i0 = (int) -2;
+
+        suvPath = virtualinvoke $u3.<com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD: com.graphhopper.routing.Path calcPath(int,int,int,int)>(s, v, $i0, tailSv);
+
+        $stack45 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: int extraVisitedNodes>;
+
+        $stack46 = virtualinvoke $u3.<com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD: int getVisitedNodes()>();
+
+        $stack47 = $stack45 + $stack46;
+
+        this.<com.graphhopper.routing.AlternativeRouteEdgeCH: int extraVisitedNodes> = $stack47;
+
+        $stack48 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: com.graphhopper.storage.RoutingCHGraph graph>;
+
+        $stack49 = interfaceinvoke $stack48.<com.graphhopper.storage.RoutingCHGraph: com.graphhopper.storage.Graph getBaseGraph()>();
+
+        $stack50 = interfaceinvoke $stack49.<com.graphhopper.storage.Graph: com.graphhopper.util.EdgeIteratorState getEdgeIteratorState(int,int)>(tailSv, v);
+
+        u = interfaceinvoke $stack50.<com.graphhopper.util.EdgeIteratorState: int getBaseNode()>();
+
+        $u4 = new com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD;
+
+        $stack52 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: com.graphhopper.storage.RoutingCHGraph graph>;
+
+        specialinvoke $u4.<com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD: void <init>(com.graphhopper.storage.RoutingCHGraph)>($stack52);
+
+        $i1 = (int) -2;
+
+        uvtPath = virtualinvoke $u4.<com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD: com.graphhopper.routing.Path calcPath(int,int,int,int)>(u, t, tailSv, $i1);
+
+        $stack53 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: com.graphhopper.storage.RoutingCHGraph graph>;
+
+        $stack54 = interfaceinvoke $stack53.<com.graphhopper.storage.RoutingCHGraph: com.graphhopper.storage.Graph getBaseGraph()>();
+
+        path = staticinvoke <com.graphhopper.routing.AlternativeRouteEdgeCH: com.graphhopper.routing.Path concat(com.graphhopper.storage.Graph,com.graphhopper.routing.Path,com.graphhopper.routing.Path)>($stack54, suvPath, uvtPath);
+
+        $stack55 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: int extraVisitedNodes>;
+
+        $stack56 = virtualinvoke $u4.<com.graphhopper.routing.DijkstraBidirectionEdgeCHNoSOD: int getVisitedNodes()>();
+
+        $stack57 = $stack55 + $stack56;
+
+        this.<com.graphhopper.routing.AlternativeRouteEdgeCH: int extraVisitedNodes> = $stack57;
+
+        sharedDistanceWithShortest = virtualinvoke this.<com.graphhopper.routing.AlternativeRouteEdgeCH: double sharedDistanceWithShortest(com.graphhopper.routing.Path)>(path);
+
+        $stack58 = virtualinvoke path.<com.graphhopper.routing.Path: double getDistance()>();
+
+        detourLength = $stack58 - sharedDistanceWithShortest;
+
+        $stack59 = virtualinvoke bestPath.<com.graphhopper.routing.Path: double getDistance()>();
+
+        directLength = $stack59 - sharedDistanceWithShortest;
+
+        $stack60 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: double maxWeightFactor>;
+
+        $stack61 = directLength * $stack60;
+
+        $stack62 = detourLength cmpl $stack61;
+
+        $i2 = (int) $stack62;
+
+        if $i2 <= 0 goto label3;
+
+        goto label2;
+
+     label3:
+        share = virtualinvoke this.<com.graphhopper.routing.AlternativeRouteEdgeCH: double calculateShare(com.graphhopper.routing.Path)>(path);
+
+        $stack63 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: double maxShareFactor>;
+
+        $stack64 = share cmpl $stack63;
+
+        $i3 = (int) $stack64;
+
+        if $i3 <= 0 goto label4;
+
+        goto label2;
+
+     label4:
+        svNodes = virtualinvoke suvPath.<com.graphhopper.routing.Path: com.carrotsearch.hppc.IntIndexedContainer calcNodes()>();
+
+        $stack65 = interfaceinvoke svNodes.<com.carrotsearch.hppc.IntIndexedContainer: int size()>();
+
+        vIndex = $stack65 - 1;
+
+        $stack66 = virtualinvoke this.<com.graphhopper.routing.AlternativeRouteEdgeCH: boolean tTest(com.graphhopper.routing.Path,int)>(path, vIndex);
+
+        if $stack66 != 0 goto label5;
+
+        goto label2;
+
+     label5:
+        $stack68 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: java.util.List alternatives>;
+
+        $u5 = new com.graphhopper.routing.AlternativeRouteEdgeCH$AlternativeInfo;
+
+        specialinvoke $u5.<com.graphhopper.routing.AlternativeRouteEdgeCH$AlternativeInfo: void <init>(com.graphhopper.routing.Path,double)>(path, share);
+
+        interfaceinvoke $stack68.<java.util.List: boolean add(java.lang.Object)>($u5);
+
+        $stack70 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: java.util.List alternatives>;
+
+        $stack72 = interfaceinvoke $stack70.<java.util.List: int size()>();
+
+        $stack71 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: int maxPaths>;
+
+        if $stack72 < $stack71 goto label6;
+
+        goto label7;
+
+     label6:
+        goto label2;
+
+     label7:
+        $stack41 = this.<com.graphhopper.routing.AlternativeRouteEdgeCH: java.util.List alternatives>;
+
+        return $stack41;
+    }

@@ -1,0 +1,68 @@
+    private static com.graphhopper.storage.index.Snap generateValidPoint(com.graphhopper.util.shapes.GHPoint, double, double, com.graphhopper.routing.util.EdgeFilter, com.graphhopper.storage.index.LocationIndex, int)
+    {
+        com.graphhopper.routing.util.EdgeFilter edgeFilter;
+        int maxRetries, tryCount;
+        java.lang.String $stack29, $stack30;
+        double heading, $stack12, $stack13, $stack14, $stack15, distanceInMeters;
+        boolean $stack16;
+        com.graphhopper.storage.index.LocationIndex locationIndex;
+        java.lang.IllegalArgumentException $stack28;
+        com.graphhopper.util.DistanceCalcEarth $stack11;
+        com.graphhopper.storage.index.Snap $stack26;
+        com.graphhopper.util.shapes.GHPoint lastPoint, $stack21;
+
+        lastPoint := @parameter0: com.graphhopper.util.shapes.GHPoint;
+
+        distanceInMeters := @parameter1: double;
+
+        heading := @parameter2: double;
+
+        edgeFilter := @parameter3: com.graphhopper.routing.util.EdgeFilter;
+
+        locationIndex := @parameter4: com.graphhopper.storage.index.LocationIndex;
+
+        maxRetries := @parameter5: int;
+
+        tryCount = 0;
+
+     label1:
+        $stack11 = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        $stack13 = virtualinvoke lastPoint.<com.graphhopper.util.shapes.GHPoint: double getLat()>();
+
+        $stack12 = virtualinvoke lastPoint.<com.graphhopper.util.shapes.GHPoint: double getLon()>();
+
+        $stack21 = virtualinvoke $stack11.<com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.shapes.GHPoint projectCoordinate(double,double,double,double)>($stack13, $stack12, distanceInMeters, heading);
+
+        $stack15 = virtualinvoke $stack21.<com.graphhopper.util.shapes.GHPoint: double getLat()>();
+
+        $stack14 = virtualinvoke $stack21.<com.graphhopper.util.shapes.GHPoint: double getLon()>();
+
+        $stack26 = interfaceinvoke locationIndex.<com.graphhopper.storage.index.LocationIndex: com.graphhopper.storage.index.Snap findClosest(double,double,com.graphhopper.routing.util.EdgeFilter)>($stack15, $stack14, edgeFilter);
+
+        $stack16 = virtualinvoke $stack26.<com.graphhopper.storage.index.Snap: boolean isValid()>();
+
+        if $stack16 == false goto label2;
+
+        return $stack26;
+
+     label2:
+        tryCount = tryCount + 1;
+
+        distanceInMeters = distanceInMeters * 0.95;
+
+        if tryCount < maxRetries goto label3;
+
+        $stack28 = new java.lang.IllegalArgumentException;
+
+        $stack29 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>(lastPoint);
+
+        $stack30 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>(maxRetries, $stack29) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Could not find a valid point after \u0001 tries, for the point:\u0001");
+
+        specialinvoke $stack28.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack30);
+
+        throw $stack28;
+
+     label3:
+        goto label1;
+    }

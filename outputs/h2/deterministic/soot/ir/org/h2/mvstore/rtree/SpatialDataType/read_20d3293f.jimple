@@ -1,0 +1,79 @@
+    public org.h2.mvstore.rtree.Spatial read(java.nio.ByteBuffer)
+    {
+        org.h2.mvstore.rtree.SpatialDataType this;
+        float[] $stack27, id#2;
+        long id, i#5;
+        java.nio.ByteBuffer buff;
+        int flags, $stack7, $stack8, $stack9, $stack11, $stack12, $stack13, $stack14, $stack15, i, $i0;
+        org.h2.mvstore.rtree.Spatial $stack10, $stack28;
+        float min, max;
+
+        this := @this: org.h2.mvstore.rtree.SpatialDataType;
+
+        buff := @parameter0: java.nio.ByteBuffer;
+
+        flags = staticinvoke <org.h2.mvstore.DataUtils: int readVarInt(java.nio.ByteBuffer)>(buff);
+
+        $i0 = (int) -1;
+
+        if flags != $i0 goto label1;
+
+        id = staticinvoke <org.h2.mvstore.DataUtils: long readVarLong(java.nio.ByteBuffer)>(buff);
+
+        $stack27 = newarray (float)[0];
+
+        $stack28 = virtualinvoke this.<org.h2.mvstore.rtree.SpatialDataType: org.h2.mvstore.rtree.Spatial create(long,float[])>(id, $stack27);
+
+        return $stack28;
+
+     label1:
+        $stack7 = this.<org.h2.mvstore.rtree.SpatialDataType: int dimensions>;
+
+        $stack8 = $stack7 * 2;
+
+        id#2 = newarray (float)[$stack8];
+
+        i = 0;
+
+     label2:
+        $stack9 = this.<org.h2.mvstore.rtree.SpatialDataType: int dimensions>;
+
+        if i >= $stack9 goto label5;
+
+        min = virtualinvoke buff.<java.nio.ByteBuffer: float getFloat()>();
+
+        $stack11 = 1 << i;
+
+        $stack12 = flags & $stack11;
+
+        if $stack12 == false goto label3;
+
+        max = min;
+
+        goto label4;
+
+     label3:
+        max = virtualinvoke buff.<java.nio.ByteBuffer: float getFloat()>();
+
+     label4:
+        $stack13 = i + i;
+
+        id#2[$stack13] = min;
+
+        $stack14 = i + i;
+
+        $stack15 = $stack14 + 1;
+
+        id#2[$stack15] = max;
+
+        i = i + 1;
+
+        goto label2;
+
+     label5:
+        i#5 = staticinvoke <org.h2.mvstore.DataUtils: long readVarLong(java.nio.ByteBuffer)>(buff);
+
+        $stack10 = virtualinvoke this.<org.h2.mvstore.rtree.SpatialDataType: org.h2.mvstore.rtree.Spatial create(long,float[])>(i#5, id#2);
+
+        return $stack10;
+    }

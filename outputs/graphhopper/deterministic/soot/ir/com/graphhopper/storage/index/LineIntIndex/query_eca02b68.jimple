@@ -1,0 +1,220 @@
+    private void query(int, com.graphhopper.storage.index.LocationIndex$TileFilter, double, double, double, double, com.graphhopper.storage.index.LocationIndex$Visitor, int)
+    {
+        byte[] $stack28;
+        com.graphhopper.storage.index.LocationIndex$TileFilter tileFilter;
+        byte $stack29, $stack83, $stack73, $stack73#7_2;
+        int[] $stack26, pixelXY;
+        com.graphhopper.storage.index.LocationIndex$Visitor function;
+        boolean $stack47, $stack51, $stack52, $stack65;
+        com.graphhopper.util.shapes.BBox bbox, $stack44, $u0;
+        com.graphhopper.geohash.SpatialKeyAlgo $stack37;
+        com.graphhopper.storage.index.LineIntIndex this;
+        long $stack25, pointer, $stack33, $stack34, $stack36, $stack82, maxPointer, leafPointer;
+        int intPointer, depth, $stack27, $stack32, $stack38, $stack41, $stack48, $stack53, $stack85, $stack88, $stack89, nextIntPointer, cellIndex, leafPointer#16, $i0, $i1;
+        double $stack30, $stack31, minLon, $stack39, $stack40, tmpMinLon, minLat, $stack42, $stack43, tmpMinLat, $stack45, $stack46, $stack76, $stack79, deltaLatPerDepth, deltaLonPerDepth;
+        com.graphhopper.storage.DataAccess $stack35, $stack81, $stack84;
+
+        this := @this: com.graphhopper.storage.index.LineIntIndex;
+
+        intPointer := @parameter0: int;
+
+        tileFilter := @parameter1: com.graphhopper.storage.index.LocationIndex$TileFilter;
+
+        minLat := @parameter2: double;
+
+        minLon := @parameter3: double;
+
+        deltaLatPerDepth := @parameter4: double;
+
+        deltaLonPerDepth := @parameter5: double;
+
+        function := @parameter6: com.graphhopper.storage.index.LocationIndex$Visitor;
+
+        depth := @parameter7: int;
+
+        $stack25 = (long) intPointer;
+
+        pointer = $stack25 * 4L;
+
+        $stack26 = this.<com.graphhopper.storage.index.LineIntIndex: int[] entries>;
+
+        $stack27 = lengthof $stack26;
+
+        if depth != $stack27 goto label04;
+
+        $stack81 = this.<com.graphhopper.storage.index.LineIntIndex: com.graphhopper.storage.DataAccess dataAccess>;
+
+        nextIntPointer = interfaceinvoke $stack81.<com.graphhopper.storage.DataAccess: int getInt(long)>(pointer);
+
+        if nextIntPointer >= 0 goto label01;
+
+        $stack88 = nextIntPointer + 1;
+
+        $stack89 = neg $stack88;
+
+        interfaceinvoke function.<com.graphhopper.storage.index.LocationIndex$Visitor: void onEdge(int)>($stack89);
+
+        goto label03;
+
+     label01:
+        $stack82 = (long) nextIntPointer;
+
+        maxPointer = $stack82 * 4L;
+
+        leafPointer = pointer + 4L;
+
+     label02:
+        $stack83 = leafPointer cmp maxPointer;
+
+        $i0 = (int) $stack83;
+
+        if $i0 >= 0 goto label03;
+
+        $stack84 = this.<com.graphhopper.storage.index.LineIntIndex: com.graphhopper.storage.DataAccess dataAccess>;
+
+        $stack85 = interfaceinvoke $stack84.<com.graphhopper.storage.DataAccess: int getInt(long)>(leafPointer);
+
+        interfaceinvoke function.<com.graphhopper.storage.index.LocationIndex$Visitor: void onEdge(int)>($stack85);
+
+        leafPointer = leafPointer + 4L;
+
+        goto label02;
+
+     label03:
+        return;
+
+     label04:
+        $stack28 = this.<com.graphhopper.storage.index.LineIntIndex: byte[] shifts>;
+
+        $stack29 = $stack28[depth];
+
+        $i1 = (int) $stack29;
+
+        nextIntPointer = 1 << $i1;
+
+        if nextIntPointer != 4 goto label05;
+
+        $stack73#7_2 = 2;
+
+        $stack73 = 2;
+
+        goto label06;
+
+     label05:
+        $stack73#7_2 = 4;
+
+        $stack73 = 4;
+
+     label06:
+        $stack30 = (double) $stack73;
+
+        $stack76 = deltaLonPerDepth / $stack30;
+
+        $stack31 = (double) $stack73#7_2;
+
+        $stack79 = deltaLatPerDepth / $stack31;
+
+        cellIndex = 0;
+
+     label07:
+        if cellIndex >= nextIntPointer goto label16;
+
+        $stack35 = this.<com.graphhopper.storage.index.LineIntIndex: com.graphhopper.storage.DataAccess dataAccess>;
+
+        $stack32 = cellIndex * 4;
+
+        $stack33 = (long) $stack32;
+
+        $stack34 = pointer + $stack33;
+
+        leafPointer#16 = interfaceinvoke $stack35.<com.graphhopper.storage.DataAccess: int getInt(long)>($stack34);
+
+        if leafPointer#16 > 0 goto label08;
+
+        goto label15;
+
+     label08:
+        $stack37 = this.<com.graphhopper.storage.index.LineIntIndex: com.graphhopper.geohash.SpatialKeyAlgo keyAlgo>;
+
+        $stack36 = (long) cellIndex;
+
+        pixelXY = virtualinvoke $stack37.<com.graphhopper.geohash.SpatialKeyAlgo: int[] decode(long)>($stack36);
+
+        $stack38 = pixelXY[0];
+
+        $stack39 = (double) $stack38;
+
+        $stack40 = $stack76 * $stack39;
+
+        tmpMinLon = minLon + $stack40;
+
+        $stack41 = pixelXY[1];
+
+        $stack42 = (double) $stack41;
+
+        $stack43 = $stack79 * $stack42;
+
+        tmpMinLat = minLat + $stack43;
+
+        if tileFilter != null goto label09;
+
+        $stack65 = interfaceinvoke function.<com.graphhopper.storage.index.LocationIndex$Visitor: boolean isTileInfo()>();
+
+        if $stack65 == false goto label10;
+
+     label09:
+        $u0 = new com.graphhopper.util.shapes.BBox;
+
+        $stack44 = $u0;
+
+        $stack46 = tmpMinLon + $stack76;
+
+        $stack45 = tmpMinLat + $stack79;
+
+        specialinvoke $u0.<com.graphhopper.util.shapes.BBox: void <init>(double,double,double,double)>(tmpMinLon, $stack46, tmpMinLat, $stack45);
+
+        goto label11;
+
+     label10:
+        $stack44 = null;
+
+     label11:
+        bbox = $stack44;
+
+        $stack47 = interfaceinvoke function.<com.graphhopper.storage.index.LocationIndex$Visitor: boolean isTileInfo()>();
+
+        if $stack47 == false goto label12;
+
+        interfaceinvoke function.<com.graphhopper.storage.index.LocationIndex$Visitor: void onTile(com.graphhopper.util.shapes.BBox,int)>($stack44, depth);
+
+     label12:
+        if tileFilter == null goto label13;
+
+        $stack51 = interfaceinvoke tileFilter.<com.graphhopper.storage.index.LocationIndex$TileFilter: boolean acceptAll(com.graphhopper.util.shapes.BBox)>(bbox);
+
+        if $stack51 == false goto label14;
+
+     label13:
+        $stack48 = depth + 1;
+
+        virtualinvoke this.<com.graphhopper.storage.index.LineIntIndex: void query(int,com.graphhopper.storage.index.LocationIndex$TileFilter,double,double,double,double,com.graphhopper.storage.index.LocationIndex$Visitor,int)>(leafPointer#16, null, tmpMinLat, tmpMinLon, $stack79, $stack76, function, $stack48);
+
+        goto label15;
+
+     label14:
+        $stack52 = interfaceinvoke tileFilter.<com.graphhopper.storage.index.LocationIndex$TileFilter: boolean acceptPartially(com.graphhopper.util.shapes.BBox)>(bbox);
+
+        if $stack52 == false goto label15;
+
+        $stack53 = depth + 1;
+
+        virtualinvoke this.<com.graphhopper.storage.index.LineIntIndex: void query(int,com.graphhopper.storage.index.LocationIndex$TileFilter,double,double,double,double,com.graphhopper.storage.index.LocationIndex$Visitor,int)>(leafPointer#16, tileFilter, tmpMinLat, tmpMinLon, $stack79, $stack76, function, $stack53);
+
+     label15:
+        cellIndex = cellIndex + 1;
+
+        goto label07;
+
+     label16:
+        return;
+    }

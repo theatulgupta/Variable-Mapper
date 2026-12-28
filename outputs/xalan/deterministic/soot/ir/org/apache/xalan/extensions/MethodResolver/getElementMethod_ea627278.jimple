@@ -1,0 +1,96 @@
+    public static java.lang.reflect.Method getElementMethod(java.lang.Class, java.lang.String) throws java.lang.NoSuchMethodException, java.lang.SecurityException, javax.xml.transform.TransformerException
+    {
+        java.lang.Object[] $stack10;
+        javax.xml.transform.TransformerException $stack9;
+        java.lang.NoSuchMethodException $stack12;
+        java.lang.reflect.Method[] methods;
+        int nMethods, $stack18, bestScoreCount, i;
+        java.lang.String name, $stack11, $stack13, $stack14;
+        java.lang.reflect.Method method, bestMethod;
+        boolean $stack15, $stack20, $stack22;
+        java.lang.Class[] paramTypes;
+        java.lang.Class classObj, $stack19, $stack21;
+
+        classObj := @parameter0: java.lang.Class;
+
+        name := @parameter1: java.lang.String;
+
+        bestMethod = null;
+
+        methods = virtualinvoke classObj.<java.lang.Class: java.lang.reflect.Method[] getMethods()>();
+
+        nMethods = lengthof methods;
+
+        bestScoreCount = 0;
+
+        i = 0;
+
+     label1:
+        if i >= nMethods goto label3;
+
+        method = methods[i];
+
+        $stack14 = virtualinvoke method.<java.lang.reflect.Method: java.lang.String getName()>();
+
+        $stack15 = virtualinvoke $stack14.<java.lang.String: boolean equals(java.lang.Object)>(name);
+
+        if $stack15 == false goto label2;
+
+        paramTypes = virtualinvoke method.<java.lang.reflect.Method: java.lang.Class[] getParameterTypes()>();
+
+        $stack18 = lengthof paramTypes;
+
+        if $stack18 != 2 goto label2;
+
+        $stack19 = paramTypes[1];
+
+        $stack20 = virtualinvoke $stack19.<java.lang.Class: boolean isAssignableFrom(java.lang.Class)>(class "Lorg/apache/xalan/templates/ElemExtensionCall;");
+
+        if $stack20 == false goto label2;
+
+        $stack21 = paramTypes[0];
+
+        $stack22 = virtualinvoke $stack21.<java.lang.Class: boolean isAssignableFrom(java.lang.Class)>(class "Lorg/apache/xalan/extensions/XSLProcessorContext;");
+
+        if $stack22 == false goto label2;
+
+        bestScoreCount = bestScoreCount + 1;
+
+        if bestScoreCount != 1 goto label3;
+
+        bestMethod = method;
+
+     label2:
+        i = i + 1;
+
+        goto label1;
+
+     label3:
+        if null != bestMethod goto label4;
+
+        $stack12 = new java.lang.NoSuchMethodException;
+
+        $stack13 = staticinvoke <org.apache.xalan.extensions.MethodResolver: java.lang.String errString(java.lang.String,java.lang.String,java.lang.Class,java.lang.String,int,java.lang.Object[])>("element", "method", classObj, name, 0, null);
+
+        specialinvoke $stack12.<java.lang.NoSuchMethodException: void <init>(java.lang.String)>($stack13);
+
+        throw $stack12;
+
+     label4:
+        if bestScoreCount <= 1 goto label5;
+
+        $stack9 = new javax.xml.transform.TransformerException;
+
+        $stack10 = newarray (java.lang.Object)[1];
+
+        $stack10[0] = name;
+
+        $stack11 = staticinvoke <org.apache.xalan.res.XSLMessages: java.lang.String createMessage(java.lang.String,java.lang.Object[])>("ER_MORE_MATCH_ELEMENT", $stack10);
+
+        specialinvoke $stack9.<javax.xml.transform.TransformerException: void <init>(java.lang.String)>($stack11);
+
+        throw $stack9;
+
+     label5:
+        return bestMethod;
+    }

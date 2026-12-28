@@ -1,0 +1,387 @@
+    public org.sunflow.image.Color getRadiance(org.sunflow.core.ShadingState)
+    {
+        org.sunflow.core.ShadingState state;
+        byte $stack47, $stack48, $stack49;
+        org.sunflow.core.shader.AnisotropicWardShader this;
+        org.sunflow.math.Point3 $stack111;
+        org.sunflow.core.Ray $stack30, $stack212, $u3;
+        org.sunflow.math.OrthoNormalBasis onb;
+        int $stack34, $stack42, $stack208, n#5, sample#6, $i0, $i1, $i2;
+        java.lang.Object $stack210;
+        org.sunflow.image.Color lr, $stack35, $stack214, $stack113, $stack27, $stack28;
+        org.sunflow.math.Vector3 $stack32, in, $stack211, $stack213, $u0, $u1, $u2;
+        boolean $stack26, $stack33;
+        float $stack45, $stack46, alphaRatio, fr, $stack215, cosNL, phi, $stack127, $stack129, $stack64, $stack62, $stack61, $stack63, $stack70, $stack68, $stack66, $stack65, $stack67, $stack69, $stack138, $stack142, $stack144, $stack146, $stack83, $stack84, $stack159, $stack88, $stack87, $stack90, $stack89, $stack91, $stack93, $stack92, $stack95, $stack94, $stack96, $stack98, $stack97, $stack100, $stack99, $stack101, $stack177, $stack180, $stack102, $stack103, $stack109, $stack104, $stack105, $stack108, $stack187, $stack112, $stack114;
+        org.sunflow.core.LightSample sample;
+        double r2, $stack50, $stack51, $stack52, $stack53, $stack54, $stack55, $stack56, $stack118, $stack119, $stack120, $stack121, $stack122, $stack123, $stack124, $stack125, $stack196, $stack197, $stack198, $stack199, $stack200, $stack201, $stack202, $stack203, $stack204, $stack205, $stack206, $stack207, cosNL#11, val, $stack57, $stack58, $stack59, $stack60, $stack71, $stack72, $stack74, $stack73, $stack75, $stack76, $stack77, $stack78, $stack79, $stack80, $stack81, $stack106, $stack107;
+        java.util.Iterator n;
+
+        this := @this: org.sunflow.core.shader.AnisotropicWardShader;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void faceforward()>();
+
+        onb = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.OrthoNormalBasis getBasis()>();
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void initLightSamples()>();
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void initCausticSamples()>();
+
+        lr = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color black()>();
+
+        $stack26 = virtualinvoke state.<org.sunflow.core.ShadingState: boolean includeSpecular()>();
+
+        if $stack26 == false goto label11;
+
+        $stack30 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.Ray getRay()>();
+
+        $stack32 = virtualinvoke $stack30.<org.sunflow.core.Ray: org.sunflow.math.Vector3 getDirection()>();
+
+        $u0 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u0.<org.sunflow.math.Vector3: void <init>()>();
+
+        in = virtualinvoke $stack32.<org.sunflow.math.Vector3: org.sunflow.math.Vector3 negate(org.sunflow.math.Vector3)>($u0);
+
+        n = virtualinvoke state.<org.sunflow.core.ShadingState: java.util.Iterator iterator()>();
+
+     label01:
+        $stack33 = interfaceinvoke n.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack33 == false goto label02;
+
+        $stack210 = interfaceinvoke n.<java.util.Iterator: java.lang.Object next()>();
+
+        sample = (org.sunflow.core.LightSample) $stack210;
+
+        $stack211 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        cosNL = virtualinvoke sample.<org.sunflow.core.LightSample: float dot(org.sunflow.math.Vector3)>($stack211);
+
+        $stack212 = virtualinvoke sample.<org.sunflow.core.LightSample: org.sunflow.core.Ray getShadowRay()>();
+
+        $stack213 = virtualinvoke $stack212.<org.sunflow.core.Ray: org.sunflow.math.Vector3 getDirection()>();
+
+        fr = specialinvoke this.<org.sunflow.core.shader.AnisotropicWardShader: float brdf(org.sunflow.math.Vector3,org.sunflow.math.Vector3,org.sunflow.math.OrthoNormalBasis)>(in, $stack213, onb);
+
+        $stack215 = cosNL * fr;
+
+        $stack214 = virtualinvoke sample.<org.sunflow.core.LightSample: org.sunflow.image.Color getSpecularRadiance()>();
+
+        virtualinvoke lr.<org.sunflow.image.Color: org.sunflow.image.Color madd(float,org.sunflow.image.Color)>($stack215, $stack214);
+
+        goto label01;
+
+     label02:
+        $stack34 = this.<org.sunflow.core.shader.AnisotropicWardShader: int numRays>;
+
+        if $stack34 <= 0 goto label10;
+
+        $stack42 = virtualinvoke state.<org.sunflow.core.ShadingState: int getDepth()>();
+
+        if $stack42 != 0 goto label03;
+
+        $stack208 = this.<org.sunflow.core.shader.AnisotropicWardShader: int numRays>;
+
+        goto label04;
+
+     label03:
+        $stack208 = 1;
+
+     label04:
+        n#5 = $stack208;
+
+        sample#6 = 0;
+
+     label05:
+        if sample#6 >= n#5 goto label10;
+
+        cosNL#11 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(sample#6, 0, n#5);
+
+        r2 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(sample#6, 1, n#5);
+
+        $stack46 = this.<org.sunflow.core.shader.AnisotropicWardShader: float alphaY>;
+
+        $stack45 = this.<org.sunflow.core.shader.AnisotropicWardShader: float alphaX>;
+
+        alphaRatio = $stack46 / $stack45;
+
+        $stack47 = cosNL#11 cmpg 0.25;
+
+        $i0 = (int) $stack47;
+
+        if $i0 >= 0 goto label06;
+
+        val = 4.0 * cosNL#11;
+
+        $stack205 = (double) alphaRatio;
+
+        $stack203 = 1.5707963267948966 * val;
+
+        $stack204 = staticinvoke <java.lang.Math: double tan(double)>($stack203);
+
+        $stack206 = $stack205 * $stack204;
+
+        $stack207 = staticinvoke <java.lang.Math: double atan(double)>($stack206);
+
+        phi = (float) $stack207;
+
+        goto label09;
+
+     label06:
+        $stack48 = cosNL#11 cmpg 0.5;
+
+        $i1 = (int) $stack48;
+
+        if $i1 >= 0 goto label07;
+
+        $stack196 = 0.5 - cosNL#11;
+
+        $stack197 = 4.0 * $stack196;
+
+        val = 1.0 - $stack197;
+
+        $stack200 = (double) alphaRatio;
+
+        $stack198 = 1.5707963267948966 * val;
+
+        $stack199 = staticinvoke <java.lang.Math: double tan(double)>($stack198);
+
+        $stack201 = $stack200 * $stack199;
+
+        $stack202 = staticinvoke <java.lang.Math: double atan(double)>($stack201);
+
+        phi = (float) $stack202;
+
+        phi = 3.1415927F - phi;
+
+        goto label09;
+
+     label07:
+        $stack49 = cosNL#11 cmpg 0.75;
+
+        $i2 = (int) $stack49;
+
+        if $i2 >= 0 goto label08;
+
+        $stack118 = cosNL#11 - 0.5;
+
+        val = 4.0 * $stack118;
+
+        $stack121 = (double) alphaRatio;
+
+        $stack119 = 1.5707963267948966 * val;
+
+        $stack120 = staticinvoke <java.lang.Math: double tan(double)>($stack119);
+
+        $stack122 = $stack121 * $stack120;
+
+        $stack123 = staticinvoke <java.lang.Math: double atan(double)>($stack122);
+
+        phi = (float) $stack123;
+
+        $stack124 = (double) phi;
+
+        $stack125 = $stack124 + 3.141592653589793;
+
+        phi = (float) $stack125;
+
+        goto label09;
+
+     label08:
+        $stack50 = 1.0 - cosNL#11;
+
+        $stack51 = 4.0 * $stack50;
+
+        val = 1.0 - $stack51;
+
+        $stack54 = (double) alphaRatio;
+
+        $stack52 = 1.5707963267948966 * val;
+
+        $stack53 = staticinvoke <java.lang.Math: double tan(double)>($stack52);
+
+        $stack55 = $stack54 * $stack53;
+
+        $stack56 = staticinvoke <java.lang.Math: double atan(double)>($stack55);
+
+        phi = (float) $stack56;
+
+        phi = 6.2831855F - phi;
+
+     label09:
+        $stack57 = (double) phi;
+
+        $stack58 = staticinvoke <java.lang.Math: double cos(double)>($stack57);
+
+        $stack127 = (float) $stack58;
+
+        $stack59 = (double) phi;
+
+        $stack60 = staticinvoke <java.lang.Math: double sin(double)>($stack59);
+
+        $stack129 = (float) $stack60;
+
+        $stack64 = $stack127 * $stack127;
+
+        $stack62 = this.<org.sunflow.core.shader.AnisotropicWardShader: float alphaX>;
+
+        $stack61 = this.<org.sunflow.core.shader.AnisotropicWardShader: float alphaX>;
+
+        $stack63 = $stack62 * $stack61;
+
+        $stack70 = $stack64 / $stack63;
+
+        $stack68 = $stack129 * $stack129;
+
+        $stack66 = this.<org.sunflow.core.shader.AnisotropicWardShader: float alphaY>;
+
+        $stack65 = this.<org.sunflow.core.shader.AnisotropicWardShader: float alphaY>;
+
+        $stack67 = $stack66 * $stack65;
+
+        $stack69 = $stack68 / $stack67;
+
+        $stack138 = $stack70 + $stack69;
+
+        $stack71 = 1.0 - r2;
+
+        $stack72 = staticinvoke <java.lang.Math: double log(double)>($stack71);
+
+        $stack74 = neg $stack72;
+
+        $stack73 = (double) $stack138;
+
+        $stack75 = $stack74 / $stack73;
+
+        $stack76 = staticinvoke <java.lang.Math: double sqrt(double)>($stack75);
+
+        $stack77 = staticinvoke <java.lang.Math: double atan(double)>($stack76);
+
+        $stack142 = (float) $stack77;
+
+        $stack78 = (double) $stack142;
+
+        $stack79 = staticinvoke <java.lang.Math: double sin(double)>($stack78);
+
+        $stack144 = (float) $stack79;
+
+        $stack80 = (double) $stack142;
+
+        $stack81 = staticinvoke <java.lang.Math: double cos(double)>($stack80);
+
+        $stack146 = (float) $stack81;
+
+        $u1 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u1.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack83 = $stack144 * $stack127;
+
+        $u1.<org.sunflow.math.Vector3: float x> = $stack83;
+
+        $stack84 = $stack144 * $stack129;
+
+        $u1.<org.sunflow.math.Vector3: float y> = $stack84;
+
+        $u1.<org.sunflow.math.Vector3: float z> = $stack146;
+
+        virtualinvoke onb.<org.sunflow.math.OrthoNormalBasis: org.sunflow.math.Vector3 transform(org.sunflow.math.Vector3)>($u1);
+
+        $u2 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u2.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack159 = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>($u1, in);
+
+        $stack88 = 2.0F * $stack159;
+
+        $stack87 = $u1.<org.sunflow.math.Vector3: float x>;
+
+        $stack90 = $stack88 * $stack87;
+
+        $stack89 = in.<org.sunflow.math.Vector3: float x>;
+
+        $stack91 = $stack90 - $stack89;
+
+        $u2.<org.sunflow.math.Vector3: float x> = $stack91;
+
+        $stack93 = 2.0F * $stack159;
+
+        $stack92 = $u1.<org.sunflow.math.Vector3: float y>;
+
+        $stack95 = $stack93 * $stack92;
+
+        $stack94 = in.<org.sunflow.math.Vector3: float y>;
+
+        $stack96 = $stack95 - $stack94;
+
+        $u2.<org.sunflow.math.Vector3: float y> = $stack96;
+
+        $stack98 = 2.0F * $stack159;
+
+        $stack97 = $u1.<org.sunflow.math.Vector3: float z>;
+
+        $stack100 = $stack98 * $stack97;
+
+        $stack99 = in.<org.sunflow.math.Vector3: float z>;
+
+        $stack101 = $stack100 - $stack99;
+
+        $u2.<org.sunflow.math.Vector3: float z> = $stack101;
+
+        $stack177 = virtualinvoke onb.<org.sunflow.math.OrthoNormalBasis: float untransformZ(org.sunflow.math.Vector3)>($u2);
+
+        $stack180 = virtualinvoke onb.<org.sunflow.math.OrthoNormalBasis: float untransformZ(org.sunflow.math.Vector3)>(in);
+
+        $stack102 = $stack159 * $stack146;
+
+        $stack103 = $stack102 * $stack146;
+
+        $stack109 = $stack103 * $stack146;
+
+        $stack104 = $stack177 / $stack180;
+
+        $stack105 = staticinvoke <java.lang.Math: float abs(float)>($stack104);
+
+        $stack106 = (double) $stack105;
+
+        $stack107 = staticinvoke <java.lang.Math: double sqrt(double)>($stack106);
+
+        $stack108 = (float) $stack107;
+
+        $stack187 = $stack109 * $stack108;
+
+        $u3 = new org.sunflow.core.Ray;
+
+        $stack111 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        specialinvoke $u3.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack111, $u2);
+
+        $stack112 = (float) n#5;
+
+        $stack114 = $stack187 / $stack112;
+
+        $stack113 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color traceGlossy(org.sunflow.core.Ray,int)>($u3, sample#6);
+
+        virtualinvoke lr.<org.sunflow.image.Color: org.sunflow.image.Color madd(float,org.sunflow.image.Color)>($stack114, $stack113);
+
+        sample#6 = sample#6 + 1;
+
+        goto label05;
+
+     label10:
+        $stack35 = this.<org.sunflow.core.shader.AnisotropicWardShader: org.sunflow.image.Color rhoS>;
+
+        virtualinvoke lr.<org.sunflow.image.Color: org.sunflow.image.Color mul(org.sunflow.image.Color)>($stack35);
+
+     label11:
+        $stack27 = virtualinvoke this.<org.sunflow.core.shader.AnisotropicWardShader: org.sunflow.image.Color getDiffuse(org.sunflow.core.ShadingState)>(state);
+
+        $stack28 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.image.Color diffuse(org.sunflow.image.Color)>($stack27);
+
+        virtualinvoke lr.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>($stack28);
+
+        return lr;
+    }

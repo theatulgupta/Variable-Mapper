@@ -1,0 +1,116 @@
+    public void close()
+    {
+        java.lang.Throwable $stack18;
+        org.h2.engine.SessionRemote this;
+        java.util.ArrayList $stack6, $stack11;
+        org.h2.engine.Session $stack8, $stack9;
+        boolean $stack12;
+        org.h2.message.TraceSystem $stack7;
+        org.h2.message.Trace $stack20, $stack22;
+        java.util.Iterator l2;
+        org.h2.value.Transfer transfer;
+        java.lang.RuntimeException $stack21, closeError;
+        java.lang.Exception $stack19;
+        java.lang.Object $stack15;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        closeError = null;
+
+        $stack6 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>;
+
+        if $stack6 == null goto label12;
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void lock()>();
+
+     label01:
+        $stack11 = this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList>;
+
+        l2 = virtualinvoke $stack11.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label02:
+        $stack12 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label08;
+
+        $stack15 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        transfer = (org.h2.value.Transfer) $stack15;
+
+     label03:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("SESSION_CLOSE", 0);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(1);
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void done(org.h2.value.Transfer)>(transfer);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: void close()>();
+
+     label04:
+        goto label07;
+
+     label05:
+        $stack21 := @caughtexception;
+
+        $stack22 = this.<org.h2.engine.SessionRemote: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack22.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack21, "close");
+
+        closeError = $stack21;
+
+        goto label07;
+
+     label06:
+        $stack19 := @caughtexception;
+
+        $stack20 = this.<org.h2.engine.SessionRemote: org.h2.message.Trace trace>;
+
+        virtualinvoke $stack20.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack19, "close");
+
+     label07:
+        goto label02;
+
+     label08:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void unlock()>();
+
+        goto label11;
+
+     label09:
+        $stack18 := @caughtexception;
+
+     label10:
+        virtualinvoke this.<org.h2.engine.SessionRemote: void unlock()>();
+
+        throw $stack18;
+
+     label11:
+        this.<org.h2.engine.SessionRemote: java.util.ArrayList transferList> = null;
+
+     label12:
+        $stack7 = this.<org.h2.engine.SessionRemote: org.h2.message.TraceSystem traceSystem>;
+
+        virtualinvoke $stack7.<org.h2.message.TraceSystem: void close()>();
+
+        $stack8 = this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded>;
+
+        if $stack8 == null goto label13;
+
+        $stack9 = this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded>;
+
+        virtualinvoke $stack9.<org.h2.engine.Session: void close()>();
+
+        this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded> = null;
+
+     label13:
+        if closeError == null goto label14;
+
+        throw closeError;
+
+     label14:
+        return;
+
+        catch java.lang.RuntimeException from label03 to label04 with label05;
+        catch java.lang.Exception from label03 to label04 with label06;
+        catch java.lang.Throwable from label01 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+    }

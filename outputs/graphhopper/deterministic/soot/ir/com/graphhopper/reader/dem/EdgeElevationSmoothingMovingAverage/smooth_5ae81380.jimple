@@ -1,0 +1,316 @@
+    public static void smooth(com.graphhopper.util.PointList, double)
+    {
+        com.graphhopper.util.DistancePlaneProjection $stack117;
+        byte $stack42, $stack50, $stack77, $stack100, $stack110;
+        com.carrotsearch.hppc.IntDoubleHashMap $u0;
+        double[] distances;
+        com.graphhopper.util.PointList geometry;
+        int $stack27, $stack28, $stack29, $stack30, $stack31, $stack33, $stack34, $stack35, $stack36, $stack37, $stack38, $stack51, $stack60, $stack78, $stack85, $stack88, $stack92, $stack118, $stack119, i_1, i_2, j_1, j_2, $stack40, $stack41, j_3, j_4, $stack43, $stack44, $i0, $i1, $i2, $i3, $i4, $i5, $i6;
+        double maxWindowSize, $stack45, $stack52, $stack53, $stack54, $stack55, $stack56, $stack61, $stack62, $stack63, $stack64, $stack65, elevationAtSearchDistance_2, $stack66, $stack67, $stack68, $stack69, $stack73, dist, $stack79, $stack80, $stack81, $stack82, $stack83, $stack86, $stack87, $stack89, $stack90, $stack91, $stack93, $stack94, $stack95, $stack96, $stack99, $stack106, $stack109, $stack114, $stack120, $stack121, $stack122, $stack123, $stack124, searchDistance, searchDistanceBack, j_1#8, j_2#21, distanceBack, searchDistLeft, elevationDelta, elevationAtSearchDistance_1, j_3#27;
+        java.util.function.Consumer $stack39;
+
+        geometry := @parameter0: com.graphhopper.util.PointList;
+
+        maxWindowSize := @parameter1: double;
+
+        $stack27 = virtualinvoke geometry.<com.graphhopper.util.PointList: int size()>();
+
+        if $stack27 > 2 goto label01;
+
+        return;
+
+     label01:
+        $stack28 = virtualinvoke geometry.<com.graphhopper.util.PointList: int size()>();
+
+        $stack29 = $stack28 - 1;
+
+        distances = newarray (double)[$stack29];
+
+        i_1 = 0;
+
+     label02:
+        $stack30 = virtualinvoke geometry.<com.graphhopper.util.PointList: int size()>();
+
+        $stack31 = $stack30 - 2;
+
+        if i_1 > $stack31 goto label03;
+
+        $stack117 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        $stack123 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getLat(int)>(i_1);
+
+        $stack122 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getLon(int)>(i_1);
+
+        $stack118 = i_1 + 1;
+
+        $stack121 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getLat(int)>($stack118);
+
+        $stack119 = i_1 + 1;
+
+        $stack120 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getLon(int)>($stack119);
+
+        $stack124 = virtualinvoke $stack117.<com.graphhopper.util.DistancePlaneProjection: double calcDist(double,double,double,double)>($stack123, $stack122, $stack121, $stack120);
+
+        distances[i_1] = $stack124;
+
+        i_1 = i_1 + 1;
+
+        goto label02;
+
+     label03:
+        $u0 = new com.carrotsearch.hppc.IntDoubleHashMap;
+
+        $stack33 = virtualinvoke geometry.<com.graphhopper.util.PointList: int size()>();
+
+        $stack34 = $stack33 - 1;
+
+        $stack35 = $stack34 * 4;
+
+        $stack36 = $stack35 / 3;
+
+        specialinvoke $u0.<com.carrotsearch.hppc.IntDoubleHashMap: void <init>(int)>($stack36);
+
+        i_2 = 1;
+
+     label04:
+        $stack37 = virtualinvoke geometry.<com.graphhopper.util.PointList: int size()>();
+
+        $stack38 = $stack37 - 2;
+
+        if i_2 > $stack38 goto label19;
+
+        searchDistance = maxWindowSize / 2.0;
+
+        searchDistanceBack = 0.0;
+
+        j_1 = i_2 - 1;
+
+     label05:
+        if j_1 < 0 goto label07;
+
+        $stack109 = distances[j_1];
+
+        searchDistanceBack = searchDistanceBack + $stack109;
+
+        $stack110 = searchDistanceBack cmpl searchDistance;
+
+        $i0 = (int) $stack110;
+
+        if $i0 <= 0 goto label06;
+
+        goto label07;
+
+     label06:
+        $i1 = (int) -1;
+
+        j_1 = j_1 + $i1;
+
+        goto label05;
+
+     label07:
+        $stack114 = staticinvoke <java.lang.Math: double min(double,double)>(searchDistance, searchDistanceBack);
+
+        j_1#8 = 0.0;
+
+        j_2 = i_2;
+
+     label08:
+        $stack40 = virtualinvoke geometry.<com.graphhopper.util.PointList: int size()>();
+
+        $stack41 = $stack40 - 1;
+
+        if j_2 >= $stack41 goto label10;
+
+        $stack99 = distances[j_2];
+
+        j_1#8 = j_1#8 + $stack99;
+
+        $stack100 = j_1#8 cmpl $stack114;
+
+        $i2 = (int) $stack100;
+
+        if $i2 <= 0 goto label09;
+
+        goto label10;
+
+     label09:
+        j_2 = j_2 + 1;
+
+        goto label08;
+
+     label10:
+        $stack106 = staticinvoke <java.lang.Math: double min(double,double)>($stack114, j_1#8);
+
+        $stack42 = $stack106 cmpg 0.0;
+
+        $i3 = (int) $stack42;
+
+        if $i3 > 0 goto label11;
+
+        goto label18;
+
+     label11:
+        j_2#21 = 0.0;
+
+        distanceBack = 0.0;
+
+        j_3 = i_2 - 1;
+
+     label12:
+        if j_3 < 0 goto label14;
+
+        dist = distances[j_3];
+
+        searchDistLeft = $stack106 - distanceBack;
+
+        distanceBack = distanceBack + dist;
+
+        $stack77 = searchDistLeft cmpg dist;
+
+        $i4 = (int) $stack77;
+
+        if $i4 >= 0 goto label13;
+
+        $stack87 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>(j_3);
+
+        $stack85 = j_3 + 1;
+
+        $stack86 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>($stack85);
+
+        elevationDelta = $stack87 - $stack86;
+
+        $stack88 = j_3 + 1;
+
+        $stack91 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>($stack88);
+
+        $stack89 = searchDistLeft / dist;
+
+        $stack90 = $stack89 * elevationDelta;
+
+        elevationAtSearchDistance_1 = $stack91 + $stack90;
+
+        $stack92 = j_3 + 1;
+
+        $stack93 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>($stack92);
+
+        $stack94 = $stack93 + elevationAtSearchDistance_1;
+
+        $stack95 = searchDistLeft * $stack94;
+
+        $stack96 = $stack95 / 2.0;
+
+        j_2#21 = j_2#21 + $stack96;
+
+        goto label14;
+
+     label13:
+        $stack78 = j_3 + 1;
+
+        $stack80 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>($stack78);
+
+        $stack79 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>(j_3);
+
+        $stack81 = $stack80 + $stack79;
+
+        $stack82 = dist * $stack81;
+
+        $stack83 = $stack82 / 2.0;
+
+        j_2#21 = j_2#21 + $stack83;
+
+        $i5 = (int) -1;
+
+        j_3 = j_3 + $i5;
+
+        goto label12;
+
+     label14:
+        j_3#27 = 0.0;
+
+        j_4 = i_2;
+
+     label15:
+        $stack43 = virtualinvoke geometry.<com.graphhopper.util.PointList: int size()>();
+
+        $stack44 = $stack43 - 1;
+
+        if j_4 >= $stack44 goto label17;
+
+        searchDistLeft = distances[j_4];
+
+        elevationDelta = $stack106 - j_3#27;
+
+        j_3#27 = j_3#27 + searchDistLeft;
+
+        $stack50 = elevationDelta cmpg searchDistLeft;
+
+        $i6 = (int) $stack50;
+
+        if $i6 >= 0 goto label16;
+
+        $stack60 = j_4 + 1;
+
+        $stack62 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>($stack60);
+
+        $stack61 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>(j_4);
+
+        elevationAtSearchDistance_1 = $stack62 - $stack61;
+
+        $stack65 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>(j_4);
+
+        $stack63 = elevationDelta / searchDistLeft;
+
+        $stack64 = $stack63 * elevationAtSearchDistance_1;
+
+        elevationAtSearchDistance_2 = $stack65 + $stack64;
+
+        $stack66 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>(j_4);
+
+        $stack67 = $stack66 + elevationAtSearchDistance_2;
+
+        $stack68 = elevationDelta * $stack67;
+
+        $stack69 = $stack68 / 2.0;
+
+        j_2#21 = j_2#21 + $stack69;
+
+        goto label17;
+
+     label16:
+        $stack51 = j_4 + 1;
+
+        $stack53 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>($stack51);
+
+        $stack52 = virtualinvoke geometry.<com.graphhopper.util.PointList: double getEle(int)>(j_4);
+
+        $stack54 = $stack53 + $stack52;
+
+        $stack55 = searchDistLeft * $stack54;
+
+        $stack56 = $stack55 / 2.0;
+
+        j_2#21 = j_2#21 + $stack56;
+
+        j_4 = j_4 + 1;
+
+        goto label15;
+
+     label17:
+        $stack45 = $stack106 * 2.0;
+
+        $stack73 = j_2#21 / $stack45;
+
+        virtualinvoke $u0.<com.carrotsearch.hppc.IntDoubleHashMap: double put(int,double)>(i_2, $stack73);
+
+     label18:
+        i_2 = i_2 + 1;
+
+        goto label04;
+
+     label19:
+        $stack39 = staticinvoke <com.graphhopper.reader.dem.EdgeElevationSmoothingMovingAverage$lambda_smooth_0__51: java.util.function.Consumer bootstrap$(com.graphhopper.util.PointList)>(geometry);
+
+        virtualinvoke $u0.<com.carrotsearch.hppc.IntDoubleHashMap: void forEach(java.util.function.Consumer)>($stack39);
+
+        return;
+    }

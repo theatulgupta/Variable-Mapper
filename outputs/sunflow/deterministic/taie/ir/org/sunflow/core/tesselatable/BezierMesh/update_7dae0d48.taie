@@ -1,0 +1,131 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci3 = 3
+%ci4 = 4
+%c21 = "subdivs"
+%v20 = this.<org.sunflow.core.tesselatable.BezierMesh: int subdivs>
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[7@L202] %v22 = invokevirtual pl.getInt(%c21, %v20)
+this.<org.sunflow.core.tesselatable.BezierMesh: int subdivs> = %v22
+%c24 = "smooth"
+%v23 = this.<org.sunflow.core.tesselatable.BezierMesh: boolean smooth>
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[11@L203] %v25 = invokevirtual pl.getBoolean(%c24, %v23)
+this.<org.sunflow.core.tesselatable.BezierMesh: boolean smooth> = %v25
+%c27 = "quads"
+%v26 = this.<org.sunflow.core.tesselatable.BezierMesh: boolean quads>
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[15@L204] %v28 = invokevirtual pl.getBoolean(%c27, %v26)
+this.<org.sunflow.core.tesselatable.BezierMesh: boolean quads> = %v28
+%c30 = "nu"
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[18@L205] nu = invokevirtual pl.getInt(%c30, %ci0)
+%c32 = "nv"
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[20@L206] nv = invokevirtual pl.getInt(%c32, %ci0)
+%v34 = nu * nv
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[22@L207] invokevirtual pl.setVertexCount(%v34)
+%c35 = "uwrap"
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[24@L208] uwrap = invokevirtual pl.getBoolean(%c35, %ci0)
+%c37 = "vwrap"
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[26@L209] vwrap = invokevirtual pl.getBoolean(%c37, %ci0)
+%c39 = "points"
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[28@L210] points = invokevirtual pl.getPointArray(%c39)
+if (points == $null) goto 116
+%v42 = points.<org.sunflow.core.ParameterList$FloatParameter: org.sunflow.core.ParameterList$InterpolationType interp>
+%v43 = <org.sunflow.core.ParameterList$InterpolationType: org.sunflow.core.ParameterList$InterpolationType VERTEX>
+if (%v42 != %v43) goto 116
+if (uwrap == %ci0) goto 36
+numUPatches = nu / %ci3
+goto 39
+%v46 = nu - %ci4
+%v48 = %v46 / %ci3
+numUPatches = %v48 + %ci1
+if (vwrap == %ci0) goto 42
+numVPatches = nv / %ci3
+goto 45
+%v50 = nv - %ci4
+%v51 = %v50 / %ci3
+numVPatches = %v51 + %ci1
+if (numUPatches < %ci1) goto 47
+if (numVPatches >= %ci1) goto 52
+%v95 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module GEOM>
+%c97 = "Invalid number of patches for bezier mesh - ignoring"
+%v96 = newarray java.lang.Object[%ci0]
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[50@L215] invokestatic org.sunflow.system.UI.printError(%v95, %c97, %v96)
+return %ci0
+%v53 = numUPatches * numVPatches
+%v54 = newarray float[][%v53]
+this.<org.sunflow.core.tesselatable.BezierMesh: float[][] patches> = %v54
+v = %ci0
+p = %ci0
+if (v >= numVPatches) goto 116
+u = %ci0
+if (u >= numUPatches) goto 114
+%v56 = this.<org.sunflow.core.tesselatable.BezierMesh: float[][] patches>
+%c55 = 48
+patch = newarray float[%c55]
+%v56[p] = patch
+up = u * %ci3
+vp = v * %ci3
+pv = %ci0
+if (pv >= %ci4) goto 111
+pu = %ci0
+if (pu >= %ci4) goto 109
+%v60 = up + pu
+meshU = %v60 % nu
+%v62 = vp + pv
+meshV = %v62 % nv
+%v64 = pv * %ci4
+%v65 = %v64 + pu
+%v66 = %ci3 * %v65
+%v67 = %v66 + %ci0
+%v68 = points.<org.sunflow.core.ParameterList$FloatParameter: float[] data>
+%v69 = nu * meshV
+%v70 = meshU + %v69
+%v71 = %ci3 * %v70
+%v72 = %v71 + %ci0
+%v73 = %v68[%v72]
+patch[%v67] = %v73
+%v74 = pv * %ci4
+%v75 = %v74 + pu
+%v76 = %ci3 * %v75
+%v77 = %v76 + %ci1
+%v78 = points.<org.sunflow.core.ParameterList$FloatParameter: float[] data>
+%v79 = nu * meshV
+%v80 = meshU + %v79
+%v81 = %ci3 * %v80
+%v82 = %v81 + %ci1
+%v83 = %v78[%v82]
+patch[%v77] = %v83
+%v84 = pv * %ci4
+%v85 = %v84 + pu
+%v87 = %ci3 * %v85
+%v88 = %v87 + %ci2
+%v89 = points.<org.sunflow.core.ParameterList$FloatParameter: float[] data>
+%v90 = nu * meshV
+%v91 = meshU + %v90
+%v92 = %ci3 * %v91
+%v93 = %v92 + %ci2
+%v94 = %v89[%v93]
+patch[%v88] = %v94
+pu = pu + %ci1
+goto 69
+pv = pv + %ci1
+goto 67
+u = u + %ci1
+p = p + %ci1
+goto 59
+v = v + %ci1
+goto 57
+%v98 = this.<org.sunflow.core.tesselatable.BezierMesh: int subdivs>
+if (%v98 >= %ci1) goto 123
+%v99 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module GEOM>
+%c101 = "Invalid subdivisions for bezier mesh - ignoring"
+%v100 = newarray java.lang.Object[%ci0]
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[121@L239] invokestatic org.sunflow.system.UI.printError(%v99, %c101, %v100)
+return %ci0
+%v102 = this.<org.sunflow.core.tesselatable.BezierMesh: float[][] patches>
+if (%v102 != $null) goto 130
+%v103 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module GEOM>
+%c105 = "No patch data present in bezier mesh - ignoring"
+%v104 = newarray java.lang.Object[%ci0]
+<org.sunflow.core.tesselatable.BezierMesh: boolean update(org.sunflow.core.ParameterList,org.sunflow.SunflowAPI)>[128@L243] invokestatic org.sunflow.system.UI.printError(%v103, %c105, %v104)
+return %ci0
+return %ci1

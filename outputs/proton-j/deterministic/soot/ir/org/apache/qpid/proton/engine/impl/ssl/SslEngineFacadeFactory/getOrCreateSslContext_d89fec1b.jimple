@@ -1,0 +1,168 @@
+    private javax.net.ssl.SSLContext getOrCreateSslContext(org.apache.qpid.proton.engine.SslDomain)
+    {
+        javax.net.ssl.SSLContext $stack8, $stack9, $stack36, $stack46, $stack48, $stack10;
+        java.security.KeyStoreException $stack53;
+        org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory this;
+        org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory$AlwaysTrustingTrustManager $stack22;
+        org.apache.qpid.proton.engine.SslDomain$VerifyMode $stack16, $stack17;
+        boolean $stack13;
+        javax.net.ssl.TrustManagerFactory tmf;
+        java.security.KeyStore $stack40;
+        java.security.KeyManagementException $stack49;
+        java.util.logging.Logger $stack12, $stack30;
+        java.security.NoSuchAlgorithmException $stack55;
+        java.lang.StringBuilder $stack29, $stack31, $stack32;
+        org.apache.qpid.proton.engine.TransportException $stack50, $stack52, $stack54, $stack56;
+        java.util.logging.Level $stack11;
+        java.security.UnrecoverableKeyException $stack51;
+        java.lang.String $stack14, $stack15, $stack18, $stack33;
+        org.apache.qpid.proton.engine.SslDomain sslDomain;
+        javax.net.ssl.KeyManagerFactory $stack41;
+        javax.net.ssl.TrustManager[] $stack21, trustManagers;
+        char[] $stack34;
+        javax.net.ssl.KeyManager[] $stack19;
+
+        this := @this: org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory;
+
+        sslDomain := @parameter0: org.apache.qpid.proton.engine.SslDomain;
+
+        $stack8 = this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: javax.net.ssl.SSLContext _sslContext>;
+
+        if $stack8 != null goto label01;
+
+        $stack46 = interfaceinvoke sslDomain.<org.apache.qpid.proton.engine.SslDomain: javax.net.ssl.SSLContext getSslContext()>();
+
+        if $stack46 == null goto label01;
+
+        $stack48 = interfaceinvoke sslDomain.<org.apache.qpid.proton.engine.SslDomain: javax.net.ssl.SSLContext getSslContext()>();
+
+        this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: javax.net.ssl.SSLContext _sslContext> = $stack48;
+
+        goto label11;
+
+     label01:
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: javax.net.ssl.SSLContext _sslContext>;
+
+        if $stack9 != null goto label11;
+
+        $stack12 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.util.logging.Logger _logger>;
+
+        $stack11 = <java.util.logging.Level: java.util.logging.Level FINE>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.logging.Logger: boolean isLoggable(java.util.logging.Level)>($stack11);
+
+        if $stack13 == false goto label02;
+
+        $stack30 = <org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.util.logging.Logger _logger>;
+
+        $stack29 = new java.lang.StringBuilder;
+
+        specialinvoke $stack29.<java.lang.StringBuilder: void <init>()>();
+
+        $stack31 = virtualinvoke $stack29.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("lazily creating new SSLContext using domain ");
+
+        $stack32 = virtualinvoke $stack31.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.Object)>(sslDomain);
+
+        $stack33 = virtualinvoke $stack32.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke $stack30.<java.util.logging.Logger: void fine(java.lang.String)>($stack33);
+
+     label02:
+        $stack14 = "unused-passphrase";
+
+        $stack34 = virtualinvoke $stack14.<java.lang.String: char[] toCharArray()>();
+
+     label03:
+        $stack36 = staticinvoke <javax.net.ssl.SSLContext: javax.net.ssl.SSLContext getInstance(java.lang.String)>("TLS");
+
+        $stack40 = specialinvoke this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: java.security.KeyStore createKeyStoreFrom(org.apache.qpid.proton.engine.SslDomain,char[])>(sslDomain, $stack34);
+
+        $stack15 = staticinvoke <javax.net.ssl.KeyManagerFactory: java.lang.String getDefaultAlgorithm()>();
+
+        $stack41 = staticinvoke <javax.net.ssl.KeyManagerFactory: javax.net.ssl.KeyManagerFactory getInstance(java.lang.String)>($stack15);
+
+        virtualinvoke $stack41.<javax.net.ssl.KeyManagerFactory: void init(java.security.KeyStore,char[])>($stack40, $stack34);
+
+        $stack17 = interfaceinvoke sslDomain.<org.apache.qpid.proton.engine.SslDomain: org.apache.qpid.proton.engine.SslDomain$VerifyMode getPeerAuthentication()>();
+
+        $stack16 = <org.apache.qpid.proton.engine.SslDomain$VerifyMode: org.apache.qpid.proton.engine.SslDomain$VerifyMode ANONYMOUS_PEER>;
+
+        if $stack17 != $stack16 goto label04;
+
+        $stack21 = newarray (javax.net.ssl.TrustManager)[1];
+
+        $stack22 = new org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory$AlwaysTrustingTrustManager;
+
+        specialinvoke $stack22.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory$AlwaysTrustingTrustManager: void <init>(org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory$1)>(null);
+
+        $stack21[0] = $stack22;
+
+        trustManagers = $stack21;
+
+        goto label05;
+
+     label04:
+        $stack18 = staticinvoke <javax.net.ssl.TrustManagerFactory: java.lang.String getDefaultAlgorithm()>();
+
+        tmf = staticinvoke <javax.net.ssl.TrustManagerFactory: javax.net.ssl.TrustManagerFactory getInstance(java.lang.String)>($stack18);
+
+        virtualinvoke tmf.<javax.net.ssl.TrustManagerFactory: void init(java.security.KeyStore)>($stack40);
+
+        trustManagers = virtualinvoke tmf.<javax.net.ssl.TrustManagerFactory: javax.net.ssl.TrustManager[] getTrustManagers()>();
+
+     label05:
+        $stack19 = virtualinvoke $stack41.<javax.net.ssl.KeyManagerFactory: javax.net.ssl.KeyManager[] getKeyManagers()>();
+
+        virtualinvoke $stack36.<javax.net.ssl.SSLContext: void init(javax.net.ssl.KeyManager[],javax.net.ssl.TrustManager[],java.security.SecureRandom)>($stack19, trustManagers, null);
+
+        this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: javax.net.ssl.SSLContext _sslContext> = $stack36;
+
+     label06:
+        goto label11;
+
+     label07:
+        $stack55 := @caughtexception;
+
+        $stack56 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $stack56.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String,java.lang.Throwable)>("Unexpected exception creating SSLContext", $stack55);
+
+        throw $stack56;
+
+     label08:
+        $stack53 := @caughtexception;
+
+        $stack54 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $stack54.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String,java.lang.Throwable)>("Unexpected exception creating SSLContext", $stack53);
+
+        throw $stack54;
+
+     label09:
+        $stack51 := @caughtexception;
+
+        $stack52 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $stack52.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String,java.lang.Throwable)>("Unexpected exception creating SSLContext", $stack51);
+
+        throw $stack52;
+
+     label10:
+        $stack49 := @caughtexception;
+
+        $stack50 = new org.apache.qpid.proton.engine.TransportException;
+
+        specialinvoke $stack50.<org.apache.qpid.proton.engine.TransportException: void <init>(java.lang.String,java.lang.Throwable)>("Unexpected exception creating SSLContext", $stack49);
+
+        throw $stack50;
+
+     label11:
+        $stack10 = this.<org.apache.qpid.proton.engine.impl.ssl.SslEngineFacadeFactory: javax.net.ssl.SSLContext _sslContext>;
+
+        return $stack10;
+
+        catch java.security.NoSuchAlgorithmException from label03 to label06 with label07;
+        catch java.security.KeyStoreException from label03 to label06 with label08;
+        catch java.security.UnrecoverableKeyException from label03 to label06 with label09;
+        catch java.security.KeyManagementException from label03 to label06 with label10;
+    }

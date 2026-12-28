@@ -1,0 +1,179 @@
+    public void traverseEdge(double, double, com.graphhopper.util.EdgeIteratorState, com.graphhopper.storage.index.LocationIndexTree$EdgeCheck)
+    {
+        com.graphhopper.util.DistancePlaneProjection $stack38, $stack41, $stack47, $stack49, $stack56, $stack60;
+        byte $stack43, $stack46, $stack53;
+        com.graphhopper.storage.index.Snap$Position $stack44, $stack57, $stack61, $stack63;
+        boolean $stack48, $stack50;
+        com.graphhopper.util.EdgeIteratorState currEdge;
+        com.graphhopper.util.PointList pointList;
+        com.graphhopper.storage.index.LocationIndexTree$EdgeCheck edgeCheck;
+        com.graphhopper.storage.index.LocationIndexTree this;
+        int baseNode, adjNode, len, indexInFullPointList, $stack51, $stack62, closestTowerNode, i, $i0, $i1, $i2;
+        double baseLat, baseLon, queryLat, queryLon, baseDist, adjLat, adjLon, adjDist, $stack45, lat, lon, closestDist, lastLat, lastLon, $stack52;
+        com.graphhopper.storage.NodeAccess $stack36, $stack37, $stack39, $stack40;
+        com.graphhopper.util.FetchMode $stack42;
+
+        this := @this: com.graphhopper.storage.index.LocationIndexTree;
+
+        queryLat := @parameter0: double;
+
+        queryLon := @parameter1: double;
+
+        currEdge := @parameter2: com.graphhopper.util.EdgeIteratorState;
+
+        edgeCheck := @parameter3: com.graphhopper.storage.index.LocationIndexTree$EdgeCheck;
+
+        baseNode = interfaceinvoke currEdge.<com.graphhopper.util.EdgeIteratorState: int getBaseNode()>();
+
+        $stack36 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        baseLat = interfaceinvoke $stack36.<com.graphhopper.storage.NodeAccess: double getLat(int)>(baseNode);
+
+        $stack37 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        baseLon = interfaceinvoke $stack37.<com.graphhopper.storage.NodeAccess: double getLon(int)>(baseNode);
+
+        $stack38 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        baseDist = virtualinvoke $stack38.<com.graphhopper.util.DistancePlaneProjection: double calcNormalizedDist(double,double,double,double)>(queryLat, queryLon, baseLat, baseLon);
+
+        adjNode = interfaceinvoke currEdge.<com.graphhopper.util.EdgeIteratorState: int getAdjNode()>();
+
+        $stack39 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        adjLat = interfaceinvoke $stack39.<com.graphhopper.storage.NodeAccess: double getLat(int)>(adjNode);
+
+        $stack40 = this.<com.graphhopper.storage.index.LocationIndexTree: com.graphhopper.storage.NodeAccess nodeAccess>;
+
+        adjLon = interfaceinvoke $stack40.<com.graphhopper.storage.NodeAccess: double getLon(int)>(adjNode);
+
+        $stack41 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        adjDist = virtualinvoke $stack41.<com.graphhopper.util.DistancePlaneProjection: double calcNormalizedDist(double,double,double,double)>(queryLat, queryLon, adjLat, adjLon);
+
+        $stack42 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode PILLAR_AND_ADJ>;
+
+        pointList = interfaceinvoke currEdge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.PointList fetchWayGeometry(com.graphhopper.util.FetchMode)>($stack42);
+
+        len = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        $stack43 = baseDist cmpg adjDist;
+
+        $i0 = (int) $stack43;
+
+        if $i0 >= 0 goto label01;
+
+        closestTowerNode = baseNode;
+
+        closestDist = baseDist;
+
+        $stack63 = <com.graphhopper.storage.index.Snap$Position: com.graphhopper.storage.index.Snap$Position TOWER>;
+
+        interfaceinvoke edgeCheck.<com.graphhopper.storage.index.LocationIndexTree$EdgeCheck: void check(int,double,int,com.graphhopper.storage.index.Snap$Position)>(baseNode, baseDist, 0, $stack63);
+
+        goto label02;
+
+     label01:
+        closestTowerNode = adjNode;
+
+        closestDist = adjDist;
+
+        $stack44 = <com.graphhopper.storage.index.Snap$Position: com.graphhopper.storage.index.Snap$Position TOWER>;
+
+        interfaceinvoke edgeCheck.<com.graphhopper.storage.index.LocationIndexTree$EdgeCheck: void check(int,double,int,com.graphhopper.storage.index.Snap$Position)>(adjNode, adjDist, len, $stack44);
+
+     label02:
+        $stack45 = this.<com.graphhopper.storage.index.LocationIndexTree: double equalNormedDelta>;
+
+        $stack46 = closestDist cmpg $stack45;
+
+        $i1 = (int) $stack46;
+
+        if $i1 > 0 goto label03;
+
+        return;
+
+     label03:
+        lastLat = baseLat;
+
+        lastLon = baseLon;
+
+        i = 0;
+
+     label04:
+        if i >= len goto label10;
+
+        lat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(i);
+
+        lon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(i);
+
+        $stack47 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        $stack48 = virtualinvoke $stack47.<com.graphhopper.util.DistancePlaneProjection: boolean isCrossBoundary(double,double)>(lastLon, lon);
+
+        if $stack48 == false goto label05;
+
+        lastLat = lat;
+
+        lastLon = lon;
+
+        goto label09;
+
+     label05:
+        indexInFullPointList = i + 1;
+
+        $stack49 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        $stack50 = virtualinvoke $stack49.<com.graphhopper.util.DistancePlaneProjection: boolean validEdgeDistance(double,double,double,double,double,double)>(queryLat, queryLon, lastLat, lastLon, lat, lon);
+
+        if $stack50 == false goto label06;
+
+        $stack60 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        closestDist = virtualinvoke $stack60.<com.graphhopper.util.DistancePlaneProjection: double calcNormalizedEdgeDistance(double,double,double,double,double,double)>(queryLat, queryLon, lastLat, lastLon, lat, lon);
+
+        $stack62 = indexInFullPointList - 1;
+
+        $stack61 = <com.graphhopper.storage.index.Snap$Position: com.graphhopper.storage.index.Snap$Position EDGE>;
+
+        interfaceinvoke edgeCheck.<com.graphhopper.storage.index.LocationIndexTree$EdgeCheck: void check(int,double,int,com.graphhopper.storage.index.Snap$Position)>(closestTowerNode, closestDist, $stack62, $stack61);
+
+        goto label07;
+
+     label06:
+        $stack51 = len - 1;
+
+        if i >= $stack51 goto label07;
+
+        $stack56 = <com.graphhopper.util.DistancePlaneProjection: com.graphhopper.util.DistancePlaneProjection DIST_PLANE>;
+
+        closestDist = virtualinvoke $stack56.<com.graphhopper.util.DistancePlaneProjection: double calcNormalizedDist(double,double,double,double)>(queryLat, queryLon, lat, lon);
+
+        $stack57 = <com.graphhopper.storage.index.Snap$Position: com.graphhopper.storage.index.Snap$Position PILLAR>;
+
+        interfaceinvoke edgeCheck.<com.graphhopper.storage.index.LocationIndexTree$EdgeCheck: void check(int,double,int,com.graphhopper.storage.index.Snap$Position)>(closestTowerNode, closestDist, indexInFullPointList, $stack57);
+
+     label07:
+        $stack52 = this.<com.graphhopper.storage.index.LocationIndexTree: double equalNormedDelta>;
+
+        $stack53 = closestDist cmpg $stack52;
+
+        $i2 = (int) $stack53;
+
+        if $i2 > 0 goto label08;
+
+        return;
+
+     label08:
+        lastLat = lat;
+
+        lastLon = lon;
+
+     label09:
+        i = i + 1;
+
+        goto label04;
+
+     label10:
+        return;
+    }

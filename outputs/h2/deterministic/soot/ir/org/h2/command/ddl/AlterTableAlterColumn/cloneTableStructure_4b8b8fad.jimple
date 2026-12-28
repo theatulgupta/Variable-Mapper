@@ -1,0 +1,616 @@
+    private org.h2.table.Table cloneTableStructure(org.h2.table.Table, org.h2.table.Column[], org.h2.engine.Database, java.lang.String, java.util.ArrayList)
+    {
+        org.h2.engine.SessionLocal $stack37, $stack38, $stack31;
+        java.lang.StringBuilder $stack42, $stack43, $stack44, $stack45, $stack48, $stack114, $stack121, $stack104, builder#132, $u1, $u2, $u3, $u4;
+        org.h2.schema.Sequence quotedName#139;
+        org.h2.expression.Expression $stack107, $stack113, $stack119, $stack120;
+        org.h2.schema.Schema $stack32, nc#109;
+        org.h2.table.IndexColumn[] $stack82;
+        org.h2.index.IndexType $stack83, $stack94;
+        int $stack24, $stack46, $stack71, $stack84, $stack101, $stack137, $stack171, $stack175, removeCol, foundCol, position#10, $stack140, $i0;
+        org.h2.table.Table table, $stack90, $stack92, $stack157, foundCol#110;
+        org.h2.constraint.ConstraintUnique constraint;
+        java.lang.Object $stack54, $stack56, $stack58, $stack67, $stack99, $stack123, $stack129, $stack170;
+        org.h2.engine.DbObject child;
+        org.h2.engine.Database db;
+        org.h2.constraint.ConstraintReferential r;
+        org.h2.command.ddl.AlterTableAlterColumn this;
+        org.h2.constraint.Constraint$Type $stack86, $stack87;
+        java.lang.Throwable $stack183;
+        java.util.ArrayList $stack25, newColumns, children, triggers, $stack39, $stack116, $stack117, $stack168, $stack167;
+        org.h2.table.Column $stack102, $stack135, $stack136, $stack174, $stack178, $stack179, col, removeCol#6, foundCol#7, newCol, nc, idx#138;
+        java.lang.String tempName, $stack50, $stack72, $stack73, $stack97, $stack127, $stack130, $stack131, $stack165, $stack166, $stack173, $stack177, $stack186, $stack33, $stack161, newTableName, quotedName, sql, idx#136;
+        java.lang.RuntimeException $stack93, $stack128;
+        org.h2.index.Index idx, r#125;
+        boolean $stack26, $stack51, $stack52, $stack53, $stack68, $stack69, $stack70, $stack74, $stack76, $stack78, $stack79, $stack95, $stack100, $stack103, $stack118, $stack124, $stack132, $stack164, $stack169, $stack28, $stack29, $stack30, $stack36, hasDelegateIndex, $stack40;
+        org.h2.command.ddl.CreateTableData $u0;
+        java.util.Iterator position, col#8, removeCol#15, $stack163, builder, child#135;
+        org.h2.table.Column[] columns;
+
+        this := @this: org.h2.command.ddl.AlterTableAlterColumn;
+
+        table := @parameter0: org.h2.table.Table;
+
+        columns := @parameter1: org.h2.table.Column[];
+
+        db := @parameter2: org.h2.engine.Database;
+
+        tempName := @parameter3: java.lang.String;
+
+        newColumns := @parameter4: java.util.ArrayList;
+
+        removeCol = lengthof columns;
+
+        foundCol = 0;
+
+     label01:
+        if foundCol >= removeCol goto label02;
+
+        col = columns[foundCol];
+
+        $stack179 = virtualinvoke col.<org.h2.table.Column: org.h2.table.Column getClone()>();
+
+        virtualinvoke newColumns.<java.util.ArrayList: boolean add(java.lang.Object)>($stack179);
+
+        foundCol = foundCol + 1;
+
+        goto label01;
+
+     label02:
+        $stack24 = this.<org.h2.command.ddl.AlterTableAlterColumn: int type>;
+
+        lookupswitch($stack24)
+        {
+            case 7: goto label10;
+            case 11: goto label17;
+            case 12: goto label03;
+            default: goto label18;
+        };
+
+     label03:
+        $stack25 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.util.ArrayList columnsToRemove>;
+
+        position = virtualinvoke $stack25.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label04:
+        $stack26 = interfaceinvoke position.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack26 == false goto label09;
+
+        $stack123 = interfaceinvoke position.<java.util.Iterator: java.lang.Object next()>();
+
+        removeCol#6 = (org.h2.table.Column) $stack123;
+
+        foundCol#7 = null;
+
+        col#8 = virtualinvoke newColumns.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label05:
+        $stack124 = interfaceinvoke col#8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack124 == false goto label07;
+
+        $stack129 = interfaceinvoke col#8.<java.util.Iterator: java.lang.Object next()>();
+
+        newCol = (org.h2.table.Column) $stack129;
+
+        $stack131 = virtualinvoke newCol.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack130 = virtualinvoke removeCol#6.<org.h2.table.Column: java.lang.String getName()>();
+
+        $stack132 = virtualinvoke $stack131.<java.lang.String: boolean equals(java.lang.Object)>($stack130);
+
+        if $stack132 == false goto label06;
+
+        foundCol#7 = newCol;
+
+        goto label07;
+
+     label06:
+        goto label05;
+
+     label07:
+        if foundCol#7 != null goto label08;
+
+        $stack127 = virtualinvoke removeCol#6.<org.h2.table.Column: java.lang.String getCreateSQL()>();
+
+        $stack128 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack127);
+
+        throw $stack128;
+
+     label08:
+        virtualinvoke newColumns.<java.util.ArrayList: boolean remove(java.lang.Object)>(foundCol#7);
+
+        goto label04;
+
+     label09:
+        goto label18;
+
+     label10:
+        $stack164 = this.<org.h2.command.ddl.AlterTableAlterColumn: boolean addFirst>;
+
+        if $stack164 == false goto label11;
+
+        position#10 = 0;
+
+        goto label14;
+
+     label11:
+        $stack165 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.lang.String addBefore>;
+
+        if $stack165 == null goto label12;
+
+        $stack177 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.lang.String addBefore>;
+
+        $stack178 = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column getColumn(java.lang.String)>($stack177);
+
+        position#10 = virtualinvoke $stack178.<org.h2.table.Column: int getColumnId()>();
+
+        goto label14;
+
+     label12:
+        $stack166 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.lang.String addAfter>;
+
+        if $stack166 == null goto label13;
+
+        $stack173 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.lang.String addAfter>;
+
+        $stack174 = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column getColumn(java.lang.String)>($stack173);
+
+        $stack175 = virtualinvoke $stack174.<org.h2.table.Column: int getColumnId()>();
+
+        position#10 = $stack175 + 1;
+
+        goto label14;
+
+     label13:
+        position#10 = lengthof columns;
+
+     label14:
+        $stack167 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.util.ArrayList columnsToAdd>;
+
+        if $stack167 == null goto label18;
+
+        $stack168 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.util.ArrayList columnsToAdd>;
+
+        removeCol#15 = virtualinvoke $stack168.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label15:
+        $stack169 = interfaceinvoke removeCol#15.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack169 == false goto label16;
+
+        $stack170 = interfaceinvoke removeCol#15.<java.util.Iterator: java.lang.Object next()>();
+
+        foundCol#7 = (org.h2.table.Column) $stack170;
+
+        $stack171 = position#10;
+
+        position#10 = position#10 + 1;
+
+        virtualinvoke newColumns.<java.util.ArrayList: void add(int,java.lang.Object)>($stack171, foundCol#7);
+
+        goto label15;
+
+     label16:
+        goto label18;
+
+     label17:
+        $stack135 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.table.Column oldColumn>;
+
+        $stack137 = virtualinvoke $stack135.<org.h2.table.Column: int getColumnId()>();
+
+        $stack136 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.table.Column newColumn>;
+
+        virtualinvoke newColumns.<java.util.ArrayList: java.lang.Object set(int,java.lang.Object)>($stack137, $stack136);
+
+     label18:
+        $stack140 = virtualinvoke db.<org.h2.engine.Database: int allocateObjectId()>();
+
+        $u0 = new org.h2.command.ddl.CreateTableData;
+
+        specialinvoke $u0.<org.h2.command.ddl.CreateTableData: void <init>()>();
+
+        $u0.<org.h2.command.ddl.CreateTableData: java.lang.String tableName> = tempName;
+
+        $u0.<org.h2.command.ddl.CreateTableData: int id> = $stack140;
+
+        $u0.<org.h2.command.ddl.CreateTableData: java.util.ArrayList columns> = newColumns;
+
+        $stack28 = virtualinvoke table.<org.h2.table.Table: boolean isTemporary()>();
+
+        $u0.<org.h2.command.ddl.CreateTableData: boolean temporary> = $stack28;
+
+        $stack29 = virtualinvoke table.<org.h2.table.Table: boolean isPersistData()>();
+
+        $u0.<org.h2.command.ddl.CreateTableData: boolean persistData> = $stack29;
+
+        $stack30 = virtualinvoke table.<org.h2.table.Table: boolean isPersistIndexes()>();
+
+        $u0.<org.h2.command.ddl.CreateTableData: boolean persistIndexes> = $stack30;
+
+        $stack31 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.engine.SessionLocal session>;
+
+        $u0.<org.h2.command.ddl.CreateTableData: org.h2.engine.SessionLocal session> = $stack31;
+
+        $stack32 = virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.schema.Schema getSchema()>();
+
+        $stack157 = virtualinvoke $stack32.<org.h2.schema.Schema: org.h2.table.Table createTable(org.h2.command.ddl.CreateTableData)>($u0);
+
+        $stack33 = virtualinvoke table.<org.h2.table.Table: java.lang.String getComment()>();
+
+        virtualinvoke $stack157.<org.h2.table.Table: void setComment(java.lang.String)>($stack33);
+
+        $stack161 = virtualinvoke $stack157.<org.h2.table.Table: java.lang.String getCreateSQLForMeta()>();
+
+        $u1 = new java.lang.StringBuilder;
+
+        specialinvoke $u1.<java.lang.StringBuilder: void <init>()>();
+
+        $u2 = new java.lang.StringBuilder;
+
+        specialinvoke $u2.<java.lang.StringBuilder: void <init>()>();
+
+        $stack163 = virtualinvoke newColumns.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label19:
+        $stack36 = interfaceinvoke $stack163.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack36 == false goto label24;
+
+        $stack99 = interfaceinvoke $stack163.<java.util.Iterator: java.lang.Object next()>();
+
+        nc = (org.h2.table.Column) $stack99;
+
+        $stack100 = virtualinvoke nc.<org.h2.table.Column: boolean isGenerated()>();
+
+        if $stack100 == false goto label20;
+
+        goto label19;
+
+     label20:
+        $stack101 = this.<org.h2.command.ddl.AlterTableAlterColumn: int type>;
+
+        lookupswitch($stack101)
+        {
+            case 7: goto label21;
+            case 11: goto label22;
+            default: goto label23;
+        };
+
+     label21:
+        $stack116 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.util.ArrayList columnsToAdd>;
+
+        if $stack116 == null goto label23;
+
+        $stack117 = this.<org.h2.command.ddl.AlterTableAlterColumn: java.util.ArrayList columnsToAdd>;
+
+        $stack118 = virtualinvoke $stack117.<java.util.ArrayList: boolean contains(java.lang.Object)>(nc);
+
+        if $stack118 == false goto label23;
+
+        $stack119 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.expression.Expression usingExpression>;
+
+        if $stack119 == null goto label19;
+
+        $stack120 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.expression.Expression usingExpression>;
+
+        $stack121 = staticinvoke <org.h2.command.ddl.AlterTableAlterColumn: java.lang.StringBuilder addColumn(org.h2.table.Column,java.lang.StringBuilder,java.lang.StringBuilder)>(nc, $u1, $u2);
+
+        virtualinvoke $stack120.<org.h2.expression.Expression: java.lang.StringBuilder getUnenclosedSQL(java.lang.StringBuilder,int)>($stack121, 0);
+
+        goto label19;
+
+     label22:
+        $stack102 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.table.Column newColumn>;
+
+        $stack103 = virtualinvoke nc.<org.h2.table.Column: boolean equals(java.lang.Object)>($stack102);
+
+        if $stack103 == false goto label23;
+
+        $stack107 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.expression.Expression usingExpression>;
+
+        if $stack107 == null goto label23;
+
+        $stack113 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.expression.Expression usingExpression>;
+
+        $stack114 = staticinvoke <org.h2.command.ddl.AlterTableAlterColumn: java.lang.StringBuilder addColumn(org.h2.table.Column,java.lang.StringBuilder,java.lang.StringBuilder)>(nc, $u1, $u2);
+
+        virtualinvoke $stack113.<org.h2.expression.Expression: java.lang.StringBuilder getUnenclosedSQL(java.lang.StringBuilder,int)>($stack114, 0);
+
+        goto label19;
+
+     label23:
+        $stack104 = staticinvoke <org.h2.command.ddl.AlterTableAlterColumn: java.lang.StringBuilder addColumn(org.h2.table.Column,java.lang.StringBuilder,java.lang.StringBuilder)>(nc, $u1, $u2);
+
+        virtualinvoke nc.<org.h2.table.Column: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack104, 0);
+
+        goto label19;
+
+     label24:
+        newTableName = virtualinvoke $stack157.<org.h2.table.Table: java.lang.String getName()>();
+
+        nc#109 = virtualinvoke $stack157.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack37 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack157.<org.h2.table.Table: void removeChildrenAndResources(org.h2.engine.SessionLocal)>($stack37);
+
+        virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: void execute(java.lang.String)>($stack161);
+
+        $stack38 = this.<org.h2.command.ddl.AlterTableAlterColumn: org.h2.engine.SessionLocal session>;
+
+        foundCol#110 = virtualinvoke nc#109.<org.h2.schema.Schema: org.h2.table.Table getTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack38, newTableName);
+
+        children = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        triggers = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        hasDelegateIndex = 0;
+
+        $stack39 = virtualinvoke table.<org.h2.table.Table: java.util.ArrayList getChildren()>();
+
+        builder = virtualinvoke $stack39.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label25:
+        $stack40 = interfaceinvoke builder.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack40 == false goto label39;
+
+        $stack67 = interfaceinvoke builder.<java.util.Iterator: java.lang.Object next()>();
+
+        child = (org.h2.engine.DbObject) $stack67;
+
+        $stack68 = child instanceof org.h2.schema.Sequence;
+
+        if $stack68 == false goto label26;
+
+        goto label25;
+
+     label26:
+        $stack69 = child instanceof org.h2.index.Index;
+
+        if $stack69 == false goto label27;
+
+        idx = (org.h2.index.Index) child;
+
+        $stack94 = virtualinvoke idx.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack95 = virtualinvoke $stack94.<org.h2.index.IndexType: boolean getBelongsToConstraint()>();
+
+        if $stack95 == false goto label27;
+
+        goto label25;
+
+     label27:
+        $stack97 = virtualinvoke child.<org.h2.engine.DbObject: java.lang.String getCreateSQL()>();
+
+        if $stack97 != null goto label28;
+
+        goto label25;
+
+     label28:
+        $stack70 = child instanceof org.h2.table.TableView;
+
+        if $stack70 == false goto label29;
+
+        goto label25;
+
+     label29:
+        $stack71 = virtualinvoke child.<org.h2.engine.DbObject: int getType()>();
+
+        if $stack71 != 0 goto label30;
+
+        $stack93 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError()>();
+
+        throw $stack93;
+
+     label30:
+        $stack72 = virtualinvoke child.<org.h2.engine.DbObject: java.lang.String getName()>();
+
+        $stack73 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(tempName, $stack72) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001_\u0001");
+
+        quotedName = staticinvoke <org.h2.command.ParserBase: java.lang.String quoteIdentifier(java.lang.String,int)>($stack73, 0);
+
+        sql = null;
+
+        $stack74 = child instanceof org.h2.constraint.ConstraintReferential;
+
+        if $stack74 == false goto label31;
+
+        r = (org.h2.constraint.ConstraintReferential) child;
+
+        $stack90 = virtualinvoke r.<org.h2.constraint.ConstraintReferential: org.h2.table.Table getTable()>();
+
+        if $stack90 == table goto label31;
+
+        $stack92 = virtualinvoke r.<org.h2.constraint.ConstraintReferential: org.h2.table.Table getTable()>();
+
+        sql = virtualinvoke r.<org.h2.constraint.ConstraintReferential: java.lang.String getCreateSQLForCopy(org.h2.table.Table,org.h2.table.Table,java.lang.String,boolean)>($stack92, foundCol#110, quotedName, 0);
+
+     label31:
+        if sql != null goto label32;
+
+        sql = virtualinvoke child.<org.h2.engine.DbObject: java.lang.String getCreateSQLForCopy(org.h2.table.Table,java.lang.String)>(foundCol#110, quotedName);
+
+     label32:
+        if sql == null goto label38;
+
+        $stack76 = child instanceof org.h2.schema.TriggerObject;
+
+        if $stack76 == false goto label33;
+
+        virtualinvoke triggers.<java.util.ArrayList: boolean add(java.lang.Object)>(sql);
+
+        goto label38;
+
+     label33:
+        if hasDelegateIndex != 0 goto label37;
+
+        r#125 = null;
+
+        $stack78 = child instanceof org.h2.constraint.ConstraintUnique;
+
+        if $stack78 == false goto label35;
+
+        constraint = (org.h2.constraint.ConstraintUnique) child;
+
+        $stack87 = virtualinvoke constraint.<org.h2.constraint.ConstraintUnique: org.h2.constraint.Constraint$Type getConstraintType()>();
+
+        $stack86 = <org.h2.constraint.Constraint$Type: org.h2.constraint.Constraint$Type PRIMARY_KEY>;
+
+        if $stack87 != $stack86 goto label34;
+
+        r#125 = virtualinvoke constraint.<org.h2.constraint.ConstraintUnique: org.h2.index.Index getIndex()>();
+
+     label34:
+        goto label36;
+
+     label35:
+        $stack79 = child instanceof org.h2.index.Index;
+
+        if $stack79 == false goto label36;
+
+        r#125 = (org.h2.index.Index) child;
+
+     label36:
+        if r#125 == null goto label37;
+
+        $stack83 = virtualinvoke r#125.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack82 = virtualinvoke r#125.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        $stack84 = staticinvoke <org.h2.table.TableBase: int getMainIndexColumn(org.h2.index.IndexType,org.h2.table.IndexColumn[])>($stack83, $stack82);
+
+        $i0 = (int) -1;
+
+        if $stack84 == $i0 goto label37;
+
+        virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: void execute(java.lang.String)>(sql);
+
+        hasDelegateIndex = 1;
+
+        goto label25;
+
+     label37:
+        virtualinvoke children.<java.util.ArrayList: boolean add(java.lang.Object)>(sql);
+
+     label38:
+        goto label25;
+
+     label39:
+        $u3 = new java.lang.StringBuilder;
+
+        specialinvoke $u3.<java.lang.StringBuilder: void <init>(int)>(128);
+
+        $stack42 = virtualinvoke $u3.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("INSERT INTO ");
+
+        $stack43 = virtualinvoke foundCol#110.<org.h2.table.Table: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack42, 0);
+
+        $stack44 = virtualinvoke $stack43.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(40);
+
+        $stack45 = virtualinvoke $stack44.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.CharSequence)>($u1);
+
+        builder#132 = virtualinvoke $stack45.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(") OVERRIDING SYSTEM VALUE SELECT ");
+
+        $stack46 = virtualinvoke $u2.<java.lang.StringBuilder: int length()>();
+
+        if $stack46 != 0 goto label40;
+
+        virtualinvoke builder#132.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(42);
+
+        goto label41;
+
+     label40:
+        virtualinvoke builder#132.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.CharSequence)>($u2);
+
+     label41:
+        $stack48 = virtualinvoke builder#132.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" FROM ");
+
+        virtualinvoke table.<org.h2.table.Table: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($stack48, 0);
+
+     label42:
+        $stack50 = virtualinvoke builder#132.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: void execute(java.lang.String)>($stack50);
+
+     label43:
+        goto label45;
+
+     label44:
+        $stack183 := @caughtexception;
+
+        $u4 = new java.lang.StringBuilder;
+
+        specialinvoke $u4.<java.lang.StringBuilder: void <init>(java.lang.String)>("DROP TABLE ");
+
+        virtualinvoke foundCol#110.<org.h2.table.Table: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>($u4, 0);
+
+        $stack186 = virtualinvoke $u4.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: void execute(java.lang.String)>($stack186);
+
+        throw $stack183;
+
+     label45:
+        child#135 = virtualinvoke children.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label46:
+        $stack51 = interfaceinvoke child#135.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack51 == false goto label47;
+
+        $stack58 = interfaceinvoke child#135.<java.util.Iterator: java.lang.Object next()>();
+
+        idx#136 = (java.lang.String) $stack58;
+
+        virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: void execute(java.lang.String)>(idx#136);
+
+        goto label46;
+
+     label47:
+        virtualinvoke table.<org.h2.table.Table: void setModified()>();
+
+        child#135 = virtualinvoke newColumns.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label48:
+        $stack52 = interfaceinvoke child#135.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack52 == false goto label50;
+
+        $stack56 = interfaceinvoke child#135.<java.util.Iterator: java.lang.Object next()>();
+
+        idx#138 = (org.h2.table.Column) $stack56;
+
+        quotedName#139 = virtualinvoke idx#138.<org.h2.table.Column: org.h2.schema.Sequence getSequence()>();
+
+        if quotedName#139 == null goto label49;
+
+        virtualinvoke table.<org.h2.table.Table: void removeSequence(org.h2.schema.Sequence)>(quotedName#139);
+
+        virtualinvoke idx#138.<org.h2.table.Column: void setSequence(org.h2.schema.Sequence,boolean)>(null, 0);
+
+     label49:
+        goto label48;
+
+     label50:
+        child#135 = virtualinvoke triggers.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label51:
+        $stack53 = interfaceinvoke child#135.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack53 == false goto label52;
+
+        $stack54 = interfaceinvoke child#135.<java.util.Iterator: java.lang.Object next()>();
+
+        idx#136 = (java.lang.String) $stack54;
+
+        virtualinvoke this.<org.h2.command.ddl.AlterTableAlterColumn: void execute(java.lang.String)>(idx#136);
+
+        goto label51;
+
+     label52:
+        return foundCol#110;
+
+        catch java.lang.Throwable from label42 to label43 with label44;
+    }

@@ -1,0 +1,137 @@
+    private long getDiskSpaceUsedApproximation(int, boolean)
+    {
+        long $stack16, $stack22, $stack23, $stack24, $stack29, $stack30, $stack31, r, pos;
+        byte $stack12, $stack19, $stack25;
+        int $stack9, l, maxLevel, maxLevel#4, i, $i0, $i1;
+        boolean $stack10, f, $stack17;
+        org.h2.mvstore.Page this, $stack15, $stack21, $stack28;
+
+        this := @this: org.h2.mvstore.Page;
+
+        maxLevel := @parameter0: int;
+
+        f := @parameter1: boolean;
+
+        $stack9 = this.<org.h2.mvstore.Page: int diskSpaceUsed>;
+
+        r = (long) $stack9;
+
+        $stack10 = virtualinvoke this.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack10 != 0 goto label13;
+
+        l = virtualinvoke this.<org.h2.mvstore.Page: int getRawChildPageCount()>();
+
+        $i0 = (int) -1;
+
+        maxLevel#4 = maxLevel + $i0;
+
+        if maxLevel#4 != 0 goto label08;
+
+        if l <= 4 goto label08;
+
+        if f == false goto label04;
+
+        i = 0;
+
+     label01:
+        if i >= l goto label03;
+
+        pos = virtualinvoke this.<org.h2.mvstore.Page: long getChildPagePos(int)>(i);
+
+        $stack25 = pos cmp 0L;
+
+        if $stack25 == false goto label02;
+
+        $stack28 = virtualinvoke this.<org.h2.mvstore.Page: org.h2.mvstore.Page getChildPage(int)>(i);
+
+        $stack30 = virtualinvoke $stack28.<org.h2.mvstore.Page: long getDiskSpaceUsedApproximation(int,boolean)>(maxLevel#4, f);
+
+        $stack29 = (long) l;
+
+        $stack31 = $stack30 * $stack29;
+
+        r = r + $stack31;
+
+        goto label03;
+
+     label02:
+        i = i + 1;
+
+        goto label01;
+
+     label03:
+        goto label13;
+
+     label04:
+        i = l;
+
+     label05:
+        $i1 = (int) -1;
+
+        i = i + $i1;
+
+        if i < 0 goto label07;
+
+        pos = virtualinvoke this.<org.h2.mvstore.Page: long getChildPagePos(int)>(i);
+
+        $stack19 = pos cmp 0L;
+
+        if $stack19 == false goto label06;
+
+        $stack21 = virtualinvoke this.<org.h2.mvstore.Page: org.h2.mvstore.Page getChildPage(int)>(i);
+
+        $stack23 = virtualinvoke $stack21.<org.h2.mvstore.Page: long getDiskSpaceUsedApproximation(int,boolean)>(maxLevel#4, f);
+
+        $stack22 = (long) l;
+
+        $stack24 = $stack23 * $stack22;
+
+        r = r + $stack24;
+
+        goto label07;
+
+     label06:
+        goto label05;
+
+     label07:
+        goto label13;
+
+     label08:
+        i = 0;
+
+     label09:
+        if i >= l goto label13;
+
+        pos = virtualinvoke this.<org.h2.mvstore.Page: long getChildPagePos(int)>(i);
+
+        $stack12 = pos cmp 0L;
+
+        if $stack12 == false goto label12;
+
+        $stack15 = virtualinvoke this.<org.h2.mvstore.Page: org.h2.mvstore.Page getChildPage(int)>(i);
+
+        $stack16 = virtualinvoke $stack15.<org.h2.mvstore.Page: long getDiskSpaceUsedApproximation(int,boolean)>(maxLevel#4, f);
+
+        r = r + $stack16;
+
+        if f != 0 goto label10;
+
+        $stack17 = 1;
+
+        goto label11;
+
+     label10:
+        $stack17 = 0;
+
+     label11:
+        f = $stack17;
+
+     label12:
+        i = i + 1;
+
+        goto label09;
+
+     label13:
+        return r;
+    }

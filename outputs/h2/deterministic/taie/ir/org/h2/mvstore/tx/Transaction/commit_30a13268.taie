@@ -1,0 +1,43 @@
+%ci0 = 0
+%ci1 = 1
+%ci3 = 3
+%v8 = <org.h2.mvstore.tx.Transaction: boolean $assertionsDisabled>
+if (%v8 != %ci0) goto 12
+%v10 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>
+%v11 = this.<org.h2.mvstore.tx.Transaction: int transactionId>
+<org.h2.mvstore.tx.Transaction: void commit()>[7@L546] %v12 = invokevirtual %v10.isTransactionClosed(%v11)
+if (%v12 == %ci0) goto 12
+%v13 = new java.lang.AssertionError
+<org.h2.mvstore.tx.Transaction: void commit()>[10@L546] invokespecial %v13.<init>()
+throw %v13
+ex = null
+wasActive = %ci0
+hasChanges = %ci0
+<org.h2.mvstore.tx.Transaction: void commit()>[15@L551] lastState = invokevirtual this.setStatus(%ci3)
+<org.h2.mvstore.tx.Transaction: void commit()>[16@L552] hasChanges = invokestatic org.h2.mvstore.tx.Transaction.hasChanges(lastState)
+<org.h2.mvstore.tx.Transaction: void commit()>[17@L553] previousStatus = invokestatic org.h2.mvstore.tx.Transaction.getStatus(lastState)
+<org.h2.mvstore.tx.Transaction: void commit()>[18@L554] wasActive = invokestatic org.h2.mvstore.tx.Transaction.isActive(previousStatus)
+if (wasActive == %ci0) goto 27
+if (hasChanges == %ci0) goto 27
+%v19 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>
+if (previousStatus != %ci3) goto 25
+%v18 = %ci1
+goto 26
+%v18 = %ci0
+<org.h2.mvstore.tx.Transaction: void commit()>[26@L556] invokevirtual %v19.commit(this, %v18)
+<org.h2.mvstore.tx.Transaction: void commit()>[27@L558] invokevirtual this.markTransactionEnd()
+if (wasActive == %ci0) goto 42
+<org.h2.mvstore.tx.Transaction: void commit()>[29@L566] invokevirtual this.close(hasChanges, ex)
+goto 42
+catch e
+if (wasActive == %ci0) goto 35
+ex = e
+throw e
+if (wasActive == %ci0) goto 42
+<org.h2.mvstore.tx.Transaction: void commit()>[36@L566] invokevirtual this.close(hasChanges, ex)
+goto 42
+catch %v21
+if (wasActive == %ci0) goto 41
+<org.h2.mvstore.tx.Transaction: void commit()>[40@L566] invokevirtual this.close(hasChanges, ex)
+throw %v21
+return

@@ -1,0 +1,234 @@
+    private org.h2.table.Table readDataChangeDeltaTable(java.lang.String, int)
+    {
+        org.h2.message.DbException $stack16, $stack21, $stack44, $stack48;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema $stack27;
+        byte l7;
+        org.h2.engine.Database $stack13, $stack41;
+        boolean $stack9, $stack10, $stack11, $stack12, $stack15, $stack17, $stack23, $stack38, $stack39, $stack40, $stack43, $stack45, $stack50, $stack51, $stack19;
+        org.h2.command.dml.DataChangeStatement statement;
+        org.h2.engine.SessionLocal $stack22, $stack26;
+        org.h2.table.DataChangeDeltaTable$ResultOption resultOption;
+        org.h2.command.query.Select $stack24, $stack28;
+        org.h2.engine.Mode $stack14, $stack42;
+        int start, $stack8, backupIndex;
+        java.lang.String resultOptionName, $stack20;
+        org.h2.command.Prepared $stack34, $stack47;
+        org.h2.table.DataChangeDeltaTable $stack25;
+
+        this := @this: org.h2.command.Parser;
+
+        resultOptionName := @parameter0: java.lang.String;
+
+        backupIndex := @parameter1: int;
+
+        start = this.<org.h2.command.Parser: int tokenIndex>;
+
+        resultOption = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption FINAL>;
+
+        l7 = -1;
+
+        $stack8 = virtualinvoke resultOptionName.<java.lang.String: int hashCode()>();
+
+        lookupswitch($stack8)
+        {
+            case 77184: goto label02;
+            case 78343: goto label01;
+            case 66898262: goto label03;
+            default: goto label04;
+        };
+
+     label01:
+        $stack50 = virtualinvoke resultOptionName.<java.lang.String: boolean equals(java.lang.Object)>("OLD");
+
+        if $stack50 == false goto label04;
+
+        l7 = 0;
+
+        goto label04;
+
+     label02:
+        $stack51 = virtualinvoke resultOptionName.<java.lang.String: boolean equals(java.lang.Object)>("NEW");
+
+        if $stack51 == false goto label04;
+
+        l7 = 1;
+
+        goto label04;
+
+     label03:
+        $stack9 = virtualinvoke resultOptionName.<java.lang.String: boolean equals(java.lang.Object)>("FINAL");
+
+        if $stack9 == false goto label04;
+
+        l7 = 2;
+
+     label04:
+        tableswitch(l7)
+        {
+            case 0: goto label05;
+            case 1: goto label10;
+            case 2: goto label11;
+            default: goto label16;
+        };
+
+     label05:
+        resultOption = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption OLD>;
+
+        $stack38 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("UPDATE");
+
+        if $stack38 == false goto label06;
+
+        statement = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.DataChangeStatement parseUpdate(int)>(start);
+
+        goto label17;
+
+     label06:
+        $stack39 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("DELETE");
+
+        if $stack39 == false goto label07;
+
+        statement = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.Delete parseDelete(int)>(start);
+
+        goto label17;
+
+     label07:
+        $stack40 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("MERGE");
+
+        if $stack40 == false goto label08;
+
+        $stack47 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Prepared parseMerge(int)>(start);
+
+        statement = (org.h2.command.dml.DataChangeStatement) $stack47;
+
+        goto label17;
+
+     label08:
+        $stack41 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack42 = virtualinvoke $stack41.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack43 = $stack42.<org.h2.engine.Mode: boolean replaceInto>;
+
+        if $stack43 == false goto label09;
+
+        $stack45 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("REPLACE");
+
+        if $stack45 == false goto label09;
+
+        statement = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.Merge parseReplace(int)>(start);
+
+        goto label17;
+
+     label09:
+        $stack44 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack44;
+
+     label10:
+        resultOption = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption NEW>;
+
+     label11:
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("INSERT");
+
+        if $stack10 == false goto label12;
+
+        statement = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.Insert parseInsert(int)>(start);
+
+        goto label17;
+
+     label12:
+        $stack11 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("UPDATE");
+
+        if $stack11 == false goto label13;
+
+        statement = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.DataChangeStatement parseUpdate(int)>(start);
+
+        goto label17;
+
+     label13:
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("MERGE");
+
+        if $stack12 == false goto label14;
+
+        $stack34 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.Prepared parseMerge(int)>(start);
+
+        statement = (org.h2.command.dml.DataChangeStatement) $stack34;
+
+        goto label17;
+
+     label14:
+        $stack13 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack15 = $stack14.<org.h2.engine.Mode: boolean replaceInto>;
+
+        if $stack15 == false goto label15;
+
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("REPLACE");
+
+        if $stack17 == false goto label15;
+
+        statement = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.Merge parseReplace(int)>(start);
+
+        goto label17;
+
+     label15:
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack16;
+
+     label16:
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>(backupIndex);
+
+        virtualinvoke this.<org.h2.command.Parser: void addExpected(java.lang.String)>("OLD TABLE");
+
+        virtualinvoke this.<org.h2.command.Parser: void addExpected(java.lang.String)>("NEW TABLE");
+
+        virtualinvoke this.<org.h2.command.Parser: void addExpected(java.lang.String)>("FINAL TABLE");
+
+        $stack48 = virtualinvoke this.<org.h2.command.Parser: org.h2.message.DbException getSyntaxError()>();
+
+        throw $stack48;
+
+     label17:
+        $stack19 = this.<org.h2.command.Parser: boolean parsingDefinition>;
+
+        if $stack19 != 0 goto label18;
+
+        $stack22 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack23 = virtualinvoke $stack22.<org.h2.engine.SessionLocal: boolean isParsingCreateView()>();
+
+        if $stack23 == false goto label19;
+
+     label18:
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(resultOptionName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 TABLE in a definition");
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getUnsupportedException(java.lang.String)>($stack20);
+
+        throw $stack21;
+
+     label19:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        $stack24 = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        if $stack24 == null goto label20;
+
+        $stack28 = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        virtualinvoke $stack28.<org.h2.command.query.Select: void setNeverLazy(boolean)>(1);
+
+     label20:
+        $stack25 = new org.h2.table.DataChangeDeltaTable;
+
+        $stack27 = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchemaWithDefault()>();
+
+        $stack26 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack25.<org.h2.table.DataChangeDeltaTable: void <init>(org.h2.schema.Schema,org.h2.engine.SessionLocal,org.h2.command.dml.DataChangeStatement,org.h2.table.DataChangeDeltaTable$ResultOption)>($stack27, $stack26, statement, resultOption);
+
+        return $stack25;
+    }

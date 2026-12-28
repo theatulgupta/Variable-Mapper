@@ -1,0 +1,48 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+if (level <= %ci0) goto 19
+id2 = new java.io.ByteArrayOutputStream
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[5@L121] invokespecial id2.<init>()
+%v11 = level - %ci1
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[7@L123] eof = invokevirtual this.put(id2, in, %v11)
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[8@L124] %v13 = invokevirtual id2.size()
+%v15 = this.<org.h2.mvstore.StreamStore: int maxBlockSize>
+%v16 = %v15 / %ci2
+if (%v13 <= %v16) goto 15
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[12@L125] id2#1 = invokevirtual this.putIndirectId(id2)
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[13@L126] invokevirtual id2#1.writeTo(id)
+return eof
+if (eof == %ci0) goto 18
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[16@L129] invokevirtual id2.writeTo(id)
+return %ci1
+goto 6
+%v19 = this.<org.h2.mvstore.StreamStore: java.util.concurrent.atomic.AtomicReference nextBuffer>
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[20@L134] %v20 = invokevirtual %v19.getAndSet($null)
+readBuffer = (byte[]) %v20
+if (readBuffer != $null) goto 25
+%v21 = this.<org.h2.mvstore.StreamStore: int maxBlockSize>
+readBuffer = newarray byte[%v21]
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[25@L138] buff = invokestatic org.h2.mvstore.StreamStore.read(in, readBuffer)
+if (buff == readBuffer) goto 29
+%v23 = this.<org.h2.mvstore.StreamStore: java.util.concurrent.atomic.AtomicReference nextBuffer>
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[28@L141] invokevirtual %v23.set(readBuffer)
+len = buff.length
+if (len != %ci0) goto 32
+return %ci1
+%v25 = this.<org.h2.mvstore.StreamStore: int maxBlockSize>
+if (len >= %v25) goto 36
+eof#1 = %ci1
+goto 37
+eof#1 = %ci0
+%v27 = this.<org.h2.mvstore.StreamStore: int minBlockSize>
+if (len >= %v27) goto 43
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[39@L150] invokevirtual id.write(%ci0)
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[40@L151] invokestatic org.h2.mvstore.DataUtils.writeVarInt(id, len)
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[41@L152] invokevirtual id.write(buff)
+goto 47
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[43@L155] invokevirtual id.write(%ci1)
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[44@L156] invokestatic org.h2.mvstore.DataUtils.writeVarInt(id, len)
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[45@L157] %v28 = invokevirtual this.writeBlock(buff)
+<org.h2.mvstore.StreamStore: boolean put(java.io.ByteArrayOutputStream,java.io.InputStream,int)>[46@L157] invokestatic org.h2.mvstore.DataUtils.writeVarLong(id, %v28)
+return eof#1

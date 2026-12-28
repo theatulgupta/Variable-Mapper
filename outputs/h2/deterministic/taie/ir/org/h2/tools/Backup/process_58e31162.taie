@@ -1,0 +1,96 @@
+%ci0 = 0
+%ci1 = 1
+if (db == $null) goto 7
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[3@L117] %v19 = invokevirtual db.isEmpty()
+if (%v19 == %ci0) goto 7
+allFiles = %ci1
+goto 8
+allFiles = %ci0
+if (allFiles == %ci0) goto 11
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[9@L119] list = invokestatic org.h2.store.fs.FileUtils.newDirectoryStream(directory)
+goto 12
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[11@L121] list = invokestatic org.h2.store.FileLister.getDatabaseFiles(directory, db, %ci1)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[12@L123] %v23 = invokeinterface list.isEmpty()
+if (%v23 == %ci0) goto 17
+if (quiet != %ci0) goto 16
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[15@L125] invokevirtual this.printNoDatabaseFilesFound(directory, db)
+return
+if (quiet != %ci0) goto 20
+%c24 = "backup"
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[19@L130] invokestatic org.h2.store.FileLister.tryUnlockDatabase(list, %c24)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[20@L132] zipFileName#1 = invokestatic org.h2.store.fs.FileUtils.toRealPath(zipFileName)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[21@L133] invokestatic org.h2.store.fs.FileUtils.delete(zipFileName#1)
+fileOut = null
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[23@L136] fileOut = invokestatic org.h2.store.fs.FileUtils.newOutputStream(zipFileName#1, %ci0)
+zipOut = new java.util.zip.ZipOutputStream
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[25@L137] invokespecial zipOut.<init>(fileOut)
+base = ""
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[27@L139] %v27 = invokeinterface list.iterator()
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[28@L139] %v28 = invokeinterface %v27.hasNext()
+if (%v28 == %ci0) goto 39
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[30@L139] %v29 = invokeinterface %v27.next()
+fileName = (java.lang.String) %v29
+if (allFiles != %ci0) goto 36
+%c31 = ".mv.db"
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[34@L141] %v32 = invokevirtual fileName.endsWith(%c31)
+if (%v32 == %ci0) goto 38
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[36@L142] base = invokestatic org.h2.store.fs.FileUtils.getParent(fileName)
+goto 39
+goto 28
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[39@L146] %v33 = invokeinterface list.iterator()
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[40@L146] %v34 = invokeinterface %v33.hasNext()
+if (%v34 == %ci0) goto 79
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[42@L146] %v35 = invokeinterface %v33.next()
+fileName#1 = (java.lang.String) %v35
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[44@L147] f = invokestatic org.h2.store.fs.FileUtils.toRealPath(fileName#1)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[45@L148] %v38 = invokevirtual f.startsWith(base)
+if (%v38 != %ci0) goto 50
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[47@L149] %v39 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>[" does not start with "](f, base)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[48@L149] %v40 = invokestatic org.h2.message.DbException.getInternalError(%v39)
+throw %v40
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[50@L151] %v41 = invokevirtual f.endsWith(zipFileName#1)
+if (%v41 == %ci0) goto 53
+goto 40
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[53@L154] %v42 = invokestatic org.h2.store.fs.FileUtils.isDirectory(fileName#1)
+if (%v42 == %ci0) goto 56
+goto 40
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[56@L157] %v43 = invokevirtual base.length()
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[57@L157] f#1 = invokevirtual f.substring(%v43)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[58@L158] f#2 = invokestatic org.h2.store.fs.FilePath.correctFileName(f#1)
+entry = new java.util.zip.ZipEntry
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[60@L159] invokespecial entry.<init>(f#2)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[61@L160] invokevirtual zipOut.putNextEntry(entry)
+in = null
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[63@L163] in = invokestatic org.h2.store.fs.FileUtils.newInputStream(fileName#1)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[64@L164] invokestatic org.h2.util.IOUtils.copyAndCloseInput(in, zipOut)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[65@L169] invokestatic org.h2.util.IOUtils.closeSilently(in)
+goto 73
+catch %v47
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[68@L169] invokestatic org.h2.util.IOUtils.closeSilently(in)
+goto 73
+catch %v50
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[71@L169] invokestatic org.h2.util.IOUtils.closeSilently(in)
+throw %v50
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[73@L171] invokevirtual zipOut.closeEntry()
+if (quiet != %ci0) goto 78
+%v48 = this.<org.h2.tools.Backup: java.io.PrintStream out>
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[76@L173] %v49 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Processed: "](fileName#1)
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[77@L173] invokevirtual %v48.println(%v49)
+goto 40
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[79@L176] invokevirtual zipOut.close()
+goto 87
+catch %v51
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[82@L137] invokevirtual zipOut.close()
+goto 86
+catch %v52
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[85@L137] invokevirtual %v51.addSuppressed(%v52)
+throw %v51
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[87@L180] invokestatic org.h2.util.IOUtils.closeSilently(fileOut)
+goto 95
+catch e
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[90@L178] %v54 = invokestatic org.h2.message.DbException.convertIOException(e, zipFileName#1)
+throw %v54
+catch %v55
+<org.h2.tools.Backup: void process(java.lang.String,java.lang.String,java.lang.String,boolean)>[93@L180] invokestatic org.h2.util.IOUtils.closeSilently(fileOut)
+throw %v55
+return

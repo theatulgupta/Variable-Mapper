@@ -1,0 +1,84 @@
+    public void run(org.apache.qpid.proton.reactor.Selectable)
+    {
+        java.io.IOException $stack15;
+        java.nio.ByteBuffer $stack10;
+        org.apache.qpid.proton.engine.Transport transport;
+        org.apache.qpid.proton.reactor.Reactor reactor;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $stack16;
+        org.apache.qpid.proton.reactor.impl.SelectableImpl $stack8;
+        java.nio.channels.SocketChannel channel;
+        java.nio.channels.SelectableChannel $stack9;
+        org.apache.qpid.proton.amqp.Symbol $stack17;
+        int pending, n, $stack12;
+        org.apache.qpid.proton.reactor.Selectable selectable;
+        java.lang.String $stack18;
+        org.apache.qpid.proton.reactor.impl.IOHandler$2 this;
+
+        this := @this: org.apache.qpid.proton.reactor.impl.IOHandler$2;
+
+        selectable := @parameter0: org.apache.qpid.proton.reactor.Selectable;
+
+        reactor = interfaceinvoke selectable.<org.apache.qpid.proton.reactor.Selectable: org.apache.qpid.proton.reactor.Reactor getReactor()>();
+
+        $stack8 = (org.apache.qpid.proton.reactor.impl.SelectableImpl) selectable;
+
+        transport = virtualinvoke $stack8.<org.apache.qpid.proton.reactor.impl.SelectableImpl: org.apache.qpid.proton.engine.Transport getTransport()>();
+
+        pending = interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: int pending()>();
+
+        if pending <= 0 goto label5;
+
+        $stack9 = interfaceinvoke selectable.<org.apache.qpid.proton.reactor.Selectable: java.nio.channels.SelectableChannel getChannel()>();
+
+        channel = (java.nio.channels.SocketChannel) $stack9;
+
+     label1:
+        $stack10 = interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: java.nio.ByteBuffer head()>();
+
+        n = virtualinvoke channel.<java.nio.channels.SocketChannel: int write(java.nio.ByteBuffer)>($stack10);
+
+        if n >= 0 goto label2;
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void close_head()>();
+
+        goto label3;
+
+     label2:
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void pop(int)>(n);
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack15 := @caughtexception;
+
+        $stack16 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        specialinvoke $stack16.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>()>();
+
+        $stack17 = staticinvoke <org.apache.qpid.proton.amqp.Symbol: org.apache.qpid.proton.amqp.Symbol getSymbol(java.lang.String)>("proton:io");
+
+        virtualinvoke $stack16.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setCondition(org.apache.qpid.proton.amqp.Symbol)>($stack17);
+
+        $stack18 = virtualinvoke $stack15.<java.io.IOException: java.lang.String getMessage()>();
+
+        virtualinvoke $stack16.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void setDescription(java.lang.String)>($stack18);
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($stack16);
+
+        interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: void close_head()>();
+
+     label5:
+        $stack12 = interfaceinvoke transport.<org.apache.qpid.proton.engine.Transport: int pending()>();
+
+        if $stack12 == pending goto label6;
+
+        staticinvoke <org.apache.qpid.proton.reactor.impl.IOHandler: void access$000(org.apache.qpid.proton.reactor.Selectable)>(selectable);
+
+        interfaceinvoke reactor.<org.apache.qpid.proton.reactor.Reactor: void update(org.apache.qpid.proton.reactor.Selectable)>(selectable);
+
+     label6:
+        return;
+
+        catch java.io.IOException from label1 to label3 with label4;
+    }

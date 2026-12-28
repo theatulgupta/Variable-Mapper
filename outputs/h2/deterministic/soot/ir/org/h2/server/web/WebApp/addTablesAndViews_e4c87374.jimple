@@ -1,0 +1,251 @@
+    private int addTablesAndViews(org.h2.bnf.context.DbSchema, boolean, java.lang.StringBuilder, int) throws java.sql.SQLException
+    {
+        org.h2.bnf.context.DbTableOrView table;
+        java.sql.Connection conn;
+        org.h2.server.web.WebSession $stack21, $stack22;
+        byte level, $stack59;
+        boolean mainSchema, showColumns, isOracle, notManyTables, $stack27, $stack29, $stack32, $stack37, $stack56, $stack57, $stack45, $stack57#3_2;
+        java.sql.PreparedStatement prep, $stack43;
+        org.h2.bnf.context.DbSchema schema;
+        org.h2.bnf.context.DbTableOrView[] $stack54;
+        org.h2.server.web.WebApp this;
+        java.lang.StringBuilder builder;
+        java.lang.Throwable $stack61, $stack62;
+        java.sql.DatabaseMetaData meta;
+        java.util.concurrent.atomic.AtomicReference $stack26;
+        org.h2.bnf.context.DbContents contents;
+        int $stack23, $stack24, $stack25, treeIndex, l18, l19;
+        java.lang.String $stack40, $stack49, $stack52, $stack48;
+        java.util.Comparator $stack35;
+
+        this := @this: org.h2.server.web.WebApp;
+
+        schema := @parameter0: org.h2.bnf.context.DbSchema;
+
+        mainSchema := @parameter1: boolean;
+
+        builder := @parameter2: java.lang.StringBuilder;
+
+        treeIndex := @parameter3: int;
+
+        if schema != null goto label01;
+
+        return treeIndex;
+
+     label01:
+        $stack21 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        conn = virtualinvoke $stack21.<org.h2.server.web.WebSession: java.sql.Connection getConnection()>();
+
+        $stack22 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        meta = virtualinvoke $stack22.<org.h2.server.web.WebSession: java.sql.DatabaseMetaData getMetaData()>();
+
+        if mainSchema == false goto label02;
+
+        $stack59 = 0;
+
+        goto label03;
+
+     label02:
+        $stack59 = 1;
+
+     label03:
+        level = $stack59;
+
+        if mainSchema != 0 goto label04;
+
+        $stack56 = schema.<org.h2.bnf.context.DbSchema: boolean isSystem>;
+
+        if $stack56 != 0 goto label05;
+
+     label04:
+        $stack57#3_2 = 1;
+
+        $stack57 = 1;
+
+        goto label06;
+
+     label05:
+        $stack57#3_2 = 0;
+
+        $stack57 = 0;
+
+     label06:
+        showColumns = $stack57;
+
+        if $stack57#3_2 == false goto label07;
+
+        $stack48 = "1";
+
+        goto label08;
+
+     label07:
+        $stack48 = "2";
+
+     label08:
+        $stack49 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>(level, $stack48) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>(", \u0001, \u0001, ");
+
+        $stack23 = level + 1;
+
+        $stack52 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack23) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>(", \u0001, 2, ");
+
+        $stack54 = virtualinvoke schema.<org.h2.bnf.context.DbSchema: org.h2.bnf.context.DbTableOrView[] getTables()>();
+
+        if $stack54 != null goto label09;
+
+        return treeIndex;
+
+     label09:
+        contents = virtualinvoke schema.<org.h2.bnf.context.DbSchema: org.h2.bnf.context.DbContents getContents()>();
+
+        isOracle = virtualinvoke contents.<org.h2.bnf.context.DbContents: boolean isOracle()>();
+
+        $stack25 = lengthof $stack54;
+
+        $stack24 = <org.h2.engine.SysProperties: int CONSOLE_MAX_TABLES_LIST_INDEXES>;
+
+        if $stack25 >= $stack24 goto label10;
+
+        $stack45 = 1;
+
+        goto label11;
+
+     label10:
+        $stack45 = 0;
+
+     label11:
+        notManyTables = $stack45;
+
+        if showColumns == false goto label12;
+
+        $stack43 = staticinvoke <org.h2.server.web.WebApp: java.sql.PreparedStatement prepareViewDefinitionQuery(java.sql.Connection,org.h2.bnf.context.DbContents)>(conn, contents);
+
+        goto label13;
+
+     label12:
+        $stack43 = null;
+
+     label13:
+        prep = $stack43;
+
+     label14:
+        if $stack43 == null goto label15;
+
+        $stack40 = schema.<org.h2.bnf.context.DbSchema: java.lang.String name>;
+
+        interfaceinvoke $stack43.<java.sql.PreparedStatement: void setString(int,java.lang.String)>(1, $stack40);
+
+     label15:
+        $stack26 = new java.util.concurrent.atomic.AtomicReference;
+
+        specialinvoke $stack26.<java.util.concurrent.atomic.AtomicReference: void <init>(java.lang.Object)>(prep);
+
+        $stack27 = schema.<org.h2.bnf.context.DbSchema: boolean isSystem>;
+
+        if $stack27 == false goto label18;
+
+        $stack35 = <org.h2.server.web.WebApp: java.util.Comparator SYSTEM_SCHEMA_COMPARATOR>;
+
+        staticinvoke <java.util.Arrays: void sort(java.lang.Object[],java.util.Comparator)>($stack54, $stack35);
+
+        l18 = lengthof $stack54;
+
+        l19 = 0;
+
+     label16:
+        if l19 >= l18 goto label17;
+
+        table = $stack54[l19];
+
+        $stack37 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: boolean isView()>();
+
+        treeIndex = staticinvoke <org.h2.server.web.WebApp: int addTableOrView(org.h2.bnf.context.DbSchema,boolean,java.lang.StringBuilder,int,java.sql.DatabaseMetaData,boolean,java.lang.String,boolean,boolean,org.h2.bnf.context.DbTableOrView,boolean,java.util.concurrent.atomic.AtomicReference,java.lang.String)>(schema, mainSchema, builder, treeIndex, meta, 0, $stack49, isOracle, notManyTables, table, $stack37, $stack26, $stack52);
+
+        l19 = l19 + 1;
+
+        goto label16;
+
+     label17:
+        goto label26;
+
+     label18:
+        l18 = lengthof $stack54;
+
+        l19 = 0;
+
+     label19:
+        if l19 >= l18 goto label22;
+
+        table = $stack54[l19];
+
+        $stack32 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: boolean isView()>();
+
+        if $stack32 == false goto label20;
+
+        goto label21;
+
+     label20:
+        treeIndex = staticinvoke <org.h2.server.web.WebApp: int addTableOrView(org.h2.bnf.context.DbSchema,boolean,java.lang.StringBuilder,int,java.sql.DatabaseMetaData,boolean,java.lang.String,boolean,boolean,org.h2.bnf.context.DbTableOrView,boolean,java.util.concurrent.atomic.AtomicReference,java.lang.String)>(schema, mainSchema, builder, treeIndex, meta, showColumns, $stack49, isOracle, notManyTables, table, 0, null, $stack52);
+
+     label21:
+        l19 = l19 + 1;
+
+        goto label19;
+
+     label22:
+        l18 = lengthof $stack54;
+
+        l19 = 0;
+
+     label23:
+        if l19 >= l18 goto label26;
+
+        table = $stack54[l19];
+
+        $stack29 = virtualinvoke table.<org.h2.bnf.context.DbTableOrView: boolean isView()>();
+
+        if $stack29 != 0 goto label24;
+
+        goto label25;
+
+     label24:
+        treeIndex = staticinvoke <org.h2.server.web.WebApp: int addTableOrView(org.h2.bnf.context.DbSchema,boolean,java.lang.StringBuilder,int,java.sql.DatabaseMetaData,boolean,java.lang.String,boolean,boolean,org.h2.bnf.context.DbTableOrView,boolean,java.util.concurrent.atomic.AtomicReference,java.lang.String)>(schema, mainSchema, builder, treeIndex, meta, showColumns, $stack49, isOracle, notManyTables, table, 1, $stack26, $stack52);
+
+     label25:
+        l19 = l19 + 1;
+
+        goto label23;
+
+     label26:
+        if prep == null goto label32;
+
+        interfaceinvoke prep.<java.sql.PreparedStatement: void close()>();
+
+        goto label32;
+
+     label27:
+        $stack62 := @caughtexception;
+
+        if prep == null goto label31;
+
+     label28:
+        interfaceinvoke prep.<java.sql.PreparedStatement: void close()>();
+
+     label29:
+        goto label31;
+
+     label30:
+        $stack61 := @caughtexception;
+
+        virtualinvoke $stack62.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack61);
+
+     label31:
+        throw $stack62;
+
+     label32:
+        return treeIndex;
+
+        catch java.lang.Throwable from label14 to label26 with label27;
+        catch java.lang.Throwable from label28 to label29 with label30;
+    }

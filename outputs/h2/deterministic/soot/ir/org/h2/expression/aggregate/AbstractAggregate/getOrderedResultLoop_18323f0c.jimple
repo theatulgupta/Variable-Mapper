@@ -1,0 +1,178 @@
+    protected void getOrderedResultLoop(org.h2.engine.SessionLocal, java.util.HashMap, java.util.ArrayList, int)
+    {
+        boolean $stack17, $stack39, $stack36, grouped, variableBounds, $stack31, $stack31#8_2, $stack36#1_4;
+        org.h2.expression.analysis.WindowFrame frame;
+        org.h2.result.SortOrder $stack16;
+        org.h2.engine.SessionLocal session;
+        org.h2.expression.analysis.WindowFrameUnits $stack34, $stack35;
+        org.h2.expression.analysis.WindowFrameExclusion $stack13, $stack14, $stack38;
+        java.util.HashMap result;
+        java.util.ArrayList ordered;
+        org.h2.expression.analysis.WindowFrameBound following, $stack23;
+        int rowIdColumn, $stack27, unboundedFollowing;
+        org.h2.value.Value iter#31;
+        java.util.Iterator iter;
+        org.h2.value.Value[] $stack21;
+        org.h2.expression.analysis.WindowFrameBoundType $stack29, $stack30, $stack25, $stack24;
+        org.h2.expression.analysis.Window $stack12, $stack15;
+        java.lang.Object aggregateData, $stack20;
+        org.h2.expression.aggregate.AbstractAggregate this;
+
+        this := @this: org.h2.expression.aggregate.AbstractAggregate;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        result := @parameter1: java.util.HashMap;
+
+        ordered := @parameter2: java.util.ArrayList;
+
+        rowIdColumn := @parameter3: int;
+
+        $stack12 = this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.expression.analysis.Window over>;
+
+        frame = virtualinvoke $stack12.<org.h2.expression.analysis.Window: org.h2.expression.analysis.WindowFrame getWindowFrame()>();
+
+        if frame == null goto label01;
+
+        $stack35 = virtualinvoke frame.<org.h2.expression.analysis.WindowFrame: org.h2.expression.analysis.WindowFrameUnits getUnits()>();
+
+        $stack34 = <org.h2.expression.analysis.WindowFrameUnits: org.h2.expression.analysis.WindowFrameUnits ROWS>;
+
+        if $stack35 == $stack34 goto label02;
+
+        $stack38 = virtualinvoke frame.<org.h2.expression.analysis.WindowFrame: org.h2.expression.analysis.WindowFrameExclusion getExclusion()>();
+
+        $stack39 = virtualinvoke $stack38.<org.h2.expression.analysis.WindowFrameExclusion: boolean isGroupOrNoOthers()>();
+
+        if $stack39 == false goto label02;
+
+     label01:
+        $stack36#1_4 = 1;
+
+        $stack36 = 1;
+
+        goto label03;
+
+     label02:
+        $stack36#1_4 = 0;
+
+        $stack36 = 0;
+
+     label03:
+        grouped = $stack36#1_4;
+
+        if frame != null goto label04;
+
+        virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: void aggregateFastPartition(org.h2.engine.SessionLocal,java.util.HashMap,java.util.ArrayList,int,boolean)>(session, result, ordered, rowIdColumn, $stack36);
+
+        return;
+
+     label04:
+        variableBounds = virtualinvoke frame.<org.h2.expression.analysis.WindowFrame: boolean isVariableBounds()>();
+
+        if variableBounds == false goto label05;
+
+        variableBounds = staticinvoke <org.h2.expression.aggregate.AbstractAggregate: boolean checkVariableBounds(org.h2.expression.analysis.WindowFrame,java.util.ArrayList)>(frame, ordered);
+
+     label05:
+        if variableBounds == false goto label06;
+
+        grouped = 0;
+
+        goto label12;
+
+     label06:
+        $stack14 = virtualinvoke frame.<org.h2.expression.analysis.WindowFrame: org.h2.expression.analysis.WindowFrameExclusion getExclusion()>();
+
+        $stack13 = <org.h2.expression.analysis.WindowFrameExclusion: org.h2.expression.analysis.WindowFrameExclusion EXCLUDE_NO_OTHERS>;
+
+        if $stack14 != $stack13 goto label12;
+
+        following = virtualinvoke frame.<org.h2.expression.analysis.WindowFrame: org.h2.expression.analysis.WindowFrameBound getFollowing()>();
+
+        if following == null goto label07;
+
+        $stack30 = virtualinvoke following.<org.h2.expression.analysis.WindowFrameBound: org.h2.expression.analysis.WindowFrameBoundType getType()>();
+
+        $stack29 = <org.h2.expression.analysis.WindowFrameBoundType: org.h2.expression.analysis.WindowFrameBoundType UNBOUNDED_FOLLOWING>;
+
+        if $stack30 != $stack29 goto label07;
+
+        $stack31#8_2 = 1;
+
+        $stack31 = 1;
+
+        goto label08;
+
+     label07:
+        $stack31#8_2 = 0;
+
+        $stack31 = 0;
+
+     label08:
+        $stack23 = virtualinvoke frame.<org.h2.expression.analysis.WindowFrame: org.h2.expression.analysis.WindowFrameBound getStarting()>();
+
+        $stack25 = virtualinvoke $stack23.<org.h2.expression.analysis.WindowFrameBound: org.h2.expression.analysis.WindowFrameBoundType getType()>();
+
+        $stack24 = <org.h2.expression.analysis.WindowFrameBoundType: org.h2.expression.analysis.WindowFrameBoundType UNBOUNDED_PRECEDING>;
+
+        if $stack25 != $stack24 goto label11;
+
+        if $stack31#8_2 == false goto label09;
+
+        virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: void aggregateWholePartition(org.h2.engine.SessionLocal,java.util.HashMap,java.util.ArrayList,int)>(session, result, ordered, rowIdColumn);
+
+        goto label10;
+
+     label09:
+        virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: void aggregateFastPartition(org.h2.engine.SessionLocal,java.util.HashMap,java.util.ArrayList,int,boolean)>(session, result, ordered, rowIdColumn, grouped);
+
+     label10:
+        return;
+
+     label11:
+        if $stack31 == false goto label12;
+
+        virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: void aggregateFastPartitionInReverse(org.h2.engine.SessionLocal,java.util.HashMap,java.util.ArrayList,int,boolean)>(session, result, ordered, rowIdColumn, grouped);
+
+        return;
+
+     label12:
+        $stack27 = virtualinvoke ordered.<java.util.ArrayList: int size()>();
+
+        unboundedFollowing = 0;
+
+     label13:
+        if unboundedFollowing >= $stack27 goto label16;
+
+        aggregateData = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: java.lang.Object createAggregateData()>();
+
+        $stack15 = this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.expression.analysis.Window over>;
+
+        $stack16 = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.result.SortOrder getOverOrderBySort()>();
+
+        iter = staticinvoke <org.h2.expression.analysis.WindowFrame: java.util.Iterator iterator(org.h2.expression.analysis.Window,org.h2.engine.SessionLocal,java.util.ArrayList,org.h2.result.SortOrder,int,boolean)>($stack15, session, ordered, $stack16, unboundedFollowing, 0);
+
+     label14:
+        $stack17 = interfaceinvoke iter.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label15;
+
+        $stack20 = interfaceinvoke iter.<java.util.Iterator: java.lang.Object next()>();
+
+        $stack21 = (org.h2.value.Value[]) $stack20;
+
+        virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: void updateFromExpressions(org.h2.engine.SessionLocal,java.lang.Object,org.h2.value.Value[])>(session, aggregateData, $stack21);
+
+        goto label14;
+
+     label15:
+        iter#31 = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.value.Value getAggregatedValue(org.h2.engine.SessionLocal,java.lang.Object)>(session, aggregateData);
+
+        unboundedFollowing = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: int processGroup(java.util.HashMap,org.h2.value.Value,java.util.ArrayList,int,int,int,boolean)>(result, iter#31, ordered, rowIdColumn, unboundedFollowing, $stack27, grouped);
+
+        goto label13;
+
+     label16:
+        return;
+    }

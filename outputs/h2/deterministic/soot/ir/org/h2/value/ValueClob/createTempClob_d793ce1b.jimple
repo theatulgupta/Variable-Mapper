@@ -1,0 +1,133 @@
+    public static org.h2.value.ValueClob createTempClob(java.io.Reader, long, org.h2.store.DataHandler)
+    {
+        org.h2.value.ValueClob $stack15, $stack17;
+        long length, remaining;
+        org.h2.message.DbException $stack32, $stack34;
+        org.h2.store.RangeReader $u0;
+        byte $stack10, $stack13, $stack20;
+        org.h2.store.DataHandler handler;
+        int $stack14, $stack23, len, $i0, $i1, $i2, $i3;
+        java.lang.String data, $u2;
+        boolean $stack11;
+        java.io.IOException $stack31, $stack33;
+        java.io.Reader in;
+        char[] buff;
+        java.io.BufferedReader e, $u1;
+
+        in := @parameter0: java.io.Reader;
+
+        length := @parameter1: long;
+
+        handler := @parameter2: org.h2.store.DataHandler;
+
+        $stack10 = length cmp 0L;
+
+        $i0 = (int) $stack10;
+
+        if $i0 < 0 goto label04;
+
+     label01:
+        $u0 = new org.h2.store.RangeReader;
+
+        specialinvoke $u0.<org.h2.store.RangeReader: void <init>(java.io.Reader,long,long)>(in, 0L, length);
+
+        in = $u0;
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack33 := @caughtexception;
+
+        $stack34 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack33);
+
+        throw $stack34;
+
+     label04:
+        $stack11 = in instanceof java.io.BufferedReader;
+
+        if $stack11 == false goto label05;
+
+        e = (java.io.BufferedReader) in;
+
+        goto label06;
+
+     label05:
+        $u1 = new java.io.BufferedReader;
+
+        specialinvoke $u1.<java.io.BufferedReader: void <init>(java.io.Reader,int)>(in, 4096);
+
+        e = $u1;
+
+     label06:
+        remaining = 9223372036854775807L;
+
+        $stack13 = length cmp 0L;
+
+        $i1 = (int) $stack13;
+
+        if $i1 < 0 goto label07;
+
+        $stack20 = length cmp 9223372036854775807L;
+
+        $i2 = (int) $stack20;
+
+        if $i2 >= 0 goto label07;
+
+        remaining = length;
+
+     label07:
+        $stack23 = staticinvoke <org.h2.value.ValueLob: int getBufferSize(org.h2.store.DataHandler,long)>(handler, remaining);
+
+        if $stack23 < 2147483647 goto label08;
+
+        $i3 = (int) -1;
+
+        data = staticinvoke <org.h2.util.IOUtils: java.lang.String readStringAndClose(java.io.Reader,int)>(e, $i3);
+
+        buff = virtualinvoke data.<java.lang.String: char[] toCharArray()>();
+
+        len = lengthof buff;
+
+        goto label09;
+
+     label08:
+        buff = newarray (char)[$stack23];
+
+        virtualinvoke e.<java.io.BufferedReader: void mark(int)>($stack23);
+
+        len = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.Reader,char[],int)>(e, buff, $stack23);
+
+     label09:
+        $stack14 = interfaceinvoke handler.<org.h2.store.DataHandler: int getMaxLengthInplaceLob()>();
+
+        if len > $stack14 goto label11;
+
+        $u2 = new java.lang.String;
+
+        specialinvoke $u2.<java.lang.String: void <init>(char[],int,int)>(buff, 0, len);
+
+        $stack17 = staticinvoke <org.h2.value.ValueClob: org.h2.value.ValueClob createSmall(java.lang.String)>($u2);
+
+     label10:
+        return $stack17;
+
+     label11:
+        virtualinvoke e.<java.io.BufferedReader: void reset()>();
+
+        $stack15 = staticinvoke <org.h2.value.ValueClob: org.h2.value.ValueClob createTemporary(org.h2.store.DataHandler,java.io.Reader,long)>(handler, e, remaining);
+
+     label12:
+        return $stack15;
+
+     label13:
+        $stack31 := @caughtexception;
+
+        $stack32 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack31, null);
+
+        throw $stack32;
+
+        catch java.io.IOException from label01 to label02 with label03;
+        catch java.io.IOException from label06 to label10 with label13;
+        catch java.io.IOException from label11 to label12 with label13;
+    }

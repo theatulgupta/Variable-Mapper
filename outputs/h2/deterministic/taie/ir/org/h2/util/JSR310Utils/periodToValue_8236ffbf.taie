@@ -1,0 +1,56 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.util.JSR310Utils: org.h2.value.ValueInterval periodToValue(java.time.Period)>[2@L362] days = invokevirtual period.getDays()
+if (days == %ci0) goto 8
+%c14 = "Period.days"
+<org.h2.util.JSR310Utils: org.h2.value.ValueInterval periodToValue(java.time.Period)>[5@L364] %v13 = invokestatic java.lang.Integer.valueOf(days)
+<org.h2.util.JSR310Utils: org.h2.value.ValueInterval periodToValue(java.time.Period)>[6@L364] %v15 = invokestatic org.h2.message.DbException.getInvalidValueException(%c14, %v13)
+throw %v15
+<org.h2.util.JSR310Utils: org.h2.value.ValueInterval periodToValue(java.time.Period)>[8@L366] years = invokevirtual period.getYears()
+<org.h2.util.JSR310Utils: org.h2.value.ValueInterval periodToValue(java.time.Period)>[9@L367] months = invokevirtual period.getMonths()
+negative = %ci0
+leading = 0L
+remaining = 0L
+if (years != %ci0) goto 28
+%v19 = (long) months
+%c18 = 0L
+%v20 = %v19 cmp %c18
+if (%v20 != %ci0) goto 20
+qualifier = <org.h2.api.IntervalQualifier: org.h2.api.IntervalQualifier YEAR_TO_MONTH>
+goto 54
+qualifier = <org.h2.api.IntervalQualifier: org.h2.api.IntervalQualifier MONTH>
+leading = (long) months
+%c21 = 0L
+%v22 = leading cmp %c21
+if (%v22 >= %ci0) goto 54
+leading = -leading
+negative = %ci1
+goto 54
+%v25 = (long) months
+%c24 = 0L
+%v26 = %v25 cmp %c24
+if (%v26 != %ci0) goto 40
+qualifier = <org.h2.api.IntervalQualifier: org.h2.api.IntervalQualifier YEAR>
+leading = (long) years
+%c27 = 0L
+%v28 = leading cmp %c27
+if (%v28 >= %ci0) goto 54
+leading = -leading
+negative = %ci1
+goto 54
+qualifier = <org.h2.api.IntervalQualifier: org.h2.api.IntervalQualifier YEAR_TO_MONTH>
+%c29 = 12
+%v30 = years * %c29
+%v31 = %v30 + months
+leading#1 = (long) %v31
+%c32 = 0L
+%v33 = leading#1 cmp %c32
+if (%v33 >= %ci0) goto 50
+leading#1 = -leading#1
+negative = %ci1
+%c34 = 12L
+remaining = leading#1 % %c34
+%c35 = 12L
+leading = leading#1 / %c35
+<org.h2.util.JSR310Utils: org.h2.value.ValueInterval periodToValue(java.time.Period)>[54@L402] %v36 = invokestatic org.h2.value.ValueInterval.from(qualifier, negative, leading, remaining)
+return %v36

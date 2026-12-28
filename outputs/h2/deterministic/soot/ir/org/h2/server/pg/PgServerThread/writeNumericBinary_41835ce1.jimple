@@ -1,0 +1,199 @@
+    private void writeNumericBinary(java.math.BigDecimal) throws java.io.IOException
+    {
+        org.h2.message.DbException $stack12;
+        java.lang.Integer $stack17, $stack33, $stack44;
+        java.math.BigDecimal value, $stack71;
+        int[] $stack53, $stack56;
+        java.math.BigInteger $stack30, $stack60, $stack61, $stack72, $stack35;
+        java.util.ArrayList $u0;
+        short $stack20;
+        int signum, $stack10, $stack13, $stack14, $stack15, $stack18, $stack31, $stack32, $stack38, $stack42, $stack43, $stack48, $stack49, $stack54, $stack55, $stack57, $stack58, $stack65, $stack69, weight, scale, remainder, $stack36, $i0, $i1;
+        java.lang.String $stack11;
+        org.h2.server.pg.PgServerThread this;
+        java.math.BigInteger[] $stack29;
+        java.lang.Object $stack16;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        value := @parameter0: java.math.BigDecimal;
+
+        weight = 0;
+
+        $u0 = new java.util.ArrayList;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>()>();
+
+        scale = virtualinvoke value.<java.math.BigDecimal: int scale()>();
+
+        signum = virtualinvoke value.<java.math.BigDecimal: int signum()>();
+
+        if signum == false goto label08;
+
+        $stack29 = newarray (java.math.BigInteger)[1];
+
+        $stack29[0] = null;
+
+        if scale >= 0 goto label01;
+
+        $stack71 = virtualinvoke value.<java.math.BigDecimal: java.math.BigDecimal setScale(int)>(0);
+
+        $stack72 = virtualinvoke $stack71.<java.math.BigDecimal: java.math.BigInteger unscaledValue()>();
+
+        $stack29[0] = $stack72;
+
+        scale = 0;
+
+        goto label02;
+
+     label01:
+        $stack30 = virtualinvoke value.<java.math.BigDecimal: java.math.BigInteger unscaledValue()>();
+
+        $stack29[0] = $stack30;
+
+     label02:
+        if signum >= 0 goto label03;
+
+        $stack60 = $stack29[0];
+
+        $stack61 = virtualinvoke $stack60.<java.math.BigInteger: java.math.BigInteger negate()>();
+
+        $stack29[0] = $stack61;
+
+     label03:
+        $stack31 = neg scale;
+
+        $stack32 = $stack31 / 4;
+
+        $stack65 = $stack32 - 1;
+
+        weight = $stack65;
+
+        remainder = 0;
+
+        $stack69 = scale % 4;
+
+        if $stack69 <= 0 goto label04;
+
+        $stack53 = <org.h2.server.pg.PgServerThread: int[] POWERS10>;
+
+        $stack54 = $stack53[$stack69];
+
+        $stack58 = staticinvoke <org.h2.server.pg.PgServerThread: int divide(java.math.BigInteger[],int)>($stack29, $stack54);
+
+        $stack56 = <org.h2.server.pg.PgServerThread: int[] POWERS10>;
+
+        $stack55 = 4 - $stack69;
+
+        $stack57 = $stack56[$stack55];
+
+        remainder = $stack58 * $stack57;
+
+        if remainder == false goto label04;
+
+        $i0 = (int) -1;
+
+        weight = $stack65 + $i0;
+
+     label04:
+        if remainder != 0 goto label06;
+
+     label05:
+        $stack48 = <org.h2.server.pg.PgServerThread: int MAX_GROUP_SIZE>;
+
+        $stack49 = staticinvoke <org.h2.server.pg.PgServerThread: int divide(java.math.BigInteger[],int)>($stack29, $stack48);
+
+        remainder = $stack49;
+
+        if $stack49 != 0 goto label06;
+
+        weight = weight + 1;
+
+        goto label05;
+
+     label06:
+        $stack33 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(remainder);
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack33);
+
+     label07:
+        $stack35 = $stack29[0];
+
+        $stack36 = virtualinvoke $stack35.<java.math.BigInteger: int signum()>();
+
+        if $stack36 == false goto label08;
+
+        $stack42 = <org.h2.server.pg.PgServerThread: int MAX_GROUP_SIZE>;
+
+        $stack43 = staticinvoke <org.h2.server.pg.PgServerThread: int divide(java.math.BigInteger[],int)>($stack29, $stack42);
+
+        $stack44 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack43);
+
+        interfaceinvoke $u0.<java.util.List: boolean add(java.lang.Object)>($stack44);
+
+        goto label07;
+
+     label08:
+        $stack38 = interfaceinvoke $u0.<java.util.List: int size()>();
+
+        $stack10 = $stack38 + weight;
+
+        if $stack10 > 32767 goto label09;
+
+        if scale <= 32767 goto label10;
+
+     label09:
+        $stack11 = virtualinvoke value.<java.math.BigDecimal: java.lang.String toString()>();
+
+        $stack12 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(22003, $stack11);
+
+        throw $stack12;
+
+     label10:
+        $stack13 = $stack38 * 2;
+
+        $stack14 = 8 + $stack13;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeInt(int)>($stack14);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>($stack38);
+
+        $stack15 = $stack38 + weight;
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>($stack15);
+
+        if signum >= 0 goto label11;
+
+        $stack20 = 16384;
+
+        goto label12;
+
+     label11:
+        $stack20 = 0;
+
+     label12:
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>($stack20);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>(scale);
+
+        remainder = $stack38 - 1;
+
+     label13:
+        if remainder < 0 goto label14;
+
+        $stack16 = interfaceinvoke $u0.<java.util.List: java.lang.Object get(int)>(remainder);
+
+        $stack17 = (java.lang.Integer) $stack16;
+
+        $stack18 = virtualinvoke $stack17.<java.lang.Integer: int intValue()>();
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void writeShort(int)>($stack18);
+
+        $i1 = (int) -1;
+
+        remainder = remainder + $i1;
+
+        goto label13;
+
+     label14:
+        return;
+    }

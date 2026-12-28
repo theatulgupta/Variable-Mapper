@@ -1,0 +1,363 @@
+    public double runSearch(int, int, double, int)
+    {
+        com.graphhopper.routing.ch.PrepareGraphEdgeIterator iter;
+        byte $stack35, $stack41, $stack57, $stack80, $stack135, $stack139, $stack143, $stack144, $stack54;
+        com.carrotsearch.hppc.IntArrayList $stack102;
+        com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator inIter;
+        double[] $stack32, $stack55, $stack60, $stack78, $stack99, $stack137, $stack140, $stack44, $stack52;
+        long $stack17, $stack18, $stack25, $stack26;
+        com.graphhopper.routing.ch.PrepareGraphEdgeExplorer $stack39;
+        com.graphhopper.routing.ch.PrepareGraphOrigEdgeExplorer $stack19;
+        int[] $stack61, $stack69, $stack100, $stack108, $stack146, $stack149;
+        com.graphhopper.apache.commons.collections.IntFloatBinaryHeap $stack21, $stack31, $stack36, $stack63, $stack103;
+        boolean $stack22, $stack51, isPathToCenter, $stack66, $stack81, $stack105, $stack151, $stack20, $stack40, $stack50, $stack119, $stack119#48_2;
+        com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats $stack16, $stack24;
+        int targetNode, maxPolls, $stack28, $stack33, $stack37, $stack38, $stack43, key, $stack58, $stack59, $stack62, $stack64, targetEdgeKey, $stack70, $stack101, $stack104, $stack109, $stack117, $stack118, $stack123, $stack124, $stack136, $stack147, $stack150, edgeKey, weight_1#10, $stack46, $stack23, $i0, $i1, $i2, $i3, $i4;
+        double acceptedWeight, $stack34, $stack56, $stack67, $stack68, $stack79, $stack106, $stack107, $stack134, $stack138, $stack141, $stack142, weight_1, foundWeight, $stack45, $stack47, $stack49, $stack48, $stack132, $stack53;
+        com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher this;
+
+        this := @this: com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher;
+
+        targetNode := @parameter0: int;
+
+        targetEdgeKey := @parameter1: int;
+
+        acceptedWeight := @parameter2: double;
+
+        maxPolls := @parameter3: int;
+
+        $stack16 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats stats>;
+
+        $stack17 = $stack16.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats: long numSearches>;
+
+        $stack18 = $stack17 + 1L;
+
+        $stack16.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats: long numSearches> = $stack18;
+
+        $stack19 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.routing.ch.PrepareGraphOrigEdgeExplorer origInEdgeExplorer>;
+
+        inIter = interfaceinvoke $stack19.<com.graphhopper.routing.ch.PrepareGraphOrigEdgeExplorer: com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator setBaseNode(int)>(targetNode);
+
+     label01:
+        $stack20 = interfaceinvoke inIter.<com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator: boolean next()>();
+
+        if $stack20 == false goto label05;
+
+        $stack136 = interfaceinvoke inIter.<com.graphhopper.routing.ch.PrepareGraphOrigEdgeIterator: int getOrigEdgeKeyLast()>();
+
+        edgeKey = staticinvoke <com.graphhopper.util.GHUtility: int reverseEdgeKey(int)>($stack136);
+
+        $stack137 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack138 = $stack137[edgeKey];
+
+        $stack139 = $stack138 cmpl #Infinity;
+
+        if $stack139 != 0 goto label02;
+
+        goto label01;
+
+     label02:
+        $stack140 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack141 = $stack140[edgeKey];
+
+        $stack142 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double calcTurnWeight(int,int,int)>(edgeKey, targetNode, targetEdgeKey);
+
+        weight_1 = $stack141 + $stack142;
+
+        $stack143 = weight_1 cmpg acceptedWeight;
+
+        $i0 = (int) $stack143;
+
+        if $i0 < 0 goto label03;
+
+        $stack144 = weight_1 cmpl acceptedWeight;
+
+        if $stack144 != 0 goto label04;
+
+        $stack146 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int[] parents>;
+
+        $stack147 = $stack146[edgeKey];
+
+        if $stack147 < 0 goto label03;
+
+        $stack149 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int[] parents>;
+
+        $stack150 = $stack149[edgeKey];
+
+        $stack151 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: boolean isPathToCenter(int)>($stack150);
+
+        if $stack151 != 0 goto label04;
+
+     label03:
+        return weight_1;
+
+     label04:
+        goto label01;
+
+     label05:
+        $stack21 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap dijkstraHeap>;
+
+        $stack22 = virtualinvoke $stack21.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: boolean isEmpty()>();
+
+        if $stack22 != 0 goto label18;
+
+        $stack28 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int numPolls>;
+
+        if $stack28 >= maxPolls goto label18;
+
+        $stack32 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack31 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap dijkstraHeap>;
+
+        $stack33 = virtualinvoke $stack31.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: int peekElement()>();
+
+        $stack34 = $stack32[$stack33];
+
+        $stack35 = $stack34 cmpg acceptedWeight;
+
+        $i1 = (int) $stack35;
+
+        if $i1 >= 0 goto label18;
+
+        $stack36 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap dijkstraHeap>;
+
+        edgeKey = virtualinvoke $stack36.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: int poll()>();
+
+        $stack37 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int numPolls>;
+
+        $stack38 = $stack37 + 1;
+
+        this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int numPolls> = $stack38;
+
+        weight_1#10 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int getAdjNode(int)>(edgeKey);
+
+        $stack39 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.routing.ch.PrepareGraphEdgeExplorer outEdgeExplorer>;
+
+        iter = interfaceinvoke $stack39.<com.graphhopper.routing.ch.PrepareGraphEdgeExplorer: com.graphhopper.routing.ch.PrepareGraphEdgeIterator setBaseNode(int)>(weight_1#10);
+
+        foundWeight = #Infinity;
+
+     label06:
+        $stack40 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: boolean next()>();
+
+        if $stack40 == false goto label16;
+
+        $stack43 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int sourceNode>;
+
+        if weight_1#10 != $stack43 goto label07;
+
+        $stack124 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        $stack123 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int sourceNode>;
+
+        if $stack124 != $stack123 goto label07;
+
+        $stack134 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: double getWeight()>();
+
+        $stack135 = $stack134 cmpg 0.001;
+
+        $i2 = (int) $stack135;
+
+        if $i2 >= 0 goto label07;
+
+        goto label06;
+
+     label07:
+        $stack44 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack45 = $stack44[edgeKey];
+
+        $stack46 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getOrigEdgeKeyFirst()>();
+
+        $stack47 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double calcTurnWeight(int,int,int)>(edgeKey, weight_1#10, $stack46);
+
+        $stack49 = $stack45 + $stack47;
+
+        $stack48 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: double getWeight()>();
+
+        $stack132 = $stack49 + $stack48;
+
+        $stack50 = staticinvoke <java.lang.Double: boolean isInfinite(double)>($stack132);
+
+        if $stack50 == false goto label08;
+
+        goto label06;
+
+     label08:
+        key = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getOrigEdgeKeyLast()>();
+
+        $stack51 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: boolean isPathToCenter(int)>(edgeKey);
+
+        if $stack51 == false goto label09;
+
+        $stack118 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        $stack117 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int centerNode>;
+
+        if $stack118 != $stack117 goto label09;
+
+        $stack119#48_2 = 1;
+
+        $stack119 = 1;
+
+        goto label10;
+
+     label09:
+        $stack119#48_2 = 0;
+
+        $stack119 = 0;
+
+     label10:
+        isPathToCenter = $stack119;
+
+        $stack52 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack53 = $stack52[key];
+
+        $stack54 = $stack53 cmpl #Infinity;
+
+        if $stack54 != 0 goto label12;
+
+        $stack99 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack99[key] = $stack132;
+
+        $stack100 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int[] parents>;
+
+        $stack100[key] = edgeKey;
+
+        $stack101 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: void setAdjNodeAndPathToCenter(int,int,boolean)>(key, $stack101, $stack119#48_2);
+
+        $stack102 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.carrotsearch.hppc.IntArrayList changedEdgeKeys>;
+
+        virtualinvoke $stack102.<com.carrotsearch.hppc.IntArrayList: void add(int)>(key);
+
+        $stack103 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap dijkstraHeap>;
+
+        virtualinvoke $stack103.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: void insert(double,int)>($stack132, key);
+
+        $stack104 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        if $stack104 != targetNode goto label15;
+
+        $stack105 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: boolean isPathToCenter(int)>(edgeKey);
+
+        if $stack105 == false goto label11;
+
+        $stack108 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int[] parents>;
+
+        $stack109 = $stack108[edgeKey];
+
+        if $stack109 >= 0 goto label15;
+
+     label11:
+        $stack106 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double calcTurnWeight(int,int,int)>(key, targetNode, targetEdgeKey);
+
+        $stack107 = $stack132 + $stack106;
+
+        foundWeight = staticinvoke <java.lang.Math: double min(double,double)>(foundWeight, $stack107);
+
+        goto label15;
+
+     label12:
+        $stack55 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack56 = $stack55[key];
+
+        $stack57 = $stack132 cmpg $stack56;
+
+        $i3 = (int) $stack57;
+
+        if $i3 < 0 goto label13;
+
+        $stack78 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack79 = $stack78[key];
+
+        $stack80 = $stack132 cmpl $stack79;
+
+        if $stack80 != 0 goto label15;
+
+        $stack81 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: boolean isPathToCenter(int)>(edgeKey);
+
+        if $stack81 != 0 goto label15;
+
+     label13:
+        $stack58 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int numUpdates>;
+
+        $stack59 = $stack58 + 1;
+
+        this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int numUpdates> = $stack59;
+
+        $stack60 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double[] weights>;
+
+        $stack60[key] = $stack132;
+
+        $stack61 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int[] parents>;
+
+        $stack61[key] = edgeKey;
+
+        $stack62 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: void setAdjNodeAndPathToCenter(int,int,boolean)>(key, $stack62, isPathToCenter);
+
+        $stack63 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.apache.commons.collections.IntFloatBinaryHeap dijkstraHeap>;
+
+        virtualinvoke $stack63.<com.graphhopper.apache.commons.collections.IntFloatBinaryHeap: void update(double,int)>($stack132, key);
+
+        $stack64 = interfaceinvoke iter.<com.graphhopper.routing.ch.PrepareGraphEdgeIterator: int getAdjNode()>();
+
+        if $stack64 != targetNode goto label15;
+
+        $stack66 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: boolean isPathToCenter(int)>(edgeKey);
+
+        if $stack66 == false goto label14;
+
+        $stack69 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int[] parents>;
+
+        $stack70 = $stack69[edgeKey];
+
+        if $stack70 >= 0 goto label15;
+
+     label14:
+        $stack67 = virtualinvoke this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: double calcTurnWeight(int,int,int)>(key, targetNode, targetEdgeKey);
+
+        $stack68 = $stack132 + $stack67;
+
+        foundWeight = staticinvoke <java.lang.Math: double min(double,double)>(foundWeight, $stack68);
+
+     label15:
+        goto label06;
+
+     label16:
+        $stack41 = foundWeight cmpg acceptedWeight;
+
+        $i4 = (int) $stack41;
+
+        if $i4 > 0 goto label17;
+
+        return foundWeight;
+
+     label17:
+        goto label05;
+
+     label18:
+        $stack23 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: int numPolls>;
+
+        if $stack23 != maxPolls goto label19;
+
+        $stack24 = this.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher: com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats stats>;
+
+        $stack25 = $stack24.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats: long numCapped>;
+
+        $stack26 = $stack25 + 1L;
+
+        $stack24.<com.graphhopper.routing.ch.EdgeBasedWitnessPathSearcher$Stats: long numCapped> = $stack26;
+
+     label19:
+        return #Infinity;
+    }

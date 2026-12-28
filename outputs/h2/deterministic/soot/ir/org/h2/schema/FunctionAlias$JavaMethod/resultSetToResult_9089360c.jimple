@@ -1,0 +1,217 @@
+    public static org.h2.result.ResultInterface resultSetToResult(org.h2.engine.SessionLocal, java.sql.ResultSet, int)
+    {
+        org.h2.expression.Expression[] columns;
+        org.h2.message.DbException $stack69;
+        java.sql.ResultSet resultSet;
+        org.h2.engine.Database $stack42;
+        org.h2.expression.Alias $stack46;
+        boolean $stack18, $stack50, $stack43;
+        org.h2.value.TypeInfo $stack26, $stack67, typeInfo;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.DataType $stack65;
+        java.sql.ResultSetMetaData meta;
+        java.lang.Throwable $stack70, $stack71;
+        long $stack39;
+        org.h2.table.Column $stack41;
+        java.sql.SQLException $stack68;
+        org.h2.engine.Mode $stack63;
+        int maxrows, $stack24, $stack27, $stack32, $stack33, $stack34, $stack35, $stack36, columnType, $stack37, precision, $stack38, scale, $stack61, $stack62, $stack66, columnCount, i, alias#29, columnTypeName#31;
+        java.lang.String $stack64, alias, name, columnTypeName;
+        org.h2.value.Value $stack29;
+        org.h2.value.Value[] name#30;
+        org.h2.result.LocalResult $stack16;
+        org.h2.expression.ExpressionColumn $stack40;
+        java.lang.Object $stack28;
+        org.h2.expression.Expression $stack25, e;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        resultSet := @parameter1: java.sql.ResultSet;
+
+        maxrows := @parameter2: int;
+
+     label01:
+        meta = interfaceinvoke resultSet.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        columnCount = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getColumnCount()>();
+
+        columns = newarray (org.h2.expression.Expression)[columnCount];
+
+        i = 0;
+
+     label02:
+        if i >= columnCount goto label06;
+
+        $stack32 = i + 1;
+
+        alias = interfaceinvoke meta.<java.sql.ResultSetMetaData: java.lang.String getColumnLabel(int)>($stack32);
+
+        $stack33 = i + 1;
+
+        name = interfaceinvoke meta.<java.sql.ResultSetMetaData: java.lang.String getColumnName(int)>($stack33);
+
+        $stack34 = i + 1;
+
+        columnTypeName = interfaceinvoke meta.<java.sql.ResultSetMetaData: java.lang.String getColumnTypeName(int)>($stack34);
+
+        $stack35 = i + 1;
+
+        $stack36 = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getColumnType(int)>($stack35);
+
+        columnType = staticinvoke <org.h2.value.DataType: int convertSQLTypeToValueType(int,java.lang.String)>($stack36, columnTypeName);
+
+        $stack37 = i + 1;
+
+        precision = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getPrecision(int)>($stack37);
+
+        $stack38 = i + 1;
+
+        scale = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getScale(int)>($stack38);
+
+        if columnType != 40 goto label03;
+
+        $stack50 = virtualinvoke columnTypeName.<java.lang.String: boolean endsWith(java.lang.String)>(" ARRAY");
+
+        if $stack50 == false goto label03;
+
+        $stack61 = virtualinvoke columnTypeName.<java.lang.String: int length()>();
+
+        $stack62 = $stack61 - 6;
+
+        $stack64 = virtualinvoke columnTypeName.<java.lang.String: java.lang.String substring(int,int)>(0, $stack62);
+
+        $stack63 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Mode getMode()>();
+
+        $stack65 = staticinvoke <org.h2.value.DataType: org.h2.value.DataType getTypeByName(java.lang.String,org.h2.engine.Mode)>($stack64, $stack63);
+
+        $stack66 = $stack65.<org.h2.value.DataType: int type>;
+
+        $stack67 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int)>($stack66);
+
+        typeInfo = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(40, -1L, 0, $stack67);
+
+        goto label04;
+
+     label03:
+        $stack39 = (long) precision;
+
+        typeInfo = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(columnType, $stack39, scale, null);
+
+     label04:
+        $stack40 = new org.h2.expression.ExpressionColumn;
+
+        $stack42 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack41 = new org.h2.table.Column;
+
+        specialinvoke $stack41.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>(name, typeInfo);
+
+        specialinvoke $stack40.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,org.h2.table.Column)>($stack42, $stack41);
+
+        e = $stack40;
+
+        $stack43 = virtualinvoke alias.<java.lang.String: boolean equals(java.lang.Object)>(name);
+
+        if $stack43 != 0 goto label05;
+
+        $stack46 = new org.h2.expression.Alias;
+
+        specialinvoke $stack46.<org.h2.expression.Alias: void <init>(org.h2.expression.Expression,java.lang.String,boolean)>($stack40, alias, 0);
+
+        e = $stack46;
+
+     label05:
+        columns[i] = e;
+
+        i = i + 1;
+
+        goto label02;
+
+     label06:
+        $stack16 = new org.h2.result.LocalResult;
+
+        specialinvoke $stack16.<org.h2.result.LocalResult: void <init>(org.h2.engine.SessionLocal,org.h2.expression.Expression[],int,int)>(session, columns, columnCount, columnCount);
+
+        alias#29 = 0;
+
+     label07:
+        if alias#29 >= maxrows goto label10;
+
+        $stack18 = interfaceinvoke resultSet.<java.sql.ResultSet: boolean next()>();
+
+        if $stack18 == false goto label10;
+
+        name#30 = newarray (org.h2.value.Value)[columnCount];
+
+        columnTypeName#31 = 0;
+
+     label08:
+        if columnTypeName#31 >= columnCount goto label09;
+
+        $stack24 = columnTypeName#31 + 1;
+
+        $stack28 = interfaceinvoke resultSet.<java.sql.ResultSet: java.lang.Object getObject(int)>($stack24);
+
+        $stack25 = columns[columnTypeName#31];
+
+        $stack26 = virtualinvoke $stack25.<org.h2.expression.Expression: org.h2.value.TypeInfo getType()>();
+
+        $stack27 = virtualinvoke $stack26.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack29 = staticinvoke <org.h2.value.ValueToObjectConverter: org.h2.value.Value objectToValue(org.h2.engine.Session,java.lang.Object,int)>(session, $stack28, $stack27);
+
+        name#30[columnTypeName#31] = $stack29;
+
+        columnTypeName#31 = columnTypeName#31 + 1;
+
+        goto label08;
+
+     label09:
+        virtualinvoke $stack16.<org.h2.result.LocalResult: void addRow(org.h2.value.Value[])>(name#30);
+
+        alias#29 = alias#29 + 1;
+
+        goto label07;
+
+     label10:
+        virtualinvoke $stack16.<org.h2.result.LocalResult: void done()>();
+
+     label11:
+        if resultSet == null goto label12;
+
+        interfaceinvoke resultSet.<java.sql.ResultSet: void close()>();
+
+     label12:
+        return $stack16;
+
+     label13:
+        $stack71 := @caughtexception;
+
+        if resultSet == null goto label17;
+
+     label14:
+        interfaceinvoke resultSet.<java.sql.ResultSet: void close()>();
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack70 := @caughtexception;
+
+        virtualinvoke $stack71.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack70);
+
+     label17:
+        throw $stack71;
+
+     label18:
+        $stack68 := @caughtexception;
+
+        $stack69 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack68);
+
+        throw $stack69;
+
+        catch java.lang.Throwable from label01 to label11 with label13;
+        catch java.lang.Throwable from label14 to label15 with label16;
+        catch java.sql.SQLException from label01 to label12 with label18;
+        catch java.sql.SQLException from label13 to label18 with label18;
+    }

@@ -1,0 +1,94 @@
+    public static long copy(java.nio.channels.FileChannel, java.io.OutputStream, long, long) throws java.io.IOException
+    {
+        byte[] buffer;
+        long startAt, $stack11, $stack14, $stack15, $stack16, $stack19, $stack30, length, sourcePosition;
+        java.nio.ByteBuffer wrap;
+        byte $stack13, $stack20;
+        int $stack12, len, $stack18, $stack23, $i0, $i1;
+        java.io.OutputStream out;
+        java.io.IOException $stack37;
+        java.lang.Exception $stack36;
+        java.nio.channels.FileChannel in;
+
+        in := @parameter0: java.nio.channels.FileChannel;
+
+        out := @parameter1: java.io.OutputStream;
+
+        startAt := @parameter2: long;
+
+        length := @parameter3: long;
+
+     label1:
+        sourcePosition = startAt;
+
+        $stack11 = staticinvoke <java.lang.Math: long min(long,long)>(length, 4096L);
+
+        $stack12 = (int) $stack11;
+
+        buffer = newarray (byte)[$stack12];
+
+        wrap = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[])>(buffer);
+
+     label2:
+        $stack13 = length cmp 0L;
+
+        $i0 = (int) $stack13;
+
+        if $i0 <= 0 goto label6;
+
+        len = virtualinvoke in.<java.nio.channels.FileChannel: int read(java.nio.ByteBuffer,long)>(wrap, sourcePosition);
+
+        if len >= 0 goto label3;
+
+        goto label6;
+
+     label3:
+        if out == null goto label4;
+
+        virtualinvoke out.<java.io.OutputStream: void write(byte[],int,int)>(buffer, 0, len);
+
+     label4:
+        $stack15 = (long) len;
+
+        sourcePosition = sourcePosition + $stack15;
+
+        $stack16 = (long) len;
+
+        $stack30 = length - $stack16;
+
+        length = $stack30;
+
+        virtualinvoke wrap.<java.nio.ByteBuffer: java.nio.ByteBuffer rewind()>();
+
+        $stack18 = virtualinvoke wrap.<java.nio.ByteBuffer: int limit()>();
+
+        $stack19 = (long) $stack18;
+
+        $stack20 = $stack30 cmp $stack19;
+
+        $i1 = (int) $stack20;
+
+        if $i1 >= 0 goto label5;
+
+        $stack23 = (int) $stack30;
+
+        virtualinvoke wrap.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack23);
+
+     label5:
+        goto label2;
+
+     label6:
+        $stack14 = sourcePosition - startAt;
+
+     label7:
+        return $stack14;
+
+     label8:
+        $stack36 := @caughtexception;
+
+        $stack37 = staticinvoke <org.h2.mvstore.DataUtils: java.io.IOException convertToIOException(java.lang.Throwable)>($stack36);
+
+        throw $stack37;
+
+        catch java.lang.Exception from label1 to label7 with label8;
+    }

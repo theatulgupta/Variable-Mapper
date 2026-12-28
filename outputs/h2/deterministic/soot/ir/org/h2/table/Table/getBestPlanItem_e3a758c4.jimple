@@ -1,0 +1,139 @@
+    public org.h2.table.PlanItem getBestPlanItem(org.h2.engine.SessionLocal, int[], org.h2.table.TableFilter[], int, org.h2.result.SortOrder, org.h2.command.query.AllColumnsForPlan, boolean)
+    {
+        org.h2.table.PlanItem $u0;
+        org.h2.index.Index scanIndex, $stack17, index, $stack37;
+        byte $stack28;
+        org.h2.command.query.AllColumnsForPlan allColumnsSet;
+        int[] masks;
+        boolean isSelectCommand, $stack19, $stack25, $stack26, $stack21;
+        org.h2.message.Trace t;
+        org.h2.result.SortOrder sortOrder;
+        org.h2.engine.SessionLocal session;
+        java.util.List $stack20;
+        org.h2.table.TableFilter[] filters;
+        java.lang.Object[] $stack29, $stack34;
+        java.lang.Double $stack30, $stack36;
+        int filter, $i0;
+        java.lang.String $stack31, $stack38;
+        org.h2.table.Table this;
+        double $stack18, cost, $stack27, $stack35;
+        java.util.Iterator l12;
+        org.h2.table.IndexHints indexHints;
+        java.lang.Object $stack23;
+
+        this := @this: org.h2.table.Table;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        masks := @parameter1: int[];
+
+        filters := @parameter2: org.h2.table.TableFilter[];
+
+        filter := @parameter3: int;
+
+        sortOrder := @parameter4: org.h2.result.SortOrder;
+
+        allColumnsSet := @parameter5: org.h2.command.query.AllColumnsForPlan;
+
+        isSelectCommand := @parameter6: boolean;
+
+        $u0 = new org.h2.table.PlanItem;
+
+        specialinvoke $u0.<org.h2.table.PlanItem: void <init>()>();
+
+        scanIndex = virtualinvoke this.<org.h2.table.Table: org.h2.index.Index getScanIndex(org.h2.engine.SessionLocal)>(session);
+
+        virtualinvoke $u0.<org.h2.table.PlanItem: void setIndex(org.h2.index.Index)>(scanIndex);
+
+        $stack17 = virtualinvoke $u0.<org.h2.table.PlanItem: org.h2.index.Index getIndex()>();
+
+        $stack18 = virtualinvoke $stack17.<org.h2.index.Index: double getCost(org.h2.engine.SessionLocal,int[],org.h2.table.TableFilter[],int,org.h2.result.SortOrder,org.h2.command.query.AllColumnsForPlan,boolean)>(session, null, filters, filter, null, allColumnsSet, isSelectCommand);
+
+        $u0.<org.h2.table.PlanItem: double cost> = $stack18;
+
+        t = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.message.Trace getTrace()>();
+
+        $stack19 = virtualinvoke t.<org.h2.message.Trace: boolean isDebugEnabled()>();
+
+        if $stack19 == false goto label1;
+
+        $stack34 = newarray (java.lang.Object)[2];
+
+        $stack35 = $u0.<org.h2.table.PlanItem: double cost>;
+
+        $stack36 = staticinvoke <java.lang.Double: java.lang.Double valueOf(double)>($stack35);
+
+        $stack34[0] = $stack36;
+
+        $stack37 = virtualinvoke $u0.<org.h2.table.PlanItem: org.h2.index.Index getIndex()>();
+
+        $stack38 = virtualinvoke $stack37.<org.h2.index.Index: java.lang.String getPlanSQL()>();
+
+        $stack34[1] = $stack38;
+
+        virtualinvoke t.<org.h2.message.Trace: void debug(java.lang.String,java.lang.Object[])>("Table      :     potential plan item cost {0} index {1}", $stack34);
+
+     label1:
+        if masks == null goto label6;
+
+        indexHints = staticinvoke <org.h2.table.Table: org.h2.table.IndexHints getIndexHints(org.h2.table.TableFilter[],int)>(filters, filter);
+
+        $stack20 = virtualinvoke this.<org.h2.table.Table: java.util.List getIndexes()>();
+
+        l12 = interfaceinvoke $stack20.<java.util.List: java.util.Iterator iterator()>();
+
+     label2:
+        $stack21 = interfaceinvoke l12.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label6;
+
+        $stack23 = interfaceinvoke l12.<java.util.Iterator: java.lang.Object next()>();
+
+        index = (org.h2.index.Index) $stack23;
+
+        if index == scanIndex goto label2;
+
+        $stack25 = staticinvoke <org.h2.table.Table: boolean isIndexExcludedByHints(org.h2.table.IndexHints,org.h2.index.Index)>(indexHints, index);
+
+        if $stack25 == false goto label3;
+
+        goto label2;
+
+     label3:
+        cost = virtualinvoke index.<org.h2.index.Index: double getCost(org.h2.engine.SessionLocal,int[],org.h2.table.TableFilter[],int,org.h2.result.SortOrder,org.h2.command.query.AllColumnsForPlan,boolean)>(session, masks, filters, filter, sortOrder, allColumnsSet, isSelectCommand);
+
+        $stack26 = virtualinvoke t.<org.h2.message.Trace: boolean isDebugEnabled()>();
+
+        if $stack26 == false goto label4;
+
+        $stack29 = newarray (java.lang.Object)[2];
+
+        $stack30 = staticinvoke <java.lang.Double: java.lang.Double valueOf(double)>(cost);
+
+        $stack29[0] = $stack30;
+
+        $stack31 = virtualinvoke index.<org.h2.index.Index: java.lang.String getPlanSQL()>();
+
+        $stack29[1] = $stack31;
+
+        virtualinvoke t.<org.h2.message.Trace: void debug(java.lang.String,java.lang.Object[])>("Table      :     potential plan item cost {0} index {1}", $stack29);
+
+     label4:
+        $stack27 = $u0.<org.h2.table.PlanItem: double cost>;
+
+        $stack28 = cost cmpg $stack27;
+
+        $i0 = (int) $stack28;
+
+        if $i0 >= 0 goto label5;
+
+        $u0.<org.h2.table.PlanItem: double cost> = cost;
+
+        virtualinvoke $u0.<org.h2.table.PlanItem: void setIndex(org.h2.index.Index)>(index);
+
+     label5:
+        goto label2;
+
+     label6:
+        return $u0;
+    }

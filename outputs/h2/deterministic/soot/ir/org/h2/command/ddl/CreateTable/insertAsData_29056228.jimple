@@ -1,0 +1,134 @@
+    private void insertAsData(boolean, org.h2.engine.Database, org.h2.table.Table)
+    {
+        java.lang.Throwable $stack37;
+        org.h2.table.Column c;
+        org.h2.command.ddl.CreateTable this;
+        org.h2.engine.Database db;
+        int l6, l7;
+        org.h2.schema.Sequence s;
+        org.h2.table.Table table;
+        boolean isSessionTemporary, flushSequences;
+        org.h2.engine.SessionLocal $stack11, $stack13, $stack16, $stack17, $stack21, $stack22, $stack38;
+        org.h2.command.dml.Insert $stack12;
+        org.h2.command.query.Query $stack14;
+        org.h2.table.Column[] insert;
+
+        this := @this: org.h2.command.ddl.CreateTable;
+
+        isSessionTemporary := @parameter0: boolean;
+
+        db := @parameter1: org.h2.engine.Database;
+
+        table := @parameter2: org.h2.table.Table;
+
+        flushSequences = 0;
+
+        if isSessionTemporary != 0 goto label03;
+
+        $stack22 = this.<org.h2.command.ddl.CreateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>($stack22);
+
+        insert = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        l6 = lengthof insert;
+
+        l7 = 0;
+
+     label01:
+        if l7 >= l6 goto label03;
+
+        c = insert[l7];
+
+        s = virtualinvoke c.<org.h2.table.Column: org.h2.schema.Sequence getSequence()>();
+
+        if s == null goto label02;
+
+        flushSequences = 1;
+
+        virtualinvoke s.<org.h2.schema.Sequence: void setTemporary(boolean)>(1);
+
+     label02:
+        l7 = l7 + 1;
+
+        goto label01;
+
+     label03:
+        $stack11 = this.<org.h2.command.ddl.CreateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack11.<org.h2.engine.SessionLocal: void startStatementWithinTransaction(org.h2.command.Command)>(null);
+
+        $stack12 = new org.h2.command.dml.Insert;
+
+        $stack13 = this.<org.h2.command.ddl.CreateTable: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack12.<org.h2.command.dml.Insert: void <init>(org.h2.engine.SessionLocal)>($stack13);
+
+        $stack14 = this.<org.h2.command.ddl.CreateTable: org.h2.command.query.Query asQuery>;
+
+        virtualinvoke $stack12.<org.h2.command.dml.Insert: void setQuery(org.h2.command.query.Query)>($stack14);
+
+        virtualinvoke $stack12.<org.h2.command.dml.Insert: void setTable(org.h2.table.Table)>(table);
+
+        virtualinvoke $stack12.<org.h2.command.dml.Insert: void setInsertFromSelect(boolean)>(1);
+
+        virtualinvoke $stack12.<org.h2.command.dml.Insert: void prepare()>();
+
+        virtualinvoke $stack12.<org.h2.command.dml.Insert: long update()>();
+
+     label04:
+        $stack16 = this.<org.h2.command.ddl.CreateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack16.<org.h2.engine.SessionLocal: void endStatement()>();
+
+        goto label07;
+
+     label05:
+        $stack37 := @caughtexception;
+
+     label06:
+        $stack38 = this.<org.h2.command.ddl.CreateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack38.<org.h2.engine.SessionLocal: void endStatement()>();
+
+        throw $stack37;
+
+     label07:
+        if flushSequences == false goto label10;
+
+        $stack17 = this.<org.h2.command.ddl.CreateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>($stack17);
+
+        insert = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        l6 = lengthof insert;
+
+        l7 = 0;
+
+     label08:
+        if l7 >= l6 goto label10;
+
+        c = insert[l7];
+
+        s = virtualinvoke c.<org.h2.table.Column: org.h2.schema.Sequence getSequence()>();
+
+        if s == null goto label09;
+
+        virtualinvoke s.<org.h2.schema.Sequence: void setTemporary(boolean)>(0);
+
+        $stack21 = this.<org.h2.command.ddl.CreateTable: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke s.<org.h2.schema.Sequence: void flush(org.h2.engine.SessionLocal)>($stack21);
+
+     label09:
+        l7 = l7 + 1;
+
+        goto label08;
+
+     label10:
+        return;
+
+        catch java.lang.Throwable from label03 to label04 with label05;
+        catch java.lang.Throwable from label05 to label06 with label05;
+    }

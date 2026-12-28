@@ -1,0 +1,80 @@
+    private int calculatePageNo(long)
+    {
+        long pos, $stack15, midVal, $stack17, $stack19;
+        org.h2.mvstore.Chunk chunk;
+        long[] toC;
+        byte $stack18, $stack20;
+        int offset, $stack12, $stack14, mid, $stack16, pageNo, low, high, $i0, $i1, $i2;
+        org.h2.mvstore.FileStore this;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        pos := @parameter0: long;
+
+        $i0 = (int) -1;
+
+        pageNo = $i0;
+
+        chunk = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk getChunk(long)>(pos);
+
+        toC = virtualinvoke this.<org.h2.mvstore.FileStore: long[] getToC(org.h2.mvstore.Chunk)>(chunk);
+
+        if toC == null goto label5;
+
+        offset = staticinvoke <org.h2.mvstore.DataUtils: int getPageOffset(long)>(pos);
+
+        low = 0;
+
+        $stack12 = lengthof toC;
+
+        high = $stack12 - 1;
+
+     label1:
+        if low > high goto label5;
+
+        $stack14 = low + high;
+
+        mid = $stack14 >>> 1;
+
+        $stack15 = toC[mid];
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: int getPageOffset(long)>($stack15);
+
+        midVal = (long) $stack16;
+
+        $stack17 = (long) offset;
+
+        $stack18 = midVal cmp $stack17;
+
+        $i1 = (int) $stack18;
+
+        if $i1 >= 0 goto label2;
+
+        low = mid + 1;
+
+        goto label4;
+
+     label2:
+        $stack19 = (long) offset;
+
+        $stack20 = midVal cmp $stack19;
+
+        $i2 = (int) $stack20;
+
+        if $i2 <= 0 goto label3;
+
+        high = mid - 1;
+
+        goto label4;
+
+     label3:
+        pageNo = mid;
+
+        goto label5;
+
+     label4:
+        goto label1;
+
+     label5:
+        return pageNo;
+    }

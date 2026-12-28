@@ -1,0 +1,141 @@
+    public org.h2.value.Value getAggregatedValue(org.h2.engine.SessionLocal, java.lang.Object)
+    {
+        org.h2.expression.Expression[] $stack21, $stack24, $stack26;
+        org.h2.message.DbException $stack36;
+        org.h2.api.Aggregate agg;
+        org.h2.jdbc.JdbcConnection $stack28, $stack33;
+        boolean $stack11, $stack19;
+        java.util.Collection $stack18;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNull $stack14;
+        org.h2.value.ValueRow $stack23;
+        java.lang.Object[] argValues;
+        java.sql.SQLException $stack35;
+        int $stack12, $stack22, $stack25, len, i;
+        org.h2.expression.aggregate.JavaAggregate this;
+        org.h2.value.Value $stack13, value, $stack29;
+        org.h2.expression.aggregate.AggregateDataCollecting data;
+        java.util.Iterator l5;
+        org.h2.value.Value[] values;
+        java.lang.Object aggregateData, $stack20, $stack30, $stack34, $stack16;
+
+        this := @this: org.h2.expression.aggregate.JavaAggregate;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        aggregateData := @parameter1: java.lang.Object;
+
+     label01:
+        $stack11 = this.<org.h2.expression.aggregate.JavaAggregate: boolean distinct>;
+
+        if $stack11 == false goto label08;
+
+        agg = virtualinvoke this.<org.h2.expression.aggregate.JavaAggregate: org.h2.api.Aggregate getInstance()>();
+
+        data = (org.h2.expression.aggregate.AggregateDataCollecting) aggregateData;
+
+        if data == null goto label07;
+
+        $stack18 = data.<org.h2.expression.aggregate.AggregateDataCollecting: java.util.Collection values>;
+
+        l5 = interfaceinvoke $stack18.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label02:
+        $stack19 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack19 == false goto label07;
+
+        $stack20 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        value = (org.h2.value.Value) $stack20;
+
+        $stack21 = this.<org.h2.expression.aggregate.JavaAggregate: org.h2.expression.Expression[] args>;
+
+        $stack22 = lengthof $stack21;
+
+        if $stack22 != 1 goto label03;
+
+        $stack33 = this.<org.h2.expression.aggregate.JavaAggregate: org.h2.jdbc.JdbcConnection userConnection>;
+
+        $stack34 = staticinvoke <org.h2.value.ValueToObjectConverter: java.lang.Object valueToDefaultObject(org.h2.value.Value,org.h2.jdbc.JdbcConnection,boolean)>(value, $stack33, 0);
+
+        interfaceinvoke agg.<org.h2.api.Aggregate: void add(java.lang.Object)>($stack34);
+
+        goto label06;
+
+     label03:
+        $stack23 = (org.h2.value.ValueRow) value;
+
+        values = virtualinvoke $stack23.<org.h2.value.ValueRow: org.h2.value.Value[] getList()>();
+
+        $stack24 = this.<org.h2.expression.aggregate.JavaAggregate: org.h2.expression.Expression[] args>;
+
+        $stack25 = lengthof $stack24;
+
+        argValues = newarray (java.lang.Object)[$stack25];
+
+        i = 0;
+
+        $stack26 = this.<org.h2.expression.aggregate.JavaAggregate: org.h2.expression.Expression[] args>;
+
+        len = lengthof $stack26;
+
+     label04:
+        if i >= len goto label05;
+
+        $stack29 = values[i];
+
+        $stack28 = this.<org.h2.expression.aggregate.JavaAggregate: org.h2.jdbc.JdbcConnection userConnection>;
+
+        $stack30 = staticinvoke <org.h2.value.ValueToObjectConverter: java.lang.Object valueToDefaultObject(org.h2.value.Value,org.h2.jdbc.JdbcConnection,boolean)>($stack29, $stack28, 0);
+
+        argValues[i] = $stack30;
+
+        i = i + 1;
+
+        goto label04;
+
+     label05:
+        interfaceinvoke agg.<org.h2.api.Aggregate: void add(java.lang.Object)>(argValues);
+
+     label06:
+        goto label02;
+
+     label07:
+        goto label09;
+
+     label08:
+        agg = (org.h2.api.Aggregate) aggregateData;
+
+        if agg != null goto label09;
+
+        agg = virtualinvoke this.<org.h2.expression.aggregate.JavaAggregate: org.h2.api.Aggregate getInstance()>();
+
+     label09:
+        $stack16 = interfaceinvoke agg.<org.h2.api.Aggregate: java.lang.Object getResult()>();
+
+        if $stack16 != null goto label11;
+
+        $stack14 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+     label10:
+        return $stack14;
+
+     label11:
+        $stack12 = this.<org.h2.expression.aggregate.JavaAggregate: int dataType>;
+
+        $stack13 = staticinvoke <org.h2.value.ValueToObjectConverter: org.h2.value.Value objectToValue(org.h2.engine.Session,java.lang.Object,int)>(session, $stack16, $stack12);
+
+     label12:
+        return $stack13;
+
+     label13:
+        $stack35 := @caughtexception;
+
+        $stack36 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack35);
+
+        throw $stack36;
+
+        catch java.sql.SQLException from label01 to label10 with label13;
+        catch java.sql.SQLException from label11 to label12 with label13;
+    }

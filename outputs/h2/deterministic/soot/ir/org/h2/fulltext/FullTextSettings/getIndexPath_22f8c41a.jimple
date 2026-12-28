@@ -1,0 +1,34 @@
+    private static java.lang.String getIndexPath(java.sql.Connection) throws java.sql.SQLException
+    {
+        java.sql.SQLException $stack7;
+        java.sql.Connection conn;
+        java.sql.ResultSet rs;
+        java.sql.Statement stat;
+        java.lang.String path, $stack5;
+        boolean $stack6;
+
+        conn := @parameter0: java.sql.Connection;
+
+        stat = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+        rs = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("CALL COALESCE(DATABASE_PATH(), \'MEM:\' || DATABASE())");
+
+        interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        path = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(int)>(1);
+
+        $stack5 = "MEM:UNNAMED";
+
+        $stack6 = virtualinvoke $stack5.<java.lang.String: boolean equals(java.lang.Object)>(path);
+
+        if $stack6 == false goto label1;
+
+        $stack7 = staticinvoke <org.h2.fulltext.FullText: java.sql.SQLException throwException(java.lang.String)>("Fulltext search for private (unnamed) in-memory databases is not supported.");
+
+        throw $stack7;
+
+     label1:
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+        return path;
+    }

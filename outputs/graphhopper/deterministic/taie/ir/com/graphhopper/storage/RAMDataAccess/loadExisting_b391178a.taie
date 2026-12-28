@@ -1,0 +1,84 @@
+%ci0 = 0
+%ci1 = 1
+%v9 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>
+%v10 = %v9.length
+if (%v10 <= %ci0) goto 9
+%v12 = new java.lang.IllegalStateException
+%c13 = "already initialized"
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[7@L100] invokespecial %v12.<init>(%c13)
+throw %v12
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[9@L102] %v14 = invokevirtual this.isClosed()
+if (%v14 == %ci0) goto 15
+%v15 = new java.lang.IllegalStateException
+%c16 = "already closed"
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[13@L103] invokespecial %v15.<init>(%c16)
+throw %v15
+%v17 = this.<com.graphhopper.storage.RAMDataAccess: boolean store>
+if (%v17 != %ci0) goto 18
+return %ci0
+file = new java.io.File
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[19@L108] %v19 = invokevirtual this.getFullName()
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[20@L108] invokespecial file.<init>(%v19)
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[21@L109] %v20 = invokevirtual file.exists()
+if (%v20 == %ci0) goto 27
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[23@L109] %v22 = invokevirtual file.length()
+%c21 = 0L
+%v23 = %v22 cmp %c21
+if (%v23 != %ci0) goto 28
+return %ci0
+raFile = new java.io.RandomAccessFile
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[29@L113] %v26 = invokevirtual this.getFullName()
+%c25 = "r"
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[31@L113] invokespecial raFile.<init>(%v26, %c25)
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[32@L114] %v28 = invokevirtual this.readHeader(raFile)
+%c27 = 100L
+byteCount = %v28 - %c27
+%c30 = 0L
+%v31 = byteCount cmp %c30
+if (%v31 >= %ci0) goto 40
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[38@L134] invokevirtual raFile.close()
+return %ci0
+%c32 = 100L
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[41@L118] invokevirtual raFile.seek(%c32)
+%v33 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizeInBytes>
+%v34 = (long) %v33
+%v35 = byteCount / %v34
+segmentCount = (int) %v35
+%v36 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizeInBytes>
+%v37 = (long) %v36
+%v39 = byteCount % %v37
+%c38 = 0L
+%v40 = %v39 cmp %c38
+if (%v40 == %ci0) goto 53
+segmentCount = segmentCount + %ci1
+%v42 = newarray byte[][segmentCount]
+this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments> = %v42
+s = %ci0
+if (s >= segmentCount) goto 70
+%v43 = this.<com.graphhopper.storage.RAMDataAccess: int segmentSizeInBytes>
+bytes = newarray byte[%v43]
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[59@L127] read = invokevirtual raFile.read(bytes)
+if (read > %ci0) goto 66
+%v46 = new java.lang.IllegalStateException
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[62@L129] %v47 = invokevirtual this.toString()
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[63@L129] %v48 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int,java.lang.String)>["segment  is empty? "](s, %v47)
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[64@L129] invokespecial %v46.<init>(%v48)
+throw %v46
+%v49 = this.<com.graphhopper.storage.RAMDataAccess: byte[][] segments>
+%v49[s] = bytes
+s = s + %ci1
+goto 56
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[70@L134] invokevirtual raFile.close()
+return %ci1
+catch %v50
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[73@L113] invokevirtual raFile.close()
+goto 77
+catch %v51
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[76@L113] invokevirtual %v50.addSuppressed(%v51)
+throw %v50
+catch ex
+%v53 = new java.lang.RuntimeException
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[80@L136] %v54 = invokevirtual this.getFullName()
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[81@L136] %v55 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["Problem while loading "](%v54)
+<com.graphhopper.storage.RAMDataAccess: boolean loadExisting()>[82@L136] invokespecial %v53.<init>(%v55, ex)
+throw %v53

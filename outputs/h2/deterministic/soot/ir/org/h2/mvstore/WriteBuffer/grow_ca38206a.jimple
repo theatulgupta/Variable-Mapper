@@ -1,0 +1,88 @@
+    private void grow(int)
+    {
+        long $stack12, $stack14, $stack15, $stack16, grow;
+        org.h2.mvstore.WriteBuffer this;
+        java.nio.ByteBuffer temp, $stack17, $stack19, $stack21;
+        int additional, $stack8, needed, $stack9, $stack10, $stack11, $stack13, newCapacity;
+        java.lang.String $stack23, $stack26;
+        java.lang.OutOfMemoryError $stack22, $stack24, $stack25;
+
+        this := @this: org.h2.mvstore.WriteBuffer;
+
+        additional := @parameter0: int;
+
+        temp = this.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer buff>;
+
+        $stack8 = virtualinvoke temp.<java.nio.ByteBuffer: int remaining()>();
+
+        needed = additional - $stack8;
+
+        $stack9 = staticinvoke <java.lang.Math: int max(int,int)>(needed, 1048576);
+
+        grow = (long) $stack9;
+
+        $stack10 = virtualinvoke temp.<java.nio.ByteBuffer: int capacity()>();
+
+        $stack11 = $stack10 / 2;
+
+        $stack12 = (long) $stack11;
+
+        grow = staticinvoke <java.lang.Math: long max(long,long)>($stack12, grow);
+
+        $stack13 = virtualinvoke temp.<java.nio.ByteBuffer: int capacity()>();
+
+        $stack14 = (long) $stack13;
+
+        $stack15 = $stack14 + grow;
+
+        $stack16 = staticinvoke <java.lang.Math: long min(long,long)>(2147483647L, $stack15);
+
+        newCapacity = (int) $stack16;
+
+        if newCapacity >= needed goto label1;
+
+        $stack22 = new java.lang.OutOfMemoryError;
+
+        $stack23 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int)>(newCapacity, needed) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Capacity: \u0001 needed: \u0001");
+
+        specialinvoke $stack22.<java.lang.OutOfMemoryError: void <init>(java.lang.String)>($stack23);
+
+        throw $stack22;
+
+     label1:
+        $stack17 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>(newCapacity);
+
+        this.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer buff> = $stack17;
+
+     label2:
+        goto label4;
+
+     label3:
+        $stack24 := @caughtexception;
+
+        $stack25 = new java.lang.OutOfMemoryError;
+
+        $stack26 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(newCapacity) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Capacity: \u0001");
+
+        specialinvoke $stack25.<java.lang.OutOfMemoryError: void <init>(java.lang.String)>($stack26);
+
+        throw $stack25;
+
+     label4:
+        virtualinvoke temp.<java.nio.ByteBuffer: java.nio.ByteBuffer flip()>();
+
+        $stack19 = this.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer buff>;
+
+        virtualinvoke $stack19.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(temp);
+
+        if newCapacity > 4194304 goto label5;
+
+        $stack21 = this.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer buff>;
+
+        this.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer reuse> = $stack21;
+
+     label5:
+        return;
+
+        catch java.lang.OutOfMemoryError from label1 to label2 with label3;
+    }

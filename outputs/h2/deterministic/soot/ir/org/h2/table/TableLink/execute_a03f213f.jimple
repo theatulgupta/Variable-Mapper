@@ -1,0 +1,212 @@
+    public java.sql.PreparedStatement execute(java.lang.String, java.util.ArrayList, boolean, org.h2.engine.SessionLocal)
+    {
+        java.sql.Connection $stack56;
+        org.h2.message.DbException $stack60, $stack68;
+        org.h2.table.TableLink this;
+        org.h2.jdbc.JdbcConnection builder#28;
+        boolean reusePrepared, $stack35, $stack18;
+        org.h2.table.TableLinkConnection $stack13, $stack14, $stack55, $stack62;
+        org.h2.message.Trace $stack17, $stack32;
+        org.h2.engine.SessionLocal session;
+        java.sql.PreparedStatement $stack66, prep;
+        java.lang.StringBuilder $stack28, $stack30, $stack43, builder;
+        java.lang.Throwable $stack69;
+        java.util.HashMap $stack15;
+        java.util.ArrayList params;
+        java.sql.SQLException $stack61;
+        int $stack25, $stack57, $stack59, retry, i, l;
+        java.lang.String sql, $stack29, $stack33;
+        org.h2.value.Value v;
+        java.lang.Object $stack16, $stack24, $stack42;
+
+        this := @this: org.h2.table.TableLink;
+
+        sql := @parameter0: java.lang.String;
+
+        params := @parameter1: java.util.ArrayList;
+
+        reusePrepared := @parameter2: boolean;
+
+        session := @parameter3: org.h2.engine.SessionLocal;
+
+        $stack13 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>;
+
+        if $stack13 != null goto label01;
+
+        $stack60 = this.<org.h2.table.TableLink: org.h2.message.DbException connectException>;
+
+        throw $stack60;
+
+     label01:
+        retry = 0;
+
+     label02:
+        $stack14 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>;
+
+        entermonitor $stack14;
+
+     label03:
+        $stack15 = this.<org.h2.table.TableLink: java.util.HashMap preparedMap>;
+
+        $stack16 = virtualinvoke $stack15.<java.util.HashMap: java.lang.Object remove(java.lang.Object)>(sql);
+
+        $stack66 = (java.sql.PreparedStatement) $stack16;
+
+        prep = $stack66;
+
+        if $stack66 != null goto label04;
+
+        $stack55 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>;
+
+        $stack56 = virtualinvoke $stack55.<org.h2.table.TableLinkConnection: java.sql.Connection getConnection()>();
+
+        prep = interfaceinvoke $stack56.<java.sql.Connection: java.sql.PreparedStatement prepareStatement(java.lang.String)>(sql);
+
+        $stack57 = this.<org.h2.table.TableLink: int fetchSize>;
+
+        if $stack57 == false goto label04;
+
+        $stack59 = this.<org.h2.table.TableLink: int fetchSize>;
+
+        interfaceinvoke prep.<java.sql.PreparedStatement: void setFetchSize(int)>($stack59);
+
+     label04:
+        $stack17 = this.<org.h2.table.TableLink: org.h2.message.Trace trace>;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.message.Trace: boolean isDebugEnabled()>();
+
+        if $stack18 == false goto label09;
+
+        $stack28 = new java.lang.StringBuilder;
+
+        $stack29 = virtualinvoke this.<org.h2.table.TableLink: java.lang.String getName()>();
+
+        specialinvoke $stack28.<java.lang.StringBuilder: void <init>(java.lang.String)>($stack29);
+
+        $stack30 = virtualinvoke $stack28.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(":\n");
+
+        builder = virtualinvoke $stack30.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(sql);
+
+        if params == null goto label08;
+
+        $stack35 = virtualinvoke params.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack35 != 0 goto label08;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" {");
+
+        i = 0;
+
+        l = virtualinvoke params.<java.util.ArrayList: int size()>();
+
+     label05:
+        if i >= l goto label07;
+
+        $stack42 = virtualinvoke params.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        v = (org.h2.value.Value) $stack42;
+
+        if i <= 0 goto label06;
+
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label06:
+        i = i + 1;
+
+        $stack43 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(i);
+
+        virtualinvoke $stack43.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": ");
+
+        virtualinvoke v.<org.h2.value.Value: java.lang.StringBuilder getSQL(java.lang.StringBuilder,int)>(builder, 0);
+
+        goto label05;
+
+     label07:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(125);
+
+     label08:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(59);
+
+        $stack32 = this.<org.h2.table.TableLink: org.h2.message.Trace trace>;
+
+        $stack33 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke $stack32.<org.h2.message.Trace: void debug(java.lang.String)>($stack33);
+
+     label09:
+        if params == null goto label11;
+
+        builder#28 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.jdbc.JdbcConnection createConnection(boolean)>(0);
+
+        i = 0;
+
+        l = virtualinvoke params.<java.util.ArrayList: int size()>();
+
+     label10:
+        if i >= l goto label11;
+
+        $stack24 = virtualinvoke params.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        v = (org.h2.value.Value) $stack24;
+
+        $stack25 = i + 1;
+
+        staticinvoke <org.h2.util.JdbcUtils: void set(java.sql.PreparedStatement,int,org.h2.value.Value,org.h2.jdbc.JdbcConnection)>(prep, $stack25, v, builder#28);
+
+        i = i + 1;
+
+        goto label10;
+
+     label11:
+        interfaceinvoke prep.<java.sql.PreparedStatement: boolean execute()>();
+
+        if reusePrepared == false goto label13;
+
+        virtualinvoke this.<org.h2.table.TableLink: void reusePreparedStatement(java.sql.PreparedStatement,java.lang.String)>(prep, sql);
+
+        exitmonitor $stack14;
+
+     label12:
+        return null;
+
+     label13:
+        exitmonitor $stack14;
+
+     label14:
+        return prep;
+
+     label15:
+        $stack69 := @caughtexception;
+
+        exitmonitor $stack14;
+
+     label16:
+        throw $stack69;
+
+     label17:
+        $stack61 := @caughtexception;
+
+        if retry < 2 goto label18;
+
+        $stack68 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack61);
+
+        throw $stack68;
+
+     label18:
+        $stack62 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>;
+
+        virtualinvoke $stack62.<org.h2.table.TableLinkConnection: void close(boolean)>(1);
+
+        virtualinvoke this.<org.h2.table.TableLink: void connect()>();
+
+        retry = retry + 1;
+
+        goto label02;
+
+        catch java.lang.Throwable from label03 to label12 with label15;
+        catch java.lang.Throwable from label13 to label14 with label15;
+        catch java.lang.Throwable from label15 to label16 with label15;
+        catch java.sql.SQLException from label02 to label12 with label17;
+        catch java.sql.SQLException from label13 to label14 with label17;
+        catch java.sql.SQLException from label15 to label17 with label17;
+    }

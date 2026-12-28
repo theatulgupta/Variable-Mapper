@@ -1,0 +1,56 @@
+%ci0 = 0
+%ci1 = 1
+rows = %ci0
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[3@L84] meta = invokeinterface rs.getMetaData()
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[4@L85] columnCount = invokeinterface meta.getColumnCount()
+row = newarray java.lang.String[columnCount]
+binary = newarray boolean[columnCount]
+i = %ci0
+if (i >= columnCount) goto 18
+%v17 = i + %ci1
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[10@L89] %v18 = invokeinterface meta.getColumnLabel(%v17)
+row[i] = %v18
+%v19 = i + %ci1
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[13@L90] %v20 = invokeinterface meta.getColumnType(%v19)
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[14@L90] %v21 = invokestatic org.h2.tools.Csv.isBinaryType(%v20)
+binary[i] = %v21
+i = i + %ci1
+goto 8
+%v22 = this.<org.h2.tools.Csv: boolean writeColumnHeader>
+if (%v22 == %ci0) goto 21
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[20@L93] invokevirtual this.writeRow(row)
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[21@L95] %v23 = invokeinterface rs.next()
+if (%v23 == %ci0) goto 43
+i#1 = %ci0
+if (i#1 >= columnCount) goto 40
+%v24 = binary[i#1]
+if (%v24 == %ci0) goto 35
+%v25 = i#1 + %ci1
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[28@L102] b = invokeinterface rs.getBytes(%v25)
+if (b != $null) goto 32
+%v28 = null
+goto 33
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[32@L118] %v28 = invokestatic org.h2.util.StringUtils.convertBytesToHex(b)
+row[i#1] = %v28
+goto 38
+%v29 = i#1 + %ci1
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[36@L105] %v30 = invokeinterface rs.getString(%v29)
+row[i#1] = %v30
+i#1 = i#1 + %ci1
+goto 24
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[40@L108] invokevirtual this.writeRow(row)
+rows = rows + %ci1
+goto 21
+%v31 = this.<org.h2.tools.Csv: java.io.Writer output>
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[44@L111] invokevirtual %v31.close()
+%v32 = rows
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[46@L116] invokevirtual this.close()
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[47@L117] invokestatic org.h2.util.JdbcUtils.closeSilently(rs)
+return %v32
+catch e
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[50@L114] %v34 = invokestatic org.h2.message.DbException.convertIOException(e, $null)
+throw %v34
+catch %v35
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[53@L116] invokevirtual this.close()
+<org.h2.tools.Csv: int writeResultSet(java.sql.ResultSet)>[54@L117] invokestatic org.h2.util.JdbcUtils.closeSilently(rs)
+throw %v35

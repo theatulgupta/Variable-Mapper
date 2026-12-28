@@ -1,0 +1,304 @@
+    boolean calculatePhotons(org.sunflow.core.PhotonStore, java.lang.String, int, org.sunflow.core.Options)
+    {
+        org.sunflow.core.LightServer this;
+        org.sunflow.system.Timer $u1;
+        org.sunflow.core.Scene $stack26, $stack39, $stack58;
+        java.lang.Integer $stack98, $stack100;
+        org.sunflow.math.BoundingBox $stack27;
+        byte $stack33;
+        java.lang.Thread $stack50, $stack59, $stack61, $u3;
+        java.lang.StringBuilder $stack35, $stack36, $stack37, $u0;
+        java.lang.Object[] $stack24, $stack28, $stack47, $stack92, $stack95;
+        float[] histogram;
+        org.sunflow.system.UI$Module $stack25, $stack29, $stack48, $stack93, $stack97;
+        java.lang.String type, $stack38, $stack49;
+        org.sunflow.core.LightSource[] $stack15, $stack17, $stack19, $stack22, $stack85;
+        boolean $stack46;
+        org.sunflow.core.LightServer$1 $u2;
+        float $stack21, $stack32, $stack41, scale, $stack87, $stack88, $stack89;
+        org.sunflow.core.PhotonStore map;
+        int $stack16, $stack18, $stack23, $stack30, $stack31, $stack40, $stack42, delta, $stack44, $stack45, start, $stack53, $stack54, $stack55, seed, $stack60, $stack84, $stack96, $stack99, i_1, i_2, $stack64, $i0;
+        java.lang.Thread[] photonThreads;
+        java.lang.InterruptedException $stack94;
+        org.sunflow.core.LightSource $stack20, $stack86;
+        org.sunflow.core.Options options;
+
+        this := @this: org.sunflow.core.LightServer;
+
+        map := @parameter0: org.sunflow.core.PhotonStore;
+
+        type := @parameter1: java.lang.String;
+
+        seed := @parameter2: int;
+
+        options := @parameter3: org.sunflow.core.Options;
+
+        if map != null goto label01;
+
+        return 1;
+
+     label01:
+        $stack15 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack16 = lengthof $stack15;
+
+        if $stack16 != 0 goto label02;
+
+        $stack93 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack92 = newarray (java.lang.Object)[1];
+
+        $stack92[0] = type;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack93, "Unable to trace %s photons, no lights in scene", $stack92);
+
+        return 0;
+
+     label02:
+        $stack17 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack18 = lengthof $stack17;
+
+        histogram = newarray (float)[$stack18];
+
+        $stack19 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack20 = $stack19[0];
+
+        $stack21 = interfaceinvoke $stack20.<org.sunflow.core.LightSource: float getPower()>();
+
+        histogram[0] = $stack21;
+
+        i_1 = 1;
+
+     label03:
+        $stack22 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack23 = lengthof $stack22;
+
+        if i_1 >= $stack23 goto label04;
+
+        $stack84 = i_1 - 1;
+
+        $stack87 = histogram[$stack84];
+
+        $stack85 = this.<org.sunflow.core.LightServer: org.sunflow.core.LightSource[] lights>;
+
+        $stack86 = $stack85[i_1];
+
+        $stack88 = interfaceinvoke $stack86.<org.sunflow.core.LightSource: float getPower()>();
+
+        $stack89 = $stack87 + $stack88;
+
+        histogram[i_1] = $stack89;
+
+        i_1 = i_1 + 1;
+
+        goto label03;
+
+     label04:
+        $stack25 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack24 = newarray (java.lang.Object)[1];
+
+        $stack24[0] = type;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack25, "Tracing %s photons ...", $stack24);
+
+        $stack26 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>;
+
+        $stack27 = virtualinvoke $stack26.<org.sunflow.core.Scene: org.sunflow.math.BoundingBox getBounds()>();
+
+        interfaceinvoke map.<org.sunflow.core.PhotonStore: void prepare(org.sunflow.core.Options,org.sunflow.math.BoundingBox)>(options, $stack27);
+
+        i_1 = interfaceinvoke map.<org.sunflow.core.PhotonStore: int numEmit()>();
+
+        if i_1 <= 0 goto label05;
+
+        $stack30 = lengthof histogram;
+
+        $stack31 = $stack30 - 1;
+
+        $stack32 = histogram[$stack31];
+
+        $stack33 = $stack32 cmpg 0.0F;
+
+        $i0 = (int) $stack33;
+
+        if $i0 > 0 goto label06;
+
+     label05:
+        $stack29 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack28 = newarray (java.lang.Object)[1];
+
+        $stack28[0] = type;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack29, "Photon mapping enabled, but no %s photons to emit", $stack28);
+
+        return 0;
+
+     label06:
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        $stack35 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Tracing ");
+
+        $stack36 = virtualinvoke $stack35.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(type);
+
+        $stack37 = virtualinvoke $stack36.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" photons");
+
+        $stack38 = virtualinvoke $stack37.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <org.sunflow.system.UI: void taskStart(java.lang.String,int,int)>($stack38, 0, i_1);
+
+        $stack39 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>;
+
+        $stack40 = virtualinvoke $stack39.<org.sunflow.core.Scene: int getThreads()>();
+
+        photonThreads = newarray (java.lang.Thread)[$stack40];
+
+        $stack41 = (float) i_1;
+
+        scale = 1.0F / $stack41;
+
+        $stack42 = lengthof photonThreads;
+
+        delta = i_1 / $stack42;
+
+        this.<org.sunflow.core.LightServer: int photonCounter> = 0;
+
+        $u1 = new org.sunflow.system.Timer;
+
+        specialinvoke $u1.<org.sunflow.system.Timer: void <init>()>();
+
+        virtualinvoke $u1.<org.sunflow.system.Timer: void start()>();
+
+        i_2 = 0;
+
+     label07:
+        $stack44 = lengthof photonThreads;
+
+        if i_2 >= $stack44 goto label10;
+
+        start = i_2 * delta;
+
+        $stack53 = lengthof photonThreads;
+
+        $stack54 = $stack53 - 1;
+
+        if i_2 != $stack54 goto label08;
+
+        $stack64 = i_1;
+
+        goto label09;
+
+     label08:
+        $stack55 = i_2 + 1;
+
+        $stack64 = $stack55 * delta;
+
+     label09:
+        $u3 = new java.lang.Thread;
+
+        $u2 = new org.sunflow.core.LightServer$1;
+
+        specialinvoke $u2.<org.sunflow.core.LightServer$1: void <init>(org.sunflow.core.LightServer,int,int,int,float[],float,org.sunflow.core.PhotonStore)>(this, start, $stack64, seed, histogram, scale, map);
+
+        specialinvoke $u3.<java.lang.Thread: void <init>(java.lang.Runnable)>($u2);
+
+        photonThreads[i_2] = $u3;
+
+        $stack59 = photonThreads[i_2];
+
+        $stack58 = this.<org.sunflow.core.LightServer: org.sunflow.core.Scene scene>;
+
+        $stack60 = virtualinvoke $stack58.<org.sunflow.core.Scene: int getThreadPriority()>();
+
+        virtualinvoke $stack59.<java.lang.Thread: void setPriority(int)>($stack60);
+
+        $stack61 = photonThreads[i_2];
+
+        virtualinvoke $stack61.<java.lang.Thread: void start()>();
+
+        i_2 = i_2 + 1;
+
+        goto label07;
+
+     label10:
+        i_2 = 0;
+
+     label11:
+        $stack45 = lengthof photonThreads;
+
+        if i_2 >= $stack45 goto label16;
+
+     label12:
+        $stack50 = photonThreads[i_2];
+
+        virtualinvoke $stack50.<java.lang.Thread: void join()>();
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack94 := @caughtexception;
+
+        $stack97 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack95 = newarray (java.lang.Object)[2];
+
+        $stack96 = i_2 + 1;
+
+        $stack98 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack96);
+
+        $stack95[0] = $stack98;
+
+        $stack99 = lengthof photonThreads;
+
+        $stack100 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack99);
+
+        $stack95[1] = $stack100;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack97, "Photon thread %d of %d was interrupted", $stack95);
+
+        return 0;
+
+     label15:
+        i_2 = i_2 + 1;
+
+        goto label11;
+
+     label16:
+        $stack46 = staticinvoke <org.sunflow.system.UI: boolean taskCanceled()>();
+
+        if $stack46 == false goto label17;
+
+        staticinvoke <org.sunflow.system.UI: void taskStop()>();
+
+        return 0;
+
+     label17:
+        virtualinvoke $u1.<org.sunflow.system.Timer: void end()>();
+
+        staticinvoke <org.sunflow.system.UI: void taskStop()>();
+
+        $stack48 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module LIGHT>;
+
+        $stack47 = newarray (java.lang.Object)[2];
+
+        $stack47[0] = type;
+
+        $stack49 = virtualinvoke $u1.<org.sunflow.system.Timer: java.lang.String toString()>();
+
+        $stack47[1] = $stack49;
+
+        staticinvoke <org.sunflow.system.UI: void printInfo(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack48, "Tracing time for %s photons: %s", $stack47);
+
+        interfaceinvoke map.<org.sunflow.core.PhotonStore: void init()>();
+
+        return 1;
+
+        catch java.lang.InterruptedException from label12 to label13 with label14;
+    }

@@ -1,0 +1,66 @@
+    public void handleEnd(org.apache.qpid.proton.amqp.transport.End, org.apache.qpid.proton.amqp.Binary, java.lang.Integer)
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        java.lang.Integer channel;
+        org.apache.qpid.proton.amqp.transport.End end;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition errorCondition, $stack15;
+        org.apache.qpid.proton.engine.Event$Type $stack12;
+        org.apache.qpid.proton.engine.EndpointState $stack11;
+        java.util.Map $stack7, $stack9;
+        org.apache.qpid.proton.engine.impl.TransportSession transportSession;
+        java.lang.Object $stack8;
+        org.apache.qpid.proton.amqp.Binary payload;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack13;
+        org.apache.qpid.proton.engine.impl.SessionImpl session;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        end := @parameter0: org.apache.qpid.proton.amqp.transport.End;
+
+        payload := @parameter1: org.apache.qpid.proton.amqp.Binary;
+
+        channel := @parameter2: java.lang.Integer;
+
+        $stack7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: java.util.Map _remoteSessions>;
+
+        $stack8 = interfaceinvoke $stack7.<java.util.Map: java.lang.Object get(java.lang.Object)>(channel);
+
+        transportSession = (org.apache.qpid.proton.engine.impl.TransportSession) $stack8;
+
+        if transportSession != null goto label1;
+
+        goto label3;
+
+     label1:
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: java.util.Map _remoteSessions>;
+
+        interfaceinvoke $stack9.<java.util.Map: java.lang.Object remove(java.lang.Object)>(channel);
+
+        virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: void receivedEnd()>();
+
+        virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: void unsetRemoteChannel()>();
+
+        session = virtualinvoke transportSession.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        $stack11 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>;
+
+        virtualinvoke session.<org.apache.qpid.proton.engine.impl.SessionImpl: void setRemoteState(org.apache.qpid.proton.engine.EndpointState)>($stack11);
+
+        errorCondition = virtualinvoke end.<org.apache.qpid.proton.amqp.transport.End: org.apache.qpid.proton.amqp.transport.ErrorCondition getError()>();
+
+        if errorCondition == null goto label2;
+
+        $stack15 = virtualinvoke session.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.amqp.transport.ErrorCondition getRemoteCondition()>();
+
+        virtualinvoke $stack15.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void copyFrom(org.apache.qpid.proton.amqp.transport.ErrorCondition)>(errorCondition);
+
+     label2:
+        $stack13 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        $stack12 = <org.apache.qpid.proton.engine.Event$Type: org.apache.qpid.proton.engine.Event$Type SESSION_REMOTE_CLOSE>;
+
+        virtualinvoke $stack13.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EventImpl put(org.apache.qpid.proton.engine.Event$Type,java.lang.Object)>($stack12, session);
+
+     label3:
+        return;
+    }

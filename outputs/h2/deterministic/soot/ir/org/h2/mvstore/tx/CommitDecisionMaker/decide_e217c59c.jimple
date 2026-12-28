@@ -1,0 +1,291 @@
+    public org.h2.mvstore.CursorPos decide(org.h2.mvstore.CursorPos, java.lang.Object, org.h2.value.VersionedValue)
+    {
+        byte $stack17, $stack26, $stack68, $stack91;
+        int[] $stack77;
+        org.h2.mvstore.MVMap $stack44;
+        org.h2.mvstore.tx.CommitDecisionMaker this;
+        boolean $stack15, $stack31, $stack46, $stack73, $stack74, $stack82, $stack93, update, update#2_2;
+        org.h2.mvstore.CursorPos tip, $stack18, $stack19, $stack40, $stack45, $stack61, src#15;
+        org.h2.mvstore.Page $stack57, p;
+        org.h2.value.VersionedValue $stack32, providedValue, value;
+        long $stack79, toRemove, operationId, entryId;
+        java.lang.AssertionError $stack37, $stack55, $stack90, $stack92, $stack97;
+        int $stack20, $stack21, $stack29, $stack30, $stack38, $stack47, $stack59, $stack63, $stack71, $stack72, $stack75, $stack76, $stack78, $stack80, src, $stack16;
+        java.lang.Object $stack25, $stack67, $stack88, key, entryId#23;
+        java.util.BitSet $stack81;
+
+        this := @this: org.h2.mvstore.tx.CommitDecisionMaker;
+
+        tip := @parameter0: org.h2.mvstore.CursorPos;
+
+        key := @parameter1: java.lang.Object;
+
+        providedValue := @parameter2: org.h2.value.VersionedValue;
+
+        p = tip.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>;
+
+        $stack15 = <org.h2.mvstore.tx.CommitDecisionMaker: boolean $assertionsDisabled>;
+
+        if $stack15 != 0 goto label01;
+
+        $stack93 = virtualinvoke p.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack93 != 0 goto label01;
+
+        $stack97 = new java.lang.AssertionError;
+
+        specialinvoke $stack97.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack97;
+
+     label01:
+        update = 0;
+
+        update#2_2 = 0;
+
+        update = 0;
+
+        toRemove = 0L;
+
+        src = 0;
+
+     label02:
+        $stack16 = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if src >= $stack16 goto label07;
+
+        $stack67 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getValue(int)>(src);
+
+        value = (org.h2.value.VersionedValue) $stack67;
+
+        operationId = virtualinvoke value.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack68 = operationId cmp 0L;
+
+        if $stack68 == false goto label06;
+
+        $stack72 = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>(operationId);
+
+        $stack71 = this.<org.h2.mvstore.tx.CommitDecisionMaker: int transactionId>;
+
+        if $stack72 != $stack71 goto label06;
+
+        entryId = virtualinvoke value.<org.h2.value.VersionedValue: long getEntryId()>();
+
+        $stack73 = <org.h2.mvstore.tx.CommitDecisionMaker: boolean $assertionsDisabled>;
+
+        if $stack73 != 0 goto label03;
+
+        $stack91 = entryId cmp -1L;
+
+        if $stack91 != 0 goto label03;
+
+        $stack92 = new java.lang.AssertionError;
+
+        specialinvoke $stack92.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack92;
+
+     label03:
+        $stack74 = <org.h2.mvstore.tx.CommitDecisionMaker: boolean $assertionsDisabled>;
+
+        if $stack74 != 0 goto label04;
+
+        $stack81 = this.<org.h2.mvstore.tx.CommitDecisionMaker: java.util.BitSet entryIds>;
+
+        $stack80 = (int) entryId;
+
+        $stack82 = virtualinvoke $stack81.<java.util.BitSet: boolean get(int)>($stack80);
+
+        if $stack82 == false goto label04;
+
+        $stack90 = new java.lang.AssertionError;
+
+        specialinvoke $stack90.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack90;
+
+     label04:
+        $stack77 = this.<org.h2.mvstore.tx.CommitDecisionMaker: int[] pageEntryIds>;
+
+        $stack75 = this.<org.h2.mvstore.tx.CommitDecisionMaker: int entryIdsCount>;
+
+        $stack76 = $stack75 + 1;
+
+        this.<org.h2.mvstore.tx.CommitDecisionMaker: int entryIdsCount> = $stack76;
+
+        $stack78 = (int) entryId;
+
+        $stack77[$stack75] = $stack78;
+
+        $stack88 = virtualinvoke value.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+        if $stack88 != null goto label05;
+
+        $stack79 = 1L << src;
+
+        toRemove = toRemove | $stack79;
+
+        goto label06;
+
+     label05:
+        update = 1;
+
+        update#2_2 = 1;
+
+        update = 1;
+
+     label06:
+        src = src + 1;
+
+        goto label02;
+
+     label07:
+        $stack17 = toRemove cmp 0L;
+
+        if $stack17 == false goto label15;
+
+        p = virtualinvoke p.<org.h2.mvstore.Page: org.h2.mvstore.Page remove(long)>(toRemove);
+
+        $stack38 = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack38 != 0 goto label17;
+
+        src#15 = tip.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>;
+
+        if src#15 == null goto label14;
+
+     label08:
+        $stack57 = src#15.<org.h2.mvstore.CursorPos: org.h2.mvstore.Page page>;
+
+        $stack59 = src#15.<org.h2.mvstore.CursorPos: int index>;
+
+        $stack61 = src#15.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>;
+
+        src#15 = $stack61;
+
+        $stack63 = virtualinvoke $stack57.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack63 != 0 goto label09;
+
+        if $stack61 != null goto label08;
+
+     label09:
+        if $stack63 > 1 goto label13;
+
+        if $stack63 != 1 goto label11;
+
+        $stack46 = <org.h2.mvstore.tx.CommitDecisionMaker: boolean $assertionsDisabled>;
+
+        if $stack46 != 0 goto label10;
+
+        if $stack59 <= 1 goto label10;
+
+        $stack55 = new java.lang.AssertionError;
+
+        specialinvoke $stack55.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack55;
+
+     label10:
+        $stack47 = 1 - $stack59;
+
+        p = virtualinvoke $stack57.<org.h2.mvstore.Page: org.h2.mvstore.Page getChildPage(int)>($stack47);
+
+        goto label12;
+
+     label11:
+        $stack44 = $stack57.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        p = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page createEmptyLeaf(org.h2.mvstore.MVMap)>($stack44);
+
+     label12:
+        $stack45 = new org.h2.mvstore.CursorPos;
+
+        specialinvoke $stack45.<org.h2.mvstore.CursorPos: void <init>(org.h2.mvstore.Page,int,org.h2.mvstore.CursorPos)>(p, 0, $stack61);
+
+        return $stack45;
+
+     label13:
+        p = virtualinvoke $stack57.<org.h2.mvstore.Page: org.h2.mvstore.Page copy()>();
+
+        virtualinvoke p.<org.h2.mvstore.Page: void remove(int)>($stack59);
+
+     label14:
+        $stack40 = new org.h2.mvstore.CursorPos;
+
+        specialinvoke $stack40.<org.h2.mvstore.CursorPos: void <init>(org.h2.mvstore.Page,int,org.h2.mvstore.CursorPos)>(p, 0, src#15);
+
+        return $stack40;
+
+     label15:
+        if update#2_2 == false goto label16;
+
+        p = virtualinvoke p.<org.h2.mvstore.Page: org.h2.mvstore.Page copy()>();
+
+        goto label17;
+
+     label16:
+        return tip;
+
+     label17:
+        if update == false goto label21;
+
+        src = 0;
+
+     label18:
+        $stack21 = virtualinvoke p.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if src >= $stack21 goto label21;
+
+        $stack25 = virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object getValue(int)>(src);
+
+        value = (org.h2.value.VersionedValue) $stack25;
+
+        operationId = virtualinvoke value.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack26 = operationId cmp 0L;
+
+        if $stack26 == false goto label20;
+
+        $stack30 = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>(operationId);
+
+        $stack29 = this.<org.h2.mvstore.tx.CommitDecisionMaker: int transactionId>;
+
+        if $stack30 != $stack29 goto label20;
+
+        entryId#23 = virtualinvoke value.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+        $stack31 = <org.h2.mvstore.tx.CommitDecisionMaker: boolean $assertionsDisabled>;
+
+        if $stack31 != 0 goto label19;
+
+        if entryId#23 != null goto label19;
+
+        $stack37 = new java.lang.AssertionError;
+
+        specialinvoke $stack37.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack37;
+
+     label19:
+        $stack32 = staticinvoke <org.h2.mvstore.tx.VersionedValueCommitted: org.h2.value.VersionedValue getInstance(java.lang.Object)>(entryId#23);
+
+        virtualinvoke p.<org.h2.mvstore.Page: java.lang.Object setValue(int,java.lang.Object)>(src, $stack32);
+
+     label20:
+        src = src + 1;
+
+        goto label18;
+
+     label21:
+        $stack18 = new org.h2.mvstore.CursorPos;
+
+        $stack20 = virtualinvoke p.<org.h2.mvstore.Page: int getMemory()>();
+
+        $stack19 = tip.<org.h2.mvstore.CursorPos: org.h2.mvstore.CursorPos parent>;
+
+        specialinvoke $stack18.<org.h2.mvstore.CursorPos: void <init>(org.h2.mvstore.Page,int,org.h2.mvstore.CursorPos)>(p, $stack20, $stack19);
+
+        return $stack18;
+    }

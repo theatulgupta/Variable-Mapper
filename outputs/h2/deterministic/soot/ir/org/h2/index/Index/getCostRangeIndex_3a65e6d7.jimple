@@ -1,0 +1,516 @@
+    protected final long getCostRangeIndex(int[], long, org.h2.table.TableFilter[], int, org.h2.result.SortOrder, boolean, org.h2.command.query.AllColumnsForPlan, boolean)
+    {
+        byte $stack105;
+        org.h2.engine.Database $stack47;
+        long $stack30, $stack31, $stack32, $stack33, $stack35, $stack70, $stack95, $stack96, $stack97, $stack103, $stack104, $stack106, $stack107, $stack126, rowCount, rowCount#2, rowsCost, distinctRows, $stack74, i_1#27, column#70;
+        org.h2.table.TableFilter distinctRows#34;
+        java.util.ArrayList column#53;
+        org.h2.table.Column $stack52, $stack82, column, col, distinctRows#60, idxCol#65;
+        org.h2.mode.DefaultNullOrdering defaultNullOrdering;
+        org.h2.index.Index this;
+        int[] masks, index#32;
+        org.h2.command.query.AllColumnsForPlan allColumnsSet;
+        boolean isSelectCommand, isScanIndex, $stack45, $stack53, $stack54, tryAdditional, column#31, reverse, mismatch, $stack64, $stack62, $stack40, $stack64#43_2;
+        org.h2.table.IndexColumn[] $stack49, $stack51;
+        org.h2.result.SortOrder sortOrder;
+        org.h2.table.IndexColumn idxCol;
+        org.h2.table.TableFilter[] filters;
+        int $stack29, filter, $stack48, $stack50, $stack55, $stack56, $stack57, $stack58, $stack66, o2, $stack69, len, $stack83, $stack84, $stack87, $stack89, $stack90, $stack91, $stack92, $stack93, $stack98, $stack99, $stack100, $stack101, $stack102, $stack115, $stack122, totalSelectivity, i_1, index, mask, $stack73, tryAdditional#30, i_2, o1, $stack67, defaultNullOrdering#61, col#64, $i0, $i1, $i2;
+        org.h2.table.Table $stack38, $stack39;
+        java.util.Iterator mask#55;
+        java.lang.Object $stack41;
+        org.h2.table.Column[] $stack28, $stack72, $stack81, $stack88, reverse#62;
+
+        this := @this: org.h2.index.Index;
+
+        masks := @parameter0: int[];
+
+        rowCount := @parameter1: long;
+
+        filters := @parameter2: org.h2.table.TableFilter[];
+
+        filter := @parameter3: int;
+
+        sortOrder := @parameter4: org.h2.result.SortOrder;
+
+        isScanIndex := @parameter5: boolean;
+
+        allColumnsSet := @parameter6: org.h2.command.query.AllColumnsForPlan;
+
+        isSelectCommand := @parameter7: boolean;
+
+        rowCount#2 = rowCount + 1000L;
+
+        totalSelectivity = 0;
+
+        rowsCost = rowCount#2;
+
+        if masks == null goto label13;
+
+        i_1 = 0;
+
+        $stack72 = this.<org.h2.index.Index: org.h2.table.Column[] columns>;
+
+        len = lengthof $stack72;
+
+        tryAdditional = 0;
+
+     label01:
+        if i_1 >= len goto label10;
+
+        $stack88 = this.<org.h2.index.Index: org.h2.table.Column[] columns>;
+
+        $stack87 = i_1;
+
+        i_1 = i_1 + 1;
+
+        column = $stack88[$stack87];
+
+        index = virtualinvoke column.<org.h2.table.Column: int getColumnId()>();
+
+        mask = masks[index];
+
+        $stack89 = mask & 1;
+
+        if $stack89 != 1 goto label04;
+
+        if i_1 <= 0 goto label02;
+
+        $stack115 = this.<org.h2.index.Index: int uniqueColumnColumn>;
+
+        if i_1 != $stack115 goto label02;
+
+        rowsCost = 3L;
+
+        goto label10;
+
+     label02:
+        $stack100 = 100 - totalSelectivity;
+
+        $stack98 = virtualinvoke column.<org.h2.table.Column: int getSelectivity()>();
+
+        $stack99 = 100 - $stack98;
+
+        $stack101 = $stack100 * $stack99;
+
+        $stack102 = $stack101 / 100;
+
+        $stack122 = 100 - $stack102;
+
+        totalSelectivity = $stack122;
+
+        $stack103 = (long) $stack122;
+
+        $stack104 = rowCount#2 * $stack103;
+
+        $stack126 = $stack104 / 100L;
+
+        distinctRows = $stack126;
+
+        $stack105 = $stack126 cmp 0L;
+
+        $i0 = (int) $stack105;
+
+        if $i0 > 0 goto label03;
+
+        distinctRows = 1L;
+
+     label03:
+        $stack106 = rowCount#2 / distinctRows;
+
+        $stack107 = staticinvoke <java.lang.Math: long max(long,long)>($stack106, 1L);
+
+        rowsCost = 2L + $stack107;
+
+        goto label09;
+
+     label04:
+        $stack90 = mask & 6;
+
+        if $stack90 != 6 goto label05;
+
+        $stack97 = rowsCost / 4L;
+
+        rowsCost = 2L + $stack97;
+
+        tryAdditional = 1;
+
+        goto label10;
+
+     label05:
+        $stack91 = mask & 2;
+
+        if $stack91 != 2 goto label06;
+
+        $stack96 = rowsCost / 3L;
+
+        rowsCost = 2L + $stack96;
+
+        tryAdditional = 1;
+
+        goto label10;
+
+     label06:
+        $stack92 = mask & 4;
+
+        if $stack92 != 4 goto label07;
+
+        rowsCost = rowsCost / 3L;
+
+        tryAdditional = 1;
+
+        goto label10;
+
+     label07:
+        $stack93 = mask & 16;
+
+        if $stack93 != 16 goto label08;
+
+        $stack95 = rowsCost / 4L;
+
+        rowsCost = 2L + $stack95;
+
+        tryAdditional = 1;
+
+        goto label10;
+
+     label08:
+        if mask != 0 goto label10;
+
+        $i1 = (int) -1;
+
+        i_1 = i_1 + $i1;
+
+        goto label10;
+
+     label09:
+        goto label01;
+
+     label10:
+        if tryAdditional == false goto label12;
+
+     label11:
+        if i_1 >= len goto label12;
+
+        $stack81 = this.<org.h2.index.Index: org.h2.table.Column[] columns>;
+
+        $stack82 = $stack81[i_1];
+
+        $stack83 = virtualinvoke $stack82.<org.h2.table.Column: int getColumnId()>();
+
+        $stack84 = masks[$stack83];
+
+        if $stack84 == false goto label12;
+
+        i_1 = i_1 + 1;
+
+        rowsCost = rowsCost - 1L;
+
+        goto label11;
+
+     label12:
+        $stack73 = len - i_1;
+
+        $stack74 = (long) $stack73;
+
+        rowsCost = rowsCost + $stack74;
+
+     label13:
+        i_1#27 = 0L;
+
+        if sortOrder == null goto label14;
+
+        $stack70 = rowCount#2 / 10L;
+
+        i_1#27 = 100L + $stack70;
+
+     label14:
+        if sortOrder == null goto label33;
+
+        if isScanIndex != 0 goto label33;
+
+        if filters == null goto label33;
+
+        if filter != 0 goto label33;
+
+        tryAdditional#30 = 0;
+
+        column#31 = 0;
+
+        index#32 = virtualinvoke sortOrder.<org.h2.result.SortOrder: int[] getSortTypesWithNullOrdering()>();
+
+        mask = lengthof index#32;
+
+        distinctRows#34 = filters[0];
+
+        $stack47 = virtualinvoke this.<org.h2.index.Index: org.h2.engine.Database getDatabase()>();
+
+        defaultNullOrdering = virtualinvoke $stack47.<org.h2.engine.Database: org.h2.mode.DefaultNullOrdering getDefaultNullOrdering()>();
+
+        reverse = 0;
+
+        i_2 = 0;
+
+     label15:
+        if i_2 >= mask goto label32;
+
+        $stack49 = this.<org.h2.index.Index: org.h2.table.IndexColumn[] indexColumns>;
+
+        $stack50 = lengthof $stack49;
+
+        if i_2 < $stack50 goto label16;
+
+        goto label32;
+
+     label16:
+        col = virtualinvoke sortOrder.<org.h2.result.SortOrder: org.h2.table.Column getColumn(int,org.h2.table.TableFilter)>(i_2, distinctRows#34);
+
+        if col != null goto label17;
+
+        column#31 = 1;
+
+        goto label32;
+
+     label17:
+        $stack51 = this.<org.h2.index.Index: org.h2.table.IndexColumn[] indexColumns>;
+
+        idxCol = $stack51[i_2];
+
+        $stack52 = idxCol.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack53 = virtualinvoke col.<org.h2.table.Column: boolean equals(java.lang.Object)>($stack52);
+
+        if $stack53 != 0 goto label18;
+
+        column#31 = 1;
+
+        goto label32;
+
+     label18:
+        mismatch = 0;
+
+        $stack54 = virtualinvoke col.<org.h2.table.Column: boolean isNullable()>();
+
+        if $stack54 == false goto label24;
+
+        $stack66 = idxCol.<org.h2.table.IndexColumn: int sortType>;
+
+        o1 = virtualinvoke defaultNullOrdering.<org.h2.mode.DefaultNullOrdering: int addExplicitNullOrdering(int)>($stack66);
+
+        o2 = index#32[i_2];
+
+        if i_2 != 0 goto label20;
+
+        if o1 == o2 goto label23;
+
+        $stack69 = staticinvoke <org.h2.result.SortOrder: int inverse(int)>(o2);
+
+        if o1 != $stack69 goto label19;
+
+        reverse = 1;
+
+        goto label23;
+
+     label19:
+        mismatch = 1;
+
+        goto label23;
+
+     label20:
+        if reverse == false goto label21;
+
+        $stack67 = staticinvoke <org.h2.result.SortOrder: int inverse(int)>(o2);
+
+        goto label22;
+
+     label21:
+        $stack67 = o2;
+
+     label22:
+        if o1 == $stack67 goto label23;
+
+        mismatch = 1;
+
+     label23:
+        goto label30;
+
+     label24:
+        $stack55 = idxCol.<org.h2.table.IndexColumn: int sortType>;
+
+        $stack58 = $stack55 & 1;
+
+        $stack56 = index#32[i_2];
+
+        $stack57 = $stack56 & 1;
+
+        if $stack58 == $stack57 goto label25;
+
+        $stack64#43_2 = 1;
+
+        $stack64 = 1;
+
+        goto label26;
+
+     label25:
+        $stack64#43_2 = 0;
+
+        $stack64 = 0;
+
+     label26:
+        if i_2 != 0 goto label27;
+
+        reverse = $stack64#43_2;
+
+        goto label30;
+
+     label27:
+        if $stack64 == reverse goto label28;
+
+        $stack62 = 1;
+
+        goto label29;
+
+     label28:
+        $stack62 = 0;
+
+     label29:
+        mismatch = $stack62;
+
+     label30:
+        if mismatch == false goto label31;
+
+        goto label32;
+
+     label31:
+        tryAdditional#30 = tryAdditional#30 + 1;
+
+        i_2 = i_2 + 1;
+
+        goto label15;
+
+     label32:
+        if column#31 != 0 goto label33;
+
+        if tryAdditional#30 <= 0 goto label33;
+
+        $stack48 = 100 - tryAdditional#30;
+
+        i_1#27 = (long) $stack48;
+
+     label33:
+        if isSelectCommand == false goto label40;
+
+        if isScanIndex != 0 goto label40;
+
+        if allColumnsSet == null goto label40;
+
+        tryAdditional = 0;
+
+        $stack38 = virtualinvoke this.<org.h2.index.Index: org.h2.table.Table getTable()>();
+
+        column#53 = virtualinvoke allColumnsSet.<org.h2.command.query.AllColumnsForPlan: java.util.ArrayList get(org.h2.table.Table)>($stack38);
+
+        if column#53 == null goto label39;
+
+        $stack39 = this.<org.h2.index.Index: org.h2.table.Table table>;
+
+        index = virtualinvoke $stack39.<org.h2.table.Table: int getMainIndexColumn()>();
+
+        mask#55 = virtualinvoke column#53.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label34:
+        $stack40 = interfaceinvoke mask#55.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack40 == false goto label39;
+
+        $stack41 = interfaceinvoke mask#55.<java.util.Iterator: java.lang.Object next()>();
+
+        distinctRows#60 = (org.h2.table.Column) $stack41;
+
+        defaultNullOrdering#61 = virtualinvoke distinctRows#60.<org.h2.table.Column: int getColumnId()>();
+
+        $i2 = (int) -1;
+
+        if defaultNullOrdering#61 == $i2 goto label34;
+
+        if defaultNullOrdering#61 != index goto label35;
+
+        goto label34;
+
+     label35:
+        reverse#62 = this.<org.h2.index.Index: org.h2.table.Column[] columns>;
+
+        i_2 = lengthof reverse#62;
+
+        col#64 = 0;
+
+     label36:
+        if col#64 >= i_2 goto label38;
+
+        idxCol#65 = reverse#62[col#64];
+
+        if distinctRows#60 != idxCol#65 goto label37;
+
+        $stack45 = virtualinvoke this.<org.h2.index.Index: boolean canGetColumnValue(org.h2.table.Column)>(distinctRows#60);
+
+        if $stack45 == false goto label37;
+
+        goto label34;
+
+     label37:
+        col#64 = col#64 + 1;
+
+        goto label36;
+
+     label38:
+        tryAdditional = 1;
+
+        goto label39;
+
+     label39:
+        goto label41;
+
+     label40:
+        tryAdditional = 1;
+
+     label41:
+        if isSelectCommand != 0 goto label42;
+
+        column#70 = rowsCost + i_1#27;
+
+        goto label45;
+
+     label42:
+        if isScanIndex == false goto label43;
+
+        $stack35 = rowsCost + i_1#27;
+
+        column#70 = $stack35 + 20L;
+
+        goto label45;
+
+     label43:
+        if tryAdditional == false goto label44;
+
+        $stack32 = rowsCost + rowsCost;
+
+        $stack33 = $stack32 + i_1#27;
+
+        column#70 = $stack33 + 20L;
+
+        goto label45;
+
+     label44:
+        $stack31 = rowsCost + i_1#27;
+
+        $stack28 = this.<org.h2.index.Index: org.h2.table.Column[] columns>;
+
+        $stack29 = lengthof $stack28;
+
+        $stack30 = (long) $stack29;
+
+        column#70 = $stack31 + $stack30;
+
+     label45:
+        return column#70;
+    }

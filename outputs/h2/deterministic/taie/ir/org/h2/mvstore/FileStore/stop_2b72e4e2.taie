@@ -1,0 +1,29 @@
+%ci0 = 0
+%c4 = 0L
+%v5 = allowedCompactionTime cmp %c4
+if (%v5 <= %ci0) goto 5
+<org.h2.mvstore.FileStore: void stop(long)>[4@L297] invokevirtual this.compactStore(allowedCompactionTime)
+%v7 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>
+<org.h2.mvstore.FileStore: void stop(long)>[6@L300] invokevirtual %v7.lock()
+%v8 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: void stop(long)>[8@L306] %v9 = invokevirtual %v8.getCurrentVersion()
+<org.h2.mvstore.FileStore: void stop(long)>[9@L306] invokevirtual this.saveRecentChunksInLayout(%v9)
+%v10 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>
+<org.h2.mvstore.FileStore: void stop(long)>[11@L308] invokevirtual %v10.unlock()
+goto 17
+catch %v15
+%v16 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>
+<org.h2.mvstore.FileStore: void stop(long)>[15@L308] invokevirtual %v16.unlock()
+throw %v15
+%v11 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.FileStore: void stop(long)>[18@L311] invokevirtual %v11.commit()
+%v12 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>
+if (%v12 != %ci0) goto 26
+<org.h2.mvstore.FileStore: void stop(long)>[21@L312] %v13 = invokevirtual this.verifyOrphanedChunksAbsence()
+if (%v13 != %ci0) goto 26
+%v14 = new java.lang.AssertionError
+<org.h2.mvstore.FileStore: void stop(long)>[24@L312] invokespecial %v14.<init>()
+throw %v14
+<org.h2.mvstore.FileStore: void stop(long)>[26@L313] invokevirtual this.writeCleanShutdown()
+<org.h2.mvstore.FileStore: void stop(long)>[27@L314] invokevirtual this.clearCaches()
+return

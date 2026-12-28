@@ -1,0 +1,76 @@
+    protected final void allocateChunkSpace(org.h2.mvstore.SFChunk, org.h2.mvstore.WriteBuffer)
+    {
+        long reservedLow, $stack9, $stack15, $stack16, $stack26, $stack31;
+        org.h2.mvstore.WriteBuffer buff;
+        byte $stack10, $stack17, $stack13;
+        int $stack14, $stack12, $i0, $i1;
+        boolean $stack11;
+        org.h2.mvstore.SFChunk chunk;
+        org.h2.mvstore.RandomAccessStore this;
+
+        this := @this: org.h2.mvstore.RandomAccessStore;
+
+        chunk := @parameter0: org.h2.mvstore.SFChunk;
+
+        buff := @parameter1: org.h2.mvstore.WriteBuffer;
+
+        reservedLow = this.<org.h2.mvstore.RandomAccessStore: long reservedLow>;
+
+        $stack9 = this.<org.h2.mvstore.RandomAccessStore: long reservedHigh>;
+
+        $stack10 = $stack9 cmp 0L;
+
+        $i0 = (int) $stack10;
+
+        if $i0 <= 0 goto label1;
+
+        $stack26 = this.<org.h2.mvstore.RandomAccessStore: long reservedHigh>;
+
+        goto label3;
+
+     label1:
+        $stack11 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: boolean isSpaceReused()>();
+
+        if $stack11 == false goto label2;
+
+        $stack26 = 0L;
+
+        goto label3;
+
+     label2:
+        $stack26 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long getAfterLastBlock()>();
+
+     label3:
+        $stack12 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int limit()>();
+
+        $stack31 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long allocate(int,long,long)>($stack12, reservedLow, $stack26);
+
+        $stack13 = reservedLow cmp 0L;
+
+        $i1 = (int) $stack13;
+
+        if $i1 > 0 goto label4;
+
+        $stack17 = $stack26 cmp reservedLow;
+
+        if $stack17 != 0 goto label5;
+
+     label4:
+        $stack14 = chunk.<org.h2.mvstore.SFChunk: int len>;
+
+        $stack15 = virtualinvoke this.<org.h2.mvstore.RandomAccessStore: long predictAllocation(int,long,long)>($stack14, 0L, 0L);
+
+        chunk.<org.h2.mvstore.SFChunk: long next> = $stack15;
+
+        goto label6;
+
+     label5:
+        chunk.<org.h2.mvstore.SFChunk: long next> = 0L;
+
+     label6:
+        $stack16 = $stack31 / 4096L;
+
+        chunk.<org.h2.mvstore.SFChunk: long block> = $stack16;
+
+        return;
+    }

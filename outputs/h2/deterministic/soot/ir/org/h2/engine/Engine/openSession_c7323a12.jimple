@@ -1,0 +1,237 @@
+    private static org.h2.engine.SessionLocal openSession(org.h2.engine.ConnectionInfo)
+    {
+        org.h2.message.DbException $stack27, $stack46, $stack54, $stack56, $stack57, $stack65;
+        byte $stack20;
+        org.h2.command.Command $stack51, command_1#9;
+        boolean ifExists, forbidCreation, ignoreUnknownSetting, $stack35, $stack38, $stack47;
+        org.h2.message.Trace $stack59, $stack62;
+        org.h2.engine.SessionLocal $stack25;
+        java.lang.StringBuilder $stack37, builder, $u0;
+        java.lang.Throwable $stack55;
+        long start, $stack18, $stack19;
+        java.lang.String[] $stack45, timeZone;
+        org.h2.util.TimeZoneProvider timeZone#8;
+        int $stack39, $stack58, command_1, l12, $i0;
+        java.lang.String cipher, init, setting, value, $stack41, $stack60, $stack61;
+        java.lang.InterruptedException $stack64;
+        org.h2.engine.ConnectionInfo ci;
+        org.h2.engine.DbSettings e;
+
+        ci := @parameter0: org.h2.engine.ConnectionInfo;
+
+        ifExists = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean removeProperty(java.lang.String,boolean)>("IFEXISTS", 0);
+
+        forbidCreation = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean removeProperty(java.lang.String,boolean)>("FORBID_CREATION", 0);
+
+        ignoreUnknownSetting = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean removeProperty(java.lang.String,boolean)>("IGNORE_UNKNOWN_SETTINGS", 0);
+
+        cipher = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String removeProperty(java.lang.String,java.lang.String)>("CIPHER", null);
+
+        init = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String removeProperty(java.lang.String,java.lang.String)>("INIT", null);
+
+        start = staticinvoke <java.lang.System: long nanoTime()>();
+
+     label01:
+        $stack25 = staticinvoke <org.h2.engine.Engine: org.h2.engine.SessionLocal openSession(org.h2.engine.ConnectionInfo,boolean,boolean,java.lang.String)>(ci, ifExists, forbidCreation, cipher);
+
+        if $stack25 == null goto label02;
+
+        goto label06;
+
+     label02:
+        $stack18 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack19 = $stack18 - start;
+
+        $stack20 = $stack19 cmp 60000000000L;
+
+        $i0 = (int) $stack20;
+
+        if $i0 <= 0 goto label03;
+
+        $stack27 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90020, "Waited for database closing longer than 1 minute");
+
+        throw $stack27;
+
+     label03:
+        staticinvoke <java.lang.Thread: void sleep(long)>(1L);
+
+     label04:
+        goto label01;
+
+     label05:
+        $stack64 := @caughtexception;
+
+        $stack65 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90121);
+
+        throw $stack65;
+
+     label06:
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void lock()>();
+
+     label07:
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void setAllowLiterals(boolean)>(1);
+
+        e = <org.h2.engine.DbSettings: org.h2.engine.DbSettings DEFAULT>;
+
+        timeZone = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String[] getKeys()>();
+
+        command_1 = lengthof timeZone;
+
+        l12 = 0;
+
+     label08:
+        if l12 >= command_1 goto label19;
+
+        setting = timeZone[l12];
+
+        $stack35 = virtualinvoke e.<org.h2.engine.DbSettings: boolean containsKey(java.lang.String)>(setting);
+
+        if $stack35 == false goto label09;
+
+        goto label18;
+
+     label09:
+        value = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getProperty(java.lang.String)>(setting);
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>(java.lang.String)>("SET ");
+
+        $stack37 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(setting);
+
+        builder = virtualinvoke $stack37.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(32);
+
+        $stack38 = staticinvoke <org.h2.util.ParserUtil: boolean isSimpleIdentifier(java.lang.String,boolean,boolean)>(setting, 0, 0);
+
+        if $stack38 != 0 goto label11;
+
+        $stack47 = virtualinvoke setting.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>("TIME ZONE");
+
+        if $stack47 != 0 goto label10;
+
+        $stack54 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90113, setting);
+
+        throw $stack54;
+
+     label10:
+        staticinvoke <org.h2.util.StringUtils: java.lang.StringBuilder quoteStringSQL(java.lang.StringBuilder,java.lang.String)>(builder, value);
+
+        goto label13;
+
+     label11:
+        $stack39 = virtualinvoke value.<java.lang.String: int indexOf(int)>(59);
+
+        if $stack39 < 0 goto label12;
+
+        $stack45 = newarray (java.lang.String)[2];
+
+        $stack45[0] = value;
+
+        $stack45[1] = setting;
+
+        $stack46 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90008, $stack45);
+
+        throw $stack46;
+
+     label12:
+        virtualinvoke builder.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(value);
+
+     label13:
+        $stack41 = virtualinvoke builder.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack51 = virtualinvoke $stack25.<org.h2.engine.SessionLocal: org.h2.command.Command prepareLocal(java.lang.String)>($stack41);
+
+        interfaceinvoke $stack51.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label14:
+        goto label18;
+
+     label15:
+        $stack57 := @caughtexception;
+
+        $stack58 = virtualinvoke $stack57.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack58 != 90040 goto label16;
+
+        $stack62 = virtualinvoke $stack25.<org.h2.engine.SessionLocal: org.h2.message.Trace getTrace()>();
+
+        $stack60 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: java.lang.String getUserName()>();
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack60) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("admin rights required; user: \"\u0001\"");
+
+        virtualinvoke $stack62.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack57, $stack61);
+
+        goto label17;
+
+     label16:
+        $stack59 = virtualinvoke $stack25.<org.h2.engine.SessionLocal: org.h2.message.Trace getTrace()>();
+
+        virtualinvoke $stack59.<org.h2.message.Trace: void error(java.lang.Throwable,java.lang.String)>($stack57, "");
+
+     label17:
+        if ignoreUnknownSetting != 0 goto label18;
+
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void close()>();
+
+        throw $stack57;
+
+     label18:
+        l12 = l12 + 1;
+
+        goto label08;
+
+     label19:
+        timeZone#8 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: org.h2.util.TimeZoneProvider getTimeZone()>();
+
+        if timeZone#8 == null goto label20;
+
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void setTimeZone(org.h2.util.TimeZoneProvider)>(timeZone#8);
+
+     label20:
+        if init == null goto label24;
+
+     label21:
+        command_1#9 = virtualinvoke $stack25.<org.h2.engine.SessionLocal: org.h2.command.Command prepareLocal(java.lang.String)>(init);
+
+        interfaceinvoke command_1#9.<org.h2.command.CommandInterface: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label22:
+        goto label24;
+
+     label23:
+        $stack56 := @caughtexception;
+
+        if ignoreUnknownSetting != 0 goto label24;
+
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void close()>();
+
+        throw $stack56;
+
+     label24:
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void setAllowLiterals(boolean)>(0);
+
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void commit(boolean)>(1);
+
+     label25:
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void unlock()>();
+
+        goto label28;
+
+     label26:
+        $stack55 := @caughtexception;
+
+     label27:
+        virtualinvoke $stack25.<org.h2.engine.SessionLocal: void unlock()>();
+
+        throw $stack55;
+
+     label28:
+        return $stack25;
+
+        catch java.lang.InterruptedException from label03 to label04 with label05;
+        catch org.h2.message.DbException from label13 to label14 with label15;
+        catch org.h2.message.DbException from label21 to label22 with label23;
+        catch java.lang.Throwable from label07 to label25 with label26;
+        catch java.lang.Throwable from label26 to label27 with label26;
+    }

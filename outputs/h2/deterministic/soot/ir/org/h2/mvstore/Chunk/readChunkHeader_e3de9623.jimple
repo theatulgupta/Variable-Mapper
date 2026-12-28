@@ -1,0 +1,64 @@
+    static java.lang.String readChunkHeader(java.nio.ByteBuffer)
+    {
+        byte[] data;
+        java.lang.Object[] $stack9;
+        java.nio.ByteBuffer buff;
+        byte $stack11;
+        java.nio.charset.Charset $stack18;
+        int pos, $stack5, $stack6, $stack8, $stack14, $stack15, i, $i0;
+        java.lang.String s, $u0;
+        org.h2.mvstore.MVStoreException $stack10;
+
+        buff := @parameter0: java.nio.ByteBuffer;
+
+        pos = virtualinvoke buff.<java.nio.ByteBuffer: int position()>();
+
+        $stack5 = virtualinvoke buff.<java.nio.ByteBuffer: int remaining()>();
+
+        $stack6 = staticinvoke <java.lang.Math: int min(int,int)>($stack5, 1024);
+
+        data = newarray (byte)[$stack6];
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer get(byte[])>(data);
+
+        i = 0;
+
+     label1:
+        $stack8 = lengthof data;
+
+        if i >= $stack8 goto label3;
+
+        $stack11 = data[i];
+
+        $i0 = (int) $stack11;
+
+        if $i0 != 10 goto label2;
+
+        $stack14 = pos + i;
+
+        $stack15 = $stack14 + 1;
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>($stack15);
+
+        $u0 = new java.lang.String;
+
+        $stack18 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        specialinvoke $u0.<java.lang.String: void <init>(byte[],int,int,java.nio.charset.Charset)>(data, 0, i, $stack18);
+
+        s = virtualinvoke $u0.<java.lang.String: java.lang.String trim()>();
+
+        return s;
+
+     label2:
+        i = i + 1;
+
+        goto label1;
+
+     label3:
+        $stack9 = newarray (java.lang.Object)[0];
+
+        $stack10 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Not a valid chunk header", $stack9);
+
+        throw $stack10;
+    }

@@ -1,0 +1,246 @@
+    public java.lang.Object operate(org.h2.mvstore.rtree.Spatial, java.lang.Object, org.h2.mvstore.MVMap$DecisionMaker)
+    {
+        org.h2.mvstore.MVMap$DecisionMaker decisionMaker;
+        byte $stack41, $stack83, $stack90;
+        org.h2.mvstore.Page$PageReference $stack26, $u1, $u2;
+        org.h2.mvstore.rtree.Spatial key, $stack51, $stack54;
+        boolean $stack17, $stack30, $stack32, $stack35, $stack102, $stack19;
+        org.h2.mvstore.RootReference $stack29, totalCount;
+        org.h2.mvstore.Page $stack48, $stack79, $stack104, $stack92, p, keys;
+        java.lang.Throwable $stack107;
+        java.lang.Object[] $stack23;
+        org.h2.mvstore.rtree.MVRTreeMap this;
+        long version, $stack39, $stack40, $stack45, $stack82, $stack89;
+        java.util.ArrayList removedPages, $stack106, $u0;
+        org.h2.mvstore.MVStore $stack20, $stack38;
+        int $stack21, $stack22, $stack27, $stack34, $stack37, $stack43, attempt, $stack18, k1, $i0, $i1;
+        org.h2.mvstore.Page$PageReference[] $stack65;
+        org.h2.mvstore.rtree.Spatial[] $stack57;
+        java.util.Iterator k2;
+        java.lang.Object value, $stack31, $stack99;
+
+        this := @this: org.h2.mvstore.rtree.MVRTreeMap;
+
+        key := @parameter0: org.h2.mvstore.rtree.Spatial;
+
+        value := @parameter1: java.lang.Object;
+
+        decisionMaker := @parameter2: org.h2.mvstore.MVMap$DecisionMaker;
+
+        attempt = 0;
+
+        $stack17 = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: boolean isPersistent()>();
+
+        if $stack17 == false goto label01;
+
+        $u0 = new java.util.ArrayList;
+
+        $stack106 = $u0;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>()>();
+
+        goto label02;
+
+     label01:
+        $stack106 = null;
+
+     label02:
+        removedPages = $stack106;
+
+     label03:
+        $stack29 = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.RootReference flushAndGetRoot()>();
+
+        $stack18 = attempt;
+
+        attempt = attempt + 1;
+
+        if $stack18 != 0 goto label04;
+
+        $stack102 = virtualinvoke $stack29.<org.h2.mvstore.RootReference: boolean isLockedByCurrentThread()>();
+
+        if $stack102 != 0 goto label04;
+
+        virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: void beforeWrite()>();
+
+     label04:
+        $stack104 = $stack29.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        if removedPages == null goto label05;
+
+        $stack89 = virtualinvoke $stack104.<org.h2.mvstore.Page: long getTotalCount()>();
+
+        $stack90 = $stack89 cmp 0L;
+
+        $i0 = (int) $stack90;
+
+        if $i0 <= 0 goto label05;
+
+        interfaceinvoke removedPages.<java.util.Collection: boolean add(java.lang.Object)>($stack104);
+
+     label05:
+        $stack92 = virtualinvoke $stack104.<org.h2.mvstore.Page: org.h2.mvstore.Page copy()>();
+
+        p = $stack92;
+
+        $stack99 = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: java.lang.Object operate(org.h2.mvstore.Page,org.h2.mvstore.rtree.Spatial,java.lang.Object,org.h2.mvstore.MVMap$DecisionMaker,java.util.Collection)>($stack92, key, value, decisionMaker, removedPages);
+
+        $stack19 = virtualinvoke $stack92.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack19 != 0 goto label07;
+
+        $stack82 = virtualinvoke $stack92.<org.h2.mvstore.Page: long getTotalCount()>();
+
+        $stack83 = $stack82 cmp 0L;
+
+        if $stack83 != 0 goto label07;
+
+        if removedPages == null goto label06;
+
+        interfaceinvoke removedPages.<java.util.Collection: boolean add(java.lang.Object)>($stack92);
+
+     label06:
+        p = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.Page createEmptyLeaf()>();
+
+        goto label09;
+
+     label07:
+        $stack22 = virtualinvoke $stack92.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        $stack20 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.MVStore store>;
+
+        $stack21 = virtualinvoke $stack20.<org.h2.mvstore.MVStore: int getKeysPerPage()>();
+
+        if $stack22 > $stack21 goto label08;
+
+        $stack37 = virtualinvoke $stack92.<org.h2.mvstore.Page: int getMemory()>();
+
+        $stack40 = (long) $stack37;
+
+        $stack38 = this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.MVStore store>;
+
+        $stack39 = virtualinvoke $stack38.<org.h2.mvstore.MVStore: long getMaxPageSize()>();
+
+        $stack41 = $stack40 cmp $stack39;
+
+        $i1 = (int) $stack41;
+
+        if $i1 <= 0 goto label09;
+
+        $stack43 = virtualinvoke $stack92.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        if $stack43 <= 3 goto label09;
+
+     label08:
+        $stack45 = virtualinvoke $stack92.<org.h2.mvstore.Page: long getTotalCount()>();
+
+        $stack48 = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.Page split(org.h2.mvstore.Page)>($stack92);
+
+        $stack51 = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.Spatial getBounds(org.h2.mvstore.Page)>($stack92);
+
+        $stack54 = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.rtree.Spatial getBounds(org.h2.mvstore.Page)>($stack48);
+
+        $stack23 = virtualinvoke $stack92.<org.h2.mvstore.Page: java.lang.Object[] createKeyStorage(int)>(2);
+
+        $stack57 = (org.h2.mvstore.rtree.Spatial[]) $stack23;
+
+        $stack57[0] = $stack51;
+
+        $stack57[1] = $stack54;
+
+        $stack65 = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page$PageReference[] createRefStorage(int)>(3);
+
+        $u1 = new org.h2.mvstore.Page$PageReference;
+
+        specialinvoke $u1.<org.h2.mvstore.Page$PageReference: void <init>(org.h2.mvstore.Page)>($stack92);
+
+        $stack65[0] = $u1;
+
+        $u2 = new org.h2.mvstore.Page$PageReference;
+
+        specialinvoke $u2.<org.h2.mvstore.Page$PageReference: void <init>(org.h2.mvstore.Page)>($stack48);
+
+        $stack65[1] = $u2;
+
+        $stack26 = staticinvoke <org.h2.mvstore.Page$PageReference: org.h2.mvstore.Page$PageReference empty()>();
+
+        $stack65[2] = $stack26;
+
+        $stack79 = staticinvoke <org.h2.mvstore.Page: org.h2.mvstore.Page createNode(org.h2.mvstore.MVMap,java.lang.Object[],org.h2.mvstore.Page$PageReference[],long,int)>(this, $stack57, $stack65, $stack45, 0);
+
+        p = $stack79;
+
+        $stack27 = virtualinvoke $stack79.<org.h2.mvstore.Page: int getMemory()>();
+
+        virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: void registerUnsavedMemory(int)>($stack27);
+
+     label09:
+        if removedPages != null goto label10;
+
+        $stack35 = staticinvoke <org.h2.mvstore.rtree.MVRTreeMap: boolean updateRoot(org.h2.mvstore.RootReference,org.h2.mvstore.Page,int)>($stack29, p, attempt);
+
+        if $stack35 == false goto label20;
+
+        return $stack99;
+
+     label10:
+        totalCount = virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: org.h2.mvstore.RootReference tryLock(org.h2.mvstore.RootReference,int)>($stack29, attempt);
+
+        if totalCount == null goto label19;
+
+     label11:
+        version = totalCount.<org.h2.mvstore.RootReference: long version>;
+
+        k1 = 0;
+
+        k2 = interfaceinvoke removedPages.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label12:
+        $stack30 = interfaceinvoke k2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack30 == false goto label14;
+
+        $stack31 = interfaceinvoke k2.<java.util.Iterator: java.lang.Object next()>();
+
+        keys = (org.h2.mvstore.Page) $stack31;
+
+        $stack32 = virtualinvoke keys.<org.h2.mvstore.Page: boolean isRemoved()>();
+
+        if $stack32 != 0 goto label13;
+
+        $stack34 = virtualinvoke keys.<org.h2.mvstore.Page: int removePage(long)>(version);
+
+        k1 = k1 + $stack34;
+
+     label13:
+        goto label12;
+
+     label14:
+        virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: void registerUnsavedMemory(int)>(k1);
+
+     label15:
+        virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: void unlockRoot(org.h2.mvstore.Page)>(p);
+
+        goto label18;
+
+     label16:
+        $stack107 := @caughtexception;
+
+     label17:
+        virtualinvoke this.<org.h2.mvstore.rtree.MVRTreeMap: void unlockRoot(org.h2.mvstore.Page)>(p);
+
+        throw $stack107;
+
+     label18:
+        return $stack99;
+
+     label19:
+        interfaceinvoke removedPages.<java.util.Collection: void clear()>();
+
+     label20:
+        virtualinvoke decisionMaker.<org.h2.mvstore.MVMap$DecisionMaker: void reset()>();
+
+        goto label03;
+
+        catch java.lang.Throwable from label11 to label15 with label16;
+        catch java.lang.Throwable from label16 to label17 with label16;
+    }

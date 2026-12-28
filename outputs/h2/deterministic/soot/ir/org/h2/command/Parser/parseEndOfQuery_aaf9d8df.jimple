@@ -1,0 +1,383 @@
+    private void parseEndOfQuery(org.h2.command.query.Query)
+    {
+        org.h2.message.DbException $stack29;
+        org.h2.command.Parser this;
+        java.math.BigDecimal $stack33, $stack38, $stack40;
+        org.h2.engine.Database $stack53, $stack10;
+        org.h2.command.query.ForUpdate oldSelect#66;
+        org.h2.value.TypeInfo $stack116;
+        org.h2.engine.SessionLocal $stack30, $stack59, $stack63, $stack67, $stack77, $stack91;
+        java.util.ArrayList $stack123;
+        org.h2.engine.Mode $stack54, $stack11;
+        java.lang.String $stack27;
+        org.h2.value.Value $stack32;
+        org.h2.command.query.Query command;
+        org.h2.expression.Expression $stack8, $stack60, $stack64, $stack68, $stack69, $stack78, $stack79, $stack92, $stack93, $stack120, canBeNumber, order;
+        org.h2.command.query.QueryOrderBy $stack100;
+        boolean $stack7, $stack13, $stack14, $stack16, $stack19, $stack20, $stack21, $stack22, $stack43, $stack49, $stack55, $stack58, $stack61, $stack62, $stack70, $stack71, $stack76, $stack80, $stack81, $stack94, $stack98, $stack114, $stack118, $stack101, $stack104, orderList, $stack50, $stack74, $stack9, $stack12;
+        org.h2.command.Token $stack31, $stack26;
+        org.h2.command.query.Select $stack122, oldSelect;
+        int $stack25, $stack37, $stack39, $stack41, $stack117, $stack99, $stack102, $stack28;
+        org.h2.value.ValueInteger $stack72;
+        org.h2.expression.ValueExpression $stack73;
+
+        this := @this: org.h2.command.Parser;
+
+        command := @parameter0: org.h2.command.query.Query;
+
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(62, "BY");
+
+        if $stack7 == false goto label08;
+
+        oldSelect = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        $stack98 = command instanceof org.h2.command.query.Select;
+
+        if $stack98 == false goto label01;
+
+        $stack122 = (org.h2.command.query.Select) command;
+
+        this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect> = $stack122;
+
+     label01:
+        $stack123 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+     label02:
+        $stack99 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack99 != 94 goto label03;
+
+        $stack118 = 1;
+
+        goto label04;
+
+     label03:
+        $stack118 = 0;
+
+     label04:
+        $stack100 = new org.h2.command.query.QueryOrderBy;
+
+        specialinvoke $stack100.<org.h2.command.query.QueryOrderBy: void <init>()>();
+
+        $stack120 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        if $stack118 == false goto label05;
+
+        $stack114 = $stack120 instanceof org.h2.expression.ValueExpression;
+
+        if $stack114 == false goto label05;
+
+        $stack116 = virtualinvoke $stack120.<org.h2.expression.Expression: org.h2.value.TypeInfo getType()>();
+
+        $stack117 = virtualinvoke $stack116.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if $stack117 != 11 goto label05;
+
+        $stack100.<org.h2.command.query.QueryOrderBy: org.h2.expression.Expression columnIndexExpr> = $stack120;
+
+        goto label07;
+
+     label05:
+        $stack101 = $stack120 instanceof org.h2.expression.Parameter;
+
+        if $stack101 == false goto label06;
+
+        this.<org.h2.command.Parser: boolean recompileAlways> = 1;
+
+        $stack100.<org.h2.command.query.QueryOrderBy: org.h2.expression.Expression columnIndexExpr> = $stack120;
+
+        goto label07;
+
+     label06:
+        $stack100.<org.h2.command.query.QueryOrderBy: org.h2.expression.Expression expression> = $stack120;
+
+     label07:
+        $stack102 = virtualinvoke this.<org.h2.command.Parser: int parseSortType()>();
+
+        $stack100.<org.h2.command.query.QueryOrderBy: int sortType> = $stack102;
+
+        virtualinvoke $stack123.<java.util.ArrayList: boolean add(java.lang.Object)>($stack100);
+
+        $stack104 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack104 != 0 goto label02;
+
+        virtualinvoke command.<org.h2.command.query.Query: void setOrder(java.util.ArrayList)>($stack123);
+
+        this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect> = oldSelect;
+
+     label08:
+        $stack8 = virtualinvoke command.<org.h2.command.query.Query: org.h2.expression.Expression getFetch()>();
+
+        if $stack8 != null goto label20;
+
+        oldSelect = this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect>;
+
+        this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect> = null;
+
+        orderList = 0;
+
+        $stack49 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(59);
+
+        if $stack49 == false goto label09;
+
+        orderList = 1;
+
+        $stack92 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        $stack91 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack93 = virtualinvoke $stack92.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack91);
+
+        virtualinvoke command.<org.h2.command.query.Query: void setOffset(org.h2.expression.Expression)>($stack93);
+
+        $stack94 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(66);
+
+        if $stack94 != 0 goto label09;
+
+        virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ROWS");
+
+     label09:
+        $stack50 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(32);
+
+        if $stack50 == false goto label16;
+
+        orderList = 1;
+
+        $stack70 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("FIRST");
+
+        if $stack70 != 0 goto label10;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("NEXT");
+
+     label10:
+        $stack71 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(66);
+
+        if $stack71 != 0 goto label11;
+
+        $stack76 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ROWS");
+
+        if $stack76 == false goto label12;
+
+     label11:
+        $stack72 = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>(1);
+
+        $stack73 = staticinvoke <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression get(org.h2.value.Value)>($stack72);
+
+        virtualinvoke command.<org.h2.command.query.Query: void setFetch(org.h2.expression.Expression)>($stack73);
+
+        goto label14;
+
+     label12:
+        $stack78 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        $stack77 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack79 = virtualinvoke $stack78.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack77);
+
+        virtualinvoke command.<org.h2.command.query.Query: void setFetch(org.h2.expression.Expression)>($stack79);
+
+        $stack80 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("PERCENT");
+
+        if $stack80 == false goto label13;
+
+        virtualinvoke command.<org.h2.command.query.Query: void setFetchPercent(boolean)>(1);
+
+     label13:
+        $stack81 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(66);
+
+        if $stack81 != 0 goto label14;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("ROWS");
+
+     label14:
+        $stack74 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(89, "TIES");
+
+        if $stack74 == false goto label15;
+
+        virtualinvoke command.<org.h2.command.query.Query: void setWithTies(boolean)>(1);
+
+        goto label16;
+
+     label15:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("ONLY");
+
+     label16:
+        if orderList != 0 goto label19;
+
+        $stack53 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack54 = virtualinvoke $stack53.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack55 = $stack54.<org.h2.engine.Mode: boolean limit>;
+
+        if $stack55 == false goto label19;
+
+        $stack58 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(50);
+
+        if $stack58 == false goto label19;
+
+        $stack60 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        $stack59 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        canBeNumber = virtualinvoke $stack60.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack59);
+
+        $stack61 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(59);
+
+        if $stack61 == false goto label17;
+
+        $stack68 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        $stack67 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack69 = virtualinvoke $stack68.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack67);
+
+        virtualinvoke command.<org.h2.command.query.Query: void setOffset(org.h2.expression.Expression)>($stack69);
+
+        goto label18;
+
+     label17:
+        $stack62 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack62 == false goto label18;
+
+        order = canBeNumber;
+
+        $stack64 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        $stack63 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        canBeNumber = virtualinvoke $stack64.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack63);
+
+        virtualinvoke command.<org.h2.command.query.Query: void setOffset(org.h2.expression.Expression)>(order);
+
+     label18:
+        virtualinvoke command.<org.h2.command.query.Query: void setFetch(org.h2.expression.Expression)>(canBeNumber);
+
+     label19:
+        this.<org.h2.command.Parser: org.h2.command.query.Select currentSelect> = oldSelect;
+
+     label20:
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(33);
+
+        if $stack9 == false goto label31;
+
+        $stack13 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("UPDATE");
+
+        if $stack13 == false goto label29;
+
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("OF");
+
+        if $stack19 == false goto label22;
+
+     label21:
+        virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        $stack43 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(109);
+
+        if $stack43 != 0 goto label21;
+
+     label22:
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("NOWAIT");
+
+        if $stack20 == false goto label23;
+
+        oldSelect#66 = <org.h2.command.query.ForUpdate: org.h2.command.query.ForUpdate NOWAIT>;
+
+        goto label28;
+
+     label23:
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("WAIT");
+
+        if $stack21 == false goto label26;
+
+        $stack25 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack25 != 94 goto label24;
+
+        $stack31 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack30 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack32 = virtualinvoke $stack31.<org.h2.command.Token: org.h2.value.Value value(org.h2.engine.CastDataProvider)>($stack30);
+
+        $stack33 = virtualinvoke $stack32.<org.h2.value.Value: java.math.BigDecimal getBigDecimal()>();
+
+        if $stack33 == null goto label24;
+
+        $stack37 = virtualinvoke $stack33.<java.math.BigDecimal: int signum()>();
+
+        if $stack37 < 0 goto label24;
+
+        $stack38 = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long,int)>(2147483647L, 3);
+
+        $stack39 = virtualinvoke $stack33.<java.math.BigDecimal: int compareTo(java.math.BigDecimal)>($stack38);
+
+        if $stack39 <= 0 goto label25;
+
+     label24:
+        $stack27 = this.<org.h2.command.Parser: java.lang.String sqlCommand>;
+
+        $stack26 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack28 = virtualinvoke $stack26.<org.h2.command.Token: int start()>();
+
+        $stack29 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>($stack27, $stack28, "timeout (0..2147483.647)");
+
+        throw $stack29;
+
+     label25:
+        virtualinvoke this.<org.h2.command.Parser: void read()>();
+
+        $stack40 = virtualinvoke $stack33.<java.math.BigDecimal: java.math.BigDecimal movePointRight(int)>(3);
+
+        $stack41 = virtualinvoke $stack40.<java.math.BigDecimal: int intValue()>();
+
+        oldSelect#66 = staticinvoke <org.h2.command.query.ForUpdate: org.h2.command.query.ForUpdate wait(int)>($stack41);
+
+        goto label28;
+
+     label26:
+        $stack22 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String,java.lang.String)>("SKIP", "LOCKED");
+
+        if $stack22 == false goto label27;
+
+        oldSelect#66 = <org.h2.command.query.ForUpdate: org.h2.command.query.ForUpdate SKIP_LOCKED>;
+
+        goto label28;
+
+     label27:
+        oldSelect#66 = <org.h2.command.query.ForUpdate: org.h2.command.query.ForUpdate DEFAULT>;
+
+     label28:
+        virtualinvoke command.<org.h2.command.query.Query: void setForUpdate(org.h2.command.query.ForUpdate)>(oldSelect#66);
+
+        goto label31;
+
+     label29:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("READ");
+
+        if $stack14 != 0 goto label30;
+
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(32);
+
+        if $stack16 == false goto label31;
+
+     label30:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("ONLY");
+
+     label31:
+        $stack10 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack12 = $stack11.<org.h2.engine.Mode: boolean isolationLevelInSelectOrInsertStatement>;
+
+        if $stack12 == false goto label32;
+
+        virtualinvoke this.<org.h2.command.Parser: void parseIsolationClause()>();
+
+     label32:
+        return;
+    }

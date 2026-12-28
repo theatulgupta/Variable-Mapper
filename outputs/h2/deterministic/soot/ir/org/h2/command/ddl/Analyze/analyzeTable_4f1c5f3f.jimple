@@ -1,0 +1,257 @@
+    private static void analyzeTable(org.h2.engine.SessionLocal, org.h2.table.Table, int, boolean, org.h2.command.ddl.Analyze)
+    {
+        org.h2.command.ddl.Analyze$SelectivityData selectivity, i_2#15, $u0;
+        org.h2.index.Index $stack23;
+        org.h2.command.ddl.Analyze command;
+        byte $stack31, $stack45;
+        org.h2.command.ddl.Analyze$SelectivityData[] array;
+        org.h2.engine.Database $stack26, $stack70;
+        org.h2.result.Row $stack54;
+        boolean $stack14, manual, $stack17, $stack20, $stack21, $stack24, $stack25, $stack32, $stack36, $stack52, $stack58, $stack62, $stack66, $stack71, $stack72, $stack18;
+        org.h2.value.TypeInfo $stack56;
+        org.h2.engine.SessionLocal session;
+        org.h2.index.Cursor cursor;
+        long $stack30, $stack44, i_1#7;
+        org.h2.table.Column $stack27, $stack42, col;
+        int columnCount, sample, $stack43, $stack57, i_1, i_2, row, array#16, $i0;
+        java.lang.String $stack68;
+        org.h2.table.Table table, $stack69;
+        org.h2.value.Value $stack51;
+        org.h2.table.TableType $stack15, $stack16;
+        org.h2.engine.User $stack19;
+        org.h2.table.Column[] columns;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        table := @parameter1: org.h2.table.Table;
+
+        sample := @parameter2: int;
+
+        manual := @parameter3: boolean;
+
+        command := @parameter4: org.h2.command.ddl.Analyze;
+
+        $stack14 = virtualinvoke table.<org.h2.table.Table: boolean isValid()>();
+
+        if $stack14 == false goto label04;
+
+        $stack16 = virtualinvoke table.<org.h2.table.Table: org.h2.table.TableType getTableType()>();
+
+        $stack15 = <org.h2.table.TableType: org.h2.table.TableType TABLE>;
+
+        if $stack16 != $stack15 goto label04;
+
+        if session == null goto label04;
+
+        if manual != 0 goto label01;
+
+        $stack70 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack71 = virtualinvoke $stack70.<org.h2.engine.Database: boolean isSysTableLocked()>();
+
+        if $stack71 != 0 goto label04;
+
+        $stack72 = virtualinvoke table.<org.h2.table.Table: boolean hasSelectTrigger()>();
+
+        if $stack72 != 0 goto label04;
+
+     label01:
+        $stack17 = virtualinvoke table.<org.h2.table.Table: boolean isTemporary()>();
+
+        if $stack17 == false goto label02;
+
+        $stack66 = virtualinvoke table.<org.h2.table.Table: boolean isGlobalTemporary()>();
+
+        if $stack66 != 0 goto label02;
+
+        $stack68 = virtualinvoke table.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack69 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.table.Table findLocalTempTable(java.lang.String)>($stack68);
+
+        if $stack69 == null goto label04;
+
+     label02:
+        $stack18 = virtualinvoke table.<org.h2.table.Table: boolean isLockedExclusively()>();
+
+        if $stack18 == false goto label03;
+
+        $stack62 = virtualinvoke table.<org.h2.table.Table: boolean isLockedExclusivelyBy(org.h2.engine.SessionLocal)>(session);
+
+        if $stack62 == false goto label04;
+
+     label03:
+        $stack19 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        $stack20 = virtualinvoke $stack19.<org.h2.engine.User: boolean hasTableRight(org.h2.table.Table,int)>(table, 1);
+
+        if $stack20 == false goto label04;
+
+        $stack21 = staticinvoke <org.h2.command.ddl.Analyze: boolean isCanceled(org.h2.engine.SessionLocal,org.h2.command.ddl.Analyze)>(session, command);
+
+        if $stack21 == false goto label05;
+
+     label04:
+        return;
+
+     label05:
+        virtualinvoke table.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>(session, 0);
+
+        columns = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        columnCount = lengthof columns;
+
+        if columnCount != 0 goto label06;
+
+        return;
+
+     label06:
+        $stack23 = virtualinvoke table.<org.h2.table.Table: org.h2.index.Index getScanIndex(org.h2.engine.SessionLocal)>(session);
+
+        cursor = virtualinvoke $stack23.<org.h2.index.Index: org.h2.index.Cursor find(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>(session, null, null, 0);
+
+        $stack24 = interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack24 == false goto label21;
+
+        array = newarray (org.h2.command.ddl.Analyze$SelectivityData)[columnCount];
+
+        i_1 = 0;
+
+     label07:
+        if i_1 >= columnCount goto label09;
+
+        col = columns[i_1];
+
+        $stack56 = virtualinvoke col.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        $stack57 = virtualinvoke $stack56.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack58 = staticinvoke <org.h2.value.DataType: boolean isLargeObject(int)>($stack57);
+
+        if $stack58 != 0 goto label08;
+
+        $u0 = new org.h2.command.ddl.Analyze$SelectivityData;
+
+        specialinvoke $u0.<org.h2.command.ddl.Analyze$SelectivityData: void <init>()>();
+
+        array[i_1] = $u0;
+
+     label08:
+        i_1 = i_1 + 1;
+
+        goto label07;
+
+     label09:
+        i_1#7 = 0L;
+
+     label10:
+        $stack30 = i_1#7 & 127L;
+
+        $stack31 = $stack30 cmp 0L;
+
+        if $stack31 != 0 goto label11;
+
+        $stack52 = staticinvoke <org.h2.command.ddl.Analyze: boolean isCanceled(org.h2.engine.SessionLocal,org.h2.command.ddl.Analyze)>(session, command);
+
+        if $stack52 == false goto label11;
+
+        return;
+
+     label11:
+        $stack54 = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.Row get()>();
+
+        i_2 = 0;
+
+     label12:
+        if i_2 >= columnCount goto label14;
+
+        selectivity = array[i_2];
+
+        if selectivity == null goto label13;
+
+        $stack51 = virtualinvoke $stack54.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i_2);
+
+        virtualinvoke selectivity.<org.h2.command.ddl.Analyze$SelectivityData: void add(org.h2.value.Value)>($stack51);
+
+     label13:
+        i_2 = i_2 + 1;
+
+        goto label12;
+
+     label14:
+        i_1#7 = i_1#7 + 1L;
+
+        if sample <= 0 goto label15;
+
+        $stack44 = (long) sample;
+
+        $stack45 = i_1#7 cmp $stack44;
+
+        $i0 = (int) $stack45;
+
+        if $i0 >= 0 goto label16;
+
+     label15:
+        $stack32 = interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack32 != 0 goto label10;
+
+     label16:
+        $stack36 = staticinvoke <org.h2.command.ddl.Analyze: boolean isCanceled(org.h2.engine.SessionLocal,org.h2.command.ddl.Analyze)>(session, command);
+
+        if $stack36 == false goto label17;
+
+        return;
+
+     label17:
+        row = 0;
+
+     label18:
+        if row >= columnCount goto label20;
+
+        i_2#15 = array[row];
+
+        if i_2#15 == null goto label19;
+
+        $stack42 = columns[row];
+
+        $stack43 = virtualinvoke i_2#15.<org.h2.command.ddl.Analyze$SelectivityData: int getSelectivity(long)>(i_1#7);
+
+        virtualinvoke $stack42.<org.h2.table.Column: void setSelectivity(int)>($stack43);
+
+     label19:
+        row = row + 1;
+
+        goto label18;
+
+     label20:
+        goto label24;
+
+     label21:
+        $stack25 = staticinvoke <org.h2.command.ddl.Analyze: boolean isCanceled(org.h2.engine.SessionLocal,org.h2.command.ddl.Analyze)>(session, command);
+
+        if $stack25 == false goto label22;
+
+        return;
+
+     label22:
+        array#16 = 0;
+
+     label23:
+        if array#16 >= columnCount goto label24;
+
+        $stack27 = columns[array#16];
+
+        virtualinvoke $stack27.<org.h2.table.Column: void setSelectivity(int)>(0);
+
+        array#16 = array#16 + 1;
+
+        goto label23;
+
+     label24:
+        $stack26 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        virtualinvoke $stack26.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>(session, table);
+
+        return;
+    }

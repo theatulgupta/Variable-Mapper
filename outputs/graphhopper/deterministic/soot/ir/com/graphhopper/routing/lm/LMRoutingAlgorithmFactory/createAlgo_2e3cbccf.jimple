@@ -1,0 +1,162 @@
+    public com.graphhopper.routing.RoutingAlgorithm createAlgo(com.graphhopper.storage.Graph, com.graphhopper.routing.weighting.Weighting, com.graphhopper.routing.AlgorithmOptions)
+    {
+        java.lang.IllegalStateException $stack64;
+        com.graphhopper.routing.AlternativeRoute $stack32;
+        com.graphhopper.routing.lm.LandmarkStorage $stack10;
+        com.graphhopper.routing.lm.LMRoutingAlgorithmFactory this;
+        com.graphhopper.routing.AStar $stack58;
+        boolean $stack11, $stack16, $stack18, $stack26, $stack28;
+        com.graphhopper.util.PMap $stack13, $stack19, $stack31, $stack33, $stack57;
+        com.graphhopper.routing.lm.LMApproximator $stack22, $stack35, $stack60;
+        long $stack25, $stack38, $stack63;
+        int $stack12, $stack14, activeLM, $stack24, $stack37, $stack62;
+        com.graphhopper.routing.util.TraversalMode $stack21, $stack34, $stack59;
+        com.graphhopper.storage.Graph g;
+        java.lang.String algoStr, $stack15, $stack17, $stack27, $stack30;
+        double $stack42, epsilon;
+        java.lang.IllegalArgumentException $stack29;
+        com.graphhopper.routing.AStarBidirection $stack20;
+        com.graphhopper.routing.weighting.Weighting w, weighting;
+        com.graphhopper.routing.AlgorithmOptions opts;
+
+        this := @this: com.graphhopper.routing.lm.LMRoutingAlgorithmFactory;
+
+        g := @parameter0: com.graphhopper.storage.Graph;
+
+        w := @parameter1: com.graphhopper.routing.weighting.Weighting;
+
+        opts := @parameter2: com.graphhopper.routing.AlgorithmOptions;
+
+        $stack10 = this.<com.graphhopper.routing.lm.LMRoutingAlgorithmFactory: com.graphhopper.routing.lm.LandmarkStorage lms>;
+
+        $stack11 = virtualinvoke $stack10.<com.graphhopper.routing.lm.LandmarkStorage: boolean isInitialized()>();
+
+        if $stack11 != 0 goto label1;
+
+        $stack64 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack64.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Initialize landmark storage before creating algorithms");
+
+        throw $stack64;
+
+     label1:
+        $stack13 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.util.PMap getHints()>();
+
+        $stack12 = this.<com.graphhopper.routing.lm.LMRoutingAlgorithmFactory: int defaultActiveLandmarks>;
+
+        $stack14 = virtualinvoke $stack13.<com.graphhopper.util.PMap: int getInt(java.lang.String,int)>("lm.active_landmarks", $stack12);
+
+        activeLM = staticinvoke <java.lang.Math: int max(int,int)>(1, $stack14);
+
+        algoStr = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: java.lang.String getAlgorithm()>();
+
+        weighting = interfaceinvoke g.<com.graphhopper.storage.Graph: com.graphhopper.routing.weighting.Weighting wrapWeighting(com.graphhopper.routing.weighting.Weighting)>(w);
+
+        $stack15 = "astar";
+
+        $stack16 = virtualinvoke $stack15.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>(algoStr);
+
+        if $stack16 == false goto label2;
+
+        $stack57 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.util.PMap getHints()>();
+
+        epsilon = virtualinvoke $stack57.<com.graphhopper.util.PMap: double getDouble(java.lang.String,double)>("astar.epsilon", 1.0);
+
+        $stack58 = new com.graphhopper.routing.AStar;
+
+        $stack59 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.routing.util.TraversalMode getTraversalMode()>();
+
+        specialinvoke $stack58.<com.graphhopper.routing.AStar: void <init>(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting,com.graphhopper.routing.util.TraversalMode)>(g, weighting, $stack59);
+
+        $stack60 = virtualinvoke this.<com.graphhopper.routing.lm.LMRoutingAlgorithmFactory: com.graphhopper.routing.lm.LMApproximator getApproximator(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting,int,double)>(g, weighting, activeLM, epsilon);
+
+        virtualinvoke $stack58.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar setApproximation(com.graphhopper.routing.weighting.WeightApproximator)>($stack60);
+
+        $stack62 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: int getMaxVisitedNodes()>();
+
+        virtualinvoke $stack58.<com.graphhopper.routing.AStar: void setMaxVisitedNodes(int)>($stack62);
+
+        $stack63 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: long getTimeoutMillis()>();
+
+        virtualinvoke $stack58.<com.graphhopper.routing.AStar: void setTimeoutMillis(long)>($stack63);
+
+        return $stack58;
+
+     label2:
+        $stack17 = "astarbi";
+
+        $stack18 = virtualinvoke $stack17.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>(algoStr);
+
+        if $stack18 != 0 goto label3;
+
+        $stack26 = staticinvoke <com.graphhopper.util.Helper: boolean isEmpty(java.lang.String)>(algoStr);
+
+        if $stack26 == false goto label4;
+
+     label3:
+        $stack19 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.util.PMap getHints()>();
+
+        $stack42 = virtualinvoke $stack19.<com.graphhopper.util.PMap: double getDouble(java.lang.String,double)>("astarbi.epsilon", 1.0);
+
+        $stack20 = new com.graphhopper.routing.AStarBidirection;
+
+        $stack21 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.routing.util.TraversalMode getTraversalMode()>();
+
+        specialinvoke $stack20.<com.graphhopper.routing.AStarBidirection: void <init>(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting,com.graphhopper.routing.util.TraversalMode)>(g, weighting, $stack21);
+
+        $stack22 = virtualinvoke this.<com.graphhopper.routing.lm.LMRoutingAlgorithmFactory: com.graphhopper.routing.lm.LMApproximator getApproximator(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting,int,double)>(g, weighting, activeLM, $stack42);
+
+        virtualinvoke $stack20.<com.graphhopper.routing.AStarBidirection: com.graphhopper.routing.AStarBidirection setApproximation(com.graphhopper.routing.weighting.WeightApproximator)>($stack22);
+
+        $stack24 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: int getMaxVisitedNodes()>();
+
+        virtualinvoke $stack20.<com.graphhopper.routing.AStarBidirection: void setMaxVisitedNodes(int)>($stack24);
+
+        $stack25 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: long getTimeoutMillis()>();
+
+        virtualinvoke $stack20.<com.graphhopper.routing.AStarBidirection: void setTimeoutMillis(long)>($stack25);
+
+        return $stack20;
+
+     label4:
+        $stack27 = "alternative_route";
+
+        $stack28 = virtualinvoke $stack27.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>(algoStr);
+
+        if $stack28 == false goto label5;
+
+        $stack31 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.util.PMap getHints()>();
+
+        epsilon = virtualinvoke $stack31.<com.graphhopper.util.PMap: double getDouble(java.lang.String,double)>("astarbi.epsilon", 1.0);
+
+        $stack32 = new com.graphhopper.routing.AlternativeRoute;
+
+        $stack34 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.routing.util.TraversalMode getTraversalMode()>();
+
+        $stack33 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: com.graphhopper.util.PMap getHints()>();
+
+        specialinvoke $stack32.<com.graphhopper.routing.AlternativeRoute: void <init>(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting,com.graphhopper.routing.util.TraversalMode,com.graphhopper.util.PMap)>(g, weighting, $stack34, $stack33);
+
+        $stack35 = virtualinvoke this.<com.graphhopper.routing.lm.LMRoutingAlgorithmFactory: com.graphhopper.routing.lm.LMApproximator getApproximator(com.graphhopper.storage.Graph,com.graphhopper.routing.weighting.Weighting,int,double)>(g, weighting, activeLM, epsilon);
+
+        virtualinvoke $stack32.<com.graphhopper.routing.AlternativeRoute: com.graphhopper.routing.AStarBidirection setApproximation(com.graphhopper.routing.weighting.WeightApproximator)>($stack35);
+
+        $stack37 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: int getMaxVisitedNodes()>();
+
+        virtualinvoke $stack32.<com.graphhopper.routing.AlternativeRoute: void setMaxVisitedNodes(int)>($stack37);
+
+        $stack38 = virtualinvoke opts.<com.graphhopper.routing.AlgorithmOptions: long getTimeoutMillis()>();
+
+        virtualinvoke $stack32.<com.graphhopper.routing.AlternativeRoute: void setTimeoutMillis(long)>($stack38);
+
+        return $stack32;
+
+     label5:
+        $stack29 = new java.lang.IllegalArgumentException;
+
+        $stack30 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(algoStr) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Landmarks algorithm only supports algorithm=astar,astarbi or alternative_route, but got: \u0001");
+
+        specialinvoke $stack29.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack30);
+
+        throw $stack29;
+    }

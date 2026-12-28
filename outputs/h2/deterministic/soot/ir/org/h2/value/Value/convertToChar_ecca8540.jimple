@@ -1,0 +1,172 @@
+    private org.h2.value.ValueChar convertToChar(org.h2.value.TypeInfo, org.h2.engine.CastDataProvider, int, java.lang.Object)
+    {
+        org.h2.message.DbException $stack11, $stack22, $stack28;
+        org.h2.engine.Mode$CharPadding $stack26, $stack27;
+        org.h2.value.TypeInfo targetType;
+        org.h2.engine.CastDataProvider provider;
+        long $stack12;
+        org.h2.engine.Mode $stack25;
+        int valueType, $stack10, length, conversionMode, p, $stack29, $stack36, newLength, $i0, $i1, $i2, $i3, $i4, $i5;
+        java.lang.String $stack23, s;
+        org.h2.value.Value this;
+        org.h2.value.ValueChar $stack13, $stack14, $stack24;
+        char $stack16, $stack30, $stack37;
+        java.lang.Object column;
+
+        this := @this: org.h2.value.Value;
+
+        targetType := @parameter0: org.h2.value.TypeInfo;
+
+        provider := @parameter1: org.h2.engine.CastDataProvider;
+
+        conversionMode := @parameter2: int;
+
+        column := @parameter3: java.lang.Object;
+
+        valueType = virtualinvoke this.<org.h2.value.Value: int getValueType()>();
+
+        lookupswitch(valueType)
+        {
+            case 7: goto label01;
+            case 35: goto label01;
+            default: goto label02;
+        };
+
+     label01:
+        $stack10 = virtualinvoke targetType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack11 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getDataConversionError(int)>($stack10);
+
+        throw $stack11;
+
+     label02:
+        s = virtualinvoke this.<org.h2.value.Value: java.lang.String getString()>();
+
+        length = virtualinvoke s.<java.lang.String: int length()>();
+
+        newLength = length;
+
+        if conversionMode != 0 goto label04;
+
+     label03:
+        if newLength <= 0 goto label12;
+
+        $stack36 = newLength - 1;
+
+        $stack37 = virtualinvoke s.<java.lang.String: char charAt(int)>($stack36);
+
+        $i0 = (int) $stack37;
+
+        if $i0 != 32 goto label12;
+
+        $i1 = (int) -1;
+
+        newLength = newLength + $i1;
+
+        goto label03;
+
+     label04:
+        $stack12 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        p = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>($stack12);
+
+        if provider == null goto label05;
+
+        $stack25 = interfaceinvoke provider.<org.h2.engine.CastDataProvider: org.h2.engine.Mode getMode()>();
+
+        $stack27 = $stack25.<org.h2.engine.Mode: org.h2.engine.Mode$CharPadding charPadding>;
+
+        $stack26 = <org.h2.engine.Mode$CharPadding: org.h2.engine.Mode$CharPadding ALWAYS>;
+
+        if $stack27 != $stack26 goto label09;
+
+     label05:
+        if length == p goto label12;
+
+        if length >= p goto label06;
+
+        $stack23 = staticinvoke <org.h2.util.StringUtils: java.lang.String pad(java.lang.String,int,java.lang.String,boolean)>(s, p, null, 1);
+
+        $stack24 = staticinvoke <org.h2.value.ValueChar: org.h2.value.ValueChar get(java.lang.String)>($stack23);
+
+        return $stack24;
+
+     label06:
+        if conversionMode != 1 goto label07;
+
+        newLength = p;
+
+        goto label12;
+
+     label07:
+        $i2 = (int) -1;
+
+        newLength = newLength + $i2;
+
+        $stack16 = virtualinvoke s.<java.lang.String: char charAt(int)>(newLength);
+
+        $i3 = (int) $stack16;
+
+        if $i3 == 32 goto label08;
+
+        $stack22 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getValueTooLongException(org.h2.value.TypeInfo,java.lang.Object)>(targetType, column);
+
+        throw $stack22;
+
+     label08:
+        if newLength > p goto label07;
+
+        goto label12;
+
+     label09:
+        if conversionMode != 1 goto label10;
+
+        if length <= p goto label10;
+
+        newLength = p;
+
+     label10:
+        if newLength <= 0 goto label11;
+
+        $stack29 = newLength - 1;
+
+        $stack30 = virtualinvoke s.<java.lang.String: char charAt(int)>($stack29);
+
+        $i4 = (int) $stack30;
+
+        if $i4 != 32 goto label11;
+
+        $i5 = (int) -1;
+
+        newLength = newLength + $i5;
+
+        goto label10;
+
+     label11:
+        if conversionMode != 2 goto label12;
+
+        if newLength <= p goto label12;
+
+        $stack28 = virtualinvoke this.<org.h2.value.Value: org.h2.message.DbException getValueTooLongException(org.h2.value.TypeInfo,java.lang.Object)>(targetType, column);
+
+        throw $stack28;
+
+     label12:
+        if length == newLength goto label13;
+
+        s = virtualinvoke s.<java.lang.String: java.lang.String substring(int,int)>(0, newLength);
+
+        goto label14;
+
+     label13:
+        if valueType != 1 goto label14;
+
+        $stack14 = (org.h2.value.ValueChar) this;
+
+        return $stack14;
+
+     label14:
+        $stack13 = staticinvoke <org.h2.value.ValueChar: org.h2.value.ValueChar get(java.lang.String)>(s);
+
+        return $stack13;
+    }

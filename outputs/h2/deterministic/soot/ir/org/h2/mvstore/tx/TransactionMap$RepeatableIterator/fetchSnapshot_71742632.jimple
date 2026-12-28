@@ -1,0 +1,71 @@
+    private void fetchSnapshot()
+    {
+        org.h2.mvstore.tx.TransactionMap$RepeatableIterator this;
+        long id;
+        long[] $stack16;
+        byte $stack13;
+        int tx, $stack14;
+        java.lang.Object key, $stack11, value;
+        org.h2.mvstore.Cursor $stack7, $stack9, $stack10;
+        org.h2.value.VersionedValue data;
+        boolean $stack8, $stack17;
+
+        this := @this: org.h2.mvstore.tx.TransactionMap$RepeatableIterator;
+
+     label1:
+        $stack7 = this.<org.h2.mvstore.tx.TransactionMap$RepeatableIterator: org.h2.mvstore.Cursor cursor>;
+
+        $stack8 = virtualinvoke $stack7.<org.h2.mvstore.Cursor: boolean hasNext()>();
+
+        if $stack8 == false goto label5;
+
+        $stack9 = this.<org.h2.mvstore.tx.TransactionMap$RepeatableIterator: org.h2.mvstore.Cursor cursor>;
+
+        key = virtualinvoke $stack9.<org.h2.mvstore.Cursor: java.lang.Object next()>();
+
+        $stack10 = this.<org.h2.mvstore.tx.TransactionMap$RepeatableIterator: org.h2.mvstore.Cursor cursor>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.mvstore.Cursor: java.lang.Object getValue()>();
+
+        data = (org.h2.value.VersionedValue) $stack11;
+
+        if data == null goto label4;
+
+        value = virtualinvoke data.<org.h2.value.VersionedValue: java.lang.Object getCommittedValue()>();
+
+        id = virtualinvoke data.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack13 = id cmp 0L;
+
+        if $stack13 == false goto label3;
+
+        tx = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>(id);
+
+        $stack14 = this.<org.h2.mvstore.tx.TransactionMap$RepeatableIterator: int transactionId>;
+
+        if tx == $stack14 goto label2;
+
+        $stack16 = this.<org.h2.mvstore.tx.TransactionMap$RepeatableIterator: long[] committingTransactions>;
+
+        $stack17 = staticinvoke <org.h2.mvstore.tx.BitSetHelper: boolean get(long[],int)>($stack16, tx);
+
+        if $stack17 == false goto label3;
+
+     label2:
+        value = virtualinvoke data.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+     label3:
+        if value == null goto label4;
+
+        this.<org.h2.mvstore.tx.TransactionMap$RepeatableIterator: java.lang.Object snapshotKey> = key;
+
+        this.<org.h2.mvstore.tx.TransactionMap$RepeatableIterator: java.lang.Object snapshotValue> = value;
+
+        return;
+
+     label4:
+        goto label1;
+
+     label5:
+        return;
+    }

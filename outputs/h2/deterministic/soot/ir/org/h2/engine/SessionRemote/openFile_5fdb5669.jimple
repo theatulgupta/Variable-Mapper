@@ -1,0 +1,64 @@
+    public org.h2.store.FileStore openFile(java.lang.String, java.lang.String, boolean)
+    {
+        byte[] $stack7;
+        org.h2.store.FileStore store;
+        org.h2.message.DbException $stack14, $stack15;
+        org.h2.engine.SessionRemote this;
+        java.lang.String $stack6, name, mode, $stack8;
+        boolean mustExist, $stack12;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        name := @parameter0: java.lang.String;
+
+        mode := @parameter1: java.lang.String;
+
+        mustExist := @parameter2: boolean;
+
+        if mustExist == false goto label1;
+
+        $stack12 = staticinvoke <org.h2.store.fs.FileUtils: boolean exists(java.lang.String)>(name);
+
+        if $stack12 != 0 goto label1;
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90124, name);
+
+        throw $stack14;
+
+     label1:
+        $stack6 = this.<org.h2.engine.SessionRemote: java.lang.String cipher>;
+
+        if $stack6 != null goto label2;
+
+        store = staticinvoke <org.h2.store.FileStore: org.h2.store.FileStore open(org.h2.store.DataHandler,java.lang.String,java.lang.String)>(this, name, mode);
+
+        goto label3;
+
+     label2:
+        $stack8 = this.<org.h2.engine.SessionRemote: java.lang.String cipher>;
+
+        $stack7 = this.<org.h2.engine.SessionRemote: byte[] fileEncryptionKey>;
+
+        store = staticinvoke <org.h2.store.FileStore: org.h2.store.FileStore open(org.h2.store.DataHandler,java.lang.String,java.lang.String,java.lang.String,byte[],int)>(this, name, mode, $stack8, $stack7, 0);
+
+     label3:
+        virtualinvoke store.<org.h2.store.FileStore: void setCheckedWriting(boolean)>(0);
+
+     label4:
+        virtualinvoke store.<org.h2.store.FileStore: void init()>();
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack15 := @caughtexception;
+
+        virtualinvoke store.<org.h2.store.FileStore: void closeSilently()>();
+
+        throw $stack15;
+
+     label7:
+        return store;
+
+        catch org.h2.message.DbException from label4 to label5 with label6;
+    }

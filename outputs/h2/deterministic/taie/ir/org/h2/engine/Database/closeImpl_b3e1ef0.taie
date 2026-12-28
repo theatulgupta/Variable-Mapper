@@ -1,0 +1,181 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+monitorenter this
+%v9 = this.<org.h2.engine.Database: boolean closing>
+if (%v9 != %ci0) goto 10
+if (fromShutdownHook != %ci0) goto 12
+%v11 = this.<org.h2.engine.Database: java.util.Set userSessions>
+<org.h2.engine.Database: void closeImpl(boolean)>[8@L1223] %v12 = invokeinterface %v11.isEmpty()
+if (%v12 != %ci0) goto 12
+monitorexit this
+return
+this.<org.h2.engine.Database: boolean closing> = %ci1
+<org.h2.engine.Database: void closeImpl(boolean)>[13@L1227] invokevirtual this.stopServer()
+%v14 = this.<org.h2.engine.Database: java.util.Set userSessions>
+<org.h2.engine.Database: void closeImpl(boolean)>[15@L1228] %v15 = invokeinterface %v14.isEmpty()
+if (%v15 != %ci0) goto 30
+%v16 = <org.h2.engine.Database: boolean $assertionsDisabled>
+if (%v16 != %ci0) goto 23
+if (fromShutdownHook != %ci0) goto 23
+%v17 = new java.lang.AssertionError
+<org.h2.engine.Database: void closeImpl(boolean)>[21@L1229] invokespecial %v17.<init>()
+throw %v17
+%v18 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c21 = "closing {0} from shutdown hook"
+%v19 = newarray java.lang.Object[%ci1]
+%v20 = this.<org.h2.engine.Database: java.lang.String databaseName>
+%v19[%ci0] = %v20
+<org.h2.engine.Database: void closeImpl(boolean)>[28@L1230] invokevirtual %v18.info(%c21, %v19)
+<org.h2.engine.Database: void closeImpl(boolean)>[29@L1231] invokevirtual this.closeAllSessionsExcept($null)
+%v23 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c26 = "closing {0}"
+%v24 = newarray java.lang.Object[%ci1]
+%v25 = this.<org.h2.engine.Database: java.lang.String databaseName>
+%v24[%ci0] = %v25
+<org.h2.engine.Database: void closeImpl(boolean)>[35@L1233] invokevirtual %v23.info(%c26, %v24)
+%v27 = this.<org.h2.engine.Database: org.h2.api.DatabaseEventListener eventListener>
+if (%v27 == $null) goto 54
+this.<org.h2.engine.Database: boolean closing> = %ci0
+e = this.<org.h2.engine.Database: org.h2.api.DatabaseEventListener eventListener>
+this.<org.h2.engine.Database: org.h2.api.DatabaseEventListener eventListener> = $null
+<org.h2.engine.Database: void closeImpl(boolean)>[41@L1240] invokeinterface e.closingDatabase()
+this.<org.h2.engine.Database: boolean closing> = %ci1
+%v29 = this.<org.h2.engine.Database: java.util.Set userSessions>
+<org.h2.engine.Database: void closeImpl(boolean)>[44@L1242] %v30 = invokeinterface %v29.isEmpty()
+if (%v30 != %ci0) goto 54
+%v31 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c35 = "event listener {0} left connection open"
+%v32 = newarray java.lang.Object[%ci1]
+<org.h2.engine.Database: void closeImpl(boolean)>[49@L1243] %v33 = invokevirtual e.getClass()
+<org.h2.engine.Database: void closeImpl(boolean)>[50@L1243] %v34 = invokevirtual %v33.getName()
+%v32[%ci0] = %v34
+<org.h2.engine.Database: void closeImpl(boolean)>[52@L1243] invokevirtual %v31.info(%c35, %v32)
+<org.h2.engine.Database: void closeImpl(boolean)>[53@L1245] invokevirtual this.closeAllSessionsExcept($null)
+monitorexit this
+goto 59
+catch %v106
+monitorexit this
+throw %v106
+failure = null
+%v36 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+if (%v36 == $null) goto 138
+%v38 = this.<org.h2.engine.Database: int powerOffCount>
+if (%v38 == %ci-1) goto 102
+%v39 = this.<org.h2.engine.Database: java.util.concurrent.ConcurrentHashMap schemas>
+<org.h2.engine.Database: void closeImpl(boolean)>[65@L1254] %v40 = invokevirtual %v39.values()
+<org.h2.engine.Database: void closeImpl(boolean)>[66@L1254] %v41 = invokeinterface %v40.iterator()
+<org.h2.engine.Database: void closeImpl(boolean)>[67@L1254] %v42 = invokeinterface %v41.hasNext()
+if (%v42 == %ci0) goto 86
+<org.h2.engine.Database: void closeImpl(boolean)>[69@L1254] %v43 = invokeinterface %v41.next()
+schema = (org.h2.schema.Schema) %v43
+<org.h2.engine.Database: void closeImpl(boolean)>[71@L1255] %v45 = invokevirtual schema.getAllTablesAndViews($null)
+<org.h2.engine.Database: void closeImpl(boolean)>[72@L1255] %v46 = invokeinterface %v45.iterator()
+<org.h2.engine.Database: void closeImpl(boolean)>[73@L1255] %v47 = invokeinterface %v46.hasNext()
+if (%v47 == %ci0) goto 85
+<org.h2.engine.Database: void closeImpl(boolean)>[75@L1255] %v48 = invokeinterface %v46.next()
+table = (org.h2.table.Table) %v48
+<org.h2.engine.Database: void closeImpl(boolean)>[77@L1256] %v50 = invokevirtual table.isGlobalTemporary()
+if (%v50 == %ci0) goto 82
+%v51 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+<org.h2.engine.Database: void closeImpl(boolean)>[80@L1257] invokevirtual this.removeSchemaObject(%v51, table)
+goto 84
+%v52 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+<org.h2.engine.Database: void closeImpl(boolean)>[83@L1259] invokevirtual table.close(%v52)
+goto 73
+goto 67
+%v53 = this.<org.h2.engine.Database: java.util.concurrent.ConcurrentHashMap schemas>
+<org.h2.engine.Database: void closeImpl(boolean)>[87@L1263] %v54 = invokevirtual %v53.values()
+<org.h2.engine.Database: void closeImpl(boolean)>[88@L1263] %v55 = invokeinterface %v54.iterator()
+<org.h2.engine.Database: void closeImpl(boolean)>[89@L1263] %v56 = invokeinterface %v55.hasNext()
+if (%v56 == %ci0) goto 102
+<org.h2.engine.Database: void closeImpl(boolean)>[91@L1263] %v57 = invokeinterface %v55.next()
+schema#1 = (org.h2.schema.Schema) %v57
+<org.h2.engine.Database: void closeImpl(boolean)>[93@L1264] %v59 = invokevirtual schema#1.getAllSequences()
+<org.h2.engine.Database: void closeImpl(boolean)>[94@L1264] %v60 = invokeinterface %v59.iterator()
+<org.h2.engine.Database: void closeImpl(boolean)>[95@L1264] %v61 = invokeinterface %v60.hasNext()
+if (%v61 == %ci0) goto 101
+<org.h2.engine.Database: void closeImpl(boolean)>[97@L1264] %v62 = invokeinterface %v60.next()
+sequence = (org.h2.schema.Sequence) %v62
+<org.h2.engine.Database: void closeImpl(boolean)>[99@L1265] invokevirtual sequence.close()
+goto 95
+goto 89
+%v64 = this.<org.h2.engine.Database: java.util.concurrent.ConcurrentHashMap schemas>
+<org.h2.engine.Database: void closeImpl(boolean)>[103@L1269] %v65 = invokevirtual %v64.values()
+<org.h2.engine.Database: void closeImpl(boolean)>[104@L1269] %v66 = invokeinterface %v65.iterator()
+<org.h2.engine.Database: void closeImpl(boolean)>[105@L1269] %v67 = invokeinterface %v66.hasNext()
+if (%v67 == %ci0) goto 123
+<org.h2.engine.Database: void closeImpl(boolean)>[107@L1269] %v68 = invokeinterface %v66.next()
+schema#2 = (org.h2.schema.Schema) %v68
+<org.h2.engine.Database: void closeImpl(boolean)>[109@L1270] %v70 = invokevirtual schema#2.getAllTriggers()
+<org.h2.engine.Database: void closeImpl(boolean)>[110@L1270] %v71 = invokeinterface %v70.iterator()
+<org.h2.engine.Database: void closeImpl(boolean)>[111@L1270] %v72 = invokeinterface %v71.hasNext()
+if (%v72 == %ci0) goto 122
+<org.h2.engine.Database: void closeImpl(boolean)>[113@L1270] %v73 = invokeinterface %v71.next()
+trigger = (org.h2.schema.TriggerObject) %v73
+<org.h2.engine.Database: void closeImpl(boolean)>[115@L1272] invokevirtual trigger.close()
+goto 121
+catch e#1
+%v77 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c76 = "close"
+<org.h2.engine.Database: void closeImpl(boolean)>[120@L1274] invokevirtual %v77.error(e#1, %c76)
+goto 111
+goto 105
+%v78 = this.<org.h2.engine.Database: int powerOffCount>
+if (%v78 == %ci-1) goto 130
+%v79 = this.<org.h2.engine.Database: org.h2.table.Table meta>
+%v80 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+<org.h2.engine.Database: void closeImpl(boolean)>[127@L1279] invokevirtual %v79.close(%v80)
+%v81 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+<org.h2.engine.Database: void closeImpl(boolean)>[129@L1280] invokevirtual %v81.commit(%ci1)
+%v82 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal lobSession>
+if (%v82 == $null) goto 135
+%v83 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal lobSession>
+<org.h2.engine.Database: void closeImpl(boolean)>[133@L1283] invokevirtual %v83.close()
+this.<org.h2.engine.Database: org.h2.engine.SessionLocal lobSession> = $null
+%v84 = this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession>
+<org.h2.engine.Database: void closeImpl(boolean)>[136@L1286] invokevirtual %v84.close()
+this.<org.h2.engine.Database: org.h2.engine.SessionLocal systemSession> = $null
+%v85 = this.<org.h2.engine.Database: org.h2.util.TempFileDeleter tempFileDeleter>
+<org.h2.engine.Database: void closeImpl(boolean)>[139@L1289] invokevirtual %v85.deleteAll()
+<org.h2.engine.Database: void closeImpl(boolean)>[140@L1290] invokevirtual this.closeOpenFilesAndUnlock()
+goto 153
+catch e#2
+%v88 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c87 = "close"
+<org.h2.engine.Database: void closeImpl(boolean)>[145@L1292] invokevirtual %v88.error(e#2, %c87)
+%v90 = this.<org.h2.engine.Database: int compactMode>
+%c89 = 82
+if (%v90 == %c89) goto 152
+%v92 = this.<org.h2.engine.Database: int compactMode>
+%c91 = 84
+if (%v92 != %c91) goto 153
+<org.h2.engine.Database: void closeImpl(boolean)>[152@L1296] failure = invokestatic org.h2.message.DbException.convert(e#2)
+%v94 = this.<org.h2.engine.Database: org.h2.message.Trace trace>
+%c93 = "closed"
+<org.h2.engine.Database: void closeImpl(boolean)>[155@L1299] invokevirtual %v94.info(%c93)
+%v95 = this.<org.h2.engine.Database: org.h2.message.TraceSystem traceSystem>
+<org.h2.engine.Database: void closeImpl(boolean)>[157@L1300] invokevirtual %v95.close()
+<org.h2.engine.Database: void closeImpl(boolean)>[158@L1301] invokestatic org.h2.engine.OnExitDatabaseCloser.unregister(this)
+%v96 = this.<org.h2.engine.Database: boolean deleteFilesOnDisconnect>
+if (%v96 == %ci0) goto 171
+%v97 = this.<org.h2.engine.Database: boolean persistent>
+if (%v97 == %ci0) goto 171
+this.<org.h2.engine.Database: boolean deleteFilesOnDisconnect> = %ci0
+%v98 = this.<org.h2.engine.Database: java.lang.String databaseName>
+<org.h2.engine.Database: void closeImpl(boolean)>[165@L1305] directory = invokestatic org.h2.store.fs.FileUtils.getParent(%v98)
+%v100 = this.<org.h2.engine.Database: java.lang.String databaseName>
+<org.h2.engine.Database: void closeImpl(boolean)>[167@L1306] name = invokestatic org.h2.store.fs.FileUtils.getName(%v100)
+<org.h2.engine.Database: void closeImpl(boolean)>[168@L1307] invokestatic org.h2.tools.DeleteDbFiles.execute(directory, name, %ci1)
+goto 171
+catch %v102
+%v103 = this.<org.h2.engine.Database: java.lang.String databaseName>
+<org.h2.engine.Database: void closeImpl(boolean)>[172@L1313] invokestatic org.h2.engine.Engine.close(%v103)
+goto 178
+catch %v104
+%v105 = this.<org.h2.engine.Database: java.lang.String databaseName>
+<org.h2.engine.Database: void closeImpl(boolean)>[176@L1313] invokestatic org.h2.engine.Engine.close(%v105)
+throw %v104
+if (failure == $null) goto 180
+throw failure
+return

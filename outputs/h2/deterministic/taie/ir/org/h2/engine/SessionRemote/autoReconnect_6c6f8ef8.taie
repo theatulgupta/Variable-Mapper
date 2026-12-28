@@ -1,0 +1,48 @@
+%ci0 = 0
+%ci1 = 1
+%ci4 = 4
+<org.h2.engine.SessionRemote: boolean autoReconnect(int)>[3@L507] %v4 = invokevirtual this.isClosed()
+if (%v4 != %ci0) goto 6
+return %ci0
+%v6 = this.<org.h2.engine.SessionRemote: boolean autoReconnect>
+if (%v6 != %ci0) goto 9
+return %ci0
+%v7 = this.<org.h2.engine.SessionRemote: boolean cluster>
+if (%v7 != %ci0) goto 14
+%v8 = this.<org.h2.engine.SessionRemote: boolean autoCommit>
+if (%v8 != %ci0) goto 14
+return %ci0
+%v9 = <org.h2.engine.SysProperties: int MAX_RECONNECT>
+if (count <= %v9) goto 17
+return %ci0
+%v11 = this.<org.h2.engine.SessionRemote: int lastReconnect>
+%v12 = %v11 + %ci1
+this.<org.h2.engine.SessionRemote: int lastReconnect> = %v12
+<org.h2.engine.SessionRemote: boolean autoReconnect(int)>[20@L522] %v13 = invokevirtual this.connectEmbeddedOrServer(%ci0)
+this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded> = %v13
+goto 33
+catch e
+<org.h2.engine.SessionRemote: boolean autoReconnect(int)>[24@L525] %v25 = invokevirtual e.getErrorCode()
+%c24 = 90135
+if (%v25 == %c24) goto 28
+throw e
+%c26 = 500L
+<org.h2.engine.SessionRemote: boolean autoReconnect(int)>[29@L530] invokestatic java.lang.Thread.sleep(%c26)
+goto 32
+catch %v27
+goto 20
+%v14 = this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded>
+if (%v14 != this) goto 37
+this.<org.h2.engine.SessionRemote: org.h2.engine.Session embedded> = $null
+goto 38
+<org.h2.engine.SessionRemote: boolean autoReconnect(int)>[37@L543] invokevirtual this.connectEmbeddedOrServer(%ci1)
+<org.h2.engine.SessionRemote: boolean autoReconnect(int)>[38@L545] invokevirtual this.recreateSessionState()
+%v16 = this.<org.h2.engine.SessionRemote: org.h2.api.DatabaseEventListener eventListener>
+if (%v16 == $null) goto 47
+%v18 = this.<org.h2.engine.SessionRemote: org.h2.api.DatabaseEventListener eventListener>
+%v19 = this.<org.h2.engine.SessionRemote: java.lang.String databaseName>
+%v20 = (long) count
+%v21 = <org.h2.engine.SysProperties: int MAX_RECONNECT>
+%v22 = (long) %v21
+<org.h2.engine.SessionRemote: boolean autoReconnect(int)>[46@L547] invokeinterface %v18.setProgress(%ci4, %v19, %v20, %v22)
+return %ci1

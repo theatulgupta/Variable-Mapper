@@ -1,0 +1,127 @@
+    private java.util.Collection getTablesForPattern(org.h2.schema.Schema, java.lang.String)
+    {
+        java.util.ArrayList $stack24, $stack33;
+        org.h2.schema.Schema schema;
+        int $stack34, $stack35, $stack36;
+        org.h2.expression.condition.CompareLike $stack27;
+        java.lang.String tablePattern, $stack14, $stack19;
+        org.h2.table.Table t;
+        boolean $stack10, $stack12, $stack15, $stack20, $stack23, $stack31, $stack32, $stack11;
+        java.util.Iterator $stack29, l7;
+        java.util.Collection tables, synonyms;
+        java.util.Set $stack30;
+        org.h2.table.TableSynonym t#10;
+        org.h2.engine.SessionLocal $stack9;
+        org.h2.jdbc.meta.DatabaseMetaLocal this;
+        java.lang.Object $stack13, $stack18;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLocal;
+
+        schema := @parameter0: org.h2.schema.Schema;
+
+        tablePattern := @parameter1: java.lang.String;
+
+        $stack9 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        tables = virtualinvoke schema.<org.h2.schema.Schema: java.util.Collection getAllTablesAndViews(org.h2.engine.SessionLocal)>($stack9);
+
+        synonyms = virtualinvoke schema.<org.h2.schema.Schema: java.util.Collection getAllSynonyms()>();
+
+        if tablePattern != null goto label03;
+
+        $stack31 = interfaceinvoke tables.<java.util.Collection: boolean isEmpty()>();
+
+        if $stack31 == false goto label01;
+
+        return synonyms;
+
+     label01:
+        $stack32 = interfaceinvoke synonyms.<java.util.Collection: boolean isEmpty()>();
+
+        if $stack32 == false goto label02;
+
+        return tables;
+
+     label02:
+        $stack33 = new java.util.ArrayList;
+
+        $stack35 = interfaceinvoke tables.<java.util.Collection: int size()>();
+
+        $stack34 = interfaceinvoke synonyms.<java.util.Collection: int size()>();
+
+        $stack36 = $stack35 + $stack34;
+
+        specialinvoke $stack33.<java.util.ArrayList: void <init>(int)>($stack36);
+
+        virtualinvoke $stack33.<java.util.ArrayList: boolean addAll(java.util.Collection)>(tables);
+
+        virtualinvoke $stack33.<java.util.ArrayList: boolean addAll(java.util.Collection)>(synonyms);
+
+        return $stack33;
+
+     label03:
+        $stack10 = interfaceinvoke tables.<java.util.Collection: boolean isEmpty()>();
+
+        if $stack10 == false goto label04;
+
+        $stack23 = interfaceinvoke synonyms.<java.util.Collection: boolean isEmpty()>();
+
+        if $stack23 == false goto label04;
+
+        $stack30 = staticinvoke <java.util.Collections: java.util.Set emptySet()>();
+
+        return $stack30;
+
+     label04:
+        $stack24 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack27 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.expression.condition.CompareLike getLike(java.lang.String)>(tablePattern);
+
+        $stack29 = interfaceinvoke tables.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label05:
+        $stack11 = interfaceinvoke $stack29.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack11 == false goto label07;
+
+        $stack18 = interfaceinvoke $stack29.<java.util.Iterator: java.lang.Object next()>();
+
+        t = (org.h2.table.Table) $stack18;
+
+        $stack19 = virtualinvoke t.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack20 = virtualinvoke $stack27.<org.h2.expression.condition.CompareLike: boolean test(java.lang.String)>($stack19);
+
+        if $stack20 == false goto label06;
+
+        virtualinvoke $stack24.<java.util.ArrayList: boolean add(java.lang.Object)>(t);
+
+     label06:
+        goto label05;
+
+     label07:
+        l7 = interfaceinvoke synonyms.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label08:
+        $stack12 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label10;
+
+        $stack13 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        t#10 = (org.h2.table.TableSynonym) $stack13;
+
+        $stack14 = virtualinvoke t#10.<org.h2.table.TableSynonym: java.lang.String getName()>();
+
+        $stack15 = virtualinvoke $stack27.<org.h2.expression.condition.CompareLike: boolean test(java.lang.String)>($stack14);
+
+        if $stack15 == false goto label09;
+
+        virtualinvoke $stack24.<java.util.ArrayList: boolean add(java.lang.Object)>(t#10);
+
+     label09:
+        goto label08;
+
+     label10:
+        return $stack24;
+    }

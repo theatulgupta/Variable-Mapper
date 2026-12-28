@@ -1,0 +1,186 @@
+%ci0 = 0
+treeIndex = 1
+%ci2 = 2
+%ci3 = 3
+%v18 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+<org.h2.server.web.WebApp: java.lang.String tables()>[5@L780] contents = invokevirtual %v18.getContents()
+isH2 = %ci0
+%v21 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+<org.h2.server.web.WebApp: java.lang.String tables()>[8@L783] conn = invokevirtual %v21.getConnection()
+<org.h2.server.web.WebApp: java.lang.String tables()>[9@L784] %v23 = invokeinterface conn.getMetaData()
+<org.h2.server.web.WebApp: java.lang.String tables()>[10@L784] url = invokeinterface %v23.getURL()
+<org.h2.server.web.WebApp: java.lang.String tables()>[11@L785] invokevirtual contents.readContents(url, conn)
+%v25 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+<org.h2.server.web.WebApp: java.lang.String tables()>[13@L786] invokevirtual %v25.loadBnf()
+<org.h2.server.web.WebApp: java.lang.String tables()>[14@L787] isH2 = invokevirtual contents.isH2()
+%v26 = new java.lang.StringBuilder
+<org.h2.server.web.WebApp: java.lang.String tables()>[16@L789] invokespecial %v26.<init>()
+%c27 = "setNode(0, 0, 0, 'database', '"
+<org.h2.server.web.WebApp: java.lang.String tables()>[18@L791] %v28 = invokevirtual %v26.append(%c27)
+<org.h2.server.web.WebApp: java.lang.String tables()>[19@L791] %v29 = invokestatic org.h2.server.web.WebApp.escapeTreeText(url)
+<org.h2.server.web.WebApp: java.lang.String tables()>[20@L792] %v31 = invokevirtual %v28.append(%v29)
+%c30 = "', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[22@L792] buff = invokevirtual %v31.append(%c30)
+<org.h2.server.web.WebApp: java.lang.String tables()>[23@L795] defaultSchema = invokevirtual contents.getDefaultSchema()
+<org.h2.server.web.WebApp: java.lang.String tables()>[24@L796] treeIndex#1 = invokevirtual this.addTablesAndViews(defaultSchema, treeIndex, buff, treeIndex)
+<org.h2.server.web.WebApp: java.lang.String tables()>[25@L797] schemas = invokevirtual contents.getSchemas()
+%v36 = schemas.length
+$11 = %ci0
+if ($11 >= %v36) goto 47
+schema = schemas[$11]
+if (schema == defaultSchema) goto 45
+if (schema != $null) goto 33
+goto 45
+%c39 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[34@L802] %v40 = invokevirtual buff.append(%c39)
+<org.h2.server.web.WebApp: java.lang.String tables()>[35@L802] %v42 = invokevirtual %v40.append(treeIndex#1)
+%c41 = ", 0, 1, 'folder', '"
+<org.h2.server.web.WebApp: java.lang.String tables()>[37@L802] %v43 = invokevirtual %v42.append(%c41)
+%v44 = schema.<org.h2.bnf.context.DbSchema: java.lang.String name>
+<org.h2.server.web.WebApp: java.lang.String tables()>[39@L803] %v45 = invokestatic org.h2.server.web.WebApp.escapeTreeText(%v44)
+<org.h2.server.web.WebApp: java.lang.String tables()>[40@L804] %v47 = invokevirtual %v43.append(%v45)
+%c46 = "', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[42@L804] invokevirtual %v47.append(%c46)
+treeIndex#2 = treeIndex#1 + treeIndex
+<org.h2.server.web.WebApp: java.lang.String tables()>[44@L806] treeIndex#1 = invokevirtual this.addTablesAndViews(schema, %ci0, buff, treeIndex#2)
+$11 = $11 + treeIndex
+goto 28
+if (isH2 == %ci0) goto 154
+<org.h2.server.web.WebApp: java.lang.String tables()>[48@L809] stat = invokeinterface conn.createStatement()
+%c50 = "SELECT SEQUENCE_NAME, BASE_VALUE, INCREMENT FROM INFORMATION_SCHEMA.SEQUENCES ORDER BY SEQUENCE_NAME"
+<org.h2.server.web.WebApp: java.lang.String tables()>[50@L812] rs = invokeinterface stat.executeQuery(%c50)
+goto 55
+catch %v51
+%c52 = "SELECT SEQUENCE_NAME, CURRENT_VALUE, INCREMENT FROM INFORMATION_SCHEMA.SEQUENCES ORDER BY SEQUENCE_NAME"
+<org.h2.server.web.WebApp: java.lang.String tables()>[54@L815] rs = invokeinterface stat.executeQuery(%c52)
+i = %ci0
+<org.h2.server.web.WebApp: java.lang.String tables()>[56@L818] %v53 = invokeinterface rs.next()
+if (%v53 == %ci0) goto 103
+if (i != %ci0) goto 65
+%c54 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[60@L820] %v55 = invokevirtual buff.append(%c54)
+<org.h2.server.web.WebApp: java.lang.String tables()>[61@L821] %v57 = invokevirtual %v55.append(treeIndex#1)
+%c56 = ", 0, 1, 'sequences', '${text.tree.sequences}', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[63@L821] invokevirtual %v57.append(%c56)
+treeIndex#1 = treeIndex#1 + treeIndex
+<org.h2.server.web.WebApp: java.lang.String tables()>[65@L824] name = invokeinterface rs.getString(treeIndex)
+<org.h2.server.web.WebApp: java.lang.String tables()>[66@L825] currentBase = invokeinterface rs.getString(%ci2)
+<org.h2.server.web.WebApp: java.lang.String tables()>[67@L826] increment = invokeinterface rs.getString(%ci3)
+%c63 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[69@L827] %v64 = invokevirtual buff.append(%c63)
+<org.h2.server.web.WebApp: java.lang.String tables()>[70@L828] %v66 = invokevirtual %v64.append(treeIndex#1)
+%c65 = ", 1, 1, 'sequence', '"
+<org.h2.server.web.WebApp: java.lang.String tables()>[72@L829] %v67 = invokevirtual %v66.append(%c65)
+<org.h2.server.web.WebApp: java.lang.String tables()>[73@L829] %v68 = invokestatic org.h2.server.web.WebApp.escapeTreeText(name)
+<org.h2.server.web.WebApp: java.lang.String tables()>[74@L830] %v70 = invokevirtual %v67.append(%v68)
+%c69 = "', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[76@L830] invokevirtual %v70.append(%c69)
+treeIndex#3 = treeIndex#1 + treeIndex
+%c72 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[79@L832] %v73 = invokevirtual buff.append(%c72)
+<org.h2.server.web.WebApp: java.lang.String tables()>[80@L833] %v75 = invokevirtual %v73.append(treeIndex#3)
+%c74 = ", 2, 2, 'type', '${text.tree.current}: "
+<org.h2.server.web.WebApp: java.lang.String tables()>[82@L834] %v76 = invokevirtual %v75.append(%c74)
+<org.h2.server.web.WebApp: java.lang.String tables()>[83@L834] %v77 = invokestatic org.h2.server.web.WebApp.escapeTreeText(currentBase)
+<org.h2.server.web.WebApp: java.lang.String tables()>[84@L835] %v79 = invokevirtual %v76.append(%v77)
+%c78 = "', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[86@L835] invokevirtual %v79.append(%c78)
+treeIndex#1 = treeIndex#3 + treeIndex
+%c80 = "1"
+<org.h2.server.web.WebApp: java.lang.String tables()>[89@L837] %v81 = invokevirtual %c80.equals(increment)
+if (%v81 != %ci0) goto 101
+%c82 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[92@L838] %v83 = invokevirtual buff.append(%c82)
+<org.h2.server.web.WebApp: java.lang.String tables()>[93@L839] %v85 = invokevirtual %v83.append(treeIndex#1)
+%c84 = ", 2, 2, 'type', '${text.tree.increment}: "
+<org.h2.server.web.WebApp: java.lang.String tables()>[95@L840] %v86 = invokevirtual %v85.append(%c84)
+<org.h2.server.web.WebApp: java.lang.String tables()>[96@L840] %v87 = invokestatic org.h2.server.web.WebApp.escapeTreeText(increment)
+<org.h2.server.web.WebApp: java.lang.String tables()>[97@L841] %v89 = invokevirtual %v86.append(%v87)
+%c88 = "', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[99@L841] invokevirtual %v89.append(%c88)
+treeIndex#1 = treeIndex#1 + treeIndex
+i = i + treeIndex
+goto 56
+<org.h2.server.web.WebApp: java.lang.String tables()>[103@L845] invokeinterface rs.close()
+%c90 = "SELECT USER_NAME, IS_ADMIN FROM INFORMATION_SCHEMA.USERS ORDER BY USER_NAME"
+<org.h2.server.web.WebApp: java.lang.String tables()>[105@L847] rs#1 = invokeinterface stat.executeQuery(%c90)
+goto 110
+catch %v91
+%c92 = "SELECT NAME, ADMIN FROM INFORMATION_SCHEMA.USERS ORDER BY NAME"
+<org.h2.server.web.WebApp: java.lang.String tables()>[109@L850] rs#1 = invokeinterface stat.executeQuery(%c92)
+i#1 = %ci0
+<org.h2.server.web.WebApp: java.lang.String tables()>[111@L852] %v93 = invokeinterface rs#1.next()
+if (%v93 == %ci0) goto 143
+if (i#1 != %ci0) goto 120
+%c94 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[115@L854] %v95 = invokevirtual buff.append(%c94)
+<org.h2.server.web.WebApp: java.lang.String tables()>[116@L855] %v97 = invokevirtual %v95.append(treeIndex#1)
+%c96 = ", 0, 1, 'users', '${text.tree.users}', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[118@L855] invokevirtual %v97.append(%c96)
+treeIndex#1 = treeIndex#1 + treeIndex
+<org.h2.server.web.WebApp: java.lang.String tables()>[120@L858] name#1 = invokeinterface rs#1.getString(treeIndex)
+<org.h2.server.web.WebApp: java.lang.String tables()>[121@L859] admin = invokeinterface rs#1.getString(%ci2)
+%c100 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[123@L860] %v101 = invokevirtual buff.append(%c100)
+<org.h2.server.web.WebApp: java.lang.String tables()>[124@L861] %v103 = invokevirtual %v101.append(treeIndex#1)
+%c102 = ", 1, 1, 'user', '"
+<org.h2.server.web.WebApp: java.lang.String tables()>[126@L862] %v104 = invokevirtual %v103.append(%c102)
+<org.h2.server.web.WebApp: java.lang.String tables()>[127@L862] %v105 = invokestatic org.h2.server.web.WebApp.escapeTreeText(name#1)
+<org.h2.server.web.WebApp: java.lang.String tables()>[128@L863] %v107 = invokevirtual %v104.append(%v105)
+%c106 = "', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[130@L863] invokevirtual %v107.append(%c106)
+treeIndex#1 = treeIndex#1 + treeIndex
+%c108 = "TRUE"
+<org.h2.server.web.WebApp: java.lang.String tables()>[133@L865] %v109 = invokevirtual admin.equalsIgnoreCase(%c108)
+if (%v109 == %ci0) goto 141
+%c110 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[136@L866] %v111 = invokevirtual buff.append(%c110)
+<org.h2.server.web.WebApp: java.lang.String tables()>[137@L867] %v113 = invokevirtual %v111.append(treeIndex#1)
+%c112 = ", 2, 2, 'type', '${text.tree.admin}', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[139@L867] invokevirtual %v113.append(%c112)
+treeIndex#1 = treeIndex#1 + treeIndex
+i#1 = i#1 + treeIndex
+goto 111
+<org.h2.server.web.WebApp: java.lang.String tables()>[143@L871] invokeinterface rs#1.close()
+if (stat == $null) goto 154
+<org.h2.server.web.WebApp: java.lang.String tables()>[145@L872] invokeinterface stat.close()
+goto 154
+catch %v114
+if (stat == $null) goto 153
+<org.h2.server.web.WebApp: java.lang.String tables()>[149@L809] invokeinterface stat.close()
+goto 153
+catch %v115
+<org.h2.server.web.WebApp: java.lang.String tables()>[152@L809] invokevirtual %v114.addSuppressed(%v115)
+throw %v114
+%v116 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+<org.h2.server.web.WebApp: java.lang.String tables()>[155@L874] meta = invokevirtual %v116.getMetaData()
+<org.h2.server.web.WebApp: java.lang.String tables()>[156@L876] %v118 = invokeinterface meta.getDatabaseProductName()
+<org.h2.server.web.WebApp: java.lang.String tables()>[157@L876] %v119 = invokeinterface meta.getDatabaseProductVersion()
+<org.h2.server.web.WebApp: java.lang.String tables()>[158@L876] version = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>[" "](%v118, %v119)
+%c121 = "setNode("
+<org.h2.server.web.WebApp: java.lang.String tables()>[160@L877] %v122 = invokevirtual buff.append(%c121)
+<org.h2.server.web.WebApp: java.lang.String tables()>[161@L878] %v124 = invokevirtual %v122.append(treeIndex#1)
+%c123 = ", 0, 0, 'info', '"
+<org.h2.server.web.WebApp: java.lang.String tables()>[163@L879] %v125 = invokevirtual %v124.append(%c123)
+<org.h2.server.web.WebApp: java.lang.String tables()>[164@L879] %v126 = invokestatic org.h2.server.web.WebApp.escapeTreeText(version)
+<org.h2.server.web.WebApp: java.lang.String tables()>[165@L880] %v128 = invokevirtual %v125.append(%v126)
+%c127 = "', null);\n"
+<org.h2.server.web.WebApp: java.lang.String tables()>[167@L881] %v130 = invokevirtual %v128.append(%c127)
+%c129 = "refreshQueryTables();"
+<org.h2.server.web.WebApp: java.lang.String tables()>[169@L881] invokevirtual %v130.append(%c129)
+%v131 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+%c133 = "tree"
+<org.h2.server.web.WebApp: java.lang.String tables()>[172@L882] %v132 = invokevirtual buff.toString()
+<org.h2.server.web.WebApp: java.lang.String tables()>[173@L882] invokevirtual %v131.put(%c133, %v132)
+goto 184
+catch e
+%v137 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+%c136 = "tree"
+%c135 = ""
+<org.h2.server.web.WebApp: java.lang.String tables()>[179@L884] invokevirtual %v137.put(%c136, %c135)
+%v138 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>
+%c140 = "error"
+<org.h2.server.web.WebApp: java.lang.String tables()>[182@L885] %v139 = invokevirtual this.getStackTrace(%ci0, e, isH2)
+<org.h2.server.web.WebApp: java.lang.String tables()>[183@L885] invokevirtual %v138.put(%c140, %v139)
+%c141 = "tables.jsp"
+return %c141

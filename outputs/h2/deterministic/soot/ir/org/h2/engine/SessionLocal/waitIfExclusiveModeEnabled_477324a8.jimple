@@ -1,0 +1,61 @@
+    public void waitIfExclusiveModeEnabled()
+    {
+        org.h2.engine.SessionLocal$State $stack3;
+        org.h2.engine.SessionLocal this, $stack6, exclusive;
+        java.lang.InterruptedException $stack11;
+        org.h2.engine.Database $stack5, $stack8;
+        boolean $stack7, $stack9;
+
+        this := @this: org.h2.engine.SessionLocal;
+
+        $stack3 = <org.h2.engine.SessionLocal$State: org.h2.engine.SessionLocal$State RUNNING>;
+
+        virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$State transitionToState(org.h2.engine.SessionLocal$State,boolean)>($stack3, 1);
+
+        $stack5 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack6 = virtualinvoke $stack5.<org.h2.engine.Database: org.h2.engine.SessionLocal getLobSession()>();
+
+        if $stack6 != this goto label1;
+
+        return;
+
+     label1:
+        $stack7 = virtualinvoke this.<org.h2.engine.SessionLocal: boolean isOpen()>();
+
+        if $stack7 == false goto label7;
+
+        $stack8 = virtualinvoke this.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        exclusive = virtualinvoke $stack8.<org.h2.engine.Database: org.h2.engine.SessionLocal getExclusiveSession()>();
+
+        if exclusive == null goto label7;
+
+        if exclusive != this goto label2;
+
+        goto label7;
+
+     label2:
+        $stack9 = virtualinvoke exclusive.<org.h2.engine.SessionLocal: boolean isLockedByCurrentThread()>();
+
+        if $stack9 == false goto label3;
+
+        goto label7;
+
+     label3:
+        staticinvoke <java.lang.Thread: void sleep(long)>(100L);
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack11 := @caughtexception;
+
+     label6:
+        goto label1;
+
+     label7:
+        return;
+
+        catch java.lang.InterruptedException from label3 to label4 with label5;
+    }

@@ -1,0 +1,34 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci6 = 6
+%c8 = 4096L
+p = block * %c8
+%v12 = (org.h2.mvstore.Chunk) $null
+%c11 = 1024
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeader(long)>[8@L1143] buff = invokevirtual this.readFully(%v12, p, %c11)
+exception = null
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeader(long)>[10@L1146] %v14 = invokestatic org.h2.mvstore.Chunk.readChunkHeader(buff)
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeader(long)>[11@L1146] chunk = invokevirtual this.createChunk(%v14)
+%v17 = chunk.<org.h2.mvstore.Chunk: long block>
+%c16 = 0L
+%v18 = %v17 cmp %c16
+if (%v18 != %ci0) goto 17
+chunk.<org.h2.mvstore.Chunk: long block> = block
+%v20 = chunk.<org.h2.mvstore.Chunk: long block>
+%v21 = %v20 cmp block
+if (%v21 != %ci0) goto 21
+return chunk
+goto 27
+catch e
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeader(long)>[23@L1154] exception = invokevirtual e.getCause()
+goto 27
+catch e#1
+exception = e#1
+%c29 = "File corrupt reading chunk at position {0}"
+%v26 = newarray java.lang.Object[%ci2]
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeader(long)>[29@L1161] %v27 = invokestatic java.lang.Long.valueOf(p)
+%v26[%ci0] = %v27
+%v26[%ci1] = exception
+<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeader(long)>[32@L1159] %v30 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c29, %v26)
+throw %v30

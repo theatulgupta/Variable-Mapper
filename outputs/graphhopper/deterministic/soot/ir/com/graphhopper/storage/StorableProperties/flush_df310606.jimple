@@ -1,0 +1,114 @@
+    public synchronized void flush()
+    {
+        java.lang.Throwable $stack24, $stack25;
+        byte[] bytes;
+        com.graphhopper.storage.Directory $stack13, $stack18;
+        java.nio.charset.Charset $stack8;
+        java.util.Map $stack7;
+        int $stack10;
+        java.lang.String $stack9, $stack19, $stack20, $stack21;
+        boolean $stack15;
+        java.io.BufferedWriter $stack16;
+        java.io.StringWriter $stack6;
+        java.io.FileWriter $stack17;
+        com.graphhopper.storage.StorableProperties this;
+        java.io.IOException $stack22;
+        java.lang.RuntimeException $stack23;
+        com.graphhopper.storage.DAType $stack14;
+        com.graphhopper.storage.DataAccess $stack11, $stack12;
+
+        this := @this: com.graphhopper.storage.StorableProperties;
+
+     label01:
+        $stack6 = new java.io.StringWriter;
+
+        specialinvoke $stack6.<java.io.StringWriter: void <init>()>();
+
+        $stack7 = this.<com.graphhopper.storage.StorableProperties: java.util.Map map>;
+
+        staticinvoke <com.graphhopper.util.Helper: void saveProperties(java.util.Map,java.io.Writer)>($stack7, $stack6);
+
+        $stack9 = virtualinvoke $stack6.<java.io.StringWriter: java.lang.String toString()>();
+
+        $stack8 = <com.graphhopper.util.Helper: java.nio.charset.Charset UTF_CS>;
+
+        bytes = virtualinvoke $stack9.<java.lang.String: byte[] getBytes(java.nio.charset.Charset)>($stack8);
+
+        $stack11 = this.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.DataAccess da>;
+
+        $stack10 = lengthof bytes;
+
+        interfaceinvoke $stack11.<com.graphhopper.storage.DataAccess: void setBytes(long,byte[],int)>(0L, bytes, $stack10);
+
+        $stack12 = this.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.DataAccess da>;
+
+        interfaceinvoke $stack12.<com.graphhopper.storage.DataAccess: void flush()>();
+
+        $stack13 = this.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.Directory dir>;
+
+        $stack14 = interfaceinvoke $stack13.<com.graphhopper.storage.Directory: com.graphhopper.storage.DAType getDefaultType()>();
+
+        $stack15 = virtualinvoke $stack14.<com.graphhopper.storage.DAType: boolean isStoring()>();
+
+        if $stack15 == false goto label09;
+
+        $stack16 = new java.io.BufferedWriter;
+
+        $stack17 = new java.io.FileWriter;
+
+        $stack18 = this.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.Directory dir>;
+
+        $stack19 = interfaceinvoke $stack18.<com.graphhopper.storage.Directory: java.lang.String getLocation()>();
+
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack19) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001/properties.txt");
+
+        specialinvoke $stack17.<java.io.FileWriter: void <init>(java.lang.String)>($stack20);
+
+        specialinvoke $stack16.<java.io.BufferedWriter: void <init>(java.io.Writer)>($stack17);
+
+     label02:
+        $stack21 = virtualinvoke $stack6.<java.io.StringWriter: java.lang.String toString()>();
+
+        virtualinvoke $stack16.<java.io.BufferedWriter: void write(java.lang.String)>($stack21);
+
+     label03:
+        virtualinvoke $stack16.<java.io.BufferedWriter: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack25 := @caughtexception;
+
+     label05:
+        virtualinvoke $stack16.<java.io.BufferedWriter: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack24 := @caughtexception;
+
+        virtualinvoke $stack25.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack24);
+
+     label08:
+        throw $stack25;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack22 := @caughtexception;
+
+        $stack23 = new java.lang.RuntimeException;
+
+        specialinvoke $stack23.<java.lang.RuntimeException: void <init>(java.lang.Throwable)>($stack22);
+
+        throw $stack23;
+
+     label11:
+        return;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.io.IOException from label01 to label09 with label10;
+    }

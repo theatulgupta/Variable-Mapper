@@ -1,0 +1,133 @@
+    public synchronized int write(java.nio.ByteBuffer, long) throws java.io.IOException
+    {
+        byte[] $stack60;
+        java.nio.ByteBuffer src, $stack61;
+        byte $stack11, $stack31, $stack52, $stack54;
+        long $stack10, $stack21, $stack22, $stack23, $stack24, $stack30, $stack46, $stack47, $stack48, $stack49, $stack50, $stack51, $stack53, $stack55, $stack58, position, oldFilePointer, x, $stack12, $stack34, $stack15, $stack13, $stack14, $stack16;
+        int oldLimit, $stack17, $stack18, $stack36, $stack43, l, $i0, $i1, $i2, $i3;
+        org.h2.store.fs.split.FileSplit this;
+        java.nio.channels.FileChannel $stack39;
+
+        this := @this: org.h2.store.fs.split.FileSplit;
+
+        src := @parameter0: java.nio.ByteBuffer;
+
+        position := @parameter1: long;
+
+        $stack10 = this.<org.h2.store.fs.split.FileSplit: long length>;
+
+        $stack11 = position cmp $stack10;
+
+        $i0 = (int) $stack11;
+
+        if $i0 < 0 goto label3;
+
+        $stack30 = this.<org.h2.store.fs.split.FileSplit: long maxLength>;
+
+        $stack31 = position cmp $stack30;
+
+        $i1 = (int) $stack31;
+
+        if $i1 <= 0 goto label3;
+
+        oldFilePointer = position;
+
+        $stack49 = this.<org.h2.store.fs.split.FileSplit: long length>;
+
+        $stack47 = this.<org.h2.store.fs.split.FileSplit: long length>;
+
+        $stack46 = this.<org.h2.store.fs.split.FileSplit: long maxLength>;
+
+        $stack48 = $stack47 % $stack46;
+
+        $stack51 = $stack49 - $stack48;
+
+        $stack50 = this.<org.h2.store.fs.split.FileSplit: long maxLength>;
+
+        x = $stack51 + $stack50;
+
+     label1:
+        $stack52 = x cmp position;
+
+        $i2 = (int) $stack52;
+
+        if $i2 >= 0 goto label3;
+
+        $stack53 = this.<org.h2.store.fs.split.FileSplit: long length>;
+
+        $stack54 = x cmp $stack53;
+
+        $i3 = (int) $stack54;
+
+        if $i3 <= 0 goto label2;
+
+        $stack58 = x - 1L;
+
+        virtualinvoke this.<org.h2.store.fs.split.FileSplit: java.nio.channels.FileChannel position(long)>($stack58);
+
+        $stack60 = newarray (byte)[1];
+
+        $stack61 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[])>($stack60);
+
+        virtualinvoke this.<org.h2.store.fs.split.FileSplit: int write(java.nio.ByteBuffer)>($stack61);
+
+     label2:
+        position = oldFilePointer;
+
+        $stack55 = this.<org.h2.store.fs.split.FileSplit: long maxLength>;
+
+        x = x + $stack55;
+
+        goto label1;
+
+     label3:
+        $stack12 = this.<org.h2.store.fs.split.FileSplit: long maxLength>;
+
+        $stack34 = position % $stack12;
+
+        $stack36 = virtualinvoke src.<java.nio.ByteBuffer: int remaining()>();
+
+        $stack39 = virtualinvoke this.<org.h2.store.fs.split.FileSplit: java.nio.channels.FileChannel getFileChannel(long)>(position);
+
+        $stack15 = (long) $stack36;
+
+        $stack13 = this.<org.h2.store.fs.split.FileSplit: long maxLength>;
+
+        $stack14 = $stack13 - $stack34;
+
+        $stack16 = staticinvoke <java.lang.Math: long min(long,long)>($stack15, $stack14);
+
+        $stack43 = (int) $stack16;
+
+        if $stack43 != $stack36 goto label4;
+
+        l = virtualinvoke $stack39.<java.nio.channels.FileChannel: int write(java.nio.ByteBuffer,long)>(src, $stack34);
+
+        goto label5;
+
+     label4:
+        oldLimit = virtualinvoke src.<java.nio.ByteBuffer: int limit()>();
+
+        $stack17 = virtualinvoke src.<java.nio.ByteBuffer: int position()>();
+
+        $stack18 = $stack17 + $stack43;
+
+        virtualinvoke src.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack18);
+
+        l = virtualinvoke $stack39.<java.nio.channels.FileChannel: int write(java.nio.ByteBuffer,long)>(src, $stack34);
+
+        virtualinvoke src.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>(oldLimit);
+
+     label5:
+        $stack23 = this.<org.h2.store.fs.split.FileSplit: long length>;
+
+        $stack21 = (long) l;
+
+        $stack22 = position + $stack21;
+
+        $stack24 = staticinvoke <java.lang.Math: long max(long,long)>($stack23, $stack22);
+
+        this.<org.h2.store.fs.split.FileSplit: long length> = $stack24;
+
+        return l;
+    }

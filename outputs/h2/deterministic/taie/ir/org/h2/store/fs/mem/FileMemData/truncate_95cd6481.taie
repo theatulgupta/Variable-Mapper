@@ -1,0 +1,26 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.store.fs.mem.FileMemData: void truncate(long)>[2@L269] invokevirtual this.changeLength(newLength)
+%c9 = 1024L
+<org.h2.store.fs.mem.FileMemData: void truncate(long)>[4@L270] end = invokestatic org.h2.util.MathUtils.roundUpLong(newLength, %c9)
+%v11 = end cmp newLength
+if (%v11 == %ci0) goto 25
+%c13 = 10
+%v14 = newLength >>> %c13
+lastPage = (int) %v14
+<org.h2.store.fs.mem.FileMemData: void truncate(long)>[10@L273] d = invokevirtual this.expand(lastPage)
+%v17 = d.length
+<org.h2.store.fs.mem.FileMemData: void truncate(long)>[12@L274] d2 = invokestatic java.util.Arrays.copyOf(d, %v17)
+%c19 = 1023L
+%v20 = newLength & %c19
+i = (int) %v20
+%c21 = 1024
+if (i >= %c21) goto 21
+d2[i] = %ci0
+i = i + %ci1
+goto 16
+<org.h2.store.fs.mem.FileMemData: void truncate(long)>[21@L278] invokevirtual this.setPage(lastPage, d, d2, %ci1)
+%v23 = this.<org.h2.store.fs.mem.FileMemData: boolean compress>
+if (%v23 == %ci0) goto 25
+<org.h2.store.fs.mem.FileMemData: void truncate(long)>[24@L280] invokevirtual this.compressLater(lastPage)
+return

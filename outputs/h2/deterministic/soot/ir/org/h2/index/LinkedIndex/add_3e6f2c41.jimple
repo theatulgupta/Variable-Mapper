@@ -1,0 +1,104 @@
+    public void add(org.h2.engine.SessionLocal, org.h2.result.Row)
+    {
+        long $stack15, $stack16;
+        org.h2.message.DbException $stack27;
+        java.util.ArrayList params;
+        org.h2.index.LinkedIndex this;
+        org.h2.table.TableLink $stack13;
+        org.h2.result.Row row;
+        int $stack11, i;
+        java.lang.String $stack8, i#3;
+        org.h2.value.Value v;
+        boolean $stack17;
+        org.h2.engine.SessionLocal session;
+        java.lang.Exception $stack26;
+        java.lang.StringBuilder $stack7, $stack9;
+
+        this := @this: org.h2.index.LinkedIndex;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        row := @parameter1: org.h2.result.Row;
+
+        params = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack7 = new java.lang.StringBuilder;
+
+        specialinvoke $stack7.<java.lang.StringBuilder: void <init>(java.lang.String)>("INSERT INTO ");
+
+        $stack8 = this.<org.h2.index.LinkedIndex: java.lang.String targetTableName>;
+
+        $stack9 = virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack8);
+
+        virtualinvoke $stack9.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" VALUES(");
+
+        i = 0;
+
+     label01:
+        $stack11 = virtualinvoke row.<org.h2.result.Row: int getColumnCount()>();
+
+        if i >= $stack11 goto label06;
+
+        v = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value getValue(int)>(i);
+
+        if i <= 0 goto label02;
+
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label02:
+        if v != null goto label03;
+
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("DEFAULT");
+
+        goto label05;
+
+     label03:
+        $stack17 = staticinvoke <org.h2.index.LinkedIndex: boolean isNull(org.h2.value.Value)>(v);
+
+        if $stack17 == false goto label04;
+
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("NULL");
+
+        goto label05;
+
+     label04:
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(63);
+
+        virtualinvoke params.<java.util.ArrayList: boolean add(java.lang.Object)>(v);
+
+     label05:
+        i = i + 1;
+
+        goto label01;
+
+     label06:
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(41);
+
+        i#3 = virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label07:
+        $stack13 = this.<org.h2.index.LinkedIndex: org.h2.table.TableLink link>;
+
+        virtualinvoke $stack13.<org.h2.table.TableLink: java.sql.PreparedStatement execute(java.lang.String,java.util.ArrayList,boolean,org.h2.engine.SessionLocal)>(i#3, params, 1, session);
+
+        $stack15 = this.<org.h2.index.LinkedIndex: long rowCount>;
+
+        $stack16 = $stack15 + 1L;
+
+        this.<org.h2.index.LinkedIndex: long rowCount> = $stack16;
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack26 := @caughtexception;
+
+        $stack27 = staticinvoke <org.h2.table.TableLink: org.h2.message.DbException wrapException(java.lang.String,java.lang.Exception)>(i#3, $stack26);
+
+        throw $stack27;
+
+     label10:
+        return;
+
+        catch java.lang.Exception from label07 to label08 with label09;
+    }

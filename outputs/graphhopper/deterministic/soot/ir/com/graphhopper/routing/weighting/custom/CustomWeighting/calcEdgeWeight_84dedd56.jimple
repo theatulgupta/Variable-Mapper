@@ -1,0 +1,66 @@
+    public double calcEdgeWeight(com.graphhopper.util.EdgeIteratorState, boolean)
+    {
+        byte $stack12;
+        boolean reverse, $stack13, $stack15, $stack17;
+        double priority, distance, $stack16, $stack18, $stack19, $stack20, $stack23, seconds;
+        com.graphhopper.util.EdgeIteratorState edgeState;
+        com.graphhopper.routing.ev.BooleanEncodedValue $stack14;
+        com.graphhopper.routing.weighting.custom.CustomWeighting this;
+        com.graphhopper.routing.weighting.custom.CustomWeighting$EdgeToDoubleMapping $stack11;
+
+        this := @this: com.graphhopper.routing.weighting.custom.CustomWeighting;
+
+        edgeState := @parameter0: com.graphhopper.util.EdgeIteratorState;
+
+        reverse := @parameter1: boolean;
+
+        $stack11 = this.<com.graphhopper.routing.weighting.custom.CustomWeighting: com.graphhopper.routing.weighting.custom.CustomWeighting$EdgeToDoubleMapping edgeToPriorityMapping>;
+
+        priority = interfaceinvoke $stack11.<com.graphhopper.routing.weighting.custom.CustomWeighting$EdgeToDoubleMapping: double get(com.graphhopper.util.EdgeIteratorState,boolean)>(edgeState, reverse);
+
+        $stack12 = priority cmpl 0.0;
+
+        if $stack12 != 0 goto label1;
+
+        return #Infinity;
+
+     label1:
+        distance = interfaceinvoke edgeState.<com.graphhopper.util.EdgeIteratorState: double getDistance()>();
+
+        seconds = virtualinvoke this.<com.graphhopper.routing.weighting.custom.CustomWeighting: double calcSeconds(double,com.graphhopper.util.EdgeIteratorState,boolean)>(distance, edgeState, reverse);
+
+        $stack13 = staticinvoke <java.lang.Double: boolean isInfinite(double)>(seconds);
+
+        if $stack13 == false goto label2;
+
+        return #Infinity;
+
+     label2:
+        $stack14 = <com.graphhopper.util.EdgeIteratorState: com.graphhopper.routing.ev.BooleanEncodedValue UNFAVORED_EDGE>;
+
+        $stack15 = interfaceinvoke edgeState.<com.graphhopper.util.EdgeIteratorState: boolean get(com.graphhopper.routing.ev.BooleanEncodedValue)>($stack14);
+
+        if $stack15 == false goto label3;
+
+        $stack20 = this.<com.graphhopper.routing.weighting.custom.CustomWeighting: double headingPenaltySeconds>;
+
+        seconds = seconds + $stack20;
+
+     label3:
+        $stack16 = this.<com.graphhopper.routing.weighting.custom.CustomWeighting: double distanceInfluence>;
+
+        $stack23 = distance * $stack16;
+
+        $stack17 = staticinvoke <java.lang.Double: boolean isInfinite(double)>($stack23);
+
+        if $stack17 == false goto label4;
+
+        return #Infinity;
+
+     label4:
+        $stack18 = seconds / priority;
+
+        $stack19 = $stack18 + $stack23;
+
+        return $stack19;
+    }

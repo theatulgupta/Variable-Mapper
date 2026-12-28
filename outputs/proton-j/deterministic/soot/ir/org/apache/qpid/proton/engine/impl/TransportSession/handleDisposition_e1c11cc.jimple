@@ -1,0 +1,118 @@
+    void handleDisposition(org.apache.qpid.proton.amqp.transport.Disposition)
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl $stack20;
+        long range, count, $stack16, $stack21, $stack24;
+        org.apache.qpid.proton.amqp.UnsignedInteger first, $stack11, $stack12, last;
+        org.apache.qpid.proton.amqp.transport.Role $stack9, $stack10;
+        byte $stack14, $stack17;
+        org.apache.qpid.proton.amqp.Symbol $stack27;
+        java.util.Map unsettledDeliveries, $stack33;
+        org.apache.qpid.proton.engine.impl.TransportSession this;
+        int $stack15, $i0, $i1;
+        java.lang.String $stack28;
+        boolean $stack13;
+        org.apache.qpid.proton.amqp.transport.Disposition disposition;
+        org.apache.qpid.proton.engine.TransportConditionException $u1;
+        java.lang.StringBuilder $stack22, $stack23, $stack25, $stack26, $u0;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportSession;
+
+        disposition := @parameter0: org.apache.qpid.proton.amqp.transport.Disposition;
+
+        first = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.UnsignedInteger getFirst()>();
+
+        $stack10 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.transport.Role getRole()>();
+
+        $stack9 = <org.apache.qpid.proton.amqp.transport.Role: org.apache.qpid.proton.amqp.transport.Role RECEIVER>;
+
+        if $stack10 != $stack9 goto label1;
+
+        $stack33 = this.<org.apache.qpid.proton.engine.impl.TransportSession: java.util.Map _unsettledOutgoingDeliveriesById>;
+
+        goto label2;
+
+     label1:
+        $stack33 = this.<org.apache.qpid.proton.engine.impl.TransportSession: java.util.Map _unsettledIncomingDeliveriesById>;
+
+     label2:
+        unsettledDeliveries = $stack33;
+
+        $stack11 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.UnsignedInteger getLast()>();
+
+        if $stack11 == null goto label3;
+
+        $stack12 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.UnsignedInteger getLast()>();
+
+        $stack13 = virtualinvoke first.<org.apache.qpid.proton.amqp.UnsignedInteger: boolean equals(java.lang.Object)>($stack12);
+
+        if $stack13 == false goto label4;
+
+     label3:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: void applyDispositionSingle(org.apache.qpid.proton.amqp.UnsignedInteger,org.apache.qpid.proton.amqp.transport.Disposition,java.util.Map)>(first, disposition, unsettledDeliveries);
+
+        return;
+
+     label4:
+        last = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.UnsignedInteger getLast()>();
+
+        range = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: long getSequenceRange(org.apache.qpid.proton.amqp.UnsignedInteger,org.apache.qpid.proton.amqp.UnsignedInteger)>(first, last);
+
+        $stack14 = range cmp 2147483647L;
+
+        $i0 = (int) $stack14;
+
+        if $i0 <= 0 goto label5;
+
+        $stack20 = this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.TransportImpl _transport>;
+
+        $u1 = new org.apache.qpid.proton.engine.TransportConditionException;
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        $stack22 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Invalid disposition sequence range: ");
+
+        $stack21 = virtualinvoke first.<org.apache.qpid.proton.amqp.UnsignedInteger: long longValue()>();
+
+        $stack23 = virtualinvoke $stack22.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack21);
+
+        $stack25 = virtualinvoke $stack23.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" to ");
+
+        $stack24 = virtualinvoke last.<org.apache.qpid.proton.amqp.UnsignedInteger: long longValue()>();
+
+        $stack26 = virtualinvoke $stack25.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack24);
+
+        $stack28 = virtualinvoke $stack26.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack27 = <org.apache.qpid.proton.amqp.transport.AmqpError: org.apache.qpid.proton.amqp.Symbol NOT_ALLOWED>;
+
+        specialinvoke $u1.<org.apache.qpid.proton.engine.TransportConditionException: void <init>(java.lang.String,org.apache.qpid.proton.amqp.Symbol)>($stack28, $stack27);
+
+        virtualinvoke $stack20.<org.apache.qpid.proton.engine.impl.TransportImpl: void closed(org.apache.qpid.proton.engine.TransportException)>($u1);
+
+        return;
+
+     label5:
+        count = range + 1L;
+
+        $stack15 = interfaceinvoke $stack33.<java.util.Map: int size()>();
+
+        $stack16 = (long) $stack15;
+
+        $stack17 = count cmp $stack16;
+
+        $i1 = (int) $stack17;
+
+        if $i1 <= 0 goto label6;
+
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: void applyDispositionByEntries(org.apache.qpid.proton.amqp.UnsignedInteger,long,org.apache.qpid.proton.amqp.transport.Disposition,java.util.Map)>(first, range, disposition, $stack33);
+
+        goto label7;
+
+     label6:
+        specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: void applyDispositionByRange(org.apache.qpid.proton.amqp.UnsignedInteger,long,org.apache.qpid.proton.amqp.transport.Disposition,java.util.Map)>(first, range, disposition, $stack33);
+
+     label7:
+        return;
+    }

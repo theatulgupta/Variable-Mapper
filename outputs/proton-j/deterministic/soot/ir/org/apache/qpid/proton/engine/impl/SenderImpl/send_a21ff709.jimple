@@ -1,0 +1,60 @@
+    public int send(byte[], int, int)
+    {
+        byte[] bytes;
+        java.lang.IllegalStateException $stack12;
+        java.lang.IllegalArgumentException $stack8;
+        org.apache.qpid.proton.engine.impl.SenderImpl this;
+        org.apache.qpid.proton.engine.EndpointState $stack6, $stack7;
+        org.apache.qpid.proton.engine.impl.DeliveryImpl current;
+        int offset, length, sent;
+        org.apache.qpid.proton.engine.impl.LinkImpl $stack9;
+        org.apache.qpid.proton.engine.impl.SessionImpl $stack10;
+
+        this := @this: org.apache.qpid.proton.engine.impl.SenderImpl;
+
+        bytes := @parameter0: byte[];
+
+        offset := @parameter1: int;
+
+        length := @parameter2: int;
+
+        $stack7 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.SenderImpl: org.apache.qpid.proton.engine.EndpointState getLocalState()>();
+
+        $stack6 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>;
+
+        if $stack7 != $stack6 goto label1;
+
+        $stack12 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack12.<java.lang.IllegalStateException: void <init>(java.lang.String)>("send not allowed after the sender is closed.");
+
+        throw $stack12;
+
+     label1:
+        current = virtualinvoke this.<org.apache.qpid.proton.engine.impl.SenderImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl current()>();
+
+        if current == null goto label2;
+
+        $stack9 = virtualinvoke current.<org.apache.qpid.proton.engine.impl.DeliveryImpl: org.apache.qpid.proton.engine.impl.LinkImpl getLink()>();
+
+        if $stack9 == this goto label3;
+
+     label2:
+        $stack8 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack8.<java.lang.IllegalArgumentException: void <init>()>();
+
+        throw $stack8;
+
+     label3:
+        sent = virtualinvoke current.<org.apache.qpid.proton.engine.impl.DeliveryImpl: int send(byte[],int,int)>(bytes, offset, length);
+
+        if sent <= 0 goto label4;
+
+        $stack10 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.SenderImpl: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        virtualinvoke $stack10.<org.apache.qpid.proton.engine.impl.SessionImpl: void incrementOutgoingBytes(int)>(sent);
+
+     label4:
+        return sent;
+    }

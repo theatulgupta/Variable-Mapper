@@ -1,0 +1,117 @@
+    public void delete()
+    {
+        java.lang.String[] $stack6, $stack9, $stack25;
+        org.h2.message.DbException $stack11, $stack27;
+        int $stack8, i;
+        java.lang.Boolean $stack22;
+        java.lang.String $stack7, $stack10, $stack12, $stack26;
+        java.nio.file.Path file;
+        boolean $stack19, $stack20;
+        org.h2.store.fs.disk.FilePathDisk this;
+        java.nio.file.LinkOption[] $stack21;
+        java.nio.file.FileStore fileStore;
+        java.nio.file.DirectoryNotEmptyException $stack24;
+        java.io.IOException $stack14, $stack16, cause;
+        java.nio.file.AccessDeniedException $stack18;
+
+        this := @this: org.h2.store.fs.disk.FilePathDisk;
+
+        $stack7 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack6 = newarray (java.lang.String)[0];
+
+        file = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack7, $stack6);
+
+        cause = null;
+
+        i = 0;
+
+     label01:
+        $stack8 = <org.h2.engine.SysProperties: int MAX_FILE_RETRY>;
+
+        if i >= $stack8 goto label12;
+
+        $stack12 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        staticinvoke <org.h2.util.IOUtils: void trace(java.lang.String,java.lang.String,java.lang.Object)>("delete", $stack12, null);
+
+     label02:
+        staticinvoke <java.nio.file.Files: boolean deleteIfExists(java.nio.file.Path)>(file);
+
+     label03:
+        return;
+
+     label04:
+        $stack24 := @caughtexception;
+
+        $stack25 = newarray (java.lang.String)[1];
+
+        $stack26 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack25[0] = $stack26;
+
+        $stack27 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90025, $stack24, $stack25);
+
+        throw $stack27;
+
+     label05:
+        $stack18 := @caughtexception;
+
+     label06:
+        fileStore = staticinvoke <java.nio.file.Files: java.nio.file.FileStore getFileStore(java.nio.file.Path)>(file);
+
+        $stack19 = virtualinvoke fileStore.<java.nio.file.FileStore: boolean supportsFileAttributeView(java.lang.Class)>(class "Ljava/nio/file/attribute/PosixFileAttributeView;");
+
+        if $stack19 != 0 goto label07;
+
+        $stack20 = virtualinvoke fileStore.<java.nio.file.FileStore: boolean supportsFileAttributeView(java.lang.Class)>(class "Ljava/nio/file/attribute/DosFileAttributeView;");
+
+        if $stack20 == false goto label07;
+
+        $stack22 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>(0);
+
+        $stack21 = newarray (java.nio.file.LinkOption)[0];
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path setAttribute(java.nio.file.Path,java.lang.String,java.lang.Object,java.nio.file.LinkOption[])>(file, "dos:readonly", $stack22, $stack21);
+
+        staticinvoke <java.nio.file.Files: void delete(java.nio.file.Path)>(file);
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack16 := @caughtexception;
+
+        cause = $stack16;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack14 := @caughtexception;
+
+        cause = $stack14;
+
+     label11:
+        staticinvoke <org.h2.store.fs.disk.FilePathDisk: void wait(int)>(i);
+
+        i = i + 1;
+
+        goto label01;
+
+     label12:
+        $stack9 = newarray (java.lang.String)[1];
+
+        $stack10 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack9[0] = $stack10;
+
+        $stack11 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90025, cause, $stack9);
+
+        throw $stack11;
+
+        catch java.nio.file.DirectoryNotEmptyException from label02 to label03 with label04;
+        catch java.nio.file.AccessDeniedException from label02 to label03 with label05;
+        catch java.io.IOException from label06 to label07 with label08;
+        catch java.io.IOException from label02 to label03 with label10;
+    }

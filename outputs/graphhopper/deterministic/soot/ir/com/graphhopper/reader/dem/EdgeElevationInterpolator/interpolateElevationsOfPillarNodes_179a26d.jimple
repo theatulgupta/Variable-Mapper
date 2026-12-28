@@ -1,0 +1,97 @@
+    private void interpolateElevationsOfPillarNodes()
+    {
+        com.graphhopper.storage.BaseGraph $stack26, $stack27;
+        com.graphhopper.reader.dem.EdgeElevationInterpolator this;
+        com.graphhopper.reader.dem.ElevationInterpolator $stack41;
+        int firstNodeId, secondNodeId, count, $stack32, $stack36, index;
+        boolean $stack29, $stack28;
+        double lat0, lon0, ele0, lat1, lon1, ele1, $stack34, lat, lon, ele;
+        com.graphhopper.util.PointList pointList, $stack37;
+        com.graphhopper.storage.NodeAccess nodeAccess;
+        com.graphhopper.util.DistanceCalcEarth $stack33;
+        com.graphhopper.util.FetchMode $stack31;
+        com.graphhopper.routing.util.AllEdgesIterator edge;
+
+        this := @this: com.graphhopper.reader.dem.EdgeElevationInterpolator;
+
+        $stack26 = this.<com.graphhopper.reader.dem.EdgeElevationInterpolator: com.graphhopper.storage.BaseGraph graph>;
+
+        edge = virtualinvoke $stack26.<com.graphhopper.storage.BaseGraph: com.graphhopper.routing.util.AllEdgesIterator getAllEdges()>();
+
+        $stack27 = this.<com.graphhopper.reader.dem.EdgeElevationInterpolator: com.graphhopper.storage.BaseGraph graph>;
+
+        nodeAccess = virtualinvoke $stack27.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+     label1:
+        $stack28 = interfaceinvoke edge.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack28 == false goto label5;
+
+        $stack29 = virtualinvoke this.<com.graphhopper.reader.dem.EdgeElevationInterpolator: boolean isInterpolatableEdge(com.graphhopper.util.EdgeIteratorState)>(edge);
+
+        if $stack29 == false goto label1;
+
+        firstNodeId = interfaceinvoke edge.<com.graphhopper.util.EdgeIterator: int getBaseNode()>();
+
+        secondNodeId = interfaceinvoke edge.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        lat0 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLat(int)>(firstNodeId);
+
+        lon0 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLon(int)>(firstNodeId);
+
+        ele0 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getEle(int)>(firstNodeId);
+
+        lat1 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLat(int)>(secondNodeId);
+
+        lon1 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getLon(int)>(secondNodeId);
+
+        ele1 = interfaceinvoke nodeAccess.<com.graphhopper.storage.NodeAccess: double getEle(int)>(secondNodeId);
+
+        $stack31 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        pointList = interfaceinvoke edge.<com.graphhopper.util.EdgeIterator: com.graphhopper.util.PointList fetchWayGeometry(com.graphhopper.util.FetchMode)>($stack31);
+
+        count = virtualinvoke pointList.<com.graphhopper.util.PointList: int size()>();
+
+        index = 1;
+
+     label2:
+        $stack32 = count - 1;
+
+        if index >= $stack32 goto label3;
+
+        lat = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLat(int)>(index);
+
+        lon = virtualinvoke pointList.<com.graphhopper.util.PointList: double getLon(int)>(index);
+
+        $stack41 = this.<com.graphhopper.reader.dem.EdgeElevationInterpolator: com.graphhopper.reader.dem.ElevationInterpolator elevationInterpolator>;
+
+        ele = virtualinvoke $stack41.<com.graphhopper.reader.dem.ElevationInterpolator: double calculateElevationBasedOnTwoPoints(double,double,double,double,double,double,double,double)>(lat, lon, lat0, lon0, ele0, lat1, lon1, ele1);
+
+        virtualinvoke pointList.<com.graphhopper.util.PointList: void set(int,double,double,double)>(index, lat, lon, ele);
+
+        index = index + 1;
+
+        goto label2;
+
+     label3:
+        if count <= 2 goto label4;
+
+        $stack36 = count - 1;
+
+        $stack37 = virtualinvoke pointList.<com.graphhopper.util.PointList: com.graphhopper.util.PointList shallowCopy(int,int,boolean)>(1, $stack36, 0);
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIterator: com.graphhopper.util.EdgeIteratorState setWayGeometry(com.graphhopper.util.PointList)>($stack37);
+
+     label4:
+        $stack33 = <com.graphhopper.util.DistanceCalcEarth: com.graphhopper.util.DistanceCalcEarth DIST_EARTH>;
+
+        $stack34 = virtualinvoke $stack33.<com.graphhopper.util.DistanceCalcEarth: double calcDistance(com.graphhopper.util.PointList)>(pointList);
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIterator: com.graphhopper.util.EdgeIteratorState setDistance(double)>($stack34);
+
+        goto label1;
+
+     label5:
+        return;
+    }

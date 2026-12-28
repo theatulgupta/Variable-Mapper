@@ -1,0 +1,32 @@
+%ci0 = 0
+%v6 = this.<org.h2.engine.SessionLocal: int throttleMs>
+if (%v6 != %ci0) goto 4
+return
+<org.h2.engine.SessionLocal: void throttle()>[4@L1309] time = invokestatic java.lang.System.nanoTime()
+%v10 = this.<org.h2.engine.SessionLocal: long lastThrottleNs>
+%c9 = 0L
+%v11 = %v10 cmp %c9
+if (%v11 == %ci0) goto 15
+%v12 = this.<org.h2.engine.SessionLocal: long lastThrottleNs>
+%v14 = time - %v12
+%c13 = 50000000L
+%v15 = %v14 cmp %c13
+if (%v15 >= %ci0) goto 15
+return
+%v16 = this.<org.h2.engine.SessionLocal: int throttleMs>
+<org.h2.engine.SessionLocal: void throttle()>[16@L1313] %v17 = invokestatic org.h2.util.Utils.nanoTimePlusMillis(time, %v16)
+this.<org.h2.engine.SessionLocal: long lastThrottleNs> = %v17
+%v18 = <org.h2.engine.SessionLocal$State: org.h2.engine.SessionLocal$State THROTTLED>
+<org.h2.engine.SessionLocal: void throttle()>[19@L1314] prevState = invokevirtual this.transitionToState(%v18, %ci0)
+%v20 = this.<org.h2.engine.SessionLocal: int throttleMs>
+%v21 = (long) %v20
+<org.h2.engine.SessionLocal: void throttle()>[22@L1316] invokestatic java.lang.Thread.sleep(%v21)
+<org.h2.engine.SessionLocal: void throttle()>[23@L1319] invokevirtual this.transitionToState(prevState, %ci0)
+goto 31
+catch %v22
+<org.h2.engine.SessionLocal: void throttle()>[26@L1319] invokevirtual this.transitionToState(prevState, %ci0)
+goto 31
+catch %v23
+<org.h2.engine.SessionLocal: void throttle()>[29@L1319] invokevirtual this.transitionToState(prevState, %ci0)
+throw %v23
+return

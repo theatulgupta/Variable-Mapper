@@ -1,0 +1,97 @@
+    private static int finishBigInteger(java.lang.String, int, int, int, int, boolean, boolean, int, java.util.ArrayList)
+    {
+        long $stack17;
+        org.h2.message.DbException $stack24, $stack33;
+        java.util.ArrayList tokens;
+        int endIndex, radix, start, tokenStart, end, $stack31, i, $stack15;
+        java.math.BigInteger $stack12, $stack14;
+        java.lang.String sql, $stack13;
+        boolean asBigint, withUnderscore, $stack32;
+        org.h2.command.Token$ValueToken $stack19;
+        org.h2.command.Token$BigintToken $stack16;
+        org.h2.value.ValueNumeric $stack20;
+        org.h2.command.Token$LiteralToken token;
+
+        sql := @parameter0: java.lang.String;
+
+        tokenStart := @parameter1: int;
+
+        end := @parameter2: int;
+
+        i := @parameter3: int;
+
+        start := @parameter4: int;
+
+        asBigint := @parameter5: boolean;
+
+        withUnderscore := @parameter6: boolean;
+
+        radix := @parameter7: int;
+
+        tokens := @parameter8: java.util.ArrayList;
+
+        endIndex = i;
+
+        if asBigint == false goto label1;
+
+        i = i + 1;
+
+     label1:
+        if radix != 16 goto label2;
+
+        if i > end goto label2;
+
+        $stack31 = virtualinvoke sql.<java.lang.String: int codePointAt(int)>(i);
+
+        $stack32 = staticinvoke <java.lang.Character: boolean isJavaIdentifierPart(int)>($stack31);
+
+        if $stack32 == false goto label2;
+
+        $stack33 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Hex number");
+
+        throw $stack33;
+
+     label2:
+        $stack12 = new java.math.BigInteger;
+
+        $stack13 = staticinvoke <org.h2.command.Tokenizer: java.lang.String readAndRemoveUnderscores(java.lang.String,int,int,boolean)>(sql, start, endIndex, withUnderscore);
+
+        specialinvoke $stack12.<java.math.BigInteger: void <init>(java.lang.String,int)>($stack13, radix);
+
+        $stack14 = <org.h2.value.ValueBigint: java.math.BigInteger MAX_BI>;
+
+        $stack15 = virtualinvoke $stack12.<java.math.BigInteger: int compareTo(java.math.BigInteger)>($stack14);
+
+        if $stack15 <= 0 goto label4;
+
+        if asBigint == false goto label3;
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "BIGINT");
+
+        throw $stack24;
+
+     label3:
+        $stack19 = new org.h2.command.Token$ValueToken;
+
+        $stack20 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigInteger)>($stack12);
+
+        specialinvoke $stack19.<org.h2.command.Token$ValueToken: void <init>(int,org.h2.value.Value)>(tokenStart, $stack20);
+
+        token = $stack19;
+
+        goto label5;
+
+     label4:
+        $stack16 = new org.h2.command.Token$BigintToken;
+
+        $stack17 = virtualinvoke $stack12.<java.math.BigInteger: long longValue()>();
+
+        specialinvoke $stack16.<org.h2.command.Token$BigintToken: void <init>(int,long)>(tokenStart, $stack17);
+
+        token = $stack16;
+
+     label5:
+        virtualinvoke tokens.<java.util.ArrayList: boolean add(java.lang.Object)>(token);
+
+        return i;
+    }

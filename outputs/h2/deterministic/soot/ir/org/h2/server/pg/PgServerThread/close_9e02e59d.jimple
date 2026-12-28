@@ -1,0 +1,87 @@
+    void close()
+    {
+        java.net.Socket $stack7, $stack10;
+        java.util.Iterator e;
+        java.util.Collection $stack4;
+        org.h2.server.pg.PgServerThread this;
+        java.util.HashMap $stack3;
+        org.h2.server.pg.PgServerThread$Prepared prep;
+        org.h2.engine.SessionLocal $stack6;
+        java.lang.Exception $stack15, $stack23;
+        org.h2.server.pg.PgServer $stack8, $stack9, $stack16;
+        java.lang.Object $stack13;
+        boolean $stack5;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        $stack3 = this.<org.h2.server.pg.PgServerThread: java.util.HashMap prepared>;
+
+        $stack4 = virtualinvoke $stack3.<java.util.HashMap: java.util.Collection values()>();
+
+        e = interfaceinvoke $stack4.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label01:
+        $stack5 = interfaceinvoke e.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack5 == false goto label02;
+
+        $stack13 = interfaceinvoke e.<java.util.Iterator: java.lang.Object next()>();
+
+        prep = (org.h2.server.pg.PgServerThread$Prepared) $stack13;
+
+        virtualinvoke prep.<org.h2.server.pg.PgServerThread$Prepared: void close()>();
+
+        goto label01;
+
+     label02:
+        this.<org.h2.server.pg.PgServerThread: boolean stop> = 1;
+
+     label03:
+        $stack6 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack6.<org.h2.engine.SessionLocal: void close()>();
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack23 := @caughtexception;
+
+     label06:
+        $stack7 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        if $stack7 == null goto label07;
+
+        $stack10 = this.<org.h2.server.pg.PgServerThread: java.net.Socket socket>;
+
+        virtualinvoke $stack10.<java.net.Socket: void close()>();
+
+     label07:
+        $stack8 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack8.<org.h2.server.pg.PgServer: void trace(java.lang.String)>("Close");
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack15 := @caughtexception;
+
+        $stack16 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack16.<org.h2.server.pg.PgServer: void traceError(java.lang.Exception)>($stack15);
+
+     label10:
+        this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session> = null;
+
+        this.<org.h2.server.pg.PgServerThread: java.net.Socket socket> = null;
+
+        $stack9 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        virtualinvoke $stack9.<org.h2.server.pg.PgServer: void remove(org.h2.server.pg.PgServerThread)>(this);
+
+        return;
+
+        catch java.lang.Exception from label03 to label04 with label05;
+        catch java.lang.Exception from label02 to label08 with label09;
+    }

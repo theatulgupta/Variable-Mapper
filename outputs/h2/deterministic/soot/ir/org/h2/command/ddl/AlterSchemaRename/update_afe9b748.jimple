@@ -1,0 +1,117 @@
+    public long update()
+    {
+        org.h2.schema.SchemaObject schemaObject;
+        org.h2.message.DbException $stack14, $stack36;
+        java.util.ArrayList $stack22;
+        org.h2.schema.Schema $stack9, $stack12, $stack15, $stack20, schema, $stack34;
+        org.h2.engine.Database db;
+        java.lang.String $stack11, $stack13, $stack16, $stack17, $stack19, $stack35;
+        boolean $stack10, $stack18, $stack24, $stack27;
+        org.h2.command.ddl.AlterSchemaRename this;
+        java.util.Iterator l3, l5;
+        java.util.Collection $stack23;
+        org.h2.engine.SessionLocal $stack7, $stack21, $stack30;
+        org.h2.engine.User $stack8;
+        java.lang.Object $stack25, $stack29;
+
+        this := @this: org.h2.command.ddl.AlterSchemaRename;
+
+        $stack7 = this.<org.h2.command.ddl.AlterSchemaRename: org.h2.engine.SessionLocal session>;
+
+        $stack8 = virtualinvoke $stack7.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack8.<org.h2.engine.User: void checkSchemaAdmin()>();
+
+        db = virtualinvoke this.<org.h2.command.ddl.AlterSchemaRename: org.h2.engine.Database getDatabase()>();
+
+        $stack9 = this.<org.h2.command.ddl.AlterSchemaRename: org.h2.schema.Schema oldSchema>;
+
+        $stack10 = virtualinvoke $stack9.<org.h2.schema.Schema: boolean canDrop()>();
+
+        if $stack10 != 0 goto label1;
+
+        $stack34 = this.<org.h2.command.ddl.AlterSchemaRename: org.h2.schema.Schema oldSchema>;
+
+        $stack35 = virtualinvoke $stack34.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack36 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90090, $stack35);
+
+        throw $stack36;
+
+     label1:
+        $stack11 = this.<org.h2.command.ddl.AlterSchemaRename: java.lang.String newSchemaName>;
+
+        $stack12 = virtualinvoke db.<org.h2.engine.Database: org.h2.schema.Schema findSchema(java.lang.String)>($stack11);
+
+        if $stack12 != null goto label2;
+
+        $stack16 = this.<org.h2.command.ddl.AlterSchemaRename: java.lang.String newSchemaName>;
+
+        $stack15 = this.<org.h2.command.ddl.AlterSchemaRename: org.h2.schema.Schema oldSchema>;
+
+        $stack17 = virtualinvoke $stack15.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack18 = virtualinvoke $stack16.<java.lang.String: boolean equals(java.lang.Object)>($stack17);
+
+        if $stack18 == false goto label3;
+
+     label2:
+        $stack13 = this.<org.h2.command.ddl.AlterSchemaRename: java.lang.String newSchemaName>;
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90078, $stack13);
+
+        throw $stack14;
+
+     label3:
+        $stack21 = this.<org.h2.command.ddl.AlterSchemaRename: org.h2.engine.SessionLocal session>;
+
+        $stack20 = this.<org.h2.command.ddl.AlterSchemaRename: org.h2.schema.Schema oldSchema>;
+
+        $stack19 = this.<org.h2.command.ddl.AlterSchemaRename: java.lang.String newSchemaName>;
+
+        virtualinvoke db.<org.h2.engine.Database: void renameDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject,java.lang.String)>($stack21, $stack20, $stack19);
+
+        $stack22 = new java.util.ArrayList;
+
+        specialinvoke $stack22.<java.util.ArrayList: void <init>()>();
+
+        $stack23 = virtualinvoke db.<org.h2.engine.Database: java.util.Collection getAllSchemas()>();
+
+        l3 = interfaceinvoke $stack23.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label4:
+        $stack24 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack24 == false goto label7;
+
+        $stack25 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        schema = (org.h2.schema.Schema) $stack25;
+
+        virtualinvoke schema.<org.h2.schema.Schema: java.util.ArrayList getAll(java.util.ArrayList)>($stack22);
+
+        l5 = virtualinvoke $stack22.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label5:
+        $stack27 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack27 == false goto label6;
+
+        $stack29 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        schemaObject = (org.h2.schema.SchemaObject) $stack29;
+
+        $stack30 = this.<org.h2.command.ddl.AlterSchemaRename: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack30, schemaObject);
+
+        goto label5;
+
+     label6:
+        virtualinvoke $stack22.<java.util.ArrayList: void clear()>();
+
+        goto label4;
+
+     label7:
+        return 0L;
+    }

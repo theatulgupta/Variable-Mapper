@@ -1,0 +1,270 @@
+    private static int addIndexes(boolean, java.sql.DatabaseMetaData, java.lang.String, java.lang.String, java.lang.StringBuilder, int) throws java.sql.SQLException
+    {
+        java.sql.ResultSet rs;
+        boolean $stack14, mainSchema, $stack66, $stack21;
+        java.util.Collection $stack20;
+        java.lang.StringBuilder buff, $stack16, $stack17, $stack18, $stack24, $stack25, $stack26, $stack29, $stack30, $stack32, $stack33, $stack34, $stack36, $stack37, $stack39, $stack40, $stack41, $stack44, $stack45;
+        java.sql.DatabaseMetaData meta;
+        java.util.HashMap $stack13;
+        java.sql.SQLException $stack81;
+        int $stack15, treeIndex, t, treeIndex#24;
+        java.lang.String schema, table, $stack27, $stack28, $stack35, $stack42, $stack43, $stack61, $stack62, $stack63, $stack67, $stack71, name, type, $stack69, $stack58, $stack56, info_1#16, $stack48, t#18, type#7_2;
+        org.h2.server.web.WebApp$IndexInfo info_2, $stack65, info_1;
+        java.util.Iterator $stack55;
+        java.lang.Object $stack23, $stack60;
+
+        mainSchema := @parameter0: boolean;
+
+        meta := @parameter1: java.sql.DatabaseMetaData;
+
+        table := @parameter2: java.lang.String;
+
+        schema := @parameter3: java.lang.String;
+
+        buff := @parameter4: java.lang.StringBuilder;
+
+        treeIndex := @parameter5: int;
+
+     label01:
+        rs = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getIndexInfo(java.lang.String,java.lang.String,java.lang.String,boolean,boolean)>(null, schema, table, 0, 1);
+
+     label02:
+        goto label04;
+
+     label03:
+        $stack81 := @caughtexception;
+
+        return treeIndex;
+
+     label04:
+        $stack13 = new java.util.HashMap;
+
+        specialinvoke $stack13.<java.util.HashMap: void <init>()>();
+
+     label05:
+        $stack14 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack14 == false goto label15;
+
+        name = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("INDEX_NAME");
+
+        $stack60 = virtualinvoke $stack13.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(name);
+
+        info_1 = (org.h2.server.web.WebApp$IndexInfo) $stack60;
+
+        if info_1 != null goto label13;
+
+        t = interfaceinvoke rs.<java.sql.ResultSet: int getInt(java.lang.String)>("TYPE");
+
+        if t != 1 goto label06;
+
+        type = "";
+
+        type#7_2 = "";
+
+        type = "";
+
+        goto label09;
+
+     label06:
+        if t != 2 goto label07;
+
+        type = " (${text.tree.hashed})";
+
+        type#7_2 = " (${text.tree.hashed})";
+
+        type = " (${text.tree.hashed})";
+
+        goto label09;
+
+     label07:
+        if t != 3 goto label08;
+
+        type = "";
+
+        type#7_2 = "";
+
+        type = "";
+
+        goto label09;
+
+     label08:
+        type = null;
+
+        type#7_2 = null;
+
+        type = null;
+
+     label09:
+        if name == null goto label12;
+
+        if type == null goto label12;
+
+        $stack65 = new org.h2.server.web.WebApp$IndexInfo;
+
+        specialinvoke $stack65.<org.h2.server.web.WebApp$IndexInfo: void <init>()>();
+
+        $stack65.<org.h2.server.web.WebApp$IndexInfo: java.lang.String name> = name;
+
+        $stack66 = interfaceinvoke rs.<java.sql.ResultSet: boolean getBoolean(java.lang.String)>("NON_UNIQUE");
+
+        if $stack66 == false goto label10;
+
+        $stack69 = "${text.tree.nonUnique}";
+
+        goto label11;
+
+     label10:
+        $stack69 = "${text.tree.unique}";
+
+     label11:
+        $stack71 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack69, type#7_2) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\u0001");
+
+        $stack65.<org.h2.server.web.WebApp$IndexInfo: java.lang.String type> = $stack71;
+
+        $stack67 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        $stack65.<org.h2.server.web.WebApp$IndexInfo: java.lang.String columns> = $stack67;
+
+        virtualinvoke $stack13.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(name, $stack65);
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack61 = info_1.<org.h2.server.web.WebApp$IndexInfo: java.lang.String columns>;
+
+        $stack62 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        $stack63 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack61, $stack62) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001, \u0001");
+
+        info_1.<org.h2.server.web.WebApp$IndexInfo: java.lang.String columns> = $stack63;
+
+     label14:
+        goto label05;
+
+     label15:
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+        $stack15 = virtualinvoke $stack13.<java.util.HashMap: int size()>();
+
+        if $stack15 <= 0 goto label23;
+
+        if mainSchema == false goto label16;
+
+        $stack58 = ", 1, 1";
+
+        goto label17;
+
+     label16:
+        $stack58 = ", 2, 1";
+
+     label17:
+        name = $stack58;
+
+        if mainSchema == false goto label18;
+
+        $stack56 = ", 2, 1";
+
+        goto label19;
+
+     label18:
+        $stack56 = ", 3, 1";
+
+     label19:
+        info_1#16 = $stack56;
+
+        if mainSchema == false goto label20;
+
+        $stack48 = ", 3, 2";
+
+        goto label21;
+
+     label20:
+        $stack48 = ", 4, 2";
+
+     label21:
+        t#18 = $stack48;
+
+        $stack16 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack17 = virtualinvoke $stack16.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack18 = virtualinvoke $stack17.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(name);
+
+        virtualinvoke $stack18.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", \'index_az\', \'${text.tree.indexes}\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+        $stack20 = virtualinvoke $stack13.<java.util.HashMap: java.util.Collection values()>();
+
+        $stack55 = interfaceinvoke $stack20.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label22:
+        $stack21 = interfaceinvoke $stack55.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label23;
+
+        $stack23 = interfaceinvoke $stack55.<java.util.Iterator: java.lang.Object next()>();
+
+        info_2 = (org.h2.server.web.WebApp$IndexInfo) $stack23;
+
+        $stack24 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack25 = virtualinvoke $stack24.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack26 = virtualinvoke $stack25.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(info_1#16);
+
+        $stack29 = virtualinvoke $stack26.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", \'index\', \'");
+
+        $stack27 = info_2.<org.h2.server.web.WebApp$IndexInfo: java.lang.String name>;
+
+        $stack28 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack27);
+
+        $stack30 = virtualinvoke $stack29.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack28);
+
+        virtualinvoke $stack30.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex#24 = treeIndex + 1;
+
+        $stack32 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack33 = virtualinvoke $stack32.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex#24);
+
+        $stack34 = virtualinvoke $stack33.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(t#18);
+
+        $stack36 = virtualinvoke $stack34.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", \'type\', \'");
+
+        $stack35 = info_2.<org.h2.server.web.WebApp$IndexInfo: java.lang.String type>;
+
+        $stack37 = virtualinvoke $stack36.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack35);
+
+        virtualinvoke $stack37.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex#24 = treeIndex#24 + 1;
+
+        $stack39 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack40 = virtualinvoke $stack39.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex#24);
+
+        $stack41 = virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(t#18);
+
+        $stack44 = virtualinvoke $stack41.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", \'type\', \'");
+
+        $stack42 = info_2.<org.h2.server.web.WebApp$IndexInfo: java.lang.String columns>;
+
+        $stack43 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack42);
+
+        $stack45 = virtualinvoke $stack44.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack43);
+
+        virtualinvoke $stack45.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex = treeIndex#24 + 1;
+
+        goto label22;
+
+     label23:
+        return treeIndex;
+
+        catch java.sql.SQLException from label01 to label02 with label03;
+    }

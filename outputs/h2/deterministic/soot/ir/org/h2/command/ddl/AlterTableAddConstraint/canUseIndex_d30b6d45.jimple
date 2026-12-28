@@ -1,0 +1,96 @@
+    private static boolean canUseIndex(org.h2.index.Index, org.h2.table.Table, org.h2.table.IndexColumn[], org.h2.engine.NullsDistinct)
+    {
+        org.h2.index.Index index;
+        org.h2.table.Column $stack15;
+        org.h2.index.IndexType $stack21;
+        int $stack13, $stack14, i, $stack20, $stack23, $stack26, allowedColumns, l7;
+        java.lang.String $stack11;
+        org.h2.table.Table table, $stack10;
+        org.h2.table.IndexColumn[] cols;
+        org.h2.table.IndexColumn col;
+        org.h2.engine.NullsDistinct nullsDistinct, $stack22;
+        org.h2.table.Column[] $stack12;
+
+        index := @parameter0: org.h2.index.Index;
+
+        table := @parameter1: org.h2.table.Table;
+
+        cols := @parameter2: org.h2.table.IndexColumn[];
+
+        nullsDistinct := @parameter3: org.h2.engine.NullsDistinct;
+
+        $stack10 = virtualinvoke index.<org.h2.index.Index: org.h2.table.Table getTable()>();
+
+        if $stack10 == table goto label1;
+
+        return 0;
+
+     label1:
+        if nullsDistinct == null goto label3;
+
+        allowedColumns = virtualinvoke index.<org.h2.index.Index: int getUniqueColumnCount()>();
+
+        $stack20 = lengthof cols;
+
+        if allowedColumns == $stack20 goto label2;
+
+        return 0;
+
+     label2:
+        $stack21 = virtualinvoke index.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack22 = virtualinvoke $stack21.<org.h2.index.IndexType: org.h2.engine.NullsDistinct getEffectiveNullsDistinct()>();
+
+        $stack23 = virtualinvoke $stack22.<org.h2.engine.NullsDistinct: int compareTo(java.lang.Enum)>(nullsDistinct);
+
+        if $stack23 >= 0 goto label5;
+
+        return 0;
+
+     label3:
+        $stack11 = virtualinvoke index.<org.h2.index.Index: java.lang.String getCreateSQL()>();
+
+        if $stack11 == null goto label4;
+
+        $stack12 = virtualinvoke index.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+        $stack13 = lengthof $stack12;
+
+        allowedColumns = $stack13;
+
+        $stack14 = lengthof cols;
+
+        if $stack13 == $stack14 goto label5;
+
+     label4:
+        return 0;
+
+     label5:
+        $stack26 = lengthof cols;
+
+        l7 = 0;
+
+     label6:
+        if l7 >= $stack26 goto label9;
+
+        col = cols[l7];
+
+        $stack15 = col.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        i = virtualinvoke index.<org.h2.index.Index: int getColumnIndex(org.h2.table.Column)>($stack15);
+
+        if i < 0 goto label7;
+
+        if i < allowedColumns goto label8;
+
+     label7:
+        return 0;
+
+     label8:
+        l7 = l7 + 1;
+
+        goto label6;
+
+     label9:
+        return 1;
+    }

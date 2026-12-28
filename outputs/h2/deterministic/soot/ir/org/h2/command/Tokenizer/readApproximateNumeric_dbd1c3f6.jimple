@@ -1,0 +1,129 @@
+    private static int readApproximateNumeric(java.lang.String, int, int, int, boolean, java.util.ArrayList)
+    {
+        org.h2.message.DbException $stack8, $stack14, $stack21, $stack28, $stack33;
+        java.util.ArrayList tokens;
+        java.math.BigDecimal $stack11;
+        org.h2.value.ValueDecfloat $stack12;
+        int end, tokenStart, $stack9, $stack15, i, i#3, lastUnderscore, $i0, $i1, $i2, $i3, $i4, $i5, $i6;
+        java.lang.String sql;
+        boolean withUnderscore;
+        org.h2.command.Token$ValueToken $u0;
+        char c;
+
+        sql := @parameter0: java.lang.String;
+
+        tokenStart := @parameter1: int;
+
+        end := @parameter2: int;
+
+        i := @parameter3: int;
+
+        withUnderscore := @parameter4: boolean;
+
+        tokens := @parameter5: java.util.ArrayList;
+
+        if i != end goto label01;
+
+        $stack33 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Approximate numeric");
+
+        throw $stack33;
+
+     label01:
+        i#3 = i + 1;
+
+        c = virtualinvoke sql.<java.lang.String: char charAt(int)>(i#3);
+
+        $i0 = (int) c;
+
+        if $i0 == 43 goto label02;
+
+        $i1 = (int) c;
+
+        if $i1 != 45 goto label04;
+
+     label02:
+        if i#3 != end goto label03;
+
+        $stack28 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Approximate numeric");
+
+        throw $stack28;
+
+     label03:
+        i#3 = i#3 + 1;
+
+        c = virtualinvoke sql.<java.lang.String: char charAt(int)>(i#3);
+
+     label04:
+        $i2 = (int) c;
+
+        if $i2 < 48 goto label05;
+
+        $i3 = (int) c;
+
+        if $i3 <= 57 goto label06;
+
+     label05:
+        $stack8 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Approximate numeric");
+
+        throw $stack8;
+
+     label06:
+        lastUnderscore = -2147483648;
+
+     label07:
+        i#3 = i#3 + 1;
+
+        if i#3 > end goto label10;
+
+        c = virtualinvoke sql.<java.lang.String: char charAt(int)>(i#3);
+
+        $i4 = (int) c;
+
+        if $i4 < 48 goto label08;
+
+        $i5 = (int) c;
+
+        if $i5 <= 57 goto label07;
+
+     label08:
+        $stack15 = i#3 - 1;
+
+        if lastUnderscore != $stack15 goto label09;
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Approximate numeric");
+
+        throw $stack21;
+
+     label09:
+        $i6 = (int) c;
+
+        if $i6 != 95 goto label10;
+
+        lastUnderscore = i#3;
+
+        withUnderscore = 1;
+
+        goto label07;
+
+     label10:
+        $stack9 = i#3 - 1;
+
+        if lastUnderscore != $stack9 goto label11;
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, tokenStart, "Approximate numeric");
+
+        throw $stack14;
+
+     label11:
+        $u0 = new org.h2.command.Token$ValueToken;
+
+        $stack11 = staticinvoke <org.h2.command.Tokenizer: java.math.BigDecimal readBigDecimal(java.lang.String,int,int,boolean)>(sql, tokenStart, i#3, withUnderscore);
+
+        $stack12 = staticinvoke <org.h2.value.ValueDecfloat: org.h2.value.ValueDecfloat get(java.math.BigDecimal)>($stack11);
+
+        specialinvoke $u0.<org.h2.command.Token$ValueToken: void <init>(int,org.h2.value.Value)>(tokenStart, $stack12);
+
+        virtualinvoke tokens.<java.util.ArrayList: boolean add(java.lang.Object)>($u0);
+
+        return i#3;
+    }

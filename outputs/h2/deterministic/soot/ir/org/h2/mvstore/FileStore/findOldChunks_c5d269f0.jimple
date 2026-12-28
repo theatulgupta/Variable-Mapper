@@ -1,0 +1,153 @@
+    private java.lang.Iterable findOldChunks(int, int)
+    {
+        java.util.PriorityQueue $stack27, $u1;
+        byte $stack40;
+        boolean $stack17, $stack26, $stack29, $stack48, $stack25;
+        org.h2.mvstore.FileStore this;
+        java.util.Collection $stack59, candidates;
+        java.util.concurrent.ConcurrentHashMap $stack19, $stack45;
+        long $stack24, $stack31, $stack32, age, $stack34, $stack35, $stack37, $stack39, $stack42, $stack50, $stack57, totalSize;
+        java.lang.AssertionError $u0;
+        org.h2.mvstore.Chunk chunk, removed;
+        int $stack20, $stack21, $stack23, fillRate, targetFillRate, $stack33, $stack36, writeLimit, $i0;
+        java.util.Iterator $stack47;
+        java.lang.Object $stack28, $stack41;
+        java.util.Comparator $stack22;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        writeLimit := @parameter0: int;
+
+        targetFillRate := @parameter1: int;
+
+        $stack17 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack17 != 0 goto label1;
+
+        $stack48 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean hasPersistentData()>();
+
+        if $stack48 != 0 goto label1;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label1:
+        $stack50 = virtualinvoke this.<org.h2.mvstore.FileStore: long getTimeSinceCreation()>();
+
+        $u1 = new java.util.PriorityQueue;
+
+        $stack19 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack20 = virtualinvoke $stack19.<java.util.concurrent.ConcurrentHashMap: int size()>();
+
+        $stack21 = $stack20 / 4;
+
+        $stack23 = $stack21 + 1;
+
+        $stack22 = staticinvoke <org.h2.mvstore.FileStore$lambda_findOldChunks_4__985: java.util.Comparator bootstrap$()>();
+
+        specialinvoke $u1.<java.util.PriorityQueue: void <init>(int,java.util.Comparator)>($stack23, $stack22);
+
+        totalSize = 0L;
+
+        $stack24 = virtualinvoke this.<org.h2.mvstore.FileStore: long lastChunkVersion()>();
+
+        $stack57 = $stack24 + 1L;
+
+        $stack59 = virtualinvoke this.<org.h2.mvstore.FileStore: java.util.Collection getRewriteCandidates()>();
+
+        candidates = $stack59;
+
+        if $stack59 != null goto label2;
+
+        $stack45 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        candidates = virtualinvoke $stack45.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+     label2:
+        $stack47 = interfaceinvoke candidates.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label3:
+        $stack25 = interfaceinvoke $stack47.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label7;
+
+        $stack28 = interfaceinvoke $stack47.<java.util.Iterator: java.lang.Object next()>();
+
+        chunk = (org.h2.mvstore.Chunk) $stack28;
+
+        fillRate = virtualinvoke chunk.<org.h2.mvstore.Chunk: int getFillRate()>();
+
+        $stack29 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean isRewritable(org.h2.mvstore.Chunk,long)>(chunk, $stack50);
+
+        if $stack29 == false goto label6;
+
+        if fillRate > targetFillRate goto label6;
+
+        $stack31 = chunk.<org.h2.mvstore.Chunk: long version>;
+
+        $stack32 = $stack57 - $stack31;
+
+        age = staticinvoke <java.lang.Math: long max(long,long)>(1L, $stack32);
+
+        $stack33 = fillRate * 1000;
+
+        $stack34 = (long) $stack33;
+
+        $stack35 = $stack34 / age;
+
+        $stack36 = (int) $stack35;
+
+        chunk.<org.h2.mvstore.Chunk: int collectPriority> = $stack36;
+
+        $stack37 = chunk.<org.h2.mvstore.Chunk: long maxLenLive>;
+
+        totalSize = totalSize + $stack37;
+
+        virtualinvoke $u1.<java.util.PriorityQueue: boolean offer(java.lang.Object)>(chunk);
+
+     label4:
+        $stack39 = (long) writeLimit;
+
+        $stack40 = totalSize cmp $stack39;
+
+        $i0 = (int) $stack40;
+
+        if $i0 <= 0 goto label6;
+
+        $stack41 = virtualinvoke $u1.<java.util.PriorityQueue: java.lang.Object poll()>();
+
+        removed = (org.h2.mvstore.Chunk) $stack41;
+
+        if removed != null goto label5;
+
+        goto label6;
+
+     label5:
+        $stack42 = removed.<org.h2.mvstore.Chunk: long maxLenLive>;
+
+        totalSize = totalSize - $stack42;
+
+        goto label4;
+
+     label6:
+        goto label3;
+
+     label7:
+        $stack26 = virtualinvoke $u1.<java.util.PriorityQueue: boolean isEmpty()>();
+
+        if $stack26 == false goto label8;
+
+        $stack27 = null;
+
+        goto label9;
+
+     label8:
+        $stack27 = $u1;
+
+     label9:
+        return $stack27;
+    }

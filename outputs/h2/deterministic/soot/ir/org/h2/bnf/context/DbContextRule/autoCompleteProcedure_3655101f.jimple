@@ -1,0 +1,156 @@
+    private void autoCompleteProcedure(org.h2.bnf.Sentence)
+    {
+        org.h2.bnf.RuleElement $u0, $u1, $u2, $u3;
+        boolean $stack25, $stack30, $stack38;
+        org.h2.bnf.Sentence sentence;
+        org.h2.bnf.context.DbContextRule this, $u6;
+        org.h2.bnf.context.DbSchema schema;
+        org.h2.bnf.context.DbColumn[] l16;
+        org.h2.bnf.context.DbColumn parameter;
+        org.h2.bnf.context.DbProcedure procedure;
+        org.h2.bnf.context.DbContents $stack37, $stack66;
+        int l17, $stack35, $stack42, $stack64, $stack72, l11, l18, $i0;
+        org.h2.bnf.RuleList rl, $u4, $u5, $u7, $u8;
+        java.lang.String procName, $stack52, $stack68, incompleteFunctionName, parameterType;
+        org.h2.bnf.context.DbProcedure[] $stack62;
+
+        this := @this: org.h2.bnf.context.DbContextRule;
+
+        sentence := @parameter0: org.h2.bnf.Sentence;
+
+        schema = virtualinvoke sentence.<org.h2.bnf.Sentence: org.h2.bnf.context.DbSchema getLastMatchedSchema()>();
+
+        if schema != null goto label01;
+
+        $stack66 = this.<org.h2.bnf.context.DbContextRule: org.h2.bnf.context.DbContents contents>;
+
+        schema = virtualinvoke $stack66.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema getDefaultSchema()>();
+
+     label01:
+        $stack68 = virtualinvoke sentence.<org.h2.bnf.Sentence: java.lang.String getQueryUpper()>();
+
+        incompleteFunctionName = $stack68;
+
+        $stack72 = virtualinvoke $stack68.<java.lang.String: int indexOf(int)>(40);
+
+        $i0 = (int) -1;
+
+        if $stack72 == $i0 goto label02;
+
+        incompleteFunctionName = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int,int)>($stack68, 0, $stack72);
+
+     label02:
+        $u0 = new org.h2.bnf.RuleElement;
+
+        specialinvoke $u0.<org.h2.bnf.RuleElement: void <init>(java.lang.String,java.lang.String)>("(", "Function");
+
+        $u1 = new org.h2.bnf.RuleElement;
+
+        specialinvoke $u1.<org.h2.bnf.RuleElement: void <init>(java.lang.String,java.lang.String)>(")", "Function");
+
+        $u2 = new org.h2.bnf.RuleElement;
+
+        specialinvoke $u2.<org.h2.bnf.RuleElement: void <init>(java.lang.String,java.lang.String)>(",", "Function");
+
+        $stack62 = virtualinvoke schema.<org.h2.bnf.context.DbSchema: org.h2.bnf.context.DbProcedure[] getProcedures()>();
+
+        $stack64 = lengthof $stack62;
+
+        l11 = 0;
+
+     label03:
+        if l11 >= $stack64 goto label10;
+
+        procedure = $stack62[l11];
+
+        procName = virtualinvoke procedure.<org.h2.bnf.context.DbProcedure: java.lang.String getName()>();
+
+        $stack25 = virtualinvoke procName.<java.lang.String: boolean startsWith(java.lang.String)>(incompleteFunctionName);
+
+        if $stack25 == false goto label09;
+
+        $u3 = new org.h2.bnf.RuleElement;
+
+        specialinvoke $u3.<org.h2.bnf.RuleElement: void <init>(java.lang.String,java.lang.String)>(procName, "Function");
+
+        $u4 = new org.h2.bnf.RuleList;
+
+        specialinvoke $u4.<org.h2.bnf.RuleList: void <init>(org.h2.bnf.Rule,org.h2.bnf.Rule,boolean)>($u3, $u0, 0);
+
+        rl = $u4;
+
+        $stack30 = virtualinvoke $stack68.<java.lang.String: boolean contains(java.lang.CharSequence)>("(");
+
+        if $stack30 == false goto label08;
+
+        l16 = virtualinvoke procedure.<org.h2.bnf.context.DbProcedure: org.h2.bnf.context.DbColumn[] getParameters()>();
+
+        l17 = lengthof l16;
+
+        l18 = 0;
+
+     label04:
+        if l18 >= l17 goto label07;
+
+        parameter = l16[l18];
+
+        $stack35 = virtualinvoke parameter.<org.h2.bnf.context.DbColumn: int getPosition()>();
+
+        if $stack35 <= 1 goto label05;
+
+        $u5 = new org.h2.bnf.RuleList;
+
+        specialinvoke $u5.<org.h2.bnf.RuleList: void <init>(org.h2.bnf.Rule,org.h2.bnf.Rule,boolean)>(rl, $u2, 0);
+
+        rl = $u5;
+
+     label05:
+        $u6 = new org.h2.bnf.context.DbContextRule;
+
+        $stack37 = this.<org.h2.bnf.context.DbContextRule: org.h2.bnf.context.DbContents contents>;
+
+        specialinvoke $u6.<org.h2.bnf.context.DbContextRule: void <init>(org.h2.bnf.context.DbContents,int)>($stack37, 0);
+
+        $stack52 = virtualinvoke parameter.<org.h2.bnf.context.DbColumn: java.lang.String getDataType()>();
+
+        parameterType = $stack52;
+
+        $stack38 = virtualinvoke $stack52.<java.lang.String: boolean contains(java.lang.CharSequence)>("(");
+
+        if $stack38 == false goto label06;
+
+        $stack42 = virtualinvoke $stack52.<java.lang.String: int indexOf(int)>(40);
+
+        parameterType = virtualinvoke $stack52.<java.lang.String: java.lang.String substring(int,int)>(0, $stack42);
+
+     label06:
+        virtualinvoke $u6.<org.h2.bnf.context.DbContextRule: void setColumnType(java.lang.String)>(parameterType);
+
+        $u7 = new org.h2.bnf.RuleList;
+
+        specialinvoke $u7.<org.h2.bnf.RuleList: void <init>(org.h2.bnf.Rule,org.h2.bnf.Rule,boolean)>(rl, $u6, 0);
+
+        rl = $u7;
+
+        l18 = l18 + 1;
+
+        goto label04;
+
+     label07:
+        $u8 = new org.h2.bnf.RuleList;
+
+        specialinvoke $u8.<org.h2.bnf.RuleList: void <init>(org.h2.bnf.Rule,org.h2.bnf.Rule,boolean)>(rl, $u1, 0);
+
+        rl = $u8;
+
+     label08:
+        virtualinvoke rl.<org.h2.bnf.RuleList: boolean autoComplete(org.h2.bnf.Sentence)>(sentence);
+
+     label09:
+        l11 = l11 + 1;
+
+        goto label03;
+
+     label10:
+        return;
+    }

@@ -1,0 +1,113 @@
+    private org.h2.command.dml.DataChangeStatement parseUpdate(int)
+    {
+        org.h2.table.TableFilter $stack38;
+        org.h2.command.Parser this;
+        org.h2.engine.Mode $stack9, $stack16, $stack12;
+        org.h2.engine.Database $stack8, $stack15, $stack11;
+        int start, $stack42;
+        boolean $stack10, $stack17, $stack18, $stack28, $stack36, $stack13;
+        org.h2.command.dml.MergeUsing $stack31;
+        org.h2.engine.SessionLocal $stack7, $stack44;
+        org.h2.command.dml.SetClauseList $stack14;
+        org.h2.command.dml.Update $stack6;
+        org.h2.expression.Expression $stack26, $stack45, fetch;
+
+        this := @this: org.h2.command.Parser;
+
+        start := @parameter0: int;
+
+        $stack6 = new org.h2.command.dml.Update;
+
+        $stack7 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack6.<org.h2.command.dml.Update: void <init>(org.h2.engine.SessionLocal)>($stack7);
+
+        this.<org.h2.command.Parser: org.h2.command.Prepared currentPrepared> = $stack6;
+
+        fetch = null;
+
+        $stack8 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack10 = $stack9.<org.h2.engine.Mode: boolean topInDML>;
+
+        if $stack10 == false goto label1;
+
+        $stack36 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(java.lang.String)>("TOP");
+
+        if $stack36 == false goto label1;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        $stack45 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readTerm()>();
+
+        $stack44 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        fetch = virtualinvoke $stack45.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>($stack44);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+     label1:
+        $stack38 = virtualinvoke this.<org.h2.command.Parser: org.h2.table.TableFilter readSimpleTableFilter()>();
+
+        virtualinvoke $stack6.<org.h2.command.dml.Update: void setTableFilter(org.h2.table.TableFilter)>($stack38);
+
+        $stack42 = this.<org.h2.command.Parser: int tokenIndex>;
+
+        $stack11 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack12 = virtualinvoke $stack11.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack13 = $stack12.<org.h2.engine.Mode: boolean discardWithTableHints>;
+
+        if $stack13 == false goto label2;
+
+        virtualinvoke this.<org.h2.command.Parser: void discardWithTableHints()>();
+
+     label2:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.SetClauseList readUpdateSetClause(org.h2.table.TableFilter)>($stack38);
+
+        virtualinvoke $stack6.<org.h2.command.dml.Update: void setSetClauseList(org.h2.command.dml.SetClauseList)>($stack14);
+
+        $stack15 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack16 = virtualinvoke $stack15.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack17 = $stack16.<org.h2.engine.Mode: boolean allowUsingFromClauseInUpdateStatement>;
+
+        if $stack17 == false goto label3;
+
+        $stack28 = virtualinvoke this.<org.h2.command.Parser: boolean readIfCompat(int)>(35);
+
+        if $stack28 == false goto label3;
+
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>($stack42);
+
+        $stack31 = virtualinvoke this.<org.h2.command.Parser: org.h2.command.dml.MergeUsing parseUpdateFrom(org.h2.table.TableFilter,int)>($stack38, start);
+
+        return $stack31;
+
+     label3:
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(87);
+
+        if $stack18 == false goto label4;
+
+        $stack26 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        virtualinvoke $stack6.<org.h2.command.dml.Update: void setCondition(org.h2.expression.Expression)>($stack26);
+
+     label4:
+        if fetch != null goto label5;
+
+        virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList readIfOrderBy()>();
+
+        fetch = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readFetchOrLimit()>();
+
+     label5:
+        virtualinvoke $stack6.<org.h2.command.dml.Update: void setFetch(org.h2.expression.Expression)>(fetch);
+
+        virtualinvoke this.<org.h2.command.Parser: void setSQL(org.h2.command.Prepared,int)>($stack6, start);
+
+        return $stack6;
+    }

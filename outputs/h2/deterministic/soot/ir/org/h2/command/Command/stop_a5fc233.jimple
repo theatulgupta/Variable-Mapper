@@ -1,0 +1,80 @@
+    public void stop(boolean)
+    {
+        java.lang.Object[] $stack14;
+        long $stack8, $stack10, $stack11, $stack12, timeMillis;
+        byte $stack9, $stack13;
+        java.lang.Long $stack16;
+        int $i0;
+        org.h2.command.Command this;
+        boolean $stack5, commitIfAutoCommit, $stack18, $stack20, $stack7;
+        org.h2.message.Trace $stack15, $stack6;
+        org.h2.engine.SessionLocal $stack4, $stack19, $stack21;
+
+        this := @this: org.h2.command.Command;
+
+        commitIfAutoCommit := @parameter0: boolean;
+
+        $stack4 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        $stack5 = virtualinvoke $stack4.<org.h2.engine.SessionLocal: boolean isOpen()>();
+
+        if $stack5 == false goto label1;
+
+        virtualinvoke this.<org.h2.command.Command: void commitIfNonTransactional()>();
+
+        if commitIfAutoCommit == false goto label1;
+
+        $stack18 = virtualinvoke this.<org.h2.command.Command: boolean isTransactional()>();
+
+        if $stack18 == false goto label1;
+
+        $stack19 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.engine.SessionLocal: boolean getAutoCommit()>();
+
+        if $stack20 == false goto label1;
+
+        $stack21 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack21.<org.h2.engine.SessionLocal: void commit(boolean)>(0);
+
+     label1:
+        $stack6 = this.<org.h2.command.Command: org.h2.message.Trace trace>;
+
+        $stack7 = virtualinvoke $stack6.<org.h2.message.Trace: boolean isInfoEnabled()>();
+
+        if $stack7 == false goto label2;
+
+        $stack8 = this.<org.h2.command.Command: long startTimeNanos>;
+
+        $stack9 = $stack8 cmp 0L;
+
+        if $stack9 == false goto label2;
+
+        $stack11 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        $stack10 = this.<org.h2.command.Command: long startTimeNanos>;
+
+        $stack12 = $stack11 - $stack10;
+
+        timeMillis = $stack12 / 1000000L;
+
+        $stack13 = timeMillis cmp 100L;
+
+        $i0 = (int) $stack13;
+
+        if $i0 <= 0 goto label2;
+
+        $stack15 = this.<org.h2.command.Command: org.h2.message.Trace trace>;
+
+        $stack14 = newarray (java.lang.Object)[1];
+
+        $stack16 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(timeMillis);
+
+        $stack14[0] = $stack16;
+
+        virtualinvoke $stack15.<org.h2.message.Trace: void info(java.lang.String,java.lang.Object[])>("slow query: {0} ms", $stack14);
+
+     label2:
+        return;
+    }

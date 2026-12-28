@@ -1,0 +1,287 @@
+    void writeSchema(java.io.PrintWriter)
+    {
+        java.lang.Integer objectId, sql#18;
+        org.h2.engine.MetaRecord m, objectId#25;
+        java.io.PrintWriter writer;
+        java.util.Set $stack11, $stack14;
+        java.util.ArrayList $stack7, $stack8, $stack18, $stack19;
+        java.lang.String $stack23, $stack41, $stack42, $stack55, $stack56, $stack57, $stack58, $stack68, $stack69, $stack70, $stack72, $stack81, sql, name, $stack29, objectId#34;
+        java.util.Map$Entry sql#6;
+        org.h2.tools.Recover this;
+        boolean $stack9, $stack12, $stack17, $stack21, $stack26, $stack30, $stack33, $stack34, $stack48, $stack52, $stack63, $stack65, $stack71, $stack73, $stack80, deleteLobs#4, $stack15, $stack20;
+        java.util.HashMap $stack10, $stack13, $stack53;
+        java.util.HashSet $stack16, $stack47, $stack62;
+        int $stack28, $stack39, $stack50, $stack66, $stack78;
+        java.util.Iterator $stack37, deleteLobs, m#5, sql#33;
+        java.lang.Object $stack22, $stack25, $stack38, $stack44, $stack45, $stack46, $stack54, $stack59, $stack60, $stack61, $stack77;
+
+        this := @this: org.h2.tools.Recover;
+
+        writer := @parameter0: java.io.PrintWriter;
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("---- Schema ----");
+
+        $stack7 = this.<org.h2.tools.Recover: java.util.ArrayList schema>;
+
+        staticinvoke <java.util.Collections: void sort(java.util.List)>($stack7);
+
+        $stack8 = this.<org.h2.tools.Recover: java.util.ArrayList schema>;
+
+        deleteLobs = virtualinvoke $stack8.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label01:
+        $stack9 = interfaceinvoke deleteLobs.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label03;
+
+        $stack77 = interfaceinvoke deleteLobs.<java.util.Iterator: java.lang.Object next()>();
+
+        m = (org.h2.engine.MetaRecord) $stack77;
+
+        $stack78 = virtualinvoke m.<org.h2.engine.MetaRecord: int getObjectType()>();
+
+        if $stack78 == 6 goto label02;
+
+        $stack80 = staticinvoke <org.h2.tools.Recover: boolean isSchemaObjectTypeDelayed(org.h2.engine.MetaRecord)>(m);
+
+        if $stack80 != 0 goto label02;
+
+        sql = virtualinvoke m.<org.h2.engine.MetaRecord: java.lang.String getSQL()>();
+
+        $stack81 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(sql) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack81);
+
+     label02:
+        goto label01;
+
+     label03:
+        deleteLobs#4 = 0;
+
+        $stack10 = this.<org.h2.tools.Recover: java.util.HashMap tableMap>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.HashMap: java.util.Set entrySet()>();
+
+        m#5 = interfaceinvoke $stack11.<java.util.Set: java.util.Iterator iterator()>();
+
+     label04:
+        $stack12 = interfaceinvoke m#5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label07;
+
+        $stack59 = interfaceinvoke m#5.<java.util.Iterator: java.lang.Object next()>();
+
+        sql#6 = (java.util.Map$Entry) $stack59;
+
+        $stack60 = interfaceinvoke sql#6.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        objectId = (java.lang.Integer) $stack60;
+
+        $stack61 = interfaceinvoke sql#6.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        name = (java.lang.String) $stack61;
+
+        $stack62 = this.<org.h2.tools.Recover: java.util.HashSet objectIdSet>;
+
+        $stack63 = virtualinvoke $stack62.<java.util.HashSet: boolean contains(java.lang.Object)>(objectId);
+
+        if $stack63 == false goto label06;
+
+        $stack65 = staticinvoke <org.h2.tools.Recover: boolean isLobTable(java.lang.String)>(name);
+
+        if $stack65 == false goto label06;
+
+        $stack66 = virtualinvoke objectId.<java.lang.Integer: int intValue()>();
+
+        virtualinvoke this.<org.h2.tools.Recover: java.lang.String setStorage(int)>($stack66);
+
+        $stack68 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("DELETE FROM \u0001;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack68);
+
+        $stack69 = this.<org.h2.tools.Recover: java.lang.String storageName>;
+
+        $stack70 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(name, $stack69) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("INSERT INTO \u0001 SELECT * FROM \u0001;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack70);
+
+        $stack71 = virtualinvoke name.<java.lang.String: boolean equals(java.lang.Object)>("INFORMATION_SCHEMA.LOBS");
+
+        if $stack71 != 0 goto label05;
+
+        $stack73 = virtualinvoke name.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>("\"INFORMATION_SCHEMA\".\"LOBS\"");
+
+        if $stack73 == false goto label06;
+
+     label05:
+        $stack72 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("UPDATE \u0001 SET `TABLE` = -2;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack72);
+
+        deleteLobs#4 = 1;
+
+     label06:
+        goto label04;
+
+     label07:
+        $stack13 = this.<org.h2.tools.Recover: java.util.HashMap tableMap>;
+
+        $stack14 = virtualinvoke $stack13.<java.util.HashMap: java.util.Set entrySet()>();
+
+        m#5 = interfaceinvoke $stack14.<java.util.Set: java.util.Iterator iterator()>();
+
+     label08:
+        $stack15 = interfaceinvoke m#5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label11;
+
+        $stack44 = interfaceinvoke m#5.<java.util.Iterator: java.lang.Object next()>();
+
+        sql#6 = (java.util.Map$Entry) $stack44;
+
+        $stack45 = interfaceinvoke sql#6.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        objectId = (java.lang.Integer) $stack45;
+
+        $stack46 = interfaceinvoke sql#6.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        name = (java.lang.String) $stack46;
+
+        $stack47 = this.<org.h2.tools.Recover: java.util.HashSet objectIdSet>;
+
+        $stack48 = virtualinvoke $stack47.<java.util.HashSet: boolean contains(java.lang.Object)>(objectId);
+
+        if $stack48 == false goto label10;
+
+        $stack50 = virtualinvoke objectId.<java.lang.Integer: int intValue()>();
+
+        virtualinvoke this.<org.h2.tools.Recover: java.lang.String setStorage(int)>($stack50);
+
+        $stack52 = staticinvoke <org.h2.tools.Recover: boolean isLobTable(java.lang.String)>(name);
+
+        if $stack52 == false goto label09;
+
+        goto label08;
+
+     label09:
+        $stack53 = this.<org.h2.tools.Recover: java.util.HashMap tableSqlMap>;
+
+        $stack54 = virtualinvoke $stack53.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(objectId);
+
+        $stack56 = (java.lang.String) $stack54;
+
+        $stack55 = this.<org.h2.tools.Recover: java.lang.String storageName>;
+
+        $stack57 = staticinvoke <org.h2.tools.Recover: java.lang.String getInsertSQL(java.lang.String,java.lang.String,java.lang.String)>(name, $stack56, $stack55);
+
+        $stack58 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack57) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack58);
+
+     label10:
+        goto label08;
+
+     label11:
+        $stack16 = this.<org.h2.tools.Recover: java.util.HashSet objectIdSet>;
+
+        m#5 = virtualinvoke $stack16.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label12:
+        $stack17 = interfaceinvoke m#5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label13;
+
+        $stack38 = interfaceinvoke m#5.<java.util.Iterator: java.lang.Object next()>();
+
+        sql#18 = (java.lang.Integer) $stack38;
+
+        $stack39 = virtualinvoke sql#18.<java.lang.Integer: int intValue()>();
+
+        virtualinvoke this.<org.h2.tools.Recover: java.lang.String setStorage(int)>($stack39);
+
+        $stack41 = this.<org.h2.tools.Recover: java.lang.String storageName>;
+
+        $stack42 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack41) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("DROP TABLE \u0001;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack42);
+
+        goto label12;
+
+     label13:
+        if deleteLobs#4 == false goto label14;
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("DELETE FROM INFORMATION_SCHEMA.LOBS WHERE `TABLE` = -2;");
+
+     label14:
+        $stack18 = new java.util.ArrayList;
+
+        specialinvoke $stack18.<java.util.ArrayList: void <init>()>();
+
+        $stack19 = this.<org.h2.tools.Recover: java.util.ArrayList schema>;
+
+        $stack37 = virtualinvoke $stack19.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label15:
+        $stack20 = interfaceinvoke $stack37.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack20 == false goto label18;
+
+        $stack25 = interfaceinvoke $stack37.<java.util.Iterator: java.lang.Object next()>();
+
+        objectId#25 = (org.h2.engine.MetaRecord) $stack25;
+
+        $stack26 = staticinvoke <org.h2.tools.Recover: boolean isSchemaObjectTypeDelayed(org.h2.engine.MetaRecord)>(objectId#25);
+
+        if $stack26 == false goto label17;
+
+        name = virtualinvoke objectId#25.<org.h2.engine.MetaRecord: java.lang.String getSQL()>();
+
+        $stack28 = virtualinvoke objectId#25.<org.h2.engine.MetaRecord: int getObjectType()>();
+
+        if $stack28 != 5 goto label16;
+
+        $stack30 = virtualinvoke name.<java.lang.String: boolean endsWith(java.lang.String)>("NOCHECK");
+
+        if $stack30 == false goto label16;
+
+        $stack33 = virtualinvoke name.<java.lang.String: boolean contains(java.lang.CharSequence)>(" FOREIGN KEY");
+
+        if $stack33 == false goto label16;
+
+        $stack34 = virtualinvoke name.<java.lang.String: boolean contains(java.lang.CharSequence)>("REFERENCES ");
+
+        if $stack34 == false goto label16;
+
+        virtualinvoke $stack18.<java.util.ArrayList: boolean add(java.lang.Object)>(name);
+
+        goto label17;
+
+     label16:
+        $stack29 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack29);
+
+     label17:
+        goto label15;
+
+     label18:
+        sql#33 = virtualinvoke $stack18.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label19:
+        $stack21 = interfaceinvoke sql#33.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack21 == false goto label20;
+
+        $stack22 = interfaceinvoke sql#33.<java.util.Iterator: java.lang.Object next()>();
+
+        objectId#34 = (java.lang.String) $stack22;
+
+        $stack23 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(objectId#34) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack23);
+
+        goto label19;
+
+     label20:
+        return;
+    }

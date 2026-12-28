@@ -1,0 +1,36 @@
+%ci0 = 0
+%ci1 = 1
+%v7 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicInteger state>
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[3@L417] %v8 = invokevirtual %v7.get()
+if (%v8 != %ci0) goto 6
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[5@L418] invokevirtual this.init()
+list = new java.util.ArrayList
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[7@L420] invokespecial list.<init>()
+transactionId = %ci0
+%v11 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[10@L424] %v12 = invokevirtual %v11.get()
+latestCommittingTx = (org.h2.mvstore.tx.VersionedBitSet) %v12
+lastCommittingTx = latestCommittingTx
+%v14 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[14@L428] %v15 = invokevirtual %v14.get()
+latestOpenTx = (org.h2.mvstore.tx.VersionedBitSet) %v15
+%v17 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference committingTransactions>
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[17@L429] %v18 = invokevirtual %v17.get()
+latestCommittingTx = (org.h2.mvstore.tx.VersionedBitSet) %v18
+if (lastCommittingTx != latestCommittingTx) goto 12
+%v20 = transactionId + %ci1
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[21@L432] %v21 = invokevirtual latestOpenTx.nextSetBit(%v20)
+transactionId = %v21
+if (%v21 <= %ci0) goto 32
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[24@L433] %v22 = invokevirtual lastCommittingTx.get(transactionId)
+if (%v22 != %ci0) goto 20
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[26@L434] transaction = invokevirtual this.getTransaction(transactionId)
+if (transaction == $null) goto 31
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[28@L436] %v25 = invokevirtual transaction.getStatus()
+if (%v25 == %ci0) goto 31
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[30@L437] invokevirtual list.add(transaction)
+goto 20
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[32@L442] %v26 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "applyAsLong" <MethodType: java.util.function.ToLongFunction ()>[MethodType: long (java.lang.Object),MethodHandle[REF_invokeVirtual]: <org.h2.mvstore.tx.Transaction: long getSequenceNum()>,MethodType: long (org.h2.mvstore.tx.Transaction)]()
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[33@L442] %v27 = invokestatic java.util.Comparator.comparingLong(%v26)
+<org.h2.mvstore.tx.TransactionStore: java.util.List getOpenTransactions()>[34@L442] invokevirtual list.sort(%v27)
+return list

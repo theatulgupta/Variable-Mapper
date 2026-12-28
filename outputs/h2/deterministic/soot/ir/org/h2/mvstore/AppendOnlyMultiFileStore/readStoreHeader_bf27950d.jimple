@@ -1,0 +1,103 @@
+    protected void readStoreHeader(boolean)
+    {
+        org.h2.mvstore.MFChunk $stack11, chunk, c;
+        byte[] buff;
+        java.lang.Object[] $stack20, $stack23;
+        java.util.HashMap $stack13, m;
+        long blocksInVolume, m#3;
+        org.h2.mvstore.Chunk $stack14;
+        java.nio.ByteBuffer fileHeaderBlocks;
+        java.lang.Iterable $stack15;
+        boolean $stack16, $stack18, recoveryMode;
+        java.util.Iterator l9;
+        org.h2.mvstore.AppendOnlyMultiFileStore this;
+        java.lang.Exception $stack22;
+        org.h2.mvstore.MVStoreException $stack21, $stack24;
+        java.lang.Object $stack17;
+
+        this := @this: org.h2.mvstore.AppendOnlyMultiFileStore;
+
+        recoveryMode := @parameter0: boolean;
+
+        $stack11 = new org.h2.mvstore.MFChunk;
+
+        specialinvoke $stack11.<org.h2.mvstore.MFChunk: void <init>(java.lang.String)>("");
+
+        fileHeaderBlocks = virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.nio.ByteBuffer readFully(org.h2.mvstore.MFChunk,long,int)>($stack11, 0L, 4096);
+
+        buff = newarray (byte)[4096];
+
+        virtualinvoke fileHeaderBlocks.<java.nio.ByteBuffer: java.nio.ByteBuffer get(byte[])>(buff);
+
+     label1:
+        m = staticinvoke <org.h2.mvstore.DataUtils: java.util.HashMap parseChecksummedMap(byte[])>(buff);
+
+        if m != null goto label2;
+
+        $stack20 = newarray (java.lang.Object)[1];
+
+        $stack20[0] = this;
+
+        $stack21 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Store header is corrupt: {0}", $stack20);
+
+        throw $stack21;
+
+     label2:
+        $stack13 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.HashMap storeHeader>;
+
+        virtualinvoke $stack13.<java.util.HashMap: void putAll(java.util.Map)>(m);
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack22 := @caughtexception;
+
+        $stack23 = newarray (java.lang.Object)[1];
+
+        $stack23[0] = this;
+
+        $stack24 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "Store header is corrupt: {0}", $stack23);
+
+        throw $stack24;
+
+     label5:
+        virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: void processCommonHeaderAttributes()>();
+
+        m#3 = virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: long size()>();
+
+        blocksInVolume = m#3 / 4096L;
+
+        $stack14 = virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: org.h2.mvstore.Chunk discoverChunk(long)>(blocksInVolume);
+
+        chunk = (org.h2.mvstore.MFChunk) $stack14;
+
+        virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: void setLastChunk(org.h2.mvstore.Chunk)>(chunk);
+
+        $stack15 = virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.lang.Iterable getChunksFromLayoutMap()>();
+
+        l9 = interfaceinvoke $stack15.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label6:
+        $stack16 = interfaceinvoke l9.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack16 == false goto label8;
+
+        $stack17 = interfaceinvoke l9.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.mvstore.MFChunk) $stack17;
+
+        $stack18 = virtualinvoke c.<org.h2.mvstore.MFChunk: boolean isLive()>();
+
+        if $stack18 != 0 goto label7;
+
+        virtualinvoke this.<org.h2.mvstore.AppendOnlyMultiFileStore: void registerDeadChunk(org.h2.mvstore.Chunk)>(c);
+
+     label7:
+        goto label6;
+
+     label8:
+        return;
+
+        catch java.lang.Exception from label1 to label3 with label4;
+    }

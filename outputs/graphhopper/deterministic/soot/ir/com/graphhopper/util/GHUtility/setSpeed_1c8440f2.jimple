@@ -1,0 +1,59 @@
+    public static com.graphhopper.util.EdgeIteratorState setSpeed(double, boolean, boolean, com.graphhopper.routing.ev.BooleanEncodedValue, com.graphhopper.routing.ev.DecimalEncodedValue, com.graphhopper.util.EdgeIteratorState)
+    {
+        java.lang.IllegalStateException $u0;
+        com.graphhopper.util.EdgeIteratorState edge;
+        com.graphhopper.routing.ev.BooleanEncodedValue accessEnc;
+        byte $stack7;
+        com.graphhopper.routing.ev.DecimalEncodedValue avSpeedEnc;
+        int $i0;
+        double averageSpeed;
+        boolean fwd, bwd, $stack9;
+
+        averageSpeed := @parameter0: double;
+
+        fwd := @parameter1: boolean;
+
+        bwd := @parameter2: boolean;
+
+        accessEnc := @parameter3: com.graphhopper.routing.ev.BooleanEncodedValue;
+
+        avSpeedEnc := @parameter4: com.graphhopper.routing.ev.DecimalEncodedValue;
+
+        edge := @parameter5: com.graphhopper.util.EdgeIteratorState;
+
+        $stack7 = averageSpeed cmpg 1.0E-4;
+
+        $i0 = (int) $stack7;
+
+        if $i0 >= 0 goto label2;
+
+        if fwd != 0 goto label1;
+
+        if bwd == false goto label2;
+
+     label1:
+        $u0 = new java.lang.IllegalStateException;
+
+        specialinvoke $u0.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Zero speed is only allowed if edge will get inaccessible. Otherwise Weighting can produce inconsistent results");
+
+        throw $u0;
+
+     label2:
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.BooleanEncodedValue,boolean,boolean)>(accessEnc, fwd, bwd);
+
+        if fwd == false goto label3;
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState set(com.graphhopper.routing.ev.DecimalEncodedValue,double)>(avSpeedEnc, averageSpeed);
+
+     label3:
+        if bwd == false goto label4;
+
+        $stack9 = interfaceinvoke avSpeedEnc.<com.graphhopper.routing.ev.DecimalEncodedValue: boolean isStoreTwoDirections()>();
+
+        if $stack9 == false goto label4;
+
+        interfaceinvoke edge.<com.graphhopper.util.EdgeIteratorState: com.graphhopper.util.EdgeIteratorState setReverse(com.graphhopper.routing.ev.DecimalEncodedValue,double)>(avSpeedEnc, averageSpeed);
+
+     label4:
+        return edge;
+    }

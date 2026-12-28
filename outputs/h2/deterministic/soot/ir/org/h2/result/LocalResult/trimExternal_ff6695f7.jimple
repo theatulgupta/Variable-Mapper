@@ -1,0 +1,124 @@
+    private void trimExternal(long, long)
+    {
+        long $stack8, $stack21, $stack22, offset, limit, $stack10;
+        org.h2.result.ResultExternal temp, $stack13;
+        java.util.ArrayList $stack19, $stack23, $stack27, $stack29;
+        byte $stack9, $stack11;
+        int $stack18, $stack24, $stack25, $stack30, $stack31, $i0, $i1;
+        org.h2.result.SortOrder $stack12, $stack17;
+        org.h2.value.Value[] expected, row, $stack16;
+        org.h2.result.LocalResult this;
+
+        this := @this: org.h2.result.LocalResult;
+
+        offset := @parameter0: long;
+
+        limit := @parameter1: long;
+
+        temp = this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external>;
+
+        this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external> = null;
+
+        interfaceinvoke temp.<org.h2.result.ResultExternal: void reset()>();
+
+     label1:
+        $stack8 = offset - 1L;
+
+        offset = $stack8;
+
+        $stack9 = $stack8 cmp 0L;
+
+        $i0 = (int) $stack9;
+
+        if $i0 < 0 goto label2;
+
+        interfaceinvoke temp.<org.h2.result.ResultExternal: org.h2.value.Value[] next()>();
+
+        goto label1;
+
+     label2:
+        row = null;
+
+     label3:
+        $stack10 = limit - 1L;
+
+        limit = $stack10;
+
+        $stack11 = $stack10 cmp 0L;
+
+        $i1 = (int) $stack11;
+
+        if $i1 < 0 goto label4;
+
+        row = interfaceinvoke temp.<org.h2.result.ResultExternal: org.h2.value.Value[] next()>();
+
+        $stack27 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        virtualinvoke $stack27.<java.util.ArrayList: boolean add(java.lang.Object)>(row);
+
+        $stack29 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack31 = virtualinvoke $stack29.<java.util.ArrayList: int size()>();
+
+        $stack30 = this.<org.h2.result.LocalResult: int maxMemoryRows>;
+
+        if $stack31 <= $stack30 goto label3;
+
+        virtualinvoke this.<org.h2.result.LocalResult: void addRowsToDisk()>();
+
+        goto label3;
+
+     label4:
+        $stack12 = this.<org.h2.result.LocalResult: org.h2.result.SortOrder withTiesSortOrder>;
+
+        if $stack12 == null goto label6;
+
+        if row == null goto label6;
+
+        expected = row;
+
+     label5:
+        $stack16 = interfaceinvoke temp.<org.h2.result.ResultExternal: org.h2.value.Value[] next()>();
+
+        if $stack16 == null goto label6;
+
+        $stack17 = this.<org.h2.result.LocalResult: org.h2.result.SortOrder withTiesSortOrder>;
+
+        $stack18 = virtualinvoke $stack17.<org.h2.result.SortOrder: int compare(org.h2.value.Value[],org.h2.value.Value[])>(expected, $stack16);
+
+        if $stack18 != 0 goto label6;
+
+        $stack19 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        virtualinvoke $stack19.<java.util.ArrayList: boolean add(java.lang.Object)>($stack16);
+
+        $stack21 = this.<org.h2.result.LocalResult: long rowCount>;
+
+        $stack22 = $stack21 + 1L;
+
+        this.<org.h2.result.LocalResult: long rowCount> = $stack22;
+
+        $stack23 = this.<org.h2.result.LocalResult: java.util.ArrayList rows>;
+
+        $stack25 = virtualinvoke $stack23.<java.util.ArrayList: int size()>();
+
+        $stack24 = this.<org.h2.result.LocalResult: int maxMemoryRows>;
+
+        if $stack25 <= $stack24 goto label5;
+
+        virtualinvoke this.<org.h2.result.LocalResult: void addRowsToDisk()>();
+
+        goto label5;
+
+     label6:
+        $stack13 = this.<org.h2.result.LocalResult: org.h2.result.ResultExternal external>;
+
+        if $stack13 == null goto label7;
+
+        virtualinvoke this.<org.h2.result.LocalResult: void addRowsToDisk()>();
+
+     label7:
+        interfaceinvoke temp.<org.h2.result.ResultExternal: void close()>();
+
+        return;
+    }

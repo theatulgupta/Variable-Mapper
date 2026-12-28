@@ -1,0 +1,259 @@
+    private void processPipedDumpToSQL(java.io.PipedReader, java.io.PrintWriter, java.lang.String, org.h2.tools.DirectRecover$ProgressBar)
+    {
+        java.lang.Runnable $stack26;
+        boolean $stack38;
+        java.io.PrintWriter sqlWriter;
+        org.h2.tools.DirectRecover$ProgressBar progressBar;
+        java.lang.Exception $stack48, $stack56, $stack60, $stack65;
+        org.h2.tools.DirectRecover this;
+        java.lang.Throwable $stack52;
+        java.io.PipedReader pipeReader;
+        java.util.concurrent.CompletableFuture sqlGeneration;
+        long $stack44, progress;
+        int $stack22, $stack23, $stack24, $stack41, $stack45, lineCount, $stack39;
+        java.lang.String fileName, $stack16, $stack19, $stack20, $stack21, $stack25, $stack28, $stack47, $stack49, $stack50, $stack57, $stack58, $stack61, $stack62, $stack66, $stack67, className, $stack27, $stack31, $stack59, $stack51;
+        java.util.concurrent.ExecutorService sqlExecutor;
+        java.util.concurrent.TimeUnit $stack29;
+        java.lang.Class $stack18;
+        java.io.BufferedReader $stack17, reader;
+
+        this := @this: org.h2.tools.DirectRecover;
+
+        pipeReader := @parameter0: java.io.PipedReader;
+
+        sqlWriter := @parameter1: java.io.PrintWriter;
+
+        fileName := @parameter2: java.lang.String;
+
+        progressBar := @parameter3: org.h2.tools.DirectRecover$ProgressBar;
+
+        reader = null;
+
+     label01:
+        $stack16 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: Starting processPipedDumpToSQL for \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack16);
+
+        $stack17 = new java.io.BufferedReader;
+
+        specialinvoke $stack17.<java.io.BufferedReader: void <init>(java.io.Reader)>(pipeReader);
+
+        reader = $stack17;
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Writing SQL header");
+
+        virtualinvoke sqlWriter.<java.io.PrintWriter: void println(java.lang.String)>("-- MVStore");
+
+        $stack18 = class "Lorg/h2/tools/Recover;";
+
+        className = virtualinvoke $stack18.<java.lang.Class: java.lang.String getName()>();
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(className) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("CREATE ALIAS IF NOT EXISTS READ_BLOB_MAP FOR \'\u0001.readBlobMap\';");
+
+        virtualinvoke sqlWriter.<java.io.PrintWriter: void println(java.lang.String)>($stack19);
+
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(className) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("CREATE ALIAS IF NOT EXISTS READ_CLOB_MAP FOR \'\u0001.readClobMap\';");
+
+        virtualinvoke sqlWriter.<java.io.PrintWriter: void println(java.lang.String)>($stack20);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Resetting schema");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void resetSchema()>();
+
+        $stack23 = virtualinvoke fileName.<java.lang.String: int length()>();
+
+        $stack21 = ".mv.db";
+
+        $stack22 = virtualinvoke $stack21.<java.lang.String: int length()>();
+
+        $stack24 = $stack23 - $stack22;
+
+        $stack25 = virtualinvoke fileName.<java.lang.String: java.lang.String substring(int,int)>(0, $stack24);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void setDatabaseName(java.lang.String)>($stack25);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Starting background SQL generation");
+
+        sqlExecutor = staticinvoke <java.util.concurrent.Executors: java.util.concurrent.ExecutorService newSingleThreadExecutor()>();
+
+        $stack26 = staticinvoke <org.h2.tools.DirectRecover$lambda_processPipedDumpToSQL_2__1026: java.lang.Runnable bootstrap$(org.h2.tools.DirectRecover,java.io.PrintWriter,java.lang.String)>(this, sqlWriter, fileName);
+
+        sqlGeneration = staticinvoke <java.util.concurrent.CompletableFuture: java.util.concurrent.CompletableFuture runAsync(java.lang.Runnable,java.util.concurrent.Executor)>($stack26, sqlExecutor);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Starting parallel dump consumption");
+
+        lineCount = 0;
+
+     label02:
+        $stack27 = virtualinvoke $stack17.<java.io.BufferedReader: java.lang.String readLine()>();
+
+        if $stack27 == null goto label05;
+
+        lineCount = lineCount + 1;
+
+        $stack38 = this.<org.h2.tools.DirectRecover: boolean debugMode>;
+
+        if $stack38 == false goto label03;
+
+        $stack45 = lineCount % 10000;
+
+        if $stack45 != 0 goto label03;
+
+        $stack47 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(lineCount) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: Consumed \u0001 dump lines");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack47);
+
+     label03:
+        if progressBar == null goto label04;
+
+        $stack41 = lineCount % 1000;
+
+        if $stack41 != 0 goto label04;
+
+        $stack44 = (long) lineCount;
+
+        progress = staticinvoke <java.lang.Math: long min(long,long)>($stack44, 1000000L);
+
+        virtualinvoke progressBar.<org.h2.tools.DirectRecover$ProgressBar: void update(long,long)>(progress, 1000000L);
+
+     label04:
+        $stack39 = lineCount % 1000;
+
+        if $stack39 != 0 goto label02;
+
+        staticinvoke <java.lang.Thread: void yield()>();
+
+        goto label02;
+
+     label05:
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(lineCount) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: Consumed and discarded total of \u0001 dump lines");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack28);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Waiting for SQL generation to complete");
+
+        $stack29 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit DAYS>;
+
+        virtualinvoke sqlGeneration.<java.util.concurrent.CompletableFuture: java.lang.Object get(long,java.util.concurrent.TimeUnit)>(1L, $stack29);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: SQL generation completed");
+
+        if progressBar == null goto label06;
+
+        virtualinvoke progressBar.<org.h2.tools.DirectRecover$ProgressBar: void update(long,long)>(1000000L, 1000000L);
+
+     label06:
+        interfaceinvoke sqlExecutor.<java.util.concurrent.ExecutorService: void shutdown()>();
+
+     label07:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Cleaning up BufferedReader");
+
+        if $stack17 == null goto label11;
+
+     label08:
+        virtualinvoke $stack17.<java.io.BufferedReader: void close()>();
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: BufferedReader closed");
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack65 := @caughtexception;
+
+        $stack66 = virtualinvoke $stack65.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack67 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack66) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: Error closing BufferedReader: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack67);
+
+     label11:
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: processPipedDumpToSQL completed for \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack31);
+
+        goto label24;
+
+     label12:
+        $stack60 := @caughtexception;
+
+        $stack61 = virtualinvoke $stack60.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack62 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack61) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: Error in processPipedDumpToSQL: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack62);
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void writeError(java.io.PrintWriter,java.lang.Throwable)>(sqlWriter, $stack60);
+
+     label13:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Cleaning up BufferedReader");
+
+        if reader == null goto label17;
+
+     label14:
+        virtualinvoke reader.<java.io.BufferedReader: void close()>();
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: BufferedReader closed");
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack56 := @caughtexception;
+
+        $stack57 = virtualinvoke $stack56.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack58 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack57) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: Error closing BufferedReader: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack58);
+
+     label17:
+        $stack59 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: processPipedDumpToSQL completed for \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack59);
+
+        goto label24;
+
+     label18:
+        $stack52 := @caughtexception;
+
+     label19:
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: Cleaning up BufferedReader");
+
+        if reader == null goto label23;
+
+     label20:
+        virtualinvoke reader.<java.io.BufferedReader: void close()>();
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>("PROCESS: BufferedReader closed");
+
+     label21:
+        goto label23;
+
+     label22:
+        $stack48 := @caughtexception;
+
+        $stack49 = virtualinvoke $stack48.<java.lang.Exception: java.lang.String getMessage()>();
+
+        $stack50 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack49) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: Error closing BufferedReader: \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack50);
+
+     label23:
+        $stack51 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("PROCESS: processPipedDumpToSQL completed for \u0001");
+
+        virtualinvoke this.<org.h2.tools.DirectRecover: void debug(java.lang.String)>($stack51);
+
+        throw $stack52;
+
+     label24:
+        return;
+
+        catch java.lang.Exception from label08 to label09 with label10;
+        catch java.lang.Exception from label01 to label07 with label12;
+        catch java.lang.Exception from label14 to label15 with label16;
+        catch java.lang.Throwable from label01 to label07 with label18;
+        catch java.lang.Throwable from label12 to label13 with label18;
+        catch java.lang.Exception from label20 to label21 with label22;
+        catch java.lang.Throwable from label18 to label19 with label18;
+    }

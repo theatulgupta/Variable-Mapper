@@ -1,0 +1,71 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+this.<org.sunflow.core.renderer.BucketRenderer: org.sunflow.core.Display display> = display
+%v8 = this.<org.sunflow.core.renderer.BucketRenderer: int imageWidth>
+%v9 = this.<org.sunflow.core.renderer.BucketRenderer: int imageHeight>
+%v10 = this.<org.sunflow.core.renderer.BucketRenderer: int bucketSize>
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[7@L147] invokeinterface display.imageBegin(%v8, %v9, %v10)
+this.<org.sunflow.core.renderer.BucketRenderer: int bucketCounter> = %ci0
+%c14 = "Rendering"
+%v12 = this.<org.sunflow.core.renderer.BucketRenderer: int[] bucketCoords>
+%v13 = %v12.length
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[12@L151] invokestatic org.sunflow.system.UI.taskStart(%c14, %ci0, %v13)
+timer = new org.sunflow.system.Timer
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[14@L152] invokespecial timer.<init>()
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[15@L153] invokevirtual timer.start()
+%v16 = this.<org.sunflow.core.renderer.BucketRenderer: org.sunflow.core.Scene scene>
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[17@L154] %v17 = invokevirtual %v16.getThreads()
+renderThreads = newarray org.sunflow.core.renderer.BucketRenderer$BucketThread[%v17]
+i = %ci0
+%v19 = renderThreads.length
+if (i >= %v19) goto 33
+%v20 = new org.sunflow.core.renderer.BucketRenderer$BucketThread
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[23@L156] invokespecial %v20.<init>(this, i)
+renderThreads[i] = %v20
+%v21 = renderThreads[i]
+%v22 = this.<org.sunflow.core.renderer.BucketRenderer: org.sunflow.core.Scene scene>
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[27@L157] %v23 = invokevirtual %v22.getThreadPriority()
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[28@L157] invokevirtual %v21.setPriority(%v23)
+%v24 = renderThreads[i]
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[30@L158] invokevirtual %v24.start()
+i = i + %ci1
+goto 20
+i#1 = %ci0
+%v26 = renderThreads.length
+if (i#1 >= %v26) goto 61
+%v27 = renderThreads[i#1]
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[37@L162] invokevirtual %v27.join()
+%v28 = renderThreads[i#1]
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[39@L166] invokevirtual %v28.updateStats()
+goto 59
+catch %v29
+%v31 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>
+%c37 = "Bucket processing thread %d of %d was interrupted"
+%v32 = newarray java.lang.Object[%ci2]
+%v33 = i#1 + %ci1
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[46@L164] %v34 = invokestatic java.lang.Integer.valueOf(%v33)
+%v32[%ci0] = %v34
+%v35 = renderThreads.length
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[49@L164] %v36 = invokestatic java.lang.Integer.valueOf(%v35)
+%v32[%ci1] = %v36
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[51@L164] invokestatic org.sunflow.system.UI.printError(%v31, %c37, %v32)
+%v38 = renderThreads[i#1]
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[53@L166] invokevirtual %v38.updateStats()
+goto 59
+catch %v39
+%v40 = renderThreads[i#1]
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[57@L166] invokevirtual %v40.updateStats()
+throw %v39
+i#1 = i#1 + %ci1
+goto 34
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[61@L169] invokestatic org.sunflow.system.UI.taskStop()
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[62@L170] invokevirtual timer.end()
+%v41 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module BCKT>
+%c44 = "Render time: %s"
+%v42 = newarray java.lang.Object[%ci1]
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[66@L171] %v43 = invokevirtual timer.toString()
+%v42[%ci0] = %v43
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[68@L171] invokestatic org.sunflow.system.UI.printInfo(%v41, %c44, %v42)
+<org.sunflow.core.renderer.BucketRenderer: void render(org.sunflow.core.Display)>[69@L172] invokeinterface display.imageEnd()
+return

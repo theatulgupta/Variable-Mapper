@@ -1,0 +1,432 @@
+    private void setParameter(java.util.ArrayList, int, int, int[]) throws java.io.IOException
+    {
+        byte[] data;
+        byte $stack14, $stack56;
+        org.h2.engine.SessionLocal $stack63, $stack66;
+        long $stack23, $stack29, $stack30, $stack31, $stack32, $stack34, $stack35, $stack36, $stack37, $stack39, $stack40, $stack42, $stack43, $stack55, data#23;
+        java.util.ArrayList parameters;
+        short $stack53;
+        java.lang.String $stack60, str, $u0, $u3, $u5, $u6;
+        org.h2.value.Value value;
+        org.h2.server.pg.PgServerThread this;
+        java.io.IOException $u4;
+        java.io.ByteArrayInputStream $u1;
+        int[] formatCodes;
+        boolean text, $stack77, $stack75, $stack57;
+        float $stack49;
+        java.io.DataInputStream $stack21, $stack22, $stack28, $stack33, $stack38, $stack46, $stack48, $stack54, $u2;
+        java.nio.charset.Charset $stack16, $stack51, $stack62, $stack65;
+        int $stack11, i, $stack12, pgType, $stack17, $stack41, $stack52, $stack69, $stack76, $stack71, idx, $i0;
+        org.h2.expression.ParameterInterface $stack19;
+        double $stack47;
+        org.h2.server.pg.PgServer $stack59;
+        java.lang.Object $stack18;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        parameters := @parameter0: java.util.ArrayList;
+
+        pgType := @parameter1: int;
+
+        i := @parameter2: int;
+
+        formatCodes := @parameter3: int[];
+
+        text = 1;
+
+        $stack11 = lengthof formatCodes;
+
+        if $stack11 != 1 goto label03;
+
+        $stack76 = formatCodes[0];
+
+        if $stack76 != 0 goto label01;
+
+        $stack77 = 1;
+
+        goto label02;
+
+     label01:
+        $stack77 = 0;
+
+     label02:
+        text = $stack77;
+
+        goto label06;
+
+     label03:
+        $stack12 = lengthof formatCodes;
+
+        if i >= $stack12 goto label06;
+
+        $stack69 = formatCodes[i];
+
+        if $stack69 != 0 goto label04;
+
+        $stack75 = 1;
+
+        goto label05;
+
+     label04:
+        $stack75 = 0;
+
+     label05:
+        text = $stack75;
+
+     label06:
+        $stack71 = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        value = null;
+
+        $i0 = (int) -1;
+
+        if $stack71 != $i0 goto label07;
+
+        value = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        goto label37;
+
+     label07:
+        if text == false goto label15;
+
+        data = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack71);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void readFully(byte[])>(data);
+
+        $u0 = new java.lang.String;
+
+        $stack65 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.nio.charset.Charset getEncoding()>();
+
+        specialinvoke $u0.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>(data, $stack65);
+
+        str = $u0;
+
+        lookupswitch(pgType)
+        {
+            case 114: goto label12;
+            case 1005: goto label08;
+            case 1007: goto label08;
+            case 1015: goto label08;
+            case 1082: goto label09;
+            case 1083: goto label10;
+            case 3802: goto label12;
+            default: goto label13;
+        };
+
+     label08:
+        value = virtualinvoke this.<org.h2.server.pg.PgServerThread: org.h2.value.Value parseArrayText(java.lang.String,int)>($u0, pgType);
+
+        goto label13;
+
+     label09:
+        str = staticinvoke <org.h2.server.pg.PgServerThread: java.lang.String convertPgDate(java.lang.String)>($u0);
+
+        goto label13;
+
+     label10:
+        idx = virtualinvoke $u0.<java.lang.String: int indexOf(int)>(43);
+
+        if idx > 0 goto label11;
+
+        idx = virtualinvoke $u0.<java.lang.String: int indexOf(int)>(45);
+
+     label11:
+        if idx <= 0 goto label13;
+
+        str = virtualinvoke $u0.<java.lang.String: java.lang.String substring(int,int)>(0, idx);
+
+        goto label13;
+
+     label12:
+        value = staticinvoke <org.h2.value.ValueJson: org.h2.value.ValueJson fromJson(java.lang.String)>($u0);
+
+     label13:
+        if value != null goto label14;
+
+        $stack66 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        value = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String,org.h2.engine.CastDataProvider)>(str, $stack66);
+
+     label14:
+        goto label37;
+
+     label15:
+        lookupswitch(pgType)
+        {
+            case 16: goto label24;
+            case 17: goto label21;
+            case 20: goto label18;
+            case 21: goto label16;
+            case 23: goto label17;
+            case 114: goto label28;
+            case 700: goto label19;
+            case 701: goto label20;
+            case 1005: goto label23;
+            case 1007: goto label23;
+            case 1015: goto label23;
+            case 1082: goto label32;
+            case 1083: goto label33;
+            case 1114: goto label34;
+            case 1184: goto label35;
+            case 1700: goto label22;
+            case 2950: goto label27;
+            case 3802: goto label29;
+            default: goto label36;
+        };
+
+     label16:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(2, $stack71);
+
+        $stack53 = virtualinvoke this.<org.h2.server.pg.PgServerThread: short readShort()>();
+
+        value = staticinvoke <org.h2.value.ValueSmallint: org.h2.value.ValueSmallint get(short)>($stack53);
+
+        goto label37;
+
+     label17:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(4, $stack71);
+
+        $stack52 = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        value = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>($stack52);
+
+        goto label37;
+
+     label18:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(8, $stack71);
+
+        $stack54 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        $stack55 = virtualinvoke $stack54.<java.io.DataInputStream: long readLong()>();
+
+        value = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack55);
+
+        goto label37;
+
+     label19:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(4, $stack71);
+
+        $stack48 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        $stack49 = virtualinvoke $stack48.<java.io.DataInputStream: float readFloat()>();
+
+        value = staticinvoke <org.h2.value.ValueReal: org.h2.value.ValueReal get(float)>($stack49);
+
+        goto label37;
+
+     label20:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(8, $stack71);
+
+        $stack46 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        $stack47 = virtualinvoke $stack46.<java.io.DataInputStream: double readDouble()>();
+
+        value = staticinvoke <org.h2.value.ValueDouble: org.h2.value.ValueDouble get(double)>($stack47);
+
+        goto label37;
+
+     label21:
+        data = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack71);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void readFully(byte[])>(data);
+
+        value = staticinvoke <org.h2.value.ValueVarbinary: org.h2.value.ValueVarbinary getNoCopy(byte[])>(data);
+
+        goto label37;
+
+     label22:
+        value = virtualinvoke this.<org.h2.server.pg.PgServerThread: org.h2.value.Value readNumericBinary(int)>($stack71);
+
+        goto label37;
+
+     label23:
+        data = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack71);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void readFully(byte[])>(data);
+
+        $u2 = new java.io.DataInputStream;
+
+        $u1 = new java.io.ByteArrayInputStream;
+
+        specialinvoke $u1.<java.io.ByteArrayInputStream: void <init>(byte[])>(data);
+
+        specialinvoke $u2.<java.io.DataInputStream: void <init>(java.io.InputStream)>($u1);
+
+        value = virtualinvoke this.<org.h2.server.pg.PgServerThread: org.h2.value.Value readArrayBinary(java.io.DataInputStream,int)>($u2, $stack71);
+
+        goto label37;
+
+     label24:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(1, $stack71);
+
+        $stack56 = virtualinvoke this.<org.h2.server.pg.PgServerThread: byte readByte()>();
+
+        if $stack56 == false goto label25;
+
+        $stack57 = 1;
+
+        goto label26;
+
+     label25:
+        $stack57 = 0;
+
+     label26:
+        value = staticinvoke <org.h2.value.ValueBoolean: org.h2.value.ValueBoolean get(boolean)>($stack57);
+
+        goto label37;
+
+     label27:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(16, $stack71);
+
+        $stack21 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        data#23 = virtualinvoke $stack21.<java.io.DataInputStream: long readLong()>();
+
+        $stack22 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        $stack23 = virtualinvoke $stack22.<java.io.DataInputStream: long readLong()>();
+
+        value = staticinvoke <org.h2.value.ValueUuid: org.h2.value.ValueUuid get(long,long)>(data#23, $stack23);
+
+        goto label37;
+
+     label28:
+        data = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack71);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void readFully(byte[])>(data);
+
+        $u3 = new java.lang.String;
+
+        $stack51 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.nio.charset.Charset getEncoding()>();
+
+        specialinvoke $u3.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>(data, $stack51);
+
+        value = staticinvoke <org.h2.value.ValueJson: org.h2.value.ValueJson fromJson(java.lang.String)>($u3);
+
+        goto label37;
+
+     label29:
+        data = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack71);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void readFully(byte[])>(data);
+
+        if $stack71 < 1 goto label30;
+
+        $stack14 = data[0];
+
+        if $stack14 == 1 goto label31;
+
+     label30:
+        $u4 = new java.io.IOException;
+
+        specialinvoke $u4.<java.io.IOException: void <init>(java.lang.String)>("Unsupported jsonb format");
+
+        throw $u4;
+
+     label31:
+        $u5 = new java.lang.String;
+
+        $stack17 = $stack71 - 1;
+
+        $stack16 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.nio.charset.Charset getEncoding()>();
+
+        specialinvoke $u5.<java.lang.String: void <init>(byte[],int,int,java.nio.charset.Charset)>(data, 1, $stack17, $stack16);
+
+        value = staticinvoke <org.h2.value.ValueJson: org.h2.value.ValueJson fromJson(java.lang.String)>($u5);
+
+        goto label37;
+
+     label32:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(4, $stack71);
+
+        $stack41 = virtualinvoke this.<org.h2.server.pg.PgServerThread: int readInt()>();
+
+        $stack42 = (long) $stack41;
+
+        $stack43 = staticinvoke <org.h2.server.pg.PgServerThread: long fromPostgresDays(long)>($stack42);
+
+        value = staticinvoke <org.h2.value.ValueDate: org.h2.value.ValueDate fromDateValue(long)>($stack43);
+
+        goto label37;
+
+     label33:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(8, $stack71);
+
+        $stack38 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        $stack39 = virtualinvoke $stack38.<java.io.DataInputStream: long readLong()>();
+
+        $stack40 = $stack39 * 1000L;
+
+        value = staticinvoke <org.h2.value.ValueTime: org.h2.value.ValueTime fromNanos(long)>($stack40);
+
+        goto label37;
+
+     label34:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(8, $stack71);
+
+        $stack33 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        data#23 = virtualinvoke $stack33.<java.io.DataInputStream: long readLong()>();
+
+        $stack34 = staticinvoke <java.lang.Math: long floorDiv(long,long)>(data#23, 86400000000L);
+
+        $stack37 = staticinvoke <org.h2.server.pg.PgServerThread: long fromPostgresDays(long)>($stack34);
+
+        $stack35 = staticinvoke <java.lang.Math: long floorMod(long,long)>(data#23, 86400000000L);
+
+        $stack36 = $stack35 * 1000L;
+
+        value = staticinvoke <org.h2.value.ValueTimestamp: org.h2.value.ValueTimestamp fromDateValueAndNanos(long,long)>($stack37, $stack36);
+
+        goto label37;
+
+     label35:
+        staticinvoke <org.h2.server.pg.PgServerThread: void checkParamLength(int,int)>(8, $stack71);
+
+        $stack28 = this.<org.h2.server.pg.PgServerThread: java.io.DataInputStream dataIn>;
+
+        data#23 = virtualinvoke $stack28.<java.io.DataInputStream: long readLong()>();
+
+        $stack29 = staticinvoke <java.lang.Math: long floorDiv(long,long)>(data#23, 86400000000L);
+
+        $stack32 = staticinvoke <org.h2.server.pg.PgServerThread: long fromPostgresDays(long)>($stack29);
+
+        $stack30 = staticinvoke <java.lang.Math: long floorMod(long,long)>(data#23, 86400000000L);
+
+        $stack31 = $stack30 * 1000L;
+
+        value = staticinvoke <org.h2.value.ValueTimestampTimeZone: org.h2.value.ValueTimestampTimeZone fromDateValueAndNanos(long,long,int)>($stack32, $stack31, 0);
+
+        goto label37;
+
+     label36:
+        $stack59 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack60 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(pgType) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Binary format for type: \u0001 is unsupported");
+
+        virtualinvoke $stack59.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack60);
+
+        data = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack71);
+
+        virtualinvoke this.<org.h2.server.pg.PgServerThread: void readFully(byte[])>(data);
+
+        $u6 = new java.lang.String;
+
+        $stack62 = virtualinvoke this.<org.h2.server.pg.PgServerThread: java.nio.charset.Charset getEncoding()>();
+
+        specialinvoke $u6.<java.lang.String: void <init>(byte[],java.nio.charset.Charset)>(data, $stack62);
+
+        $stack63 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        value = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String,org.h2.engine.CastDataProvider)>($u6, $stack63);
+
+     label37:
+        $stack18 = virtualinvoke parameters.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        $stack19 = (org.h2.expression.ParameterInterface) $stack18;
+
+        interfaceinvoke $stack19.<org.h2.expression.ParameterInterface: void setValue(org.h2.value.Value,boolean)>(value, 1);
+
+        return;
+    }

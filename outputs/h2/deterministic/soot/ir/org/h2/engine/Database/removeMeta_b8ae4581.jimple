@@ -1,0 +1,87 @@
+    public void removeMeta(org.h2.engine.SessionLocal, int)
+    {
+        java.lang.Throwable $stack19;
+        org.h2.index.Index $stack12;
+        org.h2.result.RowFactory $stack10;
+        org.h2.engine.Database this;
+        int id;
+        org.h2.result.Row found;
+        org.h2.table.Table $stack9, $stack16;
+        org.h2.result.SearchRow r;
+        boolean $stack8, wasLocked, $stack13, $stack17;
+        org.h2.engine.SessionLocal session;
+        org.h2.index.Cursor cursor;
+        org.h2.value.ValueInteger $stack11;
+
+        this := @this: org.h2.engine.Database;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        id := @parameter1: int;
+
+        if id <= 0 goto label7;
+
+        $stack8 = this.<org.h2.engine.Database: boolean starting>;
+
+        if $stack8 != 0 goto label7;
+
+        $stack9 = this.<org.h2.engine.Database: org.h2.table.Table meta>;
+
+        $stack10 = virtualinvoke $stack9.<org.h2.table.Table: org.h2.result.RowFactory getRowFactory()>();
+
+        r = virtualinvoke $stack10.<org.h2.result.RowFactory: org.h2.result.SearchRow createRow()>();
+
+        $stack11 = staticinvoke <org.h2.value.ValueInteger: org.h2.value.ValueInteger get(int)>(id);
+
+        virtualinvoke r.<org.h2.result.SearchRow: void setValue(int,org.h2.value.Value)>(0, $stack11);
+
+        wasLocked = virtualinvoke this.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>(session);
+
+     label1:
+        $stack12 = this.<org.h2.engine.Database: org.h2.index.Index metaIdIndex>;
+
+        cursor = virtualinvoke $stack12.<org.h2.index.Index: org.h2.index.Cursor find(org.h2.engine.SessionLocal,org.h2.result.SearchRow,org.h2.result.SearchRow,boolean)>(session, r, r, 0);
+
+        $stack13 = interfaceinvoke cursor.<org.h2.index.Cursor: boolean next()>();
+
+        if $stack13 == false goto label2;
+
+        found = interfaceinvoke cursor.<org.h2.index.Cursor: org.h2.result.Row get()>();
+
+        $stack16 = this.<org.h2.engine.Database: org.h2.table.Table meta>;
+
+        virtualinvoke $stack16.<org.h2.table.Table: void removeRow(org.h2.engine.SessionLocal,org.h2.result.Row)>(session, found);
+
+        $stack17 = <org.h2.engine.SysProperties: boolean CHECK>;
+
+        if $stack17 == false goto label2;
+
+        virtualinvoke this.<org.h2.engine.Database: void checkMetaFree(org.h2.engine.SessionLocal,int)>(session, id);
+
+     label2:
+        if wasLocked != 0 goto label6;
+
+        virtualinvoke this.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>(session);
+
+        goto label6;
+
+     label3:
+        $stack19 := @caughtexception;
+
+     label4:
+        if wasLocked != 0 goto label5;
+
+        virtualinvoke this.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>(session);
+
+     label5:
+        throw $stack19;
+
+     label6:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void scheduleDatabaseObjectIdForRelease(int)>(id);
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label2 with label3;
+        catch java.lang.Throwable from label3 to label4 with label3;
+    }

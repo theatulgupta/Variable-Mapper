@@ -1,0 +1,391 @@
+    void dumpMVStore(java.io.PrintWriter, java.lang.String)
+    {
+        org.h2.mvstore.tx.TransactionMap dataMap;
+        org.h2.mvstore.tx.Transaction $stack33, $stack97;
+        java.lang.Long rowId;
+        org.h2.result.Row $stack88, row;
+        java.io.PrintWriter writer;
+        java.util.Set $stack24, $stack26;
+        java.lang.StringBuilder $stack40, $stack41, $stack42, $stack71;
+        java.lang.Throwable $stack102, $stack103, $stack104, $stack106, $stack107;
+        org.h2.value.ValueCollectionBase $stack37;
+        org.h2.mvstore.MVStore mv;
+        java.lang.String fileName, $stack30, $stack47, $stack51, $stack61, $stack81, $stack93, mapName, tableId, columnName;
+        org.h2.value.Value $stack53, $stack83;
+        org.h2.mvstore.MVStore$Builder $stack16, $stack17, $stack18, $stack20, $stack21;
+        org.h2.tools.Recover this;
+        org.h2.mvstore.tx.TransactionStore $stack22;
+        boolean $stack29, $stack34, $stack36, $stack92, $stack98, $stack25, $stack27, rowId#25;
+        org.h2.mvstore.db.ValueDataType $stack23;
+        java.lang.Thread$UncaughtExceptionHandler $stack19;
+        int $stack31, $stack32, $stack38, $stack39, $stack49, $stack50, $stack52, $stack54, $stack55, $stack69, $stack72, $stack73, $stack80, $stack82, $stack84, $stack85, $stack89, $stack94, $stack95, $stack45, $stack44;
+        java.util.Iterator $stack109, dataIt, e;
+        org.h2.value.Value[] values;
+        java.lang.Object $stack28, $stack91, $stack99, $stack100, row#26, t;
+
+        this := @this: org.h2.tools.Recover;
+
+        writer := @parameter0: java.io.PrintWriter;
+
+        fileName := @parameter1: java.lang.String;
+
+     label01:
+        $stack16 = new org.h2.mvstore.MVStore$Builder;
+
+        specialinvoke $stack16.<org.h2.mvstore.MVStore$Builder: void <init>()>();
+
+        $stack17 = virtualinvoke $stack16.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder fileName(java.lang.String)>(fileName);
+
+        $stack18 = virtualinvoke $stack17.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder recoveryMode()>();
+
+        $stack20 = virtualinvoke $stack18.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder readOnly()>();
+
+        $stack19 = staticinvoke <org.h2.tools.Recover$lambda_dumpMVStore_0__996: java.lang.Thread$UncaughtExceptionHandler bootstrap$(org.h2.tools.Recover,java.io.PrintWriter)>(this, writer);
+
+        $stack21 = virtualinvoke $stack20.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore$Builder backgroundExceptionHandler(java.lang.Thread$UncaughtExceptionHandler)>($stack19);
+
+        mv = virtualinvoke $stack21.<org.h2.mvstore.MVStore$Builder: org.h2.mvstore.MVStore open()>();
+
+     label02:
+        virtualinvoke this.<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>(writer, mv);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("-- Layout");
+
+        staticinvoke <org.h2.tools.Recover: void dumpLayout(java.io.PrintWriter,org.h2.mvstore.MVStore)>(writer, mv);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("-- Meta");
+
+        staticinvoke <org.h2.tools.Recover: void dumpMeta(java.io.PrintWriter,org.h2.mvstore.MVStore)>(writer, mv);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("-- Types");
+
+        staticinvoke <org.h2.tools.Recover: void dumpTypes(java.io.PrintWriter,org.h2.mvstore.MVStore)>(writer, mv);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("-- Tables");
+
+        $stack22 = new org.h2.mvstore.tx.TransactionStore;
+
+        $stack23 = new org.h2.mvstore.db.ValueDataType;
+
+        specialinvoke $stack23.<org.h2.mvstore.db.ValueDataType: void <init>()>();
+
+        specialinvoke $stack22.<org.h2.mvstore.tx.TransactionStore: void <init>(org.h2.mvstore.MVStore,org.h2.mvstore.type.DataType)>(mv, $stack23);
+
+     label03:
+        virtualinvoke $stack22.<org.h2.mvstore.tx.TransactionStore: void init()>();
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack107 := @caughtexception;
+
+        virtualinvoke this.<org.h2.tools.Recover: void writeError(java.io.PrintWriter,java.lang.Throwable)>(writer, $stack107);
+
+     label06:
+        $stack24 = virtualinvoke mv.<org.h2.mvstore.MVStore: java.util.Set getMapNames()>();
+
+        $stack109 = interfaceinvoke $stack24.<java.util.Set: java.util.Iterator iterator()>();
+
+     label07:
+        $stack25 = interfaceinvoke $stack109.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack25 == false goto label15;
+
+        $stack91 = interfaceinvoke $stack109.<java.util.Iterator: java.lang.Object next()>();
+
+        mapName = (java.lang.String) $stack91;
+
+        $stack92 = virtualinvoke mapName.<java.lang.String: boolean startsWith(java.lang.String)>("table.");
+
+        if $stack92 != 0 goto label08;
+
+        goto label07;
+
+     label08:
+        $stack93 = "table.";
+
+        $stack94 = virtualinvoke $stack93.<java.lang.String: int length()>();
+
+        tableId = virtualinvoke mapName.<java.lang.String: java.lang.String substring(int)>($stack94);
+
+        $stack95 = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(tableId);
+
+        if $stack95 != 0 goto label14;
+
+        $stack97 = virtualinvoke $stack22.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.Transaction begin()>();
+
+        dataMap = virtualinvoke $stack97.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionMap openMap(java.lang.String)>(mapName);
+
+        dataIt = virtualinvoke dataMap.<org.h2.mvstore.tx.TransactionMap: java.util.Iterator keyIterator(java.lang.Object)>(null);
+
+     label09:
+        $stack98 = interfaceinvoke dataIt.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack98 == false goto label14;
+
+        $stack99 = interfaceinvoke dataIt.<java.util.Iterator: java.lang.Object next()>();
+
+        rowId = (java.lang.Long) $stack99;
+
+        $stack100 = virtualinvoke dataMap.<org.h2.mvstore.tx.TransactionMap: java.lang.Object get(java.lang.Object)>(rowId);
+
+        row = (org.h2.result.Row) $stack100;
+
+     label10:
+        virtualinvoke this.<org.h2.tools.Recover: void writeMetaRow(org.h2.result.Row)>(row);
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack106 := @caughtexception;
+
+        virtualinvoke this.<org.h2.tools.Recover: void writeError(java.io.PrintWriter,java.lang.Throwable)>(writer, $stack106);
+
+     label13:
+        goto label09;
+
+     label14:
+        goto label07;
+
+     label15:
+        virtualinvoke this.<org.h2.tools.Recover: void writeSchemaSET(java.io.PrintWriter)>(writer);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("---- Table Data ----");
+
+        $stack26 = virtualinvoke mv.<org.h2.mvstore.MVStore: java.util.Set getMapNames()>();
+
+        e = interfaceinvoke $stack26.<java.util.Set: java.util.Iterator iterator()>();
+
+     label16:
+        $stack27 = interfaceinvoke e.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack27 == false goto label29;
+
+        $stack28 = interfaceinvoke e.<java.util.Iterator: java.lang.Object next()>();
+
+        mapName = (java.lang.String) $stack28;
+
+        $stack29 = virtualinvoke mapName.<java.lang.String: boolean startsWith(java.lang.String)>("table.");
+
+        if $stack29 != 0 goto label17;
+
+        goto label16;
+
+     label17:
+        $stack30 = "table.";
+
+        $stack31 = virtualinvoke $stack30.<java.lang.String: int length()>();
+
+        tableId = virtualinvoke mapName.<java.lang.String: java.lang.String substring(int)>($stack31);
+
+        $stack32 = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(tableId);
+
+        if $stack32 != 0 goto label18;
+
+        goto label16;
+
+     label18:
+        $stack33 = virtualinvoke $stack22.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.tx.Transaction begin()>();
+
+        dataMap = virtualinvoke $stack33.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionMap openMap(java.lang.String)>(mapName);
+
+        dataIt = virtualinvoke dataMap.<org.h2.mvstore.tx.TransactionMap: java.util.Iterator keyIterator(java.lang.Object)>(null);
+
+        rowId#25 = 0;
+
+     label19:
+        $stack34 = interfaceinvoke dataIt.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack34 == false goto label28;
+
+        row#26 = interfaceinvoke dataIt.<java.util.Iterator: java.lang.Object next()>();
+
+        t = virtualinvoke dataMap.<org.h2.mvstore.tx.TransactionMap: java.lang.Object get(java.lang.Object)>(row#26);
+
+        $stack36 = t instanceof org.h2.result.Row;
+
+        if $stack36 == false goto label20;
+
+        $stack88 = (org.h2.result.Row) t;
+
+        values = virtualinvoke $stack88.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        $stack89 = lengthof values;
+
+        this.<org.h2.tools.Recover: int recordLength> = $stack89;
+
+        goto label21;
+
+     label20:
+        $stack37 = (org.h2.value.ValueCollectionBase) t;
+
+        values = virtualinvoke $stack37.<org.h2.value.ValueCollectionBase: org.h2.value.Value[] getList()>();
+
+        $stack38 = lengthof values;
+
+        $stack39 = $stack38 - 1;
+
+        this.<org.h2.tools.Recover: int recordLength> = $stack39;
+
+     label21:
+        if rowId#25 != 0 goto label24;
+
+        $stack69 = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(tableId);
+
+        virtualinvoke this.<org.h2.tools.Recover: java.lang.String setStorage(int)>($stack69);
+
+        $stack71 = new java.lang.StringBuilder;
+
+        specialinvoke $stack71.<java.lang.StringBuilder: void <init>()>();
+
+        this.<org.h2.tools.Recover: int valueId> = 0;
+
+     label22:
+        $stack73 = this.<org.h2.tools.Recover: int valueId>;
+
+        $stack72 = this.<org.h2.tools.Recover: int recordLength>;
+
+        if $stack73 >= $stack72 goto label23;
+
+        $stack81 = this.<org.h2.tools.Recover: java.lang.String storageName>;
+
+        $stack80 = this.<org.h2.tools.Recover: int valueId>;
+
+        columnName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>($stack81, $stack80) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.\u0001");
+
+        virtualinvoke $stack71.<java.lang.StringBuilder: void setLength(int)>(0);
+
+        $stack82 = this.<org.h2.tools.Recover: int valueId>;
+
+        $stack83 = values[$stack82];
+
+        virtualinvoke this.<org.h2.tools.Recover: void getSQL(java.lang.StringBuilder,java.lang.String,org.h2.value.Value)>($stack71, columnName, $stack83);
+
+        $stack84 = this.<org.h2.tools.Recover: int valueId>;
+
+        $stack85 = $stack84 + 1;
+
+        this.<org.h2.tools.Recover: int valueId> = $stack85;
+
+        goto label22;
+
+     label23:
+        virtualinvoke this.<org.h2.tools.Recover: void setColumnTypes(org.h2.mvstore.tx.TransactionMap,org.h2.value.Value[])>(dataMap, values);
+
+        virtualinvoke this.<org.h2.tools.Recover: void createTemporaryTable(java.io.PrintWriter)>(writer);
+
+        rowId#25 = 1;
+
+     label24:
+        $stack40 = new java.lang.StringBuilder;
+
+        specialinvoke $stack40.<java.lang.StringBuilder: void <init>()>();
+
+        $stack41 = virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("INSERT INTO O_");
+
+        $stack42 = virtualinvoke $stack41.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(tableId);
+
+        virtualinvoke $stack42.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" VALUES(");
+
+        this.<org.h2.tools.Recover: int valueId> = 0;
+
+     label25:
+        $stack45 = this.<org.h2.tools.Recover: int valueId>;
+
+        $stack44 = this.<org.h2.tools.Recover: int recordLength>;
+
+        if $stack45 >= $stack44 goto label27;
+
+        $stack49 = this.<org.h2.tools.Recover: int valueId>;
+
+        if $stack49 <= 0 goto label26;
+
+        virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", ");
+
+     label26:
+        $stack51 = this.<org.h2.tools.Recover: java.lang.String storageName>;
+
+        $stack50 = this.<org.h2.tools.Recover: int valueId>;
+
+        $stack61 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>($stack51, $stack50) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.\u0001");
+
+        $stack52 = this.<org.h2.tools.Recover: int valueId>;
+
+        $stack53 = values[$stack52];
+
+        virtualinvoke this.<org.h2.tools.Recover: void getSQL(java.lang.StringBuilder,java.lang.String,org.h2.value.Value)>($stack40, $stack61, $stack53);
+
+        $stack54 = this.<org.h2.tools.Recover: int valueId>;
+
+        $stack55 = $stack54 + 1;
+
+        this.<org.h2.tools.Recover: int valueId> = $stack55;
+
+        goto label25;
+
+     label27:
+        virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(");");
+
+        $stack47 = virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>($stack47);
+
+        goto label19;
+
+     label28:
+        goto label16;
+
+     label29:
+        virtualinvoke this.<org.h2.tools.Recover: void writeSchema(java.io.PrintWriter)>(writer);
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("DROP ALIAS READ_BLOB_MAP;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("DROP ALIAS READ_CLOB_MAP;");
+
+        virtualinvoke writer.<java.io.PrintWriter: void println(java.lang.String)>("DROP TABLE IF EXISTS INFORMATION_SCHEMA.LOB_BLOCKS;");
+
+     label30:
+        if mv == null goto label36;
+
+        virtualinvoke mv.<org.h2.mvstore.MVStore: void close()>();
+
+        goto label36;
+
+     label31:
+        $stack104 := @caughtexception;
+
+        if mv == null goto label35;
+
+     label32:
+        virtualinvoke mv.<org.h2.mvstore.MVStore: void close()>();
+
+     label33:
+        goto label35;
+
+     label34:
+        $stack103 := @caughtexception;
+
+        virtualinvoke $stack104.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack103);
+
+     label35:
+        throw $stack104;
+
+     label36:
+        goto label38;
+
+     label37:
+        $stack102 := @caughtexception;
+
+        virtualinvoke this.<org.h2.tools.Recover: void writeError(java.io.PrintWriter,java.lang.Throwable)>(writer, $stack102);
+
+     label38:
+        return;
+
+        catch java.lang.Throwable from label03 to label04 with label05;
+        catch java.lang.Throwable from label10 to label11 with label12;
+        catch java.lang.Throwable from label02 to label30 with label31;
+        catch java.lang.Throwable from label32 to label33 with label34;
+        catch java.lang.Throwable from label01 to label36 with label37;
+    }

@@ -1,0 +1,129 @@
+    protected static org.h2.fulltext.FullTextLucene$IndexAccess getIndexAccess(java.sql.Connection) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack31, $stack35;
+        java.sql.Connection conn;
+        java.util.HashMap $stack9, $stack10, $stack22;
+        java.lang.String[] $stack14;
+        java.sql.SQLException $stack34;
+        org.apache.lucene.store.ByteBuffersDirectory $u0;
+        org.apache.lucene.index.IndexWriterConfig$OpenMode $stack18;
+        org.apache.lucene.store.Directory $r1;
+        java.lang.String path;
+        java.nio.file.Path $stack15;
+        boolean $stack13;
+        org.h2.fulltext.FullTextLucene$IndexAccess access, $u4;
+        org.apache.lucene.analysis.Analyzer $r0;
+        java.io.IOException $stack33;
+        org.apache.lucene.index.IndexWriter $u3;
+        org.apache.lucene.analysis.standard.StandardAnalyzer $u1;
+        java.lang.Object $stack11, $stack25;
+        org.apache.lucene.index.IndexWriterConfig $u2;
+
+        conn := @parameter0: java.sql.Connection;
+
+        path = staticinvoke <org.h2.fulltext.FullTextLucene: java.lang.String getIndexPath(java.sql.Connection)>(conn);
+
+        $stack9 = <org.h2.fulltext.FullTextLucene: java.util.HashMap INDEX_ACCESS>;
+
+        entermonitor $stack9;
+
+     label01:
+        $stack10 = <org.h2.fulltext.FullTextLucene: java.util.HashMap INDEX_ACCESS>;
+
+        $stack11 = virtualinvoke $stack10.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(path);
+
+        access = (org.h2.fulltext.FullTextLucene$IndexAccess) $stack11;
+
+     label02:
+        if access != null goto label10;
+
+     label03:
+        $stack13 = virtualinvoke path.<java.lang.String: boolean startsWith(java.lang.String)>("mem:");
+
+        if $stack13 == false goto label04;
+
+        $u0 = new org.apache.lucene.store.ByteBuffersDirectory;
+
+        $stack25 = $u0;
+
+        specialinvoke $u0.<org.apache.lucene.store.ByteBuffersDirectory: void <init>()>();
+
+        goto label05;
+
+     label04:
+        $stack14 = newarray (java.lang.String)[0];
+
+        $stack15 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>(path, $stack14);
+
+        $stack25 = staticinvoke <org.apache.lucene.store.FSDirectory: org.apache.lucene.store.FSDirectory open(java.nio.file.Path)>($stack15);
+
+     label05:
+        $u1 = new org.apache.lucene.analysis.standard.StandardAnalyzer;
+
+        specialinvoke $u1.<org.apache.lucene.analysis.standard.StandardAnalyzer: void <init>()>();
+
+        $u2 = new org.apache.lucene.index.IndexWriterConfig;
+
+        $r0 = (org.apache.lucene.analysis.Analyzer) $u1;
+
+        specialinvoke $u2.<org.apache.lucene.index.IndexWriterConfig: void <init>(org.apache.lucene.analysis.Analyzer)>($r0);
+
+        $stack18 = <org.apache.lucene.index.IndexWriterConfig$OpenMode: org.apache.lucene.index.IndexWriterConfig$OpenMode CREATE_OR_APPEND>;
+
+        virtualinvoke $u2.<org.apache.lucene.index.IndexWriterConfig: org.apache.lucene.index.IndexWriterConfig setOpenMode(org.apache.lucene.index.IndexWriterConfig$OpenMode)>($stack18);
+
+        $u3 = new org.apache.lucene.index.IndexWriter;
+
+        $r1 = (org.apache.lucene.store.Directory) $stack25;
+
+        specialinvoke $u3.<org.apache.lucene.index.IndexWriter: void <init>(org.apache.lucene.store.Directory,org.apache.lucene.index.IndexWriterConfig)>($r1, $u2);
+
+        $u4 = new org.h2.fulltext.FullTextLucene$IndexAccess;
+
+        specialinvoke $u4.<org.h2.fulltext.FullTextLucene$IndexAccess: void <init>(org.apache.lucene.index.IndexWriter)>($u3);
+
+        access = $u4;
+
+     label06:
+        goto label09;
+
+     label07:
+        $stack35 := @caughtexception;
+
+        staticinvoke <org.h2.fulltext.FullTextLucene: void reindex(java.sql.Connection)>(conn);
+
+        goto label02;
+
+     label08:
+        $stack33 := @caughtexception;
+
+        $stack34 = staticinvoke <org.h2.fulltext.FullTextLucene: java.sql.SQLException convertException(java.lang.Throwable)>($stack33);
+
+        throw $stack34;
+
+     label09:
+        $stack22 = <org.h2.fulltext.FullTextLucene: java.util.HashMap INDEX_ACCESS>;
+
+        virtualinvoke $stack22.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(path, $u4);
+
+        goto label10;
+
+     label10:
+        exitmonitor $stack9;
+
+     label11:
+        return access;
+
+     label12:
+        $stack31 := @caughtexception;
+
+        exitmonitor $stack9;
+
+     label13:
+        throw $stack31;
+
+        catch org.apache.lucene.index.IndexFormatTooOldException from label03 to label06 with label07;
+        catch java.io.IOException from label03 to label06 with label08;
+        catch java.lang.Throwable from label01 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+    }

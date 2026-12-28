@@ -1,0 +1,258 @@
+    public long tick(long)
+    {
+        org.apache.qpid.proton.amqp.transport.Close $u2;
+        byte $stack12, $stack22, $stack25, $stack28, $stack48, $stack56, $stack59, $stack18;
+        org.apache.qpid.proton.engine.EndpointState $stack67, $stack68, $stack72;
+        org.apache.qpid.proton.amqp.transport.Open $u1;
+        long $stack11, now, $stack15, $stack16, $stack17, $stack19, $stack20, $stack21, $stack23, $stack24, $stack26, $stack27, $stack33, $stack34, $stack36, $stack38, $stack39, $stack47, $stack50, $stack51, $stack52, $stack54, $stack55, $stack57, $stack58, $stack63, $stack64, deadline;
+        org.apache.qpid.proton.amqp.Symbol $stack70;
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack65, $stack66, $stack71, $stack73;
+        boolean $stack9, $stack74, $stack82, $stack75;
+        org.apache.qpid.proton.amqp.transport.ErrorCondition $u0;
+        int $stack7, $stack13, $stack14, $stack31, $stack32, $stack35, $stack37, $stack49, $stack62, $stack8, $i0, $i1, $i2;
+        org.apache.qpid.proton.engine.impl.SaslImpl $stack78, $stack81, $stack90;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        now := @parameter0: long;
+
+        deadline = 0L;
+
+        $stack7 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _localIdleTimeout>;
+
+        if $stack7 <= 0 goto label07;
+
+        $stack47 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>;
+
+        $stack48 = $stack47 cmp 0L;
+
+        if $stack48 == false goto label01;
+
+        $stack55 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesInput>;
+
+        $stack54 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesInput>;
+
+        $stack56 = $stack55 cmp $stack54;
+
+        if $stack56 == false goto label02;
+
+     label01:
+        $stack49 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _localIdleTimeout>;
+
+        $stack50 = (long) $stack49;
+
+        $stack51 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: long computeDeadline(long,long)>(now, $stack50);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline> = $stack51;
+
+        $stack52 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesInput>;
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesInput> = $stack52;
+
+        goto label06;
+
+     label02:
+        $stack57 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>;
+
+        $stack58 = $stack57 - now;
+
+        $stack59 = $stack58 cmp 0L;
+
+        $i0 = (int) $stack59;
+
+        if $i0 > 0 goto label06;
+
+        $stack62 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _localIdleTimeout>;
+
+        $stack63 = (long) $stack62;
+
+        $stack64 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: long computeDeadline(long,long)>(now, $stack63);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline> = $stack64;
+
+        $stack65 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack65 == null goto label06;
+
+        $stack66 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        $stack68 = virtualinvoke $stack66.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.EndpointState getLocalState()>();
+
+        $stack67 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>;
+
+        if $stack68 == $stack67 goto label06;
+
+        $u0 = new org.apache.qpid.proton.amqp.transport.ErrorCondition;
+
+        $stack70 = staticinvoke <org.apache.qpid.proton.amqp.Symbol: org.apache.qpid.proton.amqp.Symbol getSymbol(java.lang.String)>("amqp:resource-limit-exceeded");
+
+        specialinvoke $u0.<org.apache.qpid.proton.amqp.transport.ErrorCondition: void <init>(org.apache.qpid.proton.amqp.Symbol,java.lang.String)>($stack70, "local-idle-timeout expired");
+
+        $stack71 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        virtualinvoke $stack71.<org.apache.qpid.proton.engine.impl.ConnectionImpl: void setCondition(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($u0);
+
+        $stack73 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        $stack72 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState CLOSED>;
+
+        virtualinvoke $stack73.<org.apache.qpid.proton.engine.impl.ConnectionImpl: void setLocalState(org.apache.qpid.proton.engine.EndpointState)>($stack72);
+
+        $stack74 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent>;
+
+        if $stack74 != 0 goto label04;
+
+        $stack78 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.SaslImpl _sasl>;
+
+        if $stack78 == null goto label03;
+
+        $stack81 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.SaslImpl _sasl>;
+
+        $stack82 = virtualinvoke $stack81.<org.apache.qpid.proton.engine.impl.SaslImpl: boolean isDone()>();
+
+        if $stack82 != 0 goto label03;
+
+        $stack90 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.SaslImpl _sasl>;
+
+        virtualinvoke $stack90.<org.apache.qpid.proton.engine.impl.SaslImpl: void fail()>();
+
+     label03:
+        $u1 = new org.apache.qpid.proton.amqp.transport.Open;
+
+        specialinvoke $u1.<org.apache.qpid.proton.amqp.transport.Open: void <init>()>();
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isOpenSent> = 1;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFrame(int,org.apache.qpid.proton.amqp.transport.FrameBody,org.apache.qpid.proton.codec.ReadableBuffer,java.lang.Runnable)>(0, $u1, null, null);
+
+     label04:
+        $stack75 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>;
+
+        if $stack75 != 0 goto label05;
+
+        $u2 = new org.apache.qpid.proton.amqp.transport.Close;
+
+        specialinvoke $u2.<org.apache.qpid.proton.amqp.transport.Close: void <init>()>();
+
+        virtualinvoke $u2.<org.apache.qpid.proton.amqp.transport.Close: void setError(org.apache.qpid.proton.amqp.transport.ErrorCondition)>($u0);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent> = 1;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFrame(int,org.apache.qpid.proton.amqp.transport.FrameBody,org.apache.qpid.proton.codec.ReadableBuffer,java.lang.Runnable)>(0, $u2, null, null);
+
+     label05:
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void close_tail()>();
+
+     label06:
+        deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>;
+
+     label07:
+        $stack8 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteIdleTimeout>;
+
+        if $stack8 == false goto label13;
+
+        $stack9 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _isCloseSent>;
+
+        if $stack9 != 0 goto label13;
+
+        $stack11 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>;
+
+        $stack12 = $stack11 cmp 0L;
+
+        if $stack12 == false goto label08;
+
+        $stack24 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput>;
+
+        $stack23 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesOutput>;
+
+        $stack25 = $stack24 cmp $stack23;
+
+        if $stack25 == false goto label09;
+
+     label08:
+        $stack13 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteIdleTimeout>;
+
+        $stack14 = $stack13 / 2;
+
+        $stack15 = (long) $stack14;
+
+        $stack16 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: long computeDeadline(long,long)>(now, $stack15);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline> = $stack16;
+
+        $stack17 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _bytesOutput>;
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput> = $stack17;
+
+        goto label10;
+
+     label09:
+        $stack26 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>;
+
+        $stack27 = $stack26 - now;
+
+        $stack28 = $stack27 cmp 0L;
+
+        $i1 = (int) $stack28;
+
+        if $i1 > 0 goto label10;
+
+        $stack31 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteIdleTimeout>;
+
+        $stack32 = $stack31 / 2;
+
+        $stack33 = (long) $stack32;
+
+        $stack34 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: long computeDeadline(long,long)>(now, $stack33);
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline> = $stack34;
+
+        $stack35 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: int pending()>();
+
+        if $stack35 != 0 goto label10;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void writeFrame(int,org.apache.qpid.proton.amqp.transport.FrameBody,org.apache.qpid.proton.codec.ReadableBuffer,java.lang.Runnable)>(0, null, null, null);
+
+        $stack36 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput>;
+
+        $stack37 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: int pending()>();
+
+        $stack38 = (long) $stack37;
+
+        $stack39 = $stack36 + $stack38;
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _lastBytesOutput> = $stack39;
+
+     label10:
+        $stack18 = deadline cmp 0L;
+
+        if $stack18 != 0 goto label11;
+
+        deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>;
+
+        goto label13;
+
+     label11:
+        $stack20 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>;
+
+        $stack19 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>;
+
+        $stack21 = $stack20 - $stack19;
+
+        $stack22 = $stack21 cmp 0L;
+
+        $i2 = (int) $stack22;
+
+        if $i2 > 0 goto label12;
+
+        deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _remoteIdleDeadline>;
+
+        goto label13;
+
+     label12:
+        deadline = this.<org.apache.qpid.proton.engine.impl.TransportImpl: long _localIdleDeadline>;
+
+     label13:
+        return deadline;
+    }

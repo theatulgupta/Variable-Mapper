@@ -1,0 +1,62 @@
+    private void recycleConnection(javax.sql.PooledConnection)
+    {
+        java.util.concurrent.atomic.AtomicBoolean $stack4, $stack11;
+        java.lang.AssertionError $stack15;
+        javax.sql.PooledConnection pc;
+        java.util.concurrent.atomic.AtomicInteger $stack3, $stack13;
+        int active, $stack6;
+        java.util.Queue $stack9;
+        org.h2.jdbcx.JdbcConnectionPool this;
+        boolean $stack5, $stack12;
+
+        this := @this: org.h2.jdbcx.JdbcConnectionPool;
+
+        pc := @parameter0: javax.sql.PooledConnection;
+
+        $stack3 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>;
+
+        active = virtualinvoke $stack3.<java.util.concurrent.atomic.AtomicInteger: int decrementAndGet()>();
+
+        if active >= 0 goto label1;
+
+        $stack13 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicInteger activeConnections>;
+
+        virtualinvoke $stack13.<java.util.concurrent.atomic.AtomicInteger: int incrementAndGet()>();
+
+        $stack15 = new java.lang.AssertionError;
+
+        specialinvoke $stack15.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack15;
+
+     label1:
+        $stack4 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicBoolean isDisposed>;
+
+        $stack5 = virtualinvoke $stack4.<java.util.concurrent.atomic.AtomicBoolean: boolean get()>();
+
+        if $stack5 != 0 goto label2;
+
+        $stack6 = this.<org.h2.jdbcx.JdbcConnectionPool: int maxConnections>;
+
+        if active >= $stack6 goto label2;
+
+        $stack9 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.Queue recycledConnections>;
+
+        interfaceinvoke $stack9.<java.util.Queue: boolean add(java.lang.Object)>(pc);
+
+        $stack11 = this.<org.h2.jdbcx.JdbcConnectionPool: java.util.concurrent.atomic.AtomicBoolean isDisposed>;
+
+        $stack12 = virtualinvoke $stack11.<java.util.concurrent.atomic.AtomicBoolean: boolean get()>();
+
+        if $stack12 == false goto label3;
+
+        virtualinvoke this.<org.h2.jdbcx.JdbcConnectionPool: void dispose()>();
+
+        goto label3;
+
+     label2:
+        virtualinvoke this.<org.h2.jdbcx.JdbcConnectionPool: void closeConnection(javax.sql.PooledConnection)>(pc);
+
+     label3:
+        return;
+    }

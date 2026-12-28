@@ -1,0 +1,93 @@
+    public long update(org.h2.table.Table)
+    {
+        org.h2.message.DbException $stack21, $stack10;
+        org.h2.schema.Schema $stack8, $stack18;
+        org.h2.engine.Database db;
+        java.lang.String $stack6, $stack16, $stack20, $stack22, $stack23, $stack26, $stack9;
+        org.h2.table.Table table, $stack15, refTable;
+        boolean $stack24;
+        org.h2.command.ddl.AlterTableRenameConstraint this;
+        org.h2.engine.SessionLocal $stack7, $stack17, $stack25, $stack27;
+        org.h2.constraint.Constraint$Type $stack11, $stack12;
+        org.h2.engine.User user;
+        org.h2.constraint.Constraint constraint, $stack19;
+
+        this := @this: org.h2.command.ddl.AlterTableRenameConstraint;
+
+        table := @parameter0: org.h2.table.Table;
+
+        $stack8 = virtualinvoke this.<org.h2.command.ddl.AlterTableRenameConstraint: org.h2.schema.Schema getSchema()>();
+
+        $stack7 = this.<org.h2.command.ddl.AlterTableRenameConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack6 = this.<org.h2.command.ddl.AlterTableRenameConstraint: java.lang.String constraintName>;
+
+        constraint = virtualinvoke $stack8.<org.h2.schema.Schema: org.h2.constraint.Constraint findConstraint(org.h2.engine.SessionLocal,java.lang.String)>($stack7, $stack6);
+
+        db = virtualinvoke this.<org.h2.command.ddl.AlterTableRenameConstraint: org.h2.engine.Database getDatabase()>();
+
+        if constraint == null goto label1;
+
+        $stack12 = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.constraint.Constraint$Type getConstraintType()>();
+
+        $stack11 = <org.h2.constraint.Constraint$Type: org.h2.constraint.Constraint$Type DOMAIN>;
+
+        if $stack12 == $stack11 goto label1;
+
+        $stack15 = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.table.Table getTable()>();
+
+        if $stack15 == table goto label2;
+
+     label1:
+        $stack9 = this.<org.h2.command.ddl.AlterTableRenameConstraint: java.lang.String constraintName>;
+
+        $stack10 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90057, $stack9);
+
+        throw $stack10;
+
+     label2:
+        $stack18 = virtualinvoke this.<org.h2.command.ddl.AlterTableRenameConstraint: org.h2.schema.Schema getSchema()>();
+
+        $stack17 = this.<org.h2.command.ddl.AlterTableRenameConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack16 = this.<org.h2.command.ddl.AlterTableRenameConstraint: java.lang.String newConstraintName>;
+
+        $stack19 = virtualinvoke $stack18.<org.h2.schema.Schema: org.h2.constraint.Constraint findConstraint(org.h2.engine.SessionLocal,java.lang.String)>($stack17, $stack16);
+
+        if $stack19 != null goto label3;
+
+        $stack23 = this.<org.h2.command.ddl.AlterTableRenameConstraint: java.lang.String newConstraintName>;
+
+        $stack22 = this.<org.h2.command.ddl.AlterTableRenameConstraint: java.lang.String constraintName>;
+
+        $stack24 = virtualinvoke $stack23.<java.lang.String: boolean equals(java.lang.Object)>($stack22);
+
+        if $stack24 == false goto label4;
+
+     label3:
+        $stack20 = this.<org.h2.command.ddl.AlterTableRenameConstraint: java.lang.String newConstraintName>;
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90045, $stack20);
+
+        throw $stack21;
+
+     label4:
+        $stack25 = this.<org.h2.command.ddl.AlterTableRenameConstraint: org.h2.engine.SessionLocal session>;
+
+        user = virtualinvoke $stack25.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        refTable = virtualinvoke constraint.<org.h2.constraint.Constraint: org.h2.table.Table getRefTable()>();
+
+        if refTable == table goto label5;
+
+        virtualinvoke user.<org.h2.engine.User: void checkTableRight(org.h2.table.Table,int)>(refTable, 32);
+
+     label5:
+        $stack27 = this.<org.h2.command.ddl.AlterTableRenameConstraint: org.h2.engine.SessionLocal session>;
+
+        $stack26 = this.<org.h2.command.ddl.AlterTableRenameConstraint: java.lang.String newConstraintName>;
+
+        virtualinvoke db.<org.h2.engine.Database: void renameSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject,java.lang.String)>($stack27, constraint, $stack26);
+
+        return 0L;
+    }

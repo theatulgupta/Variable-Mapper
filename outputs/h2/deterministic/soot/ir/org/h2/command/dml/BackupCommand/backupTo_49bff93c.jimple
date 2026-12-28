@@ -1,0 +1,149 @@
+    private void backupTo(java.lang.String)
+    {
+        java.util.zip.ZipOutputStream $stack15;
+        java.lang.Throwable $stack27, $stack28, $stack30;
+        org.h2.command.dml.BackupCommand this;
+        org.h2.message.DbException $stack24, $stack26;
+        java.util.ArrayList fileList;
+        org.h2.mvstore.MVStore $stack22;
+        org.h2.engine.Database db;
+        java.lang.String fileName, prefix, n, name, dir;
+        boolean $stack14, $stack17, $stack20;
+        java.io.OutputStream zip;
+        org.h2.mvstore.FileStore $stack23;
+        java.util.Iterator l11;
+        java.io.IOException $stack25;
+        org.h2.mvstore.db.Store store;
+        java.lang.Object $stack16, $stack19;
+
+        this := @this: org.h2.command.dml.BackupCommand;
+
+        fileName := @parameter0: java.lang.String;
+
+        db = virtualinvoke this.<org.h2.command.dml.BackupCommand: org.h2.engine.Database getDatabase()>();
+
+        $stack14 = virtualinvoke db.<org.h2.engine.Database: boolean isPersistent()>();
+
+        if $stack14 != 0 goto label01;
+
+        $stack24 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int)>(90126);
+
+        throw $stack24;
+
+     label01:
+        store = virtualinvoke db.<org.h2.engine.Database: org.h2.mvstore.db.Store getStore()>();
+
+        virtualinvoke store.<org.h2.mvstore.db.Store: void flush()>();
+
+        name = virtualinvoke db.<org.h2.engine.Database: java.lang.String getName()>();
+
+        name = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getName(java.lang.String)>(name);
+
+        zip = staticinvoke <org.h2.store.fs.FileUtils: java.io.OutputStream newOutputStream(java.lang.String,boolean)>(fileName, 0);
+
+     label02:
+        $stack15 = new java.util.zip.ZipOutputStream;
+
+        specialinvoke $stack15.<java.util.zip.ZipOutputStream: void <init>(java.io.OutputStream)>(zip);
+
+        virtualinvoke db.<org.h2.engine.Database: void flush()>();
+
+        $stack16 = virtualinvoke db.<org.h2.engine.Database: java.lang.Object getLobSyncObject()>();
+
+        entermonitor $stack16;
+
+     label03:
+        prefix = virtualinvoke db.<org.h2.engine.Database: java.lang.String getDatabasePath()>();
+
+        dir = staticinvoke <org.h2.store.fs.FileUtils: java.lang.String getParent(java.lang.String)>(prefix);
+
+        dir = staticinvoke <org.h2.store.FileLister: java.lang.String getDir(java.lang.String)>(dir);
+
+        fileList = staticinvoke <org.h2.store.FileLister: java.util.ArrayList getDatabaseFiles(java.lang.String,java.lang.String,boolean)>(dir, name, 1);
+
+        l11 = virtualinvoke fileList.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label04:
+        $stack17 = interfaceinvoke l11.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label06;
+
+        $stack19 = interfaceinvoke l11.<java.util.Iterator: java.lang.Object next()>();
+
+        n = (java.lang.String) $stack19;
+
+        $stack20 = virtualinvoke n.<java.lang.String: boolean endsWith(java.lang.String)>(".mv.db");
+
+        if $stack20 == false goto label05;
+
+        $stack22 = virtualinvoke store.<org.h2.mvstore.db.Store: org.h2.mvstore.MVStore getMvStore()>();
+
+        $stack23 = virtualinvoke $stack22.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore getFileStore()>();
+
+        virtualinvoke $stack23.<org.h2.mvstore.FileStore: void backup(java.util.zip.ZipOutputStream)>($stack15);
+
+     label05:
+        goto label04;
+
+     label06:
+        exitmonitor $stack16;
+
+     label07:
+        goto label10;
+
+     label08:
+        $stack30 := @caughtexception;
+
+        exitmonitor $stack16;
+
+     label09:
+        throw $stack30;
+
+     label10:
+        virtualinvoke $stack15.<java.util.zip.ZipOutputStream: void close()>();
+
+     label11:
+        if zip == null goto label17;
+
+        virtualinvoke zip.<java.io.OutputStream: void close()>();
+
+        goto label17;
+
+     label12:
+        $stack28 := @caughtexception;
+
+        if zip == null goto label16;
+
+     label13:
+        virtualinvoke zip.<java.io.OutputStream: void close()>();
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack27 := @caughtexception;
+
+        virtualinvoke $stack28.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack27);
+
+     label16:
+        throw $stack28;
+
+     label17:
+        goto label19;
+
+     label18:
+        $stack25 := @caughtexception;
+
+        $stack26 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack25, fileName);
+
+        throw $stack26;
+
+     label19:
+        return;
+
+        catch java.lang.Throwable from label03 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+        catch java.lang.Throwable from label02 to label11 with label12;
+        catch java.lang.Throwable from label13 to label14 with label15;
+        catch java.io.IOException from label01 to label17 with label18;
+    }

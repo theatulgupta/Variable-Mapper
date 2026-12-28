@@ -1,0 +1,89 @@
+    private static java.util.LinkedHashMap readResultSetMeta(org.h2.engine.Session, java.sql.ResultSetMetaData, int) throws java.sql.SQLException
+    {
+        long $stack18;
+        java.util.LinkedHashMap $stack11;
+        org.h2.engine.Session session;
+        org.h2.engine.Mode $stack33;
+        int columnCount, $stack12, $stack13, $stack14, $stack15, columnType, $stack16, precision, $stack17, scale, $stack31, $stack32, $stack36, i;
+        java.lang.String alias, columnTypeName, $stack34;
+        boolean $stack22;
+        org.h2.value.TypeInfo $stack37, typeInfo;
+        org.h2.value.DataType $stack35;
+        java.sql.ResultSetMetaData meta;
+
+        session := @parameter0: org.h2.engine.Session;
+
+        meta := @parameter1: java.sql.ResultSetMetaData;
+
+        columnCount := @parameter2: int;
+
+        $stack11 = new java.util.LinkedHashMap;
+
+        specialinvoke $stack11.<java.util.LinkedHashMap: void <init>()>();
+
+        i = 0;
+
+     label1:
+        if i >= columnCount goto label4;
+
+        $stack12 = i + 1;
+
+        alias = interfaceinvoke meta.<java.sql.ResultSetMetaData: java.lang.String getColumnLabel(int)>($stack12);
+
+        $stack13 = i + 1;
+
+        columnTypeName = interfaceinvoke meta.<java.sql.ResultSetMetaData: java.lang.String getColumnTypeName(int)>($stack13);
+
+        $stack14 = i + 1;
+
+        $stack15 = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getColumnType(int)>($stack14);
+
+        columnType = staticinvoke <org.h2.value.DataType: int convertSQLTypeToValueType(int,java.lang.String)>($stack15, columnTypeName);
+
+        $stack16 = i + 1;
+
+        precision = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getPrecision(int)>($stack16);
+
+        $stack17 = i + 1;
+
+        scale = interfaceinvoke meta.<java.sql.ResultSetMetaData: int getScale(int)>($stack17);
+
+        if columnType != 40 goto label2;
+
+        $stack22 = virtualinvoke columnTypeName.<java.lang.String: boolean endsWith(java.lang.String)>(" ARRAY");
+
+        if $stack22 == false goto label2;
+
+        $stack31 = virtualinvoke columnTypeName.<java.lang.String: int length()>();
+
+        $stack32 = $stack31 - 6;
+
+        $stack34 = virtualinvoke columnTypeName.<java.lang.String: java.lang.String substring(int,int)>(0, $stack32);
+
+        $stack33 = virtualinvoke session.<org.h2.engine.Session: org.h2.engine.Mode getMode()>();
+
+        $stack35 = staticinvoke <org.h2.value.DataType: org.h2.value.DataType getTypeByName(java.lang.String,org.h2.engine.Mode)>($stack34, $stack33);
+
+        $stack36 = $stack35.<org.h2.value.DataType: int type>;
+
+        $stack37 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int)>($stack36);
+
+        typeInfo = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(40, -1L, 0, $stack37);
+
+        goto label3;
+
+     label2:
+        $stack18 = (long) precision;
+
+        typeInfo = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(columnType, $stack18, scale, null);
+
+     label3:
+        virtualinvoke $stack11.<java.util.LinkedHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(alias, typeInfo);
+
+        i = i + 1;
+
+        goto label1;
+
+     label4:
+        return $stack11;
+    }

@@ -1,0 +1,56 @@
+%ci0 = 0
+%ci1 = 1
+%v12 = this.<org.h2.command.query.Query: org.h2.result.SortOrder sort>
+<org.h2.command.query.Query: void cleanupOrder()>[3@L836] sourceIndexes = invokevirtual %v12.getQueryColumnIndexes()
+count = sourceIndexes.length
+deduplication = new java.util.BitSet
+%v16 = this.<org.h2.command.query.Query: java.util.ArrayList expressions>
+<org.h2.command.query.Query: void cleanupOrder()>[7@L838] %v17 = invokevirtual %v16.size()
+<org.h2.command.query.Query: void cleanupOrder()>[8@L838] invokespecial deduplication.<init>(%v17)
+retain = new java.util.BitSet
+<org.h2.command.query.Query: void cleanupOrder()>[10@L839] invokespecial retain.<init>(count)
+i = %ci0
+if (i >= count) goto 25
+sourceIndex = sourceIndexes[i]
+%v21 = this.<org.h2.command.query.Query: java.util.ArrayList expressions>
+<org.h2.command.query.Query: void cleanupOrder()>[15@L842] %v22 = invokevirtual %v21.get(sourceIndex)
+%v23 = (org.h2.expression.Expression) %v22
+<org.h2.command.query.Query: void cleanupOrder()>[17@L842] %v24 = invokevirtual %v23.isConstant()
+if (%v24 != %ci0) goto 23
+<org.h2.command.query.Query: void cleanupOrder()>[19@L843] %v25 = invokevirtual deduplication.get(sourceIndex)
+if (%v25 != %ci0) goto 23
+<org.h2.command.query.Query: void cleanupOrder()>[21@L844] invokevirtual deduplication.set(sourceIndex)
+<org.h2.command.query.Query: void cleanupOrder()>[22@L845] invokevirtual retain.set(i)
+i = i + %ci1
+goto 12
+<org.h2.command.query.Query: void cleanupOrder()>[25@L848] size = invokevirtual retain.cardinality()
+if (size != count) goto 28
+return
+if (size != %ci0) goto 31
+this.<org.h2.command.query.Query: org.h2.result.SortOrder sort> = $null
+return
+indexes = newarray int[size]
+sortTypes = newarray int[size]
+%v31 = this.<org.h2.command.query.Query: org.h2.result.SortOrder sort>
+<org.h2.command.query.Query: void cleanupOrder()>[34@L858] sourceSortTypes = invokevirtual %v31.getSortTypes()
+%v33 = this.<org.h2.command.query.Query: org.h2.result.SortOrder sort>
+<org.h2.command.query.Query: void cleanupOrder()>[36@L859] orderList = invokevirtual %v33.getOrderList()
+i#1 = %ci0
+j = %ci0
+if (i#1 >= count) goto 51
+<org.h2.command.query.Query: void cleanupOrder()>[40@L861] %v35 = invokevirtual retain.get(i#1)
+if (%v35 == %ci0) goto 48
+%v36 = sourceIndexes[i#1]
+indexes[j] = %v36
+%v37 = sourceSortTypes[i#1]
+sortTypes[j] = %v37
+j = j + %ci1
+goto 49
+<org.h2.command.query.Query: void cleanupOrder()>[48@L866] invokevirtual orderList.remove(j)
+i#1 = i#1 + %ci1
+goto 39
+%v38 = new org.h2.result.SortOrder
+%v39 = this.<org.h2.command.query.Query: org.h2.engine.SessionLocal session>
+<org.h2.command.query.Query: void cleanupOrder()>[53@L869] invokespecial %v38.<init>(%v39, indexes, sortTypes, orderList)
+this.<org.h2.command.query.Query: org.h2.result.SortOrder sort> = %v38
+return

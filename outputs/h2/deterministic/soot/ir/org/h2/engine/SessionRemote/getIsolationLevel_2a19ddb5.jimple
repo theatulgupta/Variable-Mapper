@@ -1,0 +1,177 @@
+    public org.h2.engine.IsolationLevel getIsolationLevel()
+    {
+        java.lang.Throwable $stack32, $stack33, $stack35, $stack36, $stack38, $stack39, $stack41, $stack42;
+        org.h2.engine.SessionRemote this;
+        int $stack5, $stack9;
+        java.lang.String $stack16, $stack19;
+        org.h2.value.Value $stack8, $stack15;
+        boolean $stack12;
+        org.h2.value.Value[] $stack7, $stack14;
+        org.h2.command.CommandInterface $stack21, command;
+        org.h2.result.ResultInterface $stack26, result;
+        org.h2.engine.IsolationLevel $stack30, l3;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        $stack5 = this.<org.h2.engine.SessionRemote: int clientVersion>;
+
+        if $stack5 < 19 goto label18;
+
+        $stack12 = virtualinvoke this.<org.h2.engine.SessionRemote: boolean isOldInformationSchema()>();
+
+        if $stack12 != 0 goto label01;
+
+        $stack19 = "SELECT ISOLATION_LEVEL FROM INFORMATION_SCHEMA.SESSIONS WHERE SESSION_ID = SESSION_ID()";
+
+        goto label02;
+
+     label01:
+        $stack19 = "SELECT ISOLATION_LEVEL FROM INFORMATION_SCHEMA.SESSIONS WHERE ID = SESSION_ID()";
+
+     label02:
+        $stack21 = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.command.CommandInterface prepareCommand(java.lang.String)>($stack19);
+
+     label03:
+        $stack26 = interfaceinvoke $stack21.<org.h2.command.CommandInterface: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(1L, 1, 0);
+
+     label04:
+        interfaceinvoke $stack26.<org.h2.result.ResultInterface: boolean next()>();
+
+        $stack14 = interfaceinvoke $stack26.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        $stack15 = $stack14[0];
+
+        $stack16 = virtualinvoke $stack15.<org.h2.value.Value: java.lang.String getString()>();
+
+        $stack30 = staticinvoke <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel fromSql(java.lang.String)>($stack16);
+
+     label05:
+        if $stack26 == null goto label06;
+
+        interfaceinvoke $stack26.<org.h2.result.ResultInterface: void close()>();
+
+     label06:
+        if $stack21 == null goto label07;
+
+        interfaceinvoke $stack21.<org.h2.command.CommandInterface: void close()>();
+
+     label07:
+        return $stack30;
+
+     label08:
+        $stack42 := @caughtexception;
+
+        if $stack26 == null goto label12;
+
+     label09:
+        interfaceinvoke $stack26.<org.h2.result.ResultInterface: void close()>();
+
+     label10:
+        goto label12;
+
+     label11:
+        $stack41 := @caughtexception;
+
+        virtualinvoke $stack42.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack41);
+
+     label12:
+        throw $stack42;
+
+     label13:
+        $stack39 := @caughtexception;
+
+        if $stack21 == null goto label17;
+
+     label14:
+        interfaceinvoke $stack21.<org.h2.command.CommandInterface: void close()>();
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack38 := @caughtexception;
+
+        virtualinvoke $stack39.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack38);
+
+     label17:
+        throw $stack39;
+
+     label18:
+        command = virtualinvoke this.<org.h2.engine.SessionRemote: org.h2.command.CommandInterface prepareCommand(java.lang.String)>("CALL LOCK_MODE()");
+
+     label19:
+        result = interfaceinvoke command.<org.h2.command.CommandInterface: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(1L, 1, 0);
+
+     label20:
+        interfaceinvoke result.<org.h2.result.ResultInterface: boolean next()>();
+
+        $stack7 = interfaceinvoke result.<org.h2.result.ResultInterface: org.h2.value.Value[] currentRow()>();
+
+        $stack8 = $stack7[0];
+
+        $stack9 = virtualinvoke $stack8.<org.h2.value.Value: int getInt()>();
+
+        l3 = staticinvoke <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel fromLockMode(int)>($stack9);
+
+     label21:
+        if result == null goto label22;
+
+        interfaceinvoke result.<org.h2.result.ResultInterface: void close()>();
+
+     label22:
+        if command == null goto label23;
+
+        interfaceinvoke command.<org.h2.command.CommandInterface: void close()>();
+
+     label23:
+        return l3;
+
+     label24:
+        $stack36 := @caughtexception;
+
+        if result == null goto label28;
+
+     label25:
+        interfaceinvoke result.<org.h2.result.ResultInterface: void close()>();
+
+     label26:
+        goto label28;
+
+     label27:
+        $stack35 := @caughtexception;
+
+        virtualinvoke $stack36.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack35);
+
+     label28:
+        throw $stack36;
+
+     label29:
+        $stack33 := @caughtexception;
+
+        if command == null goto label33;
+
+     label30:
+        interfaceinvoke command.<org.h2.command.CommandInterface: void close()>();
+
+     label31:
+        goto label33;
+
+     label32:
+        $stack32 := @caughtexception;
+
+        virtualinvoke $stack33.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack32);
+
+     label33:
+        throw $stack33;
+
+        catch java.lang.Throwable from label04 to label05 with label08;
+        catch java.lang.Throwable from label09 to label10 with label11;
+        catch java.lang.Throwable from label03 to label06 with label13;
+        catch java.lang.Throwable from label08 to label13 with label13;
+        catch java.lang.Throwable from label14 to label15 with label16;
+        catch java.lang.Throwable from label20 to label21 with label24;
+        catch java.lang.Throwable from label25 to label26 with label27;
+        catch java.lang.Throwable from label19 to label22 with label29;
+        catch java.lang.Throwable from label24 to label29 with label29;
+        catch java.lang.Throwable from label30 to label31 with label32;
+    }

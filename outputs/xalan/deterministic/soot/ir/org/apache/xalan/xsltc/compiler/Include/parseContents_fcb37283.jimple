@@ -1,0 +1,246 @@
+    public void parseContents(org.apache.xalan.xsltc.compiler.Parser)
+    {
+        java.util.Enumeration elements;
+        org.apache.xalan.xsltc.compiler.TopLevelElement $stack33;
+        org.apache.xalan.xsltc.compiler.Parser parser;
+        boolean $stack15, $stack23, $stack28, $stack29, $stack31, $stack32;
+        org.apache.xalan.xsltc.compiler.XSLTC xsltc;
+        org.apache.xalan.xsltc.compiler.Include this;
+        org.apache.xalan.xsltc.compiler.SourceLoader loader;
+        java.lang.Exception $stack45;
+        org.apache.xalan.xsltc.compiler.util.ErrorMsg $stack39, $stack43;
+        java.lang.Throwable $stack44;
+        org.apache.xalan.xsltc.compiler.Variable $stack36;
+        org.xml.sax.XMLReader reader;
+        org.apache.xalan.xsltc.compiler.SyntaxTreeNode msg_2;
+        int precedence;
+        java.lang.String currLoadedDoc, docToLoad;
+        org.xml.sax.InputSource $stack40, msg_1;
+        org.apache.xalan.xsltc.compiler.Param $stack34;
+        org.apache.xalan.xsltc.compiler.Stylesheet context, $stack16, $stack17, $stack18, $stack19, $stack20, $stack21, $stack22, $stack24, $stack25, $stack26, $stack27, topStylesheet;
+        java.lang.Object element;
+
+        this := @this: org.apache.xalan.xsltc.compiler.Include;
+
+        parser := @parameter0: org.apache.xalan.xsltc.compiler.Parser;
+
+        xsltc = virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: org.apache.xalan.xsltc.compiler.XSLTC getXSLTC()>();
+
+        context = virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: org.apache.xalan.xsltc.compiler.Stylesheet getCurrentStylesheet()>();
+
+        docToLoad = virtualinvoke this.<org.apache.xalan.xsltc.compiler.Include: java.lang.String getAttribute(java.lang.String)>("href");
+
+     label01:
+        $stack15 = virtualinvoke context.<org.apache.xalan.xsltc.compiler.Stylesheet: boolean checkForLoop(java.lang.String)>(docToLoad);
+
+        if $stack15 == false goto label03;
+
+        $stack43 = new org.apache.xalan.xsltc.compiler.util.ErrorMsg;
+
+        specialinvoke $stack43.<org.apache.xalan.xsltc.compiler.util.ErrorMsg: void <init>(java.lang.String,java.lang.Object,org.apache.xalan.xsltc.compiler.SyntaxTreeNode)>("CIRCULAR_INCLUDE_ERR", docToLoad, this);
+
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void reportError(int,org.apache.xalan.xsltc.compiler.util.ErrorMsg)>(2, $stack43);
+
+     label02:
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        return;
+
+     label03:
+        msg_1 = null;
+
+        reader = null;
+
+        currLoadedDoc = virtualinvoke context.<org.apache.xalan.xsltc.compiler.Stylesheet: java.lang.String getSystemId()>();
+
+        loader = virtualinvoke context.<org.apache.xalan.xsltc.compiler.Stylesheet: org.apache.xalan.xsltc.compiler.SourceLoader getSourceLoader()>();
+
+        if loader == null goto label04;
+
+        msg_1 = interfaceinvoke loader.<org.apache.xalan.xsltc.compiler.SourceLoader: org.xml.sax.InputSource loadSource(java.lang.String,java.lang.String,org.apache.xalan.xsltc.compiler.XSLTC)>(docToLoad, currLoadedDoc, xsltc);
+
+        if msg_1 == null goto label04;
+
+        docToLoad = virtualinvoke msg_1.<org.xml.sax.InputSource: java.lang.String getSystemId()>();
+
+        reader = virtualinvoke xsltc.<org.apache.xalan.xsltc.compiler.XSLTC: org.xml.sax.XMLReader getXMLReader()>();
+
+     label04:
+        if msg_1 != null goto label05;
+
+        docToLoad = staticinvoke <org.apache.xml.utils.SystemIDResolver: java.lang.String getAbsoluteURI(java.lang.String,java.lang.String)>(docToLoad, currLoadedDoc);
+
+        $stack40 = new org.xml.sax.InputSource;
+
+        specialinvoke $stack40.<org.xml.sax.InputSource: void <init>(java.lang.String)>(docToLoad);
+
+        msg_1 = $stack40;
+
+     label05:
+        if msg_1 != null goto label07;
+
+        $stack39 = new org.apache.xalan.xsltc.compiler.util.ErrorMsg;
+
+        specialinvoke $stack39.<org.apache.xalan.xsltc.compiler.util.ErrorMsg: void <init>(java.lang.String,java.lang.Object,org.apache.xalan.xsltc.compiler.SyntaxTreeNode)>("FILE_NOT_FOUND_ERR", docToLoad, this);
+
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void reportError(int,org.apache.xalan.xsltc.compiler.util.ErrorMsg)>(2, $stack39);
+
+     label06:
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        return;
+
+     label07:
+        if reader == null goto label08;
+
+        msg_2 = virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: org.apache.xalan.xsltc.compiler.SyntaxTreeNode parse(org.xml.sax.XMLReader,org.xml.sax.InputSource)>(reader, msg_1);
+
+        goto label09;
+
+     label08:
+        msg_2 = virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: org.apache.xalan.xsltc.compiler.SyntaxTreeNode parse(org.xml.sax.InputSource)>(msg_1);
+
+     label09:
+        if msg_2 != null goto label11;
+
+     label10:
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        return;
+
+     label11:
+        $stack16 = virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: org.apache.xalan.xsltc.compiler.Stylesheet makeStylesheet(org.apache.xalan.xsltc.compiler.SyntaxTreeNode)>(msg_2);
+
+        this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included> = $stack16;
+
+        $stack17 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        if $stack17 != null goto label13;
+
+     label12:
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        return;
+
+     label13:
+        $stack18 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        virtualinvoke $stack18.<org.apache.xalan.xsltc.compiler.Stylesheet: void setSourceLoader(org.apache.xalan.xsltc.compiler.SourceLoader)>(loader);
+
+        $stack19 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        virtualinvoke $stack19.<org.apache.xalan.xsltc.compiler.Stylesheet: void setSystemId(java.lang.String)>(docToLoad);
+
+        $stack20 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        virtualinvoke $stack20.<org.apache.xalan.xsltc.compiler.Stylesheet: void setParentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        $stack21 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        virtualinvoke $stack21.<org.apache.xalan.xsltc.compiler.Stylesheet: void setIncludingStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        $stack22 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        $stack23 = virtualinvoke context.<org.apache.xalan.xsltc.compiler.Stylesheet: boolean getTemplateInlining()>();
+
+        virtualinvoke $stack22.<org.apache.xalan.xsltc.compiler.Stylesheet: void setTemplateInlining(boolean)>($stack23);
+
+        precedence = virtualinvoke context.<org.apache.xalan.xsltc.compiler.Stylesheet: int getImportPrecedence()>();
+
+        $stack24 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        virtualinvoke $stack24.<org.apache.xalan.xsltc.compiler.Stylesheet: void setImportPrecedence(int)>(precedence);
+
+        $stack25 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>($stack25);
+
+        $stack26 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        virtualinvoke $stack26.<org.apache.xalan.xsltc.compiler.Stylesheet: void parseContents(org.apache.xalan.xsltc.compiler.Parser)>(parser);
+
+        $stack27 = this.<org.apache.xalan.xsltc.compiler.Include: org.apache.xalan.xsltc.compiler.Stylesheet _included>;
+
+        elements = virtualinvoke $stack27.<org.apache.xalan.xsltc.compiler.Stylesheet: java.util.Enumeration elements()>();
+
+        topStylesheet = virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: org.apache.xalan.xsltc.compiler.Stylesheet getTopLevelStylesheet()>();
+
+     label14:
+        $stack28 = interfaceinvoke elements.<java.util.Enumeration: boolean hasMoreElements()>();
+
+        if $stack28 == false goto label18;
+
+        element = interfaceinvoke elements.<java.util.Enumeration: java.lang.Object nextElement()>();
+
+        $stack29 = element instanceof org.apache.xalan.xsltc.compiler.TopLevelElement;
+
+        if $stack29 == false goto label17;
+
+        $stack31 = element instanceof org.apache.xalan.xsltc.compiler.Variable;
+
+        if $stack31 == false goto label15;
+
+        $stack36 = (org.apache.xalan.xsltc.compiler.Variable) element;
+
+        virtualinvoke topStylesheet.<org.apache.xalan.xsltc.compiler.Stylesheet: int addVariable(org.apache.xalan.xsltc.compiler.Variable)>($stack36);
+
+        goto label17;
+
+     label15:
+        $stack32 = element instanceof org.apache.xalan.xsltc.compiler.Param;
+
+        if $stack32 == false goto label16;
+
+        $stack34 = (org.apache.xalan.xsltc.compiler.Param) element;
+
+        virtualinvoke topStylesheet.<org.apache.xalan.xsltc.compiler.Stylesheet: int addParam(org.apache.xalan.xsltc.compiler.Param)>($stack34);
+
+        goto label17;
+
+     label16:
+        $stack33 = (org.apache.xalan.xsltc.compiler.TopLevelElement) element;
+
+        virtualinvoke topStylesheet.<org.apache.xalan.xsltc.compiler.Stylesheet: void addElement(org.apache.xalan.xsltc.compiler.SyntaxTreeNode)>($stack33);
+
+     label17:
+        goto label14;
+
+     label18:
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        goto label23;
+
+     label19:
+        $stack45 := @caughtexception;
+
+        virtualinvoke $stack45.<java.lang.Exception: void printStackTrace()>();
+
+     label20:
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        goto label23;
+
+     label21:
+        $stack44 := @caughtexception;
+
+     label22:
+        virtualinvoke parser.<org.apache.xalan.xsltc.compiler.Parser: void setCurrentStylesheet(org.apache.xalan.xsltc.compiler.Stylesheet)>(context);
+
+        throw $stack44;
+
+     label23:
+        return;
+
+        catch java.lang.Exception from label01 to label02 with label19;
+        catch java.lang.Exception from label03 to label06 with label19;
+        catch java.lang.Exception from label07 to label10 with label19;
+        catch java.lang.Exception from label11 to label12 with label19;
+        catch java.lang.Exception from label13 to label18 with label19;
+        catch java.lang.Throwable from label01 to label02 with label21;
+        catch java.lang.Throwable from label03 to label06 with label21;
+        catch java.lang.Throwable from label07 to label10 with label21;
+        catch java.lang.Throwable from label11 to label12 with label21;
+        catch java.lang.Throwable from label13 to label18 with label21;
+        catch java.lang.Throwable from label19 to label20 with label21;
+        catch java.lang.Throwable from label21 to label22 with label21;
+    }

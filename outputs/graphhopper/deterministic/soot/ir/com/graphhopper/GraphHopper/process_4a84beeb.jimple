@@ -1,0 +1,168 @@
+    protected void process(boolean)
+    {
+        java.lang.IllegalStateException $stack49;
+        com.graphhopper.storage.GHDirectory $stack6;
+        com.graphhopper.routing.util.EncodingManager $stack5, $stack12, $stack15;
+        com.graphhopper.GraphHopper this;
+        com.graphhopper.storage.BaseGraph$Builder $stack11, $stack14, $stack17, $stack19, $stack20;
+        boolean $stack13, $stack16, $stack24, closeEarly, $stack32;
+        com.graphhopper.storage.GHLock lock;
+        java.lang.Exception $stack47;
+        java.lang.Throwable $stack50;
+        com.graphhopper.storage.BaseGraph $stack21;
+        java.util.LinkedHashMap $stack9;
+        int $stack18;
+        java.lang.String $stack8, $stack26, $stack29, $stack46, $stack48;
+        com.graphhopper.storage.LockFactory $stack30, $stack31;
+        com.graphhopper.storage.StorableProperties $stack22, $stack25;
+        java.lang.RuntimeException $stack45;
+        java.io.File $stack28;
+        com.graphhopper.storage.DAType $stack7, $stack23;
+
+        this := @this: com.graphhopper.GraphHopper;
+
+        closeEarly := @parameter0: boolean;
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void prepareImport()>();
+
+        $stack5 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        if $stack5 != null goto label1;
+
+        $stack49 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack49.<java.lang.IllegalStateException: void <init>(java.lang.String)>("The EncodingManager must be created in `prepareImport()`");
+
+        throw $stack49;
+
+     label1:
+        $stack6 = new com.graphhopper.storage.GHDirectory;
+
+        $stack8 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>;
+
+        $stack7 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.DAType dataAccessDefaultType>;
+
+        specialinvoke $stack6.<com.graphhopper.storage.GHDirectory: void <init>(java.lang.String,com.graphhopper.storage.DAType)>($stack8, $stack7);
+
+        $stack9 = this.<com.graphhopper.GraphHopper: java.util.LinkedHashMap dataAccessConfig>;
+
+        virtualinvoke $stack6.<com.graphhopper.storage.GHDirectory: com.graphhopper.storage.Directory configure(java.util.LinkedHashMap)>($stack9);
+
+        $stack11 = new com.graphhopper.storage.BaseGraph$Builder;
+
+        $stack12 = virtualinvoke this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.EncodingManager getEncodingManager()>();
+
+        specialinvoke $stack11.<com.graphhopper.storage.BaseGraph$Builder: void <init>(com.graphhopper.routing.util.EncodingManager)>($stack12);
+
+        $stack14 = virtualinvoke $stack11.<com.graphhopper.storage.BaseGraph$Builder: com.graphhopper.storage.BaseGraph$Builder setDir(com.graphhopper.storage.Directory)>($stack6);
+
+        $stack13 = virtualinvoke this.<com.graphhopper.GraphHopper: boolean hasElevation()>();
+
+        $stack17 = virtualinvoke $stack14.<com.graphhopper.storage.BaseGraph$Builder: com.graphhopper.storage.BaseGraph$Builder set3D(boolean)>($stack13);
+
+        $stack15 = this.<com.graphhopper.GraphHopper: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        $stack16 = virtualinvoke $stack15.<com.graphhopper.routing.util.EncodingManager: boolean needsTurnCostsSupport()>();
+
+        $stack19 = virtualinvoke $stack17.<com.graphhopper.storage.BaseGraph$Builder: com.graphhopper.storage.BaseGraph$Builder withTurnCosts(boolean)>($stack16);
+
+        $stack18 = this.<com.graphhopper.GraphHopper: int defaultSegmentSize>;
+
+        $stack20 = virtualinvoke $stack19.<com.graphhopper.storage.BaseGraph$Builder: com.graphhopper.storage.BaseGraph$Builder setSegmentSize(int)>($stack18);
+
+        $stack21 = virtualinvoke $stack20.<com.graphhopper.storage.BaseGraph$Builder: com.graphhopper.storage.BaseGraph build()>();
+
+        this.<com.graphhopper.GraphHopper: com.graphhopper.storage.BaseGraph baseGraph> = $stack21;
+
+        $stack22 = new com.graphhopper.storage.StorableProperties;
+
+        specialinvoke $stack22.<com.graphhopper.storage.StorableProperties: void <init>(com.graphhopper.storage.Directory)>($stack6);
+
+        this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties> = $stack22;
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void checkProfilesConsistency()>();
+
+        lock = null;
+
+     label2:
+        $stack23 = virtualinvoke $stack6.<com.graphhopper.storage.GHDirectory: com.graphhopper.storage.DAType getDefaultType()>();
+
+        $stack24 = virtualinvoke $stack23.<com.graphhopper.storage.DAType: boolean isStoring()>();
+
+        if $stack24 == false goto label3;
+
+        $stack30 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.LockFactory lockFactory>;
+
+        $stack28 = new java.io.File;
+
+        $stack29 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>;
+
+        specialinvoke $stack28.<java.io.File: void <init>(java.lang.String)>($stack29);
+
+        interfaceinvoke $stack30.<com.graphhopper.storage.LockFactory: void setLockDir(java.io.File)>($stack28);
+
+        $stack31 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.LockFactory lockFactory>;
+
+        lock = interfaceinvoke $stack31.<com.graphhopper.storage.LockFactory: com.graphhopper.storage.GHLock create(java.lang.String,boolean)>("gh.lock", 1);
+
+        $stack32 = interfaceinvoke lock.<com.graphhopper.storage.GHLock: boolean tryLock()>();
+
+        if $stack32 != 0 goto label3;
+
+        $stack45 = new java.lang.RuntimeException;
+
+        $stack46 = this.<com.graphhopper.GraphHopper: java.lang.String ghLocation>;
+
+        $stack48 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack46) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("To avoid multiple writers we need to obtain a write lock but it failed. In \u0001");
+
+        $stack47 = interfaceinvoke lock.<com.graphhopper.storage.GHLock: java.lang.Exception getObtainFailedReason()>();
+
+        specialinvoke $stack45.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack48, $stack47);
+
+        throw $stack45;
+
+     label3:
+        virtualinvoke this.<com.graphhopper.GraphHopper: void ensureWriteAccess()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void importOSM()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void postImportOSM()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void cleanUp()>();
+
+        $stack25 = this.<com.graphhopper.GraphHopper: com.graphhopper.storage.StorableProperties properties>;
+
+        $stack26 = virtualinvoke this.<com.graphhopper.GraphHopper: java.lang.String getProfilesString()>();
+
+        virtualinvoke $stack25.<com.graphhopper.storage.StorableProperties: com.graphhopper.storage.StorableProperties put(java.lang.String,java.lang.String)>("profiles", $stack26);
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void writeEncodingManagerToProperties()>();
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void postProcessing(boolean)>(closeEarly);
+
+        virtualinvoke this.<com.graphhopper.GraphHopper: void flush()>();
+
+     label4:
+        if lock == null goto label8;
+
+        interfaceinvoke lock.<com.graphhopper.storage.GHLock: void release()>();
+
+        goto label8;
+
+     label5:
+        $stack50 := @caughtexception;
+
+     label6:
+        if lock == null goto label7;
+
+        interfaceinvoke lock.<com.graphhopper.storage.GHLock: void release()>();
+
+     label7:
+        throw $stack50;
+
+     label8:
+        return;
+
+        catch java.lang.Throwable from label2 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

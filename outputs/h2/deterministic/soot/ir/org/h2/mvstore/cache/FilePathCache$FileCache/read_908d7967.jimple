@@ -1,0 +1,106 @@
+    public synchronized int read(java.nio.ByteBuffer, long) throws java.io.IOException
+    {
+        byte[] $stack16;
+        long position, cachePos, $stack12, $stack21, pos;
+        java.nio.ByteBuffer dst, buff;
+        int off, $stack13, $stack20, $stack25, $stack27, $stack36, len, $stack18, $i0, $i1;
+        org.h2.mvstore.cache.FilePathCache$FileCache this;
+        org.h2.mvstore.cache.CacheLongKeyLIRS $stack14, $stack33;
+        java.lang.Object $stack15;
+        java.nio.channels.FileChannel $stack19;
+
+        this := @this: org.h2.mvstore.cache.FilePathCache$FileCache;
+
+        dst := @parameter0: java.nio.ByteBuffer;
+
+        position := @parameter1: long;
+
+        cachePos = staticinvoke <org.h2.mvstore.cache.FilePathCache$FileCache: long getCachePos(long)>(position);
+
+        $stack12 = position - cachePos;
+
+        off = (int) $stack12;
+
+        len = 4096 - off;
+
+        $stack13 = virtualinvoke dst.<java.nio.ByteBuffer: int remaining()>();
+
+        len = staticinvoke <java.lang.Math: int min(int,int)>(len, $stack13);
+
+        $stack14 = this.<org.h2.mvstore.cache.FilePathCache$FileCache: org.h2.mvstore.cache.CacheLongKeyLIRS cache>;
+
+        $stack15 = virtualinvoke $stack14.<org.h2.mvstore.cache.CacheLongKeyLIRS: java.lang.Object get(long)>(cachePos);
+
+        buff = (java.nio.ByteBuffer) $stack15;
+
+        if buff != null goto label7;
+
+        buff = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>(4096);
+
+        pos = cachePos;
+
+     label1:
+        $stack19 = this.<org.h2.mvstore.cache.FilePathCache$FileCache: java.nio.channels.FileChannel base>;
+
+        $stack25 = virtualinvoke $stack19.<java.nio.channels.FileChannel: int read(java.nio.ByteBuffer,long)>(buff, pos);
+
+        if $stack25 > 0 goto label2;
+
+        goto label4;
+
+     label2:
+        $stack20 = virtualinvoke buff.<java.nio.ByteBuffer: int remaining()>();
+
+        if $stack20 != 0 goto label3;
+
+        goto label4;
+
+     label3:
+        $stack21 = (long) $stack25;
+
+        pos = pos + $stack21;
+
+        goto label1;
+
+     label4:
+        $stack36 = virtualinvoke buff.<java.nio.ByteBuffer: int position()>();
+
+        if $stack36 != 4096 goto label5;
+
+        $stack33 = this.<org.h2.mvstore.cache.FilePathCache$FileCache: org.h2.mvstore.cache.CacheLongKeyLIRS cache>;
+
+        virtualinvoke $stack33.<org.h2.mvstore.cache.CacheLongKeyLIRS: java.lang.Object put(long,java.lang.Object,long)>(cachePos, buff, 4176L);
+
+        goto label7;
+
+     label5:
+        if $stack36 > 0 goto label6;
+
+        $i0 = (int) -1;
+
+        return $i0;
+
+     label6:
+        $stack27 = $stack36 - off;
+
+        len = staticinvoke <java.lang.Math: int min(int,int)>(len, $stack27);
+
+     label7:
+        $stack16 = virtualinvoke buff.<java.nio.ByteBuffer: byte[] array()>();
+
+        virtualinvoke dst.<java.nio.ByteBuffer: java.nio.ByteBuffer put(byte[],int,int)>($stack16, off, len);
+
+        if len != 0 goto label8;
+
+        $i1 = (int) -1;
+
+        $stack18 = $i1;
+
+        goto label9;
+
+     label8:
+        $stack18 = len;
+
+     label9:
+        return $stack18;
+    }

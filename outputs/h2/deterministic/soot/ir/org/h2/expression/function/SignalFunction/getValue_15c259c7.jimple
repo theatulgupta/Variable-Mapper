@@ -1,0 +1,45 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal, org.h2.value.Value, org.h2.value.Value)
+    {
+        org.h2.message.DbException $stack6, $stack11;
+        org.h2.engine.SessionLocal session;
+        org.h2.expression.function.SignalFunction this;
+        java.util.regex.Matcher $stack8;
+        java.lang.String sqlState, $stack10;
+        java.util.regex.Pattern $stack7;
+        org.h2.value.Value v1, v2;
+        boolean $stack5, $stack9;
+
+        this := @this: org.h2.expression.function.SignalFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        v1 := @parameter1: org.h2.value.Value;
+
+        v2 := @parameter2: org.h2.value.Value;
+
+        sqlState = virtualinvoke v1.<org.h2.value.Value: java.lang.String getString()>();
+
+        $stack5 = virtualinvoke sqlState.<java.lang.String: boolean startsWith(java.lang.String)>("00");
+
+        if $stack5 != 0 goto label1;
+
+        $stack7 = <org.h2.expression.function.SignalFunction: java.util.regex.Pattern SIGNAL_PATTERN>;
+
+        $stack8 = virtualinvoke $stack7.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>(sqlState);
+
+        $stack9 = virtualinvoke $stack8.<java.util.regex.Matcher: boolean matches()>();
+
+        if $stack9 != 0 goto label2;
+
+     label1:
+        $stack6 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("SQLSTATE", sqlState);
+
+        throw $stack6;
+
+     label2:
+        $stack10 = virtualinvoke v2.<org.h2.value.Value: java.lang.String getString()>();
+
+        $stack11 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException fromUser(java.lang.String,java.lang.String)>(sqlState, $stack10);
+
+        throw $stack11;
+    }

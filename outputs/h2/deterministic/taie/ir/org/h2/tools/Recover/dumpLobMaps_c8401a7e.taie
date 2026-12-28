@@ -1,0 +1,90 @@
+%ci0 = 0
+%ci1 = 1
+%c19 = "lobData"
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[3@L522] %v20 = invokevirtual mv.hasMap(%c19)
+this.<org.h2.tools.Recover: boolean lobMaps> = %v20
+%v21 = this.<org.h2.tools.Recover: boolean lobMaps>
+if (%v21 != %ci0) goto 8
+return
+txStore = new org.h2.mvstore.tx.TransactionStore
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[9@L526] invokespecial txStore.<init>(mv)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[10@L527] lobData = invokestatic org.h2.mvstore.db.LobStorageMap.openLobDataMap(txStore)
+streamStore = new org.h2.mvstore.StreamStore
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[12@L528] invokespecial streamStore.<init>(lobData)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[13@L529] lobMap = invokestatic org.h2.mvstore.db.LobStorageMap.openLobMap(txStore)
+%c27 = "-- LOB"
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[15@L530] invokevirtual writer.println(%c27)
+%c28 = "CREATE TABLE IF NOT EXISTS INFORMATION_SCHEMA.LOB_BLOCKS(LOB_ID BIGINT, SEQ INT, DATA VARBINARY, PRIMARY KEY(LOB_ID, SEQ));"
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[17@L531] invokevirtual writer.println(%c28)
+hasErrors = %ci0
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[19@L536] %v29 = invokevirtual lobMap.entrySet()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[20@L536] %v30 = invokeinterface %v29.iterator()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[21@L536] %v31 = invokeinterface %v30.hasNext()
+if (%v31 == %ci0) goto 53
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[23@L536] %v32 = invokeinterface %v30.next()
+e = (java.util.Map$Entry) %v32
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[25@L537] %v34 = invokeinterface e.getKey()
+%v35 = (java.lang.Long) %v34
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[27@L537] lobId = invokevirtual %v35.longValue()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[28@L538] %v37 = invokeinterface e.getValue()
+value = (org.h2.mvstore.db.LobStorageMap$BlobMeta) %v37
+streamStoreId = value.<org.h2.mvstore.db.LobStorageMap$BlobMeta: byte[] streamStoreId>
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[31@L540] in = invokevirtual streamStore.get(streamStoreId)
+len = 8192
+block = newarray byte[len]
+seq = %ci0
+%v43 = block.length
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[36@L545] l = invokestatic org.h2.util.IOUtils.readFully(in, block, %v43)
+if (l <= %ci0) goto 44
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[38@L547] %v45 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (long,int)>["INSERT INTO INFORMATION_SCHEMA.LOB_BLOCKS VALUES(, , X'"](lobId, seq)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[39@L547] invokevirtual writer.print(%v45)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[40@L549] %v46 = invokestatic org.h2.util.StringUtils.convertBytesToHex(block, l)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[41@L549] invokevirtual writer.print(%v46)
+%c47 = "');"
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[43@L550] invokevirtual writer.println(%c47)
+if (l == len) goto 46
+goto 48
+seq = seq + %ci1
+goto 35
+goto 52
+catch ex
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[50@L557] invokevirtual this.writeError(writer, ex)
+hasErrors = %ci1
+goto 21
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[53@L561] %v50 = invokevirtual lobMap.sizeAsLong()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[54@L561] %v51 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (long)>["-- lobMap.size: "](%v50)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[55@L561] invokevirtual writer.println(%v51)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[56@L562] %v52 = invokevirtual lobData.sizeAsLong()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[57@L562] %v53 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (long)>["-- lobData.size: "](%v52)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[58@L562] invokevirtual writer.println(%v53)
+if (hasErrors == %ci0) goto 89
+%c54 = "-- lobMap"
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[61@L565] invokevirtual writer.println(%c54)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[62@L566] %v55 = invokevirtual lobMap.keyList()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[63@L566] %v56 = invokeinterface %v55.iterator()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[64@L566] %v57 = invokeinterface %v56.hasNext()
+if (%v57 == %ci0) goto 75
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[66@L566] %v58 = invokeinterface %v56.next()
+k = (java.lang.Long) %v58
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[68@L567] %v60 = invokevirtual lobMap.get(k)
+value#1 = (org.h2.mvstore.db.LobStorageMap$BlobMeta) %v60
+streamStoreId#1 = value#1.<org.h2.mvstore.db.LobStorageMap$BlobMeta: byte[] streamStoreId>
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[71@L569] %v63 = invokestatic org.h2.mvstore.StreamStore.toString(streamStoreId#1)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[72@L569] %v64 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.Long,java.lang.String)>["--      "](k, %v63)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[73@L569] invokevirtual writer.println(%v64)
+goto 64
+%c65 = "-- lobData"
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[76@L571] invokevirtual writer.println(%c65)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[77@L572] %v66 = invokevirtual lobData.keyList()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[78@L572] %v67 = invokeinterface %v66.iterator()
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[79@L572] %v68 = invokeinterface %v67.hasNext()
+if (%v68 == %ci0) goto 89
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[81@L572] %v69 = invokeinterface %v67.next()
+k#1 = (java.lang.Long) %v69
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[83@L573] %v71 = invokevirtual lobData.get(k#1)
+%v72 = (byte[]) %v71
+%v73 = %v72.length
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[86@L573] %v74 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.Long,int)>["--      len "](k#1, %v73)
+<org.h2.tools.Recover: void dumpLobMaps(java.io.PrintWriter,org.h2.mvstore.MVStore)>[87@L573] invokevirtual writer.println(%v74)
+goto 79
+return

@@ -1,0 +1,76 @@
+    void trace(org.h2.engine.Database, long, long)
+    {
+        long startTimeNanos, $stack13, deltaTimeNanos_2, rowCount, $stack17, $stack20, deltaTimeNanos_1;
+        java.util.ArrayList $stack18;
+        byte $stack12, $stack15;
+        org.h2.engine.Database database;
+        int $i0;
+        java.lang.String $stack14, params, $stack21;
+        boolean $stack11;
+        org.h2.message.Trace $stack10, $stack22;
+        org.h2.engine.SessionLocal $stack9, $stack19;
+        org.h2.command.Prepared this;
+        org.h2.engine.QueryStatisticsData deltaTimeNanos_1#4;
+
+        this := @this: org.h2.command.Prepared;
+
+        database := @parameter0: org.h2.engine.Database;
+
+        startTimeNanos := @parameter1: long;
+
+        rowCount := @parameter2: long;
+
+        $stack9 = this.<org.h2.command.Prepared: org.h2.engine.SessionLocal session>;
+
+        $stack10 = virtualinvoke $stack9.<org.h2.engine.SessionLocal: org.h2.message.Trace getTrace()>();
+
+        $stack11 = virtualinvoke $stack10.<org.h2.message.Trace: boolean isInfoEnabled()>();
+
+        if $stack11 == false goto label1;
+
+        $stack15 = startTimeNanos cmp 0L;
+
+        $i0 = (int) $stack15;
+
+        if $i0 <= 0 goto label1;
+
+        $stack17 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        deltaTimeNanos_1 = $stack17 - startTimeNanos;
+
+        $stack18 = this.<org.h2.command.Prepared: java.util.ArrayList parameters>;
+
+        params = staticinvoke <org.h2.message.Trace: java.lang.String formatParams(java.util.ArrayList)>($stack18);
+
+        $stack19 = this.<org.h2.command.Prepared: org.h2.engine.SessionLocal session>;
+
+        $stack22 = virtualinvoke $stack19.<org.h2.engine.SessionLocal: org.h2.message.Trace getTrace()>();
+
+        $stack21 = this.<org.h2.command.Prepared: java.lang.String sqlStatement>;
+
+        $stack20 = deltaTimeNanos_1 / 1000000L;
+
+        virtualinvoke $stack22.<org.h2.message.Trace: void infoSQL(java.lang.String,java.lang.String,long,long)>($stack21, params, rowCount, $stack20);
+
+     label1:
+        if database == null goto label2;
+
+        $stack12 = startTimeNanos cmp 0L;
+
+        if $stack12 == false goto label2;
+
+        deltaTimeNanos_1#4 = virtualinvoke database.<org.h2.engine.Database: org.h2.engine.QueryStatisticsData getQueryStatisticsData()>();
+
+        if deltaTimeNanos_1#4 == null goto label2;
+
+        $stack13 = staticinvoke <java.lang.System: long nanoTime()>();
+
+        deltaTimeNanos_2 = $stack13 - startTimeNanos;
+
+        $stack14 = virtualinvoke this.<org.h2.command.Prepared: java.lang.String toString()>();
+
+        virtualinvoke deltaTimeNanos_1#4.<org.h2.engine.QueryStatisticsData: void update(java.lang.String,long,long)>($stack14, deltaTimeNanos_2, rowCount);
+
+     label2:
+        return;
+    }

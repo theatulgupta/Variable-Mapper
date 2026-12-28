@@ -1,0 +1,126 @@
+    private void readSettingsFromURL()
+    {
+        java.lang.String[] list;
+        org.h2.message.DbException $stack22, $stack35, $stack41;
+        int idx, $stack15, l7, equal, $stack24, l8;
+        java.lang.String $stack14, $stack16, settings, $stack17, $stack18, $stack20, setting, value, $stack39, unknownSetting, key;
+        boolean $stack21, $stack23, $stack25, $stack31, $stack36;
+        java.util.Properties $stack19, $stack26, $stack27;
+        org.h2.engine.ConnectionInfo this;
+        org.h2.engine.DbSettings defaultSettings;
+
+        this := @this: org.h2.engine.ConnectionInfo;
+
+        defaultSettings = <org.h2.engine.DbSettings: org.h2.engine.DbSettings DEFAULT>;
+
+        $stack14 = this.<org.h2.engine.ConnectionInfo: java.lang.String url>;
+
+        idx = virtualinvoke $stack14.<java.lang.String: int indexOf(int)>(59);
+
+        if idx < 0 goto label9;
+
+        $stack16 = this.<org.h2.engine.ConnectionInfo: java.lang.String url>;
+
+        $stack15 = idx + 1;
+
+        settings = virtualinvoke $stack16.<java.lang.String: java.lang.String substring(int)>($stack15);
+
+        $stack17 = this.<org.h2.engine.ConnectionInfo: java.lang.String url>;
+
+        $stack18 = virtualinvoke $stack17.<java.lang.String: java.lang.String substring(int,int)>(0, idx);
+
+        this.<org.h2.engine.ConnectionInfo: java.lang.String url> = $stack18;
+
+        unknownSetting = null;
+
+        list = staticinvoke <org.h2.util.StringUtils: java.lang.String[] arraySplit(java.lang.String,char,boolean)>(settings, 59, 0);
+
+        l7 = lengthof list;
+
+        l8 = 0;
+
+     label1:
+        if l8 >= l7 goto label8;
+
+        setting = list[l8];
+
+        $stack23 = virtualinvoke setting.<java.lang.String: boolean isEmpty()>();
+
+        if $stack23 == false goto label2;
+
+        goto label7;
+
+     label2:
+        equal = virtualinvoke setting.<java.lang.String: int indexOf(int)>(61);
+
+        if equal >= 0 goto label3;
+
+        $stack41 = virtualinvoke this.<org.h2.engine.ConnectionInfo: org.h2.message.DbException getFormatException()>();
+
+        throw $stack41;
+
+     label3:
+        $stack24 = equal + 1;
+
+        value = virtualinvoke setting.<java.lang.String: java.lang.String substring(int)>($stack24);
+
+        key = virtualinvoke setting.<java.lang.String: java.lang.String substring(int,int)>(0, equal);
+
+        key = staticinvoke <org.h2.util.StringUtils: java.lang.String toUpperEnglish(java.lang.String)>(key);
+
+        $stack25 = staticinvoke <org.h2.engine.ConnectionInfo: boolean isKnownSetting(java.lang.String)>(key);
+
+        if $stack25 != 0 goto label4;
+
+        $stack36 = virtualinvoke defaultSettings.<org.h2.engine.DbSettings: boolean containsKey(java.lang.String)>(key);
+
+        if $stack36 == false goto label6;
+
+     label4:
+        $stack26 = this.<org.h2.engine.ConnectionInfo: java.util.Properties prop>;
+
+        $stack39 = virtualinvoke $stack26.<java.util.Properties: java.lang.String getProperty(java.lang.String)>(key);
+
+        if $stack39 == null goto label5;
+
+        $stack31 = virtualinvoke $stack39.<java.lang.String: boolean equals(java.lang.Object)>(value);
+
+        if $stack31 != 0 goto label5;
+
+        $stack35 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90066, key);
+
+        throw $stack35;
+
+     label5:
+        $stack27 = this.<org.h2.engine.ConnectionInfo: java.util.Properties prop>;
+
+        virtualinvoke $stack27.<java.util.Properties: java.lang.Object setProperty(java.lang.String,java.lang.String)>(key, value);
+
+        goto label7;
+
+     label6:
+        unknownSetting = key;
+
+     label7:
+        l8 = l8 + 1;
+
+        goto label1;
+
+     label8:
+        if unknownSetting == null goto label9;
+
+        $stack19 = this.<org.h2.engine.ConnectionInfo: java.util.Properties prop>;
+
+        $stack20 = virtualinvoke $stack19.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("IGNORE_UNKNOWN_SETTINGS");
+
+        $stack21 = staticinvoke <org.h2.util.Utils: boolean parseBoolean(java.lang.String,boolean,boolean)>($stack20, 0, 0);
+
+        if $stack21 != 0 goto label9;
+
+        $stack22 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90113, unknownSetting);
+
+        throw $stack22;
+
+     label9:
+        return;
+    }

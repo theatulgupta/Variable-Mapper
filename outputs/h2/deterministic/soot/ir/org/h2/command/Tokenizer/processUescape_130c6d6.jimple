@@ -1,0 +1,123 @@
+    private static void processUescape(java.lang.String, java.util.ArrayList)
+    {
+        java.util.ListIterator i;
+        org.h2.message.DbException $stack21;
+        java.util.ArrayList tokens;
+        int $stack15, $stack29, $stack30, escape, uescape, $stack19, $stack20;
+        java.lang.String sql, s;
+        boolean $stack9, $stack11, $stack13, $stack18, $stack23, $stack31;
+        org.h2.command.Token token, t2, t3;
+        org.h2.command.Token$CharacterStringToken $stack28;
+        java.lang.Object $stack10, $stack14, $stack22;
+
+        sql := @parameter0: java.lang.String;
+
+        tokens := @parameter1: java.util.ArrayList;
+
+        i = virtualinvoke tokens.<java.util.ArrayList: java.util.ListIterator listIterator()>();
+
+     label1:
+        $stack9 = interfaceinvoke i.<java.util.ListIterator: boolean hasNext()>();
+
+        if $stack9 == false goto label9;
+
+        $stack10 = interfaceinvoke i.<java.util.ListIterator: java.lang.Object next()>();
+
+        token = (org.h2.command.Token) $stack10;
+
+        $stack11 = virtualinvoke token.<org.h2.command.Token: boolean needsUnicodeConversion()>();
+
+        if $stack11 == false goto label8;
+
+        uescape = 92;
+
+        $stack13 = interfaceinvoke i.<java.util.ListIterator: boolean hasNext()>();
+
+        if $stack13 == false goto label7;
+
+        $stack14 = interfaceinvoke i.<java.util.ListIterator: java.lang.Object next()>();
+
+        t2 = (org.h2.command.Token) $stack14;
+
+        $stack15 = virtualinvoke t2.<org.h2.command.Token: int tokenType()>();
+
+        if $stack15 != 78 goto label7;
+
+        interfaceinvoke i.<java.util.ListIterator: void remove()>();
+
+        $stack18 = interfaceinvoke i.<java.util.ListIterator: boolean hasNext()>();
+
+        if $stack18 == false goto label6;
+
+        $stack22 = interfaceinvoke i.<java.util.ListIterator: java.lang.Object next()>();
+
+        t3 = (org.h2.command.Token) $stack22;
+
+        interfaceinvoke i.<java.util.ListIterator: void remove()>();
+
+        $stack23 = t3 instanceof org.h2.command.Token$CharacterStringToken;
+
+        if $stack23 == false goto label6;
+
+        $stack28 = (org.h2.command.Token$CharacterStringToken) t3;
+
+        s = $stack28.<org.h2.command.Token$CharacterStringToken: java.lang.String string>;
+
+        $stack29 = virtualinvoke s.<java.lang.String: int length()>();
+
+        $stack30 = virtualinvoke s.<java.lang.String: int codePointCount(int,int)>(0, $stack29);
+
+        if $stack30 != 1 goto label6;
+
+        escape = virtualinvoke s.<java.lang.String: int codePointAt(int)>(0);
+
+        $stack31 = staticinvoke <java.lang.Character: boolean isWhitespace(int)>(escape);
+
+        if $stack31 != 0 goto label6;
+
+        if escape < 48 goto label2;
+
+        if escape <= 57 goto label6;
+
+     label2:
+        if escape < 65 goto label3;
+
+        if escape <= 70 goto label6;
+
+     label3:
+        if escape < 97 goto label4;
+
+        if escape <= 102 goto label6;
+
+     label4:
+        lookupswitch(escape)
+        {
+            case 34: goto label6;
+            case 39: goto label6;
+            case 43: goto label6;
+            default: goto label5;
+        };
+
+     label5:
+        uescape = escape;
+
+        goto label7;
+
+     label6:
+        $stack19 = virtualinvoke t2.<org.h2.command.Token: int start()>();
+
+        $stack20 = $stack19 + 7;
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int,java.lang.String)>(sql, $stack20, "\'<Unicode escape character>\'");
+
+        throw $stack21;
+
+     label7:
+        virtualinvoke token.<org.h2.command.Token: void convertUnicode(int)>(uescape);
+
+     label8:
+        goto label1;
+
+     label9:
+        return;
+    }

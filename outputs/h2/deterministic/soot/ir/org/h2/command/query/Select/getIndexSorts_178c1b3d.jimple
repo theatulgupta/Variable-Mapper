@@ -1,0 +1,461 @@
+    private java.util.List getIndexSorts()
+    {
+        org.h2.message.DbException $stack101;
+        java.lang.Integer $stack100;
+        org.h2.engine.Database $stack27;
+        org.h2.engine.SessionLocal $stack75, $stack95;
+        java.lang.Object[] $stack26;
+        org.h2.table.TableFilter $stack28, $stack74, $stack94, $stack108, $stack109;
+        java.util.ArrayList sortColumns, $stack71, $stack102, $stack104;
+        org.h2.table.Column sortCol, $stack44, $stack110, expr#11;
+        java.lang.String $stack33;
+        org.h2.mode.DefaultNullOrdering $stack70;
+        org.h2.expression.ExpressionColumn exprCol;
+        org.h2.expression.Expression expr;
+        org.h2.index.Index index, $stack97, exprCol#12;
+        int[] queryColumnIndexes, sortIndex, idx#10;
+        boolean $stack36, $stack49, $stack77, $stack106, $stack107, needMore, $stack88, $stack31, reverse, $stack64, mismatch, $stack57, $stack56, needMore#2_2, needMore#2_3, $stack57#37_5, $stack64#33_7;
+        org.h2.table.IndexColumn[] indexCols;
+        org.h2.result.SortOrder $stack22, $stack23, $stack24;
+        java.util.List $stack30, $stack98, $stack85;
+        org.h2.table.IndexColumn idxCol;
+        org.h2.index.IndexSort $u0, $u1, $u2, $u3;
+        org.h2.command.query.Select this;
+        org.h2.index.IndexType $stack35;
+        int queryIndexesLength, $stack37, count, $stack50, $stack51, $stack52, $stack53, $stack54, $stack59, $stack60, o2, $stack63, $stack67, $stack82, $stack83, $stack84, $stack99, $stack103, $stack112, sortedColumns, i, idx, $stack87, j, o1, $stack61, $stack41, $i0;
+        org.h2.table.Table $stack29, $stack76, $stack96;
+        java.util.Iterator $stack73;
+        java.lang.Object $stack32, $stack66, $stack105;
+        org.h2.table.Column[] $stack25, $stack68, i#24;
+
+        this := @this: org.h2.command.query.Select;
+
+        $stack22 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        if $stack22 != null goto label01;
+
+        return null;
+
+     label01:
+        sortColumns = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack23 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        queryColumnIndexes = virtualinvoke $stack23.<org.h2.result.SortOrder: int[] getQueryColumnIndexes()>();
+
+        queryIndexesLength = lengthof queryColumnIndexes;
+
+        sortIndex = newarray (int)[queryIndexesLength];
+
+        sortedColumns = 0;
+
+        needMore = 0;
+
+        needMore#2_3 = 0;
+
+        needMore#2_2 = 0;
+
+        needMore = 0;
+
+        i = 0;
+
+     label02:
+        if i >= queryIndexesLength goto label09;
+
+        idx = queryColumnIndexes[i];
+
+        if idx < 0 goto label03;
+
+        $stack102 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack103 = virtualinvoke $stack102.<java.util.ArrayList: int size()>();
+
+        if idx < $stack103 goto label04;
+
+     label03:
+        $stack99 = idx + 1;
+
+        $stack100 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack99);
+
+        $stack101 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("ORDER BY", $stack100);
+
+        throw $stack101;
+
+     label04:
+        $stack104 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack105 = virtualinvoke $stack104.<java.util.ArrayList: java.lang.Object get(int)>(idx);
+
+        expr = (org.h2.expression.Expression) $stack105;
+
+        expr = virtualinvoke expr.<org.h2.expression.Expression: org.h2.expression.Expression getNonAliasExpression()>();
+
+        $stack106 = virtualinvoke expr.<org.h2.expression.Expression: boolean isConstant()>();
+
+        if $stack106 == false goto label05;
+
+        goto label08;
+
+     label05:
+        $stack107 = expr instanceof org.h2.expression.ExpressionColumn;
+
+        if $stack107 != 0 goto label06;
+
+        needMore = 1;
+
+        needMore#2_3 = 1;
+
+        needMore#2_2 = 1;
+
+        needMore = 1;
+
+        goto label09;
+
+     label06:
+        exprCol = (org.h2.expression.ExpressionColumn) expr;
+
+        $stack109 = virtualinvoke exprCol.<org.h2.expression.ExpressionColumn: org.h2.table.TableFilter getTableFilter()>();
+
+        $stack108 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        if $stack109 == $stack108 goto label07;
+
+        needMore = 1;
+
+        needMore#2_3 = 1;
+
+        needMore#2_2 = 1;
+
+        needMore = 1;
+
+        goto label09;
+
+     label07:
+        $stack110 = virtualinvoke exprCol.<org.h2.expression.ExpressionColumn: org.h2.table.Column getColumn()>();
+
+        virtualinvoke sortColumns.<java.util.ArrayList: boolean add(java.lang.Object)>($stack110);
+
+        $stack112 = sortedColumns;
+
+        sortedColumns = sortedColumns + 1;
+
+        sortIndex[$stack112] = i;
+
+     label08:
+        i = i + 1;
+
+        goto label02;
+
+     label09:
+        if sortedColumns != 0 goto label11;
+
+        if needMore == false goto label10;
+
+        return null;
+
+     label10:
+        $u0 = new org.h2.index.IndexSort;
+
+        $stack94 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack96 = virtualinvoke $stack94.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack95 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        $stack97 = virtualinvoke $stack96.<org.h2.table.Table: org.h2.index.Index getScanIndex(org.h2.engine.SessionLocal)>($stack95);
+
+        specialinvoke $u0.<org.h2.index.IndexSort: void <init>(org.h2.index.Index,boolean)>($stack97, 0);
+
+        $stack98 = staticinvoke <java.util.List: java.util.List of(java.lang.Object)>($u0);
+
+        return $stack98;
+
+     label11:
+        $stack24 = this.<org.h2.command.query.Select: org.h2.result.SortOrder sort>;
+
+        idx#10 = virtualinvoke $stack24.<org.h2.result.SortOrder: int[] getSortTypesWithNullOrdering()>();
+
+        if sortedColumns != 1 goto label17;
+
+        $stack66 = virtualinvoke sortColumns.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        expr#11 = (org.h2.table.Column) $stack66;
+
+        $stack67 = virtualinvoke expr#11.<org.h2.table.Column: int getColumnId()>();
+
+        $i0 = (int) -1;
+
+        if $stack67 != $i0 goto label16;
+
+        $stack74 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack76 = virtualinvoke $stack74.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack75 = this.<org.h2.command.query.Select: org.h2.engine.SessionLocal session>;
+
+        exprCol#12 = virtualinvoke $stack76.<org.h2.table.Table: org.h2.index.Index getScanIndex(org.h2.engine.SessionLocal)>($stack75);
+
+        $stack77 = virtualinvoke exprCol#12.<org.h2.index.Index: boolean isRowIdIndex()>();
+
+        if $stack77 == false goto label16;
+
+        $u1 = new org.h2.index.IndexSort;
+
+        if needMore#2_2 == false goto label12;
+
+        $stack87 = sortedColumns;
+
+        goto label13;
+
+     label12:
+        $stack87 = 2147483647;
+
+     label13:
+        $stack82 = sortIndex[0];
+
+        $stack83 = idx#10[$stack82];
+
+        $stack84 = $stack83 & 1;
+
+        if $stack84 == false goto label14;
+
+        $stack88 = 1;
+
+        goto label15;
+
+     label14:
+        $stack88 = 0;
+
+     label15:
+        specialinvoke $u1.<org.h2.index.IndexSort: void <init>(org.h2.index.Index,int,boolean)>(exprCol#12, $stack87, $stack88);
+
+        $stack85 = staticinvoke <java.util.List: java.util.List of(java.lang.Object)>($u1);
+
+        return $stack85;
+
+     label16:
+        $stack68 = newarray (org.h2.table.Column)[1];
+
+        $stack68[0] = expr#11;
+
+        i#24 = $stack68;
+
+        goto label18;
+
+     label17:
+        $stack25 = newarray (org.h2.table.Column)[0];
+
+        $stack26 = virtualinvoke sortColumns.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack25);
+
+        i#24 = (org.h2.table.Column[]) $stack26;
+
+     label18:
+        $stack27 = virtualinvoke this.<org.h2.command.query.Select: org.h2.engine.Database getDatabase()>();
+
+        $stack70 = virtualinvoke $stack27.<org.h2.engine.Database: org.h2.mode.DefaultNullOrdering getDefaultNullOrdering()>();
+
+        $stack71 = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack28 = this.<org.h2.command.query.Select: org.h2.table.TableFilter topTableFilter>;
+
+        $stack29 = virtualinvoke $stack28.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack30 = virtualinvoke $stack29.<org.h2.table.Table: java.util.List getIndexes()>();
+
+        $stack73 = interfaceinvoke $stack30.<java.util.List: java.util.Iterator iterator()>();
+
+     label19:
+        $stack31 = interfaceinvoke $stack73.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack31 == false goto label41;
+
+        $stack32 = interfaceinvoke $stack73.<java.util.Iterator: java.lang.Object next()>();
+
+        index = (org.h2.index.Index) $stack32;
+
+        $stack33 = virtualinvoke index.<org.h2.index.Index: java.lang.String getCreateSQL()>();
+
+        if $stack33 == null goto label19;
+
+        $stack35 = virtualinvoke index.<org.h2.index.Index: org.h2.index.IndexType getIndexType()>();
+
+        $stack36 = virtualinvoke $stack35.<org.h2.index.IndexType: boolean isHash()>();
+
+        if $stack36 == false goto label20;
+
+        goto label19;
+
+     label20:
+        indexCols = virtualinvoke index.<org.h2.index.Index: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        $stack37 = lengthof indexCols;
+
+        count = staticinvoke <java.lang.Math: int min(int,int)>($stack37, sortedColumns);
+
+        reverse = 0;
+
+        j = 0;
+
+     label21:
+        if j >= count goto label37;
+
+        idxCol = indexCols[j];
+
+        sortCol = i#24[j];
+
+        $stack44 = idxCol.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        if $stack44 == sortCol goto label22;
+
+        $stack64#33_7 = 1;
+
+        $stack64 = 1;
+
+        goto label23;
+
+     label22:
+        $stack64#33_7 = 0;
+
+        $stack64 = 0;
+
+     label23:
+        mismatch = $stack64;
+
+        if $stack64#33_7 != 0 goto label35;
+
+        $stack49 = virtualinvoke sortCol.<org.h2.table.Column: boolean isNullable()>();
+
+        if $stack49 == false goto label29;
+
+        $stack59 = idxCol.<org.h2.table.IndexColumn: int sortType>;
+
+        o1 = virtualinvoke $stack70.<org.h2.mode.DefaultNullOrdering: int addExplicitNullOrdering(int)>($stack59);
+
+        $stack60 = sortIndex[j];
+
+        o2 = idx#10[$stack60];
+
+        if j != 0 goto label25;
+
+        if o1 == o2 goto label28;
+
+        $stack63 = staticinvoke <org.h2.result.SortOrder: int inverse(int)>(o2);
+
+        if o1 != $stack63 goto label24;
+
+        reverse = 1;
+
+        goto label28;
+
+     label24:
+        mismatch = 1;
+
+        goto label28;
+
+     label25:
+        if reverse == false goto label26;
+
+        $stack61 = staticinvoke <org.h2.result.SortOrder: int inverse(int)>(o2);
+
+        goto label27;
+
+     label26:
+        $stack61 = o2;
+
+     label27:
+        if o1 == $stack61 goto label28;
+
+        mismatch = 1;
+
+     label28:
+        goto label35;
+
+     label29:
+        $stack50 = idxCol.<org.h2.table.IndexColumn: int sortType>;
+
+        $stack54 = $stack50 & 1;
+
+        $stack51 = sortIndex[j];
+
+        $stack52 = idx#10[$stack51];
+
+        $stack53 = $stack52 & 1;
+
+        if $stack54 == $stack53 goto label30;
+
+        $stack57#37_5 = 1;
+
+        $stack57 = 1;
+
+        goto label31;
+
+     label30:
+        $stack57#37_5 = 0;
+
+        $stack57 = 0;
+
+     label31:
+        if j != 0 goto label32;
+
+        reverse = $stack57#37_5;
+
+        goto label35;
+
+     label32:
+        if $stack57 == reverse goto label33;
+
+        $stack56 = 1;
+
+        goto label34;
+
+     label33:
+        $stack56 = 0;
+
+     label34:
+        mismatch = $stack56;
+
+     label35:
+        if mismatch == false goto label36;
+
+        if j <= 0 goto label19;
+
+        $u2 = new org.h2.index.IndexSort;
+
+        specialinvoke $u2.<org.h2.index.IndexSort: void <init>(org.h2.index.Index,int,boolean)>(index, j, reverse);
+
+        virtualinvoke $stack71.<java.util.ArrayList: boolean add(java.lang.Object)>($u2);
+
+        goto label19;
+
+     label36:
+        j = j + 1;
+
+        goto label21;
+
+     label37:
+        $u3 = new org.h2.index.IndexSort;
+
+        if needMore#2_3 != 0 goto label38;
+
+        if count >= sortedColumns goto label39;
+
+     label38:
+        $stack41 = count;
+
+        goto label40;
+
+     label39:
+        $stack41 = 2147483647;
+
+     label40:
+        specialinvoke $u3.<org.h2.index.IndexSort: void <init>(org.h2.index.Index,int,boolean)>(index, $stack41, reverse);
+
+        virtualinvoke $stack71.<java.util.ArrayList: boolean add(java.lang.Object)>($u3);
+
+        goto label19;
+
+     label41:
+        virtualinvoke $stack71.<java.util.ArrayList: void sort(java.util.Comparator)>(null);
+
+        return $stack71;
+    }

@@ -1,0 +1,122 @@
+    void openInput(java.nio.charset.Charset)
+    {
+        org.h2.store.FileStoreInputStream $stack25;
+        org.h2.store.FileStore $stack27;
+        org.h2.message.DbException $stack14, $stack35;
+        java.nio.charset.Charset charset;
+        int $stack23;
+        java.lang.String file, $stack6, $stack7, $stack13, $stack26, $stack10;
+        java.util.concurrent.ExecutorService $stack15, $stack24, $stack9;
+        boolean $stack5, $stack8, $stack32;
+        java.lang.Runtime $stack22;
+        java.io.IOException $stack34;
+        java.io.InputStreamReader $stack12;
+        org.h2.command.dml.ScriptBase this;
+        java.io.BufferedReader $stack11;
+        java.io.InputStream in, $stack20;
+
+        this := @this: org.h2.command.dml.ScriptBase;
+
+        charset := @parameter0: java.nio.charset.Charset;
+
+        file = virtualinvoke this.<org.h2.command.dml.ScriptBase: java.lang.String getFileName()>();
+
+        if file != null goto label1;
+
+        return;
+
+     label1:
+        $stack5 = virtualinvoke this.<org.h2.command.dml.ScriptBase: boolean isEncrypted()>();
+
+        if $stack5 == false goto label4;
+
+        virtualinvoke this.<org.h2.command.dml.ScriptBase: void initStore()>();
+
+        $stack25 = new org.h2.store.FileStoreInputStream;
+
+        $stack27 = this.<org.h2.command.dml.ScriptBase: org.h2.store.FileStore store>;
+
+        $stack26 = this.<org.h2.command.dml.ScriptBase: java.lang.String compressionAlgorithm>;
+
+        if $stack26 == null goto label2;
+
+        $stack32 = 1;
+
+        goto label3;
+
+     label2:
+        $stack32 = 0;
+
+     label3:
+        specialinvoke $stack25.<org.h2.store.FileStoreInputStream: void <init>(org.h2.store.FileStore,boolean,boolean)>($stack27, $stack32, 0);
+
+        in = $stack25;
+
+        goto label9;
+
+     label4:
+        in = staticinvoke <org.h2.store.fs.FileUtils: java.io.InputStream newInputStream(java.lang.String)>(file);
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack34 := @caughtexception;
+
+        $stack35 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack34, file);
+
+        throw $stack35;
+
+     label7:
+        $stack7 = "kanzi";
+
+        $stack6 = this.<org.h2.command.dml.ScriptBase: java.lang.String compressionAlgorithm>;
+
+        $stack8 = virtualinvoke $stack7.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack6);
+
+        if $stack8 == false goto label8;
+
+        $stack15 = this.<org.h2.command.dml.ScriptBase: java.util.concurrent.ExecutorService executor>;
+
+        if $stack15 != null goto label8;
+
+        $stack22 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        $stack23 = virtualinvoke $stack22.<java.lang.Runtime: int availableProcessors()>();
+
+        $stack24 = staticinvoke <java.util.concurrent.Executors: java.util.concurrent.ExecutorService newFixedThreadPool(int)>($stack23);
+
+        this.<org.h2.command.dml.ScriptBase: java.util.concurrent.ExecutorService executor> = $stack24;
+
+     label8:
+        $stack10 = this.<org.h2.command.dml.ScriptBase: java.lang.String compressionAlgorithm>;
+
+        $stack9 = this.<org.h2.command.dml.ScriptBase: java.util.concurrent.ExecutorService executor>;
+
+        $stack20 = staticinvoke <org.h2.tools.CompressTool: java.io.InputStream wrapInputStream(java.io.InputStream,java.lang.String,java.lang.String,java.util.concurrent.ExecutorService)>(in, $stack10, "script.sql", $stack9);
+
+        in = $stack20;
+
+        if $stack20 != null goto label9;
+
+        $stack13 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(file) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("script.sql in \u0001");
+
+        $stack14 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90124, $stack13);
+
+        throw $stack14;
+
+     label9:
+        $stack11 = new java.io.BufferedReader;
+
+        $stack12 = new java.io.InputStreamReader;
+
+        specialinvoke $stack12.<java.io.InputStreamReader: void <init>(java.io.InputStream,java.nio.charset.Charset)>(in, charset);
+
+        specialinvoke $stack11.<java.io.BufferedReader: void <init>(java.io.Reader,int)>($stack12, 4096);
+
+        this.<org.h2.command.dml.ScriptBase: java.io.BufferedReader reader> = $stack11;
+
+        return;
+
+        catch java.io.IOException from label4 to label5 with label6;
+    }

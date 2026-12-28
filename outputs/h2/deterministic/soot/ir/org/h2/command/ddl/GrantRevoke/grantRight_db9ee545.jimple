@@ -1,0 +1,65 @@
+    private void grantRight(org.h2.engine.DbObject)
+    {
+        org.h2.engine.DbObject object;
+        org.h2.engine.Right $stack10, right;
+        org.h2.engine.Database db, $stack15;
+        int $stack6, $stack7, $stack8, $stack11, id;
+        org.h2.engine.RightOwner $stack5, $stack12, $stack13;
+        org.h2.command.ddl.GrantRevoke this;
+        org.h2.engine.SessionLocal $stack9, $stack14;
+
+        this := @this: org.h2.command.ddl.GrantRevoke;
+
+        object := @parameter0: org.h2.engine.DbObject;
+
+        db = virtualinvoke this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.Database getDatabase()>();
+
+        $stack5 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.RightOwner grantee>;
+
+        right = virtualinvoke $stack5.<org.h2.engine.RightOwner: org.h2.engine.Right getRightForObject(org.h2.engine.DbObject)>(object);
+
+        if right != null goto label2;
+
+        id = virtualinvoke this.<org.h2.command.ddl.GrantRevoke: int getPersistedObjectId()>();
+
+        if id != 0 goto label1;
+
+        $stack15 = virtualinvoke this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.Database getDatabase()>();
+
+        id = virtualinvoke $stack15.<org.h2.engine.Database: int allocateObjectId()>();
+
+     label1:
+        $stack10 = new org.h2.engine.Right;
+
+        $stack12 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.RightOwner grantee>;
+
+        $stack11 = this.<org.h2.command.ddl.GrantRevoke: int rightMask>;
+
+        specialinvoke $stack10.<org.h2.engine.Right: void <init>(org.h2.engine.Database,int,org.h2.engine.RightOwner,int,org.h2.engine.DbObject)>(db, id, $stack12, $stack11, object);
+
+        $stack13 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.RightOwner grantee>;
+
+        virtualinvoke $stack13.<org.h2.engine.RightOwner: void grantRight(org.h2.engine.DbObject,org.h2.engine.Right)>(object, $stack10);
+
+        $stack14 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void addDatabaseObject(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack14, $stack10);
+
+        goto label3;
+
+     label2:
+        $stack7 = virtualinvoke right.<org.h2.engine.Right: int getRightMask()>();
+
+        $stack6 = this.<org.h2.command.ddl.GrantRevoke: int rightMask>;
+
+        $stack8 = $stack7 | $stack6;
+
+        virtualinvoke right.<org.h2.engine.Right: void setRightMask(int)>($stack8);
+
+        $stack9 = this.<org.h2.command.ddl.GrantRevoke: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack9, right);
+
+     label3:
+        return;
+    }

@@ -1,0 +1,126 @@
+    private boolean isGroupSortedIndex(org.h2.table.TableFilter, org.h2.index.Index)
+    {
+        org.h2.command.query.Select this;
+        org.h2.table.TableFilter tableFilter, $stack25;
+        org.h2.index.Index index;
+        java.util.ArrayList $stack11, $stack20;
+        org.h2.table.Column $stack28, $stack29;
+        int $stack10, size, $stack12, $stack13, $stack24, i, j;
+        boolean $stack14, $stack17, $stack19, $stack23, $stack30;
+        boolean[] grouped, $stack18;
+        org.h2.expression.ExpressionColumn exprCol;
+        java.lang.Object $stack21;
+        org.h2.expression.Expression $stack22, expr;
+        org.h2.table.Column[] indexColumns;
+
+        this := @this: org.h2.command.query.Select;
+
+        tableFilter := @parameter0: org.h2.table.TableFilter;
+
+        index := @parameter1: org.h2.index.Index;
+
+        indexColumns = virtualinvoke index.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+        $stack10 = lengthof indexColumns;
+
+        grouped = newarray (boolean)[$stack10];
+
+        i = 0;
+
+        $stack11 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        size = virtualinvoke $stack11.<java.util.ArrayList: int size()>();
+
+     label01:
+        if i >= size goto label08;
+
+        $stack18 = this.<org.h2.command.query.Select: boolean[] groupByExpression>;
+
+        $stack19 = $stack18[i];
+
+        if $stack19 != 0 goto label02;
+
+        goto label07;
+
+     label02:
+        $stack20 = this.<org.h2.command.query.Select: java.util.ArrayList expressions>;
+
+        $stack21 = virtualinvoke $stack20.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        $stack22 = (org.h2.expression.Expression) $stack21;
+
+        expr = virtualinvoke $stack22.<org.h2.expression.Expression: org.h2.expression.Expression getNonAliasExpression()>();
+
+        $stack23 = expr instanceof org.h2.expression.ExpressionColumn;
+
+        if $stack23 != 0 goto label03;
+
+        return 0;
+
+     label03:
+        exprCol = (org.h2.expression.ExpressionColumn) expr;
+
+        j = 0;
+
+     label04:
+        $stack24 = lengthof indexColumns;
+
+        if j >= $stack24 goto label06;
+
+        $stack25 = virtualinvoke exprCol.<org.h2.expression.ExpressionColumn: org.h2.table.TableFilter getTableFilter()>();
+
+        if tableFilter != $stack25 goto label05;
+
+        $stack28 = indexColumns[j];
+
+        $stack29 = virtualinvoke exprCol.<org.h2.expression.ExpressionColumn: org.h2.table.Column getColumn()>();
+
+        $stack30 = virtualinvoke $stack28.<org.h2.table.Column: boolean equals(java.lang.Object)>($stack29);
+
+        if $stack30 == false goto label05;
+
+        grouped[j] = 1;
+
+        goto label07;
+
+     label05:
+        j = j + 1;
+
+        goto label04;
+
+     label06:
+        return 0;
+
+     label07:
+        i = i + 1;
+
+        goto label01;
+
+     label08:
+        i = 1;
+
+     label09:
+        $stack12 = lengthof grouped;
+
+        if i >= $stack12 goto label11;
+
+        $stack13 = i - 1;
+
+        $stack14 = grouped[$stack13];
+
+        if $stack14 != 0 goto label10;
+
+        $stack17 = grouped[i];
+
+        if $stack17 == false goto label10;
+
+        return 0;
+
+     label10:
+        i = i + 1;
+
+        goto label09;
+
+     label11:
+        return 1;
+    }

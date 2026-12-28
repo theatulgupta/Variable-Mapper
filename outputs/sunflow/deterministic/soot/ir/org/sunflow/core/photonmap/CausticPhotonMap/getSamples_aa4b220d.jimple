@@ -1,0 +1,226 @@
+    public void getSamples(org.sunflow.core.ShadingState)
+    {
+        org.sunflow.core.ShadingState state;
+        org.sunflow.image.Color $stack70, $stack71, $stack72, $stack81, $u6;
+        byte $stack48, $stack58, $stack60;
+        org.sunflow.core.photonmap.CausticPhotonMap this;
+        org.sunflow.core.photonmap.CausticPhotonMap$Photon[] $stack42, $stack66;
+        org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons $u0;
+        float[] $stack26, $stack29, $stack33, $stack73;
+        short $stack43;
+        org.sunflow.core.photonmap.CausticPhotonMap$Photon phot, $stack67;
+        org.sunflow.math.Vector3 $stack45, $stack57, $stack63, $u2, $u3;
+        org.sunflow.math.Point3 $stack21, $stack55, $stack64, $u1;
+        float $stack17, $stack18, $stack19, $stack27, $stack28, invArea, $stack30, maxNDist, $stack31, $stack32, $stack34, $stack35, $stack36, f2r2, $stack37, $stack38, $stack39, $stack40, fInv, $stack46, cos, $stack51, $stack52, $stack53, pcos, $stack59, $stack69, $stack74, $stack75, $stack78, $stack79, $stack80;
+        org.sunflow.core.LightSample $u4;
+        org.sunflow.core.Ray $u5;
+        int $stack15, $stack20, $stack22, $stack41, $stack68, i, $i0, $i1, $i2;
+        double $stack47, $stack76, $stack77;
+
+        this := @this: org.sunflow.core.photonmap.CausticPhotonMap;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        $stack15 = this.<org.sunflow.core.photonmap.CausticPhotonMap: int storedPhotons>;
+
+        if $stack15 != 0 goto label1;
+
+        return;
+
+     label1:
+        $u0 = new org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons;
+
+        $stack21 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack20 = this.<org.sunflow.core.photonmap.CausticPhotonMap: int gatherNum>;
+
+        $stack18 = this.<org.sunflow.core.photonmap.CausticPhotonMap: float gatherRadius>;
+
+        $stack17 = this.<org.sunflow.core.photonmap.CausticPhotonMap: float gatherRadius>;
+
+        $stack19 = $stack18 * $stack17;
+
+        specialinvoke $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: void <init>(org.sunflow.math.Point3,int,float)>($stack21, $stack20, $stack19);
+
+        specialinvoke this.<org.sunflow.core.photonmap.CausticPhotonMap: void locatePhotons(org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons)>($u0);
+
+        $stack22 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: int found>;
+
+        if $stack22 >= 8 goto label2;
+
+        return;
+
+     label2:
+        $u1 = new org.sunflow.math.Point3;
+
+        specialinvoke $u1.<org.sunflow.math.Point3: void <init>()>();
+
+        $u2 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u2.<org.sunflow.math.Vector3: void <init>()>();
+
+        $u3 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u3.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack26 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float[] dist2>;
+
+        $stack27 = $stack26[0];
+
+        $stack28 = 3.1415927F * $stack27;
+
+        invArea = 1.0F / $stack28;
+
+        $stack29 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float[] dist2>;
+
+        $stack30 = $stack29[0];
+
+        maxNDist = $stack30 * 0.05F;
+
+        $stack32 = this.<org.sunflow.core.photonmap.CausticPhotonMap: float filterValue>;
+
+        $stack31 = this.<org.sunflow.core.photonmap.CausticPhotonMap: float filterValue>;
+
+        $stack35 = $stack32 * $stack31;
+
+        $stack33 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float[] dist2>;
+
+        $stack34 = $stack33[0];
+
+        $stack36 = $stack35 * $stack34;
+
+        f2r2 = 1.0F / $stack36;
+
+        $stack37 = this.<org.sunflow.core.photonmap.CausticPhotonMap: float filterValue>;
+
+        $stack38 = 3.0F * $stack37;
+
+        $stack39 = 2.0F / $stack38;
+
+        $stack40 = 1.0F - $stack39;
+
+        fInv = 1.0F / $stack40;
+
+        i = 1;
+
+     label3:
+        $stack41 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: int found>;
+
+        if i > $stack41 goto label5;
+
+        $stack42 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: org.sunflow.core.photonmap.CausticPhotonMap$Photon[] index>;
+
+        phot = $stack42[i];
+
+        $stack43 = phot.<org.sunflow.core.photonmap.CausticPhotonMap$Photon: short dir>;
+
+        staticinvoke <org.sunflow.math.Vector3: org.sunflow.math.Vector3 decode(short,org.sunflow.math.Vector3)>($stack43, $u2);
+
+        $stack45 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        $stack46 = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>($u2, $stack45);
+
+        cos = neg $stack46;
+
+        $stack47 = (double) cos;
+
+        $stack48 = $stack47 cmpl 0.001;
+
+        $i0 = (int) $stack48;
+
+        if $i0 <= 0 goto label4;
+
+        $stack53 = phot.<org.sunflow.core.photonmap.CausticPhotonMap$Photon: float x>;
+
+        $stack52 = phot.<org.sunflow.core.photonmap.CausticPhotonMap$Photon: float y>;
+
+        $stack51 = phot.<org.sunflow.core.photonmap.CausticPhotonMap$Photon: float z>;
+
+        virtualinvoke $u1.<org.sunflow.math.Point3: org.sunflow.math.Point3 set(float,float,float)>($stack53, $stack52, $stack51);
+
+        $stack55 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        staticinvoke <org.sunflow.math.Point3: org.sunflow.math.Vector3 sub(org.sunflow.math.Point3,org.sunflow.math.Point3,org.sunflow.math.Vector3)>($u1, $stack55, $u3);
+
+        $stack57 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Vector3 getNormal()>();
+
+        pcos = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>($u3, $stack57);
+
+        $stack58 = pcos cmpg maxNDist;
+
+        $i1 = (int) $stack58;
+
+        if $i1 >= 0 goto label4;
+
+        $stack59 = neg maxNDist;
+
+        $stack60 = pcos cmpl $stack59;
+
+        $i2 = (int) $stack60;
+
+        if $i2 <= 0 goto label4;
+
+        $u4 = new org.sunflow.core.LightSample;
+
+        specialinvoke $u4.<org.sunflow.core.LightSample: void <init>()>();
+
+        $u5 = new org.sunflow.core.Ray;
+
+        $stack64 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        $stack63 = virtualinvoke $u2.<org.sunflow.math.Vector3: org.sunflow.math.Vector3 negate()>();
+
+        specialinvoke $u5.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack64, $stack63);
+
+        virtualinvoke $u4.<org.sunflow.core.LightSample: void setShadowRay(org.sunflow.core.Ray)>($u5);
+
+        $u6 = new org.sunflow.image.Color;
+
+        specialinvoke $u6.<org.sunflow.image.Color: void <init>()>();
+
+        $stack66 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: org.sunflow.core.photonmap.CausticPhotonMap$Photon[] index>;
+
+        $stack67 = $stack66[i];
+
+        $stack68 = $stack67.<org.sunflow.core.photonmap.CausticPhotonMap$Photon: int power>;
+
+        $stack70 = virtualinvoke $u6.<org.sunflow.image.Color: org.sunflow.image.Color setRGBE(int)>($stack68);
+
+        $stack69 = invArea / cos;
+
+        $stack72 = virtualinvoke $stack70.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack69);
+
+        $stack71 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        virtualinvoke $u4.<org.sunflow.core.LightSample: void setRadiance(org.sunflow.image.Color,org.sunflow.image.Color)>($stack72, $stack71);
+
+        $stack81 = virtualinvoke $u4.<org.sunflow.core.LightSample: org.sunflow.image.Color getDiffuseRadiance()>();
+
+        $stack73 = $u0.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float[] dist2>;
+
+        $stack74 = $stack73[i];
+
+        $stack75 = $stack74 * f2r2;
+
+        $stack76 = (double) $stack75;
+
+        $stack77 = staticinvoke <java.lang.Math: double sqrt(double)>($stack76);
+
+        $stack78 = (float) $stack77;
+
+        $stack79 = 1.0F - $stack78;
+
+        $stack80 = $stack79 * fInv;
+
+        virtualinvoke $stack81.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack80);
+
+        virtualinvoke state.<org.sunflow.core.ShadingState: void addSample(org.sunflow.core.LightSample)>($u4);
+
+     label4:
+        i = i + 1;
+
+        goto label3;
+
+     label5:
+        return;
+    }

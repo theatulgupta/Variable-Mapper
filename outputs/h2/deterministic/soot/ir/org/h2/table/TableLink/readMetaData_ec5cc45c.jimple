@@ -1,0 +1,461 @@
+    private void readMetaData() throws java.sql.SQLException
+    {
+        org.h2.message.DbException $stack111, $stack117;
+        java.sql.ResultSet $stack105, rs, $stack70;
+        org.h2.value.TypeInfo $stack51, $stack58, $stack88;
+        java.lang.Exception $stack112;
+        java.lang.Throwable $stack118, $stack119, $stack121, $stack122, $stack124, $stack125, $stack127, $stack128;
+        java.lang.Object[] $stack34;
+        java.sql.DatabaseMetaData meta;
+        long precision, sqlTypeName#70;
+        java.util.ArrayList columnList;
+        org.h2.table.Column $u1, $u2, $u3;
+        java.lang.String $stack21, $stack23, $stack26, $stack72, $stack73, $stack74, $stack75, $stack77, $stack78, $stack98, $stack110, $stack114, $stack115, $stack116, schema, catalog, thisCatalog, n, sqlTypeName, $stack24, $stack29, $stack30;
+        java.sql.Statement $stack67;
+        java.sql.Connection $stack20, $stack28;
+        org.h2.table.TableLink this;
+        boolean isQuery, $stack32, $stack63, $stack76, $stack82, $stack84, $stack108, $stack79, $stack31;
+        org.h2.table.TableLinkConnection $stack19, $stack27;
+        org.h2.table.IndexColumn[] $stack37;
+        org.h2.result.ResultInterface catalog#60;
+        java.util.List $stack39;
+        java.sql.ResultSetMetaData catalog#65;
+        java.lang.String[] $stack113;
+        java.util.HashMap $u0;
+        org.h2.index.LinkedIndex $stack38, $u4;
+        org.h2.index.IndexType $stack36;
+        int $stack43, $stack44, $stack45, $stack46, $stack47, $stack48, $stack50, $stack85, $stack87, i, sqlType, scale_2, type, $stack25, thisCatalog#61, thisSchema, scale_1, $i0;
+        org.h2.jdbc.JdbcResultSet $stack56;
+        org.h2.table.Column[] $stack33, rs#87;
+
+        this := @this: org.h2.table.TableLink;
+
+        $stack19 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>;
+
+        $stack20 = virtualinvoke $stack19.<org.h2.table.TableLinkConnection: java.sql.Connection getConnection()>();
+
+        meta = interfaceinvoke $stack20.<java.sql.Connection: java.sql.DatabaseMetaData getMetaData()>();
+
+        $stack21 = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.lang.String getIdentifierQuoteString()>();
+
+        this.<org.h2.table.TableLink: java.lang.String identifierQuoteString> = $stack21;
+
+        columnList = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $u0 = new java.util.HashMap;
+
+        specialinvoke $u0.<java.util.HashMap: void <init>()>();
+
+        schema = null;
+
+        $stack23 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        isQuery = virtualinvoke $stack23.<java.lang.String: boolean startsWith(java.lang.String)>("(");
+
+        if isQuery != 0 goto label21;
+
+        $stack75 = this.<org.h2.table.TableLink: java.lang.String originalSchema>;
+
+        $stack74 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        rs = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getTables(java.lang.String,java.lang.String,java.lang.String,java.lang.String[])>(null, $stack75, $stack74, null);
+
+     label01:
+        $stack76 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack76 == false goto label02;
+
+        $stack108 = interfaceinvoke rs.<java.sql.ResultSet: boolean next()>();
+
+        if $stack108 == false goto label02;
+
+        $stack110 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        $stack111 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90080, $stack110);
+
+        throw $stack111;
+
+     label02:
+        if rs == null goto label08;
+
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+        goto label08;
+
+     label03:
+        $stack128 := @caughtexception;
+
+        if rs == null goto label07;
+
+     label04:
+        interfaceinvoke rs.<java.sql.ResultSet: void close()>();
+
+     label05:
+        goto label07;
+
+     label06:
+        $stack127 := @caughtexception;
+
+        virtualinvoke $stack128.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack127);
+
+     label07:
+        throw $stack128;
+
+     label08:
+        $stack78 = this.<org.h2.table.TableLink: java.lang.String originalSchema>;
+
+        $stack77 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        $stack105 = interfaceinvoke meta.<java.sql.DatabaseMetaData: java.sql.ResultSet getColumns(java.lang.String,java.lang.String,java.lang.String,java.lang.String)>(null, $stack78, $stack77, null);
+
+     label09:
+        i = 0;
+
+        catalog = null;
+
+     label10:
+        $stack79 = interfaceinvoke $stack105.<java.sql.ResultSet: boolean next()>();
+
+        if $stack79 == false goto label15;
+
+        thisCatalog = interfaceinvoke $stack105.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TABLE_CAT");
+
+        if catalog != null goto label11;
+
+        catalog = thisCatalog;
+
+     label11:
+        $stack98 = interfaceinvoke $stack105.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TABLE_SCHEM");
+
+        if schema != null goto label12;
+
+        schema = $stack98;
+
+     label12:
+        $stack82 = staticinvoke <java.util.Objects: boolean equals(java.lang.Object,java.lang.Object)>(catalog, thisCatalog);
+
+        if $stack82 == false goto label13;
+
+        $stack84 = staticinvoke <java.util.Objects: boolean equals(java.lang.Object,java.lang.Object)>(schema, $stack98);
+
+        if $stack84 != 0 goto label14;
+
+     label13:
+        virtualinvoke $u0.<java.util.HashMap: void clear()>();
+
+        virtualinvoke columnList.<java.util.ArrayList: void clear()>();
+
+        goto label15;
+
+     label14:
+        n = interfaceinvoke $stack105.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        sqlType = interfaceinvoke $stack105.<java.sql.ResultSet: int getInt(java.lang.String)>("DATA_TYPE");
+
+        sqlTypeName = interfaceinvoke $stack105.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TYPE_NAME");
+
+        $stack85 = interfaceinvoke $stack105.<java.sql.ResultSet: int getInt(java.lang.String)>("COLUMN_SIZE");
+
+        precision = (long) $stack85;
+
+        precision = staticinvoke <org.h2.table.TableLink: long convertPrecision(int,long)>(sqlType, precision);
+
+        scale_2 = interfaceinvoke $stack105.<java.sql.ResultSet: int getInt(java.lang.String)>("DECIMAL_DIGITS");
+
+        scale_2 = staticinvoke <org.h2.table.TableLink: int convertScale(int,int)>(sqlType, scale_2);
+
+        type = staticinvoke <org.h2.value.DataType: int convertSQLTypeToValueType(int,java.lang.String)>(sqlType, sqlTypeName);
+
+        $u1 = new org.h2.table.Column;
+
+        $stack88 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(type, precision, scale_2, null);
+
+        $stack87 = i;
+
+        i = i + 1;
+
+        specialinvoke $u1.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo,org.h2.table.Table,int)>(n, $stack88, this, $stack87);
+
+        virtualinvoke columnList.<java.util.ArrayList: boolean add(java.lang.Object)>($u1);
+
+        virtualinvoke $u0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(n, $u1);
+
+        goto label10;
+
+     label15:
+        if $stack105 == null goto label21;
+
+        interfaceinvoke $stack105.<java.sql.ResultSet: void close()>();
+
+        goto label21;
+
+     label16:
+        $stack125 := @caughtexception;
+
+        if $stack105 == null goto label20;
+
+     label17:
+        interfaceinvoke $stack105.<java.sql.ResultSet: void close()>();
+
+     label18:
+        goto label20;
+
+     label19:
+        $stack124 := @caughtexception;
+
+        virtualinvoke $stack125.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack124);
+
+     label20:
+        throw $stack125;
+
+     label21:
+        $stack24 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        $stack25 = virtualinvoke $stack24.<java.lang.String: int indexOf(int)>(46);
+
+        if $stack25 >= 0 goto label22;
+
+        $stack63 = staticinvoke <org.h2.util.StringUtils: boolean isNullOrEmpty(java.lang.String)>(schema);
+
+        if $stack63 != 0 goto label22;
+
+        $stack72 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        $stack73 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(schema, $stack72) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.\u0001");
+
+        this.<org.h2.table.TableLink: java.lang.String qualifiedTableName> = $stack73;
+
+        goto label23;
+
+     label22:
+        $stack26 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        this.<org.h2.table.TableLink: java.lang.String qualifiedTableName> = $stack26;
+
+     label23:
+        $stack27 = this.<org.h2.table.TableLink: org.h2.table.TableLinkConnection conn>;
+
+        $stack28 = virtualinvoke $stack27.<org.h2.table.TableLinkConnection: java.sql.Connection getConnection()>();
+
+        $stack67 = interfaceinvoke $stack28.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+     label24:
+        $stack29 = this.<org.h2.table.TableLink: java.lang.String qualifiedTableName>;
+
+        $stack30 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack29) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SELECT * FROM \u0001 T WHERE 1=0");
+
+        $stack70 = interfaceinvoke $stack67.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>($stack30);
+
+     label25:
+        $stack31 = $stack70 instanceof org.h2.jdbc.JdbcResultSet;
+
+        if $stack31 == false goto label28;
+
+        $stack56 = (org.h2.jdbc.JdbcResultSet) $stack70;
+
+        catalog#60 = virtualinvoke $stack56.<org.h2.jdbc.JdbcResultSet: org.h2.result.ResultInterface getResult()>();
+
+        virtualinvoke columnList.<java.util.ArrayList: void clear()>();
+
+        virtualinvoke $u0.<java.util.HashMap: void clear()>();
+
+        thisCatalog#61 = 0;
+
+        thisSchema = interfaceinvoke catalog#60.<org.h2.result.ResultInterface: int getVisibleColumnCount()>();
+
+     label26:
+        if thisCatalog#61 >= thisSchema goto label27;
+
+        n = interfaceinvoke catalog#60.<org.h2.result.ResultInterface: java.lang.String getColumnName(int)>(thisCatalog#61);
+
+        $u2 = new org.h2.table.Column;
+
+        $stack58 = interfaceinvoke catalog#60.<org.h2.result.ResultInterface: org.h2.value.TypeInfo getColumnType(int)>(thisCatalog#61);
+
+        thisCatalog#61 = thisCatalog#61 + 1;
+
+        specialinvoke $u2.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo,org.h2.table.Table,int)>(n, $stack58, this, thisCatalog#61);
+
+        virtualinvoke columnList.<java.util.ArrayList: boolean add(java.lang.Object)>($u2);
+
+        virtualinvoke $u0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(n, $u2);
+
+        goto label26;
+
+     label27:
+        goto label30;
+
+     label28:
+        $stack32 = virtualinvoke columnList.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack32 == false goto label30;
+
+        catalog#65 = interfaceinvoke $stack70.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        thisCatalog#61 = 0;
+
+        thisSchema = interfaceinvoke catalog#65.<java.sql.ResultSetMetaData: int getColumnCount()>();
+
+     label29:
+        if thisCatalog#61 >= thisSchema goto label30;
+
+        $stack43 = thisCatalog#61 + 1;
+
+        n = interfaceinvoke catalog#65.<java.sql.ResultSetMetaData: java.lang.String getColumnName(int)>($stack43);
+
+        $stack44 = thisCatalog#61 + 1;
+
+        sqlType = interfaceinvoke catalog#65.<java.sql.ResultSetMetaData: int getColumnType(int)>($stack44);
+
+        $stack45 = thisCatalog#61 + 1;
+
+        $stack46 = interfaceinvoke catalog#65.<java.sql.ResultSetMetaData: int getPrecision(int)>($stack45);
+
+        sqlTypeName#70 = (long) $stack46;
+
+        sqlTypeName#70 = staticinvoke <org.h2.table.TableLink: long convertPrecision(int,long)>(sqlType, sqlTypeName#70);
+
+        $stack47 = thisCatalog#61 + 1;
+
+        scale_1 = interfaceinvoke catalog#65.<java.sql.ResultSetMetaData: int getScale(int)>($stack47);
+
+        scale_1 = staticinvoke <org.h2.table.TableLink: int convertScale(int,int)>(sqlType, scale_1);
+
+        $stack48 = thisCatalog#61 + 1;
+
+        scale_2 = staticinvoke <org.h2.value.DataType: int getValueTypeFromResultSet(java.sql.ResultSetMetaData,int)>(catalog#65, $stack48);
+
+        $u3 = new org.h2.table.Column;
+
+        $stack51 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(scale_2, sqlTypeName#70, scale_1, null);
+
+        $stack50 = thisCatalog#61;
+
+        thisCatalog#61 = thisCatalog#61 + 1;
+
+        specialinvoke $u3.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo,org.h2.table.Table,int)>(n, $stack51, this, $stack50);
+
+        virtualinvoke columnList.<java.util.ArrayList: boolean add(java.lang.Object)>($u3);
+
+        virtualinvoke $u0.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(n, $u3);
+
+        goto label29;
+
+     label30:
+        if $stack70 == null goto label36;
+
+        interfaceinvoke $stack70.<java.sql.ResultSet: void close()>();
+
+        goto label36;
+
+     label31:
+        $stack122 := @caughtexception;
+
+        if $stack70 == null goto label35;
+
+     label32:
+        interfaceinvoke $stack70.<java.sql.ResultSet: void close()>();
+
+     label33:
+        goto label35;
+
+     label34:
+        $stack121 := @caughtexception;
+
+        virtualinvoke $stack122.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack121);
+
+     label35:
+        throw $stack122;
+
+     label36:
+        if $stack67 == null goto label42;
+
+        interfaceinvoke $stack67.<java.sql.Statement: void close()>();
+
+        goto label42;
+
+     label37:
+        $stack119 := @caughtexception;
+
+        if $stack67 == null goto label41;
+
+     label38:
+        interfaceinvoke $stack67.<java.sql.Statement: void close()>();
+
+     label39:
+        goto label41;
+
+     label40:
+        $stack118 := @caughtexception;
+
+        virtualinvoke $stack119.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack118);
+
+     label41:
+        throw $stack119;
+
+     label42:
+        goto label44;
+
+     label43:
+        $stack112 := @caughtexception;
+
+        $stack113 = newarray (java.lang.String)[1];
+
+        $stack114 = this.<org.h2.table.TableLink: java.lang.String originalTable>;
+
+        $stack115 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack112);
+
+        $stack116 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack114, $stack115) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001(\u0001)");
+
+        $stack113[0] = $stack116;
+
+        $i0 = (int) 42102;
+
+        $stack117 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>($i0, $stack112, $stack113);
+
+        throw $stack117;
+
+     label44:
+        $stack33 = newarray (org.h2.table.Column)[0];
+
+        $stack34 = virtualinvoke columnList.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack33);
+
+        rs#87 = (org.h2.table.Column[]) $stack34;
+
+        virtualinvoke this.<org.h2.table.TableLink: void setColumns(org.h2.table.Column[])>(rs#87);
+
+        i = virtualinvoke this.<org.h2.table.TableLink: int getId()>();
+
+        $u4 = new org.h2.index.LinkedIndex;
+
+        $stack37 = staticinvoke <org.h2.table.IndexColumn: org.h2.table.IndexColumn[] wrap(org.h2.table.Column[])>(rs#87);
+
+        $stack36 = staticinvoke <org.h2.index.IndexType: org.h2.index.IndexType createNonUnique(boolean)>(0);
+
+        specialinvoke $u4.<org.h2.index.LinkedIndex: void <init>(org.h2.table.TableLink,int,org.h2.table.IndexColumn[],int,org.h2.index.IndexType)>(this, i, $stack37, 0, $stack36);
+
+        this.<org.h2.table.TableLink: org.h2.index.LinkedIndex linkedIndex> = $u4;
+
+        $stack39 = this.<org.h2.table.TableLink: java.util.List indexes>;
+
+        $stack38 = this.<org.h2.table.TableLink: org.h2.index.LinkedIndex linkedIndex>;
+
+        interfaceinvoke $stack39.<java.util.List: boolean add(java.lang.Object)>($stack38);
+
+        if isQuery != 0 goto label45;
+
+        virtualinvoke this.<org.h2.table.TableLink: void readIndexes(java.sql.DatabaseMetaData,java.util.HashMap)>(meta, $u0);
+
+     label45:
+        return;
+
+        catch java.lang.Throwable from label01 to label02 with label03;
+        catch java.lang.Throwable from label04 to label05 with label06;
+        catch java.lang.Throwable from label09 to label15 with label16;
+        catch java.lang.Throwable from label17 to label18 with label19;
+        catch java.lang.Throwable from label25 to label30 with label31;
+        catch java.lang.Throwable from label32 to label33 with label34;
+        catch java.lang.Throwable from label24 to label36 with label37;
+        catch java.lang.Throwable from label38 to label39 with label40;
+        catch java.lang.Exception from label23 to label42 with label43;
+    }

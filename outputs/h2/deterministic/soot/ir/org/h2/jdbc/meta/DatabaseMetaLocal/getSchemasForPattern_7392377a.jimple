@@ -1,0 +1,72 @@
+    private java.util.Collection getSchemasForPattern(java.lang.String)
+    {
+        java.util.ArrayList list;
+        org.h2.schema.Schema s, $stack16;
+        org.h2.engine.Database db;
+        org.h2.expression.condition.CompareLike like;
+        java.lang.String schemaPattern, $stack12;
+        boolean $stack8, $stack10, $stack13;
+        java.util.Iterator l5;
+        java.util.Collection $stack9, $stack18;
+        java.util.Set $stack17;
+        org.h2.engine.SessionLocal $stack7;
+        org.h2.jdbc.meta.DatabaseMetaLocal this;
+        java.lang.Object $stack11;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLocal;
+
+        schemaPattern := @parameter0: java.lang.String;
+
+        $stack7 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        db = virtualinvoke $stack7.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        if schemaPattern != null goto label1;
+
+        $stack18 = virtualinvoke db.<org.h2.engine.Database: java.util.Collection getAllSchemas()>();
+
+        return $stack18;
+
+     label1:
+        $stack8 = virtualinvoke schemaPattern.<java.lang.String: boolean isEmpty()>();
+
+        if $stack8 == false goto label2;
+
+        $stack16 = virtualinvoke db.<org.h2.engine.Database: org.h2.schema.Schema getMainSchema()>();
+
+        $stack17 = staticinvoke <java.util.Collections: java.util.Set singleton(java.lang.Object)>($stack16);
+
+        return $stack17;
+
+     label2:
+        list = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        like = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.expression.condition.CompareLike getLike(java.lang.String)>(schemaPattern);
+
+        $stack9 = virtualinvoke db.<org.h2.engine.Database: java.util.Collection getAllSchemas()>();
+
+        l5 = interfaceinvoke $stack9.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label3:
+        $stack10 = interfaceinvoke l5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack10 == false goto label5;
+
+        $stack11 = interfaceinvoke l5.<java.util.Iterator: java.lang.Object next()>();
+
+        s = (org.h2.schema.Schema) $stack11;
+
+        $stack12 = virtualinvoke s.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack13 = virtualinvoke like.<org.h2.expression.condition.CompareLike: boolean test(java.lang.String)>($stack12);
+
+        if $stack13 == false goto label4;
+
+        virtualinvoke list.<java.util.ArrayList: boolean add(java.lang.Object)>(s);
+
+     label4:
+        goto label3;
+
+     label5:
+        return list;
+    }

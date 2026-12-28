@@ -1,0 +1,237 @@
+    protected final int write(org.h2.mvstore.FileStore$PageSerializationManager)
+    {
+        byte[] $stack99, exp;
+        org.h2.mvstore.WriteBuffer buff, $stack21, $stack23, $stack26, $stack27, $stack71, $stack77, $stack80, $stack81;
+        byte type, $stack30, $stack75, $stack76, compressType, $stack104#1_2;
+        org.h2.mvstore.Page this;
+        java.lang.Object[] $stack33, $stack57;
+        long $stack67, $stack55;
+        org.h2.mvstore.MVStore $stack121;
+        java.util.concurrent.atomic.AtomicLongFieldUpdater $stack40;
+        org.h2.mvstore.MVStoreException $stack58;
+        org.h2.compress.Compressor compressor;
+        java.nio.ByteBuffer $stack101;
+        org.h2.mvstore.MVMap $stack24, $stack32, $stack35, $stack42;
+        boolean $stack29, $stack41, $stack46, $stack70, $stack104, $stack39, comp;
+        org.h2.mvstore.FileStore$PageSerializationManager pageSerializationManager;
+        org.h2.mvstore.type.DataType $stack34;
+        int $stack20, keyCount, start, $stack22, $stack25, typePos, $stack36, $stack69, $stack73, $stack74, $stack79, $stack83, $stack90, $stack93, $stack108, $stack113, $stack124, compressionLevel, pos, $stack37, $stack61, $stack38, byteBuffer, $stack43;
+
+        this := @this: org.h2.mvstore.Page;
+
+        pageSerializationManager := @parameter0: org.h2.mvstore.FileStore$PageSerializationManager;
+
+        $stack20 = virtualinvoke pageSerializationManager.<org.h2.mvstore.FileStore$PageSerializationManager: int getPageNo()>();
+
+        this.<org.h2.mvstore.Page: int pageNo> = $stack20;
+
+        keyCount = virtualinvoke this.<org.h2.mvstore.Page: int getKeyCount()>();
+
+        buff = virtualinvoke pageSerializationManager.<org.h2.mvstore.FileStore$PageSerializationManager: org.h2.mvstore.WriteBuffer getBuffer()>();
+
+        start = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack21 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer putInt(int)>(0);
+
+        $stack23 = virtualinvoke $stack21.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer putShort(short)>(0);
+
+        $stack22 = this.<org.h2.mvstore.Page: int pageNo>;
+
+        $stack26 = virtualinvoke $stack23.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer putVarInt(int)>($stack22);
+
+        $stack24 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack25 = virtualinvoke $stack24.<org.h2.mvstore.MVMap: int getId()>();
+
+        $stack27 = virtualinvoke $stack26.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer putVarInt(int)>($stack25);
+
+        virtualinvoke $stack27.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer putVarInt(int)>(keyCount);
+
+        typePos = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack29 = virtualinvoke this.<org.h2.mvstore.Page: boolean isLeaf()>();
+
+        if $stack29 == false goto label01;
+
+        $stack104#1_2 = 0;
+
+        $stack104 = 0;
+
+        goto label02;
+
+     label01:
+        $stack104#1_2 = 1;
+
+        $stack104 = 1;
+
+     label02:
+        type = $stack104#1_2;
+
+        $stack30 = (byte) $stack104;
+
+        virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer put(byte)>($stack30);
+
+        $stack108 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        virtualinvoke this.<org.h2.mvstore.Page: void writeChildren(org.h2.mvstore.WriteBuffer,boolean)>(buff, 1);
+
+        $stack113 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack32 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack34 = virtualinvoke $stack32.<org.h2.mvstore.MVMap: org.h2.mvstore.type.DataType getKeyType()>();
+
+        $stack33 = this.<org.h2.mvstore.Page: java.lang.Object[] keys>;
+
+        interfaceinvoke $stack34.<org.h2.mvstore.type.DataType: void write(org.h2.mvstore.WriteBuffer,java.lang.Object,int)>(buff, $stack33, keyCount);
+
+        virtualinvoke this.<org.h2.mvstore.Page: void writeValues(org.h2.mvstore.WriteBuffer)>(buff);
+
+        $stack35 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack121 = virtualinvoke $stack35.<org.h2.mvstore.MVMap: org.h2.mvstore.MVStore getStore()>();
+
+        $stack36 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack124 = $stack36 - $stack113;
+
+        if $stack124 <= 16 goto label07;
+
+        compressionLevel = virtualinvoke $stack121.<org.h2.mvstore.MVStore: int getCompressionLevel()>();
+
+        if compressionLevel <= 0 goto label07;
+
+        if compressionLevel != 1 goto label03;
+
+        compressor = virtualinvoke $stack121.<org.h2.mvstore.MVStore: org.h2.compress.Compressor getCompressorFast()>();
+
+        compressType = 2;
+
+        goto label04;
+
+     label03:
+        compressor = virtualinvoke $stack121.<org.h2.mvstore.MVStore: org.h2.compress.Compressor getCompressorHigh()>();
+
+        compressType = 6;
+
+     label04:
+        $stack69 = $stack124 * 2;
+
+        $stack99 = newarray (byte)[$stack69];
+
+        $stack101 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: java.nio.ByteBuffer getBuffer()>();
+
+        pos = 0;
+
+        $stack70 = virtualinvoke $stack101.<java.nio.ByteBuffer: boolean hasArray()>();
+
+        if $stack70 == false goto label05;
+
+        exp = virtualinvoke $stack101.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack83 = virtualinvoke $stack101.<java.nio.ByteBuffer: int arrayOffset()>();
+
+        pos = $stack83 + $stack113;
+
+        goto label06;
+
+     label05:
+        exp = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack124);
+
+        $stack71 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer position(int)>($stack113);
+
+        virtualinvoke $stack71.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer get(byte[])>(exp);
+
+     label06:
+        $stack90 = interfaceinvoke compressor.<org.h2.compress.Compressor: int compress(byte[],int,int,byte[],int)>(exp, pos, $stack124, $stack99, 0);
+
+        $stack73 = $stack124 - $stack90;
+
+        $stack93 = staticinvoke <org.h2.mvstore.DataUtils: int getVarIntLen(int)>($stack73);
+
+        $stack74 = $stack90 + $stack93;
+
+        if $stack74 >= $stack124 goto label07;
+
+        $stack77 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer position(int)>(typePos);
+
+        $stack75 = type | compressType;
+
+        $stack76 = (byte) $stack75;
+
+        virtualinvoke $stack77.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer put(byte)>($stack76);
+
+        $stack80 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer position(int)>($stack113);
+
+        $stack79 = $stack124 - $stack90;
+
+        $stack81 = virtualinvoke $stack80.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer putVarInt(int)>($stack79);
+
+        virtualinvoke $stack81.<org.h2.mvstore.WriteBuffer: org.h2.mvstore.WriteBuffer put(byte[],int,int)>($stack99, 0, $stack90);
+
+     label07:
+        $stack37 = virtualinvoke buff.<org.h2.mvstore.WriteBuffer: int position()>();
+
+        $stack61 = $stack37 - start;
+
+        $stack38 = virtualinvoke this.<org.h2.mvstore.Page: int getMapId()>();
+
+        $stack67 = virtualinvoke pageSerializationManager.<org.h2.mvstore.FileStore$PageSerializationManager: long getPagePosition(int,int,int,int)>($stack38, start, $stack61, type);
+
+        $stack39 = virtualinvoke this.<org.h2.mvstore.Page: boolean isSaved()>();
+
+        if $stack39 == false goto label08;
+
+        $stack57 = newarray (java.lang.Object)[0];
+
+        $stack58 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(3, "Page already stored", $stack57);
+
+        throw $stack58;
+
+     label08:
+        comp = virtualinvoke this.<org.h2.mvstore.Page: boolean isRemoved()>();
+
+     label09:
+        $stack40 = <org.h2.mvstore.Page: java.util.concurrent.atomic.AtomicLongFieldUpdater posUpdater>;
+
+        if comp == false goto label10;
+
+        $stack55 = 1L;
+
+        goto label11;
+
+     label10:
+        $stack55 = 0L;
+
+     label11:
+        $stack41 = virtualinvoke $stack40.<java.util.concurrent.atomic.AtomicLongFieldUpdater: boolean compareAndSet(java.lang.Object,long,long)>(this, $stack55, $stack67);
+
+        if $stack41 != 0 goto label12;
+
+        comp = virtualinvoke this.<org.h2.mvstore.Page: boolean isRemoved()>();
+
+        goto label09;
+
+     label12:
+        byteBuffer = staticinvoke <org.h2.mvstore.DataUtils: int getPageMaxLength(long)>($stack67);
+
+        if byteBuffer == 2097152 goto label13;
+
+        $stack43 = byteBuffer;
+
+        goto label14;
+
+     label13:
+        $stack43 = $stack61;
+
+     label14:
+        this.<org.h2.mvstore.Page: int diskSpaceUsed> = $stack43;
+
+        $stack42 = this.<org.h2.mvstore.Page: org.h2.mvstore.MVMap map>;
+
+        $stack46 = virtualinvoke $stack42.<org.h2.mvstore.MVMap: boolean isSingleWriter()>();
+
+        virtualinvoke pageSerializationManager.<org.h2.mvstore.FileStore$PageSerializationManager: void onPageSerialized(org.h2.mvstore.Page,boolean,int,boolean)>(this, comp, byteBuffer, $stack46);
+
+        return $stack108;
+    }

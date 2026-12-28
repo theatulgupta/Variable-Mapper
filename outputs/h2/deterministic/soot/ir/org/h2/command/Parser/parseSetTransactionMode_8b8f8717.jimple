@@ -1,0 +1,67 @@
+    private org.h2.command.Prepared parseSetTransactionMode()
+    {
+        org.h2.engine.SessionLocal $stack6;
+        org.h2.engine.IsolationLevel isolationLevel;
+        org.h2.command.Parser this;
+        org.h2.command.dml.SetSessionCharacteristics $stack5;
+        boolean $stack2, $stack3, $stack4, $stack9;
+
+        this := @this: org.h2.command.Parser;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("ISOLATION");
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("LEVEL");
+
+        $stack2 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("READ");
+
+        if $stack2 == false goto label2;
+
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("UNCOMMITTED");
+
+        if $stack9 == false goto label1;
+
+        isolationLevel = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_UNCOMMITTED>;
+
+        goto label5;
+
+     label1:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("COMMITTED");
+
+        isolationLevel = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel READ_COMMITTED>;
+
+        goto label5;
+
+     label2:
+        $stack3 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("REPEATABLE");
+
+        if $stack3 == false goto label3;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("READ");
+
+        isolationLevel = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel REPEATABLE_READ>;
+
+        goto label5;
+
+     label3:
+        $stack4 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("SNAPSHOT");
+
+        if $stack4 == false goto label4;
+
+        isolationLevel = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel SNAPSHOT>;
+
+        goto label5;
+
+     label4:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("SERIALIZABLE");
+
+        isolationLevel = <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel SERIALIZABLE>;
+
+     label5:
+        $stack5 = new org.h2.command.dml.SetSessionCharacteristics;
+
+        $stack6 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack5.<org.h2.command.dml.SetSessionCharacteristics: void <init>(org.h2.engine.SessionLocal,org.h2.engine.IsolationLevel)>($stack6, isolationLevel);
+
+        return $stack5;
+    }

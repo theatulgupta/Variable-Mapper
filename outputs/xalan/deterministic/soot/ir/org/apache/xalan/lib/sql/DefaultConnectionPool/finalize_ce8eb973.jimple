@@ -1,0 +1,58 @@
+    protected void finalize() throws java.lang.Throwable
+    {
+        java.util.Vector $stack4, $stack6;
+        java.lang.InterruptedException $stack11;
+        int $stack5, x;
+        java.lang.Object $stack7;
+        org.apache.xalan.lib.sql.PooledConnection pcon;
+        org.apache.xalan.lib.sql.DefaultConnectionPool this;
+        boolean $stack8;
+
+        this := @this: org.apache.xalan.lib.sql.DefaultConnectionPool;
+
+        x = 0;
+
+     label1:
+        $stack4 = this.<org.apache.xalan.lib.sql.DefaultConnectionPool: java.util.Vector m_pool>;
+
+        $stack5 = virtualinvoke $stack4.<java.util.Vector: int size()>();
+
+        if x >= $stack5 goto label6;
+
+        $stack6 = this.<org.apache.xalan.lib.sql.DefaultConnectionPool: java.util.Vector m_pool>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.Vector: java.lang.Object elementAt(int)>(x);
+
+        pcon = (org.apache.xalan.lib.sql.PooledConnection) $stack7;
+
+        $stack8 = virtualinvoke pcon.<org.apache.xalan.lib.sql.PooledConnection: boolean inUse()>();
+
+        if $stack8 != 0 goto label2;
+
+        virtualinvoke pcon.<org.apache.xalan.lib.sql.PooledConnection: void close()>();
+
+        goto label5;
+
+     label2:
+        staticinvoke <java.lang.Thread: void sleep(long)>(30000L);
+
+        virtualinvoke pcon.<org.apache.xalan.lib.sql.PooledConnection: void close()>();
+
+     label3:
+        goto label5;
+
+     label4:
+        $stack11 := @caughtexception;
+
+     label5:
+        x = x + 1;
+
+        goto label1;
+
+     label6:
+        specialinvoke this.<java.lang.Object: void finalize()>();
+
+        return;
+
+        catch java.lang.InterruptedException from label2 to label3 with label4;
+    }

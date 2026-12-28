@@ -1,0 +1,102 @@
+    public void run()
+    {
+        java.lang.Throwable $stack16;
+        java.net.Socket $stack4, $stack7, $stack12;
+        java.io.BufferedInputStream $stack3;
+        java.io.BufferedOutputStream $stack6;
+        org.h2.server.web.WebThread this;
+        boolean $stack9, $stack14;
+        java.io.OutputStream $stack8, $stack10;
+        org.h2.server.web.WebServer $stack13, $stack17, $stack19;
+        java.io.IOException $stack18;
+        java.lang.Exception $stack20;
+        java.io.InputStream $stack5, $stack11;
+
+        this := @this: org.h2.server.web.WebThread;
+
+     label01:
+        $stack3 = new java.io.BufferedInputStream;
+
+        $stack4 = this.<org.h2.server.web.WebThread: java.net.Socket socket>;
+
+        $stack5 = virtualinvoke $stack4.<java.net.Socket: java.io.InputStream getInputStream()>();
+
+        specialinvoke $stack3.<java.io.BufferedInputStream: void <init>(java.io.InputStream)>($stack5);
+
+        this.<org.h2.server.web.WebThread: java.io.InputStream input> = $stack3;
+
+        $stack6 = new java.io.BufferedOutputStream;
+
+        $stack7 = this.<org.h2.server.web.WebThread: java.net.Socket socket>;
+
+        $stack8 = virtualinvoke $stack7.<java.net.Socket: java.io.OutputStream getOutputStream()>();
+
+        specialinvoke $stack6.<java.io.BufferedOutputStream: void <init>(java.io.OutputStream)>($stack8);
+
+        this.<org.h2.server.web.WebThread: java.io.OutputStream output> = $stack6;
+
+     label02:
+        $stack9 = this.<org.h2.server.web.WebThread: boolean stop>;
+
+        if $stack9 != 0 goto label03;
+
+        $stack14 = virtualinvoke this.<org.h2.server.web.WebThread: boolean process()>();
+
+        if $stack14 != 0 goto label02;
+
+        goto label03;
+
+     label03:
+        goto label05;
+
+     label04:
+        $stack20 := @caughtexception;
+
+        staticinvoke <org.h2.message.DbException: void traceThrowable(java.lang.Throwable)>($stack20);
+
+     label05:
+        $stack10 = this.<org.h2.server.web.WebThread: java.io.OutputStream output>;
+
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>($stack10);
+
+        $stack11 = this.<org.h2.server.web.WebThread: java.io.InputStream input>;
+
+        staticinvoke <org.h2.util.IOUtils: void closeSilently(java.lang.AutoCloseable)>($stack11);
+
+     label06:
+        $stack12 = this.<org.h2.server.web.WebThread: java.net.Socket socket>;
+
+        virtualinvoke $stack12.<java.net.Socket: void close()>();
+
+     label07:
+        $stack13 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        virtualinvoke $stack13.<org.h2.server.web.WebServer: void remove(org.h2.server.web.WebThread)>(this);
+
+        goto label10;
+
+     label08:
+        $stack18 := @caughtexception;
+
+        $stack19 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        virtualinvoke $stack19.<org.h2.server.web.WebServer: void remove(org.h2.server.web.WebThread)>(this);
+
+        goto label10;
+
+     label09:
+        $stack16 := @caughtexception;
+
+        $stack17 = this.<org.h2.server.web.WebThread: org.h2.server.web.WebServer server>;
+
+        virtualinvoke $stack17.<org.h2.server.web.WebServer: void remove(org.h2.server.web.WebThread)>(this);
+
+        throw $stack16;
+
+     label10:
+        return;
+
+        catch java.lang.Exception from label01 to label03 with label04;
+        catch java.io.IOException from label06 to label07 with label08;
+        catch java.lang.Throwable from label06 to label07 with label09;
+    }

@@ -1,0 +1,126 @@
+    private boolean verifyOrphanedChunksAbsence()
+    {
+        java.lang.Integer $stack18;
+        org.h2.mvstore.MVMap $stack8, $stack22, $stack24, $stack33;
+        boolean $stack7, $stack10, $stack12, $stack20, $stack29, $stack35;
+        org.h2.mvstore.FileStore this;
+        java.util.Collection $stack6;
+        java.util.concurrent.ConcurrentHashMap $stack5, $stack17;
+        java.util.Set $stack9;
+        java.lang.AssertionError $stack21, $stack36;
+        org.h2.mvstore.Chunk chunk_2, $stack31, chunk_1;
+        int $stack15, chunkId, $stack32;
+        java.lang.String $stack14, $stack16, $stack25, $stack26, $stack27, $stack34, chunk_1#4;
+        java.util.Iterator l1;
+        java.lang.Object $stack11, $stack19, $stack23, $stack28;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        $stack5 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack6 = virtualinvoke $stack5.<java.util.concurrent.ConcurrentHashMap: java.util.Collection values()>();
+
+        l1 = interfaceinvoke $stack6.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label1:
+        $stack7 = interfaceinvoke l1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack7 == false goto label3;
+
+        $stack28 = interfaceinvoke l1.<java.util.Iterator: java.lang.Object next()>();
+
+        chunk_1 = (org.h2.mvstore.Chunk) $stack28;
+
+        $stack29 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack29 != 0 goto label2;
+
+        $stack31 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk lastChunk>;
+
+        if chunk_1 == $stack31 goto label2;
+
+        $stack33 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack32 = chunk_1.<org.h2.mvstore.Chunk: int id>;
+
+        $stack34 = staticinvoke <org.h2.mvstore.Chunk: java.lang.String getMetaKey(int)>($stack32);
+
+        $stack35 = virtualinvoke $stack33.<org.h2.mvstore.MVMap: boolean containsKey(java.lang.Object)>($stack34);
+
+        if $stack35 != 0 goto label2;
+
+        $stack36 = new java.lang.AssertionError;
+
+        specialinvoke $stack36.<java.lang.AssertionError: void <init>(java.lang.Object)>(chunk_1);
+
+        throw $stack36;
+
+     label2:
+        goto label1;
+
+     label3:
+        $stack8 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.mvstore.MVMap: java.util.Set keySet()>();
+
+        l1 = interfaceinvoke $stack9.<java.util.Set: java.util.Iterator iterator()>();
+
+     label4:
+        $stack10 = interfaceinvoke l1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack10 == false goto label6;
+
+        $stack11 = interfaceinvoke l1.<java.util.Iterator: java.lang.Object next()>();
+
+        chunk_1#4 = (java.lang.String) $stack11;
+
+        $stack12 = virtualinvoke chunk_1#4.<java.lang.String: boolean startsWith(java.lang.String)>("chunk.");
+
+        if $stack12 == false goto label5;
+
+        $stack14 = "chunk.";
+
+        $stack15 = virtualinvoke $stack14.<java.lang.String: int length()>();
+
+        $stack16 = virtualinvoke chunk_1#4.<java.lang.String: java.lang.String substring(int)>($stack15);
+
+        chunkId = staticinvoke <org.h2.mvstore.DataUtils: int parseHexInt(java.lang.String)>($stack16);
+
+        $stack17 = this.<org.h2.mvstore.FileStore: java.util.concurrent.ConcurrentHashMap chunks>;
+
+        $stack18 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(chunkId);
+
+        $stack19 = virtualinvoke $stack17.<java.util.concurrent.ConcurrentHashMap: java.lang.Object get(java.lang.Object)>($stack18);
+
+        chunk_2 = (org.h2.mvstore.Chunk) $stack19;
+
+        $stack20 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack20 != 0 goto label5;
+
+        if chunk_2 != null goto label5;
+
+        $stack21 = new java.lang.AssertionError;
+
+        $stack22 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack23 = virtualinvoke $stack22.<org.h2.mvstore.MVMap: java.lang.Object get(java.lang.Object)>(chunk_1#4);
+
+        $stack26 = (java.lang.String) $stack23;
+
+        $stack24 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVMap layout>;
+
+        $stack25 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($stack24);
+
+        $stack27 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String,java.lang.String)>(chunkId, $stack26, $stack25) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Layout map contains metadata for non-existent chunk \u0001: \u0001 \u0001");
+
+        specialinvoke $stack21.<java.lang.AssertionError: void <init>(java.lang.Object)>($stack27);
+
+        throw $stack21;
+
+     label5:
+        goto label4;
+
+     label6:
+        return 1;
+    }

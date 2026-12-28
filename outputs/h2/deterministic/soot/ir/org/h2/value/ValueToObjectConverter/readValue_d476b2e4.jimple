@@ -1,0 +1,62 @@
+    public static org.h2.value.Value readValue(org.h2.engine.Session, org.h2.jdbc.JdbcResultSet, int)
+    {
+        org.h2.value.ValueClob $stack13;
+        org.h2.value.ValueBlob $stack8;
+        java.io.Reader $stack11;
+        org.h2.jdbc.JdbcResultSet rs;
+        org.h2.engine.Session session;
+        org.h2.store.LobStorageInterface $stack7, $stack12;
+        int columnIndex, $stack4;
+        org.h2.store.DataHandler $stack5, $stack9;
+        java.io.BufferedReader $stack10;
+        org.h2.value.Value value;
+        java.io.InputStream $stack6;
+
+        session := @parameter0: org.h2.engine.Session;
+
+        rs := @parameter1: org.h2.jdbc.JdbcResultSet;
+
+        columnIndex := @parameter2: int;
+
+        value = virtualinvoke rs.<org.h2.jdbc.JdbcResultSet: org.h2.value.Value getInternal(int)>(columnIndex);
+
+        $stack4 = virtualinvoke value.<org.h2.value.Value: int getValueType()>();
+
+        lookupswitch($stack4)
+        {
+            case 3: goto label1;
+            case 7: goto label2;
+            default: goto label3;
+        };
+
+     label1:
+        $stack9 = virtualinvoke session.<org.h2.engine.Session: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack12 = interfaceinvoke $stack9.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack10 = new java.io.BufferedReader;
+
+        $stack11 = virtualinvoke value.<org.h2.value.Value: java.io.Reader getReader()>();
+
+        specialinvoke $stack10.<java.io.BufferedReader: void <init>(java.io.Reader)>($stack11);
+
+        $stack13 = interfaceinvoke $stack12.<org.h2.store.LobStorageInterface: org.h2.value.ValueClob createClob(java.io.Reader,long)>($stack10, -1L);
+
+        value = virtualinvoke session.<org.h2.engine.Session: org.h2.value.ValueLob addTemporaryLob(org.h2.value.ValueLob)>($stack13);
+
+        goto label3;
+
+     label2:
+        $stack5 = virtualinvoke session.<org.h2.engine.Session: org.h2.store.DataHandler getDataHandler()>();
+
+        $stack7 = interfaceinvoke $stack5.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack6 = virtualinvoke value.<org.h2.value.Value: java.io.InputStream getInputStream()>();
+
+        $stack8 = interfaceinvoke $stack7.<org.h2.store.LobStorageInterface: org.h2.value.ValueBlob createBlob(java.io.InputStream,long)>($stack6, -1L);
+
+        value = virtualinvoke session.<org.h2.engine.Session: org.h2.value.ValueLob addTemporaryLob(org.h2.value.ValueLob)>($stack8);
+
+     label3:
+        return value;
+    }

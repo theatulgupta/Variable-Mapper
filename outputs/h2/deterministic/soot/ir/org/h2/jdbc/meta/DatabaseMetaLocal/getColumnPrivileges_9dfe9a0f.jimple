@@ -1,0 +1,167 @@
+    public org.h2.result.ResultInterface getColumnPrivileges(java.lang.String, java.lang.String, java.lang.String, java.lang.String)
+    {
+        org.h2.engine.DbObject object, $stack38;
+        org.h2.message.DbException $stack41;
+        org.h2.schema.Schema s;
+        int[] $stack30;
+        org.h2.engine.Database db;
+        boolean $stack24, $stack33, $stack34, $stack35, $stack28;
+        org.h2.value.TypeInfo $stack16, $stack17, $stack18, $stack19, $stack20, $stack21, $stack22, $stack23;
+        org.h2.result.SortOrder $stack29;
+        org.h2.engine.SessionLocal $stack25, $stack31;
+        org.h2.jdbc.meta.DatabaseMetaLocal this;
+        org.h2.engine.Right r;
+        java.util.ArrayList $stack27;
+        org.h2.result.SimpleResult $stack15;
+        int $stack37;
+        org.h2.expression.condition.CompareLike columnLike;
+        java.lang.String table, catalog, $stack26, columnNamePattern, tableName, schema, $stack39;
+        org.h2.table.Table t;
+        org.h2.value.Value catalogValue;
+        java.util.Iterator l9;
+        java.lang.Object $stack32;
+        org.h2.table.Column[] $stack36;
+
+        this := @this: org.h2.jdbc.meta.DatabaseMetaLocal;
+
+        catalog := @parameter0: java.lang.String;
+
+        schema := @parameter1: java.lang.String;
+
+        table := @parameter2: java.lang.String;
+
+        columnNamePattern := @parameter3: java.lang.String;
+
+        if table != null goto label1;
+
+        $stack41 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getInvalidValueException(java.lang.String,java.lang.Object)>("table", null);
+
+        throw $stack41;
+
+     label1:
+        virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: void checkClosed()>();
+
+        $stack15 = new org.h2.result.SimpleResult;
+
+        specialinvoke $stack15.<org.h2.result.SimpleResult: void <init>()>();
+
+        $stack16 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("TABLE_CAT", $stack16);
+
+        $stack17 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("TABLE_SCHEM", $stack17);
+
+        $stack18 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("TABLE_NAME", $stack18);
+
+        $stack19 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("COLUMN_NAME", $stack19);
+
+        $stack20 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("GRANTOR", $stack20);
+
+        $stack21 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("GRANTEE", $stack21);
+
+        $stack22 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("PRIVILEGE", $stack22);
+
+        $stack23 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void addColumn(java.lang.String,org.h2.value.TypeInfo)>("IS_GRANTABLE", $stack23);
+
+        $stack24 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: boolean checkCatalogName(java.lang.String)>(catalog);
+
+        if $stack24 != 0 goto label2;
+
+        return $stack15;
+
+     label2:
+        $stack25 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        db = virtualinvoke $stack25.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack26 = virtualinvoke db.<org.h2.engine.Database: java.lang.String getShortName()>();
+
+        catalogValue = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.value.Value getString(java.lang.String)>($stack26);
+
+        columnLike = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.expression.condition.CompareLike getLike(java.lang.String)>(columnNamePattern);
+
+        $stack27 = virtualinvoke db.<org.h2.engine.Database: java.util.ArrayList getAllRights()>();
+
+        l9 = virtualinvoke $stack27.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label3:
+        $stack28 = interfaceinvoke l9.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack28 == false goto label7;
+
+        $stack32 = interfaceinvoke l9.<java.util.Iterator: java.lang.Object next()>();
+
+        r = (org.h2.engine.Right) $stack32;
+
+        object = virtualinvoke r.<org.h2.engine.Right: org.h2.engine.DbObject getGrantedObject()>();
+
+        $stack33 = object instanceof org.h2.table.Table;
+
+        if $stack33 != 0 goto label4;
+
+        goto label3;
+
+     label4:
+        t = (org.h2.table.Table) object;
+
+        tableName = virtualinvoke t.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack34 = virtualinvoke db.<org.h2.engine.Database: boolean equalsIdentifiers(java.lang.String,java.lang.String)>(table, tableName);
+
+        if $stack34 != 0 goto label5;
+
+        goto label3;
+
+     label5:
+        s = virtualinvoke t.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        $stack35 = virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: boolean checkSchema(java.lang.String,org.h2.schema.Schema)>(schema, s);
+
+        if $stack35 != 0 goto label6;
+
+        goto label3;
+
+     label6:
+        $stack39 = virtualinvoke s.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack38 = virtualinvoke r.<org.h2.engine.Right: org.h2.engine.DbObject getGrantee()>();
+
+        $stack37 = virtualinvoke r.<org.h2.engine.Right: int getRightMask()>();
+
+        $stack36 = virtualinvoke t.<org.h2.table.Table: org.h2.table.Column[] getColumns()>();
+
+        virtualinvoke this.<org.h2.jdbc.meta.DatabaseMetaLocal: void addPrivileges(org.h2.result.SimpleResult,org.h2.value.Value,java.lang.String,java.lang.String,org.h2.engine.DbObject,int,org.h2.expression.condition.CompareLike,org.h2.table.Column[])>($stack15, catalogValue, $stack39, tableName, $stack38, $stack37, columnLike, $stack36);
+
+        goto label3;
+
+     label7:
+        $stack29 = new org.h2.result.SortOrder;
+
+        $stack31 = this.<org.h2.jdbc.meta.DatabaseMetaLocal: org.h2.engine.SessionLocal session>;
+
+        $stack30 = newarray (int)[2];
+
+        $stack30[0] = 3;
+
+        $stack30[1] = 6;
+
+        specialinvoke $stack29.<org.h2.result.SortOrder: void <init>(org.h2.engine.SessionLocal,int[])>($stack31, $stack30);
+
+        virtualinvoke $stack15.<org.h2.result.SimpleResult: void sortRows(java.util.Comparator)>($stack29);
+
+        return $stack15;
+    }

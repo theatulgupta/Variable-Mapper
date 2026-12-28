@@ -1,0 +1,76 @@
+    private boolean hasSendableMessages(org.apache.qpid.proton.engine.impl.SessionImpl)
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.engine.impl.TransportLink $stack13;
+        org.apache.qpid.proton.engine.impl.SenderImpl sender;
+        int $stack10;
+        org.apache.qpid.proton.engine.impl.TransportSession $stack17;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack4, $stack6;
+        org.apache.qpid.proton.engine.impl.EndpointImpl endpoint;
+        boolean $stack5, $stack8, $stack14, $stack18;
+        org.apache.qpid.proton.engine.impl.SessionImpl session, $stack15;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        session := @parameter0: org.apache.qpid.proton.engine.impl.SessionImpl;
+
+        $stack4 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack4 != null goto label1;
+
+        return 0;
+
+     label1:
+        $stack5 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: boolean _closeReceived>;
+
+        if $stack5 != 0 goto label6;
+
+        if session == null goto label2;
+
+        $stack17 = virtualinvoke session.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.engine.impl.TransportSession getTransportSession()>();
+
+        $stack18 = virtualinvoke $stack17.<org.apache.qpid.proton.engine.impl.TransportSession: boolean endReceived()>();
+
+        if $stack18 != 0 goto label6;
+
+     label2:
+        $stack6 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        endpoint = virtualinvoke $stack6.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EndpointImpl getTransportHead()>();
+
+     label3:
+        if endpoint == null goto label6;
+
+        $stack8 = endpoint instanceof org.apache.qpid.proton.engine.impl.SenderImpl;
+
+        if $stack8 == false goto label5;
+
+        sender = (org.apache.qpid.proton.engine.impl.SenderImpl) endpoint;
+
+        if session == null goto label4;
+
+        $stack15 = virtualinvoke sender.<org.apache.qpid.proton.engine.impl.SenderImpl: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        if $stack15 != session goto label5;
+
+     label4:
+        $stack10 = virtualinvoke sender.<org.apache.qpid.proton.engine.impl.SenderImpl: int getQueued()>();
+
+        if $stack10 == false goto label5;
+
+        $stack13 = specialinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.TransportLink getTransportState(org.apache.qpid.proton.engine.impl.LinkImpl)>(sender);
+
+        $stack14 = virtualinvoke $stack13.<org.apache.qpid.proton.engine.impl.TransportLink: boolean detachReceived()>();
+
+        if $stack14 != 0 goto label5;
+
+        return 1;
+
+     label5:
+        endpoint = virtualinvoke endpoint.<org.apache.qpid.proton.engine.impl.EndpointImpl: org.apache.qpid.proton.engine.impl.EndpointImpl transportNext()>();
+
+        goto label3;
+
+     label6:
+        return 0;
+    }

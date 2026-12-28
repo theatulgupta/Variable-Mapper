@@ -1,0 +1,58 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal)
+    {
+        long dateValue, timeNanos, $stack9, $stack14, $stack15, $stack16, $stack17;
+        org.h2.util.TimeZoneProvider $stack10;
+        int offsetSeconds, newOffset, $stack11;
+        org.h2.mode.CompatibilityDateTimeValueFunction this;
+        org.h2.value.ValueTimestampTimeZone v;
+        org.h2.value.Value $stack13;
+        org.h2.value.TypeInfo $stack12;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueTimestamp $stack18;
+
+        this := @this: org.h2.mode.CompatibilityDateTimeValueFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        v = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.ValueTimestampTimeZone currentTimestamp()>();
+
+        dateValue = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        timeNanos = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        offsetSeconds = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: int getTimeZoneOffsetSeconds()>();
+
+        $stack10 = staticinvoke <org.h2.util.TimeZoneProvider: org.h2.util.TimeZoneProvider getDefault()>();
+
+        $stack9 = staticinvoke <org.h2.util.DateTimeUtils: long getEpochSeconds(long,long,int)>(dateValue, timeNanos, offsetSeconds);
+
+        newOffset = virtualinvoke $stack10.<org.h2.util.TimeZoneProvider: int getTimeZoneOffsetUTC(long)>($stack9);
+
+        if offsetSeconds == newOffset goto label1;
+
+        v = staticinvoke <org.h2.util.DateTimeUtils: org.h2.value.ValueTimestampTimeZone timestampTimeZoneAtOffset(long,long,int,int)>(dateValue, timeNanos, offsetSeconds, newOffset);
+
+     label1:
+        $stack11 = this.<org.h2.mode.CompatibilityDateTimeValueFunction: int function>;
+
+        if $stack11 != 0 goto label2;
+
+        $stack17 = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: long getDateValue()>();
+
+        $stack14 = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: long getTimeNanos()>();
+
+        $stack15 = $stack14 / 1000000000L;
+
+        $stack16 = $stack15 * 1000000000L;
+
+        $stack18 = staticinvoke <org.h2.value.ValueTimestamp: org.h2.value.ValueTimestamp fromDateValueAndNanos(long,long)>($stack17, $stack16);
+
+        return $stack18;
+
+     label2:
+        $stack12 = this.<org.h2.mode.CompatibilityDateTimeValueFunction: org.h2.value.TypeInfo type>;
+
+        $stack13 = virtualinvoke v.<org.h2.value.ValueTimestampTimeZone: org.h2.value.Value castTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack12, session);
+
+        return $stack13;
+    }

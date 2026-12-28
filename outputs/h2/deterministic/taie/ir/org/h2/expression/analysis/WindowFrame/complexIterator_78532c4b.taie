@@ -1,0 +1,71 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%v10 = this.<org.h2.expression.analysis.WindowFrame: org.h2.expression.analysis.WindowFrameExclusion exclusion>
+%v11 = <org.h2.expression.analysis.WindowFrameExclusion: org.h2.expression.analysis.WindowFrameExclusion EXCLUDE_CURRENT_ROW>
+if (%v10 != %v11) goto 19
+if (currentRow < startIndex) goto 69
+if (currentRow <= endIndex) goto 9
+goto 69
+if (currentRow != startIndex) goto 12
+startIndex = startIndex + %ci1
+goto 69
+if (currentRow != endIndex) goto 15
+endIndex = endIndex + %ci-1
+goto 69
+%v14 = currentRow - %ci1
+%v15 = currentRow + %ci1
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[17@L803] %v16 = invokestatic org.h2.expression.analysis.WindowFrame.biIterator(orderedRows, startIndex, %v14, %v15, endIndex, reverse)
+return %v16
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[19@L807] exStart = invokestatic org.h2.expression.analysis.WindowFrame.toGroupStart(orderedRows, sortOrder, currentRow, startIndex)
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[20@L809] exEnd = invokestatic org.h2.expression.analysis.WindowFrame.toGroupEnd(orderedRows, sortOrder, currentRow, endIndex)
+%v17 = this.<org.h2.expression.analysis.WindowFrame: org.h2.expression.analysis.WindowFrameExclusion exclusion>
+%v18 = <org.h2.expression.analysis.WindowFrameExclusion: org.h2.expression.analysis.WindowFrameExclusion EXCLUDE_TIES>
+if (%v17 != %v18) goto 26
+%v20 = %ci1
+goto 27
+%v20 = %ci0
+includeCurrentRow = %v20
+if (includeCurrentRow == %ci0) goto 36
+if (currentRow != exStart) goto 33
+exStart = exStart + %ci1
+includeCurrentRow = %ci0
+goto 36
+if (currentRow != exEnd) goto 36
+exEnd = exEnd + %ci-1
+includeCurrentRow = %ci0
+if (exStart > exEnd) goto 69
+if (exEnd < startIndex) goto 69
+if (exStart <= endIndex) goto 40
+goto 69
+if (includeCurrentRow == %ci0) goto 59
+if (startIndex != exStart) goto 51
+if (endIndex != exEnd) goto 48
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[43@L826] %v21 = invokevirtual orderedRows.get(currentRow)
+%v22 = (org.h2.value.Value[]) %v21
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[45@L826] %v23 = invokestatic java.util.Collections.singleton(%v22)
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[46@L826] %v24 = invokeinterface %v23.iterator()
+return %v24
+%v25 = exEnd + %ci1
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[49@L828] %v26 = invokestatic org.h2.expression.analysis.WindowFrame.biIterator(orderedRows, currentRow, currentRow, %v25, endIndex, reverse)
+return %v26
+if (endIndex != exEnd) goto 55
+%v27 = exStart - %ci1
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[53@L832] %v28 = invokestatic org.h2.expression.analysis.WindowFrame.biIterator(orderedRows, startIndex, %v27, currentRow, currentRow, reverse)
+return %v28
+%v29 = exStart - %ci1
+%v30 = exEnd + %ci1
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[57@L834] %v31 = invokestatic org.h2.expression.analysis.WindowFrame.triIterator(orderedRows, startIndex, %v29, currentRow, currentRow, %v30, endIndex, reverse)
+return %v31
+if (startIndex < exStart) goto 62
+startIndex = exEnd + %ci1
+goto 69
+if (endIndex > exEnd) goto 65
+endIndex = exStart - %ci1
+goto 69
+%v32 = exStart - %ci1
+%v33 = exEnd + %ci1
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[67@L844] %v34 = invokestatic org.h2.expression.analysis.WindowFrame.biIterator(orderedRows, startIndex, %v32, %v33, endIndex, reverse)
+return %v34
+<org.h2.expression.analysis.WindowFrame: java.util.Iterator complexIterator(java.util.ArrayList,org.h2.result.SortOrder,int,int,int,boolean)>[69@L848] %v35 = invokestatic org.h2.expression.analysis.WindowFrame.plainIterator(orderedRows, startIndex, endIndex, reverse)
+return %v35

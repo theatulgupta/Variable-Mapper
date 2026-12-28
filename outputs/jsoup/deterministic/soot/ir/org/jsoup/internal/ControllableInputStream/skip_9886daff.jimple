@@ -1,0 +1,84 @@
+    public long skip(long) throws java.io.IOException
+    {
+        java.lang.Throwable $stack25;
+        byte[] skipBuffer;
+        long requested, $stack15, $stack16, $stack17, $stack19, skipped;
+        org.jsoup.internal.ControllableInputStream this;
+        byte $stack9, $stack12;
+        int $stack14, $stack18, read, $i0, $i1, $i2;
+        org.jsoup.internal.SoftPool $stack10, $stack13, $stack26;
+        java.lang.Object $stack11;
+
+        this := @this: org.jsoup.internal.ControllableInputStream;
+
+        requested := @parameter0: long;
+
+        $stack9 = requested cmp 0L;
+
+        $i0 = (int) $stack9;
+
+        if $i0 > 0 goto label1;
+
+        return 0L;
+
+     label1:
+        $stack10 = <org.jsoup.internal.SimpleBufferedInput: org.jsoup.internal.SoftPool BufferPool>;
+
+        $stack11 = virtualinvoke $stack10.<org.jsoup.internal.SoftPool: java.lang.Object borrow()>();
+
+        skipBuffer = (byte[]) $stack11;
+
+        skipped = 0L;
+
+     label2:
+        $stack12 = skipped cmp requested;
+
+        $i1 = (int) $stack12;
+
+        if $i1 >= 0 goto label4;
+
+        $stack16 = requested - skipped;
+
+        $stack14 = lengthof skipBuffer;
+
+        $stack15 = (long) $stack14;
+
+        $stack17 = staticinvoke <java.lang.Math: long min(long,long)>($stack16, $stack15);
+
+        $stack18 = (int) $stack17;
+
+        read = virtualinvoke this.<org.jsoup.internal.ControllableInputStream: int read(byte[],int,int)>(skipBuffer, 0, $stack18);
+
+        $i2 = (int) -1;
+
+        if read != $i2 goto label3;
+
+        goto label4;
+
+     label3:
+        $stack19 = (long) read;
+
+        skipped = skipped + $stack19;
+
+        goto label2;
+
+     label4:
+        $stack13 = <org.jsoup.internal.SimpleBufferedInput: org.jsoup.internal.SoftPool BufferPool>;
+
+        virtualinvoke $stack13.<org.jsoup.internal.SoftPool: void release(java.lang.Object)>(skipBuffer);
+
+        return skipped;
+
+     label5:
+        $stack25 := @caughtexception;
+
+     label6:
+        $stack26 = <org.jsoup.internal.SimpleBufferedInput: org.jsoup.internal.SoftPool BufferPool>;
+
+        virtualinvoke $stack26.<org.jsoup.internal.SoftPool: void release(java.lang.Object)>(skipBuffer);
+
+        throw $stack25;
+
+        catch java.lang.Throwable from label2 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

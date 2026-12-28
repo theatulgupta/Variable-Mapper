@@ -1,0 +1,51 @@
+    void logUndo()
+    {
+        java.lang.Object[] $stack10;
+        long currentState, logId;
+        java.lang.Integer $stack12;
+        org.h2.mvstore.tx.Transaction this;
+        java.util.concurrent.atomic.AtomicLong $stack6;
+        org.h2.mvstore.MVStoreException $stack13;
+        byte $stack7;
+        int currentStatus, $stack8, $stack11, $i0;
+        org.h2.mvstore.tx.TransactionStore $stack9;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        $stack6 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>;
+
+        currentState = virtualinvoke $stack6.<java.util.concurrent.atomic.AtomicLong: long decrementAndGet()>();
+
+        logId = staticinvoke <org.h2.mvstore.tx.Transaction: long getLogId(long)>(currentState);
+
+        $stack7 = logId cmp 1099511627776L;
+
+        $i0 = (int) $stack7;
+
+        if $i0 < 0 goto label1;
+
+        $stack10 = newarray (java.lang.Object)[1];
+
+        $stack11 = this.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack12 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack11);
+
+        $stack10[0] = $stack12;
+
+        $stack13 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(100, "Transaction {0} has internal error", $stack10);
+
+        throw $stack13;
+
+     label1:
+        currentStatus = staticinvoke <org.h2.mvstore.tx.Transaction: int getStatus(long)>(currentState);
+
+        virtualinvoke this.<org.h2.mvstore.tx.Transaction: void checkOpen(int)>(currentStatus);
+
+        $stack9 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack8 = this.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        virtualinvoke $stack9.<org.h2.mvstore.tx.TransactionStore: void removeUndoLogRecord(int)>($stack8);
+
+        return;
+    }

@@ -1,0 +1,348 @@
+    private java.lang.String tables()
+    {
+        java.sql.ResultSet rs#11;
+        org.h2.bnf.context.DbSchema defaultSchema, schema;
+        java.lang.Exception $stack135;
+        java.lang.StringBuilder $stack19, $stack21, $stack22, buff, $stack52, $stack53, $stack55, $stack56, $stack60, $stack61, $stack63, $stack64, $stack80, $stack81, $stack83, $stack84, $stack86, $stack87, $stack89, $stack90, $stack95, $stack96, $stack98, $stack99, $stack101, $stack102, $stack128, $stack129, $stack132, $stack133, $stack26, $stack27, $stack29, $stack30, $stack31;
+        java.lang.Throwable $stack140, $stack141;
+        java.sql.DatabaseMetaData $stack17, $stack38;
+        java.sql.SQLException $stack143, $stack145;
+        java.lang.String url, $stack20, $stack54, $stack68, $stack71, $stack82, $stack88, $stack92, $stack97, $stack106, $stack109, $stack112, $stack130, $stack131, $stack138, $stack25, $stack24, $stack41, $stack28, $stack34;
+        org.h2.bnf.context.DbSchema[] schemas;
+        java.sql.Statement stat;
+        java.sql.Connection conn;
+        org.h2.server.web.WebSession $stack15, $stack16, $stack18, $stack136, $stack137, $stack23, $stack33;
+        boolean $stack58, $stack93, isH2, $stack35, $stack36;
+        org.h2.server.web.WebApp this;
+        org.h2.bnf.context.DbContents contents;
+        int treeIndex, rs, e;
+
+        this := @this: org.h2.server.web.WebApp;
+
+        $stack15 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        contents = virtualinvoke $stack15.<org.h2.server.web.WebSession: org.h2.bnf.context.DbContents getContents()>();
+
+        isH2 = 0;
+
+     label01:
+        $stack16 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        conn = virtualinvoke $stack16.<org.h2.server.web.WebSession: java.sql.Connection getConnection()>();
+
+        $stack17 = interfaceinvoke conn.<java.sql.Connection: java.sql.DatabaseMetaData getMetaData()>();
+
+        url = interfaceinvoke $stack17.<java.sql.DatabaseMetaData: java.lang.String getURL()>();
+
+        virtualinvoke contents.<org.h2.bnf.context.DbContents: void readContents(java.lang.String,java.sql.Connection)>(url, conn);
+
+        $stack18 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack18.<org.h2.server.web.WebSession: void loadBnf()>();
+
+        isH2 = virtualinvoke contents.<org.h2.bnf.context.DbContents: boolean isH2()>();
+
+        $stack19 = new java.lang.StringBuilder;
+
+        specialinvoke $stack19.<java.lang.StringBuilder: void <init>()>();
+
+        $stack21 = virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(0, 0, 0, \'database\', \'");
+
+        $stack20 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>(url);
+
+        $stack22 = virtualinvoke $stack21.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack20);
+
+        buff = virtualinvoke $stack22.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        defaultSchema = virtualinvoke contents.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema getDefaultSchema()>();
+
+        treeIndex = virtualinvoke this.<org.h2.server.web.WebApp: int addTablesAndViews(org.h2.bnf.context.DbSchema,boolean,java.lang.StringBuilder,int)>(defaultSchema, 1, buff, 1);
+
+        schemas = virtualinvoke contents.<org.h2.bnf.context.DbContents: org.h2.bnf.context.DbSchema[] getSchemas()>();
+
+        rs = lengthof schemas;
+
+        e = 0;
+
+     label02:
+        if e >= rs goto label05;
+
+        schema = schemas[e];
+
+        if schema == defaultSchema goto label04;
+
+        if schema != null goto label03;
+
+        goto label04;
+
+     label03:
+        $stack128 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack129 = virtualinvoke $stack128.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack132 = virtualinvoke $stack129.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 0, 1, \'folder\', \'");
+
+        $stack130 = schema.<org.h2.bnf.context.DbSchema: java.lang.String name>;
+
+        $stack131 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack130);
+
+        $stack133 = virtualinvoke $stack132.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack131);
+
+        virtualinvoke $stack133.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+        treeIndex = virtualinvoke this.<org.h2.server.web.WebApp: int addTablesAndViews(org.h2.bnf.context.DbSchema,boolean,java.lang.StringBuilder,int)>(schema, 0, buff, treeIndex);
+
+     label04:
+        e = e + 1;
+
+        goto label02;
+
+     label05:
+        if isH2 == false goto label28;
+
+        stat = interfaceinvoke conn.<java.sql.Connection: java.sql.Statement createStatement()>();
+
+     label06:
+        rs#11 = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("SELECT SEQUENCE_NAME, BASE_VALUE, INCREMENT FROM INFORMATION_SCHEMA.SEQUENCES ORDER BY SEQUENCE_NAME");
+
+     label07:
+        goto label09;
+
+     label08:
+        $stack145 := @caughtexception;
+
+        rs#11 = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("SELECT SEQUENCE_NAME, CURRENT_VALUE, INCREMENT FROM INFORMATION_SCHEMA.SEQUENCES ORDER BY SEQUENCE_NAME");
+
+     label09:
+        e = 0;
+
+     label10:
+        $stack35 = interfaceinvoke rs#11.<java.sql.ResultSet: boolean next()>();
+
+        if $stack35 == false goto label13;
+
+        if e != 0 goto label11;
+
+        $stack101 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack102 = virtualinvoke $stack101.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        virtualinvoke $stack102.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 0, 1, \'sequences\', \'${text.tree.sequences}\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+     label11:
+        $stack106 = interfaceinvoke rs#11.<java.sql.ResultSet: java.lang.String getString(int)>(1);
+
+        $stack109 = interfaceinvoke rs#11.<java.sql.ResultSet: java.lang.String getString(int)>(2);
+
+        $stack112 = interfaceinvoke rs#11.<java.sql.ResultSet: java.lang.String getString(int)>(3);
+
+        $stack80 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack81 = virtualinvoke $stack80.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack83 = virtualinvoke $stack81.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 1, 1, \'sequence\', \'");
+
+        $stack82 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack106);
+
+        $stack84 = virtualinvoke $stack83.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack82);
+
+        virtualinvoke $stack84.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+        $stack86 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack87 = virtualinvoke $stack86.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack89 = virtualinvoke $stack87.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 2, 2, \'type\', \'${text.tree.current}: ");
+
+        $stack88 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack109);
+
+        $stack90 = virtualinvoke $stack89.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack88);
+
+        virtualinvoke $stack90.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+        $stack92 = "1";
+
+        $stack93 = virtualinvoke $stack92.<java.lang.String: boolean equals(java.lang.Object)>($stack112);
+
+        if $stack93 != 0 goto label12;
+
+        $stack95 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack96 = virtualinvoke $stack95.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack98 = virtualinvoke $stack96.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 2, 2, \'type\', \'${text.tree.increment}: ");
+
+        $stack97 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack112);
+
+        $stack99 = virtualinvoke $stack98.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack97);
+
+        virtualinvoke $stack99.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+     label12:
+        e = e + 1;
+
+        goto label10;
+
+     label13:
+        interfaceinvoke rs#11.<java.sql.ResultSet: void close()>();
+
+     label14:
+        rs#11 = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("SELECT USER_NAME, IS_ADMIN FROM INFORMATION_SCHEMA.USERS ORDER BY USER_NAME");
+
+     label15:
+        goto label17;
+
+     label16:
+        $stack143 := @caughtexception;
+
+        rs#11 = interfaceinvoke stat.<java.sql.Statement: java.sql.ResultSet executeQuery(java.lang.String)>("SELECT NAME, ADMIN FROM INFORMATION_SCHEMA.USERS ORDER BY NAME");
+
+     label17:
+        e = 0;
+
+     label18:
+        $stack36 = interfaceinvoke rs#11.<java.sql.ResultSet: boolean next()>();
+
+        if $stack36 == false goto label21;
+
+        if e != 0 goto label19;
+
+        $stack63 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack64 = virtualinvoke $stack63.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        virtualinvoke $stack64.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 0, 1, \'users\', \'${text.tree.users}\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+     label19:
+        $stack68 = interfaceinvoke rs#11.<java.sql.ResultSet: java.lang.String getString(int)>(1);
+
+        $stack71 = interfaceinvoke rs#11.<java.sql.ResultSet: java.lang.String getString(int)>(2);
+
+        $stack52 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack53 = virtualinvoke $stack52.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack55 = virtualinvoke $stack53.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 1, 1, \'user\', \'");
+
+        $stack54 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack68);
+
+        $stack56 = virtualinvoke $stack55.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack54);
+
+        virtualinvoke $stack56.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+        $stack58 = virtualinvoke $stack71.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>("TRUE");
+
+        if $stack58 == false goto label20;
+
+        $stack60 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack61 = virtualinvoke $stack60.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        virtualinvoke $stack61.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 2, 2, \'type\', \'${text.tree.admin}\', null);\n");
+
+        treeIndex = treeIndex + 1;
+
+     label20:
+        e = e + 1;
+
+        goto label18;
+
+     label21:
+        interfaceinvoke rs#11.<java.sql.ResultSet: void close()>();
+
+     label22:
+        if stat == null goto label28;
+
+        interfaceinvoke stat.<java.sql.Statement: void close()>();
+
+        goto label28;
+
+     label23:
+        $stack141 := @caughtexception;
+
+        if stat == null goto label27;
+
+     label24:
+        interfaceinvoke stat.<java.sql.Statement: void close()>();
+
+     label25:
+        goto label27;
+
+     label26:
+        $stack140 := @caughtexception;
+
+        virtualinvoke $stack141.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack140);
+
+     label27:
+        throw $stack141;
+
+     label28:
+        $stack23 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack38 = virtualinvoke $stack23.<org.h2.server.web.WebSession: java.sql.DatabaseMetaData getMetaData()>();
+
+        $stack25 = interfaceinvoke $stack38.<java.sql.DatabaseMetaData: java.lang.String getDatabaseProductName()>();
+
+        $stack24 = interfaceinvoke $stack38.<java.sql.DatabaseMetaData: java.lang.String getDatabaseProductVersion()>();
+
+        $stack41 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack25, $stack24) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 \u0001");
+
+        $stack26 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("setNode(");
+
+        $stack27 = virtualinvoke $stack26.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(treeIndex);
+
+        $stack29 = virtualinvoke $stack27.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(", 0, 0, \'info\', \'");
+
+        $stack28 = staticinvoke <org.h2.server.web.WebApp: java.lang.String escapeTreeText(java.lang.String)>($stack41);
+
+        $stack30 = virtualinvoke $stack29.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack28);
+
+        $stack31 = virtualinvoke $stack30.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("\', null);\n");
+
+        virtualinvoke $stack31.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("refreshQueryTables();");
+
+        $stack33 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack34 = virtualinvoke buff.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke $stack33.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("tree", $stack34);
+
+     label29:
+        goto label31;
+
+     label30:
+        $stack135 := @caughtexception;
+
+        $stack136 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        virtualinvoke $stack136.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("tree", "");
+
+        $stack137 = this.<org.h2.server.web.WebApp: org.h2.server.web.WebSession session>;
+
+        $stack138 = virtualinvoke this.<org.h2.server.web.WebApp: java.lang.String getStackTrace(int,java.lang.Throwable,boolean)>(0, $stack135, isH2);
+
+        virtualinvoke $stack137.<org.h2.server.web.WebSession: void put(java.lang.String,java.lang.Object)>("error", $stack138);
+
+     label31:
+        return "tables.jsp";
+
+        catch java.sql.SQLException from label06 to label07 with label08;
+        catch java.sql.SQLException from label14 to label15 with label16;
+        catch java.lang.Throwable from label06 to label22 with label23;
+        catch java.lang.Throwable from label24 to label25 with label26;
+        catch java.lang.Exception from label01 to label29 with label30;
+    }

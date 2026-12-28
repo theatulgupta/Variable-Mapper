@@ -1,0 +1,81 @@
+    public static org.h2.value.ValueBlob createTempBlob(java.io.InputStream, long, org.h2.store.DataHandler)
+    {
+        byte[] $stack11, buff;
+        long length, remaining;
+        org.h2.message.DbException $stack22;
+        byte $stack8, $stack15;
+        org.h2.store.DataHandler handler;
+        int $stack9, $stack18, len, $i0, $i1, $i2;
+        org.h2.value.ValueBlob $stack10, $stack12;
+        java.io.IOException $stack21;
+        java.io.InputStream in;
+
+        in := @parameter0: java.io.InputStream;
+
+        length := @parameter1: long;
+
+        handler := @parameter2: org.h2.store.DataHandler;
+
+     label1:
+        remaining = 9223372036854775807L;
+
+        $stack8 = length cmp 0L;
+
+        $i0 = (int) $stack8;
+
+        if $i0 < 0 goto label2;
+
+        $stack15 = length cmp 9223372036854775807L;
+
+        $i1 = (int) $stack15;
+
+        if $i1 >= 0 goto label2;
+
+        remaining = length;
+
+     label2:
+        $stack18 = staticinvoke <org.h2.value.ValueLob: int getBufferSize(org.h2.store.DataHandler,long)>(handler, remaining);
+
+        if $stack18 < 2147483647 goto label3;
+
+        $i2 = (int) -1;
+
+        buff = staticinvoke <org.h2.util.IOUtils: byte[] readBytesAndClose(java.io.InputStream,int)>(in, $i2);
+
+        len = lengthof buff;
+
+        goto label4;
+
+     label3:
+        buff = staticinvoke <org.h2.util.Utils: byte[] newBytes(int)>($stack18);
+
+        len = staticinvoke <org.h2.util.IOUtils: int readFully(java.io.InputStream,byte[],int)>(in, buff, $stack18);
+
+     label4:
+        $stack9 = interfaceinvoke handler.<org.h2.store.DataHandler: int getMaxLengthInplaceLob()>();
+
+        if len > $stack9 goto label6;
+
+        $stack11 = staticinvoke <org.h2.util.Utils: byte[] copyBytes(byte[],int)>(buff, len);
+
+        $stack12 = staticinvoke <org.h2.value.ValueBlob: org.h2.value.ValueBlob createSmall(byte[])>($stack11);
+
+     label5:
+        return $stack12;
+
+     label6:
+        $stack10 = staticinvoke <org.h2.value.ValueBlob: org.h2.value.ValueBlob createTemporary(org.h2.store.DataHandler,byte[],int,java.io.InputStream,long)>(handler, buff, len, in, remaining);
+
+     label7:
+        return $stack10;
+
+     label8:
+        $stack21 := @caughtexception;
+
+        $stack22 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack21, null);
+
+        throw $stack22;
+
+        catch java.io.IOException from label1 to label5 with label8;
+        catch java.io.IOException from label6 to label7 with label8;
+    }

@@ -1,0 +1,61 @@
+    private org.h2.command.Prepared parseAlterSchema()
+    {
+        org.h2.command.ddl.AlterSchemaRename $stack8;
+        org.h2.message.DbException $stack10;
+        org.h2.engine.SessionLocal $stack9, $stack12;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema old, schema;
+        org.h2.command.dml.NoOperation $stack11;
+        java.lang.String schemaName, $stack7, newName;
+        boolean ifExists;
+
+        this := @this: org.h2.command.Parser;
+
+        ifExists = virtualinvoke this.<org.h2.command.Parser: boolean readIfExists(boolean)>(0);
+
+        schemaName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema()>();
+
+        old = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("RENAME");
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(76);
+
+        $stack7 = virtualinvoke old.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        newName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifierWithSchema(java.lang.String)>($stack7);
+
+        schema = virtualinvoke this.<org.h2.command.Parser: org.h2.schema.Schema findSchema(java.lang.String)>(schemaName);
+
+        if schema != null goto label2;
+
+        if ifExists == false goto label1;
+
+        $stack11 = new org.h2.command.dml.NoOperation;
+
+        $stack12 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack11.<org.h2.command.dml.NoOperation: void <init>(org.h2.engine.SessionLocal)>($stack12);
+
+        return $stack11;
+
+     label1:
+        $stack10 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90079, schemaName);
+
+        throw $stack10;
+
+     label2:
+        $stack8 = new org.h2.command.ddl.AlterSchemaRename;
+
+        $stack9 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $stack8.<org.h2.command.ddl.AlterSchemaRename: void <init>(org.h2.engine.SessionLocal)>($stack9);
+
+        virtualinvoke $stack8.<org.h2.command.ddl.AlterSchemaRename: void setOldSchema(org.h2.schema.Schema)>(schema);
+
+        virtualinvoke this.<org.h2.command.Parser: void checkSchema(org.h2.schema.Schema)>(old);
+
+        virtualinvoke $stack8.<org.h2.command.ddl.AlterSchemaRename: void setNewName(java.lang.String)>(newName);
+
+        return $stack8;
+    }

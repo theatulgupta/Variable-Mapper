@@ -1,0 +1,148 @@
+    public void handleOpen(org.apache.qpid.proton.amqp.transport.Open, org.apache.qpid.proton.amqp.Binary, java.lang.Integer)
+    {
+        org.apache.qpid.proton.engine.impl.TransportImpl this;
+        org.apache.qpid.proton.amqp.UnsignedInteger openMaxFrameSize, $stack24, $stack28, $stack33;
+        java.lang.Integer channel;
+        byte $stack7, $stack23, $stack30;
+        org.apache.qpid.proton.amqp.Binary payload;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack27, $stack26;
+        org.apache.qpid.proton.engine.impl.FrameWriter $stack20;
+        org.apache.qpid.proton.engine.EndpointState $stack25;
+        java.lang.StringBuilder $stack11, $stack12, $stack13, $u0;
+        org.apache.qpid.proton.amqp.transport.Open open;
+        long $stack6, $stack10, $stack17, $stack18, $stack22, $stack29, $stack36;
+        org.apache.qpid.proton.amqp.UnsignedShort $stack21, $stack35;
+        org.apache.qpid.proton.amqp.Symbol $stack14;
+        int $stack16, $stack19, $stack34, $stack37, $stack39, effectiveMaxFrameSize, $i0, $i1, $i2;
+        java.lang.String $stack15;
+        org.apache.qpid.proton.engine.TransportConditionException $u1;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportImpl;
+
+        open := @parameter0: org.apache.qpid.proton.amqp.transport.Open;
+
+        payload := @parameter1: org.apache.qpid.proton.amqp.Binary;
+
+        channel := @parameter2: java.lang.Integer;
+
+        openMaxFrameSize = virtualinvoke open.<org.apache.qpid.proton.amqp.transport.Open: org.apache.qpid.proton.amqp.UnsignedInteger getMaxFrameSize()>();
+
+        $stack6 = virtualinvoke openMaxFrameSize.<org.apache.qpid.proton.amqp.UnsignedInteger: long longValue()>();
+
+        $stack7 = $stack6 cmp 512L;
+
+        $i0 = (int) $stack7;
+
+        if $i0 < 0 goto label1;
+
+        $stack16 = virtualinvoke openMaxFrameSize.<org.apache.qpid.proton.amqp.UnsignedInteger: int intValue()>();
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteMaxFrameSize> = $stack16;
+
+        $stack17 = virtualinvoke openMaxFrameSize.<org.apache.qpid.proton.amqp.UnsignedInteger: long longValue()>();
+
+        $stack18 = staticinvoke <java.lang.Math: long min(long,long)>($stack17, 2147483647L);
+
+        effectiveMaxFrameSize = (int) $stack18;
+
+        goto label2;
+
+     label1:
+        $u1 = new org.apache.qpid.proton.engine.TransportConditionException;
+
+        $u0 = new java.lang.StringBuilder;
+
+        specialinvoke $u0.<java.lang.StringBuilder: void <init>()>();
+
+        $stack11 = virtualinvoke $u0.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Requested max-frame-size ");
+
+        $stack10 = virtualinvoke openMaxFrameSize.<org.apache.qpid.proton.amqp.UnsignedInteger: long longValue()>();
+
+        $stack12 = virtualinvoke $stack11.<java.lang.StringBuilder: java.lang.StringBuilder append(long)>($stack10);
+
+        $stack13 = virtualinvoke $stack12.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" is below the minimum of 512 (MIN-MAX-FRAME-SIZE)");
+
+        $stack15 = virtualinvoke $stack13.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack14 = <org.apache.qpid.proton.amqp.transport.ConnectionError: org.apache.qpid.proton.amqp.Symbol FRAMING_ERROR>;
+
+        specialinvoke $u1.<org.apache.qpid.proton.engine.TransportConditionException: void <init>(java.lang.String,org.apache.qpid.proton.amqp.Symbol)>($stack15, $stack14);
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void closed(org.apache.qpid.proton.engine.TransportException)>($u1);
+
+        return;
+
+     label2:
+        $stack19 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _outboundFrameSizeLimit>;
+
+        if $stack19 <= 0 goto label3;
+
+        $stack39 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _outboundFrameSizeLimit>;
+
+        effectiveMaxFrameSize = staticinvoke <java.lang.Math: int min(int,int)>(effectiveMaxFrameSize, $stack39);
+
+     label3:
+        $stack20 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.FrameWriter _frameWriter>;
+
+        virtualinvoke $stack20.<org.apache.qpid.proton.engine.impl.FrameWriter: void setMaxFrameSize(int)>(effectiveMaxFrameSize);
+
+        $stack21 = virtualinvoke open.<org.apache.qpid.proton.amqp.transport.Open: org.apache.qpid.proton.amqp.UnsignedShort getChannelMax()>();
+
+        $stack22 = virtualinvoke $stack21.<org.apache.qpid.proton.amqp.UnsignedShort: long longValue()>();
+
+        $stack23 = $stack22 cmp 0L;
+
+        $i1 = (int) $stack23;
+
+        if $i1 <= 0 goto label4;
+
+        $stack35 = virtualinvoke open.<org.apache.qpid.proton.amqp.transport.Open: org.apache.qpid.proton.amqp.UnsignedShort getChannelMax()>();
+
+        $stack36 = virtualinvoke $stack35.<org.apache.qpid.proton.amqp.UnsignedShort: long longValue()>();
+
+        $stack37 = (int) $stack36;
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteChannelMax> = $stack37;
+
+     label4:
+        $stack24 = virtualinvoke open.<org.apache.qpid.proton.amqp.transport.Open: org.apache.qpid.proton.amqp.UnsignedInteger getIdleTimeOut()>();
+
+        if $stack24 == null goto label5;
+
+        $stack28 = virtualinvoke open.<org.apache.qpid.proton.amqp.transport.Open: org.apache.qpid.proton.amqp.UnsignedInteger getIdleTimeOut()>();
+
+        $stack29 = virtualinvoke $stack28.<org.apache.qpid.proton.amqp.UnsignedInteger: long longValue()>();
+
+        $stack30 = $stack29 cmp 0L;
+
+        $i2 = (int) $stack30;
+
+        if $i2 <= 0 goto label5;
+
+        $stack33 = virtualinvoke open.<org.apache.qpid.proton.amqp.transport.Open: org.apache.qpid.proton.amqp.UnsignedInteger getIdleTimeOut()>();
+
+        $stack34 = virtualinvoke $stack33.<org.apache.qpid.proton.amqp.UnsignedInteger: int intValue()>();
+
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: int _remoteIdleTimeout> = $stack34;
+
+     label5:
+        $stack25 = <org.apache.qpid.proton.engine.EndpointState: org.apache.qpid.proton.engine.EndpointState ACTIVE>;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportImpl: void setRemoteState(org.apache.qpid.proton.engine.EndpointState)>($stack25);
+
+        $stack26 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        if $stack26 == null goto label6;
+
+        $stack27 = this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl _connectionEndpoint>;
+
+        virtualinvoke $stack27.<org.apache.qpid.proton.engine.impl.ConnectionImpl: void handleOpen(org.apache.qpid.proton.amqp.transport.Open)>(open);
+
+        goto label7;
+
+     label6:
+        this.<org.apache.qpid.proton.engine.impl.TransportImpl: org.apache.qpid.proton.amqp.transport.Open _open> = open;
+
+     label7:
+        return;
+    }

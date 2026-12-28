@@ -1,0 +1,136 @@
+    public int write(java.nio.ByteBuffer, long) throws java.io.IOException
+    {
+        java.nio.ByteBuffer src, $stack31, $stack33, $stack34, $stack88, temp;
+        byte $stack17;
+        org.h2.store.fs.encrypt.XTS xts;
+        long position, $stack16, $stack18, $stack19, $stack24, $stack25, $stack26, $stack27, $stack36, $stack37, $stack38, $stack39, $stack40, $stack41, $stack42, $stack43, $stack61, $stack70, $stack71, $stack72, $stack76, p;
+        org.h2.store.fs.encrypt.FileEncrypt this;
+        int len, $stack20, $stack21, $stack22, $stack23, $stack28, $stack29, $stack30, $stack67, $stack69, $stack79, $stack86, $stack95, $stack98;
+        java.nio.channels.FileChannel $stack44;
+
+        this := @this: org.h2.store.fs.encrypt.FileEncrypt;
+
+        src := @parameter0: java.nio.ByteBuffer;
+
+        position := @parameter1: long;
+
+        xts = virtualinvoke this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS init()>();
+
+        len = virtualinvoke src.<java.nio.ByteBuffer: int remaining()>();
+
+        $stack16 = position & 4095L;
+
+        $stack17 = $stack16 cmp 0L;
+
+        if $stack17 != 0 goto label1;
+
+        $stack69 = len & 4095;
+
+        if $stack69 == false goto label4;
+
+     label1:
+        $stack18 = position / 4096L;
+
+        $stack76 = $stack18 * 4096L;
+
+        $stack19 = position - $stack76;
+
+        $stack79 = (int) $stack19;
+
+        $stack20 = len + $stack79;
+
+        $stack21 = $stack20 + 4096;
+
+        $stack22 = $stack21 - 1;
+
+        $stack23 = $stack22 / 4096;
+
+        $stack86 = $stack23 * 4096;
+
+        $stack88 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>($stack86);
+
+        $stack24 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>;
+
+        $stack25 = $stack24 - $stack76;
+
+        $stack26 = $stack25 + 4096L;
+
+        $stack27 = $stack26 - 1L;
+
+        $stack28 = (int) $stack27;
+
+        $stack29 = $stack28 / 4096;
+
+        $stack95 = $stack29 * 4096;
+
+        $stack98 = staticinvoke <java.lang.Math: int min(int,int)>($stack86, $stack95);
+
+        if $stack98 <= 0 goto label2;
+
+        virtualinvoke this.<org.h2.store.fs.encrypt.FileEncrypt: void readInternal(java.nio.ByteBuffer,long,int,org.h2.store.fs.encrypt.XTS)>($stack88, $stack76, $stack98, xts);
+
+        virtualinvoke $stack88.<java.nio.ByteBuffer: java.nio.ByteBuffer rewind()>();
+
+     label2:
+        $stack30 = $stack79 + len;
+
+        $stack31 = virtualinvoke $stack88.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack30);
+
+        virtualinvoke $stack31.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>($stack79);
+
+        $stack33 = virtualinvoke $stack88.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(src);
+
+        $stack34 = virtualinvoke $stack33.<java.nio.ByteBuffer: java.nio.ByteBuffer limit(int)>($stack86);
+
+        virtualinvoke $stack34.<java.nio.ByteBuffer: java.nio.ByteBuffer rewind()>();
+
+        virtualinvoke this.<org.h2.store.fs.encrypt.FileEncrypt: void writeInternal(java.nio.ByteBuffer,long,int,org.h2.store.fs.encrypt.XTS)>($stack88, $stack76, $stack86, xts);
+
+        $stack36 = (long) len;
+
+        $stack61 = position + $stack36;
+
+        $stack37 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>;
+
+        $stack38 = staticinvoke <java.lang.Math: long max(long,long)>($stack37, $stack61);
+
+        this.<org.h2.store.fs.encrypt.FileEncrypt: long size> = $stack38;
+
+        $stack39 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>;
+
+        $stack40 = $stack39 & 4095L;
+
+        $stack67 = (int) $stack40;
+
+        if $stack67 <= 0 goto label3;
+
+        temp = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>($stack67);
+
+        $stack44 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        $stack42 = $stack76 + 4096L;
+
+        $stack41 = (long) $stack86;
+
+        $stack43 = $stack42 + $stack41;
+
+        staticinvoke <org.h2.store.fs.encrypt.FileEncrypt: void writeFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>($stack44, $stack43, temp);
+
+     label3:
+        return len;
+
+     label4:
+        virtualinvoke this.<org.h2.store.fs.encrypt.FileEncrypt: void writeInternal(java.nio.ByteBuffer,long,int,org.h2.store.fs.encrypt.XTS)>(src, position, len, xts);
+
+        $stack70 = (long) len;
+
+        p = position + $stack70;
+
+        $stack71 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>;
+
+        $stack72 = staticinvoke <java.lang.Math: long max(long,long)>($stack71, p);
+
+        this.<org.h2.store.fs.encrypt.FileEncrypt: long size> = $stack72;
+
+        return len;
+    }

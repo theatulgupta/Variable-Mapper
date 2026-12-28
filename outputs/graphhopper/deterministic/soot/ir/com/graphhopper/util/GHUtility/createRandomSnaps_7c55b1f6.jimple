@@ -1,0 +1,89 @@
+    public static java.util.List createRandomSnaps(com.graphhopper.util.shapes.BBox, com.graphhopper.storage.index.LocationIndex, java.util.Random, int, boolean, com.graphhopper.routing.util.EdgeFilter)
+    {
+        com.graphhopper.routing.util.EdgeFilter filter;
+        java.util.Random rnd;
+        java.util.ArrayList $stack11;
+        int numPoints, maxTries, $stack12, tries;
+        java.lang.String $stack22;
+        com.graphhopper.storage.index.Snap$Position $stack17, $stack18;
+        boolean acceptTower, $stack19, accepted, $stack20;
+        com.graphhopper.storage.index.LocationIndex locationIndex;
+        com.graphhopper.util.shapes.BBox bbox;
+        java.lang.IllegalArgumentException $stack21;
+        com.graphhopper.storage.index.Snap snap;
+
+        bbox := @parameter0: com.graphhopper.util.shapes.BBox;
+
+        locationIndex := @parameter1: com.graphhopper.storage.index.LocationIndex;
+
+        rnd := @parameter2: java.util.Random;
+
+        numPoints := @parameter3: int;
+
+        acceptTower := @parameter4: boolean;
+
+        filter := @parameter5: com.graphhopper.routing.util.EdgeFilter;
+
+        maxTries = numPoints * 100;
+
+        tries = 0;
+
+        $stack11 = new java.util.ArrayList;
+
+        specialinvoke $stack11.<java.util.ArrayList: void <init>(int)>(numPoints);
+
+     label1:
+        $stack12 = interfaceinvoke $stack11.<java.util.List: int size()>();
+
+        if $stack12 >= numPoints goto label7;
+
+        if tries <= maxTries goto label2;
+
+        $stack21 = new java.lang.IllegalArgumentException;
+
+        $stack22 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,int,int)>(numPoints, tries, maxTries) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Could not create \u0001 random points. tries: \u0001, maxTries: \u0001");
+
+        specialinvoke $stack21.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack22);
+
+        throw $stack21;
+
+     label2:
+        snap = staticinvoke <com.graphhopper.util.GHUtility: com.graphhopper.storage.index.Snap getRandomSnap(com.graphhopper.storage.index.LocationIndex,java.util.Random,com.graphhopper.util.shapes.BBox,com.graphhopper.routing.util.EdgeFilter)>(locationIndex, rnd, bbox, filter);
+
+        accepted = virtualinvoke snap.<com.graphhopper.storage.index.Snap: boolean isValid()>();
+
+        if acceptTower != 0 goto label5;
+
+        if accepted == false goto label3;
+
+        $stack18 = virtualinvoke snap.<com.graphhopper.storage.index.Snap: com.graphhopper.storage.index.Snap$Position getSnappedPosition()>();
+
+        $stack17 = <com.graphhopper.storage.index.Snap$Position: com.graphhopper.storage.index.Snap$Position TOWER>;
+
+        $stack19 = virtualinvoke $stack18.<com.graphhopper.storage.index.Snap$Position: boolean equals(java.lang.Object)>($stack17);
+
+        if $stack19 != 0 goto label3;
+
+        $stack20 = 1;
+
+        goto label4;
+
+     label3:
+        $stack20 = 0;
+
+     label4:
+        accepted = $stack20;
+
+     label5:
+        if accepted == false goto label6;
+
+        interfaceinvoke $stack11.<java.util.List: boolean add(java.lang.Object)>(snap);
+
+     label6:
+        tries = tries + 1;
+
+        goto label1;
+
+     label7:
+        return $stack11;
+    }

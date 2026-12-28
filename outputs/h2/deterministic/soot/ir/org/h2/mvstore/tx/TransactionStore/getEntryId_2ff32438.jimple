@@ -1,0 +1,58 @@
+    static long getEntryId(org.h2.value.VersionedValue, long)
+    {
+        long undoKey, entryId, operationId;
+        java.lang.AssertionError $stack12;
+        byte $stack10, $stack13, $stack7;
+        int $stack16, $stack17;
+        org.h2.value.VersionedValue versionedValue;
+        boolean $stack8;
+
+        versionedValue := @parameter0: org.h2.value.VersionedValue;
+
+        undoKey := @parameter1: long;
+
+        entryId = -1L;
+
+        if versionedValue == null goto label1;
+
+        operationId = virtualinvoke versionedValue.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack13 = operationId cmp 0L;
+
+        if $stack13 == false goto label1;
+
+        $stack17 = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>(operationId);
+
+        $stack16 = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>(undoKey);
+
+        if $stack17 != $stack16 goto label1;
+
+        entryId = virtualinvoke versionedValue.<org.h2.value.VersionedValue: long getEntryId()>();
+
+     label1:
+        $stack7 = entryId cmp -1L;
+
+        if $stack7 != 0 goto label3;
+
+        operationId = staticinvoke <org.h2.mvstore.tx.TransactionStore: long getLogId(long)>(undoKey);
+
+        $stack8 = <org.h2.mvstore.tx.TransactionStore: boolean $assertionsDisabled>;
+
+        if $stack8 != 0 goto label2;
+
+        $stack10 = operationId cmp -1L;
+
+        if $stack10 != 0 goto label2;
+
+        $stack12 = new java.lang.AssertionError;
+
+        specialinvoke $stack12.<java.lang.AssertionError: void <init>()>();
+
+        throw $stack12;
+
+     label2:
+        entryId = operationId;
+
+     label3:
+        return entryId;
+    }

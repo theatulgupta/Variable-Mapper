@@ -1,0 +1,101 @@
+    public long update()
+    {
+        org.h2.message.DbException $stack23, $stack27;
+        org.h2.table.MaterializedView materializedView;
+        java.util.HashSet $stack14;
+        org.h2.schema.Schema $stack7, $stack11;
+        org.h2.engine.Database database#2;
+        org.h2.command.ddl.DropMaterializedView this;
+        java.lang.String $stack5, $stack22, $stack26;
+        org.h2.table.Table view, table;
+        boolean $stack15, $stack24;
+        java.util.Iterator database;
+        org.h2.engine.SessionLocal $stack6, $stack10, $stack16, $stack18, $stack19;
+        org.h2.table.TableType $stack8, $stack9;
+        org.h2.command.query.Query $stack13;
+        org.h2.engine.User $stack12;
+        java.lang.Object $stack20;
+
+        this := @this: org.h2.command.ddl.DropMaterializedView;
+
+        $stack7 = virtualinvoke this.<org.h2.command.ddl.DropMaterializedView: org.h2.schema.Schema getSchema()>();
+
+        $stack6 = this.<org.h2.command.ddl.DropMaterializedView: org.h2.engine.SessionLocal session>;
+
+        $stack5 = this.<org.h2.command.ddl.DropMaterializedView: java.lang.String viewName>;
+
+        view = virtualinvoke $stack7.<org.h2.schema.Schema: org.h2.table.Table findTableOrView(org.h2.engine.SessionLocal,java.lang.String)>($stack6, $stack5);
+
+        if view != null goto label1;
+
+        $stack24 = this.<org.h2.command.ddl.DropMaterializedView: boolean ifExists>;
+
+        if $stack24 != 0 goto label5;
+
+        $stack26 = this.<org.h2.command.ddl.DropMaterializedView: java.lang.String viewName>;
+
+        $stack27 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90037, $stack26);
+
+        throw $stack27;
+
+     label1:
+        $stack8 = <org.h2.table.TableType: org.h2.table.TableType MATERIALIZED_VIEW>;
+
+        $stack9 = virtualinvoke view.<org.h2.table.Table: org.h2.table.TableType getTableType()>();
+
+        if $stack8 == $stack9 goto label2;
+
+        $stack22 = this.<org.h2.command.ddl.DropMaterializedView: java.lang.String viewName>;
+
+        $stack23 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90037, $stack22);
+
+        throw $stack23;
+
+     label2:
+        $stack10 = this.<org.h2.command.ddl.DropMaterializedView: org.h2.engine.SessionLocal session>;
+
+        $stack12 = virtualinvoke $stack10.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        $stack11 = virtualinvoke view.<org.h2.table.Table: org.h2.schema.Schema getSchema()>();
+
+        virtualinvoke $stack12.<org.h2.engine.User: void checkSchemaOwner(org.h2.schema.Schema)>($stack11);
+
+        materializedView = (org.h2.table.MaterializedView) view;
+
+        $stack13 = virtualinvoke materializedView.<org.h2.table.MaterializedView: org.h2.command.query.Query getSelect()>();
+
+        $stack14 = virtualinvoke $stack13.<org.h2.command.query.Query: java.util.HashSet getTables()>();
+
+        database = virtualinvoke $stack14.<java.util.HashSet: java.util.Iterator iterator()>();
+
+     label3:
+        $stack15 = interfaceinvoke database.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label4;
+
+        $stack20 = interfaceinvoke database.<java.util.Iterator: java.lang.Object next()>();
+
+        table = (org.h2.table.Table) $stack20;
+
+        virtualinvoke table.<org.h2.table.Table: void removeDependentMaterializedView(org.h2.table.MaterializedView)>(materializedView);
+
+        goto label3;
+
+     label4:
+        database#2 = virtualinvoke this.<org.h2.command.ddl.DropMaterializedView: org.h2.engine.Database getDatabase()>();
+
+        $stack16 = this.<org.h2.command.ddl.DropMaterializedView: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke database#2.<org.h2.engine.Database: boolean lockMeta(org.h2.engine.SessionLocal)>($stack16);
+
+        $stack18 = this.<org.h2.command.ddl.DropMaterializedView: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke database#2.<org.h2.engine.Database: void removeSchemaObject(org.h2.engine.SessionLocal,org.h2.schema.SchemaObject)>($stack18, view);
+
+        $stack19 = this.<org.h2.command.ddl.DropMaterializedView: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke database#2.<org.h2.engine.Database: void unlockMeta(org.h2.engine.SessionLocal)>($stack19);
+
+     label5:
+        return 0L;
+    }

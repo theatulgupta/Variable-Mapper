@@ -1,0 +1,33 @@
+%ci0 = 0
+%ci1 = 1
+%ci5 = 5
+<org.h2.mvstore.tx.Transaction: void rollback()>[3@L615] invokevirtual this.markTransactionEnd()
+ex = null
+wasActive = %ci0
+hasChanges = %ci0
+<org.h2.mvstore.tx.Transaction: void rollback()>[7@L620] lastState = invokevirtual this.setStatus(%ci5)
+<org.h2.mvstore.tx.Transaction: void rollback()>[8@L621] %v12 = invokestatic org.h2.mvstore.tx.Transaction.getStatus(lastState)
+<org.h2.mvstore.tx.Transaction: void rollback()>[9@L621] wasActive = invokestatic org.h2.mvstore.tx.Transaction.isActive(%v12)
+<org.h2.mvstore.tx.Transaction: void rollback()>[10@L622] logId = invokestatic org.h2.mvstore.tx.Transaction.getLogId(lastState)
+%c14 = 0L
+%v15 = logId cmp %c14
+if (%v15 <= %ci0) goto 18
+hasChanges = %ci1
+%v18 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>
+%c17 = 0L
+<org.h2.mvstore.tx.Transaction: void rollback()>[17@L625] invokevirtual %v18.rollbackTo(this, logId, %c17)
+if (wasActive == %ci0) goto 32
+<org.h2.mvstore.tx.Transaction: void rollback()>[19@L634] invokevirtual this.close(hasChanges, ex)
+goto 32
+catch e
+if (wasActive == %ci0) goto 25
+ex = e
+throw e
+if (wasActive == %ci0) goto 32
+<org.h2.mvstore.tx.Transaction: void rollback()>[26@L634] invokevirtual this.close(hasChanges, ex)
+goto 32
+catch %v20
+if (wasActive == %ci0) goto 31
+<org.h2.mvstore.tx.Transaction: void rollback()>[30@L634] invokevirtual this.close(hasChanges, ex)
+throw %v20
+return

@@ -1,0 +1,177 @@
+    public void updateRows(org.h2.engine.SessionLocal, org.h2.result.LocalResult, java.lang.Runnable)
+    {
+        org.h2.message.DbException $stack45;
+        java.lang.Runnable cancellationCheck;
+        org.h2.index.Index index;
+        byte $stack13;
+        org.h2.mvstore.db.MVTable this;
+        org.h2.result.Row $stack23, $stack26, $stack39, $stack42;
+        boolean $stack10, $stack11, $stack20, $stack35, $stack36, $stack32, $stack17;
+        org.h2.engine.SessionLocal session;
+        java.util.List $stack16, $stack31;
+        long $stack12;
+        int $stack14, $stack29, $stack46, $stack47, $stack51, rowScanCount, $i0, $i1;
+        java.util.Iterator $stack28, $stack44;
+        org.h2.engine.SessionLocal$Savepoint rollback;
+        org.h2.result.LocalResult rows;
+        java.lang.Object $stack19, $stack34;
+
+        this := @this: org.h2.mvstore.db.MVTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        rows := @parameter1: org.h2.result.LocalResult;
+
+        cancellationCheck := @parameter2: java.lang.Runnable;
+
+        rollback = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.SessionLocal$Savepoint setSavepoint()>();
+
+     label01:
+        rowScanCount = 0;
+
+     label02:
+        $stack10 = virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+        if $stack10 == false goto label08;
+
+        rowScanCount = rowScanCount + 1;
+
+        $stack29 = rowScanCount & 127;
+
+        if $stack29 != 0 goto label03;
+
+        interfaceinvoke cancellationCheck.<java.lang.Runnable: void run()>();
+
+     label03:
+        $stack39 = virtualinvoke rows.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+        virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+        $stack42 = virtualinvoke rows.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+        $stack31 = this.<org.h2.mvstore.db.MVTable: java.util.List indexes>;
+
+        $stack44 = interfaceinvoke $stack31.<java.util.List: java.util.Iterator iterator()>();
+
+     label04:
+        $stack32 = interfaceinvoke $stack44.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack32 == false goto label07;
+
+        $stack34 = interfaceinvoke $stack44.<java.util.Iterator: java.lang.Object next()>();
+
+        index = (org.h2.index.Index) $stack34;
+
+        $stack35 = virtualinvoke index.<org.h2.index.Index: boolean areRowsEquivalent(org.h2.result.Row,org.h2.result.Row)>($stack39, $stack42);
+
+        if $stack35 != 0 goto label05;
+
+        virtualinvoke index.<org.h2.index.Index: void remove(org.h2.engine.SessionLocal,org.h2.result.Row)>(session, $stack39);
+
+        goto label06;
+
+     label05:
+        $stack36 = virtualinvoke index.<org.h2.index.Index: boolean isRowIdIndex()>();
+
+        if $stack36 == false goto label06;
+
+        virtualinvoke index.<org.h2.index.Index: void update(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row)>(session, $stack39, $stack42);
+
+     label06:
+        goto label04;
+
+     label07:
+        goto label02;
+
+     label08:
+        virtualinvoke rows.<org.h2.result.LocalResult: void reset()>();
+
+     label09:
+        $stack11 = virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+        if $stack11 == false goto label14;
+
+        rowScanCount = rowScanCount + 1;
+
+        $stack14 = rowScanCount & 127;
+
+        if $stack14 != 0 goto label10;
+
+        interfaceinvoke cancellationCheck.<java.lang.Runnable: void run()>();
+
+     label10:
+        $stack23 = virtualinvoke rows.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+        virtualinvoke rows.<org.h2.result.LocalResult: boolean next()>();
+
+        $stack26 = virtualinvoke rows.<org.h2.result.LocalResult: org.h2.result.Row currentRowForTable()>();
+
+        $stack16 = this.<org.h2.mvstore.db.MVTable: java.util.List indexes>;
+
+        $stack28 = interfaceinvoke $stack16.<java.util.List: java.util.Iterator iterator()>();
+
+     label11:
+        $stack17 = interfaceinvoke $stack28.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label13;
+
+        $stack19 = interfaceinvoke $stack28.<java.util.Iterator: java.lang.Object next()>();
+
+        index = (org.h2.index.Index) $stack19;
+
+        $stack20 = virtualinvoke index.<org.h2.index.Index: boolean areRowsEquivalent(org.h2.result.Row,org.h2.result.Row)>($stack23, $stack26);
+
+        if $stack20 != 0 goto label12;
+
+        virtualinvoke index.<org.h2.index.Index: void add(org.h2.engine.SessionLocal,org.h2.result.Row)>(session, $stack26);
+
+     label12:
+        goto label11;
+
+     label13:
+        goto label09;
+
+     label14:
+        goto label18;
+
+     label15:
+        $stack45 := @caughtexception;
+
+        $stack46 = virtualinvoke $stack45.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack46 == 90131 goto label16;
+
+        $stack47 = virtualinvoke $stack45.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack47 == 90112 goto label16;
+
+        $stack51 = virtualinvoke $stack45.<org.h2.message.DbException: int getErrorCode()>();
+
+        $i0 = (int) 57014;
+
+        if $stack51 != $i0 goto label17;
+
+     label16:
+        virtualinvoke session.<org.h2.engine.SessionLocal: void rollbackTo(org.h2.engine.SessionLocal$Savepoint)>(rollback);
+
+     label17:
+        throw $stack45;
+
+     label18:
+        $stack12 = virtualinvoke rows.<org.h2.result.LocalResult: long getRowCount()>();
+
+        $stack13 = $stack12 cmp 0L;
+
+        $i1 = (int) $stack13;
+
+        if $i1 <= 0 goto label19;
+
+        virtualinvoke session.<org.h2.engine.SessionLocal: void registerTableAsUpdated(org.h2.table.Table)>(this);
+
+        virtualinvoke this.<org.h2.mvstore.db.MVTable: void analyzeIfRequired(org.h2.engine.SessionLocal)>(session);
+
+     label19:
+        return;
+
+        catch org.h2.message.DbException from label01 to label14 with label15;
+    }

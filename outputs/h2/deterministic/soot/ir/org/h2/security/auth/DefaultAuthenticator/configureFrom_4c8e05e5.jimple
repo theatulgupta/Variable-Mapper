@@ -1,0 +1,192 @@
+    private void configureFrom(org.h2.security.auth.H2AuthConfig) throws org.h2.security.auth.AuthenticationException
+    {
+        org.h2.api.UserToRolesMapper currentValidator#12;
+        org.h2.security.auth.ConfigProperties $stack23, $stack34;
+        boolean $stack8, $stack9, $stack12, $stack15;
+        java.lang.Exception $stack44, $stack46;
+        java.util.List $stack11, $stack14, $stack24, $stack35;
+        org.h2.security.auth.UserToRolesMapperConfig currentRealmName#10;
+        org.h2.security.auth.H2AuthConfig config;
+        java.lang.Object[] $stack20, $stack31;
+        org.h2.api.CredentialsValidator currentValidator;
+        java.util.HashMap $stack10;
+        java.lang.reflect.Constructor $stack21, $stack32;
+        java.util.ArrayList $stack13;
+        java.lang.String $stack17, $stack28, $stack36, $stack37, $stack41, $stack42, $stack48, currentRealmName;
+        org.h2.security.auth.RealmConfig currentRealmConfig;
+        org.h2.security.auth.AuthenticationException $stack40, $stack43, $stack45, $stack47;
+        java.util.Iterator newUserToRolesMapper, currentRealmConfig#9;
+        java.lang.Class[] $stack18, $stack29;
+        org.h2.security.auth.DefaultAuthenticator this;
+        java.lang.Object $stack16, $stack22, $stack27, $stack33, $stack38;
+        java.lang.Class $stack19, $stack30;
+
+        this := @this: org.h2.security.auth.DefaultAuthenticator;
+
+        config := @parameter0: org.h2.security.auth.H2AuthConfig;
+
+        $stack8 = virtualinvoke config.<org.h2.security.auth.H2AuthConfig: boolean isAllowUserRegistration()>();
+
+        this.<org.h2.security.auth.DefaultAuthenticator: boolean allowUserRegistration> = $stack8;
+
+        $stack9 = virtualinvoke config.<org.h2.security.auth.H2AuthConfig: boolean isCreateMissingRoles()>();
+
+        this.<org.h2.security.auth.DefaultAuthenticator: boolean createMissingRoles> = $stack9;
+
+        $stack10 = new java.util.HashMap;
+
+        specialinvoke $stack10.<java.util.HashMap: void <init>()>();
+
+        $stack11 = virtualinvoke config.<org.h2.security.auth.H2AuthConfig: java.util.List getRealms()>();
+
+        newUserToRolesMapper = interfaceinvoke $stack11.<java.util.List: java.util.Iterator iterator()>();
+
+     label01:
+        $stack12 = interfaceinvoke newUserToRolesMapper.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label08;
+
+        $stack27 = interfaceinvoke newUserToRolesMapper.<java.util.Iterator: java.lang.Object next()>();
+
+        currentRealmConfig = (org.h2.security.auth.RealmConfig) $stack27;
+
+        currentRealmName = virtualinvoke currentRealmConfig.<org.h2.security.auth.RealmConfig: java.lang.String getName()>();
+
+        if currentRealmName != null goto label02;
+
+        $stack43 = new org.h2.security.auth.AuthenticationException;
+
+        specialinvoke $stack43.<org.h2.security.auth.AuthenticationException: void <init>(java.lang.String)>("Missing realm name");
+
+        throw $stack43;
+
+     label02:
+        currentRealmName = virtualinvoke currentRealmName.<java.lang.String: java.lang.String toUpperCase()>();
+
+     label03:
+        $stack28 = virtualinvoke currentRealmConfig.<org.h2.security.auth.RealmConfig: java.lang.String getValidatorClass()>();
+
+        $stack30 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>($stack28);
+
+        $stack29 = newarray (java.lang.Class)[0];
+
+        $stack32 = virtualinvoke $stack30.<java.lang.Class: java.lang.reflect.Constructor getDeclaredConstructor(java.lang.Class[])>($stack29);
+
+        $stack31 = newarray (java.lang.Object)[0];
+
+        $stack33 = virtualinvoke $stack32.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack31);
+
+        currentValidator = (org.h2.api.CredentialsValidator) $stack33;
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack46 := @caughtexception;
+
+        $stack47 = new org.h2.security.auth.AuthenticationException;
+
+        $stack48 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(currentRealmName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("invalid validator class fo realm \u0001");
+
+        specialinvoke $stack47.<org.h2.security.auth.AuthenticationException: void <init>(java.lang.String,java.lang.Throwable)>($stack48, $stack46);
+
+        throw $stack47;
+
+     label06:
+        $stack34 = new org.h2.security.auth.ConfigProperties;
+
+        $stack35 = virtualinvoke currentRealmConfig.<org.h2.security.auth.RealmConfig: java.util.List getProperties()>();
+
+        specialinvoke $stack34.<org.h2.security.auth.ConfigProperties: void <init>(java.util.Collection)>($stack35);
+
+        interfaceinvoke currentValidator.<org.h2.api.CredentialsValidator: void configure(org.h2.security.auth.ConfigProperties)>($stack34);
+
+        $stack36 = virtualinvoke currentRealmConfig.<org.h2.security.auth.RealmConfig: java.lang.String getName()>();
+
+        $stack37 = virtualinvoke $stack36.<java.lang.String: java.lang.String toUpperCase()>();
+
+        $stack38 = virtualinvoke $stack10.<java.util.HashMap: java.lang.Object putIfAbsent(java.lang.Object,java.lang.Object)>($stack37, currentValidator);
+
+        if $stack38 == null goto label07;
+
+        $stack40 = new org.h2.security.auth.AuthenticationException;
+
+        $stack41 = virtualinvoke currentRealmConfig.<org.h2.security.auth.RealmConfig: java.lang.String getName()>();
+
+        $stack42 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack41) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Duplicate realm \u0001");
+
+        specialinvoke $stack40.<org.h2.security.auth.AuthenticationException: void <init>(java.lang.String)>($stack42);
+
+        throw $stack40;
+
+     label07:
+        goto label01;
+
+     label08:
+        this.<org.h2.security.auth.DefaultAuthenticator: java.util.Map realms> = $stack10;
+
+        $stack13 = new java.util.ArrayList;
+
+        specialinvoke $stack13.<java.util.ArrayList: void <init>()>();
+
+        $stack14 = virtualinvoke config.<org.h2.security.auth.H2AuthConfig: java.util.List getUserToRolesMappers()>();
+
+        currentRealmConfig#9 = interfaceinvoke $stack14.<java.util.List: java.util.Iterator iterator()>();
+
+     label09:
+        $stack15 = interfaceinvoke currentRealmConfig#9.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack15 == false goto label14;
+
+        $stack16 = interfaceinvoke currentRealmConfig#9.<java.util.Iterator: java.lang.Object next()>();
+
+        currentRealmName#10 = (org.h2.security.auth.UserToRolesMapperConfig) $stack16;
+
+     label10:
+        $stack17 = virtualinvoke currentRealmName#10.<org.h2.security.auth.UserToRolesMapperConfig: java.lang.String getClassName()>();
+
+        $stack19 = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>($stack17);
+
+        $stack18 = newarray (java.lang.Class)[0];
+
+        $stack21 = virtualinvoke $stack19.<java.lang.Class: java.lang.reflect.Constructor getDeclaredConstructor(java.lang.Class[])>($stack18);
+
+        $stack20 = newarray (java.lang.Object)[0];
+
+        $stack22 = virtualinvoke $stack21.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack20);
+
+        currentValidator#12 = (org.h2.api.UserToRolesMapper) $stack22;
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack44 := @caughtexception;
+
+        $stack45 = new org.h2.security.auth.AuthenticationException;
+
+        specialinvoke $stack45.<org.h2.security.auth.AuthenticationException: void <init>(java.lang.String,java.lang.Throwable)>("Invalid class in UserToRolesMapperConfig", $stack44);
+
+        throw $stack45;
+
+     label13:
+        $stack23 = new org.h2.security.auth.ConfigProperties;
+
+        $stack24 = virtualinvoke currentRealmName#10.<org.h2.security.auth.UserToRolesMapperConfig: java.util.List getProperties()>();
+
+        specialinvoke $stack23.<org.h2.security.auth.ConfigProperties: void <init>(java.util.Collection)>($stack24);
+
+        interfaceinvoke currentValidator#12.<org.h2.api.UserToRolesMapper: void configure(org.h2.security.auth.ConfigProperties)>($stack23);
+
+        interfaceinvoke $stack13.<java.util.List: boolean add(java.lang.Object)>(currentValidator#12);
+
+        goto label09;
+
+     label14:
+        this.<org.h2.security.auth.DefaultAuthenticator: java.util.List userToRolesMappers> = $stack13;
+
+        return;
+
+        catch java.lang.Exception from label03 to label04 with label05;
+        catch java.lang.Exception from label10 to label11 with label12;
+    }

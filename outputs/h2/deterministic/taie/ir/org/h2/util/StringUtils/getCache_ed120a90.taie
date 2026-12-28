@@ -1,0 +1,33 @@
+%ci0 = 0
+%v5 = <org.h2.util.StringUtils: java.lang.ref.SoftReference softCache>
+if (%v5 == $null) goto 8
+%v7 = <org.h2.util.StringUtils: java.lang.ref.SoftReference softCache>
+<org.h2.util.StringUtils: java.lang.String[] getCache()>[4@L60] %v8 = invokevirtual %v7.get()
+cache = (java.lang.String[]) %v8
+if (cache == $null) goto 8
+return cache
+<org.h2.util.StringUtils: java.lang.String[] getCache()>[8@L67] time = invokestatic java.lang.System.nanoTime()
+%v12 = <org.h2.util.StringUtils: long softCacheCreatedNs>
+%c11 = 0L
+%v13 = %v12 cmp %c11
+if (%v13 == %ci0) goto 21
+%v15 = <org.h2.util.StringUtils: long softCacheCreatedNs>
+%v16 = time - %v15
+%v18 = <java.util.concurrent.TimeUnit: java.util.concurrent.TimeUnit SECONDS>
+%c17 = 5L
+<org.h2.util.StringUtils: java.lang.String[] getCache()>[17@L68] %v19 = invokevirtual %v18.toNanos(%c17)
+%v20 = %v16 cmp %v19
+if (%v20 >= %ci0) goto 21
+return $null
+%v21 = <org.h2.engine.SysProperties: int OBJECT_CACHE_SIZE>
+cache#1 = newarray java.lang.String[%v21]
+%v23 = new java.lang.ref.SoftReference
+<org.h2.util.StringUtils: java.lang.String[] getCache()>[24@L73] invokespecial %v23.<init>(cache#1)
+<org.h2.util.StringUtils: java.lang.ref.SoftReference softCache> = %v23
+<org.h2.util.StringUtils: java.lang.String[] getCache()>[26@L76] %v24 = invokestatic java.lang.System.nanoTime()
+<org.h2.util.StringUtils: long softCacheCreatedNs> = %v24
+return cache#1
+catch %v25
+<org.h2.util.StringUtils: java.lang.String[] getCache()>[30@L76] %v26 = invokestatic java.lang.System.nanoTime()
+<org.h2.util.StringUtils: long softCacheCreatedNs> = %v26
+throw %v25

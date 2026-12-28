@@ -1,0 +1,107 @@
+    private void sendResultsToSink(int)
+    {
+        java.lang.Throwable $stack24;
+        com.graphhopper.reader.osm.pbf.PbfDecoder this;
+        int targetQueueSize, $stack7;
+        com.graphhopper.reader.ReaderElement entity;
+        boolean $stack10, $stack11, $stack14;
+        java.util.Iterator l3;
+        com.graphhopper.reader.osm.pbf.Sink $stack19;
+        java.lang.RuntimeException $stack21;
+        java.lang.Exception $stack22;
+        java.util.concurrent.locks.Lock $stack12, $stack15, $stack25;
+        java.util.List $stack13;
+        com.graphhopper.reader.osm.pbf.PbfBlobResult blobResult;
+        java.lang.Object $stack9, $stack18;
+        java.util.Queue $stack6, $stack8;
+
+        this := @this: com.graphhopper.reader.osm.pbf.PbfDecoder;
+
+        targetQueueSize := @parameter0: int;
+
+     label01:
+        $stack6 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.Queue blobResults>;
+
+        $stack7 = interfaceinvoke $stack6.<java.util.Queue: int size()>();
+
+        if $stack7 <= targetQueueSize goto label11;
+
+        $stack8 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.Queue blobResults>;
+
+        $stack9 = interfaceinvoke $stack8.<java.util.Queue: java.lang.Object remove()>();
+
+        blobResult = (com.graphhopper.reader.osm.pbf.PbfBlobResult) $stack9;
+
+     label02:
+        $stack10 = virtualinvoke blobResult.<com.graphhopper.reader.osm.pbf.PbfBlobResult: boolean isComplete()>();
+
+        if $stack10 != 0 goto label03;
+
+        virtualinvoke this.<com.graphhopper.reader.osm.pbf.PbfDecoder: void waitForUpdate()>();
+
+        goto label02;
+
+     label03:
+        $stack11 = virtualinvoke blobResult.<com.graphhopper.reader.osm.pbf.PbfBlobResult: boolean isSuccess()>();
+
+        if $stack11 != 0 goto label04;
+
+        $stack21 = new java.lang.RuntimeException;
+
+        $stack22 = virtualinvoke blobResult.<com.graphhopper.reader.osm.pbf.PbfBlobResult: java.lang.Exception getException()>();
+
+        specialinvoke $stack21.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>("A PBF decoding worker thread failed, aborting.", $stack22);
+
+        throw $stack21;
+
+     label04:
+        $stack12 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.concurrent.locks.Lock lock>;
+
+        interfaceinvoke $stack12.<java.util.concurrent.locks.Lock: void unlock()>();
+
+     label05:
+        $stack13 = virtualinvoke blobResult.<com.graphhopper.reader.osm.pbf.PbfBlobResult: java.util.List getEntities()>();
+
+        l3 = interfaceinvoke $stack13.<java.util.List: java.util.Iterator iterator()>();
+
+     label06:
+        $stack14 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label07;
+
+        $stack18 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        entity = (com.graphhopper.reader.ReaderElement) $stack18;
+
+        $stack19 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: com.graphhopper.reader.osm.pbf.Sink sink>;
+
+        interfaceinvoke $stack19.<com.graphhopper.reader.osm.pbf.Sink: void process(com.graphhopper.reader.ReaderElement)>(entity);
+
+        goto label06;
+
+     label07:
+        $stack15 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.concurrent.locks.Lock lock>;
+
+        interfaceinvoke $stack15.<java.util.concurrent.locks.Lock: void lock()>();
+
+        goto label10;
+
+     label08:
+        $stack24 := @caughtexception;
+
+     label09:
+        $stack25 = this.<com.graphhopper.reader.osm.pbf.PbfDecoder: java.util.concurrent.locks.Lock lock>;
+
+        interfaceinvoke $stack25.<java.util.concurrent.locks.Lock: void lock()>();
+
+        throw $stack24;
+
+     label10:
+        goto label01;
+
+     label11:
+        return;
+
+        catch java.lang.Throwable from label05 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+    }

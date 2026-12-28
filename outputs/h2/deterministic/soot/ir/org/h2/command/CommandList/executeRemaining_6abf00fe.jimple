@@ -1,0 +1,90 @@
+    private void executeRemaining()
+    {
+        java.util.ArrayList $stack4;
+        org.h2.command.CommandList this;
+        int $i0, $i1;
+        java.lang.String $stack6, $stack7, $stack19;
+        org.h2.command.Command $stack9, $stack10, $stack12, $stack14;
+        boolean $stack5, $stack11, $stack20;
+        java.util.Iterator l1;
+        org.h2.engine.SessionLocal $stack8, $stack18;
+        org.h2.command.Prepared prepared;
+        java.lang.Object $stack16;
+        org.h2.command.CommandContainer $u0;
+
+        this := @this: org.h2.command.CommandList;
+
+        $stack4 = this.<org.h2.command.CommandList: java.util.ArrayList commands>;
+
+        l1 = virtualinvoke $stack4.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label1:
+        $stack5 = interfaceinvoke l1.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack5 == false goto label4;
+
+        $stack16 = interfaceinvoke l1.<java.util.Iterator: java.lang.Object next()>();
+
+        prepared = (org.h2.command.Prepared) $stack16;
+
+        $u0 = new org.h2.command.CommandContainer;
+
+        $stack18 = this.<org.h2.command.CommandList: org.h2.engine.SessionLocal session>;
+
+        $stack19 = virtualinvoke prepared.<org.h2.command.Prepared: java.lang.String getSQL()>();
+
+        specialinvoke $u0.<org.h2.command.CommandContainer: void <init>(org.h2.engine.SessionLocal,java.lang.String,org.h2.command.Prepared)>($stack18, $stack19, prepared);
+
+        $stack20 = virtualinvoke prepared.<org.h2.command.Prepared: boolean isQuery()>();
+
+        if $stack20 == false goto label2;
+
+        $i0 = (int) -1;
+
+        virtualinvoke $u0.<org.h2.command.CommandContainer: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(0L, $i0, 0);
+
+        goto label3;
+
+     label2:
+        virtualinvoke $u0.<org.h2.command.CommandContainer: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label3:
+        goto label1;
+
+     label4:
+        $stack6 = this.<org.h2.command.CommandList: java.lang.String remaining>;
+
+        if $stack6 == null goto label6;
+
+        $stack8 = this.<org.h2.command.CommandList: org.h2.engine.SessionLocal session>;
+
+        $stack7 = this.<org.h2.command.CommandList: java.lang.String remaining>;
+
+        $stack9 = virtualinvoke $stack8.<org.h2.engine.SessionLocal: org.h2.command.Command prepareLocal(java.lang.String)>($stack7);
+
+        this.<org.h2.command.CommandList: org.h2.command.Command remainingCommand> = $stack9;
+
+        this.<org.h2.command.CommandList: java.lang.String remaining> = null;
+
+        $stack10 = this.<org.h2.command.CommandList: org.h2.command.Command remainingCommand>;
+
+        $stack11 = virtualinvoke $stack10.<org.h2.command.Command: boolean isQuery()>();
+
+        if $stack11 == false goto label5;
+
+        $stack14 = this.<org.h2.command.CommandList: org.h2.command.Command remainingCommand>;
+
+        $i1 = (int) -1;
+
+        virtualinvoke $stack14.<org.h2.command.Command: org.h2.result.ResultInterface executeQuery(long,int,boolean)>(0L, $i1, 0);
+
+        goto label6;
+
+     label5:
+        $stack12 = this.<org.h2.command.CommandList: org.h2.command.Command remainingCommand>;
+
+        virtualinvoke $stack12.<org.h2.command.Command: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object)>(null);
+
+     label6:
+        return;
+    }

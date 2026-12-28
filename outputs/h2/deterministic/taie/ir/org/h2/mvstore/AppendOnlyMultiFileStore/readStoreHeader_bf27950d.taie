@@ -1,0 +1,46 @@
+%ci0 = 0
+%ci1 = 1
+%ci6 = 6
+%v11 = new org.h2.mvstore.MFChunk
+%c12 = ""
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[5@L210] invokespecial %v11.<init>(%c12)
+%c14 = 0L
+%c13 = 4096
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[8@L210] fileHeaderBlocks = invokevirtual this.readFully(%v11, %c14, %c13)
+%c16 = 4096
+buff = newarray byte[%c16]
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[11@L212] invokevirtual fileHeaderBlocks.get(buff)
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[12@L215] m = invokestatic org.h2.mvstore.DataUtils.parseChecksummedMap(buff)
+if (m != $null) goto 19
+%c24 = "Store header is corrupt: {0}"
+%v22 = newarray java.lang.Object[%ci1]
+%v22[%ci0] = this
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[17@L217] %v25 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c24, %v22)
+throw %v25
+%v26 = this.<org.h2.mvstore.AppendOnlyMultiFileStore: java.util.HashMap storeHeader>
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[20@L221] invokevirtual %v26.putAll(m)
+goto 28
+catch %v38
+%c40 = "Store header is corrupt: {0}"
+%v39 = newarray java.lang.Object[%ci1]
+%v39[%ci0] = this
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[26@L223] %v41 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%ci6, %c40, %v39)
+throw %v41
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[28@L228] invokevirtual this.processCommonHeaderAttributes()
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[29@L230] fileSize = invokevirtual this.size()
+%c28 = 4096L
+blocksInVolume = fileSize / %c28
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[32@L233] %v30 = invokevirtual this.discoverChunk(blocksInVolume)
+chunk = (org.h2.mvstore.MFChunk) %v30
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[34@L234] invokevirtual this.setLastChunk(chunk)
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[35@L237] %v32 = invokevirtual this.getChunksFromLayoutMap()
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[36@L237] %v33 = invokeinterface %v32.iterator()
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[37@L237] %v34 = invokeinterface %v33.hasNext()
+if (%v34 == %ci0) goto 45
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[39@L237] %v35 = invokeinterface %v33.next()
+c = (org.h2.mvstore.MFChunk) %v35
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[41@L240] %v37 = invokevirtual c.isLive()
+if (%v37 != %ci0) goto 44
+<org.h2.mvstore.AppendOnlyMultiFileStore: void readStoreHeader(boolean)>[43@L241] invokevirtual this.registerDeadChunk(c)
+goto 37
+return

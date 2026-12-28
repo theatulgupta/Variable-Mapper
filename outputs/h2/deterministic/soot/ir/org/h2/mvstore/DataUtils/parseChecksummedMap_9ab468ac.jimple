@@ -1,0 +1,128 @@
+    static java.util.HashMap parseChecksummedMap(byte[])
+    {
+        byte[] bytes;
+        long $stack38;
+        java.util.HashMap $u1;
+        java.nio.charset.Charset $stack11;
+        byte $stack42, $stack52;
+        int $stack12, startKey, $stack15, $stack35, $stack39, $stack40, $stack41, $stack49, start, end, i, i#12, check, $i0, $i1, $i2;
+        java.lang.String $stack17, $stack24, $stack37, $u0;
+        boolean $stack21;
+        java.lang.StringBuilder $u2;
+
+        bytes := @parameter0: byte[];
+
+        start = 0;
+
+        end = lengthof bytes;
+
+     label1:
+        if start >= end goto label2;
+
+        $stack52 = bytes[start];
+
+        $i0 = (int) $stack52;
+
+        if $i0 > 32 goto label2;
+
+        start = start + 1;
+
+        goto label1;
+
+     label2:
+        if start >= end goto label3;
+
+        $stack41 = end - 1;
+
+        $stack42 = bytes[$stack41];
+
+        $i1 = (int) $stack42;
+
+        if $i1 > 32 goto label3;
+
+        $i2 = (int) -1;
+
+        end = end + $i2;
+
+        goto label2;
+
+     label3:
+        $u0 = new java.lang.String;
+
+        $stack12 = end - start;
+
+        $stack11 = <java.nio.charset.StandardCharsets: java.nio.charset.Charset ISO_8859_1>;
+
+        specialinvoke $u0.<java.lang.String: void <init>(byte[],int,int,java.nio.charset.Charset)>(bytes, start, $stack12, $stack11);
+
+        $u1 = new java.util.HashMap;
+
+        specialinvoke $u1.<java.util.HashMap: void <init>()>();
+
+        $u2 = new java.lang.StringBuilder;
+
+        specialinvoke $u2.<java.lang.StringBuilder: void <init>()>();
+
+        i = 0;
+
+        $stack49 = virtualinvoke $u0.<java.lang.String: int length()>();
+
+     label4:
+        if i >= $stack49 goto label8;
+
+        startKey = i;
+
+        i#12 = virtualinvoke $u0.<java.lang.String: int indexOf(int,int)>(58, i);
+
+        if i#12 >= 0 goto label5;
+
+        return null;
+
+     label5:
+        $stack15 = i#12 - i;
+
+        if $stack15 != 8 goto label7;
+
+        $stack21 = virtualinvoke $u0.<java.lang.String: boolean regionMatches(int,java.lang.String,int,int)>(i, "fletcher", 0, 8);
+
+        if $stack21 == false goto label7;
+
+        $stack35 = i#12 + 1;
+
+        staticinvoke <org.h2.mvstore.DataUtils: int parseMapValue(java.lang.StringBuilder,java.lang.String,int,int)>($u2, $u0, $stack35, $stack49);
+
+        $stack37 = virtualinvoke $u2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack38 = staticinvoke <java.lang.Long: long parseLong(java.lang.String,int)>($stack37, 16);
+
+        check = (int) $stack38;
+
+        $stack39 = i - 1;
+
+        $stack40 = staticinvoke <org.h2.mvstore.DataUtils: int getFletcher32(byte[],int,int)>(bytes, start, $stack39);
+
+        if check != $stack40 goto label6;
+
+        return $u1;
+
+     label6:
+        return null;
+
+     label7:
+        i = i#12 + 1;
+
+        $stack24 = virtualinvoke $u0.<java.lang.String: java.lang.String substring(int,int)>(startKey, i#12);
+
+        i = staticinvoke <org.h2.mvstore.DataUtils: int parseMapValue(java.lang.StringBuilder,java.lang.String,int,int)>($u2, $u0, i, $stack49);
+
+        $stack17 = virtualinvoke $u2.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke $u1.<java.util.HashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack24, $stack17);
+
+        virtualinvoke $u2.<java.lang.StringBuilder: void setLength(int)>(0);
+
+        goto label4;
+
+     label8:
+        return null;
+    }

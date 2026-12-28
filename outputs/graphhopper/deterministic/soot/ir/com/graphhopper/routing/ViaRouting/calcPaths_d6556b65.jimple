@@ -1,0 +1,306 @@
+    public static com.graphhopper.routing.ViaRouting$Result calcPaths(java.util.List, com.graphhopper.routing.querygraph.QueryGraph, java.util.List, com.graphhopper.routing.util.DirectedEdgeFilter, com.graphhopper.routing.PathCalculator, java.util.List, java.lang.String, java.util.List, boolean)
+    {
+        com.graphhopper.routing.PathCalculator pathCalculator;
+        com.graphhopper.routing.util.DirectedEdgeFilter directedEdgeFilter;
+        byte $stack61;
+        com.graphhopper.routing.querygraph.QueryGraph queryGraph;
+        com.graphhopper.routing.ViaRouting$Result $u2;
+        java.lang.Double $stack113, $stack121, $stack127;
+        long $stack50, $stack52, $stack53, $stack54, $stack60, $stack70;
+        java.lang.String curbsideStrictness, $stack46, $stack47, $stack48, $stack55, $stack56, $stack64, $stack65, $stack66, $stack71, $stack103, prevRoute#27, $stack72;
+        java.lang.RuntimeException $u3;
+        boolean $stack25, $stack26, $stack36, passThrough, $stack115, $stack122, $stack128, $stack34;
+        com.graphhopper.util.EdgeIteratorState $stack110;
+        java.util.List curbsides, snaps, headings, $stack62, $stack99, $stack106, points;
+        com.graphhopper.storage.index.Snap fromSnap, toSnap;
+        com.graphhopper.routing.EdgeRestrictions $stack83;
+        int $stack27, $stack30, $stack37, $stack39, $stack40, $stack41, $stack42, $stack43, $stack44, $stack45, $stack51, $stack105, $stack108, $stack111, $stack119, $stack131, $stack135, $stack136, leg, $stack33, $stack32, incomingEdge, i, $stack49, $i0, $i1;
+        double fromHeading, toHeading, $stack114, $stack123, $stack116;
+        com.graphhopper.routing.Path path, prevRoute;
+        java.lang.IllegalArgumentException $u0, $u1;
+        java.lang.Object $stack29, $stack31, $stack35, $stack38, $stack59, $stack107, $stack112, $stack120, $stack126;
+
+        points := @parameter0: java.util.List;
+
+        queryGraph := @parameter1: com.graphhopper.routing.querygraph.QueryGraph;
+
+        snaps := @parameter2: java.util.List;
+
+        directedEdgeFilter := @parameter3: com.graphhopper.routing.util.DirectedEdgeFilter;
+
+        pathCalculator := @parameter4: com.graphhopper.routing.PathCalculator;
+
+        curbsides := @parameter5: java.util.List;
+
+        curbsideStrictness := @parameter6: java.lang.String;
+
+        headings := @parameter7: java.util.List;
+
+        passThrough := @parameter8: boolean;
+
+        $stack25 = interfaceinvoke curbsides.<java.util.List: boolean isEmpty()>();
+
+        if $stack25 != 0 goto label01;
+
+        $stack136 = interfaceinvoke curbsides.<java.util.List: int size()>();
+
+        $stack135 = interfaceinvoke points.<java.util.List: int size()>();
+
+        if $stack136 == $stack135 goto label01;
+
+        $u0 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u0.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("If you pass curbside, you need to pass exactly one curbside for every point, empty curbsides will be ignored");
+
+        throw $u0;
+
+     label01:
+        $stack26 = interfaceinvoke curbsides.<java.util.List: boolean isEmpty()>();
+
+        if $stack26 != 0 goto label02;
+
+        $stack128 = interfaceinvoke headings.<java.util.List: boolean isEmpty()>();
+
+        if $stack128 != 0 goto label02;
+
+        $u1 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $u1.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("You cannot use curbsides and headings or pass_through at the same time");
+
+        throw $u1;
+
+     label02:
+        $stack27 = interfaceinvoke snaps.<java.util.List: int size()>();
+
+        $stack131 = $stack27 - 1;
+
+        $u2 = new com.graphhopper.routing.ViaRouting$Result;
+
+        specialinvoke $u2.<com.graphhopper.routing.ViaRouting$Result: void <init>(int)>($stack131);
+
+        leg = 0;
+
+     label03:
+        if leg >= $stack131 goto label16;
+
+        $stack29 = interfaceinvoke snaps.<java.util.List: java.lang.Object get(int)>(leg);
+
+        fromSnap = (com.graphhopper.storage.index.Snap) $stack29;
+
+        $stack30 = leg + 1;
+
+        $stack31 = interfaceinvoke snaps.<java.util.List: java.lang.Object get(int)>($stack30);
+
+        toSnap = (com.graphhopper.storage.index.Snap) $stack31;
+
+        if leg != 0 goto label04;
+
+        $stack122 = interfaceinvoke headings.<java.util.List: boolean isEmpty()>();
+
+        if $stack122 != 0 goto label04;
+
+        $stack126 = interfaceinvoke headings.<java.util.List: java.lang.Object get(int)>(0);
+
+        $stack127 = (java.lang.Double) $stack126;
+
+        $stack123 = virtualinvoke $stack127.<java.lang.Double: double doubleValue()>();
+
+        goto label05;
+
+     label04:
+        $stack123 = #NaN;
+
+     label05:
+        fromHeading = $stack123;
+
+        $stack33 = interfaceinvoke snaps.<java.util.List: int size()>();
+
+        $stack32 = interfaceinvoke headings.<java.util.List: int size()>();
+
+        if $stack33 != $stack32 goto label06;
+
+        $stack111 = leg + 1;
+
+        $stack112 = interfaceinvoke headings.<java.util.List: java.lang.Object get(int)>($stack111);
+
+        $stack113 = (java.lang.Double) $stack112;
+
+        $stack114 = virtualinvoke $stack113.<java.lang.Double: double doubleValue()>();
+
+        $stack115 = staticinvoke <java.lang.Double: boolean isNaN(double)>($stack114);
+
+        if $stack115 != 0 goto label06;
+
+        $stack119 = leg + 1;
+
+        $stack120 = interfaceinvoke headings.<java.util.List: java.lang.Object get(int)>($stack119);
+
+        $stack121 = (java.lang.Double) $stack120;
+
+        $stack116 = virtualinvoke $stack121.<java.lang.Double: double doubleValue()>();
+
+        goto label07;
+
+     label06:
+        $stack116 = #NaN;
+
+     label07:
+        toHeading = $stack116;
+
+        $i0 = (int) -1;
+
+        incomingEdge = $i0;
+
+        if leg == false goto label08;
+
+        $stack106 = $u2.<com.graphhopper.routing.ViaRouting$Result: java.util.List paths>;
+
+        $stack105 = leg - 1;
+
+        $stack107 = interfaceinvoke $stack106.<java.util.List: java.lang.Object get(int)>($stack105);
+
+        prevRoute = (com.graphhopper.routing.Path) $stack107;
+
+        $stack108 = virtualinvoke prevRoute.<com.graphhopper.routing.Path: int getEdgeCount()>();
+
+        if $stack108 <= 0 goto label08;
+
+        $stack110 = virtualinvoke prevRoute.<com.graphhopper.routing.Path: com.graphhopper.util.EdgeIteratorState getFinalEdge()>();
+
+        incomingEdge = interfaceinvoke $stack110.<com.graphhopper.util.EdgeIteratorState: int getEdge()>();
+
+     label08:
+        $stack34 = interfaceinvoke curbsides.<java.util.List: boolean isEmpty()>();
+
+        if $stack34 == false goto label09;
+
+        $stack103 = "any";
+
+        goto label10;
+
+     label09:
+        $stack35 = interfaceinvoke curbsides.<java.util.List: java.lang.Object get(int)>(leg);
+
+        $stack103 = (java.lang.String) $stack35;
+
+     label10:
+        prevRoute#27 = $stack103;
+
+        $stack36 = interfaceinvoke curbsides.<java.util.List: boolean isEmpty()>();
+
+        if $stack36 == false goto label11;
+
+        $stack72 = "any";
+
+        goto label12;
+
+     label11:
+        $stack37 = leg + 1;
+
+        $stack38 = interfaceinvoke curbsides.<java.util.List: java.lang.Object get(int)>($stack37);
+
+        $stack72 = (java.lang.String) $stack38;
+
+     label12:
+        $stack83 = staticinvoke <com.graphhopper.routing.ViaRouting: com.graphhopper.routing.EdgeRestrictions buildEdgeRestrictions(com.graphhopper.routing.querygraph.QueryGraph,com.graphhopper.storage.index.Snap,com.graphhopper.storage.index.Snap,double,double,int,boolean,java.lang.String,java.lang.String,com.graphhopper.routing.util.DirectedEdgeFilter)>(queryGraph, fromSnap, toSnap, fromHeading, toHeading, incomingEdge, passThrough, prevRoute#27, $stack72, directedEdgeFilter);
+
+        $stack39 = virtualinvoke $stack83.<com.graphhopper.routing.EdgeRestrictions: int getSourceOutEdge()>();
+
+        $stack40 = staticinvoke <com.graphhopper.routing.ViaRouting: int ignoreThrowOrAcceptImpossibleCurbsides(java.util.List,int,int,java.lang.String)>(curbsides, $stack39, leg, curbsideStrictness);
+
+        virtualinvoke $stack83.<com.graphhopper.routing.EdgeRestrictions: void setSourceOutEdge(int)>($stack40);
+
+        $stack42 = virtualinvoke $stack83.<com.graphhopper.routing.EdgeRestrictions: int getTargetInEdge()>();
+
+        $stack41 = leg + 1;
+
+        $stack43 = staticinvoke <com.graphhopper.routing.ViaRouting: int ignoreThrowOrAcceptImpossibleCurbsides(java.util.List,int,int,java.lang.String)>(curbsides, $stack42, $stack41, curbsideStrictness);
+
+        virtualinvoke $stack83.<com.graphhopper.routing.EdgeRestrictions: void setTargetInEdge(int)>($stack43);
+
+        $stack45 = virtualinvoke fromSnap.<com.graphhopper.storage.index.Snap: int getClosestNode()>();
+
+        $stack44 = virtualinvoke toSnap.<com.graphhopper.storage.index.Snap: int getClosestNode()>();
+
+        $stack99 = interfaceinvoke pathCalculator.<com.graphhopper.routing.PathCalculator: java.util.List calcPaths(int,int,com.graphhopper.routing.EdgeRestrictions)>($stack45, $stack44, $stack83);
+
+        $stack46 = $u2.<com.graphhopper.routing.ViaRouting$Result: java.lang.String debug>;
+
+        $stack47 = interfaceinvoke pathCalculator.<com.graphhopper.routing.PathCalculator: java.lang.String getDebugString()>();
+
+        $stack48 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack46, $stack47) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\u0001");
+
+        $u2.<com.graphhopper.routing.ViaRouting$Result: java.lang.String debug> = $stack48;
+
+        i = 0;
+
+     label13:
+        $stack49 = interfaceinvoke $stack99.<java.util.List: int size()>();
+
+        if i >= $stack49 goto label15;
+
+        $stack59 = interfaceinvoke $stack99.<java.util.List: java.lang.Object get(int)>(i);
+
+        path = (com.graphhopper.routing.Path) $stack59;
+
+        $stack60 = virtualinvoke path.<com.graphhopper.routing.Path: long getTime()>();
+
+        $stack61 = $stack60 cmp 0L;
+
+        $i1 = (int) $stack61;
+
+        if $i1 >= 0 goto label14;
+
+        $u3 = new java.lang.RuntimeException;
+
+        $stack70 = virtualinvoke path.<com.graphhopper.routing.Path: long getTime()>();
+
+        $stack71 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,int)>($stack70, i) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Time was negative \u0001 for index \u0001");
+
+        specialinvoke $u3.<java.lang.RuntimeException: void <init>(java.lang.String)>($stack71);
+
+        throw $u3;
+
+     label14:
+        $stack62 = $u2.<com.graphhopper.routing.ViaRouting$Result: java.util.List paths>;
+
+        interfaceinvoke $stack62.<java.util.List: boolean add(java.lang.Object)>(path);
+
+        $stack64 = $u2.<com.graphhopper.routing.ViaRouting$Result: java.lang.String debug>;
+
+        $stack65 = virtualinvoke path.<com.graphhopper.routing.Path: java.lang.String getDebugInfo()>();
+
+        $stack66 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack64, $stack65) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001, \u0001");
+
+        $u2.<com.graphhopper.routing.ViaRouting$Result: java.lang.String debug> = $stack66;
+
+        i = i + 1;
+
+        goto label13;
+
+     label15:
+        $stack50 = $u2.<com.graphhopper.routing.ViaRouting$Result: long visitedNodes>;
+
+        $stack51 = interfaceinvoke pathCalculator.<com.graphhopper.routing.PathCalculator: int getVisitedNodes()>();
+
+        $stack52 = (long) $stack51;
+
+        $stack53 = $stack50 + $stack52;
+
+        $u2.<com.graphhopper.routing.ViaRouting$Result: long visitedNodes> = $stack53;
+
+        $stack55 = $u2.<com.graphhopper.routing.ViaRouting$Result: java.lang.String debug>;
+
+        $stack54 = $u2.<com.graphhopper.routing.ViaRouting$Result: long visitedNodes>;
+
+        $stack56 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,long)>($stack55, $stack54) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001, visited nodes sum: \u0001");
+
+        $u2.<com.graphhopper.routing.ViaRouting$Result: java.lang.String debug> = $stack56;
+
+        leg = leg + 1;
+
+        goto label03;
+
+     label16:
+        return $u2;
+    }

@@ -1,0 +1,104 @@
+    private void getNextBlob()
+    {
+        java.io.DataInputStream $stack4;
+        byte[] $stack18;
+        java.util.logging.Level $stack5, $stack8;
+        org.openstreetmap.osmosis.osmbinary.Fileformat$BlobHeader $stack28;
+        int $stack22, $stack23, headerLength;
+        java.lang.String $stack12, $stack14, $stack15, $stack25;
+        boolean $stack7, $stack10;
+        java.io.IOException $stack29;
+        java.lang.RuntimeException $stack30;
+        java.util.logging.Logger $stack6, $stack9, $stack13, $stack24;
+        java.io.EOFException $stack31;
+        com.graphhopper.reader.osm.pbf.PbfRawBlob $stack11;
+        com.graphhopper.reader.osm.pbf.PbfStreamSplitter this;
+
+        this := @this: com.graphhopper.reader.osm.pbf.PbfStreamSplitter;
+
+     label01:
+        $stack4 = this.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: java.io.DataInputStream dis>;
+
+        headerLength = virtualinvoke $stack4.<java.io.DataInputStream: int readInt()>();
+
+     label02:
+        goto label05;
+
+     label03:
+        $stack31 := @caughtexception;
+
+        this.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: boolean eof> = 1;
+
+     label04:
+        return;
+
+     label05:
+        $stack6 = <com.graphhopper.reader.osm.pbf.PbfStreamSplitter: java.util.logging.Logger log>;
+
+        $stack5 = <java.util.logging.Level: java.util.logging.Level FINER>;
+
+        $stack7 = virtualinvoke $stack6.<java.util.logging.Logger: boolean isLoggable(java.util.logging.Level)>($stack5);
+
+        if $stack7 == false goto label06;
+
+        $stack24 = <com.graphhopper.reader.osm.pbf.PbfStreamSplitter: java.util.logging.Logger log>;
+
+        $stack22 = this.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: int dataBlockCount>;
+
+        $stack23 = $stack22 + 1;
+
+        this.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: int dataBlockCount> = $stack23;
+
+        $stack25 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack22) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Reading header for blob \u0001");
+
+        virtualinvoke $stack24.<java.util.logging.Logger: void finer(java.lang.String)>($stack25);
+
+     label06:
+        $stack28 = virtualinvoke this.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: org.openstreetmap.osmosis.osmbinary.Fileformat$BlobHeader readHeader(int)>(headerLength);
+
+        $stack9 = <com.graphhopper.reader.osm.pbf.PbfStreamSplitter: java.util.logging.Logger log>;
+
+        $stack8 = <java.util.logging.Level: java.util.logging.Level FINER>;
+
+        $stack10 = virtualinvoke $stack9.<java.util.logging.Logger: boolean isLoggable(java.util.logging.Level)>($stack8);
+
+        if $stack10 == false goto label07;
+
+        $stack13 = <com.graphhopper.reader.osm.pbf.PbfStreamSplitter: java.util.logging.Logger log>;
+
+        $stack14 = virtualinvoke $stack28.<org.openstreetmap.osmosis.osmbinary.Fileformat$BlobHeader: java.lang.String getType()>();
+
+        $stack15 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack14) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Processing blob of type \u0001.");
+
+        virtualinvoke $stack13.<java.util.logging.Logger: void finer(java.lang.String)>($stack15);
+
+     label07:
+        $stack18 = virtualinvoke this.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: byte[] readRawBlob(org.openstreetmap.osmosis.osmbinary.Fileformat$BlobHeader)>($stack28);
+
+        $stack11 = new com.graphhopper.reader.osm.pbf.PbfRawBlob;
+
+        $stack12 = virtualinvoke $stack28.<org.openstreetmap.osmosis.osmbinary.Fileformat$BlobHeader: java.lang.String getType()>();
+
+        specialinvoke $stack11.<com.graphhopper.reader.osm.pbf.PbfRawBlob: void <init>(java.lang.String,byte[])>($stack12, $stack18);
+
+        this.<com.graphhopper.reader.osm.pbf.PbfStreamSplitter: com.graphhopper.reader.osm.pbf.PbfRawBlob nextBlob> = $stack11;
+
+     label08:
+        goto label10;
+
+     label09:
+        $stack29 := @caughtexception;
+
+        $stack30 = new java.lang.RuntimeException;
+
+        specialinvoke $stack30.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>("Unable to get next blob from PBF stream.", $stack29);
+
+        throw $stack30;
+
+     label10:
+        return;
+
+        catch java.io.EOFException from label01 to label02 with label03;
+        catch java.io.IOException from label01 to label04 with label09;
+        catch java.io.IOException from label05 to label08 with label09;
+    }

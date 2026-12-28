@@ -1,0 +1,64 @@
+    private void checkOwnerRights()
+    {
+        java.util.Iterator $stack16;
+        org.h2.message.DbException $stack12;
+        java.util.ArrayList $stack6;
+        org.h2.schema.Schema $stack4;
+        org.h2.engine.User $stack13;
+        java.lang.Object $stack8;
+        org.h2.engine.RightOwner owner;
+        java.lang.String $stack11;
+        org.h2.table.Table table;
+        org.h2.table.TableView this;
+        boolean $stack5, $stack10, $stack14, $stack7;
+
+        this := @this: org.h2.table.TableView;
+
+        $stack4 = virtualinvoke this.<org.h2.table.TableView: org.h2.schema.Schema getSchema()>();
+
+        owner = virtualinvoke $stack4.<org.h2.schema.Schema: org.h2.engine.RightOwner getOwner()>();
+
+        $stack5 = owner instanceof org.h2.engine.User;
+
+        if $stack5 == false goto label1;
+
+        $stack13 = (org.h2.engine.User) owner;
+
+        $stack14 = virtualinvoke $stack13.<org.h2.engine.User: boolean isAdmin()>();
+
+        if $stack14 == false goto label1;
+
+        return;
+
+     label1:
+        $stack6 = this.<org.h2.table.TableView: java.util.ArrayList tables>;
+
+        $stack16 = virtualinvoke $stack6.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label2:
+        $stack7 = interfaceinvoke $stack16.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack7 == false goto label4;
+
+        $stack8 = interfaceinvoke $stack16.<java.util.Iterator: java.lang.Object next()>();
+
+        table = (org.h2.table.Table) $stack8;
+
+        if table == this goto label3;
+
+        $stack10 = virtualinvoke owner.<org.h2.engine.RightOwner: boolean isTableRightGranted(org.h2.table.Table,int)>(table, 1);
+
+        if $stack10 != 0 goto label3;
+
+        $stack11 = virtualinvoke table.<org.h2.table.Table: java.lang.String getTraceSQL()>();
+
+        $stack12 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90096, $stack11);
+
+        throw $stack12;
+
+     label3:
+        goto label2;
+
+     label4:
+        return;
+    }

@@ -1,0 +1,264 @@
+    public com.graphhopper.routing.weighting.Weighting createWeighting(com.graphhopper.config.Profile, com.graphhopper.util.PMap, boolean)
+    {
+        com.graphhopper.routing.util.EncodingManager $stack37, $stack41, $stack52, $stack55, $stack77;
+        com.graphhopper.config.Profile profile;
+        java.lang.String $stack17, $stack19, $stack21, $stack23, $stack25, $stack28, $stack39, $stack53, $stack54, $stack81, $stack82, $stack15, $stack50;
+        com.graphhopper.routing.ev.BooleanEncodedValue turnRestrictionEnc;
+        com.graphhopper.routing.weighting.DefaultTurnCostProvider $stack63;
+        com.graphhopper.routing.ev.DecimalEncodedValue $stack78, oEnc;
+        boolean $stack14, $stack18, $stack20, $stack22, $stack24, $stack26, $stack35, $stack36, $stack40, disableTurnCosts, $stack56, $stack58, $stack16;
+        com.graphhopper.util.PMap $stack10, $stack11, requestHints;
+        com.graphhopper.routing.weighting.TurnCostProvider turnCostProvider;
+        com.graphhopper.util.TurnCostsConfig $stack57, $stack59, $stack61, $stack62, $stack71;
+        com.graphhopper.routing.DefaultWeightingFactory this;
+        com.graphhopper.storage.BaseGraph $stack64;
+        int $stack60, $stack68;
+        double $stack43;
+        com.graphhopper.util.CustomModel $stack34, uTurnCosts, tcConfig;
+        java.lang.IllegalArgumentException $stack27, $stack29, $stack30, $stack31, $stack32, $stack42, $stack47, $stack76, $stack80;
+        com.graphhopper.routing.weighting.Weighting oEnc#18;
+        java.lang.Object $stack33;
+
+        this := @this: com.graphhopper.routing.DefaultWeightingFactory;
+
+        profile := @parameter0: com.graphhopper.config.Profile;
+
+        requestHints := @parameter1: com.graphhopper.util.PMap;
+
+        disableTurnCosts := @parameter2: boolean;
+
+        $stack10 = new com.graphhopper.util.PMap;
+
+        specialinvoke $stack10.<com.graphhopper.util.PMap: void <init>()>();
+
+        $stack11 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.PMap getHints()>();
+
+        virtualinvoke $stack10.<com.graphhopper.util.PMap: com.graphhopper.util.PMap putAll(com.graphhopper.util.PMap)>($stack11);
+
+        virtualinvoke $stack10.<com.graphhopper.util.PMap: com.graphhopper.util.PMap putAll(com.graphhopper.util.PMap)>(requestHints);
+
+        $stack14 = virtualinvoke profile.<com.graphhopper.config.Profile: boolean hasTurnCosts()>();
+
+        if $stack14 == false goto label05;
+
+        if disableTurnCosts != 0 goto label05;
+
+        $stack52 = this.<com.graphhopper.routing.DefaultWeightingFactory: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        $stack53 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack54 = staticinvoke <com.graphhopper.routing.ev.TurnRestriction: java.lang.String key(java.lang.String)>($stack53);
+
+        turnRestrictionEnc = virtualinvoke $stack52.<com.graphhopper.routing.util.EncodingManager: com.graphhopper.routing.ev.BooleanEncodedValue getTurnBooleanEncodedValue(java.lang.String)>($stack54);
+
+        if turnRestrictionEnc != null goto label01;
+
+        $stack80 = new java.lang.IllegalArgumentException;
+
+        $stack81 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getName()>();
+
+        $stack82 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack81) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Cannot find turn restriction encoded value for \u0001");
+
+        specialinvoke $stack80.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack82);
+
+        throw $stack80;
+
+     label01:
+        $stack55 = this.<com.graphhopper.routing.DefaultWeightingFactory: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        $stack56 = virtualinvoke $stack55.<com.graphhopper.routing.util.EncodingManager: boolean hasEncodedValue(java.lang.String)>("orientation");
+
+        if $stack56 == false goto label02;
+
+        $stack77 = this.<com.graphhopper.routing.DefaultWeightingFactory: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        $stack78 = virtualinvoke $stack77.<com.graphhopper.routing.util.EncodingManager: com.graphhopper.routing.ev.DecimalEncodedValue getDecimalEncodedValue(java.lang.String)>("orientation");
+
+        goto label03;
+
+     label02:
+        $stack78 = null;
+
+     label03:
+        oEnc = $stack78;
+
+        $stack57 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.TurnCostsConfig getTurnCostsConfig()>();
+
+        $stack58 = virtualinvoke $stack57.<com.graphhopper.util.TurnCostsConfig: boolean hasLeftRightStraightCosts()>();
+
+        if $stack58 == false goto label04;
+
+        if $stack78 != null goto label04;
+
+        $stack76 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack76.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Using left_turn_costs,sharp_left_turn_costs,right_turn_costs,sharp_right_turn_costs or straight_costs for turn_costs requires \'orientation\' in graph.encoded_values");
+
+        throw $stack76;
+
+     label04:
+        $stack59 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.TurnCostsConfig getTurnCostsConfig()>();
+
+        $stack60 = virtualinvoke $stack59.<com.graphhopper.util.TurnCostsConfig: int getUTurnCosts()>();
+
+        $stack68 = virtualinvoke $stack10.<com.graphhopper.util.PMap: int getInt(java.lang.String,int)>("u_turn_costs", $stack60);
+
+        $stack61 = new com.graphhopper.util.TurnCostsConfig;
+
+        $stack62 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.TurnCostsConfig getTurnCostsConfig()>();
+
+        specialinvoke $stack61.<com.graphhopper.util.TurnCostsConfig: void <init>(com.graphhopper.util.TurnCostsConfig)>($stack62);
+
+        $stack71 = virtualinvoke $stack61.<com.graphhopper.util.TurnCostsConfig: com.graphhopper.util.TurnCostsConfig setUTurnCosts(int)>($stack68);
+
+        $stack63 = new com.graphhopper.routing.weighting.DefaultTurnCostProvider;
+
+        $stack64 = this.<com.graphhopper.routing.DefaultWeightingFactory: com.graphhopper.storage.BaseGraph graph>;
+
+        specialinvoke $stack63.<com.graphhopper.routing.weighting.DefaultTurnCostProvider: void <init>(com.graphhopper.routing.ev.BooleanEncodedValue,com.graphhopper.routing.ev.DecimalEncodedValue,com.graphhopper.storage.Graph,com.graphhopper.util.TurnCostsConfig)>(turnRestrictionEnc, oEnc, $stack64, $stack71);
+
+        turnCostProvider = $stack63;
+
+        goto label06;
+
+     label05:
+        turnCostProvider = <com.graphhopper.routing.weighting.TurnCostProvider: com.graphhopper.routing.weighting.TurnCostProvider NO_TURN_COST_PROVIDER>;
+
+     label06:
+        $stack15 = virtualinvoke profile.<com.graphhopper.config.Profile: java.lang.String getWeighting()>();
+
+        $stack50 = staticinvoke <com.graphhopper.util.Helper: java.lang.String toLowerCase(java.lang.String)>($stack15);
+
+        $stack16 = virtualinvoke $stack50.<java.lang.String: boolean isEmpty()>();
+
+        if $stack16 == false goto label07;
+
+        $stack47 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack47.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("You have to specify a weighting");
+
+        throw $stack47;
+
+     label07:
+        oEnc#18 = null;
+
+        $stack17 = "custom";
+
+        $stack18 = virtualinvoke $stack17.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack50);
+
+        if $stack18 == false goto label12;
+
+        $stack33 = virtualinvoke requestHints.<com.graphhopper.util.PMap: java.lang.Object getObject(java.lang.String,java.lang.Object)>("custom_model", null);
+
+        uTurnCosts = (com.graphhopper.util.CustomModel) $stack33;
+
+        $stack34 = virtualinvoke profile.<com.graphhopper.config.Profile: com.graphhopper.util.CustomModel getCustomModel()>();
+
+        tcConfig = staticinvoke <com.graphhopper.util.CustomModel: com.graphhopper.util.CustomModel merge(com.graphhopper.util.CustomModel,com.graphhopper.util.CustomModel)>($stack34, uTurnCosts);
+
+        $stack35 = virtualinvoke requestHints.<com.graphhopper.util.PMap: boolean has(java.lang.String)>("heading_penalty");
+
+        if $stack35 == false goto label08;
+
+        $stack43 = virtualinvoke requestHints.<com.graphhopper.util.PMap: double getDouble(java.lang.String,double)>("heading_penalty", 300.0);
+
+        virtualinvoke tcConfig.<com.graphhopper.util.CustomModel: com.graphhopper.util.CustomModel setHeadingPenalty(double)>($stack43);
+
+     label08:
+        $stack36 = virtualinvoke $stack10.<com.graphhopper.util.PMap: boolean has(java.lang.String)>("cm_version");
+
+        if $stack36 == false goto label10;
+
+        $stack39 = virtualinvoke $stack10.<com.graphhopper.util.PMap: java.lang.String getString(java.lang.String,java.lang.String)>("cm_version", "");
+
+        $stack40 = virtualinvoke $stack39.<java.lang.String: boolean equals(java.lang.Object)>("2");
+
+        if $stack40 != 0 goto label09;
+
+        $stack42 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack42.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("cm_version: \"2\" is required");
+
+        throw $stack42;
+
+     label09:
+        $stack41 = this.<com.graphhopper.routing.DefaultWeightingFactory: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        oEnc#18 = staticinvoke <com.graphhopper.routing.weighting.custom.CustomModelParser: com.graphhopper.routing.weighting.custom.CustomWeighting2 createWeighting2(com.graphhopper.routing.ev.EncodedValueLookup,com.graphhopper.routing.weighting.TurnCostProvider,com.graphhopper.util.CustomModel)>($stack41, turnCostProvider, tcConfig);
+
+        goto label11;
+
+     label10:
+        $stack37 = this.<com.graphhopper.routing.DefaultWeightingFactory: com.graphhopper.routing.util.EncodingManager encodingManager>;
+
+        oEnc#18 = staticinvoke <com.graphhopper.routing.weighting.custom.CustomModelParser: com.graphhopper.routing.weighting.custom.CustomWeighting createWeighting(com.graphhopper.routing.ev.EncodedValueLookup,com.graphhopper.routing.weighting.TurnCostProvider,com.graphhopper.util.CustomModel)>($stack37, turnCostProvider, tcConfig);
+
+     label11:
+        goto label16;
+
+     label12:
+        $stack19 = "shortest";
+
+        $stack20 = virtualinvoke $stack19.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack50);
+
+        if $stack20 == false goto label13;
+
+        $stack32 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack32.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Instead of weighting=shortest use weighting=custom with a high distance_influence");
+
+        throw $stack32;
+
+     label13:
+        $stack21 = "fastest";
+
+        $stack22 = virtualinvoke $stack21.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack50);
+
+        if $stack22 == false goto label14;
+
+        $stack31 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack31.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Instead of weighting=fastest use weighting=custom with a custom model that avoids road_access == DESTINATION");
+
+        throw $stack31;
+
+     label14:
+        $stack23 = "curvature";
+
+        $stack24 = virtualinvoke $stack23.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack50);
+
+        if $stack24 == false goto label15;
+
+        $stack30 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack30.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("The curvature weighting is no longer supported since 7.0. Use a custom model with the EncodedValue \'curvature\' instead");
+
+        throw $stack30;
+
+     label15:
+        $stack25 = "short_fastest";
+
+        $stack26 = virtualinvoke $stack25.<java.lang.String: boolean equalsIgnoreCase(java.lang.String)>($stack50);
+
+        if $stack26 == false goto label16;
+
+        $stack29 = new java.lang.IllegalArgumentException;
+
+        specialinvoke $stack29.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>("Instead of weighting=short_fastest use weighting=custom with a distance_influence");
+
+        throw $stack29;
+
+     label16:
+        if oEnc#18 != null goto label17;
+
+        $stack27 = new java.lang.IllegalArgumentException;
+
+        $stack28 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack50) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Weighting \'\u0001\' not supported");
+
+        specialinvoke $stack27.<java.lang.IllegalArgumentException: void <init>(java.lang.String)>($stack28);
+
+        throw $stack27;
+
+     label17:
+        return oEnc#18;
+    }

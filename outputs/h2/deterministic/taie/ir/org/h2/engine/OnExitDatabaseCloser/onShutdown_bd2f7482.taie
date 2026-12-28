@@ -1,0 +1,36 @@
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%c5 = org.h2.engine.OnExitDatabaseCloser.class
+monitorenter %c5
+<org.h2.engine.OnExitDatabaseCloser: boolean terminated> = %ci1
+monitorexit %c5
+goto 11
+catch %v20
+monitorexit %c5
+throw %v20
+root = null
+%v7 = <org.h2.engine.OnExitDatabaseCloser: java.util.WeakHashMap DATABASES>
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[13@L83] %v8 = invokevirtual %v7.keySet()
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[14@L83] %v9 = invokeinterface %v8.iterator()
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[15@L83] %v10 = invokeinterface %v9.hasNext()
+if (%v10 == %ci0) goto 33
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[17@L83] %v12 = invokeinterface %v9.next()
+database = (org.h2.engine.Database) %v12
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[19@L85] invokevirtual database.onShutdown()
+goto 32
+catch e
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[22@L91] %v17 = invokevirtual database.getTrace(%ci2)
+%c16 = "could not close the database"
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[24@L91] invokevirtual %v17.error(e, %c16)
+goto 32
+catch e2
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[27@L95] invokevirtual e.addSuppressed(e2)
+if (root != $null) goto 31
+root = e
+goto 32
+<org.h2.engine.OnExitDatabaseCloser: void onShutdown()>[31@L99] invokevirtual root.addSuppressed(e)
+goto 15
+if (root == $null) goto 35
+throw root
+return

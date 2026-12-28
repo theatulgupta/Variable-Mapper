@@ -1,0 +1,98 @@
+    private void aggregateFastPartition(org.h2.engine.SessionLocal, java.util.HashMap, java.util.ArrayList, int, boolean)
+    {
+        java.util.HashMap result;
+        java.lang.AssertionError $u0;
+        java.util.ArrayList ordered;
+        int size, newLast, rowIdColumn, lastIncludedRow, i, j, $i0;
+        org.h2.value.Value r;
+        boolean $stack15, grouped;
+        org.h2.result.SortOrder $stack14;
+        org.h2.value.Value[] $stack28;
+        org.h2.engine.SessionLocal session;
+        org.h2.expression.analysis.Window $stack13;
+        java.lang.Object aggregateData, $stack27;
+        org.h2.expression.aggregate.AbstractAggregate this;
+
+        this := @this: org.h2.expression.aggregate.AbstractAggregate;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        result := @parameter1: java.util.HashMap;
+
+        ordered := @parameter2: java.util.ArrayList;
+
+        rowIdColumn := @parameter3: int;
+
+        grouped := @parameter4: boolean;
+
+        aggregateData = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: java.lang.Object createAggregateData()>();
+
+        size = virtualinvoke ordered.<java.util.ArrayList: int size()>();
+
+        $i0 = (int) -1;
+
+        lastIncludedRow = $i0;
+
+        r = null;
+
+        i = 0;
+
+     label1:
+        if i >= size goto label7;
+
+        $stack13 = this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.expression.analysis.Window over>;
+
+        $stack14 = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.result.SortOrder getOverOrderBySort()>();
+
+        newLast = staticinvoke <org.h2.expression.analysis.WindowFrame: int getEndIndex(org.h2.expression.analysis.Window,org.h2.engine.SessionLocal,java.util.ArrayList,org.h2.result.SortOrder,int)>($stack13, session, ordered, $stack14, i);
+
+        $stack15 = <org.h2.expression.aggregate.AbstractAggregate: boolean $assertionsDisabled>;
+
+        if $stack15 != 0 goto label2;
+
+        if newLast >= lastIncludedRow goto label2;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label2:
+        if newLast <= lastIncludedRow goto label5;
+
+        j = lastIncludedRow + 1;
+
+     label3:
+        if j > newLast goto label4;
+
+        $stack27 = virtualinvoke ordered.<java.util.ArrayList: java.lang.Object get(int)>(j);
+
+        $stack28 = (org.h2.value.Value[]) $stack27;
+
+        virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: void updateFromExpressions(org.h2.engine.SessionLocal,java.lang.Object,org.h2.value.Value[])>(session, aggregateData, $stack28);
+
+        j = j + 1;
+
+        goto label3;
+
+     label4:
+        lastIncludedRow = newLast;
+
+        r = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.value.Value getAggregatedValue(org.h2.engine.SessionLocal,java.lang.Object)>(session, aggregateData);
+
+        goto label6;
+
+     label5:
+        if r != null goto label6;
+
+        r = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: org.h2.value.Value getAggregatedValue(org.h2.engine.SessionLocal,java.lang.Object)>(session, aggregateData);
+
+     label6:
+        i = virtualinvoke this.<org.h2.expression.aggregate.AbstractAggregate: int processGroup(java.util.HashMap,org.h2.value.Value,java.util.ArrayList,int,int,int,boolean)>(result, r, ordered, rowIdColumn, i, size, grouped);
+
+        goto label1;
+
+     label7:
+        return;
+    }

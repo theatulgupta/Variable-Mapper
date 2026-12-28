@@ -1,0 +1,414 @@
+    private int merge(org.h2.result.Row, org.h2.expression.Expression[], org.h2.result.ResultTarget, org.h2.table.DataChangeDeltaTable$ResultOption)
+    {
+        org.h2.message.DbException $stack25, $stack76, $stack92, $stack100, $stack110;
+        org.h2.mvstore.db.MVPrimaryIndex l#51;
+        byte $stack21, $stack22, $stack27;
+        org.h2.result.Row row;
+        org.h2.value.TypeInfo colType, rightType;
+        org.h2.engine.SessionLocal $stack28, $stack31, $stack35, $stack36, $stack39, $stack42, $stack43, $stack54, $stack87, $stack59;
+        org.h2.command.dml.Update $stack17, $stack18, $stack20;
+        org.h2.expression.Parameter $stack82, $stack61;
+        java.lang.StringBuilder $stack89, $stack90;
+        long count;
+        java.util.ArrayList k;
+        org.h2.table.Column $stack114, $stack115, $stack122, col, v#23;
+        org.h2.engine.Mode $stack55;
+        java.lang.String $stack24, $stack75, $stack91, $stack109;
+        org.h2.value.Value v, $stack88, defaultExpression#24, $stack60;
+        org.h2.command.dml.Merge this;
+        org.h2.expression.Expression $stack94, defaultExpression;
+        org.h2.expression.Expression[] expressions;
+        org.h2.index.Index j#50;
+        boolean $stack26, $stack33, $stack56, $stack64, $stack74, $stack78, $stack104, l#53;
+        org.h2.table.IndexColumn[] $stack120;
+        org.h2.result.ResultTarget deltaChangeCollector;
+        org.h2.table.IndexColumn $stack121;
+        org.h2.table.DataChangeDeltaTable$ResultOption deltaChangeCollectionMode, $stack30;
+        int $stack53, lValueType, $stack72, $stack73, $stack79, $stack101, $stack106, $stack107, $stack111, $stack119, j, i, l, $stack80, col#22, $stack57;
+        org.h2.table.Table $stack23, $stack29, $stack32, $stack34, $stack37, $stack40, $stack41, $stack44, $stack108;
+        org.h2.value.Value[] $stack46, $stack48;
+        java.lang.Object $stack47, $stack102, $stack81, $stack58;
+        org.h2.expression.ValueExpression $stack93;
+        org.h2.table.Column[] $stack19, $stack77, $stack105, $stack113, $stack118, i#20;
+
+        this := @this: org.h2.command.dml.Merge;
+
+        row := @parameter0: org.h2.result.Row;
+
+        expressions := @parameter1: org.h2.expression.Expression[];
+
+        deltaChangeCollector := @parameter2: org.h2.result.ResultTarget;
+
+        deltaChangeCollectionMode := @parameter3: org.h2.table.DataChangeDeltaTable$ResultOption;
+
+        $stack17 = this.<org.h2.command.dml.Merge: org.h2.command.dml.Update update>;
+
+        if $stack17 != null goto label01;
+
+        count = 0L;
+
+        goto label16;
+
+     label01:
+        $stack18 = this.<org.h2.command.dml.Merge: org.h2.command.dml.Update update>;
+
+        k = virtualinvoke $stack18.<org.h2.command.dml.Update: java.util.ArrayList getParameters()>();
+
+        j = 0;
+
+        i = 0;
+
+        $stack19 = this.<org.h2.command.dml.Merge: org.h2.table.Column[] columns>;
+
+        l = lengthof $stack19;
+
+     label02:
+        if i >= l goto label09;
+
+        $stack77 = this.<org.h2.command.dml.Merge: org.h2.table.Column[] columns>;
+
+        col = $stack77[i];
+
+        $stack78 = virtualinvoke col.<org.h2.table.Column: boolean isGeneratedAlways()>();
+
+        if $stack78 == false goto label04;
+
+        if expressions == null goto label03;
+
+        $stack94 = expressions[i];
+
+        $stack93 = <org.h2.expression.ValueExpression: org.h2.expression.ValueExpression DEFAULT>;
+
+        if $stack94 == $stack93 goto label08;
+
+     label03:
+        $stack89 = new java.lang.StringBuilder;
+
+        specialinvoke $stack89.<java.lang.StringBuilder: void <init>()>();
+
+        $stack90 = virtualinvoke col.<org.h2.table.Column: java.lang.StringBuilder getSQLWithTable(java.lang.StringBuilder,int)>($stack89, 3);
+
+        $stack91 = virtualinvoke $stack90.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack92 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90154, $stack91);
+
+        throw $stack92;
+
+     label04:
+        $stack79 = virtualinvoke col.<org.h2.table.Column: int getColumnId()>();
+
+        v = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value getValue(int)>($stack79);
+
+        if v != null goto label07;
+
+        defaultExpression = virtualinvoke col.<org.h2.table.Column: org.h2.expression.Expression getEffectiveDefaultExpression()>();
+
+        if defaultExpression == null goto label05;
+
+        $stack87 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        $stack88 = virtualinvoke defaultExpression.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>($stack87);
+
+        goto label06;
+
+     label05:
+        $stack88 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+     label06:
+        v = $stack88;
+
+     label07:
+        $stack80 = j;
+
+        j = j + 1;
+
+        $stack81 = virtualinvoke k.<java.util.ArrayList: java.lang.Object get(int)>($stack80);
+
+        $stack82 = (org.h2.expression.Parameter) $stack81;
+
+        virtualinvoke $stack82.<org.h2.expression.Parameter: void setValue(org.h2.value.Value)>(v);
+
+     label08:
+        i = i + 1;
+
+        goto label02;
+
+     label09:
+        i#20 = this.<org.h2.command.dml.Merge: org.h2.table.Column[] keys>;
+
+        l = lengthof i#20;
+
+        col#22 = 0;
+
+     label10:
+        if col#22 >= l goto label15;
+
+        v#23 = i#20[col#22];
+
+        $stack53 = virtualinvoke v#23.<org.h2.table.Column: int getColumnId()>();
+
+        defaultExpression#24 = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value getValue(int)>($stack53);
+
+        if defaultExpression#24 != null goto label11;
+
+        $stack75 = virtualinvoke v#23.<org.h2.table.Column: java.lang.String getTraceSQL()>();
+
+        $stack76 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90081, $stack75);
+
+        throw $stack76;
+
+     label11:
+        colType = virtualinvoke v#23.<org.h2.table.Column: org.h2.value.TypeInfo getType()>();
+
+        rightType = virtualinvoke defaultExpression#24.<org.h2.value.Value: org.h2.value.TypeInfo getType()>();
+
+        $stack54 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        $stack55 = virtualinvoke $stack54.<org.h2.engine.SessionLocal: org.h2.engine.Mode getMode()>();
+
+        $stack56 = $stack55.<org.h2.engine.Mode: boolean numericWithBooleanComparison>;
+
+        if $stack56 == false goto label13;
+
+        lValueType = virtualinvoke colType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if lValueType != 8 goto label12;
+
+        $stack73 = virtualinvoke rightType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack74 = staticinvoke <org.h2.value.DataType: boolean isNumericType(int)>($stack73);
+
+        if $stack74 == false goto label13;
+
+        goto label14;
+
+     label12:
+        $stack64 = staticinvoke <org.h2.value.DataType: boolean isNumericType(int)>(lValueType);
+
+        if $stack64 == false goto label13;
+
+        $stack72 = virtualinvoke rightType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if $stack72 != 8 goto label13;
+
+        goto label14;
+
+     label13:
+        staticinvoke <org.h2.value.TypeInfo: void checkComparable(org.h2.value.TypeInfo,org.h2.value.TypeInfo)>(colType, rightType);
+
+     label14:
+        $stack57 = j;
+
+        j = j + 1;
+
+        $stack58 = virtualinvoke k.<java.util.ArrayList: java.lang.Object get(int)>($stack57);
+
+        $stack61 = (org.h2.expression.Parameter) $stack58;
+
+        $stack59 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        $stack60 = virtualinvoke defaultExpression#24.<org.h2.value.Value: org.h2.value.Value convertForAssignTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider,java.lang.Object)>(colType, $stack59, v#23);
+
+        virtualinvoke $stack61.<org.h2.expression.Parameter: void setValue(org.h2.value.Value)>($stack60);
+
+        col#22 = col#22 + 1;
+
+        goto label10;
+
+     label15:
+        $stack20 = this.<org.h2.command.dml.Merge: org.h2.command.dml.Update update>;
+
+        count = virtualinvoke $stack20.<org.h2.command.dml.Update: long update(org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption)>(deltaChangeCollector, deltaChangeCollectionMode);
+
+     label16:
+        $stack21 = count cmp 0L;
+
+        if $stack21 != 0 goto label30;
+
+     label17:
+        $stack29 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        $stack28 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack29.<org.h2.table.Table: void convertInsertRow(org.h2.engine.SessionLocal,org.h2.result.Row,java.lang.Boolean)>($stack28, row, null);
+
+        $stack30 = <org.h2.table.DataChangeDeltaTable$ResultOption: org.h2.table.DataChangeDeltaTable$ResultOption NEW>;
+
+        if deltaChangeCollectionMode != $stack30 goto label18;
+
+        $stack46 = virtualinvoke row.<org.h2.result.Row: org.h2.value.Value[] getValueList()>();
+
+        $stack47 = virtualinvoke $stack46.<java.lang.Object: java.lang.Object clone()>();
+
+        $stack48 = (org.h2.value.Value[]) $stack47;
+
+        interfaceinvoke deltaChangeCollector.<org.h2.result.ResultTarget: void addRow(org.h2.value.Value[])>($stack48);
+
+     label18:
+        $stack32 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        $stack31 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        $stack33 = virtualinvoke $stack32.<org.h2.table.Table: boolean fireBeforeRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row)>($stack31, null, row);
+
+        if $stack33 != 0 goto label19;
+
+        $stack37 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        $stack36 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack37.<org.h2.table.Table: boolean lock(org.h2.engine.SessionLocal,int)>($stack36, 1);
+
+        $stack40 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        $stack39 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack40.<org.h2.table.Table: void addRow(org.h2.engine.SessionLocal,org.h2.result.Row)>($stack39, row);
+
+        $stack42 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        $stack41 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        staticinvoke <org.h2.table.DataChangeDeltaTable: void collectInsertedFinalRow(org.h2.engine.SessionLocal,org.h2.table.Table,org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption,org.h2.result.Row)>($stack42, $stack41, deltaChangeCollector, deltaChangeCollectionMode, row);
+
+        $stack44 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        $stack43 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack44.<org.h2.table.Table: void fireAfterRow(org.h2.engine.SessionLocal,org.h2.result.Row,org.h2.result.Row,boolean)>($stack43, null, row, 0);
+
+        goto label20;
+
+     label19:
+        $stack35 = this.<org.h2.command.dml.Merge: org.h2.engine.SessionLocal session>;
+
+        $stack34 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        staticinvoke <org.h2.table.DataChangeDeltaTable: void collectInsertedFinalRow(org.h2.engine.SessionLocal,org.h2.table.Table,org.h2.result.ResultTarget,org.h2.table.DataChangeDeltaTable$ResultOption,org.h2.result.Row)>($stack35, $stack34, deltaChangeCollector, deltaChangeCollectionMode, row);
+
+     label20:
+        return 1;
+
+     label21:
+        $stack100 := @caughtexception;
+
+        $stack101 = virtualinvoke $stack100.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack101 != 23505 goto label29;
+
+        $stack102 = virtualinvoke $stack100.<org.h2.message.DbException: java.lang.Object getSource()>();
+
+        j#50 = (org.h2.index.Index) $stack102;
+
+        if j#50 == null goto label29;
+
+        $stack104 = j#50 instanceof org.h2.mvstore.db.MVPrimaryIndex;
+
+        if $stack104 == false goto label22;
+
+        l#51 = (org.h2.mvstore.db.MVPrimaryIndex) j#50;
+
+        $stack118 = newarray (org.h2.table.Column)[1];
+
+        $stack120 = virtualinvoke l#51.<org.h2.mvstore.db.MVPrimaryIndex: org.h2.table.IndexColumn[] getIndexColumns()>();
+
+        $stack119 = virtualinvoke l#51.<org.h2.mvstore.db.MVPrimaryIndex: int getMainIndexColumn()>();
+
+        $stack121 = $stack120[$stack119];
+
+        $stack122 = $stack121.<org.h2.table.IndexColumn: org.h2.table.Column column>;
+
+        $stack118[0] = $stack122;
+
+        i#20 = $stack118;
+
+        goto label23;
+
+     label22:
+        i#20 = virtualinvoke j#50.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+     label23:
+        $stack107 = lengthof i#20;
+
+        $stack105 = this.<org.h2.command.dml.Merge: org.h2.table.Column[] keys>;
+
+        $stack106 = lengthof $stack105;
+
+        if $stack107 > $stack106 goto label27;
+
+        l#53 = 1;
+
+        col#22 = 0;
+
+     label24:
+        $stack111 = lengthof i#20;
+
+        if col#22 >= $stack111 goto label26;
+
+        $stack115 = i#20[col#22];
+
+        $stack113 = this.<org.h2.command.dml.Merge: org.h2.table.Column[] keys>;
+
+        $stack114 = $stack113[col#22];
+
+        if $stack115 == $stack114 goto label25;
+
+        l#53 = 0;
+
+        goto label26;
+
+     label25:
+        col#22 = col#22 + 1;
+
+        goto label24;
+
+     label26:
+        goto label28;
+
+     label27:
+        l#53 = 0;
+
+     label28:
+        if l#53 == false goto label29;
+
+        $stack108 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        $stack109 = virtualinvoke $stack108.<org.h2.table.Table: java.lang.String getName()>();
+
+        $stack110 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90131, $stack109);
+
+        throw $stack110;
+
+     label29:
+        throw $stack100;
+
+     label30:
+        $stack22 = count cmp 1L;
+
+        if $stack22 != 0 goto label33;
+
+        $stack26 = this.<org.h2.command.dml.Merge: boolean isReplace>;
+
+        if $stack26 == false goto label31;
+
+        $stack27 = 2;
+
+        goto label32;
+
+     label31:
+        $stack27 = 1;
+
+     label32:
+        return $stack27;
+
+     label33:
+        $stack23 = this.<org.h2.command.dml.Merge: org.h2.table.Table table>;
+
+        $stack24 = virtualinvoke $stack23.<org.h2.table.Table: java.lang.String getTraceSQL()>();
+
+        $stack25 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(23505, $stack24);
+
+        throw $stack25;
+
+        catch org.h2.message.DbException from label17 to label20 with label21;
+    }

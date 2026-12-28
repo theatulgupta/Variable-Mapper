@@ -1,0 +1,21 @@
+%ci0 = 0
+%ci1 = 1
+%v6 = this.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicReference openTransactions>
+<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.RootReference[] collectUndoLogRootReferences()>[3@L772] %v7 = invokevirtual %v6.get()
+opentransactions = (org.h2.mvstore.tx.VersionedBitSet) %v7
+<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.RootReference[] collectUndoLogRootReferences()>[5@L774] %v9 = invokevirtual opentransactions.length()
+undoLogRootReferences = newarray org.h2.mvstore.RootReference[%v9]
+<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.RootReference[] collectUndoLogRootReferences()>[7@L775] i = invokevirtual opentransactions.nextSetBit(%ci0)
+if (i < %ci0) goto 20
+%v12 = this.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap[] undoLogs>
+undoLog = %v12[i]
+if (undoLog == $null) goto 17
+<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.RootReference[] collectUndoLogRootReferences()>[12@L778] rootReference = invokevirtual undoLog.getRoot()
+<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.RootReference[] collectUndoLogRootReferences()>[13@L779] %v16 = invokevirtual rootReference.needFlush()
+if (%v16 == %ci0) goto 16
+return $null
+undoLogRootReferences[i] = rootReference
+%v18 = i + %ci1
+<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.RootReference[] collectUndoLogRootReferences()>[18@L775] i = invokevirtual opentransactions.nextSetBit(%v18)
+goto 8
+return undoLogRootReferences

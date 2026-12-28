@@ -1,0 +1,80 @@
+    public final void stop(long)
+    {
+        java.lang.Throwable $stack20;
+        org.h2.mvstore.FileStore this;
+        java.util.concurrent.locks.ReentrantLock $stack5, $stack8, $stack21;
+        long allowedCompactionTime, $stack7;
+        java.lang.AssertionError $u0;
+        org.h2.mvstore.MVStore $stack6, $stack9;
+        byte $stack4;
+        int $i0;
+        boolean $stack11, $stack12;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        allowedCompactionTime := @parameter0: long;
+
+        $stack4 = allowedCompactionTime cmp 0L;
+
+        $i0 = (int) $stack4;
+
+        if $i0 <= 0 goto label1;
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void compactStore(long)>(allowedCompactionTime);
+
+     label1:
+        $stack5 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack5.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label2:
+        $stack6 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack7 = virtualinvoke $stack6.<org.h2.mvstore.MVStore: long getCurrentVersion()>();
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void saveRecentChunksInLayout(long)>($stack7);
+
+     label3:
+        $stack8 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack8.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label5;
+
+     label4:
+        $stack20 := @caughtexception;
+
+        $stack21 = this.<org.h2.mvstore.FileStore: java.util.concurrent.locks.ReentrantLock serializationLock>;
+
+        virtualinvoke $stack21.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack20;
+
+     label5:
+        $stack9 = this.<org.h2.mvstore.FileStore: org.h2.mvstore.MVStore mvStore>;
+
+        virtualinvoke $stack9.<org.h2.mvstore.MVStore: long commit()>();
+
+        $stack11 = <org.h2.mvstore.FileStore: boolean $assertionsDisabled>;
+
+        if $stack11 != 0 goto label6;
+
+        $stack12 = virtualinvoke this.<org.h2.mvstore.FileStore: boolean verifyOrphanedChunksAbsence()>();
+
+        if $stack12 != 0 goto label6;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label6:
+        virtualinvoke this.<org.h2.mvstore.FileStore: void writeCleanShutdown()>();
+
+        virtualinvoke this.<org.h2.mvstore.FileStore: void clearCaches()>();
+
+        return;
+
+        catch java.lang.Throwable from label2 to label3 with label4;
+    }

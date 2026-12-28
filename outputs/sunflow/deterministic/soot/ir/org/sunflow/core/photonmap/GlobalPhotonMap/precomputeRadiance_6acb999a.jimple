@@ -1,0 +1,289 @@
+    public void precomputeRadiance()
+    {
+        org.sunflow.image.Color $stack76, $stack88, $stack109, $u5, $u6, $u8;
+        byte $stack46, $stack97, $stack105, $stack107;
+        org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons $u7;
+        float[] $stack79, $stack82;
+        short $stack74, $stack94;
+        org.sunflow.math.Vector3 $u1, $u3, $u4;
+        org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] temp, $stack69, $stack93;
+        org.sunflow.math.Point3 $u0, $u2;
+        org.sunflow.core.photonmap.GlobalPhotonMap$Photon curr, phot;
+        float $stack29, $stack30, maxDist2, $stack37, $stack38, $stack39, $stack42, $stack43, $stack44, $stack45, $stack56, $stack70, $stack71, $stack72, $stack80, $stack81, invArea, $stack83, maxNDist, $stack96, cos, $stack100, $stack101, $stack102, pcos, $stack106;
+        org.sunflow.core.photonmap.GlobalPhotonMap this;
+        int $stack20, $stack21, quadStoredPhotons, $stack32, $stack33, $stack34, $stack35, $stack36, $stack47, $stack48, $stack49, $stack55, $stack78, $stack84, $stack87, $stack90, $stack108, i, j, $i0, $i1, $i2, $i3;
+        double $stack40, $stack41, $stack50, $stack51, $stack52, $stack53, $stack54;
+
+        this := @this: org.sunflow.core.photonmap.GlobalPhotonMap;
+
+        $stack20 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int storedPhotons>;
+
+        if $stack20 != 0 goto label1;
+
+        return;
+
+     label1:
+        $stack21 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int halfStoredPhotons>;
+
+        quadStoredPhotons = $stack21 / 2;
+
+        $u0 = new org.sunflow.math.Point3;
+
+        specialinvoke $u0.<org.sunflow.math.Point3: void <init>()>();
+
+        $u1 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u1.<org.sunflow.math.Vector3: void <init>()>();
+
+        $u2 = new org.sunflow.math.Point3;
+
+        specialinvoke $u2.<org.sunflow.math.Point3: void <init>()>();
+
+        $u3 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u3.<org.sunflow.math.Vector3: void <init>()>();
+
+        $u4 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u4.<org.sunflow.math.Vector3: void <init>()>();
+
+        $u5 = new org.sunflow.image.Color;
+
+        specialinvoke $u5.<org.sunflow.image.Color: void <init>()>();
+
+        $u6 = new org.sunflow.image.Color;
+
+        specialinvoke $u6.<org.sunflow.image.Color: void <init>()>();
+
+        $stack30 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius>;
+
+        $stack29 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius>;
+
+        maxDist2 = $stack30 * $stack29;
+
+        $u7 = new org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons;
+
+        $stack32 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int numGather>;
+
+        specialinvoke $u7.<org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons: void <init>(org.sunflow.math.Point3,int,float)>($u0, $stack32, maxDist2);
+
+        $stack33 = quadStoredPhotons + 1;
+
+        temp = newarray (org.sunflow.core.photonmap.GlobalPhotonMap$Photon)[$stack33];
+
+        staticinvoke <org.sunflow.system.UI: void taskStart(java.lang.String,int,int)>("Precomputing radiance", 1, quadStoredPhotons);
+
+        i = 1;
+
+     label2:
+        if i > quadStoredPhotons goto label8;
+
+        staticinvoke <org.sunflow.system.UI: void taskUpdate(int)>(i);
+
+        $stack69 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons>;
+
+        curr = $stack69[i];
+
+        $stack72 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float x>;
+
+        $stack71 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float y>;
+
+        $stack70 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float z>;
+
+        virtualinvoke $u0.<org.sunflow.math.Point3: org.sunflow.math.Point3 set(float,float,float)>($stack72, $stack71, $stack70);
+
+        $stack74 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: short normal>;
+
+        staticinvoke <org.sunflow.math.Vector3: org.sunflow.math.Vector3 decode(short,org.sunflow.math.Vector3)>($stack74, $u1);
+
+        $stack76 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        virtualinvoke $u5.<org.sunflow.image.Color: org.sunflow.image.Color set(org.sunflow.image.Color)>($stack76);
+
+        virtualinvoke $u7.<org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons: void reset(org.sunflow.math.Point3,float)>($u0, maxDist2);
+
+        specialinvoke this.<org.sunflow.core.photonmap.GlobalPhotonMap: void locatePhotons(org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons)>($u7);
+
+        $stack78 = $u7.<org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons: int found>;
+
+        if $stack78 >= 8 goto label3;
+
+        curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: int data> = 0;
+
+        temp[i] = curr;
+
+        goto label7;
+
+     label3:
+        $stack79 = $u7.<org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons: float[] dist2>;
+
+        $stack80 = $stack79[0];
+
+        $stack81 = 3.1415927F * $stack80;
+
+        invArea = 1.0F / $stack81;
+
+        $stack82 = $u7.<org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons: float[] dist2>;
+
+        $stack83 = $stack82[0];
+
+        maxNDist = $stack83 * 0.05F;
+
+        j = 1;
+
+     label4:
+        $stack84 = $u7.<org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons: int found>;
+
+        if j > $stack84 goto label6;
+
+        $stack93 = $u7.<org.sunflow.core.photonmap.GlobalPhotonMap$NearestPhotons: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] index>;
+
+        phot = $stack93[j];
+
+        $stack94 = phot.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: short dir>;
+
+        staticinvoke <org.sunflow.math.Vector3: org.sunflow.math.Vector3 decode(short,org.sunflow.math.Vector3)>($stack94, $u3);
+
+        $stack96 = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>($u3, $u1);
+
+        cos = neg $stack96;
+
+        $stack97 = cos cmpl 0.01F;
+
+        $i0 = (int) $stack97;
+
+        if $i0 <= 0 goto label5;
+
+        $stack102 = phot.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float x>;
+
+        $stack101 = phot.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float y>;
+
+        $stack100 = phot.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float z>;
+
+        virtualinvoke $u2.<org.sunflow.math.Point3: org.sunflow.math.Point3 set(float,float,float)>($stack102, $stack101, $stack100);
+
+        staticinvoke <org.sunflow.math.Point3: org.sunflow.math.Vector3 sub(org.sunflow.math.Point3,org.sunflow.math.Point3,org.sunflow.math.Vector3)>($u2, $u0, $u4);
+
+        pcos = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>($u4, $u1);
+
+        $stack105 = pcos cmpg maxNDist;
+
+        $i1 = (int) $stack105;
+
+        if $i1 >= 0 goto label5;
+
+        $stack106 = neg maxNDist;
+
+        $stack107 = pcos cmpl $stack106;
+
+        $i2 = (int) $stack107;
+
+        if $i2 <= 0 goto label5;
+
+        $stack108 = phot.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: int power>;
+
+        $stack109 = virtualinvoke $u6.<org.sunflow.image.Color: org.sunflow.image.Color setRGBE(int)>($stack108);
+
+        virtualinvoke $u5.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>($stack109);
+
+     label5:
+        j = j + 1;
+
+        goto label4;
+
+     label6:
+        virtualinvoke $u5.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(invArea);
+
+        $u8 = new org.sunflow.image.Color;
+
+        $stack87 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: int data>;
+
+        specialinvoke $u8.<org.sunflow.image.Color: void <init>(int)>($stack87);
+
+        $stack88 = virtualinvoke $u5.<org.sunflow.image.Color: org.sunflow.image.Color mul(org.sunflow.image.Color)>($u8);
+
+        virtualinvoke $stack88.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>(0.31830987F);
+
+        $stack90 = virtualinvoke $u5.<org.sunflow.image.Color: int toRGBE()>();
+
+        curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: int data> = $stack90;
+
+        temp[i] = curr;
+
+     label7:
+        i = i + 1;
+
+        goto label2;
+
+     label8:
+        staticinvoke <org.sunflow.system.UI: void taskStop()>();
+
+        $stack34 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int numGather>;
+
+        $stack35 = $stack34 / 4;
+
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: int numGather> = $stack35;
+
+        $stack38 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float maxPower>;
+
+        $stack36 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int numGather>;
+
+        $stack37 = (float) $stack36;
+
+        $stack39 = $stack38 * $stack37;
+
+        $stack40 = (double) $stack39;
+
+        $stack41 = staticinvoke <java.lang.Math: double sqrt(double)>($stack40);
+
+        $stack42 = (float) $stack41;
+
+        $stack43 = 1.4F * $stack42;
+
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: float maxRadius> = $stack43;
+
+        $stack45 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius>;
+
+        $stack44 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float maxRadius>;
+
+        $stack46 = $stack45 cmpl $stack44;
+
+        $i3 = (int) $stack46;
+
+        if $i3 <= 0 goto label9;
+
+        $stack56 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float maxRadius>;
+
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius> = $stack56;
+
+     label9:
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: int storedPhotons> = quadStoredPhotons;
+
+        $stack47 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int storedPhotons>;
+
+        $stack48 = $stack47 / 2;
+
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: int halfStoredPhotons> = $stack48;
+
+        $stack49 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int storedPhotons>;
+
+        $stack50 = (double) $stack49;
+
+        $stack52 = staticinvoke <java.lang.Math: double log(double)>($stack50);
+
+        $stack51 = staticinvoke <java.lang.Math: double log(double)>(2.0);
+
+        $stack53 = $stack52 / $stack51;
+
+        $stack54 = staticinvoke <java.lang.Math: double ceil(double)>($stack53);
+
+        $stack55 = (int) $stack54;
+
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: int log2n> = $stack55;
+
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons> = temp;
+
+        this.<org.sunflow.core.photonmap.GlobalPhotonMap: boolean hasRadiance> = 1;
+
+        return;
+    }

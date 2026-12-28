@@ -1,0 +1,51 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%v8 = this.<org.sunflow.core.photonmap.CausticPhotonMap: int log2n>
+dist1d2 = newarray float[%v8]
+%v10 = this.<org.sunflow.core.photonmap.CausticPhotonMap: int log2n>
+chosen = newarray int[%v10]
+i = %ci1
+level = %ci0
+%v14 = this.<org.sunflow.core.photonmap.CausticPhotonMap: int halfStoredPhotons>
+if (i >= %v14) goto 28
+%v15 = this.<org.sunflow.core.photonmap.CausticPhotonMap: org.sunflow.core.photonmap.CausticPhotonMap$Photon[] photons>
+%v16 = %v15[i]
+%v17 = np.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float px>
+%v18 = np.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float py>
+%v19 = np.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float pz>
+<org.sunflow.core.photonmap.CausticPhotonMap: void locatePhotons(org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons)>[16@L56] dist1d = invokevirtual %v16.getDist1(%v17, %v18, %v19)
+%v21 = dist1d * dist1d
+dist1d2[level] = %v21
+i = i + i
+%c22 = 0.0F
+%v23 = dist1d cmpl %c22
+if (%v23 <= %ci0) goto 24
+i = i + %ci1
+%v24 = level
+level = level + %ci1
+chosen[%v24] = i
+goto 9
+%v25 = this.<org.sunflow.core.photonmap.CausticPhotonMap: org.sunflow.core.photonmap.CausticPhotonMap$Photon[] photons>
+%v26 = %v25[i]
+<org.sunflow.core.photonmap.CausticPhotonMap: void locatePhotons(org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons)>[30@L63] invokevirtual np.checkAddNearest(%v26)
+cameFrom = i
+i = i >> %ci1
+level = level + %ci-1
+if (i != %ci0) goto 36
+return
+%v29 = dist1d2[level]
+%v30 = np.<org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons: float[] dist2>
+%v31 = %v30[%ci0]
+%v32 = %v29 cmpl %v31
+if (%v32 >= %ci0) goto 31
+%v33 = chosen[level]
+if (cameFrom != %v33) goto 31
+%v34 = this.<org.sunflow.core.photonmap.CausticPhotonMap: org.sunflow.core.photonmap.CausticPhotonMap$Photon[] photons>
+%v35 = %v34[i]
+<org.sunflow.core.photonmap.CausticPhotonMap: void locatePhotons(org.sunflow.core.photonmap.CausticPhotonMap$NearestPhotons)>[45@L71] invokevirtual np.checkAddNearest(%v35)
+%v36 = level
+level = level + %ci1
+%v37 = chosen[%v36]
+i = %v37 ^ %ci1
+goto 9

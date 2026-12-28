@@ -1,0 +1,231 @@
+    public org.h2.result.ResultInterface query(long)
+    {
+        org.h2.expression.Expression[] $stack15;
+        java.lang.Integer $stack46, value_1;
+        byte $stack21;
+        org.h2.engine.Database db;
+        java.util.Map statistics;
+        boolean $stack24, $stack28, $stack30, $stack37, $stack42;
+        org.h2.command.dml.Explain this;
+        java.util.Collection $stack36;
+        org.h2.value.TypeInfo $stack18;
+        java.util.Set $stack41;
+        org.h2.engine.SessionLocal $stack20;
+        java.lang.StringBuilder $stack53, $stack54, $stack59, $stack60, $stack64, $stack65, $u4;
+        long maxrows, $stack47, $stack48, $stack49, $stack50;
+        org.h2.table.Column $u0;
+        int $stack40, value_2, percent, $stack56, $stack70, total, $i0;
+        java.lang.String $stack43, $stack52, $stack77, plan;
+        java.util.Map$Entry e;
+        java.util.Iterator $stack68, buff;
+        org.h2.mvstore.db.Store store;
+        org.h2.result.LocalResult $stack22, $stack23, $u2;
+        org.h2.command.Prepared $stack25, $stack29, $stack31, $stack33, $stack73;
+        org.h2.expression.ExpressionColumn $u1;
+        java.util.TreeMap $u3;
+        java.lang.Object $stack44, $stack45, $stack51, $stack69;
+
+        this := @this: org.h2.command.dml.Explain;
+
+        maxrows := @parameter0: long;
+
+        db = virtualinvoke this.<org.h2.command.dml.Explain: org.h2.engine.Database getDatabase()>();
+
+        $stack15 = newarray (org.h2.expression.Expression)[1];
+
+        $u1 = new org.h2.expression.ExpressionColumn;
+
+        $u0 = new org.h2.table.Column;
+
+        $stack18 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        specialinvoke $u0.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>("PLAN", $stack18);
+
+        specialinvoke $u1.<org.h2.expression.ExpressionColumn: void <init>(org.h2.engine.Database,org.h2.table.Column)>(db, $u0);
+
+        $stack15[0] = $u1;
+
+        $u2 = new org.h2.result.LocalResult;
+
+        $stack20 = this.<org.h2.command.dml.Explain: org.h2.engine.SessionLocal session>;
+
+        specialinvoke $u2.<org.h2.result.LocalResult: void <init>(org.h2.engine.SessionLocal,org.h2.expression.Expression[],int,int)>($stack20, $stack15, 1, 1);
+
+        this.<org.h2.command.dml.Explain: org.h2.result.LocalResult result> = $u2;
+
+        $stack21 = maxrows cmp 0L;
+
+        $i0 = (int) $stack21;
+
+        if $i0 < 0 goto label14;
+
+        $stack24 = this.<org.h2.command.dml.Explain: boolean executeCommand>;
+
+        if $stack24 == false goto label12;
+
+        store = null;
+
+        $stack28 = virtualinvoke db.<org.h2.engine.Database: boolean isPersistent()>();
+
+        if $stack28 == false goto label01;
+
+        store = virtualinvoke db.<org.h2.engine.Database: org.h2.mvstore.db.Store getStore()>();
+
+        virtualinvoke store.<org.h2.mvstore.db.Store: void statisticsStart()>();
+
+     label01:
+        $stack29 = this.<org.h2.command.dml.Explain: org.h2.command.Prepared command>;
+
+        $stack30 = virtualinvoke $stack29.<org.h2.command.Prepared: boolean isQuery()>();
+
+        if $stack30 == false goto label02;
+
+        $stack73 = this.<org.h2.command.dml.Explain: org.h2.command.Prepared command>;
+
+        virtualinvoke $stack73.<org.h2.command.Prepared: org.h2.result.ResultInterface query(long)>(maxrows);
+
+        goto label03;
+
+     label02:
+        $stack31 = this.<org.h2.command.dml.Explain: org.h2.command.Prepared command>;
+
+        virtualinvoke $stack31.<org.h2.command.Prepared: long update()>();
+
+     label03:
+        $stack33 = this.<org.h2.command.dml.Explain: org.h2.command.Prepared command>;
+
+        $stack77 = virtualinvoke $stack33.<org.h2.command.Prepared: java.lang.String getPlanSQL(int)>(8);
+
+        plan = $stack77;
+
+        statistics = null;
+
+        if store == null goto label04;
+
+        statistics = virtualinvoke store.<org.h2.mvstore.db.Store: java.util.Map statisticsEnd()>();
+
+     label04:
+        if statistics == null goto label11;
+
+        total = 0;
+
+        $stack36 = interfaceinvoke statistics.<java.util.Map: java.util.Collection values()>();
+
+        buff = interfaceinvoke $stack36.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label05:
+        $stack37 = interfaceinvoke buff.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack37 == false goto label06;
+
+        $stack69 = interfaceinvoke buff.<java.util.Iterator: java.lang.Object next()>();
+
+        value_1 = (java.lang.Integer) $stack69;
+
+        $stack70 = virtualinvoke value_1.<java.lang.Integer: int intValue()>();
+
+        total = total + $stack70;
+
+        goto label05;
+
+     label06:
+        if total <= 0 goto label11;
+
+        $u3 = new java.util.TreeMap;
+
+        specialinvoke $u3.<java.util.TreeMap: void <init>(java.util.Map)>(statistics);
+
+        $u4 = new java.lang.StringBuilder;
+
+        specialinvoke $u4.<java.lang.StringBuilder: void <init>()>();
+
+        $stack40 = interfaceinvoke $u3.<java.util.Map: int size()>();
+
+        if $stack40 <= 1 goto label07;
+
+        $stack64 = virtualinvoke $u4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("total: ");
+
+        $stack65 = virtualinvoke $stack64.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(total);
+
+        virtualinvoke $stack65.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(10);
+
+     label07:
+        $stack41 = interfaceinvoke $u3.<java.util.Map: java.util.Set entrySet()>();
+
+        $stack68 = interfaceinvoke $stack41.<java.util.Set: java.util.Iterator iterator()>();
+
+     label08:
+        $stack42 = interfaceinvoke $stack68.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack42 == false goto label10;
+
+        $stack44 = interfaceinvoke $stack68.<java.util.Iterator: java.lang.Object next()>();
+
+        e = (java.util.Map$Entry) $stack44;
+
+        $stack45 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack46 = (java.lang.Integer) $stack45;
+
+        value_2 = virtualinvoke $stack46.<java.lang.Integer: int intValue()>();
+
+        $stack47 = (long) value_2;
+
+        $stack49 = 100L * $stack47;
+
+        $stack48 = (long) total;
+
+        $stack50 = $stack49 / $stack48;
+
+        percent = (int) $stack50;
+
+        $stack51 = interfaceinvoke e.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack52 = (java.lang.String) $stack51;
+
+        $stack53 = virtualinvoke $u4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack52);
+
+        $stack54 = virtualinvoke $stack53.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(": ");
+
+        virtualinvoke $stack54.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(value_2);
+
+        $stack56 = interfaceinvoke $u3.<java.util.Map: int size()>();
+
+        if $stack56 <= 1 goto label09;
+
+        $stack59 = virtualinvoke $u4.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" (");
+
+        $stack60 = virtualinvoke $stack59.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(percent);
+
+        virtualinvoke $stack60.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("%)");
+
+     label09:
+        virtualinvoke $u4.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(10);
+
+        goto label08;
+
+     label10:
+        $stack43 = staticinvoke <java.lang.String: java.lang.String valueOf(java.lang.Object)>($u4);
+
+        plan = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack77, $stack43) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\n/*\n\u0001*/");
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack25 = this.<org.h2.command.dml.Explain: org.h2.command.Prepared command>;
+
+        plan = virtualinvoke $stack25.<org.h2.command.Prepared: java.lang.String getPlanSQL(int)>(8);
+
+     label13:
+        virtualinvoke this.<org.h2.command.dml.Explain: void add(java.lang.String)>(plan);
+
+     label14:
+        $stack22 = this.<org.h2.command.dml.Explain: org.h2.result.LocalResult result>;
+
+        virtualinvoke $stack22.<org.h2.result.LocalResult: void done()>();
+
+        $stack23 = this.<org.h2.command.dml.Explain: org.h2.result.LocalResult result>;
+
+        return $stack23;
+    }

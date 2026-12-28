@@ -1,0 +1,479 @@
+    private void promptLoop()
+    {
+        org.h2.tools.Shell this;
+        java.lang.Exception $stack106;
+        java.util.ArrayList $stack32, $stack33, $stack38, $stack42, $stack45, $stack67, $stack68, $stack70;
+        java.sql.SQLException $stack102, $stack112;
+        java.lang.String $stack9, $stack10, $stack15, $stack19, $stack21, $stack24, $stack26, $stack28, $stack49, $stack53, $stack54, $stack56, $stack58, $stack72, $stack74, $stack79, $stack90, $stack94, $stack103, $stack104, $stack107, $stack108, $stack111, $stack113, $stack114, statement, line, trimmed, $stack80, s, lower, $stack62;
+        java.io.IOException $stack110;
+        java.lang.NumberFormatException $stack115;
+        java.io.InputStreamReader $stack98;
+        java.io.BufferedReader $stack12, $stack97;
+        java.sql.Connection $stack11, $stack18, $stack63, $stack66, $stack13, $stack60, $stack17;
+        boolean $stack14, $stack16, $stack20, $stack22, $stack25, $stack27, $stack29, $stack30, $stack31, $stack40, $stack57, $stack59, $stack69, $stack77, $stack78, end, $stack82, $stack61, i#29;
+        int $stack34, $stack43, $stack44, $stack50, $stack51, $stack52, $stack55, $stack73, $stack86, $stack87, $stack88, i, size;
+        java.io.PrintStream $stack105, $stack109;
+        java.lang.Object $stack46, $stack71;
+        java.io.InputStream $stack99;
+
+        this := @this: org.h2.tools.Shell;
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("");
+
+        $stack9 = <org.h2.engine.Constants: java.lang.String FULL_VERSION>;
+
+        $stack10 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack9) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Welcome to H2 Shell \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack10);
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("Exit with Ctrl+C");
+
+        $stack11 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        if $stack11 == null goto label01;
+
+        virtualinvoke this.<org.h2.tools.Shell: void showHelp()>();
+
+     label01:
+        statement = null;
+
+        $stack12 = this.<org.h2.tools.Shell: java.io.BufferedReader reader>;
+
+        if $stack12 != null goto label02;
+
+        $stack97 = new java.io.BufferedReader;
+
+        $stack98 = new java.io.InputStreamReader;
+
+        $stack99 = this.<org.h2.tools.Shell: java.io.InputStream in>;
+
+        specialinvoke $stack98.<java.io.InputStreamReader: void <init>(java.io.InputStream)>($stack99);
+
+        specialinvoke $stack97.<java.io.BufferedReader: void <init>(java.io.Reader)>($stack98);
+
+        this.<org.h2.tools.Shell: java.io.BufferedReader reader> = $stack97;
+
+     label02:
+        $stack13 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        if $stack13 != null goto label03;
+
+        virtualinvoke this.<org.h2.tools.Shell: void connect()>();
+
+        virtualinvoke this.<org.h2.tools.Shell: void showHelp()>();
+
+     label03:
+        if statement != null goto label04;
+
+        virtualinvoke this.<org.h2.tools.Shell: void print(java.lang.String)>("sql> ");
+
+        goto label05;
+
+     label04:
+        virtualinvoke this.<org.h2.tools.Shell: void print(java.lang.String)>("...> ");
+
+     label05:
+        $stack94 = virtualinvoke this.<org.h2.tools.Shell: java.lang.String readLine()>();
+
+        line = $stack94;
+
+        if $stack94 != null goto label07;
+
+     label06:
+        goto label44;
+
+     label07:
+        trimmed = virtualinvoke $stack94.<java.lang.String: java.lang.String trim()>();
+
+        $stack14 = virtualinvoke trimmed.<java.lang.String: boolean isEmpty()>();
+
+        if $stack14 == false goto label09;
+
+     label08:
+        goto label02;
+
+     label09:
+        end = virtualinvoke trimmed.<java.lang.String: boolean endsWith(java.lang.String)>(";");
+
+        if end == false goto label10;
+
+        $stack86 = virtualinvoke $stack94.<java.lang.String: int lastIndexOf(int)>(59);
+
+        line = virtualinvoke $stack94.<java.lang.String: java.lang.String substring(int,int)>(0, $stack86);
+
+        $stack87 = virtualinvoke trimmed.<java.lang.String: int length()>();
+
+        $stack88 = $stack87 - 1;
+
+        trimmed = virtualinvoke trimmed.<java.lang.String: java.lang.String substring(int,int)>(0, $stack88);
+
+     label10:
+        $stack90 = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>(trimmed);
+
+        $stack15 = "exit";
+
+        $stack16 = virtualinvoke $stack15.<java.lang.String: boolean equals(java.lang.Object)>($stack90);
+
+        if $stack16 != 0 goto label11;
+
+        $stack19 = "quit";
+
+        $stack20 = virtualinvoke $stack19.<java.lang.String: boolean equals(java.lang.Object)>($stack90);
+
+        if $stack20 == false goto label12;
+
+     label11:
+        goto label44;
+
+     label12:
+        $stack21 = "help";
+
+        $stack22 = virtualinvoke $stack21.<java.lang.String: boolean equals(java.lang.Object)>($stack90);
+
+        if $stack22 != 0 goto label13;
+
+        $stack24 = "?";
+
+        $stack25 = virtualinvoke $stack24.<java.lang.String: boolean equals(java.lang.Object)>($stack90);
+
+        if $stack25 == false goto label14;
+
+     label13:
+        virtualinvoke this.<org.h2.tools.Shell: void showHelp()>();
+
+        goto label40;
+
+     label14:
+        $stack26 = "list";
+
+        $stack27 = virtualinvoke $stack26.<java.lang.String: boolean equals(java.lang.Object)>($stack90);
+
+        if $stack27 == false goto label19;
+
+        $stack77 = this.<org.h2.tools.Shell: boolean listMode>;
+
+        if $stack77 != 0 goto label15;
+
+        $stack82 = 1;
+
+        goto label16;
+
+     label15:
+        $stack82 = 0;
+
+     label16:
+        this.<org.h2.tools.Shell: boolean listMode> = $stack82;
+
+        $stack78 = this.<org.h2.tools.Shell: boolean listMode>;
+
+        if $stack78 == false goto label17;
+
+        $stack80 = "on";
+
+        goto label18;
+
+     label17:
+        $stack80 = "off";
+
+     label18:
+        $stack79 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack80) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Result list mode is now \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack79);
+
+        goto label40;
+
+     label19:
+        $stack28 = "history";
+
+        $stack29 = virtualinvoke $stack28.<java.lang.String: boolean equals(java.lang.Object)>($stack90);
+
+        if $stack29 == false goto label23;
+
+        i = 0;
+
+        $stack67 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        size = virtualinvoke $stack67.<java.util.ArrayList: int size()>();
+
+     label20:
+        if i >= size goto label21;
+
+        $stack70 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        $stack71 = virtualinvoke $stack70.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        s = (java.lang.String) $stack71;
+
+        $stack72 = virtualinvoke s.<java.lang.String: java.lang.String replace(char,char)>(10, 32);
+
+        s = virtualinvoke $stack72.<java.lang.String: java.lang.String replace(char,char)>(13, 32);
+
+        $stack73 = 1 + i;
+
+        $stack74 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int,java.lang.String)>($stack73, s) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("#\u0001: \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack74);
+
+        i = i + 1;
+
+        goto label20;
+
+     label21:
+        $stack68 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        $stack69 = virtualinvoke $stack68.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack69 != 0 goto label22;
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("To re-run a statement, type the number and press and enter");
+
+        goto label40;
+
+     label22:
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("No history");
+
+        goto label40;
+
+     label23:
+        $stack30 = virtualinvoke $stack90.<java.lang.String: boolean startsWith(java.lang.String)>("autocommit");
+
+        if $stack30 == false goto label27;
+
+        $stack54 = "autocommit";
+
+        $stack55 = virtualinvoke $stack54.<java.lang.String: int length()>();
+
+        lower = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>($stack90, $stack55);
+
+        $stack56 = "true";
+
+        $stack57 = virtualinvoke $stack56.<java.lang.String: boolean equals(java.lang.Object)>(lower);
+
+        if $stack57 == false goto label24;
+
+        $stack66 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        interfaceinvoke $stack66.<java.sql.Connection: void setAutoCommit(boolean)>(1);
+
+        goto label26;
+
+     label24:
+        $stack58 = "false";
+
+        $stack59 = virtualinvoke $stack58.<java.lang.String: boolean equals(java.lang.Object)>(lower);
+
+        if $stack59 == false goto label25;
+
+        $stack63 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        interfaceinvoke $stack63.<java.sql.Connection: void setAutoCommit(boolean)>(0);
+
+        goto label26;
+
+     label25:
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("Usage: autocommit [true|false]");
+
+     label26:
+        $stack60 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        $stack61 = interfaceinvoke $stack60.<java.sql.Connection: boolean getAutoCommit()>();
+
+        $stack62 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (boolean)>($stack61) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Autocommit is now \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack62);
+
+        goto label40;
+
+     label27:
+        $stack31 = virtualinvoke $stack90.<java.lang.String: boolean startsWith(java.lang.String)>("maxwidth");
+
+        if $stack31 == false goto label32;
+
+        $stack49 = "maxwidth";
+
+        $stack50 = virtualinvoke $stack49.<java.lang.String: int length()>();
+
+        lower = staticinvoke <org.h2.util.StringUtils: java.lang.String trimSubstring(java.lang.String,int)>($stack90, $stack50);
+
+     label28:
+        $stack51 = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(lower);
+
+        this.<org.h2.tools.Shell: int maxColumnSize> = $stack51;
+
+     label29:
+        goto label31;
+
+     label30:
+        $stack115 := @caughtexception;
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("Usage: maxwidth <integer value>");
+
+     label31:
+        $stack52 = this.<org.h2.tools.Shell: int maxColumnSize>;
+
+        $stack53 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack52) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Maximum column width is now \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack53);
+
+        goto label40;
+
+     label32:
+        i#29 = 1;
+
+        if statement != null goto label37;
+
+        $stack40 = staticinvoke <org.h2.util.StringUtils: boolean isNumber(java.lang.String)>(line);
+
+        if $stack40 == false goto label36;
+
+        size = staticinvoke <java.lang.Integer: int parseInt(java.lang.String)>(line);
+
+        if size == false goto label33;
+
+        $stack42 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        $stack43 = virtualinvoke $stack42.<java.util.ArrayList: int size()>();
+
+        if size <= $stack43 goto label34;
+
+     label33:
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("Not found");
+
+        goto label35;
+
+     label34:
+        $stack45 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        $stack44 = size - 1;
+
+        $stack46 = virtualinvoke $stack45.<java.util.ArrayList: java.lang.Object get(int)>($stack44);
+
+        statement = (java.lang.String) $stack46;
+
+        i#29 = 0;
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>(statement);
+
+        end = 1;
+
+     label35:
+        goto label38;
+
+     label36:
+        statement = line;
+
+        goto label38;
+
+     label37:
+        statement = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(statement, line) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001\n\u0001");
+
+     label38:
+        if end == false goto label40;
+
+        if i#29 == false goto label39;
+
+        $stack32 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        virtualinvoke $stack32.<java.util.ArrayList: void add(int,java.lang.Object)>(0, statement);
+
+        $stack33 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        $stack34 = virtualinvoke $stack33.<java.util.ArrayList: int size()>();
+
+        if $stack34 <= 20 goto label39;
+
+        $stack38 = this.<org.h2.tools.Shell: java.util.ArrayList history>;
+
+        virtualinvoke $stack38.<java.util.ArrayList: java.lang.Object remove(int)>(20);
+
+     label39:
+        virtualinvoke this.<org.h2.tools.Shell: void execute(java.lang.String)>(statement);
+
+        statement = null;
+
+     label40:
+        goto label02;
+
+     label41:
+        $stack112 := @caughtexception;
+
+        $stack113 = virtualinvoke $stack112.<java.sql.SQLException: java.lang.String getMessage()>();
+
+        $stack114 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack113) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SQL Exception: \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack114);
+
+        statement = null;
+
+        goto label02;
+
+     label42:
+        $stack110 := @caughtexception;
+
+        $stack111 = virtualinvoke $stack110.<java.io.IOException: java.lang.String getMessage()>();
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack111);
+
+        goto label44;
+
+     label43:
+        $stack106 := @caughtexception;
+
+        $stack107 = virtualinvoke $stack106.<java.lang.Exception: java.lang.String toString()>();
+
+        $stack108 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack107) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Exception: \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack108);
+
+        $stack109 = this.<org.h2.tools.Shell: java.io.PrintStream err>;
+
+        virtualinvoke $stack106.<java.lang.Exception: void printStackTrace(java.io.PrintStream)>($stack109);
+
+        goto label44;
+
+     label44:
+        $stack17 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        if $stack17 == null goto label48;
+
+     label45:
+        $stack18 = this.<org.h2.tools.Shell: java.sql.Connection conn>;
+
+        interfaceinvoke $stack18.<java.sql.Connection: void close()>();
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>("Connection closed");
+
+     label46:
+        goto label48;
+
+     label47:
+        $stack102 := @caughtexception;
+
+        $stack103 = virtualinvoke $stack102.<java.sql.SQLException: java.lang.String getMessage()>();
+
+        $stack104 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack103) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SQL Exception: \u0001");
+
+        virtualinvoke this.<org.h2.tools.Shell: void println(java.lang.String)>($stack104);
+
+        $stack105 = this.<org.h2.tools.Shell: java.io.PrintStream err>;
+
+        virtualinvoke $stack102.<java.sql.SQLException: void printStackTrace(java.io.PrintStream)>($stack105);
+
+     label48:
+        return;
+
+        catch java.lang.NumberFormatException from label28 to label29 with label30;
+        catch java.sql.SQLException from label02 to label06 with label41;
+        catch java.sql.SQLException from label07 to label08 with label41;
+        catch java.sql.SQLException from label09 to label11 with label41;
+        catch java.sql.SQLException from label12 to label40 with label41;
+        catch java.io.IOException from label02 to label06 with label42;
+        catch java.io.IOException from label07 to label08 with label42;
+        catch java.io.IOException from label09 to label11 with label42;
+        catch java.io.IOException from label12 to label40 with label42;
+        catch java.lang.Exception from label02 to label06 with label43;
+        catch java.lang.Exception from label07 to label08 with label43;
+        catch java.lang.Exception from label09 to label11 with label43;
+        catch java.lang.Exception from label12 to label40 with label43;
+        catch java.sql.SQLException from label45 to label46 with label47;
+    }

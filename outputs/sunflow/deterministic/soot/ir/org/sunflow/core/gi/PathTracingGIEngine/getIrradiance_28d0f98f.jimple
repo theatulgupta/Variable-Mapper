@@ -1,0 +1,149 @@
+    public org.sunflow.image.Color getIrradiance(org.sunflow.core.ShadingState, org.sunflow.image.Color)
+    {
+        org.sunflow.core.ShadingState state, temp;
+        org.sunflow.core.Instance $stack43;
+        org.sunflow.math.Point3 $stack40;
+        org.sunflow.image.Color irr, $stack46, $stack50, diffuseReflectance;
+        org.sunflow.core.gi.PathTracingGIEngine this;
+        org.sunflow.core.Shader $stack44, $stack45;
+        float $stack19, $stack20, xi, xj, $stack24, phi, cosPhi, sinPhi, sinTheta, $stack33, cosTheta, $stack36, $stack37;
+        org.sunflow.core.Ray $stack39;
+        org.sunflow.math.OrthoNormalBasis onb;
+        int $stack16, $stack18, n, $stack48, i;
+        double $stack22, $stack23, $stack25, $stack26, $stack27, $stack28, $stack29, $stack30, $stack31, $stack32, $stack34, $stack35;
+        org.sunflow.math.Vector3 $stack17;
+
+        this := @this: org.sunflow.core.gi.PathTracingGIEngine;
+
+        state := @parameter0: org.sunflow.core.ShadingState;
+
+        diffuseReflectance := @parameter1: org.sunflow.image.Color;
+
+        $stack16 = this.<org.sunflow.core.gi.PathTracingGIEngine: int samples>;
+
+        if $stack16 > 0 goto label1;
+
+        $stack50 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        return $stack50;
+
+     label1:
+        irr = staticinvoke <org.sunflow.image.Color: org.sunflow.image.Color black()>();
+
+        onb = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.OrthoNormalBasis getBasis()>();
+
+        $stack17 = new org.sunflow.math.Vector3;
+
+        specialinvoke $stack17.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack18 = virtualinvoke state.<org.sunflow.core.ShadingState: int getDiffuseDepth()>();
+
+        if $stack18 != 0 goto label2;
+
+        $stack48 = this.<org.sunflow.core.gi.PathTracingGIEngine: int samples>;
+
+        goto label3;
+
+     label2:
+        $stack48 = 1;
+
+     label3:
+        n = $stack48;
+
+        i = 0;
+
+     label4:
+        if i >= n goto label6;
+
+        $stack22 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 0, n);
+
+        xi = (float) $stack22;
+
+        $stack23 = virtualinvoke state.<org.sunflow.core.ShadingState: double getRandom(int,int,int)>(i, 1, n);
+
+        xj = (float) $stack23;
+
+        $stack24 = xi * 2.0F;
+
+        $stack25 = (double) $stack24;
+
+        $stack26 = $stack25 * 3.141592653589793;
+
+        phi = (float) $stack26;
+
+        $stack27 = (double) phi;
+
+        $stack28 = staticinvoke <java.lang.Math: double cos(double)>($stack27);
+
+        cosPhi = (float) $stack28;
+
+        $stack29 = (double) phi;
+
+        $stack30 = staticinvoke <java.lang.Math: double sin(double)>($stack29);
+
+        sinPhi = (float) $stack30;
+
+        $stack31 = (double) xj;
+
+        $stack32 = staticinvoke <java.lang.Math: double sqrt(double)>($stack31);
+
+        sinTheta = (float) $stack32;
+
+        $stack33 = 1.0F - xj;
+
+        $stack34 = (double) $stack33;
+
+        $stack35 = staticinvoke <java.lang.Math: double sqrt(double)>($stack34);
+
+        cosTheta = (float) $stack35;
+
+        $stack36 = cosPhi * sinTheta;
+
+        $stack17.<org.sunflow.math.Vector3: float x> = $stack36;
+
+        $stack37 = sinPhi * sinTheta;
+
+        $stack17.<org.sunflow.math.Vector3: float y> = $stack37;
+
+        $stack17.<org.sunflow.math.Vector3: float z> = cosTheta;
+
+        virtualinvoke onb.<org.sunflow.math.OrthoNormalBasis: org.sunflow.math.Vector3 transform(org.sunflow.math.Vector3)>($stack17);
+
+        $stack39 = new org.sunflow.core.Ray;
+
+        $stack40 = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.math.Point3 getPoint()>();
+
+        specialinvoke $stack39.<org.sunflow.core.Ray: void <init>(org.sunflow.math.Point3,org.sunflow.math.Vector3)>($stack40, $stack17);
+
+        temp = virtualinvoke state.<org.sunflow.core.ShadingState: org.sunflow.core.ShadingState traceFinalGather(org.sunflow.core.Ray,int)>($stack39, i);
+
+        if temp == null goto label5;
+
+        $stack43 = virtualinvoke temp.<org.sunflow.core.ShadingState: org.sunflow.core.Instance getInstance()>();
+
+        virtualinvoke $stack43.<org.sunflow.core.Instance: void prepareShadingState(org.sunflow.core.ShadingState)>(temp);
+
+        $stack44 = virtualinvoke temp.<org.sunflow.core.ShadingState: org.sunflow.core.Shader getShader()>();
+
+        if $stack44 == null goto label5;
+
+        $stack45 = virtualinvoke temp.<org.sunflow.core.ShadingState: org.sunflow.core.Shader getShader()>();
+
+        $stack46 = interfaceinvoke $stack45.<org.sunflow.core.Shader: org.sunflow.image.Color getRadiance(org.sunflow.core.ShadingState)>(temp);
+
+        virtualinvoke irr.<org.sunflow.image.Color: org.sunflow.image.Color add(org.sunflow.image.Color)>($stack46);
+
+     label5:
+        i = i + 1;
+
+        goto label4;
+
+     label6:
+        $stack19 = (float) n;
+
+        $stack20 = 3.1415927F / $stack19;
+
+        virtualinvoke irr.<org.sunflow.image.Color: org.sunflow.image.Color mul(float)>($stack20);
+
+        return irr;
+    }

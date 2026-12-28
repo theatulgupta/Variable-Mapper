@@ -1,0 +1,54 @@
+    public boolean createFile()
+    {
+        org.h2.store.fs.disk.FilePathDisk this;
+        java.lang.String[] $stack4;
+        java.io.IOException $stack9;
+        java.nio.file.FileAlreadyExistsException $stack11;
+        java.nio.file.attribute.FileAttribute[] $stack7;
+        int $stack6, i;
+        java.lang.String $stack5;
+        java.nio.file.Path file;
+
+        this := @this: org.h2.store.fs.disk.FilePathDisk;
+
+        $stack5 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack4 = newarray (java.lang.String)[0];
+
+        file = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack5, $stack4);
+
+        i = 0;
+
+     label1:
+        $stack6 = <org.h2.engine.SysProperties: int MAX_FILE_RETRY>;
+
+        if i >= $stack6 goto label6;
+
+     label2:
+        $stack7 = newarray (java.nio.file.attribute.FileAttribute)[0];
+
+        staticinvoke <java.nio.file.Files: java.nio.file.Path createFile(java.nio.file.Path,java.nio.file.attribute.FileAttribute[])>(file, $stack7);
+
+     label3:
+        return 1;
+
+     label4:
+        $stack11 := @caughtexception;
+
+        return 0;
+
+     label5:
+        $stack9 := @caughtexception;
+
+        staticinvoke <org.h2.store.fs.disk.FilePathDisk: void wait(int)>(i);
+
+        i = i + 1;
+
+        goto label1;
+
+     label6:
+        return 0;
+
+        catch java.nio.file.FileAlreadyExistsException from label2 to label3 with label4;
+        catch java.io.IOException from label2 to label3 with label5;
+    }

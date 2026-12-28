@@ -1,0 +1,199 @@
+    public int[] getExtremes(java.util.ArrayList)
+    {
+        byte $stack19, $stack26, $stack28, $stack41, $stack45;
+        int[] $stack21;
+        org.h2.mvstore.rtree.Spatial $stack15, bounds, boundsInner, $stack37, t#6;
+        boolean $stack13, $stack17;
+        float $stack25, $stack27, $stack39, $stack40, $stack42, $stack43, $stack50, t, inner, outer, d, i_2#13;
+        org.h2.mvstore.rtree.SpatialDataType this;
+        java.util.ArrayList list, list#2;
+        int $stack16, $stack18, $stack20, i_1, bestDim, i_2, outer#15, d#16, i_3, $i0, $i1, $i2, $i3, $i4;
+        double $stack44, i_1#7;
+        java.util.Iterator i_1#5;
+        java.lang.Object $stack14, $stack22, $stack48;
+
+        this := @this: org.h2.mvstore.rtree.SpatialDataType;
+
+        list := @parameter0: java.util.ArrayList;
+
+        list#2 = staticinvoke <org.h2.mvstore.rtree.SpatialDataType: java.util.ArrayList getNotNull(java.util.ArrayList)>(list);
+
+        $stack13 = virtualinvoke list#2.<java.util.ArrayList: boolean isEmpty()>();
+
+        if $stack13 == false goto label01;
+
+        return null;
+
+     label01:
+        $stack14 = virtualinvoke list#2.<java.util.ArrayList: java.lang.Object get(int)>(0);
+
+        $stack15 = (org.h2.mvstore.rtree.Spatial) $stack14;
+
+        bounds = virtualinvoke this.<org.h2.mvstore.rtree.SpatialDataType: org.h2.mvstore.rtree.Spatial createBoundingBox(org.h2.mvstore.rtree.Spatial)>($stack15);
+
+        boundsInner = virtualinvoke this.<org.h2.mvstore.rtree.SpatialDataType: org.h2.mvstore.rtree.Spatial createBoundingBox(org.h2.mvstore.rtree.Spatial)>(bounds);
+
+        i_1 = 0;
+
+     label02:
+        $stack16 = this.<org.h2.mvstore.rtree.SpatialDataType: int dimensions>;
+
+        if i_1 >= $stack16 goto label03;
+
+        t = interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: float min(int)>(i_1);
+
+        $stack50 = interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: float max(int)>(i_1);
+
+        interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: void setMin(int,float)>(i_1, $stack50);
+
+        interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: void setMax(int,float)>(i_1, t);
+
+        i_1 = i_1 + 1;
+
+        goto label02;
+
+     label03:
+        i_1#5 = virtualinvoke list#2.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label04:
+        $stack17 = interfaceinvoke i_1#5.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack17 == false goto label05;
+
+        $stack48 = interfaceinvoke i_1#5.<java.util.Iterator: java.lang.Object next()>();
+
+        t#6 = (org.h2.mvstore.rtree.Spatial) $stack48;
+
+        virtualinvoke this.<org.h2.mvstore.rtree.SpatialDataType: void increaseBounds(org.h2.mvstore.rtree.Spatial,org.h2.mvstore.rtree.Spatial)>(bounds, t#6);
+
+        virtualinvoke this.<org.h2.mvstore.rtree.SpatialDataType: void increaseMaxInnerBounds(org.h2.mvstore.rtree.Spatial,org.h2.mvstore.rtree.Spatial)>(boundsInner, t#6);
+
+        goto label04;
+
+     label05:
+        i_1#7 = 0.0;
+
+        bestDim = 0;
+
+        i_2 = 0;
+
+     label06:
+        $stack18 = this.<org.h2.mvstore.rtree.SpatialDataType: int dimensions>;
+
+        if i_2 >= $stack18 goto label09;
+
+        $stack40 = interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: float max(int)>(i_2);
+
+        $stack39 = interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: float min(int)>(i_2);
+
+        inner = $stack40 - $stack39;
+
+        $stack41 = inner cmpg 0.0F;
+
+        $i0 = (int) $stack41;
+
+        if $i0 >= 0 goto label07;
+
+        goto label08;
+
+     label07:
+        $stack43 = interfaceinvoke bounds.<org.h2.mvstore.rtree.Spatial: float max(int)>(i_2);
+
+        $stack42 = interfaceinvoke bounds.<org.h2.mvstore.rtree.Spatial: float min(int)>(i_2);
+
+        outer = $stack43 - $stack42;
+
+        d = inner / outer;
+
+        $stack44 = (double) d;
+
+        $stack45 = $stack44 cmpl i_1#7;
+
+        $i1 = (int) $stack45;
+
+        if $i1 <= 0 goto label08;
+
+        i_1#7 = (double) d;
+
+        bestDim = i_2;
+
+     label08:
+        i_2 = i_2 + 1;
+
+        goto label06;
+
+     label09:
+        $stack19 = i_1#7 cmpg 0.0;
+
+        $i2 = (int) $stack19;
+
+        if $i2 > 0 goto label10;
+
+        return null;
+
+     label10:
+        i_2#13 = interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: float min(int)>(bestDim);
+
+        inner = interfaceinvoke boundsInner.<org.h2.mvstore.rtree.Spatial: float max(int)>(bestDim);
+
+        $i3 = (int) -1;
+
+        outer#15 = $i3;
+
+        $i4 = (int) -1;
+
+        d#16 = $i4;
+
+        i_3 = 0;
+
+     label11:
+        $stack20 = virtualinvoke list#2.<java.util.ArrayList: int size()>();
+
+        if i_3 >= $stack20 goto label15;
+
+        if outer#15 < 0 goto label12;
+
+        if d#16 >= 0 goto label15;
+
+     label12:
+        $stack22 = virtualinvoke list#2.<java.util.ArrayList: java.lang.Object get(int)>(i_3);
+
+        $stack37 = (org.h2.mvstore.rtree.Spatial) $stack22;
+
+        if outer#15 >= 0 goto label13;
+
+        $stack27 = interfaceinvoke $stack37.<org.h2.mvstore.rtree.Spatial: float max(int)>(bestDim);
+
+        $stack28 = $stack27 cmpl i_2#13;
+
+        if $stack28 != 0 goto label13;
+
+        outer#15 = i_3;
+
+        goto label14;
+
+     label13:
+        if d#16 >= 0 goto label14;
+
+        $stack25 = interfaceinvoke $stack37.<org.h2.mvstore.rtree.Spatial: float min(int)>(bestDim);
+
+        $stack26 = $stack25 cmpl inner;
+
+        if $stack26 != 0 goto label14;
+
+        d#16 = i_3;
+
+     label14:
+        i_3 = i_3 + 1;
+
+        goto label11;
+
+     label15:
+        $stack21 = newarray (int)[2];
+
+        $stack21[0] = outer#15;
+
+        $stack21[1] = d#16;
+
+        return $stack21;
+    }

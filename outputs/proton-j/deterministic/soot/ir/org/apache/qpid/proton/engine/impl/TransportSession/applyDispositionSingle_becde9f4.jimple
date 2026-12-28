@@ -1,0 +1,59 @@
+    private void applyDispositionSingle(org.apache.qpid.proton.amqp.UnsignedInteger, org.apache.qpid.proton.amqp.transport.Disposition, java.util.Map)
+    {
+        org.apache.qpid.proton.amqp.transport.Disposition disposition;
+        org.apache.qpid.proton.amqp.UnsignedInteger id;
+        org.apache.qpid.proton.engine.Event$Type $stack9;
+        java.util.Map unsettledDeliveries;
+        org.apache.qpid.proton.engine.impl.DeliveryImpl delivery;
+        org.apache.qpid.proton.engine.impl.TransportSession this;
+        java.lang.Object $stack5;
+        org.apache.qpid.proton.amqp.transport.DeliveryState $stack6, $stack16;
+        org.apache.qpid.proton.engine.impl.ConnectionImpl $stack10;
+        boolean $stack7;
+        org.apache.qpid.proton.engine.impl.SessionImpl $stack8;
+
+        this := @this: org.apache.qpid.proton.engine.impl.TransportSession;
+
+        id := @parameter0: org.apache.qpid.proton.amqp.UnsignedInteger;
+
+        disposition := @parameter1: org.apache.qpid.proton.amqp.transport.Disposition;
+
+        unsettledDeliveries := @parameter2: java.util.Map;
+
+        $stack5 = interfaceinvoke unsettledDeliveries.<java.util.Map: java.lang.Object get(java.lang.Object)>(id);
+
+        delivery = (org.apache.qpid.proton.engine.impl.DeliveryImpl) $stack5;
+
+        if delivery == null goto label3;
+
+        $stack6 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.transport.DeliveryState getState()>();
+
+        if $stack6 == null goto label1;
+
+        $stack16 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: org.apache.qpid.proton.amqp.transport.DeliveryState getState()>();
+
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setRemoteDeliveryState(org.apache.qpid.proton.amqp.transport.DeliveryState)>($stack16);
+
+     label1:
+        $stack7 = virtualinvoke disposition.<org.apache.qpid.proton.amqp.transport.Disposition: boolean getSettled()>();
+
+        if $stack7 == false goto label2;
+
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void setRemoteSettled(boolean)>(1);
+
+        interfaceinvoke unsettledDeliveries.<java.util.Map: java.lang.Object remove(java.lang.Object)>(id);
+
+     label2:
+        virtualinvoke delivery.<org.apache.qpid.proton.engine.impl.DeliveryImpl: void updateWork()>();
+
+        $stack8 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        $stack10 = virtualinvoke $stack8.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.engine.impl.ConnectionImpl getConnection()>();
+
+        $stack9 = <org.apache.qpid.proton.engine.Event$Type: org.apache.qpid.proton.engine.Event$Type DELIVERY>;
+
+        virtualinvoke $stack10.<org.apache.qpid.proton.engine.impl.ConnectionImpl: org.apache.qpid.proton.engine.impl.EventImpl put(org.apache.qpid.proton.engine.Event$Type,java.lang.Object)>($stack9, delivery);
+
+     label3:
+        return;
+    }

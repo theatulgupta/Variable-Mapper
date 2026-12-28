@@ -1,0 +1,153 @@
+    public org.h2.result.ResultInterface executeQuery(long, int, boolean)
+    {
+        java.lang.Throwable $stack51;
+        org.h2.result.ResultRemote result, $u0;
+        long maxRows;
+        org.h2.engine.SessionRemote session;
+        java.util.ArrayList $stack14, $stack16;
+        int objectId, $stack15, $stack18, $stack19, fetchSize, $stack48, $stack53, i, count, fetch, $i0;
+        org.h2.command.CommandRemote this;
+        boolean $stack24, $stack27, scrollable;
+        org.h2.value.Transfer transfer, $stack20, $stack21;
+        java.io.IOException $stack52;
+        java.lang.Object $stack17;
+
+        this := @this: org.h2.command.CommandRemote;
+
+        maxRows := @parameter0: long;
+
+        fetchSize := @parameter1: int;
+
+        scrollable := @parameter2: boolean;
+
+        virtualinvoke this.<org.h2.command.CommandRemote: void checkParameters()>();
+
+        session = this.<org.h2.command.CommandRemote: org.h2.engine.SessionRemote session>;
+
+        virtualinvoke session.<org.h2.engine.SessionRemote: void lock()>();
+
+     label01:
+        objectId = virtualinvoke session.<org.h2.engine.SessionRemote: int getNextId()>();
+
+        result = null;
+
+        i = 0;
+
+        count = 0;
+
+     label02:
+        $stack14 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>;
+
+        $stack15 = virtualinvoke $stack14.<java.util.ArrayList: int size()>();
+
+        if i >= $stack15 goto label12;
+
+        virtualinvoke this.<org.h2.command.CommandRemote: void prepareIfRequired()>();
+
+        $stack16 = this.<org.h2.command.CommandRemote: java.util.ArrayList transferList>;
+
+        $stack17 = virtualinvoke $stack16.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        transfer = (org.h2.value.Transfer) $stack17;
+
+     label03:
+        $stack18 = this.<org.h2.command.CommandRemote: int id>;
+
+        virtualinvoke session.<org.h2.engine.SessionRemote: void traceOperation(java.lang.String,int)>("COMMAND_EXECUTE_QUERY", $stack18);
+
+        $stack20 = virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(2);
+
+        $stack19 = this.<org.h2.command.CommandRemote: int id>;
+
+        $stack21 = virtualinvoke $stack20.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>($stack19);
+
+        virtualinvoke $stack21.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(objectId);
+
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeRowCount(long)>(maxRows);
+
+        $stack24 = virtualinvoke session.<org.h2.engine.SessionRemote: boolean isClustered()>();
+
+        if $stack24 != 0 goto label04;
+
+        if scrollable == false goto label05;
+
+     label04:
+        fetch = 2147483647;
+
+        goto label06;
+
+     label05:
+        fetch = fetchSize;
+
+     label06:
+        virtualinvoke transfer.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(fetch);
+
+        virtualinvoke this.<org.h2.command.CommandRemote: void sendParameters(org.h2.value.Transfer)>(transfer);
+
+        virtualinvoke session.<org.h2.engine.SessionRemote: void done(org.h2.value.Transfer)>(transfer);
+
+        $stack48 = virtualinvoke transfer.<org.h2.value.Transfer: int readInt()>();
+
+        if result == null goto label07;
+
+        virtualinvoke result.<org.h2.result.ResultRemote: void close()>();
+
+        result = null;
+
+     label07:
+        $u0 = new org.h2.result.ResultRemote;
+
+        specialinvoke $u0.<org.h2.result.ResultRemote: void <init>(org.h2.engine.SessionRemote,org.h2.value.Transfer,int,int,int)>(session, transfer, objectId, $stack48, fetch);
+
+        result = $u0;
+
+        $stack27 = this.<org.h2.command.CommandRemote: boolean readonly>;
+
+        if $stack27 == false goto label09;
+
+     label08:
+        goto label12;
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack52 := @caughtexception;
+
+        $stack53 = i;
+
+        $i0 = (int) -1;
+
+        i = i + $i0;
+
+        count = count + 1;
+
+        virtualinvoke session.<org.h2.engine.SessionRemote: void removeServer(java.io.IOException,int,int)>($stack52, $stack53, count);
+
+     label11:
+        i = i + 1;
+
+        goto label02;
+
+     label12:
+        virtualinvoke session.<org.h2.engine.SessionRemote: void autoCommitIfCluster()>();
+
+        virtualinvoke session.<org.h2.engine.SessionRemote: void readSessionState()>();
+
+     label13:
+        virtualinvoke session.<org.h2.engine.SessionRemote: void unlock()>();
+
+        return result;
+
+     label14:
+        $stack51 := @caughtexception;
+
+     label15:
+        virtualinvoke session.<org.h2.engine.SessionRemote: void unlock()>();
+
+        throw $stack51;
+
+        catch java.io.IOException from label03 to label08 with label10;
+        catch java.lang.Throwable from label01 to label13 with label14;
+        catch java.lang.Throwable from label14 to label15 with label14;
+    }

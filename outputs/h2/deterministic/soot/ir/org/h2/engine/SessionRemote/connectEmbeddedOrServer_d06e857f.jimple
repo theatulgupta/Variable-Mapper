@@ -1,0 +1,84 @@
+    public org.h2.engine.Session connectEmbeddedOrServer(boolean)
+    {
+        org.h2.message.DbException e;
+        org.h2.engine.SessionLocal $stack9;
+        org.h2.engine.SessionRemote this;
+        java.lang.Exception $stack13;
+        java.sql.SQLException $stack16;
+        org.h2.engine.ConnectionInfo ci, $stack11, backup;
+        int $stack14;
+        org.h2.jdbc.JdbcException $stack17;
+        java.lang.String serverKey;
+        boolean $stack8, autoServerMode, openNew;
+
+        this := @this: org.h2.engine.SessionRemote;
+
+        openNew := @parameter0: boolean;
+
+        ci = this.<org.h2.engine.SessionRemote: org.h2.engine.ConnectionInfo connectionInfo>;
+
+        $stack8 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean isRemote()>();
+
+        if $stack8 == false goto label1;
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void connectServer(org.h2.engine.ConnectionInfo)>(ci);
+
+        return this;
+
+     label1:
+        autoServerMode = virtualinvoke ci.<org.h2.engine.ConnectionInfo: boolean getProperty(java.lang.String,boolean)>("AUTO_SERVER", 0);
+
+        backup = null;
+
+     label2:
+        if autoServerMode == false goto label3;
+
+        backup = virtualinvoke ci.<org.h2.engine.ConnectionInfo: org.h2.engine.ConnectionInfo clone()>();
+
+        $stack11 = virtualinvoke ci.<org.h2.engine.ConnectionInfo: org.h2.engine.ConnectionInfo clone()>();
+
+        this.<org.h2.engine.SessionRemote: org.h2.engine.ConnectionInfo connectionInfo> = $stack11;
+
+     label3:
+        if openNew == false goto label4;
+
+        virtualinvoke ci.<org.h2.engine.ConnectionInfo: void setProperty(java.lang.String,java.lang.String)>("OPEN_NEW", "true");
+
+     label4:
+        $stack9 = staticinvoke <org.h2.engine.Engine: org.h2.engine.SessionLocal createSession(org.h2.engine.ConnectionInfo)>(ci);
+
+     label5:
+        return $stack9;
+
+     label6:
+        $stack13 := @caughtexception;
+
+        e = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convert(java.lang.Throwable)>($stack13);
+
+        $stack14 = virtualinvoke e.<org.h2.message.DbException: int getErrorCode()>();
+
+        if $stack14 != 90020 goto label7;
+
+        if autoServerMode == false goto label7;
+
+        $stack16 = virtualinvoke e.<org.h2.message.DbException: java.sql.SQLException getSQLException()>();
+
+        $stack17 = (org.h2.jdbc.JdbcException) $stack16;
+
+        serverKey = interfaceinvoke $stack17.<org.h2.jdbc.JdbcException: java.lang.String getSQL()>();
+
+        if serverKey == null goto label7;
+
+        virtualinvoke backup.<org.h2.engine.ConnectionInfo: void setServerKey(java.lang.String)>(serverKey);
+
+        virtualinvoke backup.<org.h2.engine.ConnectionInfo: java.lang.String removeProperty(java.lang.String,java.lang.String)>("OPEN_NEW", null);
+
+        virtualinvoke this.<org.h2.engine.SessionRemote: void connectServer(org.h2.engine.ConnectionInfo)>(backup);
+
+        return this;
+
+     label7:
+        throw e;
+
+        catch java.lang.Exception from label2 to label5 with label6;
+    }

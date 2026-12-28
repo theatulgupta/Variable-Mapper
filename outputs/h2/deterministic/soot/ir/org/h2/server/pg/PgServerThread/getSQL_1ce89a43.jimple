@@ -1,0 +1,76 @@
+    private java.lang.String getSQL(java.lang.String)
+    {
+        java.util.regex.Matcher begin;
+        java.util.Locale $stack15;
+        java.lang.String lower, $stack12, $stack14, $stack16, level, s;
+        boolean $stack5, $stack6, $stack8, $stack10;
+        org.h2.server.pg.PgServerThread this;
+        org.h2.engine.SessionLocal $stack17;
+        org.h2.engine.IsolationLevel $stack18;
+        org.h2.server.pg.PgServer $stack11, $stack9;
+        java.util.regex.Pattern $stack7;
+
+        this := @this: org.h2.server.pg.PgServerThread;
+
+        s := @parameter0: java.lang.String;
+
+        lower = staticinvoke <org.h2.util.StringUtils: java.lang.String toLowerEnglish(java.lang.String)>(s);
+
+        $stack5 = virtualinvoke lower.<java.lang.String: boolean startsWith(java.lang.String)>("show max_identifier_length");
+
+        if $stack5 == false goto label1;
+
+        s = "CALL 63";
+
+        goto label3;
+
+     label1:
+        $stack6 = virtualinvoke lower.<java.lang.String: boolean startsWith(java.lang.String)>("set client_encoding to");
+
+        if $stack6 == false goto label2;
+
+        s = "set DATESTYLE ISO";
+
+        goto label3;
+
+     label2:
+        $stack7 = <org.h2.server.pg.PgServerThread: java.util.regex.Pattern BEGIN_WITH_ISOLATION>;
+
+        begin = virtualinvoke $stack7.<java.util.regex.Pattern: java.util.regex.Matcher matcher(java.lang.CharSequence)>(lower);
+
+        $stack8 = virtualinvoke begin.<java.util.regex.Matcher: boolean matches()>();
+
+        if $stack8 == false goto label3;
+
+        $stack14 = virtualinvoke begin.<java.util.regex.Matcher: java.lang.String group(int)>(1);
+
+        $stack16 = virtualinvoke $stack14.<java.lang.String: java.lang.String replaceAll(java.lang.String,java.lang.String)>("\\s+", " ");
+
+        $stack15 = <java.util.Locale: java.util.Locale ROOT>;
+
+        level = virtualinvoke $stack16.<java.lang.String: java.lang.String toUpperCase(java.util.Locale)>($stack15);
+
+        $stack17 = this.<org.h2.server.pg.PgServerThread: org.h2.engine.SessionLocal session>;
+
+        $stack18 = staticinvoke <org.h2.engine.IsolationLevel: org.h2.engine.IsolationLevel fromSql(java.lang.String)>(level);
+
+        virtualinvoke $stack17.<org.h2.engine.SessionLocal: void setIsolationLevel(org.h2.engine.IsolationLevel)>($stack18);
+
+        s = "BEGIN";
+
+     label3:
+        $stack9 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack10 = virtualinvoke $stack9.<org.h2.server.pg.PgServer: boolean getTrace()>();
+
+        if $stack10 == false goto label4;
+
+        $stack11 = this.<org.h2.server.pg.PgServerThread: org.h2.server.pg.PgServer server>;
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(s) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;");
+
+        virtualinvoke $stack11.<org.h2.server.pg.PgServer: void trace(java.lang.String)>($stack12);
+
+     label4:
+        return s;
+    }

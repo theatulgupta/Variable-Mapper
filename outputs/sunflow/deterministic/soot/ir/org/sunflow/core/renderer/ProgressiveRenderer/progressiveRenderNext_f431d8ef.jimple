@@ -1,0 +1,268 @@
+    private int progressiveRenderNext(org.sunflow.core.IntersectionState)
+    {
+        org.sunflow.core.ShadingState $stack127;
+        org.sunflow.core.Scene $stack72;
+        org.sunflow.image.Color $stack84, $stack89;
+        org.sunflow.core.Display $stack75;
+        org.sunflow.core.IntersectionState istate;
+        java.util.concurrent.PriorityBlockingQueue $stack21, $stack24, $stack53;
+        org.sunflow.core.renderer.ProgressiveRenderer this;
+        boolean $stack25, useMask, $stack130;
+        org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket first, $stack44;
+        float $stack51, $stack52, $stack71, $stack70, $stack85;
+        int $stack23, ds, $stack26, $stack27, $stack28, $stack29, $stack30, $stack32, $stack33, $stack34, $stack35, $stack38, $stack39, $stack40, $stack41, $stack45, $stack46, $stack47, $stack48, $stack49, $stack50, $stack54, $stack59, $stack73, $stack74, $stack76, $stack77, $stack78, $stack79, $stack82, $stack83, $stack98, $stack129, $stack135, pixels, i, y, j, x, $stack63, $stack66, $stack64, $stack65, $stack105, $stack67, $stack68, $stack69;
+        double $stack108, $stack111, $stack114;
+        java.lang.Object $stack22;
+
+        this := @this: org.sunflow.core.renderer.ProgressiveRenderer;
+
+        istate := @parameter0: org.sunflow.core.IntersectionState;
+
+        $stack21 = this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue>;
+
+        $stack22 = virtualinvoke $stack21.<java.util.concurrent.PriorityBlockingQueue: java.lang.Object poll()>();
+
+        first = (org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket) $stack22;
+
+        if first != null goto label01;
+
+        return 0;
+
+     label01:
+        $stack23 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>;
+
+        ds = $stack23 / 16;
+
+        $stack24 = this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue>;
+
+        $stack25 = virtualinvoke $stack24.<java.util.concurrent.PriorityBlockingQueue: boolean isEmpty()>();
+
+        if $stack25 != 0 goto label02;
+
+        $stack130 = 1;
+
+        goto label03;
+
+     label02:
+        $stack130 = 0;
+
+     label03:
+        useMask = $stack130;
+
+        $stack26 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>;
+
+        $stack27 = 2 * $stack26;
+
+        $stack28 = $stack27 / 16;
+
+        $stack135 = $stack28 - 1;
+
+        pixels = 0;
+
+        i = 0;
+
+        y = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y>;
+
+     label04:
+        if i >= 16 goto label13;
+
+        $stack54 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>;
+
+        if y >= $stack54 goto label13;
+
+        j = 0;
+
+        x = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x>;
+
+     label05:
+        if j >= 16 goto label12;
+
+        $stack59 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>;
+
+        if x >= $stack59 goto label12;
+
+        if useMask == false goto label06;
+
+        $stack98 = x & $stack135;
+
+        if $stack98 != 0 goto label06;
+
+        $stack129 = y & $stack135;
+
+        if $stack129 != 0 goto label06;
+
+        goto label11;
+
+     label06:
+        $stack63 = x & 32767;
+
+        $stack66 = $stack63 << 15;
+
+        $stack64 = y & 32767;
+
+        $stack65 = staticinvoke <org.sunflow.math.QMC: int sigma(int,int)>($stack64, 15);
+
+        $stack105 = $stack66 + $stack65;
+
+        $stack108 = staticinvoke <org.sunflow.math.QMC: double halton(int,int)>(1, $stack105);
+
+        $stack111 = staticinvoke <org.sunflow.math.QMC: double halton(int,int)>(2, $stack105);
+
+        $stack114 = staticinvoke <org.sunflow.math.QMC: double halton(int,int)>(3, $stack105);
+
+        $stack72 = this.<org.sunflow.core.renderer.ProgressiveRenderer: org.sunflow.core.Scene scene>;
+
+        $stack71 = (float) x;
+
+        $stack67 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>;
+
+        $stack68 = $stack67 - 1;
+
+        $stack69 = $stack68 - y;
+
+        $stack70 = (float) $stack69;
+
+        $stack127 = virtualinvoke $stack72.<org.sunflow.core.Scene: org.sunflow.core.ShadingState getRadiance(org.sunflow.core.IntersectionState,float,float,double,double,double,int,int,org.sunflow.core.ShadingCache)>(istate, $stack71, $stack70, $stack111, $stack114, $stack108, $stack105, 4, null);
+
+        if $stack127 == null goto label07;
+
+        $stack89 = virtualinvoke $stack127.<org.sunflow.core.ShadingState: org.sunflow.image.Color getResult()>();
+
+        goto label08;
+
+     label07:
+        $stack89 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+     label08:
+        pixels = pixels + 1;
+
+        $stack75 = this.<org.sunflow.core.renderer.ProgressiveRenderer: org.sunflow.core.Display display>;
+
+        $stack82 = x;
+
+        $stack83 = y;
+
+        $stack73 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>;
+
+        $stack74 = $stack73 - x;
+
+        $stack79 = staticinvoke <java.lang.Math: int min(int,int)>(ds, $stack74);
+
+        $stack76 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>;
+
+        $stack77 = $stack76 - y;
+
+        $stack78 = staticinvoke <java.lang.Math: int min(int,int)>(ds, $stack77);
+
+        $stack84 = $stack89;
+
+        if $stack127 != null goto label09;
+
+        $stack85 = 0.0F;
+
+        goto label10;
+
+     label09:
+        $stack85 = 1.0F;
+
+     label10:
+        interfaceinvoke $stack75.<org.sunflow.core.Display: void imageFill(int,int,int,int,org.sunflow.image.Color,float)>($stack82, $stack83, $stack79, $stack78, $stack84, $stack85);
+
+     label11:
+        j = j + 1;
+
+        x = x + ds;
+
+        goto label05;
+
+     label12:
+        i = i + 1;
+
+        y = y + ds;
+
+        goto label04;
+
+     label13:
+        $stack29 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>;
+
+        if $stack29 < 32 goto label18;
+
+        $stack30 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size>;
+
+        i = $stack30 >>> 1;
+
+        y = 0;
+
+     label14:
+        if y >= 2 goto label18;
+
+        $stack33 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y>;
+
+        $stack32 = y * i;
+
+        $stack35 = $stack33 + $stack32;
+
+        $stack34 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageHeight>;
+
+        if $stack35 >= $stack34 goto label17;
+
+        j = 0;
+
+     label15:
+        if j >= 2 goto label17;
+
+        $stack39 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x>;
+
+        $stack38 = j * i;
+
+        $stack41 = $stack39 + $stack38;
+
+        $stack40 = this.<org.sunflow.core.renderer.ProgressiveRenderer: int imageWidth>;
+
+        if $stack41 >= $stack40 goto label16;
+
+        $stack44 = new org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket;
+
+        specialinvoke $stack44.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: void <init>(org.sunflow.core.renderer.ProgressiveRenderer$1)>(null);
+
+        $stack46 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x>;
+
+        $stack45 = j * i;
+
+        $stack47 = $stack46 + $stack45;
+
+        $stack44.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int x> = $stack47;
+
+        $stack49 = first.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y>;
+
+        $stack48 = y * i;
+
+        $stack50 = $stack49 + $stack48;
+
+        $stack44.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int y> = $stack50;
+
+        $stack44.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: int size> = i;
+
+        $stack51 = (float) i;
+
+        $stack52 = 1.0F / $stack51;
+
+        $stack44.<org.sunflow.core.renderer.ProgressiveRenderer$SmallBucket: float constrast> = $stack52;
+
+        $stack53 = this.<org.sunflow.core.renderer.ProgressiveRenderer: java.util.concurrent.PriorityBlockingQueue smallBucketQueue>;
+
+        virtualinvoke $stack53.<java.util.concurrent.PriorityBlockingQueue: void put(java.lang.Object)>($stack44);
+
+     label16:
+        j = j + 1;
+
+        goto label15;
+
+     label17:
+        y = y + 1;
+
+        goto label14;
+
+     label18:
+        return pixels;
+    }

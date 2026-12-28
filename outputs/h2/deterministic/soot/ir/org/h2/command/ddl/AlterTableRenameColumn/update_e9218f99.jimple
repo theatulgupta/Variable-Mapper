@@ -1,0 +1,96 @@
+    public long update(org.h2.table.Table)
+    {
+        org.h2.engine.DbObject childDbObject;
+        java.util.ArrayList $stack11, $stack13;
+        org.h2.table.Column column;
+        org.h2.engine.Database db;
+        java.lang.String $stack8, $stack9, $stack16;
+        org.h2.table.Table table;
+        boolean $stack7, $stack12, $stack14, $stack20;
+        java.util.Iterator l4;
+        org.h2.constraint.ConstraintReferential ref;
+        org.h2.command.ddl.AlterTableRenameColumn this;
+        org.h2.engine.SessionLocal $stack10, $stack18;
+        java.lang.Object $stack15, $stack19;
+
+        this := @this: org.h2.command.ddl.AlterTableRenameColumn;
+
+        table := @parameter0: org.h2.table.Table;
+
+        $stack8 = this.<org.h2.command.ddl.AlterTableRenameColumn: java.lang.String oldName>;
+
+        $stack7 = this.<org.h2.command.ddl.AlterTableRenameColumn: boolean ifExists>;
+
+        column = virtualinvoke table.<org.h2.table.Table: org.h2.table.Column getColumn(java.lang.String,boolean)>($stack8, $stack7);
+
+        if column != null goto label1;
+
+        return 0L;
+
+     label1:
+        virtualinvoke table.<org.h2.table.Table: void checkSupportAlter()>();
+
+        $stack9 = this.<org.h2.command.ddl.AlterTableRenameColumn: java.lang.String newName>;
+
+        virtualinvoke table.<org.h2.table.Table: void renameColumn(org.h2.table.Column,java.lang.String)>(column, $stack9);
+
+        virtualinvoke table.<org.h2.table.Table: void setModified()>();
+
+        db = virtualinvoke this.<org.h2.command.ddl.AlterTableRenameColumn: org.h2.engine.Database getDatabase()>();
+
+        $stack10 = this.<org.h2.command.ddl.AlterTableRenameColumn: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack10, table);
+
+        $stack11 = virtualinvoke table.<org.h2.table.Table: java.util.ArrayList getChildren()>();
+
+        l4 = virtualinvoke $stack11.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label2:
+        $stack12 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack12 == false goto label4;
+
+        $stack19 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        childDbObject = (org.h2.engine.DbObject) $stack19;
+
+        $stack20 = childDbObject instanceof org.h2.constraint.ConstraintReferential;
+
+        if $stack20 == false goto label3;
+
+        ref = (org.h2.constraint.ConstraintReferential) childDbObject;
+
+        virtualinvoke ref.<org.h2.constraint.ConstraintReferential: void updateOnTableColumnRename()>();
+
+     label3:
+        goto label2;
+
+     label4:
+        $stack13 = virtualinvoke table.<org.h2.table.Table: java.util.ArrayList getChildren()>();
+
+        l4 = virtualinvoke $stack13.<java.util.ArrayList: java.util.Iterator iterator()>();
+
+     label5:
+        $stack14 = interfaceinvoke l4.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label7;
+
+        $stack15 = interfaceinvoke l4.<java.util.Iterator: java.lang.Object next()>();
+
+        childDbObject = (org.h2.engine.DbObject) $stack15;
+
+        $stack16 = virtualinvoke childDbObject.<org.h2.engine.DbObject: java.lang.String getCreateSQL()>();
+
+        if $stack16 == null goto label6;
+
+        $stack18 = this.<org.h2.command.ddl.AlterTableRenameColumn: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke db.<org.h2.engine.Database: void updateMeta(org.h2.engine.SessionLocal,org.h2.engine.DbObject)>($stack18, childDbObject);
+
+     label6:
+        goto label5;
+
+     label7:
+        return 0L;
+    }

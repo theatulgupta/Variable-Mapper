@@ -1,0 +1,201 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal, org.h2.value.Value, org.h2.value.Value, org.h2.value.Value)
+    {
+        org.h2.message.DbException $stack50;
+        java.math.BigDecimal $stack35, $stack36, $stack40, bd, $stack25;
+        byte $stack11, $stack31;
+        org.h2.value.ValueDecfloat $stack21, $stack37;
+        boolean force, $stack13;
+        java.math.MathContext $u0, $u1, $u2;
+        org.h2.value.TypeInfo t, $stack46;
+        org.h2.engine.SessionLocal session;
+        org.h2.value.ValueNumeric $stack17, $stack42;
+        org.h2.value.ExtTypeInfo $stack44;
+        org.h2.value.DataType $stack12;
+        long precision, $stack22, $stack29, $stack30;
+        java.lang.String[] $stack48;
+        int valueType, $stack16, $stack28, $stack34, $stack39, $stack41, $stack45, $stack15, $i0, $i1;
+        java.lang.String $stack49;
+        org.h2.value.Value v2, v3, v1, $stack18, $stack47;
+        org.h2.expression.function.TruncateValueFunction this;
+
+        this := @this: org.h2.expression.function.TruncateValueFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        v1 := @parameter1: org.h2.value.Value;
+
+        v2 := @parameter2: org.h2.value.Value;
+
+        v3 := @parameter3: org.h2.value.Value;
+
+        precision = virtualinvoke v2.<org.h2.value.Value: long getLong()>();
+
+        force = virtualinvoke v3.<org.h2.value.Value: boolean getBoolean()>();
+
+        $stack11 = precision cmp 0L;
+
+        $i0 = (int) $stack11;
+
+        if $i0 > 0 goto label01;
+
+        $stack48 = newarray (java.lang.String)[3];
+
+        $stack49 = staticinvoke <java.lang.Long: java.lang.String toString(long)>(precision);
+
+        $stack48[0] = $stack49;
+
+        $stack48[1] = "1";
+
+        $stack48[2] = "2147483647";
+
+        $stack50 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String[])>(90150, $stack48);
+
+        throw $stack50;
+
+     label01:
+        t = virtualinvoke v1.<org.h2.value.Value: org.h2.value.TypeInfo getType()>();
+
+        valueType = virtualinvoke t.<org.h2.value.TypeInfo: int getValueType()>();
+
+        $stack12 = staticinvoke <org.h2.value.DataType: org.h2.value.DataType getDataType(int)>(valueType);
+
+        $stack13 = $stack12.<org.h2.value.DataType: boolean supportsPrecision>;
+
+        if $stack13 == false goto label06;
+
+        $stack30 = virtualinvoke t.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack31 = precision cmp $stack30;
+
+        $i1 = (int) $stack31;
+
+        if $i1 >= 0 goto label14;
+
+        lookupswitch(valueType)
+        {
+            case 13: goto label02;
+            case 16: goto label04;
+            default: goto label05;
+        };
+
+     label02:
+        $stack40 = virtualinvoke v1.<org.h2.value.Value: java.math.BigDecimal getBigDecimal()>();
+
+        $u0 = new java.math.MathContext;
+
+        $stack39 = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>(precision);
+
+        specialinvoke $u0.<java.math.MathContext: void <init>(int)>($stack39);
+
+        bd = virtualinvoke $stack40.<java.math.BigDecimal: java.math.BigDecimal round(java.math.MathContext)>($u0);
+
+        $stack41 = virtualinvoke bd.<java.math.BigDecimal: int scale()>();
+
+        if $stack41 >= 0 goto label03;
+
+        bd = virtualinvoke bd.<java.math.BigDecimal: java.math.BigDecimal setScale(int)>(0);
+
+     label03:
+        $stack42 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>(bd);
+
+        return $stack42;
+
+     label04:
+        $stack35 = virtualinvoke v1.<org.h2.value.Value: java.math.BigDecimal getBigDecimal()>();
+
+        $u1 = new java.math.MathContext;
+
+        $stack34 = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>(precision);
+
+        specialinvoke $u1.<java.math.MathContext: void <init>(int)>($stack34);
+
+        $stack36 = virtualinvoke $stack35.<java.math.BigDecimal: java.math.BigDecimal round(java.math.MathContext)>($u1);
+
+        $stack37 = staticinvoke <org.h2.value.ValueDecfloat: org.h2.value.ValueDecfloat get(java.math.BigDecimal)>($stack36);
+
+        return $stack37;
+
+     label05:
+        $stack45 = virtualinvoke t.<org.h2.value.TypeInfo: int getScale()>();
+
+        $stack44 = virtualinvoke t.<org.h2.value.TypeInfo: org.h2.value.ExtTypeInfo getExtTypeInfo()>();
+
+        $stack46 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int,long,int,org.h2.value.ExtTypeInfo)>(valueType, precision, $stack45, $stack44);
+
+        $stack47 = virtualinvoke v1.<org.h2.value.Value: org.h2.value.Value castTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider)>($stack46, session);
+
+        return $stack47;
+
+     label06:
+        if force == false goto label14;
+
+        tableswitch(valueType)
+        {
+            case 9: goto label07;
+            case 10: goto label07;
+            case 11: goto label07;
+            case 12: goto label08;
+            case 13: goto label10;
+            case 14: goto label09;
+            case 15: goto label09;
+            default: goto label10;
+        };
+
+     label07:
+        $stack28 = virtualinvoke v1.<org.h2.value.Value: int getInt()>();
+
+        $stack29 = (long) $stack28;
+
+        bd = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>($stack29);
+
+        goto label11;
+
+     label08:
+        $stack22 = virtualinvoke v1.<org.h2.value.Value: long getLong()>();
+
+        bd = staticinvoke <java.math.BigDecimal: java.math.BigDecimal valueOf(long)>($stack22);
+
+        goto label11;
+
+     label09:
+        bd = virtualinvoke v1.<org.h2.value.Value: java.math.BigDecimal getBigDecimal()>();
+
+        goto label11;
+
+     label10:
+        return v1;
+
+     label11:
+        $u2 = new java.math.MathContext;
+
+        $stack15 = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>(precision);
+
+        specialinvoke $u2.<java.math.MathContext: void <init>(int)>($stack15);
+
+        $stack25 = virtualinvoke bd.<java.math.BigDecimal: java.math.BigDecimal round(java.math.MathContext)>($u2);
+
+        bd = $stack25;
+
+        if valueType != 16 goto label12;
+
+        $stack21 = staticinvoke <org.h2.value.ValueDecfloat: org.h2.value.ValueDecfloat get(java.math.BigDecimal)>($stack25);
+
+        return $stack21;
+
+     label12:
+        $stack16 = virtualinvoke $stack25.<java.math.BigDecimal: int scale()>();
+
+        if $stack16 >= 0 goto label13;
+
+        bd = virtualinvoke $stack25.<java.math.BigDecimal: java.math.BigDecimal setScale(int)>(0);
+
+     label13:
+        $stack17 = staticinvoke <org.h2.value.ValueNumeric: org.h2.value.ValueNumeric get(java.math.BigDecimal)>(bd);
+
+        $stack18 = virtualinvoke $stack17.<org.h2.value.ValueNumeric: org.h2.value.Value convertTo(int)>(valueType);
+
+        return $stack18;
+
+     label14:
+        return v1;
+    }

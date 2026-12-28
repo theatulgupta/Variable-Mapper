@@ -1,0 +1,101 @@
+    private void tryThrowDeadLockException(boolean)
+    {
+        java.lang.Object[] $stack8, $stack14, $stack20;
+        java.lang.Integer $stack10, $stack22;
+        org.h2.mvstore.tx.Transaction this, $stack17, $stack25, tx;
+        int $stack9, $stack12, $stack19, $stack21;
+        java.lang.String $stack11, $stack15, $stack23, $stack26;
+        boolean $stack13, throwIt;
+        org.h2.mvstore.MVStoreException $stack16;
+        java.lang.StringBuilder $stack7;
+        java.lang.Object $stack24;
+        java.util.BitSet $stack6;
+
+        this := @this: org.h2.mvstore.tx.Transaction;
+
+        throwIt := @parameter0: boolean;
+
+        $stack6 = new java.util.BitSet;
+
+        specialinvoke $stack6.<java.util.BitSet: void <init>()>();
+
+        $stack7 = new java.lang.StringBuilder;
+
+        $stack8 = newarray (java.lang.Object)[1];
+
+        $stack9 = this.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack10 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack9);
+
+        $stack8[0] = $stack10;
+
+        $stack11 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Transaction %d has been chosen as a deadlock victim. Details:%n", $stack8);
+
+        specialinvoke $stack7.<java.lang.StringBuilder: void <init>(java.lang.String)>($stack11);
+
+        tx = this;
+
+     label1:
+        $stack12 = tx.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack13 = virtualinvoke $stack6.<java.util.BitSet: boolean get(int)>($stack12);
+
+        if $stack13 != 0 goto label3;
+
+        $stack17 = tx.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.Transaction blockingTransaction>;
+
+        if $stack17 == null goto label3;
+
+        $stack19 = tx.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        virtualinvoke $stack6.<java.util.BitSet: void set(int)>($stack19);
+
+        $stack20 = newarray (java.lang.Object)[4];
+
+        $stack21 = tx.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack22 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack21);
+
+        $stack20[0] = $stack22;
+
+        $stack23 = tx.<org.h2.mvstore.tx.Transaction: java.lang.String blockingMapName>;
+
+        $stack20[1] = $stack23;
+
+        $stack24 = tx.<org.h2.mvstore.tx.Transaction: java.lang.Object blockingKey>;
+
+        $stack20[2] = $stack24;
+
+        $stack25 = tx.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.Transaction blockingTransaction>;
+
+        $stack20[3] = $stack25;
+
+        $stack26 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Transaction %d attempts to update map <%s> entry with key <%s> modified by transaction %s%n", $stack20);
+
+        virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack26);
+
+        if $stack17 != this goto label2;
+
+        throwIt = 1;
+
+     label2:
+        tx = $stack17;
+
+        goto label1;
+
+     label3:
+        if throwIt == false goto label4;
+
+        $stack14 = newarray (java.lang.Object)[1];
+
+        $stack15 = virtualinvoke $stack7.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack14[0] = $stack15;
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(105, "{0}", $stack14);
+
+        throw $stack16;
+
+     label4:
+        return;
+    }

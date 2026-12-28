@@ -1,0 +1,65 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[2@L226] %v14 = invokevirtual this.getFileName()
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[3@L226] %v15 = invokestatic org.h2.store.fs.FilePath.get(%v14)
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[4@L226] %v16 = invokevirtual %v15.toRealPath()
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[5@L226] %v17 = invokevirtual %v16.getName()
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[6@L226] f = invokestatic org.h2.store.fs.FilePath.correctFileName(%v17)
+%v19 = new java.util.zip.ZipEntry
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[8@L227] invokespecial %v19.<init>(f)
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[9@L227] invokevirtual out.putNextEntry(%v19)
+%v20 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel originalFileChannel>
+if (%v20 == $null) goto 14
+encrypted = %ci1
+goto 15
+encrypted = %ci0
+if (encrypted == %ci0) goto 18
+in = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel originalFileChannel>
+goto 19
+in = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>
+%c27 = 8192
+if (encrypted == %ci0) goto 23
+%v26 = 4096
+goto 24
+%v26 = %ci0
+headerSize = %c27 + %v26
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[25@L231] spaceReused = invokevirtual this.isSpaceReused()
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[26@L237] buf = invokestatic java.nio.ByteBuffer.allocate(headerSize)
+%v30 = this.<org.h2.mvstore.SingleFileStore: org.h2.mvstore.MVStore mvStore>
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[28@L238] %v31 = invokedynamic <java.lang.invoke.LambdaMetafactory: java.lang.invoke.CallSite metafactory(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.invoke.MethodType,java.lang.invoke.MethodHandle,java.lang.invoke.MethodType)> "call" <MethodType: java.util.concurrent.Callable (org.h2.mvstore.SingleFileStore,java.nio.channels.FileChannel,java.nio.ByteBuffer)>[MethodType: java.lang.Object (),MethodHandle[REF_invokeSpecial]: <org.h2.mvstore.SingleFileStore: java.lang.Long lambda$backup$2(java.nio.channels.FileChannel,java.nio.ByteBuffer)>,MethodType: java.lang.Long ()](this, in, buf)
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[29@L238] %v32 = invokevirtual %v30.executeFilestoreOperation(%v31)
+%v33 = (java.lang.Long) %v32
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[31@L238] bytesToCopy = invokevirtual %v33.longValue()
+%c35 = 1L
+%v37 = bytesToCopy & %c35
+%c36 = 0L
+%v38 = %v37 cmp %c36
+if (%v38 == %ci0) goto 39
+%v39 = %ci1
+goto 40
+%v39 = %ci0
+spaceReused = %v39
+bytesToCopy#1 = bytesToCopy >>> %ci1
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[42@L253] headerBytesRead = invokevirtual buf.limit()
+if (headerBytesRead == headerSize) goto 48
+%v42 = new java.io.IOException
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[45@L255] %v43 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (int)>["Can't read store header, read only :  bytes"](headerBytesRead)
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[46@L255] invokespecial %v42.<init>(%v43)
+throw %v42
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[48@L257] %v44 = invokevirtual buf.array()
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[49@L257] invokevirtual out.write(%v44, %ci0, headerSize)
+%v45 = (long) headerSize
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[51@L260] copied = invokestatic org.h2.util.IOUtils.copy(in, out, %v45, bytesToCopy#1)
+%v47 = copied cmp bytesToCopy#1
+if (%v47 == %ci0) goto 58
+%v48 = new java.io.IOException
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[55@L262] %v49 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (long,long)>["Unexpected size of backup data: , expected: "](copied, bytesToCopy#1)
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[56@L262] invokespecial %v48.<init>(%v49)
+throw %v48
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[58@L265] invokevirtual this.setReuseSpace(spaceReused)
+goto 63
+catch %v50
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[61@L265] invokevirtual this.setReuseSpace(spaceReused)
+throw %v50
+<org.h2.mvstore.SingleFileStore: void backup(java.util.zip.ZipOutputStream)>[63@L267] invokevirtual out.closeEntry()
+return

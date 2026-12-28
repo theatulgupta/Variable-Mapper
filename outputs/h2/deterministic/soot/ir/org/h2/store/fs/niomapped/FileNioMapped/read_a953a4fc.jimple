@@ -1,0 +1,91 @@
+    public synchronized int read(java.nio.ByteBuffer, long) throws java.io.IOException
+    {
+        byte[] $stack17;
+        org.h2.store.fs.niomapped.FileNioMapped this;
+        long $stack6, $stack7, $stack8, $stack9, pos;
+        java.nio.ByteBuffer dst;
+        int $stack10, $stack14, $stack15, $stack16, $stack19, $stack20, len, $i0;
+        java.lang.RuntimeException $stack23;
+        java.io.EOFException $u0;
+        java.nio.MappedByteBuffer $stack11, $stack13;
+
+        this := @this: org.h2.store.fs.niomapped.FileNioMapped;
+
+        dst := @parameter0: java.nio.ByteBuffer;
+
+        pos := @parameter1: long;
+
+        staticinvoke <org.h2.store.fs.niomapped.FileNioMapped: void checkFileSizeLimit(long)>(pos);
+
+     label1:
+        len = virtualinvoke dst.<java.nio.ByteBuffer: int remaining()>();
+
+        if len != 0 goto label3;
+
+     label2:
+        return 0;
+
+     label3:
+        $stack8 = (long) len;
+
+        $stack6 = this.<org.h2.store.fs.niomapped.FileNioMapped: long fileLength>;
+
+        $stack7 = $stack6 - pos;
+
+        $stack9 = staticinvoke <java.lang.Math: long min(long,long)>($stack8, $stack7);
+
+        len = (int) $stack9;
+
+        if len > 0 goto label5;
+
+     label4:
+        $i0 = (int) -1;
+
+        return $i0;
+
+     label5:
+        $stack11 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        $stack10 = (int) pos;
+
+        virtualinvoke $stack11.<java.nio.MappedByteBuffer: java.nio.MappedByteBuffer position(int)>($stack10);
+
+        $stack13 = this.<org.h2.store.fs.niomapped.FileNioMapped: java.nio.MappedByteBuffer mapped>;
+
+        $stack17 = virtualinvoke dst.<java.nio.ByteBuffer: byte[] array()>();
+
+        $stack15 = virtualinvoke dst.<java.nio.ByteBuffer: int arrayOffset()>();
+
+        $stack14 = virtualinvoke dst.<java.nio.ByteBuffer: int position()>();
+
+        $stack16 = $stack15 + $stack14;
+
+        virtualinvoke $stack13.<java.nio.MappedByteBuffer: java.nio.ByteBuffer get(byte[],int,int)>($stack17, $stack16, len);
+
+        $stack19 = virtualinvoke dst.<java.nio.ByteBuffer: int position()>();
+
+        $stack20 = $stack19 + len;
+
+        virtualinvoke dst.<java.nio.ByteBuffer: java.nio.ByteBuffer position(int)>($stack20);
+
+     label6:
+        return len;
+
+     label7:
+        $stack23 := @caughtexception;
+
+        $u0 = new java.io.EOFException;
+
+        specialinvoke $u0.<java.io.EOFException: void <init>(java.lang.String)>("EOF");
+
+        virtualinvoke $u0.<java.io.EOFException: java.lang.Throwable initCause(java.lang.Throwable)>($stack23);
+
+        throw $u0;
+
+        catch java.lang.IllegalArgumentException from label1 to label2 with label7;
+        catch java.nio.BufferUnderflowException from label1 to label2 with label7;
+        catch java.lang.IllegalArgumentException from label3 to label4 with label7;
+        catch java.nio.BufferUnderflowException from label3 to label4 with label7;
+        catch java.lang.IllegalArgumentException from label5 to label6 with label7;
+        catch java.nio.BufferUnderflowException from label5 to label6 with label7;
+    }

@@ -1,0 +1,175 @@
+    public synchronized void backup(java.util.zip.ZipOutputStream) throws java.io.IOException
+    {
+        byte[] $stack26;
+        java.nio.ByteBuffer $stack48;
+        byte $stack25, $stack28;
+        java.lang.Long $stack23;
+        java.util.zip.ZipEntry $stack18;
+        boolean encrypted, $stack59, spaceReused, $stack34, $stack59#1_2, $stack34#6_4;
+        java.util.zip.ZipOutputStream out;
+        java.lang.Throwable $stack61;
+        java.util.concurrent.Callable $stack21;
+        long $stack24, $stack27, copied, $stack37, $stack53;
+        org.h2.mvstore.MVStore $stack20;
+        short $stack42;
+        int $stack39, $stack44;
+        java.lang.String $stack14, $stack17, f, $stack31, $stack33;
+        org.h2.store.fs.FilePath $stack15, $stack16;
+        org.h2.mvstore.SingleFileStore this;
+        java.io.IOException $stack30, $stack32;
+        java.lang.Object $stack22;
+        java.nio.channels.FileChannel $stack19, in, $stack57;
+
+        this := @this: org.h2.mvstore.SingleFileStore;
+
+        out := @parameter0: java.util.zip.ZipOutputStream;
+
+        $stack14 = virtualinvoke this.<org.h2.mvstore.SingleFileStore: java.lang.String getFileName()>();
+
+        $stack15 = staticinvoke <org.h2.store.fs.FilePath: org.h2.store.fs.FilePath get(java.lang.String)>($stack14);
+
+        $stack16 = virtualinvoke $stack15.<org.h2.store.fs.FilePath: org.h2.store.fs.FilePath toRealPath()>();
+
+        $stack17 = virtualinvoke $stack16.<org.h2.store.fs.FilePath: java.lang.String getName()>();
+
+        f = staticinvoke <org.h2.store.fs.FilePath: java.lang.String correctFileName(java.lang.String)>($stack17);
+
+        $stack18 = new java.util.zip.ZipEntry;
+
+        specialinvoke $stack18.<java.util.zip.ZipEntry: void <init>(java.lang.String)>(f);
+
+        virtualinvoke out.<java.util.zip.ZipOutputStream: void putNextEntry(java.util.zip.ZipEntry)>($stack18);
+
+        $stack19 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel originalFileChannel>;
+
+        if $stack19 == null goto label01;
+
+        $stack59#1_2 = 1;
+
+        $stack59 = 1;
+
+        goto label02;
+
+     label01:
+        $stack59#1_2 = 0;
+
+        $stack59 = 0;
+
+     label02:
+        encrypted = $stack59;
+
+        if $stack59#1_2 == false goto label03;
+
+        $stack57 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel originalFileChannel>;
+
+        goto label04;
+
+     label03:
+        $stack57 = this.<org.h2.mvstore.SingleFileStore: java.nio.channels.FileChannel fileChannel>;
+
+     label04:
+        in = $stack57;
+
+        if encrypted == false goto label05;
+
+        $stack42 = 4096;
+
+        goto label06;
+
+     label05:
+        $stack42 = 0;
+
+     label06:
+        $stack44 = 8192 + $stack42;
+
+        spaceReused = virtualinvoke this.<org.h2.mvstore.SingleFileStore: boolean isSpaceReused()>();
+
+     label07:
+        $stack48 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>($stack44);
+
+        $stack20 = this.<org.h2.mvstore.SingleFileStore: org.h2.mvstore.MVStore mvStore>;
+
+        $stack21 = staticinvoke <org.h2.mvstore.SingleFileStore$lambda_backup_2__782: java.util.concurrent.Callable bootstrap$(org.h2.mvstore.SingleFileStore,java.nio.channels.FileChannel,java.nio.ByteBuffer)>(this, in, $stack48);
+
+        $stack22 = virtualinvoke $stack20.<org.h2.mvstore.MVStore: java.lang.Object executeFilestoreOperation(java.util.concurrent.Callable)>($stack21);
+
+        $stack23 = (java.lang.Long) $stack22;
+
+        $stack53 = virtualinvoke $stack23.<java.lang.Long: long longValue()>();
+
+        $stack24 = $stack53 & 1L;
+
+        $stack25 = $stack24 cmp 0L;
+
+        if $stack25 == false goto label08;
+
+        $stack34#6_4 = 1;
+
+        $stack34 = 1;
+
+        goto label09;
+
+     label08:
+        $stack34#6_4 = 0;
+
+        $stack34 = 0;
+
+     label09:
+        spaceReused = $stack34#6_4;
+
+        $stack37 = $stack53 >>> 1;
+
+        $stack39 = virtualinvoke $stack48.<java.nio.ByteBuffer: int limit()>();
+
+        if $stack39 == $stack44 goto label10;
+
+        $stack32 = new java.io.IOException;
+
+        $stack33 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack39) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Can\'t read store header, read only : \u0001 bytes");
+
+        specialinvoke $stack32.<java.io.IOException: void <init>(java.lang.String)>($stack33);
+
+        throw $stack32;
+
+     label10:
+        $stack26 = virtualinvoke $stack48.<java.nio.ByteBuffer: byte[] array()>();
+
+        virtualinvoke out.<java.util.zip.ZipOutputStream: void write(byte[],int,int)>($stack26, 0, $stack44);
+
+        $stack27 = (long) $stack44;
+
+        copied = staticinvoke <org.h2.util.IOUtils: long copy(java.nio.channels.FileChannel,java.io.OutputStream,long,long)>(in, out, $stack27, $stack37);
+
+        $stack28 = copied cmp $stack37;
+
+        if $stack28 == false goto label11;
+
+        $stack30 = new java.io.IOException;
+
+        $stack31 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (long,long)>(copied, $stack37) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unexpected size of backup data: \u0001, expected: \u0001");
+
+        specialinvoke $stack30.<java.io.IOException: void <init>(java.lang.String)>($stack31);
+
+        throw $stack30;
+
+     label11:
+        virtualinvoke this.<org.h2.mvstore.SingleFileStore: boolean setReuseSpace(boolean)>($stack34);
+
+        goto label14;
+
+     label12:
+        $stack61 := @caughtexception;
+
+     label13:
+        virtualinvoke this.<org.h2.mvstore.SingleFileStore: boolean setReuseSpace(boolean)>(spaceReused);
+
+        throw $stack61;
+
+     label14:
+        virtualinvoke out.<java.util.zip.ZipOutputStream: void closeEntry()>();
+
+        return;
+
+        catch java.lang.Throwable from label07 to label11 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+    }

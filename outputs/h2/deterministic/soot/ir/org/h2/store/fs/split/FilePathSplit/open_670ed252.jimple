@@ -1,0 +1,142 @@
+    public java.nio.channels.FileChannel open(java.lang.String) throws java.io.IOException
+    {
+        byte $stack21, $stack26, $stack35, $stack41;
+        boolean $stack16;
+        java.lang.Object[] $stack18;
+        long l, f, length, defaultMaxLength, c#20;
+        org.h2.store.fs.split.FilePathSplit this;
+        java.util.ArrayList $u0;
+        int $stack20, $stack24, $stack25, $stack28, $stack29, i, defaultMaxLength#7, $stack22, $stack23, $i0, $i1;
+        java.lang.String mode;
+        org.h2.store.fs.FilePath $stack13, $stack46;
+        org.h2.store.fs.split.FileSplit $u1;
+        java.nio.channels.FileChannel[] $stack17, i#3;
+        java.nio.channels.FileChannel $stack14, $stack19, $stack39, $stack42, c, defaultMaxLength#19;
+
+        this := @this: org.h2.store.fs.split.FilePathSplit;
+
+        mode := @parameter0: java.lang.String;
+
+        $u0 = new java.util.ArrayList;
+
+        specialinvoke $u0.<java.util.ArrayList: void <init>()>();
+
+        $stack13 = virtualinvoke this.<org.h2.store.fs.split.FilePathSplit: org.h2.store.fs.FilePath getBase()>();
+
+        $stack14 = virtualinvoke $stack13.<org.h2.store.fs.FilePath: java.nio.channels.FileChannel open(java.lang.String)>(mode);
+
+        virtualinvoke $u0.<java.util.ArrayList: boolean add(java.lang.Object)>($stack14);
+
+        i = 1;
+
+     label1:
+        $stack46 = virtualinvoke this.<org.h2.store.fs.split.FilePathSplit: org.h2.store.fs.FilePath getBase(int)>(i);
+
+        $stack16 = virtualinvoke $stack46.<org.h2.store.fs.FilePath: boolean exists()>();
+
+        if $stack16 == false goto label2;
+
+        $stack42 = virtualinvoke $stack46.<org.h2.store.fs.FilePath: java.nio.channels.FileChannel open(java.lang.String)>(mode);
+
+        virtualinvoke $u0.<java.util.ArrayList: boolean add(java.lang.Object)>($stack42);
+
+        i = i + 1;
+
+        goto label1;
+
+     label2:
+        $stack17 = newarray (java.nio.channels.FileChannel)[0];
+
+        $stack18 = virtualinvoke $u0.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack17);
+
+        i#3 = (java.nio.channels.FileChannel[]) $stack18;
+
+        $stack19 = i#3[0];
+
+        f = virtualinvoke $stack19.<java.nio.channels.FileChannel: long size()>();
+
+        length = f;
+
+        $stack20 = lengthof i#3;
+
+        if $stack20 != 1 goto label4;
+
+        defaultMaxLength = virtualinvoke this.<org.h2.store.fs.split.FilePathSplit: long getDefaultMaxLength()>();
+
+        $stack41 = f cmp defaultMaxLength;
+
+        $i0 = (int) $stack41;
+
+        if $i0 >= 0 goto label3;
+
+        f = defaultMaxLength;
+
+     label3:
+        goto label9;
+
+     label4:
+        $stack21 = f cmp 0L;
+
+        if $stack21 != 0 goto label5;
+
+        $stack39 = i#3[0];
+
+        virtualinvoke this.<org.h2.store.fs.split.FilePathSplit: void closeAndThrow(int,java.nio.channels.FileChannel[],java.nio.channels.FileChannel,long)>(0, i#3, $stack39, f);
+
+     label5:
+        defaultMaxLength#7 = 1;
+
+     label6:
+        $stack22 = lengthof i#3;
+
+        $stack23 = $stack22 - 1;
+
+        if defaultMaxLength#7 >= $stack23 goto label8;
+
+        c = i#3[defaultMaxLength#7];
+
+        l = virtualinvoke c.<java.nio.channels.FileChannel: long size()>();
+
+        length = length + l;
+
+        $stack35 = l cmp f;
+
+        if $stack35 == false goto label7;
+
+        virtualinvoke this.<org.h2.store.fs.split.FilePathSplit: void closeAndThrow(int,java.nio.channels.FileChannel[],java.nio.channels.FileChannel,long)>(defaultMaxLength#7, i#3, c, f);
+
+     label7:
+        defaultMaxLength#7 = defaultMaxLength#7 + 1;
+
+        goto label6;
+
+     label8:
+        $stack24 = lengthof i#3;
+
+        $stack25 = $stack24 - 1;
+
+        defaultMaxLength#19 = i#3[$stack25];
+
+        c#20 = virtualinvoke defaultMaxLength#19.<java.nio.channels.FileChannel: long size()>();
+
+        length = length + c#20;
+
+        $stack26 = c#20 cmp f;
+
+        $i1 = (int) $stack26;
+
+        if $i1 <= 0 goto label9;
+
+        $stack28 = lengthof i#3;
+
+        $stack29 = $stack28 - 1;
+
+        virtualinvoke this.<org.h2.store.fs.split.FilePathSplit: void closeAndThrow(int,java.nio.channels.FileChannel[],java.nio.channels.FileChannel,long)>($stack29, i#3, defaultMaxLength#19, f);
+
+     label9:
+        $u1 = new org.h2.store.fs.split.FileSplit;
+
+        specialinvoke $u1.<org.h2.store.fs.split.FileSplit: void <init>(org.h2.store.fs.split.FilePathSplit,java.lang.String,java.nio.channels.FileChannel[],long,long)>(this, mode, i#3, length, f);
+
+        return $u1;
+    }

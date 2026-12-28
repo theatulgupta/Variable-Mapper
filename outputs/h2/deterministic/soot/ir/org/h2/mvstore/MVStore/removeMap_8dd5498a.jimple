@@ -1,0 +1,112 @@
+    public void removeMap(org.h2.mvstore.MVMap)
+    {
+        java.lang.Throwable $stack30;
+        java.lang.Object[] $stack7;
+        long $stack9, $stack10, $stack11, $stack12, $stack13, $stack14;
+        java.lang.Integer $stack24;
+        org.h2.mvstore.MVStore this;
+        org.h2.mvstore.MVMap map, $stack15, $stack18;
+        int id;
+        java.lang.String name, $stack16, $stack19;
+        boolean $stack8, $stack21;
+        java.util.concurrent.locks.ReentrantLock $stack6, $stack22, $stack31;
+        java.util.concurrent.ConcurrentHashMap $stack23;
+        org.h2.mvstore.RootReference rootReference;
+        java.lang.Object $stack17, $stack20;
+
+        this := @this: org.h2.mvstore.MVStore;
+
+        map := @parameter0: org.h2.mvstore.MVMap;
+
+        $stack6 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack6.<java.util.concurrent.locks.ReentrantLock: void lock()>();
+
+     label1:
+        virtualinvoke this.<org.h2.mvstore.MVStore: void checkOpen()>();
+
+        $stack8 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isRegularMap(org.h2.mvstore.MVMap)>(map);
+
+        $stack7 = newarray (java.lang.Object)[0];
+
+        staticinvoke <org.h2.mvstore.DataUtils: void checkArgument(boolean,java.lang.String,java.lang.Object[])>($stack8, "Removing the meta map is not allowed", $stack7);
+
+        rootReference = virtualinvoke map.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>();
+
+        virtualinvoke map.<org.h2.mvstore.MVMap: void close()>();
+
+        $stack10 = this.<org.h2.mvstore.MVStore: long updateCounter>;
+
+        $stack9 = rootReference.<org.h2.mvstore.RootReference: long updateCounter>;
+
+        $stack11 = $stack10 + $stack9;
+
+        this.<org.h2.mvstore.MVStore: long updateCounter> = $stack11;
+
+        $stack13 = this.<org.h2.mvstore.MVStore: long updateAttemptCounter>;
+
+        $stack12 = rootReference.<org.h2.mvstore.RootReference: long updateAttemptCounter>;
+
+        $stack14 = $stack13 + $stack12;
+
+        this.<org.h2.mvstore.MVStore: long updateAttemptCounter> = $stack14;
+
+        id = virtualinvoke map.<org.h2.mvstore.MVMap: int getId()>();
+
+        name = virtualinvoke this.<org.h2.mvstore.MVStore: java.lang.String getMapName(int)>(id);
+
+        $stack15 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        $stack16 = staticinvoke <org.h2.mvstore.MVMap: java.lang.String getMapKey(int)>(id);
+
+        $stack17 = virtualinvoke $stack15.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack16);
+
+        if $stack17 == null goto label2;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void markMetaChanged()>();
+
+     label2:
+        $stack18 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>;
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(name) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("name.\u0001");
+
+        $stack20 = virtualinvoke $stack18.<org.h2.mvstore.MVMap: java.lang.Object remove(java.lang.Object)>($stack19);
+
+        if $stack20 == null goto label3;
+
+        virtualinvoke this.<org.h2.mvstore.MVStore: void markMetaChanged()>();
+
+     label3:
+        $stack21 = virtualinvoke this.<org.h2.mvstore.MVStore: boolean isVersioningRequired()>();
+
+        if $stack21 != 0 goto label4;
+
+        $stack23 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>;
+
+        $stack24 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(id);
+
+        virtualinvoke $stack23.<java.util.concurrent.ConcurrentHashMap: java.lang.Object remove(java.lang.Object)>($stack24);
+
+     label4:
+        $stack22 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack22.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        goto label7;
+
+     label5:
+        $stack30 := @caughtexception;
+
+     label6:
+        $stack31 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>;
+
+        virtualinvoke $stack31.<java.util.concurrent.locks.ReentrantLock: void unlock()>();
+
+        throw $stack30;
+
+     label7:
+        return;
+
+        catch java.lang.Throwable from label1 to label4 with label5;
+        catch java.lang.Throwable from label5 to label6 with label5;
+    }

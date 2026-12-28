@@ -1,0 +1,45 @@
+%ci0 = 0
+%ci1 = 1
+%ci3 = 3
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[3@L451] emptyRootPage = invokevirtual this.createEmptyLeaf()
+attempt = %ci0
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[5@L454] rootReference = invokevirtual this.flushAndGetRoot()
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[6@L455] %v13 = invokevirtual rootReference.getTotalCount()
+%c12 = 0L
+%v14 = %v13 cmp %c12
+if (%v14 != %ci0) goto 11
+return rootReference
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[11@L458] locked = invokevirtual rootReference.isLockedByCurrentThread()
+if (locked != %ci0) goto 23
+%v16 = attempt
+attempt = attempt + %ci1
+if (%v16 != %ci0) goto 18
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[16@L461] invokevirtual this.beforeWrite()
+goto 23
+if (attempt > %ci3) goto 21
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[19@L462] %v18 = invokevirtual rootReference.isLocked()
+if (%v18 == %ci0) goto 23
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[21@L463] rootReference = invokevirtual this.lockRoot(rootReference, attempt)
+locked = %ci1
+rootPage = rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>
+version = rootReference.<org.h2.mvstore.RootReference: long version>
+if (locked != %ci0) goto 32
+%v20 = (long) attempt
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[27@L471] rootReference = invokevirtual rootReference.updateRootPage(emptyRootPage, %v20)
+if (rootReference != $null) goto 32
+if (locked == %ci0) goto 5
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[30@L483] invokevirtual this.unlockRoot(rootPage)
+goto 5
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[32@L476] %v22 = invokevirtual this.isPersistent()
+if (%v22 == %ci0) goto 36
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[34@L477] %v23 = invokevirtual rootPage.removeAllRecursive(version)
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[35@L477] invokevirtual this.registerUnsavedMemory(%v23)
+rootPage = emptyRootPage
+%v24 = rootReference
+if (locked == %ci0) goto 40
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[39@L483] invokevirtual this.unlockRoot(rootPage)
+return %v24
+catch %v25
+if (locked == %ci0) goto 44
+<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference clearIt()>[43@L483] invokevirtual this.unlockRoot(rootPage)
+throw %v25

@@ -1,0 +1,95 @@
+    private void <init>(org.h2.bnf.context.DbContents, java.sql.ResultSet, boolean) throws java.sql.SQLException
+    {
+        org.h2.bnf.context.DbContents contents;
+        java.sql.ResultSet rs;
+        int $stack12, scale, $stack22, $stack14;
+        java.lang.String $stack9, $stack10, $stack11, $stack26, $stack28, type, precisionColumnName, scaleColumnName;
+        boolean $stack13, procedureColumn, $stack17;
+        org.h2.bnf.context.DbColumn this;
+
+        this := @this: org.h2.bnf.context.DbColumn;
+
+        contents := @parameter0: org.h2.bnf.context.DbContents;
+
+        rs := @parameter1: java.sql.ResultSet;
+
+        procedureColumn := @parameter2: boolean;
+
+        specialinvoke this.<java.lang.Object: void <init>()>();
+
+        $stack9 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_NAME");
+
+        this.<org.h2.bnf.context.DbColumn: java.lang.String name> = $stack9;
+
+        $stack10 = this.<org.h2.bnf.context.DbColumn: java.lang.String name>;
+
+        $stack11 = virtualinvoke contents.<org.h2.bnf.context.DbContents: java.lang.String quoteIdentifier(java.lang.String)>($stack10);
+
+        this.<org.h2.bnf.context.DbColumn: java.lang.String quotedName> = $stack11;
+
+        $stack12 = interfaceinvoke rs.<java.sql.ResultSet: int getInt(java.lang.String)>("ORDINAL_POSITION");
+
+        this.<org.h2.bnf.context.DbColumn: int position> = $stack12;
+
+        $stack13 = virtualinvoke contents.<org.h2.bnf.context.DbContents: boolean isH2()>();
+
+        if $stack13 == false goto label1;
+
+        if procedureColumn != 0 goto label1;
+
+        $stack28 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("COLUMN_TYPE");
+
+        this.<org.h2.bnf.context.DbColumn: java.lang.String dataType> = $stack28;
+
+        return;
+
+     label1:
+        $stack26 = interfaceinvoke rs.<java.sql.ResultSet: java.lang.String getString(java.lang.String)>("TYPE_NAME");
+
+        type = $stack26;
+
+        if procedureColumn == false goto label2;
+
+        precisionColumnName = "PRECISION";
+
+        scaleColumnName = "SCALE";
+
+        goto label3;
+
+     label2:
+        precisionColumnName = "COLUMN_SIZE";
+
+        scaleColumnName = "DECIMAL_DIGITS";
+
+     label3:
+        $stack22 = interfaceinvoke rs.<java.sql.ResultSet: int getInt(java.lang.String)>(precisionColumnName);
+
+        if $stack22 <= 0 goto label5;
+
+        $stack17 = virtualinvoke contents.<org.h2.bnf.context.DbContents: boolean isSQLite()>();
+
+        if $stack17 != 0 goto label5;
+
+        scale = interfaceinvoke rs.<java.sql.ResultSet: int getInt(java.lang.String)>(scaleColumnName);
+
+        if scale <= 0 goto label4;
+
+        type = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int,int)>($stack26, $stack22, scale) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001(\u0001, \u0001)");
+
+        goto label5;
+
+     label4:
+        type = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>($stack26, $stack22) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001(\u0001)");
+
+     label5:
+        $stack14 = interfaceinvoke rs.<java.sql.ResultSet: int getInt(java.lang.String)>("NULLABLE");
+
+        if $stack14 != 0 goto label6;
+
+        type = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(type) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001 NOT NULL");
+
+     label6:
+        this.<org.h2.bnf.context.DbColumn: java.lang.String dataType> = type;
+
+        return;
+    }

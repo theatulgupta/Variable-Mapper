@@ -1,0 +1,77 @@
+    private org.h2.mvstore.Chunk readChunkHeader(long)
+    {
+        java.lang.Throwable $stack19, exception;
+        java.lang.Object[] $stack14;
+        long block, p, $stack10, $stack12;
+        org.h2.mvstore.Chunk chunk;
+        java.nio.ByteBuffer buff;
+        byte $stack11, $stack13;
+        java.lang.Long $stack15;
+        java.lang.String $stack9;
+        org.h2.mvstore.FileStore this;
+        org.h2.mvstore.MVStoreException $stack27, $stack16;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        block := @parameter0: long;
+
+        p = block * 4096L;
+
+        buff = virtualinvoke this.<org.h2.mvstore.FileStore: java.nio.ByteBuffer readFully(org.h2.mvstore.Chunk,long,int)>(null, p, 1024);
+
+        exception = null;
+
+     label1:
+        $stack9 = staticinvoke <org.h2.mvstore.Chunk: java.lang.String readChunkHeader(java.nio.ByteBuffer)>(buff);
+
+        chunk = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk createChunk(java.lang.String)>($stack9);
+
+        $stack10 = chunk.<org.h2.mvstore.Chunk: long block>;
+
+        $stack11 = $stack10 cmp 0L;
+
+        if $stack11 != 0 goto label2;
+
+        chunk.<org.h2.mvstore.Chunk: long block> = block;
+
+     label2:
+        $stack12 = chunk.<org.h2.mvstore.Chunk: long block>;
+
+        $stack13 = $stack12 cmp block;
+
+        if $stack13 != 0 goto label4;
+
+     label3:
+        return chunk;
+
+     label4:
+        goto label7;
+
+     label5:
+        $stack27 := @caughtexception;
+
+        exception = virtualinvoke $stack27.<org.h2.mvstore.MVStoreException: java.lang.Throwable getCause()>();
+
+        goto label7;
+
+     label6:
+        $stack19 := @caughtexception;
+
+        exception = $stack19;
+
+     label7:
+        $stack14 = newarray (java.lang.Object)[2];
+
+        $stack15 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(p);
+
+        $stack14[0] = $stack15;
+
+        $stack14[1] = exception;
+
+        $stack16 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(6, "File corrupt reading chunk at position {0}", $stack14);
+
+        throw $stack16;
+
+        catch org.h2.mvstore.MVStoreException from label1 to label3 with label5;
+        catch java.lang.Throwable from label1 to label3 with label6;
+    }

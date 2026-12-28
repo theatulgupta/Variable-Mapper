@@ -1,0 +1,895 @@
+    private void buildTree(float, float, float, float, float, float, org.sunflow.core.accel.KDTree$BuildTask, int, org.sunflow.util.IntArray, int, org.sunflow.util.IntArray, org.sunflow.core.accel.KDTree$BuildStats)
+    {
+        byte[] lrtable;
+        java.lang.Integer $stack72, $stack73, $stack198, $stack199, $stack200, $stack201;
+        byte $stack90, $stack137, $stack140, $stack152, $stack157, $stack159, $stack162, $stack169, $stack171, $stack176, $stack178, $stack187, $stack192, $stack194, $stack218, $stack225, $stack238, $stack250, $stack263, $stack279, $stack293, $stack300, $stack249;
+        java.lang.Object[] $stack69, $stack196;
+        long $stack89, $stack151, $stack161, $stack186, ptrOpened, $stack277, $stack278, $stack287, $stack291, $stack292, $stack294, $stack298, $stack299, $stack301, ptr, ptrMasked, ptrClosed, ptrPlanar, currentOffset#103, bestCost#147;
+        float[] $stack107, $stack111, $stack115, $stack116;
+        int[] $stack102, $stack103;
+        org.sunflow.core.accel.KDTree$BuildTask task, $u0, $u1;
+        long[] $stack85, splits, axis#112, currentOffset#113;
+        org.sunflow.core.accel.KDTree this;
+        org.sunflow.core.accel.KDTree$BuildStats stats;
+        int $stack61, $stack62, depth, $stack64, offset, $stack65, $stack66, $stack67, $stack68, $stack70, $stack86, $stack91, $stack96, $stack104, $stack105, $stack106, nSplits, $stack119, $stack120, $stack121, $stack122, $stack123, $stack124, $stack125, $stack126, $stack127, $stack128, $stack129, $stack130, $stack131, $stack132, idx, $stack135, $stack136, $stack138, $stack139, $stack141, $stack148, $stack153, $stack154, $stack155, $stack156, $stack158, $stack165, $stack166, $stack167, $stack168, $stack170, $stack172, $stack173, $stack174, $stack175, $stack177, $stack179, $stack183, $stack188, $stack189, $stack190, $stack191, $stack193, $stack195, $stack214, $stack215, $stack216, $stack239, $stack240, $stack266, $stack269, $stack288, $stack295, $stack302, bestAxis, bestOffsetStart, bestOffsetEnd, bnl, bnr, i, axis, currentOffset, pClosed, pPlanar, pOpened, obj, $stack268, $stack265, $stack220, $stack219, $stack221, ptr#96, numRight_1, ptrClosed#118, ptrPlanar#119, $stack93, dy#137, dz#140, $stack63, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8, $i9, $i10, $i11, $i12, $i13, $i14, $i15;
+        java.lang.AssertionError $u2, $u3;
+        org.sunflow.system.UI$Module $stack71, $stack197;
+        org.sunflow.util.IntArray tempList, tempTree;
+        boolean $stack133, $stack160, planarLeft, bestPlanarLeft, $stack273, $stack273#37_2;
+        float maxx, minx, maxy, miny, maxz, minz, $stack97, $stack98, $stack99, $stack100, $stack101, area, ISECT_COST, $stack108, $stack109, $stack110, $stack112, $stack113, $stack114, $stack217, $stack224, $stack230, $stack231, dr, $stack232, $stack233, $stack234, lp, $stack235, $stack236, $stack237, rp, dx, dy, dz, bestCost, bestSplit, split, obj#36, $stack251, $stack241, $stack247, $stack242, $stack245, $stack243, $stack244, $stack246, $stack248, $stack260;
+
+        this := @this: org.sunflow.core.accel.KDTree;
+
+        minx := @parameter0: float;
+
+        maxx := @parameter1: float;
+
+        miny := @parameter2: float;
+
+        maxy := @parameter3: float;
+
+        minz := @parameter4: float;
+
+        maxz := @parameter5: float;
+
+        task := @parameter6: org.sunflow.core.accel.KDTree$BuildTask;
+
+        depth := @parameter7: int;
+
+        tempTree := @parameter8: org.sunflow.util.IntArray;
+
+        offset := @parameter9: int;
+
+        tempList := @parameter10: org.sunflow.util.IntArray;
+
+        stats := @parameter11: org.sunflow.core.accel.KDTree$BuildStats;
+
+        $stack62 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        $stack61 = this.<org.sunflow.core.accel.KDTree: int maxPrims>;
+
+        if $stack62 <= $stack61 goto label41;
+
+        if depth >= 64 goto label41;
+
+        dx = maxx - minx;
+
+        dy = maxy - miny;
+
+        dz = maxz - minz;
+
+        $stack96 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        $stack97 = (float) $stack96;
+
+        bestCost = 0.5F * $stack97;
+
+        $i0 = (int) -1;
+
+        bestAxis = $i0;
+
+        $i1 = (int) -1;
+
+        bestOffsetStart = $i1;
+
+        $i2 = (int) -1;
+
+        bestOffsetEnd = $i2;
+
+        bestSplit = 0.0F;
+
+        bestPlanarLeft = 0;
+
+        bnl = 0;
+
+        bnr = 0;
+
+        $stack99 = dx * dy;
+
+        $stack98 = dy * dz;
+
+        $stack101 = $stack99 + $stack98;
+
+        $stack100 = dz * dx;
+
+        area = $stack101 + $stack100;
+
+        ISECT_COST = 0.5F / area;
+
+        $stack102 = newarray (int)[3];
+
+        $stack102[0] = 0;
+
+        $stack102[1] = 0;
+
+        $stack102[2] = 0;
+
+        $stack103 = newarray (int)[3];
+
+        $stack104 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        $stack103[0] = $stack104;
+
+        $stack105 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        $stack103[1] = $stack105;
+
+        $stack106 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        $stack103[2] = $stack106;
+
+        $stack107 = newarray (float)[3];
+
+        $stack108 = dy * dz;
+
+        $stack107[0] = $stack108;
+
+        $stack109 = dz * dx;
+
+        $stack107[1] = $stack109;
+
+        $stack110 = dx * dy;
+
+        $stack107[2] = $stack110;
+
+        $stack111 = newarray (float)[3];
+
+        $stack112 = dy + dz;
+
+        $stack111[0] = $stack112;
+
+        $stack113 = dz + dx;
+
+        $stack111[1] = $stack113;
+
+        $stack114 = dx + dy;
+
+        $stack111[2] = $stack114;
+
+        $stack115 = newarray (float)[3];
+
+        $stack115[0] = minx;
+
+        $stack115[1] = miny;
+
+        $stack115[2] = minz;
+
+        $stack116 = newarray (float)[3];
+
+        $stack116[0] = maxx;
+
+        $stack116[1] = maxy;
+
+        $stack116[2] = maxz;
+
+        nSplits = task.<org.sunflow.core.accel.KDTree$BuildTask: int n>;
+
+        splits = task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        lrtable = task.<org.sunflow.core.accel.KDTree$BuildTask: byte[] leftRightTable>;
+
+        i = 0;
+
+     label01:
+        if i >= nSplits goto label17;
+
+        ptr = splits[i];
+
+        split = staticinvoke <org.sunflow.core.accel.KDTree: float unpackSplit(long)>(ptr);
+
+        axis = staticinvoke <org.sunflow.core.accel.KDTree: int unpackAxis(long)>(ptr);
+
+        currentOffset = i;
+
+        pClosed = 0;
+
+        pPlanar = 0;
+
+        pOpened = 0;
+
+        ptrMasked = ptr & -3489660928L;
+
+        ptrClosed = ptrMasked | 0L;
+
+        ptrPlanar = ptrMasked | 1073741824L;
+
+        ptrOpened = ptrMasked | 2147483648L;
+
+     label02:
+        if i >= nSplits goto label03;
+
+        $stack298 = splits[i];
+
+        $stack299 = $stack298 & -268435456L;
+
+        $stack300 = $stack299 cmp ptrClosed;
+
+        if $stack300 != 0 goto label03;
+
+        $stack301 = splits[i];
+
+        obj = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>($stack301);
+
+        $stack302 = obj >>> 2;
+
+        lrtable[$stack302] = 0;
+
+        pClosed = pClosed + 1;
+
+        i = i + 1;
+
+        goto label02;
+
+     label03:
+        if i >= nSplits goto label04;
+
+        $stack291 = splits[i];
+
+        $stack292 = $stack291 & -268435456L;
+
+        $stack293 = $stack292 cmp ptrPlanar;
+
+        if $stack293 != 0 goto label04;
+
+        $stack294 = splits[i];
+
+        obj = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>($stack294);
+
+        $stack295 = obj >>> 2;
+
+        lrtable[$stack295] = 0;
+
+        pPlanar = pPlanar + 1;
+
+        i = i + 1;
+
+        goto label03;
+
+     label04:
+        if i >= nSplits goto label05;
+
+        $stack277 = splits[i];
+
+        $stack278 = $stack277 & -268435456L;
+
+        $stack279 = $stack278 cmp ptrOpened;
+
+        if $stack279 != 0 goto label05;
+
+        $stack287 = splits[i];
+
+        obj = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>($stack287);
+
+        $stack288 = obj >>> 2;
+
+        lrtable[$stack288] = 0;
+
+        pOpened = pOpened + 1;
+
+        i = i + 1;
+
+        goto label04;
+
+     label05:
+        $stack215 = $stack103[axis];
+
+        $stack214 = pPlanar + pClosed;
+
+        $stack216 = $stack215 - $stack214;
+
+        $stack103[axis] = $stack216;
+
+        $stack217 = $stack115[axis];
+
+        $stack218 = split cmpl $stack217;
+
+        $i3 = (int) $stack218;
+
+        if $i3 < 0 goto label16;
+
+        $stack224 = $stack116[axis];
+
+        $stack225 = split cmpg $stack224;
+
+        $i4 = (int) $stack225;
+
+        if $i4 > 0 goto label16;
+
+        $stack230 = $stack115[axis];
+
+        obj#36 = split - $stack230;
+
+        $stack231 = $stack116[axis];
+
+        dr = $stack231 - split;
+
+        $stack234 = $stack107[axis];
+
+        $stack232 = $stack111[axis];
+
+        $stack233 = obj#36 * $stack232;
+
+        lp = $stack234 + $stack233;
+
+        $stack237 = $stack107[axis];
+
+        $stack235 = $stack111[axis];
+
+        $stack236 = dr * $stack235;
+
+        rp = $stack237 + $stack236;
+
+        $stack238 = obj#36 cmpg dr;
+
+        $i5 = (int) $stack238;
+
+        if $i5 >= 0 goto label06;
+
+        $stack273#37_2 = 1;
+
+        $stack273 = 1;
+
+        goto label07;
+
+     label06:
+        $stack273#37_2 = 0;
+
+        $stack273 = 0;
+
+     label07:
+        planarLeft = $stack273;
+
+        $stack239 = $stack102[axis];
+
+        if $stack273#37_2 == false goto label08;
+
+        $stack268 = pPlanar;
+
+        goto label09;
+
+     label08:
+        $stack268 = 0;
+
+     label09:
+        $stack269 = $stack239 + $stack268;
+
+        $stack240 = $stack103[axis];
+
+        if planarLeft == false goto label10;
+
+        $stack265 = 0;
+
+        goto label11;
+
+     label10:
+        $stack265 = pPlanar;
+
+     label11:
+        $stack266 = $stack240 + $stack265;
+
+        if $stack269 != 0 goto label12;
+
+        $stack263 = obj#36 cmpl 0.0F;
+
+        $i6 = (int) $stack263;
+
+        if $i6 > 0 goto label13;
+
+     label12:
+        if $stack266 != 0 goto label14;
+
+        $stack250 = dr cmpl 0.0F;
+
+        $i7 = (int) $stack250;
+
+        if $i7 <= 0 goto label14;
+
+     label13:
+        $stack251 = 0.2F;
+
+        goto label15;
+
+     label14:
+        $stack251 = 0.0F;
+
+     label15:
+        $stack241 = 1.0F - $stack251;
+
+        $stack247 = ISECT_COST * $stack241;
+
+        $stack242 = (float) $stack269;
+
+        $stack245 = lp * $stack242;
+
+        $stack243 = (float) $stack266;
+
+        $stack244 = rp * $stack243;
+
+        $stack246 = $stack245 + $stack244;
+
+        $stack248 = $stack247 * $stack246;
+
+        $stack260 = 1.0F + $stack248;
+
+        $stack249 = $stack260 cmpg bestCost;
+
+        $i8 = (int) $stack249;
+
+        if $i8 >= 0 goto label16;
+
+        bestCost = $stack260;
+
+        bestAxis = axis;
+
+        bestSplit = split;
+
+        bestOffsetStart = currentOffset;
+
+        bestOffsetEnd = i;
+
+        bnl = $stack269;
+
+        bnr = $stack266;
+
+        bestPlanarLeft = planarLeft;
+
+     label16:
+        $stack220 = $stack102[axis];
+
+        $stack219 = pOpened + pPlanar;
+
+        $stack221 = $stack220 + $stack219;
+
+        $stack102[axis] = $stack221;
+
+        goto label01;
+
+     label17:
+        i = 0;
+
+     label18:
+        if i >= 3 goto label21;
+
+        ptr#96 = $stack102[i];
+
+        numRight_1 = $stack103[i];
+
+        $stack195 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        if ptr#96 != $stack195 goto label19;
+
+        if numRight_1 == false goto label20;
+
+     label19:
+        $stack197 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack196 = newarray (java.lang.Object)[4];
+
+        $stack198 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(depth);
+
+        $stack196[0] = $stack198;
+
+        $stack199 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(i);
+
+        $stack196[1] = $stack199;
+
+        $stack200 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(ptr#96);
+
+        $stack196[2] = $stack200;
+
+        $stack201 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(numRight_1);
+
+        $stack196[3] = $stack201;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack197, "Didn\'t scan full range of objects @depth=%d. Left overs for axis %d: [L: %d] [R: %d]", $stack196);
+
+     label20:
+        i = i + 1;
+
+        goto label18;
+
+     label21:
+        $i9 = (int) -1;
+
+        if bestAxis == $i9 goto label41;
+
+        $u0 = new org.sunflow.core.accel.KDTree$BuildTask;
+
+        specialinvoke $u0.<org.sunflow.core.accel.KDTree$BuildTask: void <init>(int,org.sunflow.core.accel.KDTree$BuildTask)>(bnl, task);
+
+        $u1 = new org.sunflow.core.accel.KDTree$BuildTask;
+
+        specialinvoke $u1.<org.sunflow.core.accel.KDTree$BuildTask: void <init>(int,org.sunflow.core.accel.KDTree$BuildTask)>(bnr, task);
+
+        axis = 0;
+
+     label22:
+        if axis >= bestOffsetStart goto label24;
+
+        currentOffset#103 = splits[axis];
+
+        $stack183 = staticinvoke <org.sunflow.core.accel.KDTree: int unpackAxis(long)>(currentOffset#103);
+
+        if $stack183 != bestAxis goto label23;
+
+        $stack186 = staticinvoke <org.sunflow.core.accel.KDTree: long unpackSplitType(long)>(currentOffset#103);
+
+        $stack187 = $stack186 cmp 0L;
+
+        if $stack187 == false goto label23;
+
+        pPlanar = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>(currentOffset#103);
+
+        $stack188 = pPlanar >>> 2;
+
+        $stack192 = lrtable[$stack188];
+
+        $stack189 = pPlanar & 3;
+
+        $stack190 = $stack189 << 1;
+
+        $stack191 = 1 << $stack190;
+
+        $i10 = (int) $stack192;
+
+        $stack193 = $i10 | $stack191;
+
+        $stack194 = (byte) $stack193;
+
+        lrtable[$stack188] = $stack194;
+
+     label23:
+        axis = axis + 1;
+
+        goto label22;
+
+     label24:
+        axis = bestOffsetStart;
+
+     label25:
+        if axis >= bestOffsetEnd goto label29;
+
+        currentOffset#103 = splits[axis];
+
+        $stack160 = <org.sunflow.core.accel.KDTree: boolean $assertionsDisabled>;
+
+        if $stack160 != 0 goto label26;
+
+        $stack179 = staticinvoke <org.sunflow.core.accel.KDTree: int unpackAxis(long)>(currentOffset#103);
+
+        if $stack179 == bestAxis goto label26;
+
+        $u2 = new java.lang.AssertionError;
+
+        specialinvoke $u2.<java.lang.AssertionError: void <init>()>();
+
+        throw $u2;
+
+     label26:
+        $stack161 = staticinvoke <org.sunflow.core.accel.KDTree: long unpackSplitType(long)>(currentOffset#103);
+
+        $stack162 = $stack161 cmp 1073741824L;
+
+        if $stack162 != 0 goto label28;
+
+        if bestPlanarLeft == false goto label27;
+
+        pPlanar = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>(currentOffset#103);
+
+        $stack172 = pPlanar >>> 2;
+
+        $stack176 = lrtable[$stack172];
+
+        $stack173 = pPlanar & 3;
+
+        $stack174 = $stack173 << 1;
+
+        $stack175 = 1 << $stack174;
+
+        $i11 = (int) $stack176;
+
+        $stack177 = $i11 | $stack175;
+
+        $stack178 = (byte) $stack177;
+
+        lrtable[$stack172] = $stack178;
+
+        goto label28;
+
+     label27:
+        pPlanar = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>(currentOffset#103);
+
+        $stack165 = pPlanar >>> 2;
+
+        $stack169 = lrtable[$stack165];
+
+        $stack166 = pPlanar & 3;
+
+        $stack167 = $stack166 << 1;
+
+        $stack168 = 2 << $stack167;
+
+        $i12 = (int) $stack169;
+
+        $stack170 = $i12 | $stack168;
+
+        $stack171 = (byte) $stack170;
+
+        lrtable[$stack165] = $stack171;
+
+     label28:
+        axis = axis + 1;
+
+        goto label25;
+
+     label29:
+        axis = bestOffsetEnd;
+
+     label30:
+        if axis >= nSplits goto label32;
+
+        currentOffset#103 = splits[axis];
+
+        $stack148 = staticinvoke <org.sunflow.core.accel.KDTree: int unpackAxis(long)>(currentOffset#103);
+
+        if $stack148 != bestAxis goto label31;
+
+        $stack151 = staticinvoke <org.sunflow.core.accel.KDTree: long unpackSplitType(long)>(currentOffset#103);
+
+        $stack152 = $stack151 cmp 2147483648L;
+
+        if $stack152 == false goto label31;
+
+        pPlanar = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>(currentOffset#103);
+
+        $stack153 = pPlanar >>> 2;
+
+        $stack157 = lrtable[$stack153];
+
+        $stack154 = pPlanar & 3;
+
+        $stack155 = $stack154 << 1;
+
+        $stack156 = 2 << $stack155;
+
+        $i13 = (int) $stack157;
+
+        $stack158 = $i13 | $stack156;
+
+        $stack159 = (byte) $stack158;
+
+        lrtable[$stack153] = $stack159;
+
+     label31:
+        axis = axis + 1;
+
+        goto label30;
+
+     label32:
+        axis#112 = $u0.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        currentOffset#113 = $u1.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        pClosed = 0;
+
+        pPlanar = 0;
+
+        pOpened = 0;
+
+     label33:
+        if pOpened >= nSplits goto label36;
+
+        ptrMasked = splits[pOpened];
+
+        ptrClosed#118 = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>(ptrMasked);
+
+        idx = ptrClosed#118 >>> 2;
+
+        $stack135 = ptrClosed#118 & 3;
+
+        $stack136 = $stack135 << 1;
+
+        ptrPlanar#119 = 1 << $stack136;
+
+        $stack137 = lrtable[idx];
+
+        $i14 = (int) $stack137;
+
+        $stack138 = $i14 & ptrPlanar#119;
+
+        if $stack138 == false goto label34;
+
+        axis#112[pClosed] = ptrMasked;
+
+        pClosed = pClosed + 1;
+
+     label34:
+        $stack140 = lrtable[idx];
+
+        $stack139 = ptrPlanar#119 << 1;
+
+        $i15 = (int) $stack140;
+
+        $stack141 = $i15 & $stack139;
+
+        if $stack141 == false goto label35;
+
+        currentOffset#113[pPlanar] = ptrMasked;
+
+        pPlanar = pPlanar + 1;
+
+     label35:
+        pOpened = pOpened + 1;
+
+        goto label33;
+
+     label36:
+        $u0.<org.sunflow.core.accel.KDTree$BuildTask: int n> = pClosed;
+
+        $u1.<org.sunflow.core.accel.KDTree$BuildTask: int n> = pPlanar;
+
+        task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits> = null;
+
+        task = null;
+
+        pOpened = virtualinvoke tempTree.<org.sunflow.util.IntArray: int getSize()>();
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void add(int)>(0);
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void add(int)>(0);
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void add(int)>(0);
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void add(int)>(0);
+
+        $stack121 = offset + 0;
+
+        $stack119 = bestAxis << 30;
+
+        $stack120 = $stack119 | pOpened;
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void set(int,int)>($stack121, $stack120);
+
+        $stack123 = offset + 1;
+
+        $stack122 = staticinvoke <java.lang.Float: int floatToRawIntBits(float)>(bestSplit);
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void set(int,int)>($stack123, $stack122);
+
+        virtualinvoke stats.<org.sunflow.core.accel.KDTree$BuildStats: void updateInner()>();
+
+        tableswitch(bestAxis)
+        {
+            case 0: goto label37;
+            case 1: goto label38;
+            case 2: goto label39;
+            default: goto label40;
+        };
+
+     label37:
+        $stack130 = depth + 1;
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>(minx, bestSplit, miny, maxy, minz, maxz, $u0, $stack130, tempTree, pOpened, tempList, stats);
+
+        $stack132 = depth + 1;
+
+        $stack131 = pOpened + 2;
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>(bestSplit, maxx, miny, maxy, minz, maxz, $u1, $stack132, tempTree, $stack131, tempList, stats);
+
+        return;
+
+     label38:
+        $stack127 = depth + 1;
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>(minx, maxx, miny, bestSplit, minz, maxz, $u0, $stack127, tempTree, pOpened, tempList, stats);
+
+        $stack129 = depth + 1;
+
+        $stack128 = pOpened + 2;
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>(minx, maxx, bestSplit, maxy, minz, maxz, $u1, $stack129, tempTree, $stack128, tempList, stats);
+
+        return;
+
+     label39:
+        $stack124 = depth + 1;
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>(minx, maxx, miny, maxy, minz, bestSplit, $u0, $stack124, tempTree, pOpened, tempList, stats);
+
+        $stack126 = depth + 1;
+
+        $stack125 = pOpened + 2;
+
+        specialinvoke this.<org.sunflow.core.accel.KDTree: void buildTree(float,float,float,float,float,float,org.sunflow.core.accel.KDTree$BuildTask,int,org.sunflow.util.IntArray,int,org.sunflow.util.IntArray,org.sunflow.core.accel.KDTree$BuildStats)>(minx, maxx, miny, maxy, bestSplit, maxz, $u1, $stack126, tempTree, $stack125, tempList, stats);
+
+        return;
+
+     label40:
+        $stack133 = <org.sunflow.core.accel.KDTree: boolean $assertionsDisabled>;
+
+        if $stack133 != 0 goto label41;
+
+        $u3 = new java.lang.AssertionError;
+
+        specialinvoke $u3.<java.lang.AssertionError: void <init>()>();
+
+        throw $u3;
+
+     label41:
+        $stack93 = virtualinvoke tempList.<org.sunflow.util.IntArray: int getSize()>();
+
+        dy#137 = 0;
+
+        dz#140 = 0;
+
+     label42:
+        $stack63 = task.<org.sunflow.core.accel.KDTree$BuildTask: int n>;
+
+        if dz#140 >= $stack63 goto label44;
+
+        $stack85 = task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits>;
+
+        bestCost#147 = $stack85[dz#140];
+
+        $stack86 = staticinvoke <org.sunflow.core.accel.KDTree: int unpackAxis(long)>(bestCost#147);
+
+        if $stack86 != 0 goto label43;
+
+        $stack89 = staticinvoke <org.sunflow.core.accel.KDTree: long unpackSplitType(long)>(bestCost#147);
+
+        $stack90 = $stack89 cmp 0L;
+
+        if $stack90 == false goto label43;
+
+        $stack91 = staticinvoke <org.sunflow.core.accel.KDTree: int unpackObject(long)>(bestCost#147);
+
+        virtualinvoke tempList.<org.sunflow.util.IntArray: void add(int)>($stack91);
+
+        dy#137 = dy#137 + 1;
+
+     label43:
+        dz#140 = dz#140 + 1;
+
+        goto label42;
+
+     label44:
+        virtualinvoke stats.<org.sunflow.core.accel.KDTree$BuildStats: void updateLeaf(int,int)>(depth, dy#137);
+
+        $stack64 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        if dy#137 == $stack64 goto label45;
+
+        $stack71 = <org.sunflow.system.UI$Module: org.sunflow.system.UI$Module ACCEL>;
+
+        $stack69 = newarray (java.lang.Object)[2];
+
+        $stack70 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        $stack72 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack70);
+
+        $stack69[0] = $stack72;
+
+        $stack73 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(dy#137);
+
+        $stack69[1] = $stack73;
+
+        staticinvoke <org.sunflow.system.UI: void printError(org.sunflow.system.UI$Module,java.lang.String,java.lang.Object[])>($stack71, "Error creating leaf node - expecting %d found %d", $stack69);
+
+     label45:
+        $stack66 = offset + 0;
+
+        $stack65 = -1073741824 | $stack93;
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void set(int,int)>($stack66, $stack65);
+
+        $stack68 = offset + 1;
+
+        $stack67 = task.<org.sunflow.core.accel.KDTree$BuildTask: int numObjects>;
+
+        virtualinvoke tempTree.<org.sunflow.util.IntArray: void set(int,int)>($stack68, $stack67);
+
+        task.<org.sunflow.core.accel.KDTree$BuildTask: long[] splits> = null;
+
+        return;
+    }

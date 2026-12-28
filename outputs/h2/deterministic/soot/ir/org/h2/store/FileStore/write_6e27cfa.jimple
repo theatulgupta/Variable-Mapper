@@ -1,0 +1,83 @@
+    public void write(byte[], int, int)
+    {
+        byte[] b;
+        org.h2.store.FileStore this;
+        long $stack11, $stack12, $stack13, $stack14, $stack15, $stack16;
+        org.h2.message.DbException $stack21;
+        java.nio.ByteBuffer $stack10;
+        int len, $stack8, off;
+        java.lang.String $stack5, $stack6, $stack20;
+        java.io.IOException $stack19;
+        java.lang.RuntimeException $stack7;
+        java.nio.channels.FileChannel $stack9;
+
+        this := @this: org.h2.store.FileStore;
+
+        b := @parameter0: byte[];
+
+        off := @parameter1: int;
+
+        len := @parameter2: int;
+
+        if len < 0 goto label1;
+
+        $stack8 = len % 16;
+
+        if $stack8 == false goto label2;
+
+     label1:
+        $stack5 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack6 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>($stack5, len) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("unaligned write \u0001 len \u0001");
+
+        $stack7 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack6);
+
+        throw $stack7;
+
+     label2:
+        virtualinvoke this.<org.h2.store.FileStore: void checkWritingAllowed()>();
+
+        virtualinvoke this.<org.h2.store.FileStore: void checkPowerOff()>();
+
+     label3:
+        $stack9 = this.<org.h2.store.FileStore: java.nio.channels.FileChannel file>;
+
+        $stack10 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[],int,int)>(b, off, len);
+
+        staticinvoke <org.h2.store.fs.FileUtils: void writeFully(java.nio.channels.FileChannel,java.nio.ByteBuffer)>($stack9, $stack10);
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack19 := @caughtexception;
+
+        virtualinvoke this.<org.h2.store.FileStore: void closeFileSilently()>();
+
+        $stack20 = this.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack21 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack19, $stack20);
+
+        throw $stack21;
+
+     label6:
+        $stack12 = this.<org.h2.store.FileStore: long filePos>;
+
+        $stack11 = (long) len;
+
+        $stack13 = $stack12 + $stack11;
+
+        this.<org.h2.store.FileStore: long filePos> = $stack13;
+
+        $stack15 = this.<org.h2.store.FileStore: long filePos>;
+
+        $stack14 = this.<org.h2.store.FileStore: long fileLength>;
+
+        $stack16 = staticinvoke <java.lang.Math: long max(long,long)>($stack15, $stack14);
+
+        this.<org.h2.store.FileStore: long fileLength> = $stack16;
+
+        return;
+
+        catch java.io.IOException from label3 to label4 with label5;
+    }

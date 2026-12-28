@@ -1,0 +1,167 @@
+    public void handleWay(com.graphhopper.reader.ReaderWay)
+    {
+        java.lang.IllegalStateException $stack51;
+        byte $stack12;
+        com.carrotsearch.hppc.cursors.LongCursor node;
+        boolean $stack7, $stack8, $stack15, $stack19, isEnd, $stack33, $stack33#1_2;
+        java.util.function.Predicate $stack14;
+        com.carrotsearch.hppc.LongArrayList $stack18, $stack30;
+        com.graphhopper.reader.ReaderWay way;
+        long $stack9, $stack10, $stack11, $stack16, $stack17, $stack35, $stack38, $stack40, $stack43, $stack28;
+        int $stack21, $stack29, $stack31, $stack32;
+        com.graphhopper.reader.osm.OSMNodeData $stack23, $stack42;
+        java.lang.String $stack44, $stack45, $stack46, $stack47, $stack48;
+        org.slf4j.Logger $stack39, $stack52;
+        java.util.Iterator l2;
+        java.util.function.LongUnaryOperator $stack24;
+        com.graphhopper.reader.osm.WaySegmentParser $stack13, $stack22, $stack41;
+        com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler this;
+        java.lang.Object $stack20;
+
+        this := @this: com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler;
+
+        way := @parameter0: com.graphhopper.reader.ReaderWay;
+
+        $stack7 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: boolean handledWays>;
+
+        if $stack7 != 0 goto label01;
+
+        $stack52 = <com.graphhopper.reader.osm.WaySegmentParser: org.slf4j.Logger LOGGER>;
+
+        interfaceinvoke $stack52.<org.slf4j.Logger: void info(java.lang.String)>("pass1 - start reading OSM ways");
+
+        this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: boolean handledWays> = 1;
+
+     label01:
+        $stack8 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: boolean handledRelations>;
+
+        if $stack8 == false goto label02;
+
+        $stack51 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack51.<java.lang.IllegalStateException: void <init>(java.lang.String)>("OSM way elements must be located before relation elements in OSM file");
+
+        throw $stack51;
+
+     label02:
+        $stack9 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: long wayCounter>;
+
+        $stack10 = $stack9 + 1L;
+
+        this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: long wayCounter> = $stack10;
+
+        $stack11 = $stack10 % 10000000L;
+
+        $stack12 = $stack11 cmp 0L;
+
+        if $stack12 != 0 goto label03;
+
+        $stack39 = <com.graphhopper.reader.osm.WaySegmentParser: org.slf4j.Logger LOGGER>;
+
+        $stack38 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: long wayCounter>;
+
+        $stack47 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack38);
+
+        $stack40 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: long acceptedWays>;
+
+        $stack46 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack40);
+
+        $stack41 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: com.graphhopper.reader.osm.WaySegmentParser this$0>;
+
+        $stack42 = $stack41.<com.graphhopper.reader.osm.WaySegmentParser: com.graphhopper.reader.osm.OSMNodeData nodeData>;
+
+        $stack43 = virtualinvoke $stack42.<com.graphhopper.reader.osm.OSMNodeData: long getNodeCount()>();
+
+        $stack45 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack43);
+
+        $stack44 = staticinvoke <com.graphhopper.util.Helper: java.lang.String getMemInfo()>();
+
+        $stack48 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String,java.lang.String,java.lang.String)>($stack47, $stack46, $stack45, $stack44) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("pass1 - processed ways: \u0001, accepted ways: \u0001, way nodes: \u0001, \u0001");
+
+        interfaceinvoke $stack39.<org.slf4j.Logger: void info(java.lang.String)>($stack48);
+
+     label03:
+        $stack13 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: com.graphhopper.reader.osm.WaySegmentParser this$0>;
+
+        $stack14 = $stack13.<com.graphhopper.reader.osm.WaySegmentParser: java.util.function.Predicate wayFilter>;
+
+        $stack15 = interfaceinvoke $stack14.<java.util.function.Predicate: boolean test(java.lang.Object)>(way);
+
+        if $stack15 != 0 goto label04;
+
+        return;
+
+     label04:
+        $stack16 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: long acceptedWays>;
+
+        $stack17 = $stack16 + 1L;
+
+        this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: long acceptedWays> = $stack17;
+
+        $stack18 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: com.carrotsearch.hppc.LongArrayList getNodes()>();
+
+        l2 = virtualinvoke $stack18.<com.carrotsearch.hppc.LongArrayList: java.util.Iterator iterator()>();
+
+     label05:
+        $stack19 = interfaceinvoke l2.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack19 == false goto label11;
+
+        $stack20 = interfaceinvoke l2.<java.util.Iterator: java.lang.Object next()>();
+
+        node = (com.carrotsearch.hppc.cursors.LongCursor) $stack20;
+
+        $stack21 = node.<com.carrotsearch.hppc.cursors.LongCursor: int index>;
+
+        if $stack21 == false goto label06;
+
+        $stack29 = node.<com.carrotsearch.hppc.cursors.LongCursor: int index>;
+
+        $stack30 = virtualinvoke way.<com.graphhopper.reader.ReaderWay: com.carrotsearch.hppc.LongArrayList getNodes()>();
+
+        $stack31 = virtualinvoke $stack30.<com.carrotsearch.hppc.LongArrayList: int size()>();
+
+        $stack32 = $stack31 - 1;
+
+        if $stack29 != $stack32 goto label07;
+
+     label06:
+        $stack33#1_2 = 1;
+
+        $stack33 = 1;
+
+        goto label08;
+
+     label07:
+        $stack33#1_2 = 0;
+
+        $stack33 = 0;
+
+     label08:
+        isEnd = $stack33;
+
+        $stack35 = node.<com.carrotsearch.hppc.cursors.LongCursor: long value>;
+
+        $stack22 = this.<com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler: com.graphhopper.reader.osm.WaySegmentParser this$0>;
+
+        $stack23 = $stack22.<com.graphhopper.reader.osm.WaySegmentParser: com.graphhopper.reader.osm.OSMNodeData nodeData>;
+
+        if $stack33#1_2 == false goto label09;
+
+        $stack28 = 0L;
+
+        goto label10;
+
+     label09:
+        $stack28 = 1L;
+
+     label10:
+        $stack24 = staticinvoke <com.graphhopper.reader.osm.WaySegmentParser$Pass1Handler$lambda_handleWay_0__23: java.util.function.LongUnaryOperator bootstrap$(boolean)>(isEnd);
+
+        virtualinvoke $stack23.<com.graphhopper.reader.osm.OSMNodeData: void setOrUpdateNodeType(long,long,java.util.function.LongUnaryOperator)>($stack35, $stack28, $stack24);
+
+        goto label05;
+
+     label11:
+        return;
+    }

@@ -1,0 +1,115 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[4@L810] %v9 = invokevirtual this.isClosed()
+if (%v9 != %ci0) goto 114
+if (normalShutdown == %ci0) goto 9
+%v12 = %ci-1
+goto 10
+%v12 = %ci0
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[10@L811] invokevirtual this.setAutoCommitDelay(%v12)
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[11@L812] invokevirtual this.setOldestVersionTracker($null)
+%v14 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[13@L813] invokevirtual %v14.lock()
+%v15 = <org.h2.mvstore.MVStore: boolean $assertionsDisabled>
+if (%v15 != %ci0) goto 22
+%v16 = this.<org.h2.mvstore.MVStore: int state>
+if (%v16 == %ci0) goto 22
+%v17 = new java.lang.AssertionError
+%v18 = this.<org.h2.mvstore.MVStore: int state>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[20@L815] invokespecial %v17.<init>(%v18)
+throw %v17
+this.<org.h2.mvstore.MVStore: int state> = %ci1
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[23@L817] %v20 = invokestatic java.lang.Thread.currentThread()
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[24@L817] %v21 = invokevirtual %v20.getId()
+this.<org.h2.mvstore.MVStore: long closingThreadId> = %v21
+compactFully = %ci0
+if (normalShutdown == %ci0) goto 62
+%v22 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+if (%v22 == $null) goto 62
+%v23 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[31@L822] %v24 = invokevirtual %v23.isReadOnly()
+if (%v24 != %ci0) goto 62
+if (allowedCompactionTime != %ci-1) goto 38
+%v25 = this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed>
+if (%v25 == %ci0) goto 38
+%v26 = %ci1
+goto 39
+%v26 = %ci0
+compactFully = %v26
+%v27 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[41@L824] %v28 = invokevirtual %v27.values()
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[42@L824] %v29 = invokeinterface %v28.iterator()
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[43@L824] %v30 = invokeinterface %v29.hasNext()
+if (%v30 == %ci0) goto 53
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[45@L824] %v31 = invokeinterface %v29.next()
+map = (org.h2.mvstore.MVMap) %v31
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[47@L825] %v33 = invokevirtual map.isClosed()
+if (%v33 == %ci0) goto 52
+%v34 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[50@L826] %v35 = invokevirtual map.getId()
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[51@L826] invokevirtual %v34.deregisterMapRoot(%v35)
+goto 43
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[53@L829] invokevirtual this.commit()
+%v36 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[55@L831] invokevirtual %v36.stopRetainingUnusedChunks()
+%v37 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+if (compactFully == %ci0) goto 60
+%v38 = 0L
+goto 61
+%v38 = (long) allowedCompactionTime
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[61@L832] invokevirtual %v37.stop(%v38)
+%v39 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>
+if (%v39 == $null) goto 66
+%v40 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.MVMap meta>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[65@L836] invokevirtual %v40.close()
+%v41 = new java.util.ArrayList
+%v42 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[68@L838] %v43 = invokevirtual %v42.values()
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[69@L838] invokespecial %v41.<init>(%v43)
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[70@L838] %v44 = invokevirtual %v41.iterator()
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[71@L838] %v45 = invokeinterface %v44.hasNext()
+if (%v45 == %ci0) goto 77
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[73@L838] %v46 = invokeinterface %v44.next()
+m = (org.h2.mvstore.MVMap) %v46
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[75@L839] invokevirtual m.close()
+goto 71
+%v48 = this.<org.h2.mvstore.MVStore: java.util.concurrent.ConcurrentHashMap maps>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[78@L841] invokevirtual %v48.clear()
+if (compactFully == %ci0) goto 86
+%v49 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[81@L844] fileName = invokevirtual %v49.getFileName()
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[82@L845] %v51 = invokestatic org.h2.store.fs.FileUtils.exists(fileName)
+if (%v51 == %ci0) goto 86
+%v52 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[85@L848] invokestatic org.h2.mvstore.MVStore.compact(fileName, %ci1, %v52)
+%v53 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+if (%v53 == $null) goto 101
+%v54 = this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed>
+if (%v54 == %ci0) goto 101
+%v55 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[91@L854] invokevirtual %v55.close()
+goto 101
+catch %v58
+%v59 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+if (%v59 == $null) goto 100
+%v60 = this.<org.h2.mvstore.MVStore: boolean fileStoreShallBeClosed>
+if (%v60 == %ci0) goto 100
+%v61 = this.<org.h2.mvstore.MVStore: org.h2.mvstore.FileStore fileStore>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[99@L854] invokevirtual %v61.close()
+throw %v58
+this.<org.h2.mvstore.MVStore: int state> = %ci2
+goto 106
+catch %v62
+this.<org.h2.mvstore.MVStore: int state> = %ci2
+throw %v62
+%v57 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[107@L861] invokevirtual %v57.unlock()
+goto 113
+catch %v63
+%v64 = this.<org.h2.mvstore.MVStore: java.util.concurrent.locks.ReentrantLock storeLock>
+<org.h2.mvstore.MVStore: void closeStore(boolean,int)>[111@L861] invokevirtual %v64.unlock()
+throw %v63
+goto 4
+return

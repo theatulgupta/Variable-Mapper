@@ -1,0 +1,64 @@
+    private void downloadToFile(java.io.File, java.lang.String) throws java.lang.InterruptedException, java.io.IOException
+    {
+        com.graphhopper.reader.dem.AbstractSRTMElevationProvider this;
+        java.io.File file;
+        java.io.FileNotFoundException $stack7;
+        java.net.SocketTimeoutException $stack11;
+        int i;
+        com.graphhopper.util.Downloader $stack5;
+        java.lang.String $stack6, zippedURL;
+        boolean $stack8;
+
+        this := @this: com.graphhopper.reader.dem.AbstractSRTMElevationProvider;
+
+        file := @parameter0: java.io.File;
+
+        zippedURL := @parameter1: java.lang.String;
+
+        i = 0;
+
+     label1:
+        if i >= 3 goto label8;
+
+     label2:
+        $stack5 = this.<com.graphhopper.reader.dem.AbstractSRTMElevationProvider: com.graphhopper.util.Downloader downloader>;
+
+        $stack6 = virtualinvoke file.<java.io.File: java.lang.String getAbsolutePath()>();
+
+        virtualinvoke $stack5.<com.graphhopper.util.Downloader: void downloadFile(java.lang.String,java.lang.String)>(zippedURL, $stack6);
+
+     label3:
+        goto label8;
+
+     label4:
+        $stack11 := @caughtexception;
+
+        staticinvoke <java.lang.Thread: void sleep(long)>(2000L);
+
+        goto label7;
+
+     label5:
+        $stack7 := @caughtexception;
+
+        $stack8 = virtualinvoke zippedURL.<java.lang.String: boolean contains(java.lang.CharSequence)>(".hgt.zip");
+
+        if $stack8 == false goto label6;
+
+        zippedURL = virtualinvoke zippedURL.<java.lang.String: java.lang.String replace(java.lang.CharSequence,java.lang.CharSequence)>(".hgt.zip", "hgt.zip");
+
+        goto label7;
+
+     label6:
+        throw $stack7;
+
+     label7:
+        i = i + 1;
+
+        goto label1;
+
+     label8:
+        return;
+
+        catch java.net.SocketTimeoutException from label2 to label3 with label4;
+        catch java.io.FileNotFoundException from label2 to label3 with label5;
+    }

@@ -1,0 +1,60 @@
+    public int recv(byte[], int, int)
+    {
+        byte[] bytes;
+        java.lang.IllegalStateException $stack15;
+        org.apache.qpid.proton.engine.impl.ReceiverImpl this;
+        org.apache.qpid.proton.amqp.UnsignedInteger $stack11, $stack12;
+        org.apache.qpid.proton.engine.impl.DeliveryImpl $stack5, $stack6;
+        int offset, size, consumed, $stack7;
+        org.apache.qpid.proton.engine.impl.TransportSession $stack10;
+        org.apache.qpid.proton.engine.impl.SessionImpl $stack8, $stack9;
+        boolean $stack13;
+
+        this := @this: org.apache.qpid.proton.engine.impl.ReceiverImpl;
+
+        bytes := @parameter0: byte[];
+
+        offset := @parameter1: int;
+
+        size := @parameter2: int;
+
+        $stack5 = this.<org.apache.qpid.proton.engine.impl.ReceiverImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl _current>;
+
+        if $stack5 != null goto label1;
+
+        $stack15 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack15.<java.lang.IllegalStateException: void <init>(java.lang.String)>("no current delivery");
+
+        throw $stack15;
+
+     label1:
+        $stack6 = this.<org.apache.qpid.proton.engine.impl.ReceiverImpl: org.apache.qpid.proton.engine.impl.DeliveryImpl _current>;
+
+        consumed = virtualinvoke $stack6.<org.apache.qpid.proton.engine.impl.DeliveryImpl: int recv(byte[],int,int)>(bytes, offset, size);
+
+        if consumed <= 0 goto label2;
+
+        $stack8 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.ReceiverImpl: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        $stack7 = neg consumed;
+
+        virtualinvoke $stack8.<org.apache.qpid.proton.engine.impl.SessionImpl: void incrementIncomingBytes(int)>($stack7);
+
+        $stack9 = virtualinvoke this.<org.apache.qpid.proton.engine.impl.ReceiverImpl: org.apache.qpid.proton.engine.impl.SessionImpl getSession()>();
+
+        $stack10 = virtualinvoke $stack9.<org.apache.qpid.proton.engine.impl.SessionImpl: org.apache.qpid.proton.engine.impl.TransportSession getTransportSession()>();
+
+        $stack12 = virtualinvoke $stack10.<org.apache.qpid.proton.engine.impl.TransportSession: org.apache.qpid.proton.amqp.UnsignedInteger getIncomingWindowSize()>();
+
+        $stack11 = <org.apache.qpid.proton.amqp.UnsignedInteger: org.apache.qpid.proton.amqp.UnsignedInteger ZERO>;
+
+        $stack13 = virtualinvoke $stack12.<org.apache.qpid.proton.amqp.UnsignedInteger: boolean equals(java.lang.Object)>($stack11);
+
+        if $stack13 == false goto label2;
+
+        virtualinvoke this.<org.apache.qpid.proton.engine.impl.ReceiverImpl: void modified()>();
+
+     label2:
+        return consumed;
+    }

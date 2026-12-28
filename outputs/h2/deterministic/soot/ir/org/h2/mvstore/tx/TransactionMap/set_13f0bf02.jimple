@@ -1,0 +1,201 @@
+    private java.lang.Object set(java.lang.Object, org.h2.mvstore.tx.TxDecisionMaker, int)
+    {
+        org.h2.mvstore.tx.TransactionMap this;
+        java.lang.Integer $stack31, $stack34, $stack35;
+        org.h2.mvstore.tx.Transaction $stack13, $stack32, $stack37, $stack42, $stack62, $stack66;
+        org.h2.mvstore.MVMap $stack16, $stack57;
+        boolean $stack12, $stack18, $stack19, $stack22, $stack23, $stack43, $stack26;
+        org.h2.value.VersionedValue $stack75;
+        java.lang.Object[] $stack29;
+        long $stack69;
+        java.lang.AssertionError $u0, $u1, $u2;
+        int timeoutMillis, $stack30, $stack33, $stack67, $stack38, $i0, $i1;
+        java.lang.String mapName;
+        org.h2.mvstore.MVMap$Decision $stack20, $stack21, $stack60, $stack77;
+        java.util.concurrent.atomic.AtomicLong $stack15;
+        org.h2.mvstore.MVStoreException $stack36;
+        org.h2.mvstore.tx.TxDecisionMaker decisionMaker;
+        org.h2.mvstore.tx.TransactionStore $stack14;
+        java.lang.Object key, $stack17, $stack24;
+
+        this := @this: org.h2.mvstore.tx.TransactionMap;
+
+        key := @parameter0: java.lang.Object;
+
+        decisionMaker := @parameter1: org.h2.mvstore.tx.TxDecisionMaker;
+
+        timeoutMillis := @parameter2: int;
+
+        mapName = null;
+
+     label01:
+        $stack12 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>;
+
+        if $stack12 != 0 goto label02;
+
+        $stack66 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>;
+
+        $stack67 = virtualinvoke $stack66.<org.h2.mvstore.tx.Transaction: int getBlockerId()>();
+
+        if $stack67 == false goto label02;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label02:
+        $stack13 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>;
+
+        $stack14 = $stack13.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack15 = $stack14.<org.h2.mvstore.tx.TransactionStore: java.util.concurrent.atomic.AtomicLong rollbackCounter>;
+
+        $stack69 = virtualinvoke $stack15.<java.util.concurrent.atomic.AtomicLong: long get()>();
+
+        $stack16 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.mvstore.MVMap: java.lang.Object operate(java.lang.Object,java.lang.Object,org.h2.mvstore.MVMap$DecisionMaker)>(key, null, decisionMaker);
+
+        $stack75 = (org.h2.value.VersionedValue) $stack17;
+
+        $stack77 = virtualinvoke decisionMaker.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.MVMap$Decision getDecision()>();
+
+        $stack18 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>;
+
+        if $stack18 != 0 goto label03;
+
+        if $stack77 != null goto label03;
+
+        $u1 = new java.lang.AssertionError;
+
+        specialinvoke $u1.<java.lang.AssertionError: void <init>()>();
+
+        throw $u1;
+
+     label03:
+        $stack19 = <org.h2.mvstore.tx.TransactionMap: boolean $assertionsDisabled>;
+
+        if $stack19 != 0 goto label04;
+
+        $stack60 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision REPEAT>;
+
+        if $stack77 != $stack60 goto label04;
+
+        $u2 = new java.lang.AssertionError;
+
+        specialinvoke $u2.<java.lang.AssertionError: void <init>()>();
+
+        throw $u2;
+
+     label04:
+        $stack62 = virtualinvoke decisionMaker.<org.h2.mvstore.tx.TxDecisionMaker: org.h2.mvstore.tx.Transaction getBlockingTransaction()>();
+
+        $stack20 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision ABORT>;
+
+        if $stack77 != $stack20 goto label05;
+
+        if $stack62 != null goto label10;
+
+     label05:
+        $stack22 = this.<org.h2.mvstore.tx.TransactionMap: boolean hasChanges>;
+
+        $stack21 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision ABORT>;
+
+        if $stack77 == $stack21 goto label06;
+
+        $stack26 = 1;
+
+        goto label07;
+
+     label06:
+        $stack26 = 0;
+
+     label07:
+        $stack23 = $stack22 | $stack26;
+
+        this.<org.h2.mvstore.tx.TransactionMap: boolean hasChanges> = $stack23;
+
+        if $stack75 != null goto label08;
+
+        $stack24 = null;
+
+        goto label09;
+
+     label08:
+        $stack24 = virtualinvoke $stack75.<org.h2.value.VersionedValue: java.lang.Object getCurrentValue()>();
+
+     label09:
+        return $stack24;
+
+     label10:
+        virtualinvoke decisionMaker.<org.h2.mvstore.tx.TxDecisionMaker: void reset()>();
+
+        $i0 = (int) -2;
+
+        if timeoutMillis != $i0 goto label11;
+
+        return null;
+
+     label11:
+        if mapName != null goto label12;
+
+        $stack57 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.MVMap map>;
+
+        mapName = virtualinvoke $stack57.<org.h2.mvstore.MVMap: java.lang.String getName()>();
+
+     label12:
+        if timeoutMillis == false goto label13;
+
+        $stack42 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>;
+
+        $stack43 = virtualinvoke $stack42.<org.h2.mvstore.tx.Transaction: boolean waitFor(org.h2.mvstore.tx.Transaction,java.lang.String,java.lang.Object,int,long)>($stack62, mapName, key, timeoutMillis, $stack69);
+
+        if $stack43 != 0 goto label01;
+
+     label13:
+        $stack29 = newarray (java.lang.Object)[6];
+
+        $stack29[0] = mapName;
+
+        $stack29[1] = key;
+
+        $stack29[2] = $stack75;
+
+        $stack30 = $stack62.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack31 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack30);
+
+        $stack29[3] = $stack31;
+
+        $stack32 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>;
+
+        $stack33 = $stack32.<org.h2.mvstore.tx.Transaction: int transactionId>;
+
+        $stack34 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack33);
+
+        $stack29[4] = $stack34;
+
+        $i1 = (int) -1;
+
+        if timeoutMillis != $i1 goto label14;
+
+        $stack37 = this.<org.h2.mvstore.tx.TransactionMap: org.h2.mvstore.tx.Transaction transaction>;
+
+        $stack38 = $stack37.<org.h2.mvstore.tx.Transaction: int timeoutMillis>;
+
+        goto label15;
+
+     label14:
+        $stack38 = timeoutMillis;
+
+     label15:
+        $stack35 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack38);
+
+        $stack29[5] = $stack35;
+
+        $stack36 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(101, "Map entry <{0}> with key <{1}> and value {2} is locked by tx {3} and can not be updated by tx {4} within allocated time interval {5} ms.", $stack29);
+
+        throw $stack36;
+    }

@@ -1,0 +1,186 @@
+    private void routines(org.h2.engine.SessionLocal, java.util.ArrayList, java.lang.String)
+    {
+        org.h2.value.CompareMode $stack24;
+        org.h2.message.DbException $stack71;
+        org.h2.schema.Schema $stack22, schema;
+        org.h2.schema.FunctionAlias$JavaMethod[] methods;
+        org.h2.engine.Database $stack21, $stack23, $stack25;
+        org.h2.table.InformationSchemaTable this;
+        boolean admin, $stack27, $stack33, $stack30, $stack41;
+        java.util.Collection $stack26, $stack29;
+        org.h2.value.TypeInfo $stack34, typeInfo;
+        org.h2.schema.FunctionAlias$JavaMethod method;
+        org.h2.engine.SessionLocal session;
+        java.util.ArrayList rows;
+        int $stack38, $stack63, e, $stack39;
+        java.lang.String mainSchemaName, collation, schemaName, name, catalog, $stack35, $stack36, $stack45, routineType, $stack66, $stack42, $stack55, $stack56, $stack57, $stack40;
+        java.util.Iterator l7, l10;
+        org.h2.engine.User $stack20;
+        java.lang.Object $stack28, $stack32;
+        org.h2.schema.UserDefinedFunction userDefinedFunction;
+        org.h2.schema.FunctionAlias alias;
+
+        this := @this: org.h2.table.InformationSchemaTable;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        rows := @parameter1: java.util.ArrayList;
+
+        catalog := @parameter2: java.lang.String;
+
+        $stack20 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        admin = virtualinvoke $stack20.<org.h2.engine.User: boolean isAdmin()>();
+
+        $stack21 = this.<org.h2.table.InformationSchemaTable: org.h2.engine.Database database>;
+
+        $stack22 = virtualinvoke $stack21.<org.h2.engine.Database: org.h2.schema.Schema getMainSchema()>();
+
+        mainSchemaName = virtualinvoke $stack22.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack23 = this.<org.h2.table.InformationSchemaTable: org.h2.engine.Database database>;
+
+        $stack24 = virtualinvoke $stack23.<org.h2.engine.Database: org.h2.value.CompareMode getCompareMode()>();
+
+        collation = virtualinvoke $stack24.<org.h2.value.CompareMode: java.lang.String getName()>();
+
+        $stack25 = this.<org.h2.table.InformationSchemaTable: org.h2.engine.Database database>;
+
+        $stack26 = virtualinvoke $stack25.<org.h2.engine.Database: java.util.Collection getAllSchemas()>();
+
+        l7 = interfaceinvoke $stack26.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label01:
+        $stack27 = interfaceinvoke l7.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack27 == false goto label18;
+
+        $stack28 = interfaceinvoke l7.<java.util.Iterator: java.lang.Object next()>();
+
+        schema = (org.h2.schema.Schema) $stack28;
+
+        schemaName = virtualinvoke schema.<org.h2.schema.Schema: java.lang.String getName()>();
+
+        $stack29 = virtualinvoke schema.<org.h2.schema.Schema: java.util.Collection getAllFunctionsAndAggregates()>();
+
+        l10 = interfaceinvoke $stack29.<java.util.Collection: java.util.Iterator iterator()>();
+
+     label02:
+        $stack30 = interfaceinvoke l10.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack30 == false goto label17;
+
+        $stack32 = interfaceinvoke l10.<java.util.Iterator: java.lang.Object next()>();
+
+        userDefinedFunction = (org.h2.schema.UserDefinedFunction) $stack32;
+
+        name = virtualinvoke userDefinedFunction.<org.h2.schema.UserDefinedFunction: java.lang.String getName()>();
+
+        $stack33 = userDefinedFunction instanceof org.h2.schema.FunctionAlias;
+
+        if $stack33 == false goto label15;
+
+        alias = (org.h2.schema.FunctionAlias) userDefinedFunction;
+
+     label03:
+        methods = virtualinvoke alias.<org.h2.schema.FunctionAlias: org.h2.schema.FunctionAlias$JavaMethod[] getJavaMethods()>();
+
+     label04:
+        goto label06;
+
+     label05:
+        $stack71 := @caughtexception;
+
+        goto label02;
+
+     label06:
+        e = 0;
+
+     label07:
+        $stack38 = lengthof methods;
+
+        if e >= $stack38 goto label14;
+
+        method = methods[e];
+
+        typeInfo = virtualinvoke method.<org.h2.schema.FunctionAlias$JavaMethod: org.h2.value.TypeInfo getDataType()>();
+
+        if typeInfo == null goto label08;
+
+        $stack63 = virtualinvoke typeInfo.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if $stack63 != 0 goto label08;
+
+        routineType = "PROCEDURE";
+
+        typeInfo = null;
+
+        goto label09;
+
+     label08:
+        routineType = "FUNCTION";
+
+     label09:
+        $stack66 = virtualinvoke alias.<org.h2.schema.FunctionAlias: java.lang.String getJavaClassName()>();
+
+        $stack39 = e + 1;
+
+        $stack42 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,int)>(name, $stack39) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001_\u0001");
+
+        $stack55 = routineType;
+
+        if admin == false goto label10;
+
+        $stack56 = virtualinvoke alias.<org.h2.schema.FunctionAlias: java.lang.String getSource()>();
+
+        goto label11;
+
+     label10:
+        $stack56 = null;
+
+     label11:
+        if $stack66 == null goto label12;
+
+        $stack45 = virtualinvoke alias.<org.h2.schema.FunctionAlias: java.lang.String getJavaMethodName()>();
+
+        $stack57 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>($stack66, $stack45) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001.\u0001");
+
+        goto label13;
+
+     label12:
+        $stack57 = null;
+
+     label13:
+        $stack41 = virtualinvoke alias.<org.h2.schema.FunctionAlias: boolean isDeterministic()>();
+
+        $stack40 = virtualinvoke alias.<org.h2.schema.FunctionAlias: java.lang.String getComment()>();
+
+        virtualinvoke this.<org.h2.table.InformationSchemaTable: void routines(org.h2.engine.SessionLocal,java.util.ArrayList,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.h2.value.TypeInfo,boolean,java.lang.String)>(session, rows, catalog, mainSchemaName, collation, schemaName, name, $stack42, $stack55, $stack56, $stack57, typeInfo, $stack41, $stack40);
+
+        e = e + 1;
+
+        goto label07;
+
+     label14:
+        goto label16;
+
+     label15:
+        $stack36 = virtualinvoke userDefinedFunction.<org.h2.schema.UserDefinedFunction: java.lang.String getJavaClassName()>();
+
+        $stack34 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_NULL>;
+
+        $stack35 = virtualinvoke userDefinedFunction.<org.h2.schema.UserDefinedFunction: java.lang.String getComment()>();
+
+        virtualinvoke this.<org.h2.table.InformationSchemaTable: void routines(org.h2.engine.SessionLocal,java.util.ArrayList,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,org.h2.value.TypeInfo,boolean,java.lang.String)>(session, rows, catalog, mainSchemaName, collation, schemaName, name, name, "AGGREGATE", null, $stack36, $stack34, 0, $stack35);
+
+     label16:
+        goto label02;
+
+     label17:
+        goto label01;
+
+     label18:
+        return;
+
+        catch org.h2.message.DbException from label03 to label04 with label05;
+    }

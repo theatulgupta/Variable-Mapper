@@ -1,0 +1,133 @@
+    private static org.h2.expression.function.DateTimeFormatFunction$CacheValue getDateFormat(java.lang.String, java.lang.String, java.lang.String)
+    {
+        java.lang.Throwable $stack40;
+        java.time.format.DateTimeFormatterBuilder $stack19, $stack20, $stack22;
+        java.lang.String[] $stack11;
+        org.h2.message.DbException $stack13;
+        org.h2.util.SmallLRUCache $stack15, $stack16, $stack24;
+        java.util.Locale $stack21;
+        int $stack10;
+        java.lang.String format, locale, $stack12, timeZone;
+        org.h2.expression.function.DateTimeFormatFunction$CacheValue $stack23, value;
+        java.util.Locale$Category $stack30;
+        java.lang.Exception $stack33, ex;
+        java.time.ZoneId zoneId;
+        java.time.format.DateTimeFormatter $stack31, df;
+        java.lang.Object $stack17;
+        org.h2.expression.function.DateTimeFormatFunction$CacheKey $stack14;
+
+        format := @parameter0: java.lang.String;
+
+        locale := @parameter1: java.lang.String;
+
+        timeZone := @parameter2: java.lang.String;
+
+        ex = null;
+
+        $stack10 = virtualinvoke format.<java.lang.String: int length()>();
+
+        if $stack10 > 100 goto label13;
+
+     label01:
+        $stack14 = new org.h2.expression.function.DateTimeFormatFunction$CacheKey;
+
+        specialinvoke $stack14.<org.h2.expression.function.DateTimeFormatFunction$CacheKey: void <init>(java.lang.String,java.lang.String,java.lang.String)>(format, locale, timeZone);
+
+        $stack15 = <org.h2.expression.function.DateTimeFormatFunction: org.h2.util.SmallLRUCache CACHE>;
+
+        entermonitor $stack15;
+
+     label02:
+        $stack16 = <org.h2.expression.function.DateTimeFormatFunction: org.h2.util.SmallLRUCache CACHE>;
+
+        $stack17 = virtualinvoke $stack16.<org.h2.util.SmallLRUCache: java.lang.Object get(java.lang.Object)>($stack14);
+
+        value = (org.h2.expression.function.DateTimeFormatFunction$CacheValue) $stack17;
+
+        if value != null goto label07;
+
+        $stack19 = new java.time.format.DateTimeFormatterBuilder;
+
+        specialinvoke $stack19.<java.time.format.DateTimeFormatterBuilder: void <init>()>();
+
+        $stack20 = virtualinvoke $stack19.<java.time.format.DateTimeFormatterBuilder: java.time.format.DateTimeFormatterBuilder parseCaseInsensitive()>();
+
+        $stack22 = virtualinvoke $stack20.<java.time.format.DateTimeFormatterBuilder: java.time.format.DateTimeFormatterBuilder appendPattern(java.lang.String)>(format);
+
+        if locale != null goto label03;
+
+        $stack30 = <java.util.Locale$Category: java.util.Locale$Category FORMAT>;
+
+        $stack21 = staticinvoke <java.util.Locale: java.util.Locale getDefault(java.util.Locale$Category)>($stack30);
+
+        goto label04;
+
+     label03:
+        $stack21 = new java.util.Locale;
+
+        specialinvoke $stack21.<java.util.Locale: void <init>(java.lang.String)>(locale);
+
+     label04:
+        $stack31 = virtualinvoke $stack22.<java.time.format.DateTimeFormatterBuilder: java.time.format.DateTimeFormatter toFormatter(java.util.Locale)>($stack21);
+
+        df = $stack31;
+
+        if timeZone == null goto label05;
+
+        zoneId = staticinvoke <org.h2.expression.function.DateTimeFormatFunction: java.time.ZoneId getZoneId(java.lang.String)>(timeZone);
+
+        df = virtualinvoke $stack31.<java.time.format.DateTimeFormatter: java.time.format.DateTimeFormatter withZone(java.time.ZoneId)>(zoneId);
+
+        goto label06;
+
+     label05:
+        zoneId = null;
+
+     label06:
+        $stack23 = new org.h2.expression.function.DateTimeFormatFunction$CacheValue;
+
+        specialinvoke $stack23.<org.h2.expression.function.DateTimeFormatFunction$CacheValue: void <init>(java.time.format.DateTimeFormatter,java.time.ZoneId)>(df, zoneId);
+
+        value = $stack23;
+
+        $stack24 = <org.h2.expression.function.DateTimeFormatFunction: org.h2.util.SmallLRUCache CACHE>;
+
+        virtualinvoke $stack24.<org.h2.util.SmallLRUCache: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack14, $stack23);
+
+     label07:
+        exitmonitor $stack15;
+
+     label08:
+        goto label11;
+
+     label09:
+        $stack40 := @caughtexception;
+
+        exitmonitor $stack15;
+
+     label10:
+        throw $stack40;
+
+     label11:
+        return value;
+
+     label12:
+        $stack33 := @caughtexception;
+
+        ex = $stack33;
+
+     label13:
+        $stack11 = newarray (java.lang.String)[1];
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(format, locale) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001/\u0001");
+
+        $stack11[0] = $stack12;
+
+        $stack13 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.Throwable,java.lang.String[])>(90014, ex, $stack11);
+
+        throw $stack13;
+
+        catch java.lang.Throwable from label02 to label08 with label09;
+        catch java.lang.Throwable from label09 to label10 with label09;
+        catch java.lang.Exception from label01 to label11 with label12;
+    }

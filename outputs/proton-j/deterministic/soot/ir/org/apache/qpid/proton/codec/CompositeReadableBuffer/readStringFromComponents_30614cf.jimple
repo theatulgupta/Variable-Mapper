@@ -1,0 +1,182 @@
+    private java.nio.CharBuffer readStringFromComponents(java.nio.charset.CharsetDecoder) throws java.nio.charset.CharacterCodingException
+    {
+        byte[] $stack20, $stack25, next, unprocessed#11;
+        java.nio.ByteBuffer previous, wrapper;
+        org.apache.qpid.proton.codec.CompositeReadableBuffer this;
+        boolean $stack26, $stack27, $stack31, $stack39, $stack53, $stack28, $stack53#7_2;
+        java.nio.CharBuffer $stack33, decoded, unprocessed#13;
+        java.nio.charset.CharsetDecoder decoder;
+        float $stack15, $stack16, $stack17;
+        java.util.ArrayList $stack40, $stack44;
+        java.nio.charset.CoderResult $stack58, step;
+        java.nio.Buffer $stack32;
+        int $stack14, $stack18, $stack19, viewSpan, $stack21, $stack22, $stack23, $stack24, $stack35, $stack42, $stack43, $stack46, $stack47, nextAmount, $stack48, size, arrayIndex, processed, unprocessed, next#12;
+        java.lang.Object $stack41, $stack45;
+
+        this := @this: org.apache.qpid.proton.codec.CompositeReadableBuffer;
+
+        decoder := @parameter0: java.nio.charset.CharsetDecoder;
+
+        $stack14 = virtualinvoke this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: int remaining()>();
+
+        $stack16 = (float) $stack14;
+
+        $stack15 = virtualinvoke decoder.<java.nio.charset.CharsetDecoder: float averageCharsPerByte()>();
+
+        $stack17 = $stack16 * $stack15;
+
+        size = (int) $stack17;
+
+        decoded = staticinvoke <java.nio.CharBuffer: java.nio.CharBuffer allocate(int)>(size);
+
+        arrayIndex = this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: int currentArrayIndex>;
+
+        $stack19 = virtualinvoke this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: int limit()>();
+
+        $stack18 = virtualinvoke this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: int position()>();
+
+        viewSpan = $stack19 - $stack18;
+
+        $stack20 = this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: byte[] currentArray>;
+
+        $stack22 = lengthof $stack20;
+
+        $stack21 = this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: int currentOffset>;
+
+        $stack23 = $stack22 - $stack21;
+
+        processed = staticinvoke <java.lang.Math: int min(int,int)>($stack23, viewSpan);
+
+        $stack25 = this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: byte[] currentArray>;
+
+        $stack24 = this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: int currentOffset>;
+
+        wrapper = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[],int,int)>($stack25, $stack24, processed);
+
+        step = <java.nio.charset.CoderResult: java.nio.charset.CoderResult OVERFLOW>;
+
+     label1:
+        if processed != viewSpan goto label2;
+
+        $stack53#7_2 = 1;
+
+        $stack53 = 1;
+
+        goto label3;
+
+     label2:
+        $stack53#7_2 = 0;
+
+        $stack53 = 0;
+
+     label3:
+        $stack58 = virtualinvoke decoder.<java.nio.charset.CharsetDecoder: java.nio.charset.CoderResult decode(java.nio.ByteBuffer,java.nio.CharBuffer,boolean)>(wrapper, decoded, $stack53#7_2);
+
+        step = $stack58;
+
+        $stack26 = virtualinvoke $stack58.<java.nio.charset.CoderResult: boolean isUnderflow()>();
+
+        if $stack26 == false goto label6;
+
+        if $stack53 == false goto label4;
+
+        step = virtualinvoke decoder.<java.nio.charset.CharsetDecoder: java.nio.charset.CoderResult flush(java.nio.CharBuffer)>(decoded);
+
+        goto label8;
+
+     label4:
+        $stack39 = virtualinvoke wrapper.<java.nio.ByteBuffer: boolean hasRemaining()>();
+
+        if $stack39 == false goto label5;
+
+        unprocessed = virtualinvoke wrapper.<java.nio.ByteBuffer: int remaining()>();
+
+        $stack44 = this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: java.util.ArrayList contents>;
+
+        arrayIndex = arrayIndex + 1;
+
+        $stack45 = virtualinvoke $stack44.<java.util.ArrayList: java.lang.Object get(int)>(arrayIndex);
+
+        next = (byte[]) $stack45;
+
+        previous = wrapper;
+
+        $stack47 = lengthof next;
+
+        $stack46 = viewSpan - processed;
+
+        nextAmount = staticinvoke <java.lang.Math: int min(int,int)>($stack47, $stack46);
+
+        $stack48 = unprocessed + nextAmount;
+
+        wrapper = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocate(int)>($stack48);
+
+        virtualinvoke wrapper.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(previous);
+
+        virtualinvoke wrapper.<java.nio.ByteBuffer: java.nio.ByteBuffer put(byte[],int,int)>(next, 0, nextAmount);
+
+        processed = processed + nextAmount;
+
+        virtualinvoke wrapper.<java.nio.ByteBuffer: java.nio.Buffer flip()>();
+
+        goto label7;
+
+     label5:
+        $stack40 = this.<org.apache.qpid.proton.codec.CompositeReadableBuffer: java.util.ArrayList contents>;
+
+        arrayIndex = arrayIndex + 1;
+
+        $stack41 = virtualinvoke $stack40.<java.util.ArrayList: java.lang.Object get(int)>(arrayIndex);
+
+        unprocessed#11 = (byte[]) $stack41;
+
+        $stack43 = lengthof unprocessed#11;
+
+        $stack42 = viewSpan - processed;
+
+        next#12 = staticinvoke <java.lang.Math: int min(int,int)>($stack43, $stack42);
+
+        wrapper = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[],int,int)>(unprocessed#11, 0, next#12);
+
+        processed = processed + next#12;
+
+        goto label7;
+
+     label6:
+        $stack27 = virtualinvoke $stack58.<java.nio.charset.CoderResult: boolean isOverflow()>();
+
+        if $stack27 == false goto label7;
+
+        $stack35 = 2 * size;
+
+        size = $stack35 + 1;
+
+        unprocessed#13 = staticinvoke <java.nio.CharBuffer: java.nio.CharBuffer allocate(int)>(size);
+
+        virtualinvoke decoded.<java.nio.CharBuffer: java.nio.Buffer flip()>();
+
+        virtualinvoke unprocessed#13.<java.nio.CharBuffer: java.nio.CharBuffer put(java.nio.CharBuffer)>(decoded);
+
+        decoded = unprocessed#13;
+
+        goto label7;
+
+     label7:
+        $stack28 = virtualinvoke $stack58.<java.nio.charset.CoderResult: boolean isError()>();
+
+        if $stack28 == false goto label1;
+
+     label8:
+        $stack31 = virtualinvoke step.<java.nio.charset.CoderResult: boolean isError()>();
+
+        if $stack31 == false goto label9;
+
+        virtualinvoke step.<java.nio.charset.CoderResult: void throwException()>();
+
+     label9:
+        $stack32 = virtualinvoke decoded.<java.nio.CharBuffer: java.nio.Buffer flip()>();
+
+        $stack33 = (java.nio.CharBuffer) $stack32;
+
+        return $stack33;
+    }

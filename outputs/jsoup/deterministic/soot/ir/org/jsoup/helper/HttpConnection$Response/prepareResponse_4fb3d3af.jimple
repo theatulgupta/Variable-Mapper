@@ -1,0 +1,98 @@
+    void prepareResponse(java.util.Map, org.jsoup.helper.HttpConnection$Response) throws java.io.IOException
+    {
+        java.lang.Object[] $stack14;
+        java.net.URL $stack5, $stack15;
+        java.util.Map resHeaders, $stack7;
+        int $stack10, $stack11, $stack12;
+        java.lang.String $stack16, $stack19, $stack24, $stack25;
+        boolean $stack9, $stack20;
+        java.util.Map$Entry prevCookie;
+        java.util.Iterator l3;
+        java.util.Set $stack8;
+        java.io.IOException $stack13;
+        org.jsoup.helper.HttpConnection$Request $stack6;
+        java.lang.Object $stack17, $stack18, $stack22, $stack23;
+        org.jsoup.helper.HttpConnection$Response this, previousResponse;
+
+        this := @this: org.jsoup.helper.HttpConnection$Response;
+
+        resHeaders := @parameter0: java.util.Map;
+
+        previousResponse := @parameter1: org.jsoup.helper.HttpConnection$Response;
+
+        virtualinvoke this.<org.jsoup.helper.HttpConnection$Response: void processResponseHeaders(java.util.Map)>(resHeaders);
+
+        $stack6 = this.<org.jsoup.helper.HttpConnection$Response: org.jsoup.helper.HttpConnection$Request req>;
+
+        $stack5 = this.<org.jsoup.helper.HttpConnection$Response: java.net.URL url>;
+
+        staticinvoke <org.jsoup.helper.CookieUtil: void storeCookies(org.jsoup.helper.HttpConnection$Request,org.jsoup.helper.HttpConnection$Response,java.net.URL,java.util.Map)>($stack6, this, $stack5, resHeaders);
+
+        if previousResponse == null goto label4;
+
+        $stack7 = virtualinvoke previousResponse.<org.jsoup.helper.HttpConnection$Response: java.util.Map cookies()>();
+
+        $stack8 = interfaceinvoke $stack7.<java.util.Map: java.util.Set entrySet()>();
+
+        l3 = interfaceinvoke $stack8.<java.util.Set: java.util.Iterator iterator()>();
+
+     label1:
+        $stack9 = interfaceinvoke l3.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack9 == false goto label3;
+
+        $stack17 = interfaceinvoke l3.<java.util.Iterator: java.lang.Object next()>();
+
+        prevCookie = (java.util.Map$Entry) $stack17;
+
+        $stack18 = interfaceinvoke prevCookie.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack19 = (java.lang.String) $stack18;
+
+        $stack20 = virtualinvoke this.<org.jsoup.helper.HttpConnection$Response: boolean hasCookie(java.lang.String)>($stack19);
+
+        if $stack20 != 0 goto label2;
+
+        $stack22 = interfaceinvoke prevCookie.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack25 = (java.lang.String) $stack22;
+
+        $stack23 = interfaceinvoke prevCookie.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        $stack24 = (java.lang.String) $stack23;
+
+        virtualinvoke this.<org.jsoup.helper.HttpConnection$Response: org.jsoup.Connection$Base cookie(java.lang.String,java.lang.String)>($stack25, $stack24);
+
+     label2:
+        goto label1;
+
+     label3:
+        specialinvoke previousResponse.<org.jsoup.helper.HttpConnection$Response: void safeClose()>();
+
+        $stack10 = previousResponse.<org.jsoup.helper.HttpConnection$Response: int numRedirects>;
+
+        $stack11 = $stack10 + 1;
+
+        this.<org.jsoup.helper.HttpConnection$Response: int numRedirects> = $stack11;
+
+        $stack12 = this.<org.jsoup.helper.HttpConnection$Response: int numRedirects>;
+
+        if $stack12 < 20 goto label4;
+
+        $stack13 = new java.io.IOException;
+
+        $stack14 = newarray (java.lang.Object)[1];
+
+        $stack15 = virtualinvoke previousResponse.<org.jsoup.helper.HttpConnection$Response: java.net.URL url()>();
+
+        $stack14[0] = $stack15;
+
+        $stack16 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Too many redirects occurred trying to load URL %s", $stack14);
+
+        specialinvoke $stack13.<java.io.IOException: void <init>(java.lang.String)>($stack16);
+
+        throw $stack13;
+
+     label4:
+        return;
+    }

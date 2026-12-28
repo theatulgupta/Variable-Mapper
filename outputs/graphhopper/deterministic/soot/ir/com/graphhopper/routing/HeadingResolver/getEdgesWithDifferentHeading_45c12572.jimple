@@ -1,0 +1,79 @@
+    public com.carrotsearch.hppc.IntArrayList getEdgesWithDifferentHeading(int, double)
+    {
+        com.graphhopper.util.AngleCalc $stack13, $stack18, $stack23;
+        com.graphhopper.util.EdgeExplorer $stack15;
+        byte $stack26;
+        com.carrotsearch.hppc.IntArrayList $u0;
+        int baseNode, $stack28, $i0;
+        com.graphhopper.routing.HeadingResolver this;
+        double heading, xAxisAngle, $stack19, $stack20, $stack21, $stack22, $stack24, diff, $stack25, orientation;
+        boolean $stack16;
+        com.graphhopper.util.EdgeIterator iter;
+        com.graphhopper.util.PointList points;
+        com.graphhopper.util.FetchMode $stack17;
+
+        this := @this: com.graphhopper.routing.HeadingResolver;
+
+        baseNode := @parameter0: int;
+
+        heading := @parameter1: double;
+
+        $stack13 = <com.graphhopper.util.AngleCalc: com.graphhopper.util.AngleCalc ANGLE_CALC>;
+
+        xAxisAngle = virtualinvoke $stack13.<com.graphhopper.util.AngleCalc: double convertAzimuth2xaxisAngle(double)>(heading);
+
+        $u0 = new com.carrotsearch.hppc.IntArrayList;
+
+        specialinvoke $u0.<com.carrotsearch.hppc.IntArrayList: void <init>(int)>(1);
+
+        $stack15 = this.<com.graphhopper.routing.HeadingResolver: com.graphhopper.util.EdgeExplorer edgeExplorer>;
+
+        iter = interfaceinvoke $stack15.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(baseNode);
+
+     label1:
+        $stack16 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack16 == false goto label3;
+
+        $stack17 = <com.graphhopper.util.FetchMode: com.graphhopper.util.FetchMode ALL>;
+
+        points = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: com.graphhopper.util.PointList fetchWayGeometry(com.graphhopper.util.FetchMode)>($stack17);
+
+        $stack18 = <com.graphhopper.util.AngleCalc: com.graphhopper.util.AngleCalc ANGLE_CALC>;
+
+        $stack22 = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(0);
+
+        $stack21 = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(0);
+
+        $stack20 = virtualinvoke points.<com.graphhopper.util.PointList: double getLat(int)>(1);
+
+        $stack19 = virtualinvoke points.<com.graphhopper.util.PointList: double getLon(int)>(1);
+
+        orientation = virtualinvoke $stack18.<com.graphhopper.util.AngleCalc: double calcOrientation(double,double,double,double)>($stack22, $stack21, $stack20, $stack19);
+
+        $stack23 = <com.graphhopper.util.AngleCalc: com.graphhopper.util.AngleCalc ANGLE_CALC>;
+
+        orientation = virtualinvoke $stack23.<com.graphhopper.util.AngleCalc: double alignOrientation(double,double)>(xAxisAngle, orientation);
+
+        $stack24 = orientation - xAxisAngle;
+
+        diff = staticinvoke <java.lang.Math: double abs(double)>($stack24);
+
+        $stack25 = this.<com.graphhopper.routing.HeadingResolver: double toleranceRad>;
+
+        $stack26 = diff cmpl $stack25;
+
+        $i0 = (int) $stack26;
+
+        if $i0 <= 0 goto label2;
+
+        $stack28 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        virtualinvoke $u0.<com.carrotsearch.hppc.IntArrayList: void add(int)>($stack28);
+
+     label2:
+        goto label1;
+
+     label3:
+        return $u0;
+    }

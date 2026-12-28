@@ -1,0 +1,57 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[3@L627] columnCount = invokeinterface result.getVisibleColumnCount()
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[4@L628] lazy = invokeinterface result.isLazy()
+if (lazy == %ci0) goto 9
+%v16 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[7@L662] oldSession = invokevirtual %v16.setThreadLocalSession()
+goto 10
+oldSession = null
+%v19 = count
+%c18 = 1L
+count = count - %c18
+%c20 = 0L
+%v21 = %v19 cmp %c20
+if (%v21 <= %ci0) goto 47
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[16@L634] hasNext = invokeinterface result.next()
+goto 23
+catch e
+%v34 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[20@L636] invokevirtual %v34.writeByte(%ci-1)
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[21@L637] invokevirtual this.sendError(e, %ci0)
+goto 47
+if (hasNext == %ci0) goto 43
+%v24 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[25@L641] invokevirtual %v24.writeByte(%ci1)
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[26@L642] values = invokeinterface result.currentRow()
+i = %ci0
+if (i >= columnCount) goto 42
+v = values[i]
+if (lazy == %ci0) goto 38
+%v26 = v instanceof org.h2.value.ValueLob
+if (%v26 == %ci0) goto 38
+%v27 = (org.h2.value.ValueLob) v
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[34@L646] v2 = invokevirtual %v27.copyToResult()
+if (v2 == v) goto 38
+%v29 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[37@L648] v = invokevirtual %v29.addTemporaryLob(v2)
+%v30 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[39@L651] invokevirtual %v30.writeValue(v)
+i = i + %ci1
+goto 28
+goto 46
+%v31 = this.<org.h2.server.TcpServerThread: org.h2.value.Transfer transfer>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[44@L654] invokevirtual %v31.writeByte(%ci0)
+goto 47
+goto 10
+if (lazy == %ci0) goto 56
+%v35 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[49@L660] invokevirtual %v35.resetThreadLocalSession(oldSession)
+goto 56
+catch %v36
+if (lazy == %ci0) goto 55
+%v37 = this.<org.h2.server.TcpServerThread: org.h2.engine.SessionLocal session>
+<org.h2.server.TcpServerThread: void sendRows(org.h2.result.ResultInterface,long)>[54@L660] invokevirtual %v37.resetThreadLocalSession(oldSession)
+throw %v36
+return

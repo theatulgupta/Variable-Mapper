@@ -1,0 +1,122 @@
+    private org.h2.expression.analysis.WindowFrame readWindowFrame()
+    {
+        org.h2.expression.analysis.WindowFrameUnits units;
+        org.h2.expression.analysis.WindowFrameExclusion exclusion;
+        org.h2.message.DbException $stack16;
+        org.h2.command.Parser this;
+        org.h2.expression.analysis.WindowFrameBound starting, following;
+        int $stack26;
+        java.lang.String $stack15;
+        boolean $stack7, $stack8, $stack9, $stack12, $stack17, $stack18, $stack19, $stack10, $stack14;
+        org.h2.command.Token $stack11;
+        org.h2.expression.analysis.WindowFrame $stack13;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("ROWS");
+
+        if $stack7 == false goto label01;
+
+        units = <org.h2.expression.analysis.WindowFrameUnits: org.h2.expression.analysis.WindowFrameUnits ROWS>;
+
+        goto label04;
+
+     label01:
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("RANGE");
+
+        if $stack8 == false goto label02;
+
+        units = <org.h2.expression.analysis.WindowFrameUnits: org.h2.expression.analysis.WindowFrameUnits RANGE>;
+
+        goto label04;
+
+     label02:
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("GROUPS");
+
+        if $stack9 == false goto label03;
+
+        units = <org.h2.expression.analysis.WindowFrameUnits: org.h2.expression.analysis.WindowFrameUnits GROUPS>;
+
+        goto label04;
+
+     label03:
+        return null;
+
+     label04:
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(10);
+
+        if $stack10 == false goto label05;
+
+        starting = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.analysis.WindowFrameBound readWindowFrameRange()>();
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(4);
+
+        following = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.analysis.WindowFrameBound readWindowFrameRange()>();
+
+        goto label06;
+
+     label05:
+        starting = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.analysis.WindowFrameBound readWindowFrameStarting()>();
+
+        following = null;
+
+     label06:
+        $stack11 = this.<org.h2.command.Parser: org.h2.command.Token token>;
+
+        $stack26 = virtualinvoke $stack11.<org.h2.command.Token: int start()>();
+
+        exclusion = <org.h2.expression.analysis.WindowFrameExclusion: org.h2.expression.analysis.WindowFrameExclusion EXCLUDE_NO_OTHERS>;
+
+        $stack12 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("EXCLUDE");
+
+        if $stack12 == false goto label10;
+
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String,int)>("CURRENT", 66);
+
+        if $stack17 == false goto label07;
+
+        exclusion = <org.h2.expression.analysis.WindowFrameExclusion: org.h2.expression.analysis.WindowFrameExclusion EXCLUDE_CURRENT_ROW>;
+
+        goto label10;
+
+     label07:
+        $stack18 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(37);
+
+        if $stack18 == false goto label08;
+
+        exclusion = <org.h2.expression.analysis.WindowFrameExclusion: org.h2.expression.analysis.WindowFrameExclusion EXCLUDE_GROUP>;
+
+        goto label10;
+
+     label08:
+        $stack19 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("TIES");
+
+        if $stack19 == false goto label09;
+
+        exclusion = <org.h2.expression.analysis.WindowFrameExclusion: org.h2.expression.analysis.WindowFrameExclusion EXCLUDE_TIES>;
+
+        goto label10;
+
+     label09:
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("NO");
+
+        virtualinvoke this.<org.h2.command.Parser: void read(java.lang.String)>("OTHERS");
+
+     label10:
+        $stack13 = new org.h2.expression.analysis.WindowFrame;
+
+        specialinvoke $stack13.<org.h2.expression.analysis.WindowFrame: void <init>(org.h2.expression.analysis.WindowFrameUnits,org.h2.expression.analysis.WindowFrameBound,org.h2.expression.analysis.WindowFrameBound,org.h2.expression.analysis.WindowFrameExclusion)>(units, starting, following, exclusion);
+
+        $stack14 = virtualinvoke $stack13.<org.h2.expression.analysis.WindowFrame: boolean isValid()>();
+
+        if $stack14 != 0 goto label11;
+
+        $stack15 = this.<org.h2.command.Parser: java.lang.String sqlCommand>;
+
+        $stack16 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException getSyntaxError(java.lang.String,int)>($stack15, $stack26);
+
+        throw $stack16;
+
+     label11:
+        return $stack13;
+    }

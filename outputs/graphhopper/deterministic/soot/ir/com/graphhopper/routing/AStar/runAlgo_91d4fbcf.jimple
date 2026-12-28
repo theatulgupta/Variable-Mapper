@@ -1,0 +1,216 @@
+    private void runAlgo()
+    {
+        java.util.PriorityQueue $stack14, $stack51, $stack12;
+        com.graphhopper.util.EdgeExplorer $stack25;
+        com.graphhopper.routing.weighting.WeightApproximator $stack44;
+        byte $stack65;
+        com.graphhopper.routing.AStar this;
+        boolean $stack18, $stack21, $stack22, $stack23, $stack30, $stack45, $stack13, $stack26, $stack40;
+        com.graphhopper.util.EdgeIterator iter;
+        com.graphhopper.routing.AStar$AStarEntry $stack16, $stack17, $stack24, $stack28, $stack32, $stack47, $stack54, $stack34, $stack37, ase, $u0, $u1;
+        int $stack19, $stack20, currNode, $stack29, $stack33, traversalId, $stack48, $stack55, $stack67, $stack72, $stack80, $stack81, $stack35, $i0, $i1, $i2;
+        com.graphhopper.routing.util.TraversalMode $stack41;
+        double estimationFullWeight, $stack64, $stack70, $stack39, $stack38, $stack78;
+        com.graphhopper.routing.weighting.Weighting $stack36;
+        com.graphhopper.coll.GHIntObjectHashMap $stack42, $stack49, $stack56;
+        java.lang.Object $stack15, $stack43;
+
+        this := @this: com.graphhopper.routing.AStar;
+
+     label01:
+        $stack12 = this.<com.graphhopper.routing.AStar: java.util.PriorityQueue fromHeap>;
+
+        $stack13 = virtualinvoke $stack12.<java.util.PriorityQueue: boolean isEmpty()>();
+
+        if $stack13 != 0 goto label13;
+
+        $stack14 = this.<com.graphhopper.routing.AStar: java.util.PriorityQueue fromHeap>;
+
+        $stack15 = virtualinvoke $stack14.<java.util.PriorityQueue: java.lang.Object poll()>();
+
+        $stack16 = (com.graphhopper.routing.AStar$AStarEntry) $stack15;
+
+        this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge> = $stack16;
+
+        $stack17 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        $stack18 = virtualinvoke $stack17.<com.graphhopper.routing.AStar$AStarEntry: boolean isDeleted()>();
+
+        if $stack18 == false goto label02;
+
+        goto label01;
+
+     label02:
+        $stack19 = this.<com.graphhopper.routing.AStar: int visitedNodes>;
+
+        $stack20 = $stack19 + 1;
+
+        this.<com.graphhopper.routing.AStar: int visitedNodes> = $stack20;
+
+        $stack21 = virtualinvoke this.<com.graphhopper.routing.AStar: boolean isMaxVisitedNodesExceeded()>();
+
+        if $stack21 != 0 goto label13;
+
+        $stack22 = virtualinvoke this.<com.graphhopper.routing.AStar: boolean finished()>();
+
+        if $stack22 != 0 goto label13;
+
+        $stack23 = virtualinvoke this.<com.graphhopper.routing.AStar: boolean isTimeoutExceeded()>();
+
+        if $stack23 == false goto label03;
+
+        goto label13;
+
+     label03:
+        $stack24 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        currNode = $stack24.<com.graphhopper.routing.AStar$AStarEntry: int adjNode>;
+
+        $stack25 = this.<com.graphhopper.routing.AStar: com.graphhopper.util.EdgeExplorer edgeExplorer>;
+
+        iter = interfaceinvoke $stack25.<com.graphhopper.util.EdgeExplorer: com.graphhopper.util.EdgeIterator setBaseNode(int)>(currNode);
+
+     label04:
+        $stack26 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: boolean next()>();
+
+        if $stack26 == false goto label12;
+
+        $stack28 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        $stack29 = $stack28.<com.graphhopper.routing.AStar$AStarEntry: int edge>;
+
+        $stack30 = virtualinvoke this.<com.graphhopper.routing.AStar: boolean accept(com.graphhopper.util.EdgeIteratorState,int)>(iter, $stack29);
+
+        if $stack30 == false goto label04;
+
+        $stack32 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        $stack33 = $stack32.<com.graphhopper.routing.AStar$AStarEntry: int edge>;
+
+        $i0 = (int) -1;
+
+        if $stack33 != $i0 goto label05;
+
+        $stack72 = this.<com.graphhopper.routing.AStar: int fromOutEdge>;
+
+        $i1 = (int) -2;
+
+        if $stack72 == $i1 goto label05;
+
+        $stack81 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack80 = this.<com.graphhopper.routing.AStar: int fromOutEdge>;
+
+        if $stack81 == $stack80 goto label05;
+
+        goto label04;
+
+     label05:
+        $stack36 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.weighting.Weighting weighting>;
+
+        $stack34 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        $stack35 = $stack34.<com.graphhopper.routing.AStar$AStarEntry: int edge>;
+
+        $stack39 = staticinvoke <com.graphhopper.util.GHUtility: double calcWeightWithTurnWeight(com.graphhopper.routing.weighting.Weighting,com.graphhopper.util.EdgeIteratorState,boolean,int)>($stack36, iter, 0, $stack35);
+
+        $stack37 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        $stack38 = $stack37.<com.graphhopper.routing.AStar$AStarEntry: double weightOfVisitedPath>;
+
+        $stack78 = $stack39 + $stack38;
+
+        $stack40 = staticinvoke <java.lang.Double: boolean isInfinite(double)>($stack78);
+
+        if $stack40 == false goto label06;
+
+        goto label04;
+
+     label06:
+        $stack41 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.util.TraversalMode traversalMode>;
+
+        traversalId = virtualinvoke $stack41.<com.graphhopper.routing.util.TraversalMode: int createTraversalId(com.graphhopper.util.EdgeIteratorState,boolean)>(iter, 0);
+
+        $stack42 = this.<com.graphhopper.routing.AStar: com.graphhopper.coll.GHIntObjectHashMap fromMap>;
+
+        $stack43 = virtualinvoke $stack42.<com.graphhopper.coll.GHIntObjectHashMap: java.lang.Object get(int)>(traversalId);
+
+        ase = (com.graphhopper.routing.AStar$AStarEntry) $stack43;
+
+        if ase == null goto label07;
+
+        $stack64 = ase.<com.graphhopper.routing.AStar$AStarEntry: double weightOfVisitedPath>;
+
+        $stack65 = $stack64 cmpl $stack78;
+
+        $i2 = (int) $stack65;
+
+        if $i2 <= 0 goto label11;
+
+     label07:
+        $stack67 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getAdjNode()>();
+
+        $stack44 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.weighting.WeightApproximator weightApprox>;
+
+        $stack70 = interfaceinvoke $stack44.<com.graphhopper.routing.weighting.WeightApproximator: double approximate(int)>($stack67);
+
+        $stack45 = staticinvoke <java.lang.Double: boolean isInfinite(double)>($stack70);
+
+        if $stack45 == false goto label08;
+
+        goto label04;
+
+     label08:
+        estimationFullWeight = $stack78 + $stack70;
+
+        if ase != null goto label09;
+
+        $u0 = new com.graphhopper.routing.AStar$AStarEntry;
+
+        $stack55 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack54 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        specialinvoke $u0.<com.graphhopper.routing.AStar$AStarEntry: void <init>(int,int,double,double,com.graphhopper.routing.SPTEntry)>($stack55, $stack67, estimationFullWeight, $stack78, $stack54);
+
+        ase = $u0;
+
+        $stack56 = this.<com.graphhopper.routing.AStar: com.graphhopper.coll.GHIntObjectHashMap fromMap>;
+
+        virtualinvoke $stack56.<com.graphhopper.coll.GHIntObjectHashMap: java.lang.Object put(int,java.lang.Object)>(traversalId, $u0);
+
+        goto label10;
+
+     label09:
+        virtualinvoke ase.<com.graphhopper.routing.AStar$AStarEntry: void setDeleted()>();
+
+        $u1 = new com.graphhopper.routing.AStar$AStarEntry;
+
+        $stack48 = interfaceinvoke iter.<com.graphhopper.util.EdgeIterator: int getEdge()>();
+
+        $stack47 = this.<com.graphhopper.routing.AStar: com.graphhopper.routing.AStar$AStarEntry currEdge>;
+
+        specialinvoke $u1.<com.graphhopper.routing.AStar$AStarEntry: void <init>(int,int,double,double,com.graphhopper.routing.SPTEntry)>($stack48, $stack67, estimationFullWeight, $stack78, $stack47);
+
+        ase = $u1;
+
+        $stack49 = this.<com.graphhopper.routing.AStar: com.graphhopper.coll.GHIntObjectHashMap fromMap>;
+
+        virtualinvoke $stack49.<com.graphhopper.coll.GHIntObjectHashMap: java.lang.Object put(int,java.lang.Object)>(traversalId, $u1);
+
+     label10:
+        $stack51 = this.<com.graphhopper.routing.AStar: java.util.PriorityQueue fromHeap>;
+
+        virtualinvoke $stack51.<java.util.PriorityQueue: boolean add(java.lang.Object)>(ase);
+
+        virtualinvoke this.<com.graphhopper.routing.AStar: void updateBestPath(com.graphhopper.util.EdgeIteratorState,com.graphhopper.routing.SPTEntry,int)>(iter, ase, traversalId);
+
+     label11:
+        goto label04;
+
+     label12:
+        goto label01;
+
+     label13:
+        return;
+    }

@@ -1,0 +1,222 @@
+    public org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)
+    {
+        org.h2.message.DbException $stack16, $stack45;
+        org.h2.engine.Database $stack37, $stack55;
+        org.h2.expression.ConcatenationOperation $u0, $u1;
+        boolean $stack13, $stack17, $stack18, $stack20, $stack22, $stack27, $stack39, $stack57, $stack25;
+        org.h2.value.TypeInfo leftType, rightType, $stack14, $stack21, $stack29, $stack44, $stack54, $stack23;
+        org.h2.engine.SessionLocal session;
+        org.h2.engine.Mode $stack38, $stack56;
+        int l, r, dataType, $i0, $i1;
+        org.h2.expression.BinaryOperation$OpType $stack32, $stack33, $stack52, $stack53;
+        org.h2.value.Value $stack30;
+        org.h2.expression.BinaryOperation this;
+        org.h2.expression.ValueExpression $stack31;
+        org.h2.expression.Expression $stack7, $stack8, $stack9, $stack10, $stack11, $stack12, $stack15, $stack19, $stack26, $stack41, $stack42, $stack43, $stack60, $stack61, $stack62, $stack24;
+
+        this := @this: org.h2.expression.BinaryOperation;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack7 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression left>;
+
+        $stack8 = virtualinvoke $stack7.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>(session);
+
+        this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression left> = $stack8;
+
+        $stack9 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression right>;
+
+        $stack10 = virtualinvoke $stack9.<org.h2.expression.Expression: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>(session);
+
+        this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression right> = $stack10;
+
+        $stack11 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression left>;
+
+        leftType = virtualinvoke $stack11.<org.h2.expression.Expression: org.h2.value.TypeInfo getType()>();
+
+        $stack12 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression right>;
+
+        rightType = virtualinvoke $stack12.<org.h2.expression.Expression: org.h2.value.TypeInfo getType()>();
+
+        l = virtualinvoke leftType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        r = virtualinvoke rightType.<org.h2.value.TypeInfo: int getValueType()>();
+
+        if l != 0 goto label01;
+
+        if r == false goto label02;
+
+     label01:
+        $i0 = (int) -1;
+
+        if l != $i0 goto label04;
+
+        $i1 = (int) -1;
+
+        if r != $i1 goto label04;
+
+     label02:
+        $stack53 = this.<org.h2.expression.BinaryOperation: org.h2.expression.BinaryOperation$OpType opType>;
+
+        $stack52 = <org.h2.expression.BinaryOperation$OpType: org.h2.expression.BinaryOperation$OpType PLUS>;
+
+        if $stack53 != $stack52 goto label03;
+
+        $stack55 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack56 = virtualinvoke $stack55.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack57 = $stack56.<org.h2.engine.Mode: boolean allowPlusForStringConcat>;
+
+        if $stack57 == false goto label03;
+
+        $u0 = new org.h2.expression.ConcatenationOperation;
+
+        $stack61 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression left>;
+
+        $stack60 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression right>;
+
+        specialinvoke $u0.<org.h2.expression.ConcatenationOperation: void <init>(org.h2.expression.Expression,org.h2.expression.Expression)>($stack61, $stack60);
+
+        $stack62 = virtualinvoke $u0.<org.h2.expression.ConcatenationOperation: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>(session);
+
+        return $stack62;
+
+     label03:
+        $stack54 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_NUMERIC_FLOATING_POINT>;
+
+        this.<org.h2.expression.BinaryOperation: org.h2.value.TypeInfo type> = $stack54;
+
+        goto label15;
+
+     label04:
+        $stack13 = staticinvoke <org.h2.value.DataType: boolean isIntervalType(int)>(l);
+
+        if $stack13 != 0 goto label05;
+
+        $stack17 = staticinvoke <org.h2.value.DataType: boolean isIntervalType(int)>(r);
+
+        if $stack17 == false goto label07;
+
+     label05:
+        $stack14 = this.<org.h2.expression.BinaryOperation: org.h2.value.TypeInfo forcedType>;
+
+        if $stack14 == null goto label06;
+
+        $stack16 = virtualinvoke this.<org.h2.expression.BinaryOperation: org.h2.message.DbException getUnexpectedForcedTypeException()>();
+
+        throw $stack16;
+
+     label06:
+        $stack15 = virtualinvoke this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression optimizeInterval(int,int)>(l, r);
+
+        return $stack15;
+
+     label07:
+        $stack18 = staticinvoke <org.h2.value.DataType: boolean isDateTimeType(int)>(l);
+
+        if $stack18 != 0 goto label08;
+
+        $stack20 = staticinvoke <org.h2.value.DataType: boolean isDateTimeType(int)>(r);
+
+        if $stack20 == false goto label09;
+
+     label08:
+        $stack19 = virtualinvoke this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression optimizeDateTime(org.h2.engine.SessionLocal,int,int)>(session, l, r);
+
+        return $stack19;
+
+     label09:
+        $stack21 = this.<org.h2.expression.BinaryOperation: org.h2.value.TypeInfo forcedType>;
+
+        if $stack21 == null goto label10;
+
+        $stack45 = virtualinvoke this.<org.h2.expression.BinaryOperation: org.h2.message.DbException getUnexpectedForcedTypeException()>();
+
+        throw $stack45;
+
+     label10:
+        dataType = staticinvoke <org.h2.value.Value: int getHigherOrder(int,int)>(l, r);
+
+        if dataType != 13 goto label11;
+
+        virtualinvoke this.<org.h2.expression.BinaryOperation: void optimizeNumeric(org.h2.value.TypeInfo,org.h2.value.TypeInfo)>(leftType, rightType);
+
+        goto label15;
+
+     label11:
+        if dataType != 16 goto label12;
+
+        virtualinvoke this.<org.h2.expression.BinaryOperation: void optimizeDecfloat(org.h2.value.TypeInfo,org.h2.value.TypeInfo)>(leftType, rightType);
+
+        goto label15;
+
+     label12:
+        if dataType != 36 goto label13;
+
+        $stack44 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTEGER>;
+
+        this.<org.h2.expression.BinaryOperation: org.h2.value.TypeInfo type> = $stack44;
+
+        goto label15;
+
+     label13:
+        $stack22 = staticinvoke <org.h2.value.DataType: boolean isCharacterStringType(int)>(dataType);
+
+        if $stack22 == false goto label14;
+
+        $stack33 = this.<org.h2.expression.BinaryOperation: org.h2.expression.BinaryOperation$OpType opType>;
+
+        $stack32 = <org.h2.expression.BinaryOperation$OpType: org.h2.expression.BinaryOperation$OpType PLUS>;
+
+        if $stack33 != $stack32 goto label14;
+
+        $stack37 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+        $stack38 = virtualinvoke $stack37.<org.h2.engine.Database: org.h2.engine.Mode getMode()>();
+
+        $stack39 = $stack38.<org.h2.engine.Mode: boolean allowPlusForStringConcat>;
+
+        if $stack39 == false goto label14;
+
+        $u1 = new org.h2.expression.ConcatenationOperation;
+
+        $stack42 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression left>;
+
+        $stack41 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression right>;
+
+        specialinvoke $u1.<org.h2.expression.ConcatenationOperation: void <init>(org.h2.expression.Expression,org.h2.expression.Expression)>($stack42, $stack41);
+
+        $stack43 = virtualinvoke $u1.<org.h2.expression.ConcatenationOperation: org.h2.expression.Expression optimize(org.h2.engine.SessionLocal)>(session);
+
+        return $stack43;
+
+     label14:
+        $stack23 = staticinvoke <org.h2.value.TypeInfo: org.h2.value.TypeInfo getTypeInfo(int)>(dataType);
+
+        this.<org.h2.expression.BinaryOperation: org.h2.value.TypeInfo type> = $stack23;
+
+     label15:
+        $stack24 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression left>;
+
+        $stack25 = virtualinvoke $stack24.<org.h2.expression.Expression: boolean isConstant()>();
+
+        if $stack25 == false goto label16;
+
+        $stack26 = this.<org.h2.expression.BinaryOperation: org.h2.expression.Expression right>;
+
+        $stack27 = virtualinvoke $stack26.<org.h2.expression.Expression: boolean isConstant()>();
+
+        if $stack27 == false goto label16;
+
+        $stack30 = virtualinvoke this.<org.h2.expression.BinaryOperation: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack29 = this.<org.h2.expression.BinaryOperation: org.h2.value.TypeInfo type>;
+
+        $stack31 = staticinvoke <org.h2.expression.TypedValueExpression: org.h2.expression.ValueExpression getTypedIfNull(org.h2.value.Value,org.h2.value.TypeInfo)>($stack30, $stack29);
+
+        return $stack31;
+
+     label16:
+        return this;
+    }

@@ -1,0 +1,76 @@
+    public org.h2.value.ValueLob copy(org.h2.store.DataHandler, int)
+    {
+        byte[] small;
+        org.h2.value.lob.LobData $stack7, $stack9, $stack14;
+        long $stack18;
+        org.h2.store.DataHandler database;
+        int tableId, $stack16, $stack17;
+        org.h2.value.ValueLob $stack13, v2;
+        boolean $stack8, $stack10;
+        java.lang.UnsupportedOperationException $stack11;
+        org.h2.value.ValueBlob this, v;
+        org.h2.store.LobStorageInterface $stack12, s;
+        org.h2.value.lob.LobDataInMemory $stack15;
+        java.io.InputStream $stack19;
+
+        this := @this: org.h2.value.ValueBlob;
+
+        database := @parameter0: org.h2.store.DataHandler;
+
+        tableId := @parameter1: int;
+
+        $stack7 = this.<org.h2.value.ValueBlob: org.h2.value.lob.LobData lobData>;
+
+        $stack8 = $stack7 instanceof org.h2.value.lob.LobDataInMemory;
+
+        if $stack8 == false goto label2;
+
+        $stack14 = this.<org.h2.value.ValueBlob: org.h2.value.lob.LobData lobData>;
+
+        $stack15 = (org.h2.value.lob.LobDataInMemory) $stack14;
+
+        small = virtualinvoke $stack15.<org.h2.value.lob.LobDataInMemory: byte[] getSmall()>();
+
+        $stack17 = lengthof small;
+
+        $stack16 = interfaceinvoke database.<org.h2.store.DataHandler: int getMaxLengthInplaceLob()>();
+
+        if $stack17 <= $stack16 goto label1;
+
+        s = interfaceinvoke database.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack19 = virtualinvoke this.<org.h2.value.ValueBlob: java.io.InputStream getInputStream()>();
+
+        $stack18 = this.<org.h2.value.ValueBlob: long octetLength>;
+
+        v = interfaceinvoke s.<org.h2.store.LobStorageInterface: org.h2.value.ValueBlob createBlob(java.io.InputStream,long)>($stack19, $stack18);
+
+        v2 = virtualinvoke v.<org.h2.value.ValueBlob: org.h2.value.ValueLob copy(org.h2.store.DataHandler,int)>(database, tableId);
+
+        virtualinvoke v.<org.h2.value.ValueBlob: void remove()>();
+
+        return v2;
+
+     label1:
+        return this;
+
+     label2:
+        $stack9 = this.<org.h2.value.ValueBlob: org.h2.value.lob.LobData lobData>;
+
+        $stack10 = $stack9 instanceof org.h2.value.lob.LobDataDatabase;
+
+        if $stack10 == false goto label3;
+
+        $stack12 = interfaceinvoke database.<org.h2.store.DataHandler: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        $stack13 = interfaceinvoke $stack12.<org.h2.store.LobStorageInterface: org.h2.value.ValueLob copyLob(org.h2.value.ValueLob,int)>(this, tableId);
+
+        return $stack13;
+
+     label3:
+        $stack11 = new java.lang.UnsupportedOperationException;
+
+        specialinvoke $stack11.<java.lang.UnsupportedOperationException: void <init>()>();
+
+        throw $stack11;
+    }

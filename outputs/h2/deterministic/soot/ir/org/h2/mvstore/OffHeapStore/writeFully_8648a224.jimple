@@ -1,0 +1,122 @@
+    public void writeFully(org.h2.mvstore.SFChunk, long, java.nio.ByteBuffer)
+    {
+        java.nio.ByteBuffer src, buff;
+        byte $stack21, $stack24;
+        java.lang.Long $stack17, $stack19, $stack26, $stack36;
+        org.h2.mvstore.SFChunk chunk;
+        java.lang.Object[] $stack25, $stack35;
+        long pos, $stack12, $stack13, $stack14, $stack15, prevPos, $stack22, $stack23, $stack30;
+        int $stack11, prevLength, length, $i0;
+        java.util.Map$Entry mem;
+        java.util.concurrent.atomic.AtomicLong $stack28, $stack31;
+        org.h2.mvstore.MVStoreException $stack27, $stack37;
+        org.h2.mvstore.OffHeapStore this;
+        java.util.TreeMap $stack16;
+        java.lang.Object $stack18, $stack20;
+
+        this := @this: org.h2.mvstore.OffHeapStore;
+
+        chunk := @parameter0: org.h2.mvstore.SFChunk;
+
+        pos := @parameter1: long;
+
+        src := @parameter2: java.nio.ByteBuffer;
+
+        $stack14 = virtualinvoke this.<org.h2.mvstore.OffHeapStore: long size()>();
+
+        $stack11 = virtualinvoke src.<java.nio.ByteBuffer: int remaining()>();
+
+        $stack12 = (long) $stack11;
+
+        $stack13 = pos + $stack12;
+
+        $stack15 = staticinvoke <java.lang.Math: long max(long,long)>($stack14, $stack13);
+
+        virtualinvoke this.<org.h2.mvstore.OffHeapStore: void setSize(long)>($stack15);
+
+        $stack16 = this.<org.h2.mvstore.OffHeapStore: java.util.TreeMap memory>;
+
+        $stack17 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        mem = virtualinvoke $stack16.<java.util.TreeMap: java.util.Map$Entry floorEntry(java.lang.Object)>($stack17);
+
+        if mem != null goto label1;
+
+        virtualinvoke this.<org.h2.mvstore.OffHeapStore: void writeNewEntry(long,java.nio.ByteBuffer)>(pos, src);
+
+        return;
+
+     label1:
+        $stack18 = interfaceinvoke mem.<java.util.Map$Entry: java.lang.Object getKey()>();
+
+        $stack19 = (java.lang.Long) $stack18;
+
+        prevPos = virtualinvoke $stack19.<java.lang.Long: long longValue()>();
+
+        $stack20 = interfaceinvoke mem.<java.util.Map$Entry: java.lang.Object getValue()>();
+
+        buff = (java.nio.ByteBuffer) $stack20;
+
+        prevLength = virtualinvoke buff.<java.nio.ByteBuffer: int capacity()>();
+
+        length = virtualinvoke src.<java.nio.ByteBuffer: int remaining()>();
+
+        $stack21 = prevPos cmp pos;
+
+        if $stack21 != 0 goto label3;
+
+        if prevLength == length goto label2;
+
+        $stack35 = newarray (java.lang.Object)[1];
+
+        $stack36 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack35[0] = $stack36;
+
+        $stack37 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(1, "Could not write to position {0}; partial overwrite is not supported", $stack35);
+
+        throw $stack37;
+
+     label2:
+        $stack28 = this.<org.h2.mvstore.OffHeapStore: java.util.concurrent.atomic.AtomicLong writeCount>;
+
+        virtualinvoke $stack28.<java.util.concurrent.atomic.AtomicLong: long incrementAndGet()>();
+
+        $stack31 = this.<org.h2.mvstore.OffHeapStore: java.util.concurrent.atomic.AtomicLong writeBytes>;
+
+        $stack30 = (long) length;
+
+        virtualinvoke $stack31.<java.util.concurrent.atomic.AtomicLong: long addAndGet(long)>($stack30);
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer rewind()>();
+
+        virtualinvoke buff.<java.nio.ByteBuffer: java.nio.ByteBuffer put(java.nio.ByteBuffer)>(src);
+
+        return;
+
+     label3:
+        $stack22 = (long) prevLength;
+
+        $stack23 = prevPos + $stack22;
+
+        $stack24 = $stack23 cmp pos;
+
+        $i0 = (int) $stack24;
+
+        if $i0 <= 0 goto label4;
+
+        $stack25 = newarray (java.lang.Object)[1];
+
+        $stack26 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>(pos);
+
+        $stack25[0] = $stack26;
+
+        $stack27 = staticinvoke <org.h2.mvstore.DataUtils: org.h2.mvstore.MVStoreException newMVStoreException(int,java.lang.String,java.lang.Object[])>(1, "Could not write to position {0}; partial overwrite is not supported", $stack25);
+
+        throw $stack27;
+
+     label4:
+        virtualinvoke this.<org.h2.mvstore.OffHeapStore: void writeNewEntry(long,java.nio.ByteBuffer)>(pos, src);
+
+        return;
+    }

@@ -1,0 +1,42 @@
+%ci0 = 0
+%ci1 = 1
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[2@L27] p = invokevirtual state.getPoint()
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[3@L28] n = invokevirtual state.getNormal()
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[4@L29] %v17 = invokevirtual state.getRandom(%ci0, %ci1, %ci1)
+%v18 = this.<org.sunflow.core.gi.InstantGI: int numSets>
+%v19 = (double) %v18
+%v20 = %v17 * %v19
+set = (int) %v20
+maxAvgPow = 0.0F
+minDist = 1.0F
+pow = null
+%v22 = this.<org.sunflow.core.gi.InstantGI: org.sunflow.core.gi.InstantGI$PointLight[][] virtualLights>
+%v23 = %v22[set]
+%v24 = %v23.length
+$10 = %ci0
+if ($10 >= %v24) goto 34
+vpl = %v23[$10]
+%v26 = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.image.Color power>
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[19@L34] %v27 = invokevirtual %v26.getAverage()
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[20@L34] maxAvgPow = invokestatic java.lang.Math.max(maxAvgPow, %v27)
+%v28 = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.math.Vector3 n>
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[22@L35] %v30 = invokestatic org.sunflow.math.Vector3.dot(n, %v28)
+%c29 = 0.9F
+%v31 = %v30 cmpl %c29
+if (%v31 <= %ci0) goto 32
+%v32 = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.math.Point3 p>
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[27@L36] d = invokevirtual %v32.distanceToSquared(p)
+%v34 = d cmpg minDist
+if (%v34 >= %ci0) goto 32
+pow = vpl.<org.sunflow.core.gi.InstantGI$PointLight: org.sunflow.image.Color power>
+minDist = d
+$10 = $10 + %ci1
+goto 16
+if (pow != $null) goto 37
+%v39 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>
+goto 41
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[37@L43] %v37 = invokevirtual pow.copy()
+%c36 = 1.0F
+%v38 = %c36 / maxAvgPow
+<org.sunflow.core.gi.InstantGI: org.sunflow.image.Color getGlobalRadiance(org.sunflow.core.ShadingState)>[40@L43] %v39 = invokevirtual %v37.mul(%v38)
+return %v39

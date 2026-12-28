@@ -1,0 +1,38 @@
+%ci0 = 0
+%ci1 = 1
+lookupswitch (lockType) {1->26, 2->3, default->37}
+%v12 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[4@L264] size = invokevirtual %v12.size()
+if (size != %ci0) goto 11
+%v15 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_ADDED_FOR>
+%c14 = ""
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[8@L266] invokevirtual this.traceLock(session, lockType, %v15, %c14)
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[9@L267] invokevirtual session.registerTableAsLocked(this)
+goto 20
+if (size != %ci1) goto 19
+%v17 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[13@L268] %v18 = invokevirtual %v17.containsKey(session)
+if (%v18 == %ci0) goto 19
+%v20 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_ADD_UPGRADED_FOR>
+%c19 = ""
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[17@L269] invokevirtual this.traceLock(session, lockType, %v20, %c19)
+goto 20
+return %ci0
+this.<org.h2.mvstore.db.MVTable: org.h2.engine.SessionLocal lockExclusiveSession> = session
+%v21 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>
+if (%v21 == %ci0) goto 37
+%v22 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal EXCLUSIVE_LOCKS>
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[24@L275] invokevirtual this.addLockToDebugList(%v22)
+goto 37
+%v4 = this.<org.h2.mvstore.db.MVTable: java.util.concurrent.ConcurrentHashMap lockSharedSessions>
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[27@L279] %v5 = invokevirtual %v4.putIfAbsent(session, session)
+if (%v5 != $null) goto 37
+%v8 = <org.h2.mvstore.db.MVTable$TraceLockEvent: org.h2.mvstore.db.MVTable$TraceLockEvent TRACE_LOCK_OK>
+%c7 = ""
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[31@L280] invokevirtual this.traceLock(session, lockType, %v8, %c7)
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[32@L281] invokevirtual session.registerTableAsLocked(this)
+%v9 = <org.h2.engine.SysProperties: boolean THREAD_DEADLOCK_DETECTOR>
+if (%v9 == %ci0) goto 37
+%v11 = <org.h2.mvstore.db.MVTable: org.h2.util.DebuggingThreadLocal SHARED_LOCKS>
+<org.h2.mvstore.db.MVTable: boolean doLock2(org.h2.engine.SessionLocal,int)>[36@L283] invokevirtual this.addLockToDebugList(%v11)
+return %ci1

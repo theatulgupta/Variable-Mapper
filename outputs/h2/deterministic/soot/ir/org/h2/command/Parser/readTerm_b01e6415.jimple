@@ -1,0 +1,151 @@
+    private org.h2.expression.Expression readTerm()
+    {
+        org.h2.expression.TimeZoneOperation $stack18, $stack19;
+        org.h2.expression.Format $stack12;
+        org.h2.command.Parser this;
+        org.h2.expression.FieldReference $stack22;
+        int $stack4, index;
+        java.lang.String $stack23;
+        boolean $stack6, $stack7, $stack8, $stack9, $stack10, $stack16, $stack17, $stack5;
+        org.h2.expression.ArrayElementReference $stack24;
+        org.h2.value.TypeInfo ti;
+        org.h2.expression.function.CastSpecification $stack21;
+        org.h2.expression.Format$FormatEnum $stack13;
+        org.h2.expression.Expression $stack20, $stack25, $stack26, r;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack4 = this.<org.h2.command.Parser: int currentTokenType>;
+
+        if $stack4 != 2 goto label01;
+
+        $stack26 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readTermWithIdentifier()>();
+
+        goto label02;
+
+     label01:
+        $stack26 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readTermWithoutIdentifier()>();
+
+     label02:
+        r = $stack26;
+
+     label03:
+        $stack5 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(117);
+
+        if $stack5 == false goto label04;
+
+        $stack24 = new org.h2.expression.ArrayElementReference;
+
+        $stack25 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        specialinvoke $stack24.<org.h2.expression.ArrayElementReference: void <init>(org.h2.expression.Expression,org.h2.expression.Expression)>(r, $stack25);
+
+        r = $stack24;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(118);
+
+        goto label03;
+
+     label04:
+        $stack6 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(110);
+
+        if $stack6 == false goto label05;
+
+        $stack22 = new org.h2.expression.FieldReference;
+
+        $stack23 = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        specialinvoke $stack22.<org.h2.expression.FieldReference: void <init>(org.h2.expression.Expression,java.lang.String)>(r, $stack23);
+
+        r = $stack22;
+
+        goto label03;
+
+     label05:
+        $stack7 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(120);
+
+        if $stack7 == false goto label06;
+
+        r = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readColonColonAfterTerm(org.h2.expression.Expression)>(r);
+
+        goto label03;
+
+     label06:
+        ti = virtualinvoke this.<org.h2.command.Parser: org.h2.value.TypeInfo readIntervalQualifier()>();
+
+        if ti == null goto label07;
+
+        $stack21 = new org.h2.expression.function.CastSpecification;
+
+        specialinvoke $stack21.<org.h2.expression.function.CastSpecification: void <init>(org.h2.expression.Expression,org.h2.value.TypeInfo)>(r, ti);
+
+        r = $stack21;
+
+        goto label03;
+
+     label07:
+        index = this.<org.h2.command.Parser: int tokenIndex>;
+
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("AT");
+
+        if $stack8 == false goto label10;
+
+        $stack16 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String,java.lang.String)>("TIME", "ZONE");
+
+        if $stack16 == false goto label08;
+
+        $stack19 = new org.h2.expression.TimeZoneOperation;
+
+        $stack20 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        specialinvoke $stack19.<org.h2.expression.TimeZoneOperation: void <init>(org.h2.expression.Expression,org.h2.expression.Expression)>(r, $stack20);
+
+        r = $stack19;
+
+        goto label03;
+
+     label08:
+        $stack17 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("LOCAL");
+
+        if $stack17 == false goto label09;
+
+        $stack18 = new org.h2.expression.TimeZoneOperation;
+
+        specialinvoke $stack18.<org.h2.expression.TimeZoneOperation: void <init>(org.h2.expression.Expression,org.h2.expression.Expression)>(r, null);
+
+        r = $stack18;
+
+        goto label03;
+
+     label09:
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>(index);
+
+        goto label12;
+
+     label10:
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("FORMAT");
+
+        if $stack9 == false goto label12;
+
+        $stack10 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(java.lang.String)>("JSON");
+
+        if $stack10 == false goto label11;
+
+        $stack12 = new org.h2.expression.Format;
+
+        $stack13 = <org.h2.expression.Format$FormatEnum: org.h2.expression.Format$FormatEnum JSON>;
+
+        specialinvoke $stack12.<org.h2.expression.Format: void <init>(org.h2.expression.Expression,org.h2.expression.Format$FormatEnum)>(r, $stack13);
+
+        r = $stack12;
+
+        goto label03;
+
+     label11:
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>(index);
+
+        goto label12;
+
+     label12:
+        return r;
+    }

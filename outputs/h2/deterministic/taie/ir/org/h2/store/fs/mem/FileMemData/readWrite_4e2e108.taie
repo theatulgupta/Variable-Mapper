@@ -1,0 +1,44 @@
+%ci0 = 0
+%ci1 = 1
+%v14 = (long) len
+end = pos + %v14
+%v16 = this.<org.h2.store.fs.mem.FileMemData: long length>
+%v17 = end cmp %v16
+if (%v17 <= %ci0) goto 13
+if (write == %ci0) goto 10
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[8@L312] invokevirtual this.changeLength(end)
+goto 13
+%v19 = this.<org.h2.store.fs.mem.FileMemData: long length>
+%v20 = %v19 - pos
+len = (int) %v20
+if (len <= %ci0) goto 43
+%v22 = (long) len
+%c24 = 1024L
+%c21 = 1023L
+%v23 = pos & %c21
+%v25 = %c24 - %v23
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[19@L318] %v26 = invokestatic java.lang.Math.min(%v22, %v25)
+l = (int) %v26
+%c28 = 10
+%v29 = pos >>> %c28
+page = (int) %v29
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[24@L320] block = invokevirtual this.expand(page)
+%c32 = 1023L
+%v33 = pos & %c32
+blockOffset = (int) %v33
+if (write == %ci0) goto 34
+%v35 = block.length
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[30@L323] p2 = invokestatic java.util.Arrays.copyOf(block, %v35)
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[31@L324] invokestatic java.lang.System.arraycopy(b, off, p2, blockOffset, l)
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[32@L325] invokevirtual this.setPage(page, block, p2, %ci1)
+goto 35
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[34@L327] invokestatic java.lang.System.arraycopy(block, blockOffset, b, off, l)
+%v38 = this.<org.h2.store.fs.mem.FileMemData: boolean compress>
+if (%v38 == %ci0) goto 38
+<org.h2.store.fs.mem.FileMemData: long readWrite(long,byte[],int,int,boolean)>[37@L330] invokevirtual this.compressLater(page)
+off = off + l
+%v39 = (long) l
+pos = pos + %v39
+len = len - l
+goto 13
+return pos

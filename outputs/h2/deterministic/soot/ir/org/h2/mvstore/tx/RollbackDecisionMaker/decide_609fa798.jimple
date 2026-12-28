@@ -1,0 +1,112 @@
+    public org.h2.mvstore.MVMap$Decision decide(org.h2.mvstore.tx.Record, org.h2.mvstore.tx.Record)
+    {
+        org.h2.mvstore.MVMap$DecisionMaker $stack17;
+        long $stack20, $stack29, $stack30, $stack32, $stack33;
+        java.lang.AssertionError $u0;
+        byte $stack21, $stack31, $stack34;
+        org.h2.mvstore.MVMap $stack26;
+        int $stack28, $stack23, $i0;
+        boolean $stack10, $stack14;
+        org.h2.mvstore.tx.RollbackDecisionMaker this;
+        org.h2.mvstore.tx.TransactionStore$RollbackListener $stack19;
+        org.h2.mvstore.MVMap$Decision $stack35, $stack36, $stack12, $stack13;
+        org.h2.mvstore.tx.Record existingValue, providedValue;
+        java.lang.Object key, $stack18;
+        org.h2.mvstore.tx.TransactionStore $stack11;
+        org.h2.value.VersionedValue valueToRestore, previousValue;
+
+        this := @this: org.h2.mvstore.tx.RollbackDecisionMaker;
+
+        existingValue := @parameter0: org.h2.mvstore.tx.Record;
+
+        providedValue := @parameter1: org.h2.mvstore.tx.Record;
+
+        $stack10 = <org.h2.mvstore.tx.RollbackDecisionMaker: boolean $assertionsDisabled>;
+
+        if $stack10 != 0 goto label1;
+
+        $stack36 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision>;
+
+        if $stack36 == null goto label1;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label1:
+        if existingValue != null goto label2;
+
+        $stack35 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision ABORT>;
+
+        this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision> = $stack35;
+
+        goto label5;
+
+     label2:
+        valueToRestore = existingValue.<org.h2.mvstore.tx.Record: org.h2.value.VersionedValue oldValue>;
+
+        if valueToRestore == null goto label3;
+
+        $stack20 = virtualinvoke valueToRestore.<org.h2.value.VersionedValue: long getOperationId()>();
+
+        $stack21 = $stack20 cmp 0L;
+
+        if $stack21 == false goto label3;
+
+        $stack28 = staticinvoke <org.h2.mvstore.tx.TransactionStore: int getTransactionId(long)>($stack20);
+
+        $stack30 = (long) $stack28;
+
+        $stack29 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: long transactionId>;
+
+        $stack31 = $stack30 cmp $stack29;
+
+        if $stack31 != 0 goto label4;
+
+        $stack33 = staticinvoke <org.h2.mvstore.tx.TransactionStore: long getLogId(long)>($stack20);
+
+        $stack32 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: long toLogId>;
+
+        $stack34 = $stack33 cmp $stack32;
+
+        $i0 = (int) $stack34;
+
+        if $i0 >= 0 goto label4;
+
+     label3:
+        $stack23 = existingValue.<org.h2.mvstore.tx.Record: int mapId>;
+
+        $stack11 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.tx.TransactionStore store>;
+
+        $stack26 = virtualinvoke $stack11.<org.h2.mvstore.tx.TransactionStore: org.h2.mvstore.MVMap openMap(int)>($stack23);
+
+        if $stack26 == null goto label4;
+
+        $stack14 = virtualinvoke $stack26.<org.h2.mvstore.MVMap: boolean isClosed()>();
+
+        if $stack14 != 0 goto label4;
+
+        key = existingValue.<org.h2.mvstore.tx.Record: java.lang.Object key>;
+
+        $stack17 = staticinvoke <org.h2.mvstore.MVMap$DecisionMaker: org.h2.mvstore.MVMap$DecisionMaker defaultDecision()>();
+
+        $stack18 = virtualinvoke $stack26.<org.h2.mvstore.MVMap: java.lang.Object operate(java.lang.Object,java.lang.Object,org.h2.mvstore.MVMap$DecisionMaker)>(key, valueToRestore, $stack17);
+
+        previousValue = (org.h2.value.VersionedValue) $stack18;
+
+        $stack19 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.tx.TransactionStore$RollbackListener listener>;
+
+        interfaceinvoke $stack19.<org.h2.mvstore.tx.TransactionStore$RollbackListener: void onRollback(org.h2.mvstore.MVMap,java.lang.Object,org.h2.value.VersionedValue,org.h2.value.VersionedValue)>($stack26, key, previousValue, valueToRestore);
+
+     label4:
+        $stack12 = <org.h2.mvstore.MVMap$Decision: org.h2.mvstore.MVMap$Decision REMOVE>;
+
+        this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision> = $stack12;
+
+     label5:
+        $stack13 = this.<org.h2.mvstore.tx.RollbackDecisionMaker: org.h2.mvstore.MVMap$Decision decision>;
+
+        return $stack13;
+    }

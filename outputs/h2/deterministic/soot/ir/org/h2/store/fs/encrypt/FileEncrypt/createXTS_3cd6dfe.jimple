@@ -1,0 +1,175 @@
+    private synchronized org.h2.store.fs.encrypt.XTS createXTS() throws java.io.IOException
+    {
+        byte[] $stack11, $stack28, $stack34, $stack35, salt, header;
+        java.nio.ByteBuffer $stack32, $stack39, salt#8;
+        byte $stack10, $stack14, $stack52;
+        boolean $stack7, existingFile, $stack49, $stack49#3_2, $stack49#3_3;
+        org.h2.store.fs.encrypt.XTS xts, $u2;
+        long $stack9, $stack13, $stack40, $stack51, $stack55, sz;
+        java.lang.AssertionError $u0;
+        org.h2.store.fs.encrypt.FileEncrypt this, $stack12, $stack19;
+        int $stack29, $stack30, $stack37, $i0;
+        org.h2.security.AES $u1;
+        java.nio.channels.FileChannel $stack8, $stack20, $stack22, $stack31, $stack38;
+
+        this := @this: org.h2.store.fs.encrypt.FileEncrypt;
+
+        xts = this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS xts>;
+
+        if xts == null goto label01;
+
+        return xts;
+
+     label01:
+        $stack7 = <org.h2.store.fs.encrypt.FileEncrypt: boolean $assertionsDisabled>;
+
+        if $stack7 != 0 goto label02;
+
+        $stack51 = this.<org.h2.store.fs.encrypt.FileEncrypt: long size>;
+
+        $stack52 = $stack51 cmp 0L;
+
+        if $stack52 == false goto label02;
+
+        $u0 = new java.lang.AssertionError;
+
+        specialinvoke $u0.<java.lang.AssertionError: void <init>()>();
+
+        throw $u0;
+
+     label02:
+        $stack8 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        $stack9 = virtualinvoke $stack8.<java.nio.channels.FileChannel: long size()>();
+
+        $stack55 = $stack9 - 4096L;
+
+        sz = $stack55;
+
+        $stack10 = $stack55 cmp 0L;
+
+        $i0 = (int) $stack10;
+
+        if $i0 < 0 goto label03;
+
+        $stack49#3_3 = 1;
+
+        $stack49#3_2 = 1;
+
+        $stack49 = 1;
+
+        goto label04;
+
+     label03:
+        $stack49#3_3 = 0;
+
+        $stack49#3_2 = 0;
+
+        $stack49 = 0;
+
+     label04:
+        existingFile = $stack49;
+
+        $stack11 = this.<org.h2.store.fs.encrypt.FileEncrypt: byte[] encryptionKey>;
+
+        if $stack11 == null goto label07;
+
+        if $stack49#3_3 == false goto label05;
+
+        salt = newarray (byte)[8];
+
+        $stack38 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        $stack37 = <org.h2.store.fs.encrypt.FileEncrypt: int SALT_POS>;
+
+        $stack40 = (long) $stack37;
+
+        $stack39 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[])>(salt);
+
+        staticinvoke <org.h2.store.fs.encrypt.FileEncrypt: void readFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>($stack38, $stack40, $stack39);
+
+        goto label06;
+
+     label05:
+        $stack28 = <org.h2.store.fs.encrypt.FileEncrypt: byte[] HEADER>;
+
+        header = staticinvoke <java.util.Arrays: byte[] copyOf(byte[],int)>($stack28, 4096);
+
+        salt = staticinvoke <org.h2.util.MathUtils: byte[] secureRandomBytes(int)>(8);
+
+        $stack30 = <org.h2.store.fs.encrypt.FileEncrypt: int SALT_POS>;
+
+        $stack29 = lengthof salt;
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(salt, 0, header, $stack30, $stack29);
+
+        $stack31 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        $stack32 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer wrap(byte[])>(header);
+
+        staticinvoke <org.h2.store.fs.encrypt.FileEncrypt: void writeFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>($stack31, 0L, $stack32);
+
+     label06:
+        $u1 = new org.h2.security.AES;
+
+        specialinvoke $u1.<org.h2.security.AES: void <init>()>();
+
+        $stack34 = this.<org.h2.store.fs.encrypt.FileEncrypt: byte[] encryptionKey>;
+
+        $stack35 = staticinvoke <org.h2.security.SHA256: byte[] getPBKDF2(byte[],byte[],int,int)>($stack34, salt, 10, 16);
+
+        virtualinvoke $u1.<org.h2.security.AES: void setKey(byte[])>($stack35);
+
+        this.<org.h2.store.fs.encrypt.FileEncrypt: byte[] encryptionKey> = null;
+
+        $u2 = new org.h2.store.fs.encrypt.XTS;
+
+        specialinvoke $u2.<org.h2.store.fs.encrypt.XTS: void <init>(org.h2.security.BlockCipher)>($u1);
+
+        xts = $u2;
+
+        goto label09;
+
+     label07:
+        if $stack49#3_2 != 0 goto label08;
+
+        salt#8 = staticinvoke <java.nio.ByteBuffer: java.nio.ByteBuffer allocateDirect(int)>(4096);
+
+        $stack19 = this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.FileEncrypt source>;
+
+        $stack20 = $stack19.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        staticinvoke <org.h2.store.fs.encrypt.FileEncrypt: void readFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>($stack20, 0L, salt#8);
+
+        virtualinvoke salt#8.<java.nio.ByteBuffer: java.nio.ByteBuffer flip()>();
+
+        $stack22 = this.<org.h2.store.fs.encrypt.FileEncrypt: java.nio.channels.FileChannel base>;
+
+        staticinvoke <org.h2.store.fs.encrypt.FileEncrypt: void writeFully(java.nio.channels.FileChannel,long,java.nio.ByteBuffer)>($stack22, 0L, salt#8);
+
+     label08:
+        $stack12 = this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.FileEncrypt source>;
+
+        xts = $stack12.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS xts>;
+
+        this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.FileEncrypt source> = null;
+
+     label09:
+        if existingFile == false goto label11;
+
+        $stack13 = $stack55 & 4095L;
+
+        $stack14 = $stack13 cmp 0L;
+
+        if $stack14 == false goto label10;
+
+        sz = $stack55 - 4096L;
+
+     label10:
+        this.<org.h2.store.fs.encrypt.FileEncrypt: long size> = sz;
+
+     label11:
+        this.<org.h2.store.fs.encrypt.FileEncrypt: org.h2.store.fs.encrypt.XTS xts> = xts;
+
+        return xts;
+    }

@@ -1,0 +1,58 @@
+%ci-1 = -1
+%ci0 = 0
+%v3 = this.<org.h2.engine.Database: org.h2.store.LobStorageInterface lobStorage>
+if (%v3 == $null) goto 6
+%v5 = this.<org.h2.engine.Database: org.h2.store.LobStorageInterface lobStorage>
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[5@L1326] invokeinterface %v5.close()
+%v6 = this.<org.h2.engine.Database: org.h2.mvstore.db.Store store>
+if (%v6 == $null) goto 44
+%v7 = this.<org.h2.engine.Database: org.h2.mvstore.db.Store store>
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[9@L1328] %v8 = invokevirtual %v7.getMvStore()
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[10@L1328] %v9 = invokevirtual %v8.isClosed()
+if (%v9 != %ci0) goto 44
+%v12 = this.<org.h2.engine.Database: int compactMode>
+%c11 = 81
+if (%v12 != %c11) goto 18
+%v13 = this.<org.h2.engine.Database: org.h2.mvstore.db.Store store>
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[16@L1330] invokevirtual %v13.closeImmediately()
+goto 33
+%v15 = this.<org.h2.engine.Database: int compactMode>
+%c14 = 82
+if (%v15 == %c14) goto 27
+%v17 = this.<org.h2.engine.Database: int compactMode>
+%c16 = 84
+if (%v17 == %c16) goto 27
+%v18 = this.<org.h2.engine.Database: org.h2.engine.DbSettings dbSettings>
+%v19 = %v18.<org.h2.engine.DbSettings: boolean defragAlways>
+if (%v19 == %ci0) goto 29
+allowedCompactionTime = %ci-1
+goto 31
+%v20 = this.<org.h2.engine.Database: org.h2.engine.DbSettings dbSettings>
+allowedCompactionTime = %v20.<org.h2.engine.DbSettings: int maxCompactTime>
+%v23 = this.<org.h2.engine.Database: org.h2.mvstore.db.Store store>
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[32@L1336] invokevirtual %v23.close(allowedCompactionTime)
+%v24 = this.<org.h2.engine.Database: boolean persistent>
+if (%v24 == %ci0) goto 44
+%v25 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>
+if (%v25 != $null) goto 43
+%v26 = this.<org.h2.engine.Database: org.h2.store.FileLockMethod fileLockMethod>
+%v27 = <org.h2.store.FileLockMethod: org.h2.store.FileLockMethod NO>
+if (%v26 == %v27) goto 43
+%v28 = this.<org.h2.engine.Database: org.h2.store.FileLockMethod fileLockMethod>
+%v29 = <org.h2.store.FileLockMethod: org.h2.store.FileLockMethod FS>
+if (%v28 != %v29) goto 44
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[43@L1343] invokevirtual this.deleteOldTempFiles()
+%v30 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>
+if (%v30 == $null) goto 57
+%v31 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[47@L1349] invokevirtual %v31.unlock()
+this.<org.h2.engine.Database: org.h2.store.FileLock lock> = $null
+goto 57
+catch %v32
+%v33 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>
+if (%v33 == $null) goto 56
+%v34 = this.<org.h2.engine.Database: org.h2.store.FileLock lock>
+<org.h2.engine.Database: void closeOpenFilesAndUnlock()>[54@L1349] invokevirtual %v34.unlock()
+this.<org.h2.engine.Database: org.h2.store.FileLock lock> = $null
+throw %v32
+return

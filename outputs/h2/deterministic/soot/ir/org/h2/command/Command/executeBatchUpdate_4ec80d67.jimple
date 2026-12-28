@@ -1,0 +1,169 @@
+    public org.h2.result.BatchResult executeBatchUpdate(java.util.ArrayList, java.lang.Object)
+    {
+        java.lang.Throwable $stack43;
+        long j#10;
+        java.util.ArrayList batchParameters, $stack17, parameters;
+        org.h2.result.MergedResult generatedKeys, $stack41;
+        java.sql.SQLException $stack46;
+        org.h2.result.SimpleResult $stack21;
+        long[] updateCounts;
+        org.h2.result.ResultWithGeneratedKeys $stack32;
+        int size, l, $stack26, i, j;
+        org.h2.result.BatchResult $stack18;
+        org.h2.expression.ParameterInterface $stack38;
+        org.h2.command.Command this;
+        org.h2.value.Value $stack37;
+        boolean $stack30;
+        org.h2.value.Value[] set;
+        org.h2.engine.SessionLocal $stack15, $stack16, $stack19, $stack44;
+        org.h2.result.ResultInterface keys;
+        java.lang.Exception $stack45;
+        java.lang.Object generatedKeysRequest, $stack25, $stack36;
+
+        this := @this: org.h2.command.Command;
+
+        batchParameters := @parameter0: java.util.ArrayList;
+
+        generatedKeysRequest := @parameter1: java.lang.Object;
+
+        $stack15 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack15.<org.h2.engine.SessionLocal: void lock()>();
+
+     label01:
+        $stack16 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack16.<org.h2.engine.SessionLocal: void waitIfExclusiveModeEnabled()>();
+
+        size = virtualinvoke batchParameters.<java.util.ArrayList: int size()>();
+
+        updateCounts = newarray (long)[size];
+
+        if generatedKeysRequest == null goto label02;
+
+        $stack41 = new org.h2.result.MergedResult;
+
+        specialinvoke $stack41.<org.h2.result.MergedResult: void <init>()>();
+
+        goto label03;
+
+     label02:
+        $stack41 = null;
+
+     label03:
+        generatedKeys = $stack41;
+
+        $stack17 = new java.util.ArrayList;
+
+        specialinvoke $stack17.<java.util.ArrayList: void <init>()>();
+
+        i = 0;
+
+     label04:
+        if i >= size goto label12;
+
+        $stack25 = virtualinvoke batchParameters.<java.util.ArrayList: java.lang.Object get(int)>(i);
+
+        set = (org.h2.value.Value[]) $stack25;
+
+        parameters = virtualinvoke this.<org.h2.command.Command: java.util.ArrayList getParameters()>();
+
+        j = 0;
+
+        l = lengthof set;
+
+     label05:
+        if j >= l goto label06;
+
+        $stack36 = virtualinvoke parameters.<java.util.ArrayList: java.lang.Object get(int)>(j);
+
+        $stack38 = (org.h2.expression.ParameterInterface) $stack36;
+
+        $stack37 = set[j];
+
+        interfaceinvoke $stack38.<org.h2.expression.ParameterInterface: void setValue(org.h2.value.Value,boolean)>($stack37, 1);
+
+        j = j + 1;
+
+        goto label05;
+
+     label06:
+        $stack26 = i + 1;
+
+        if $stack26 != size goto label07;
+
+        $stack30 = 1;
+
+        goto label08;
+
+     label07:
+        $stack30 = 0;
+
+     label08:
+        $stack32 = virtualinvoke this.<org.h2.command.Command: org.h2.result.ResultWithGeneratedKeys executeUpdate(java.lang.Object,boolean)>(generatedKeysRequest, $stack30);
+
+        j#10 = virtualinvoke $stack32.<org.h2.result.ResultWithGeneratedKeys: long getUpdateCount()>();
+
+        if generatedKeys == null goto label09;
+
+        keys = virtualinvoke $stack32.<org.h2.result.ResultWithGeneratedKeys: org.h2.result.ResultInterface getGeneratedKeys()>();
+
+        if keys == null goto label09;
+
+        virtualinvoke generatedKeys.<org.h2.result.MergedResult: void add(org.h2.result.ResultInterface)>(keys);
+
+     label09:
+        goto label11;
+
+     label10:
+        $stack45 := @caughtexception;
+
+        $stack46 = staticinvoke <org.h2.message.DbException: java.sql.SQLException toSQLException(java.lang.Throwable)>($stack45);
+
+        virtualinvoke $stack17.<java.util.ArrayList: boolean add(java.lang.Object)>($stack46);
+
+        j#10 = -3L;
+
+     label11:
+        updateCounts[i] = j#10;
+
+        i = i + 1;
+
+        goto label04;
+
+     label12:
+        $stack18 = new org.h2.result.BatchResult;
+
+        if generatedKeys == null goto label13;
+
+        $stack21 = virtualinvoke generatedKeys.<org.h2.result.MergedResult: org.h2.result.SimpleResult getResult()>();
+
+        goto label14;
+
+     label13:
+        $stack21 = null;
+
+     label14:
+        specialinvoke $stack18.<org.h2.result.BatchResult: void <init>(long[],org.h2.result.ResultInterface,java.util.List)>(updateCounts, $stack21, $stack17);
+
+     label15:
+        $stack19 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack19.<org.h2.engine.SessionLocal: void unlock()>();
+
+        return $stack18;
+
+     label16:
+        $stack43 := @caughtexception;
+
+     label17:
+        $stack44 = this.<org.h2.command.Command: org.h2.engine.SessionLocal session>;
+
+        virtualinvoke $stack44.<org.h2.engine.SessionLocal: void unlock()>();
+
+        throw $stack43;
+
+        catch java.lang.Exception from label06 to label09 with label10;
+        catch java.lang.Throwable from label01 to label15 with label16;
+        catch java.lang.Throwable from label16 to label17 with label16;
+    }

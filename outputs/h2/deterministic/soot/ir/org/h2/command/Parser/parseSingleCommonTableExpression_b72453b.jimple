@@ -1,0 +1,237 @@
+    private void parseSingleCommonTableExpression(boolean)
+    {
+        org.h2.message.DbException $stack56, $stack71;
+        org.h2.command.Parser this;
+        org.h2.schema.Schema $stack33;
+        org.h2.engine.Database $stack29;
+        boolean $stack14, $stack17, isPotentiallyRecursive;
+        org.h2.value.TypeInfo $stack58;
+        org.h2.engine.SessionLocal $stack24, $stack41;
+        org.h2.command.QueryScope $stack15, $stack18, $stack23, $stack34, $stack37, $stack40, $stack73;
+        java.util.List columnTemplateList;
+        org.h2.table.ShadowTable $u1;
+        java.lang.Throwable $stack70, $stack72;
+        java.lang.Object[] $stack22, $stack31;
+        java.lang.String[] $stack65, cols;
+        java.util.ArrayList columns, c#14;
+        java.util.LinkedHashMap $stack16, $stack20, $stack35, $stack38, $stack74;
+        org.h2.table.Column $u0;
+        org.h2.table.CTE $u2;
+        int $stack68, sql, index, $i0;
+        java.lang.String cteName, $stack26, c, sql#18;
+        org.h2.command.Prepared $stack42;
+        org.h2.command.query.Query withQuery;
+        java.util.BitSet outerUsedParameters, recursiveTable;
+        org.h2.table.Column[] $stack21, $stack25, $stack30, $stack32;
+
+        this := @this: org.h2.command.Parser;
+
+        isPotentiallyRecursive := @parameter0: boolean;
+
+        cteName = virtualinvoke this.<org.h2.command.Parser: java.lang.String readIdentifier()>();
+
+        columns = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        cols = null;
+
+        if isPotentiallyRecursive == false goto label01;
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        goto label02;
+
+     label01:
+        $stack14 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(105);
+
+        if $stack14 != 0 goto label02;
+
+        goto label04;
+
+     label02:
+        $stack65 = virtualinvoke this.<org.h2.command.Parser: java.lang.String[] parseColumnList()>();
+
+        cols = $stack65;
+
+        $stack68 = lengthof $stack65;
+
+        sql = 0;
+
+     label03:
+        if sql >= $stack68 goto label04;
+
+        c = $stack65[sql];
+
+        $u0 = new org.h2.table.Column;
+
+        $stack58 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_VARCHAR>;
+
+        specialinvoke $u0.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>(c, $stack58);
+
+        virtualinvoke columns.<java.util.ArrayList: boolean add(java.lang.Object)>($u0);
+
+        sql = sql + 1;
+
+        goto label03;
+
+     label04:
+        $stack15 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack16 = $stack15.<org.h2.command.QueryScope: java.util.LinkedHashMap tableSubqueries>;
+
+        $stack17 = virtualinvoke $stack16.<java.util.LinkedHashMap: boolean containsKey(java.lang.Object)>(cteName);
+
+        if $stack17 == false goto label05;
+
+        $i0 = (int) 42101;
+
+        $stack56 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>($i0, cteName);
+
+        throw $stack56;
+
+     label05:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(7);
+
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(105);
+
+        index = this.<org.h2.command.Parser: int tokenIndex>;
+
+        virtualinvoke this.<org.h2.command.Parser: void setTokenIndex(int)>(index);
+
+        if isPotentiallyRecursive == false goto label15;
+
+        $u1 = new org.h2.table.ShadowTable;
+
+        $stack29 = this.<org.h2.command.Parser: org.h2.engine.Database database>;
+
+        $stack33 = virtualinvoke $stack29.<org.h2.engine.Database: org.h2.schema.Schema getMainSchema()>();
+
+        $stack30 = newarray (org.h2.table.Column)[0];
+
+        $stack31 = virtualinvoke columns.<java.util.ArrayList: java.lang.Object[] toArray(java.lang.Object[])>($stack30);
+
+        $stack32 = (org.h2.table.Column[]) $stack31;
+
+        specialinvoke $u1.<org.h2.table.ShadowTable: void <init>(org.h2.schema.Schema,java.lang.String,org.h2.table.Column[])>($stack33, cteName, $stack32);
+
+        outerUsedParameters = virtualinvoke this.<org.h2.command.Parser: java.util.BitSet openParametersScope()>();
+
+        $stack34 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack35 = $stack34.<org.h2.command.QueryScope: java.util.LinkedHashMap tableSubqueries>;
+
+        virtualinvoke $stack35.<java.util.LinkedHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(cteName, $u1);
+
+     label06:
+        withQuery = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQuery()>();
+
+     label07:
+        c#14 = virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList closeParametersScope(java.util.BitSet)>(outerUsedParameters);
+
+        $stack37 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack38 = $stack37.<org.h2.command.QueryScope: java.util.LinkedHashMap tableSubqueries>;
+
+        virtualinvoke $stack38.<java.util.LinkedHashMap: java.lang.Object remove(java.lang.Object)>(cteName);
+
+        goto label10;
+
+     label08:
+        $stack72 := @caughtexception;
+
+     label09:
+        virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList closeParametersScope(java.util.BitSet)>(outerUsedParameters);
+
+        $stack73 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack74 = $stack73.<org.h2.command.QueryScope: java.util.LinkedHashMap tableSubqueries>;
+
+        virtualinvoke $stack74.<java.util.LinkedHashMap: java.lang.Object remove(java.lang.Object)>(cteName);
+
+        throw $stack72;
+
+     label10:
+        columnTemplateList = staticinvoke <org.h2.table.QueryExpressionTable: java.util.List createQueryColumnTemplateList(java.lang.String[],org.h2.command.query.Query,boolean)>(cols, withQuery, 1);
+
+        sql#18 = virtualinvoke withQuery.<org.h2.command.query.Query: java.lang.String getPlanSQL(int)>(0);
+
+     label11:
+        $stack41 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack40 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack42 = virtualinvoke $stack41.<org.h2.engine.SessionLocal: org.h2.command.Prepared prepare(java.lang.String,boolean,boolean,org.h2.command.QueryScope)>(sql#18, 0, 1, $stack40);
+
+        withQuery = (org.h2.command.query.Query) $stack42;
+
+        columnTemplateList = staticinvoke <org.h2.table.QueryExpressionTable: java.util.List createQueryColumnTemplateList(java.lang.String[],org.h2.command.query.Query,boolean)>(cols, withQuery, 1);
+
+        sql#18 = virtualinvoke withQuery.<org.h2.command.query.Query: java.lang.String getPlanSQL(int)>(0);
+
+        isPotentiallyRecursive = 0;
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack71 := @caughtexception;
+
+     label14:
+        goto label21;
+
+     label15:
+        recursiveTable = virtualinvoke this.<org.h2.command.Parser: java.util.BitSet openParametersScope()>();
+
+     label16:
+        withQuery = virtualinvoke this.<org.h2.command.Parser: org.h2.command.query.Query parseQuery()>();
+
+     label17:
+        c#14 = virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList closeParametersScope(java.util.BitSet)>(recursiveTable);
+
+        goto label20;
+
+     label18:
+        $stack70 := @caughtexception;
+
+     label19:
+        virtualinvoke this.<org.h2.command.Parser: java.util.ArrayList closeParametersScope(java.util.BitSet)>(recursiveTable);
+
+        throw $stack70;
+
+     label20:
+        columnTemplateList = staticinvoke <org.h2.table.QueryExpressionTable: java.util.List createQueryColumnTemplateList(java.lang.String[],org.h2.command.query.Query,boolean)>(cols, withQuery, 1);
+
+        sql#18 = virtualinvoke withQuery.<org.h2.command.query.Query: java.lang.String getPlanSQL(int)>(0);
+
+     label21:
+        virtualinvoke this.<org.h2.command.Parser: void read(int)>(106);
+
+        $stack18 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        $stack20 = $stack18.<org.h2.command.QueryScope: java.util.LinkedHashMap tableSubqueries>;
+
+        $u2 = new org.h2.table.CTE;
+
+        $stack26 = staticinvoke <org.h2.util.StringUtils: java.lang.String cache(java.lang.String)>(sql#18);
+
+        $stack21 = newarray (org.h2.table.Column)[0];
+
+        $stack22 = interfaceinvoke columnTemplateList.<java.util.List: java.lang.Object[] toArray(java.lang.Object[])>($stack21);
+
+        $stack25 = (org.h2.table.Column[]) $stack22;
+
+        $stack24 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack23 = this.<org.h2.command.Parser: org.h2.command.QueryScope queryScope>;
+
+        specialinvoke $u2.<org.h2.table.CTE: void <init>(java.lang.String,org.h2.command.query.Query,java.lang.String,java.util.ArrayList,org.h2.table.Column[],org.h2.engine.SessionLocal,boolean,org.h2.command.QueryScope)>(cteName, withQuery, $stack26, c#14, $stack25, $stack24, isPotentiallyRecursive, $stack23);
+
+        virtualinvoke $stack20.<java.util.LinkedHashMap: java.lang.Object put(java.lang.Object,java.lang.Object)>(cteName, $u2);
+
+        return;
+
+        catch java.lang.Throwable from label06 to label07 with label08;
+        catch java.lang.Throwable from label08 to label09 with label08;
+        catch org.h2.message.DbException from label11 to label12 with label13;
+        catch java.lang.Throwable from label16 to label17 with label18;
+        catch java.lang.Throwable from label18 to label19 with label18;
+    }

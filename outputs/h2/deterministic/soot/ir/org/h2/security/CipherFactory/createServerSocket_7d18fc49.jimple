@@ -1,0 +1,39 @@
+    public static java.net.ServerSocket createServerSocket(int, java.net.InetAddress) throws java.io.IOException
+    {
+        java.lang.String[] $stack5, $stack6;
+        java.net.InetAddress bindAddress;
+        java.net.ServerSocket $stack4, $stack7;
+        javax.net.ssl.SSLServerSocket secureSocket;
+        javax.net.ServerSocketFactory f;
+        int port;
+
+        port := @parameter0: int;
+
+        bindAddress := @parameter1: java.net.InetAddress;
+
+        staticinvoke <org.h2.security.CipherFactory: void setKeystore()>();
+
+        f = staticinvoke <javax.net.ssl.SSLServerSocketFactory: javax.net.ServerSocketFactory getDefault()>();
+
+        if bindAddress != null goto label1;
+
+        $stack7 = virtualinvoke f.<javax.net.ServerSocketFactory: java.net.ServerSocket createServerSocket(int)>(port);
+
+        secureSocket = (javax.net.ssl.SSLServerSocket) $stack7;
+
+        goto label2;
+
+     label1:
+        $stack4 = virtualinvoke f.<javax.net.ServerSocketFactory: java.net.ServerSocket createServerSocket(int,int,java.net.InetAddress)>(port, 0, bindAddress);
+
+        secureSocket = (javax.net.ssl.SSLServerSocket) $stack4;
+
+     label2:
+        $stack5 = virtualinvoke secureSocket.<javax.net.ssl.SSLServerSocket: java.lang.String[] getEnabledProtocols()>();
+
+        $stack6 = staticinvoke <org.h2.security.CipherFactory: java.lang.String[] disableSSL(java.lang.String[])>($stack5);
+
+        virtualinvoke secureSocket.<javax.net.ssl.SSLServerSocket: void setEnabledProtocols(java.lang.String[])>($stack6);
+
+        return secureSocket;
+    }

@@ -1,0 +1,101 @@
+    public javax.script.CompiledScript getCompiledScript(java.lang.String) throws javax.script.ScriptException
+    {
+        java.lang.IllegalStateException $stack13;
+        javax.script.Bindings bindings;
+        java.util.HashMap $stack9;
+        java.util.Map $stack7, $stack20;
+        java.lang.Boolean $stack23;
+        java.lang.String packageAndClassName, source, $stack14, $stack17, lang;
+        boolean $stack11, $stack12, $stack18;
+        javax.script.Compilable $stack19;
+        java.util.function.Predicate $stack25;
+        javax.script.ScriptEngineManager $stack15;
+        javax.script.CompiledScript $stack29, compiledScript;
+        javax.script.ScriptEngine $stack34;
+        java.lang.Object $stack8, $stack10;
+        java.lang.Class $stack16;
+        org.h2.util.SourceCompiler this;
+
+        this := @this: org.h2.util.SourceCompiler;
+
+        packageAndClassName := @parameter0: java.lang.String;
+
+        $stack7 = this.<org.h2.util.SourceCompiler: java.util.Map compiledScripts>;
+
+        $stack8 = interfaceinvoke $stack7.<java.util.Map: java.lang.Object get(java.lang.Object)>(packageAndClassName);
+
+        compiledScript = (javax.script.CompiledScript) $stack8;
+
+        if compiledScript != null goto label5;
+
+        $stack9 = this.<org.h2.util.SourceCompiler: java.util.HashMap sources>;
+
+        $stack10 = virtualinvoke $stack9.<java.util.HashMap: java.lang.Object get(java.lang.Object)>(packageAndClassName);
+
+        source = (java.lang.String) $stack10;
+
+        $stack11 = staticinvoke <org.h2.util.SourceCompiler: boolean isJavascriptSource(java.lang.String)>(source);
+
+        if $stack11 == false goto label1;
+
+        lang = "javascript";
+
+        goto label3;
+
+     label1:
+        $stack12 = staticinvoke <org.h2.util.SourceCompiler: boolean isRubySource(java.lang.String)>(source);
+
+        if $stack12 == false goto label2;
+
+        lang = "ruby";
+
+        goto label3;
+
+     label2:
+        $stack13 = new java.lang.IllegalStateException;
+
+        $stack14 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(source) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Unknown language for \u0001");
+
+        specialinvoke $stack13.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack14);
+
+        throw $stack13;
+
+     label3:
+        $stack15 = new javax.script.ScriptEngineManager;
+
+        specialinvoke $stack15.<javax.script.ScriptEngineManager: void <init>()>();
+
+        $stack34 = virtualinvoke $stack15.<javax.script.ScriptEngineManager: javax.script.ScriptEngine getEngineByName(java.lang.String)>(lang);
+
+        $stack16 = virtualinvoke $stack34.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack17 = virtualinvoke $stack16.<java.lang.Class: java.lang.String getName()>();
+
+        $stack18 = virtualinvoke $stack17.<java.lang.String: boolean equals(java.lang.Object)>("com.oracle.truffle.js.scriptengine.GraalJSScriptEngine");
+
+        if $stack18 == false goto label4;
+
+        bindings = interfaceinvoke $stack34.<javax.script.ScriptEngine: javax.script.Bindings getBindings(int)>(100);
+
+        $stack23 = staticinvoke <java.lang.Boolean: java.lang.Boolean valueOf(boolean)>(1);
+
+        interfaceinvoke bindings.<javax.script.Bindings: java.lang.Object put(java.lang.String,java.lang.Object)>("polyglot.js.allowHostAccess", $stack23);
+
+        $stack25 = staticinvoke <org.h2.util.SourceCompiler$lambda_getCompiledScript_0__993: java.util.function.Predicate bootstrap$()>();
+
+        interfaceinvoke bindings.<javax.script.Bindings: java.lang.Object put(java.lang.String,java.lang.Object)>("polyglot.js.allowHostClassLookup", $stack25);
+
+     label4:
+        $stack19 = (javax.script.Compilable) $stack34;
+
+        $stack29 = interfaceinvoke $stack19.<javax.script.Compilable: javax.script.CompiledScript compile(java.lang.String)>(source);
+
+        compiledScript = $stack29;
+
+        $stack20 = this.<org.h2.util.SourceCompiler: java.util.Map compiledScripts>;
+
+        interfaceinvoke $stack20.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>(packageAndClassName, $stack29);
+
+     label5:
+        return compiledScript;
+    }

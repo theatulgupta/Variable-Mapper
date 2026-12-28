@@ -1,0 +1,95 @@
+    private org.h2.expression.function.table.ArrayTableFunction readUnnestFunction()
+    {
+        java.util.ArrayList columns;
+        org.h2.command.Parser this;
+        org.h2.table.Column $stack10, $stack18;
+        int $stack32, i;
+        java.lang.String $stack19;
+        boolean $stack8, $stack9, $stack21;
+        org.h2.value.TypeInfo $stack11, $stack27, columnType;
+        org.h2.engine.SessionLocal $stack17;
+        org.h2.value.ExtTypeInfo $stack33;
+        org.h2.expression.function.table.ArrayTableFunction $stack7;
+        org.h2.expression.Expression $stack23;
+
+        this := @this: org.h2.command.Parser;
+
+        $stack7 = new org.h2.expression.function.table.ArrayTableFunction;
+
+        specialinvoke $stack7.<org.h2.expression.function.table.ArrayTableFunction: void <init>(int)>(0);
+
+        columns = staticinvoke <org.h2.util.Utils: java.util.ArrayList newSmallArrayList()>();
+
+        $stack8 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int)>(106);
+
+        if $stack8 != 0 goto label5;
+
+        i = 0;
+
+     label1:
+        $stack23 = virtualinvoke this.<org.h2.command.Parser: org.h2.expression.Expression readExpression()>();
+
+        columnType = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_NULL>;
+
+        $stack17 = this.<org.h2.command.Parser: org.h2.engine.SessionLocal session>;
+
+        $stack27 = virtualinvoke $stack23.<org.h2.expression.Expression: org.h2.value.TypeInfo getTypeIfStaticallyKnown(org.h2.engine.SessionLocal)>($stack17);
+
+        if $stack27 == null goto label4;
+
+        $stack32 = virtualinvoke $stack27.<org.h2.value.TypeInfo: int getValueType()>();
+
+        lookupswitch($stack32)
+        {
+            case 38: goto label2;
+            case 40: goto label3;
+            default: goto label4;
+        };
+
+     label2:
+        columnType = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_JSON>;
+
+        goto label4;
+
+     label3:
+        $stack33 = virtualinvoke $stack27.<org.h2.value.TypeInfo: org.h2.value.ExtTypeInfo getExtTypeInfo()>();
+
+        columnType = (org.h2.value.TypeInfo) $stack33;
+
+     label4:
+        virtualinvoke $stack7.<org.h2.expression.function.table.ArrayTableFunction: void addParameter(org.h2.expression.Expression)>($stack23);
+
+        $stack18 = new org.h2.table.Column;
+
+        i = i + 1;
+
+        $stack19 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>(i) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("C\u0001");
+
+        specialinvoke $stack18.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>($stack19, columnType);
+
+        virtualinvoke columns.<java.util.ArrayList: boolean add(java.lang.Object)>($stack18);
+
+        $stack21 = virtualinvoke this.<org.h2.command.Parser: boolean readIfMore()>();
+
+        if $stack21 != 0 goto label1;
+
+     label5:
+        $stack9 = virtualinvoke this.<org.h2.command.Parser: boolean readIf(int,java.lang.String)>(89, "ORDINALITY");
+
+        if $stack9 == false goto label6;
+
+        $stack10 = new org.h2.table.Column;
+
+        $stack11 = <org.h2.value.TypeInfo: org.h2.value.TypeInfo TYPE_INTEGER>;
+
+        specialinvoke $stack10.<org.h2.table.Column: void <init>(java.lang.String,org.h2.value.TypeInfo)>("NORD", $stack11);
+
+        virtualinvoke columns.<java.util.ArrayList: boolean add(java.lang.Object)>($stack10);
+
+     label6:
+        virtualinvoke $stack7.<org.h2.expression.function.table.ArrayTableFunction: void setColumns(java.util.ArrayList)>(columns);
+
+        virtualinvoke $stack7.<org.h2.expression.function.table.ArrayTableFunction: void doneWithParameters()>();
+
+        return $stack7;
+    }

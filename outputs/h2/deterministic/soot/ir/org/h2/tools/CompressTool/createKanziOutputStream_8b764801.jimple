@@ -1,0 +1,148 @@
+    public static java.io.OutputStream createKanziOutputStream(java.io.OutputStream, java.util.concurrent.ExecutorService)
+    {
+        java.lang.Throwable $stack48, $stack49;
+        java.lang.Object[] $stack15;
+        long $stack20;
+        java.util.HashMap $u0;
+        java.lang.Integer $stack8, $stack10, $stack12, $stack26, $stack41;
+        java.lang.reflect.Constructor $stack34;
+        byte $stack21;
+        int $stack23, $stack24, $stack25, $i0;
+        java.lang.String $stack46, $stack47;
+        java.util.concurrent.ExecutorService executor;
+        boolean $stack44;
+        java.io.OutputStream baseOutputStream, $stack17;
+        java.lang.Runtime $stack19, $stack22;
+        java.lang.Class[] $stack14;
+        java.lang.RuntimeException $u1, $u2;
+        java.lang.Exception $stack43;
+        java.lang.ClassNotFoundException $stack52;
+        java.lang.Class clazz;
+        java.lang.Object $stack16;
+
+        baseOutputStream := @parameter0: java.io.OutputStream;
+
+        executor := @parameter1: java.util.concurrent.ExecutorService;
+
+     label1:
+        clazz = staticinvoke <java.lang.Class: java.lang.Class forName(java.lang.String)>("io.github.flanglet.kanzi.io.CompressedOutputStream");
+
+        $u0 = new java.util.HashMap;
+
+        specialinvoke $u0.<java.util.HashMap: void <init>()>();
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("transform", "TEXT+RLT+LZP+PACK+RLT");
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("entropy", "TPAQX");
+
+        $stack8 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(33554432);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("blockSize", $stack8);
+
+        $stack10 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(64);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("checksum", $stack10);
+
+        if executor == null goto label3;
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("pool", executor);
+
+        $stack19 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        $stack20 = virtualinvoke $stack19.<java.lang.Runtime: long freeMemory()>();
+
+        $stack21 = $stack20 cmp 8589934592L;
+
+        $i0 = (int) $stack21;
+
+        if $i0 >= 0 goto label2;
+
+        $stack41 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(4);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("jobs", $stack41);
+
+        goto label4;
+
+     label2:
+        $stack22 = staticinvoke <java.lang.Runtime: java.lang.Runtime getRuntime()>();
+
+        $stack23 = virtualinvoke $stack22.<java.lang.Runtime: int availableProcessors()>();
+
+        $stack24 = $stack23 / 2;
+
+        $stack25 = staticinvoke <java.lang.Math: int max(int,int)>(1, $stack24);
+
+        $stack26 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack25);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("jobs", $stack26);
+
+        goto label4;
+
+     label3:
+        $stack12 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>(1);
+
+        interfaceinvoke $u0.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>("jobs", $stack12);
+
+     label4:
+        $stack14 = newarray (java.lang.Class)[2];
+
+        $stack14[0] = class "Ljava/io/OutputStream;";
+
+        $stack14[1] = class "Ljava/util/Map;";
+
+        $stack34 = virtualinvoke clazz.<java.lang.Class: java.lang.reflect.Constructor getConstructor(java.lang.Class[])>($stack14);
+
+        $stack15 = newarray (java.lang.Object)[2];
+
+        $stack15[0] = baseOutputStream;
+
+        $stack15[1] = $u0;
+
+        $stack16 = virtualinvoke $stack34.<java.lang.reflect.Constructor: java.lang.Object newInstance(java.lang.Object[])>($stack15);
+
+        $stack17 = (java.io.OutputStream) $stack16;
+
+     label5:
+        return $stack17;
+
+     label6:
+        $stack52 := @caughtexception;
+
+        $u1 = new java.lang.RuntimeException;
+
+        specialinvoke $u1.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>("Kanzi compression requires Kanzi library. Add kanzi.jar to your classpath. Download from: https://github.com/flanglet/kanzi-java", $stack52);
+
+        throw $u1;
+
+     label7:
+        $stack43 := @caughtexception;
+
+        $stack44 = $stack43 instanceof java.lang.reflect.InvocationTargetException;
+
+        if $stack44 == false goto label8;
+
+        $stack48 = virtualinvoke $stack43.<java.lang.Exception: java.lang.Throwable getCause()>();
+
+        if $stack48 == null goto label8;
+
+        $stack49 = virtualinvoke $stack43.<java.lang.Exception: java.lang.Throwable getCause()>();
+
+        goto label9;
+
+     label8:
+        $stack49 = $stack43;
+
+     label9:
+        $u2 = new java.lang.RuntimeException;
+
+        $stack46 = virtualinvoke $stack49.<java.lang.Throwable: java.lang.String getMessage()>();
+
+        $stack47 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack46) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Failed to initialize Kanzi compression: \u0001");
+
+        specialinvoke $u2.<java.lang.RuntimeException: void <init>(java.lang.String,java.lang.Throwable)>($stack47, $stack49);
+
+        throw $u2;
+
+        catch java.lang.ClassNotFoundException from label1 to label5 with label6;
+        catch java.lang.Exception from label1 to label5 with label7;
+    }

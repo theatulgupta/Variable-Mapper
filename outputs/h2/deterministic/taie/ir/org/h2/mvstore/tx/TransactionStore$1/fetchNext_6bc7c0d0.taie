@@ -1,0 +1,48 @@
+%ci0 = 0
+%v7 = this.<org.h2.mvstore.tx.TransactionStore$1: org.h2.mvstore.tx.Transaction val$t>
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[2@L866] transactionId = invokevirtual %v7.getId()
+%v9 = this.<org.h2.mvstore.tx.TransactionStore$1: long logId>
+%v10 = this.<org.h2.mvstore.tx.TransactionStore$1: long val$toLogId>
+%v11 = %v9 cmp %v10
+if (%v11 < %ci0) goto 46
+%v13 = this.<org.h2.mvstore.tx.TransactionStore$1: long logId>
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[8@L868] %v14 = invokestatic org.h2.mvstore.tx.TransactionStore.getOperationId(transactionId, %v13)
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[9@L868] undoKey = invokestatic java.lang.Long.valueOf(%v14)
+%v16 = this.<org.h2.mvstore.tx.TransactionStore$1: org.h2.mvstore.MVMap val$undoLog>
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[11@L869] %v17 = invokevirtual %v16.get(undoKey)
+op = (org.h2.mvstore.tx.Record) %v17
+%v20 = this.<org.h2.mvstore.tx.TransactionStore$1: long logId>
+%c19 = 1L
+%v21 = %v20 - %c19
+this.<org.h2.mvstore.tx.TransactionStore$1: long logId> = %v21
+if (op != $null) goto 30
+%v23 = this.<org.h2.mvstore.tx.TransactionStore$1: org.h2.mvstore.MVMap val$undoLog>
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[19@L873] %v24 = invokevirtual %v23.floorKey(undoKey)
+undoKey#1 = (java.lang.Long) %v24
+if (undoKey#1 == $null) goto 46
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[22@L874] %v26 = invokevirtual undoKey#1.longValue()
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[23@L874] %v27 = invokestatic org.h2.mvstore.tx.TransactionStore.getTransactionId(%v26)
+if (%v27 == transactionId) goto 26
+goto 46
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[26@L877] %v28 = invokevirtual undoKey#1.longValue()
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[27@L877] %v29 = invokestatic org.h2.mvstore.tx.TransactionStore.getLogId(%v28)
+this.<org.h2.mvstore.tx.TransactionStore$1: long logId> = %v29
+goto 3
+mapId = op.<org.h2.mvstore.tx.Record: int mapId>
+%v31 = this.<org.h2.mvstore.tx.TransactionStore$1: org.h2.mvstore.tx.TransactionStore this$0>
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[32@L881] m = invokevirtual %v31.openMap(mapId)
+if (m == $null) goto 45
+oldValue = op.<org.h2.mvstore.tx.Record: org.h2.value.VersionedValue oldValue>
+%v34 = new org.h2.mvstore.tx.TransactionStore$Change
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[36@L884] %v35 = invokevirtual m.getName()
+%v36 = op.<org.h2.mvstore.tx.Record: java.lang.Object key>
+if (oldValue != $null) goto 41
+%v37 = null
+goto 42
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[41@L890] %v37 = invokevirtual oldValue.getCurrentValue()
+<org.h2.mvstore.tx.TransactionStore$1: void fetchNext()>[42@L885] invokespecial %v34.<init>(%v35, %v36, %v37)
+this.<org.h2.mvstore.tx.TransactionStore$1: org.h2.mvstore.tx.TransactionStore$Change current> = %v34
+return
+goto 3
+this.<org.h2.mvstore.tx.TransactionStore$1: org.h2.mvstore.tx.TransactionStore$Change current> = $null
+return

@@ -1,0 +1,41 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.store.FileLock: void checkServer()>[2@L222] prop = invokevirtual this.load()
+%c9 = "server"
+<org.h2.store.FileLock: void checkServer()>[4@L223] server = invokevirtual prop.getProperty(%c9)
+if (server != $null) goto 7
+return
+running = %ci0
+%c13 = "id"
+<org.h2.store.FileLock: void checkServer()>[9@L228] id = invokevirtual prop.getProperty(%c13)
+%c15 = 9092
+<org.h2.store.FileLock: void checkServer()>[11@L230] socket = invokestatic org.h2.util.NetUtils.createSocket(server, %c15, %ci0)
+transfer = new org.h2.value.Transfer
+<org.h2.store.FileLock: void checkServer()>[13@L232] invokespecial transfer.<init>($null, socket)
+<org.h2.store.FileLock: void checkServer()>[14@L233] invokevirtual transfer.init()
+%c18 = 17
+<org.h2.store.FileLock: void checkServer()>[16@L234] invokevirtual transfer.writeInt(%c18)
+%c19 = 21
+<org.h2.store.FileLock: void checkServer()>[18@L235] invokevirtual transfer.writeInt(%c19)
+<org.h2.store.FileLock: void checkServer()>[19@L236] invokevirtual transfer.writeString($null)
+<org.h2.store.FileLock: void checkServer()>[20@L237] invokevirtual transfer.writeString($null)
+<org.h2.store.FileLock: void checkServer()>[21@L238] invokevirtual transfer.writeString(id)
+%c20 = 14
+<org.h2.store.FileLock: void checkServer()>[23@L239] invokevirtual transfer.writeInt(%c20)
+<org.h2.store.FileLock: void checkServer()>[24@L240] invokevirtual transfer.flush()
+<org.h2.store.FileLock: void checkServer()>[25@L241] state = invokevirtual transfer.readInt()
+if (state != %ci1) goto 28
+running = %ci1
+<org.h2.store.FileLock: void checkServer()>[28@L245] invokevirtual transfer.close()
+<org.h2.store.FileLock: void checkServer()>[29@L246] invokevirtual socket.close()
+goto 33
+catch %v28
+return
+if (running == %ci0) goto 40
+%c24 = 90020
+%c23 = "Server is running"
+<org.h2.store.FileLock: void checkServer()>[36@L251] e = invokestatic org.h2.message.DbException.get(%c24, %c23)
+<org.h2.store.FileLock: void checkServer()>[37@L253] %v26 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,java.lang.String)>["/"](server, id)
+<org.h2.store.FileLock: void checkServer()>[38@L253] %v27 = invokevirtual e.addSQL(%v26)
+throw %v27
+return

@@ -1,0 +1,85 @@
+    private void checkServer()
+    {
+        java.net.Socket socket;
+        java.util.Properties prop;
+        org.h2.value.Transfer $stack8;
+        org.h2.message.DbException $stack16, socket#4;
+        java.io.IOException $stack19;
+        org.h2.store.FileLock this;
+        int state;
+        java.lang.String server, id, $stack15;
+        boolean running;
+
+        this := @this: org.h2.store.FileLock;
+
+        prop = virtualinvoke this.<org.h2.store.FileLock: java.util.Properties load()>();
+
+        server = virtualinvoke prop.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("server");
+
+        if server != null goto label1;
+
+        return;
+
+     label1:
+        running = 0;
+
+        id = virtualinvoke prop.<java.util.Properties: java.lang.String getProperty(java.lang.String)>("id");
+
+     label2:
+        socket = staticinvoke <org.h2.util.NetUtils: java.net.Socket createSocket(java.lang.String,int,boolean)>(server, 9092, 0);
+
+        $stack8 = new org.h2.value.Transfer;
+
+        specialinvoke $stack8.<org.h2.value.Transfer: void <init>(org.h2.engine.Session,java.net.Socket)>(null, socket);
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: void init()>();
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(17);
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(21);
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(null);
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(null);
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: org.h2.value.Transfer writeString(java.lang.String)>(id);
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: org.h2.value.Transfer writeInt(int)>(14);
+
+        virtualinvoke $stack8.<org.h2.value.Transfer: void flush()>();
+
+        state = virtualinvoke $stack8.<org.h2.value.Transfer: int readInt()>();
+
+        if state != 1 goto label3;
+
+        running = 1;
+
+     label3:
+        virtualinvoke $stack8.<org.h2.value.Transfer: void close()>();
+
+        virtualinvoke socket.<java.net.Socket: void close()>();
+
+     label4:
+        goto label6;
+
+     label5:
+        $stack19 := @caughtexception;
+
+        return;
+
+     label6:
+        if running == false goto label7;
+
+        socket#4 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException get(int,java.lang.String)>(90020, "Server is running");
+
+        $stack15 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String,java.lang.String)>(server, id) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001/\u0001");
+
+        $stack16 = virtualinvoke socket#4.<org.h2.message.DbException: org.h2.message.DbException addSQL(java.lang.String)>($stack15);
+
+        throw $stack16;
+
+     label7:
+        return;
+
+        catch java.io.IOException from label2 to label4 with label5;
+    }

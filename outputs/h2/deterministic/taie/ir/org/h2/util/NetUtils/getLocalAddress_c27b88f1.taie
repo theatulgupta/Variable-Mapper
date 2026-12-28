@@ -1,0 +1,50 @@
+%ci0 = 0
+%ci1 = 1
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[2@L261] now = invokestatic java.lang.System.nanoTime()
+%v6 = <org.h2.util.NetUtils: java.lang.String cachedLocalAddress>
+if (%v6 == $null) goto 12
+%v8 = <org.h2.util.NetUtils: long cachedLocalAddressTime>
+%v10 = now - %v8
+%c9 = 1000000000L
+%v11 = %v10 cmp %c9
+if (%v11 >= %ci0) goto 12
+%v13 = <org.h2.util.NetUtils: java.lang.String cachedLocalAddress>
+return %v13
+bind = null
+useLocalhost = %ci0
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[14@L268] bind = invokestatic org.h2.util.NetUtils.getBindAddress()
+if (bind != $null) goto 17
+useLocalhost = %ci1
+goto 19
+catch %v15
+if (useLocalhost == %ci0) goto 25
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[20@L277] bind = invokestatic java.net.InetAddress.getLocalHost()
+goto 25
+catch e
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[23@L279] %v17 = invokestatic org.h2.message.DbException.convert(e)
+throw %v17
+if (bind != $null) goto 28
+address = "localhost"
+goto 43
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[28@L286] address = invokevirtual bind.getHostAddress()
+%v18 = bind instanceof java.net.Inet6Address
+if (%v18 == %ci0) goto 43
+%c19 = 37
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[32@L288] %v20 = invokevirtual address.indexOf(%c19)
+if (%v20 < %ci0) goto 36
+address = "localhost"
+goto 43
+%c21 = 58
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[37@L290] %v22 = invokevirtual address.indexOf(%c21)
+if (%v22 < %ci0) goto 43
+%c23 = "["
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[40@L290] %v24 = invokevirtual address.startsWith(%c23)
+if (%v24 != %ci0) goto 43
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[42@L293] address = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String)>["[]"](address)
+%c25 = "127.0.0.1"
+<org.h2.util.NetUtils: java.lang.String getLocalAddress()>[44@L297] %v26 = invokevirtual address.equals(%c25)
+if (%v26 == %ci0) goto 47
+address = "localhost"
+<org.h2.util.NetUtils: java.lang.String cachedLocalAddress> = address
+<org.h2.util.NetUtils: long cachedLocalAddressTime> = now
+return address

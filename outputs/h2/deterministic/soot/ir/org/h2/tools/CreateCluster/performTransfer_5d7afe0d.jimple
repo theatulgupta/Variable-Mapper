@@ -1,0 +1,235 @@
+    private static void performTransfer(java.sql.Statement, java.lang.String, java.lang.String, java.lang.String, java.lang.String) throws java.sql.SQLException
+    {
+        java.lang.Throwable $stack26, $stack27, $stack29, $stack30, $stack32, $stack33, $stack39, $stack40, $stack41, $stack43, $stack44;
+        java.io.PipedReader $stack14;
+        java.sql.SQLException $stack25, $stack36, $stack38;
+        java.util.concurrent.Future statTarget_1#10;
+        org.h2.jdbc.JdbcConnection $stack11, $stack15;
+        java.lang.String urlTarget, user, password, $stack12, serverList, $stack18, $stack20;
+        java.io.IOException $stack24;
+        java.util.concurrent.ExecutionException $stack37;
+        java.lang.InterruptedException $stack35;
+        java.sql.Statement statSource, statTarget_1, statTarget_2;
+
+        statSource := @parameter0: java.sql.Statement;
+
+        urlTarget := @parameter1: java.lang.String;
+
+        user := @parameter2: java.lang.String;
+
+        password := @parameter3: java.lang.String;
+
+        serverList := @parameter4: java.lang.String;
+
+        $stack11 = new org.h2.jdbc.JdbcConnection;
+
+        $stack12 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(urlTarget) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("\u0001;CLUSTER=\'\'");
+
+        specialinvoke $stack11.<org.h2.jdbc.JdbcConnection: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object,boolean)>($stack12, null, user, password, 0);
+
+     label01:
+        statTarget_1 = virtualinvoke $stack11.<org.h2.jdbc.JdbcConnection: java.sql.Statement createStatement()>();
+
+     label02:
+        interfaceinvoke statTarget_1.<java.sql.Statement: boolean execute(java.lang.String)>("DROP ALL OBJECTS DELETE FILES");
+
+     label03:
+        if statTarget_1 == null goto label09;
+
+        interfaceinvoke statTarget_1.<java.sql.Statement: void close()>();
+
+        goto label09;
+
+     label04:
+        $stack44 := @caughtexception;
+
+        if statTarget_1 == null goto label08;
+
+     label05:
+        interfaceinvoke statTarget_1.<java.sql.Statement: void close()>();
+
+     label06:
+        goto label08;
+
+     label07:
+        $stack43 := @caughtexception;
+
+        virtualinvoke $stack44.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack43);
+
+     label08:
+        throw $stack44;
+
+     label09:
+        virtualinvoke $stack11.<org.h2.jdbc.JdbcConnection: void close()>();
+
+        goto label15;
+
+     label10:
+        $stack41 := @caughtexception;
+
+     label11:
+        virtualinvoke $stack11.<org.h2.jdbc.JdbcConnection: void close()>();
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack40 := @caughtexception;
+
+        virtualinvoke $stack41.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack40);
+
+     label14:
+        throw $stack41;
+
+     label15:
+        $stack14 = new java.io.PipedReader;
+
+        specialinvoke $stack14.<java.io.PipedReader: void <init>()>();
+
+     label16:
+        statTarget_1#10 = staticinvoke <org.h2.tools.CreateCluster: java.util.concurrent.Future startWriter(java.io.PipedReader,java.sql.Statement)>($stack14, statSource);
+
+        $stack15 = new org.h2.jdbc.JdbcConnection;
+
+        specialinvoke $stack15.<org.h2.jdbc.JdbcConnection: void <init>(java.lang.String,java.util.Properties,java.lang.String,java.lang.Object,boolean)>(urlTarget, null, user, password, 0);
+
+     label17:
+        statTarget_2 = virtualinvoke $stack15.<org.h2.jdbc.JdbcConnection: java.sql.Statement createStatement()>();
+
+     label18:
+        staticinvoke <org.h2.tools.RunScript: java.sql.ResultSet execute(java.sql.Connection,java.io.Reader)>($stack15, $stack14);
+
+     label19:
+        interfaceinvoke statTarget_1#10.<java.util.concurrent.Future: java.lang.Object get()>();
+
+     label20:
+        goto label23;
+
+     label21:
+        $stack37 := @caughtexception;
+
+        $stack38 = new java.sql.SQLException;
+
+        $stack39 = virtualinvoke $stack37.<java.util.concurrent.ExecutionException: java.lang.Throwable getCause()>();
+
+        specialinvoke $stack38.<java.sql.SQLException: void <init>(java.lang.Throwable)>($stack39);
+
+        throw $stack38;
+
+     label22:
+        $stack35 := @caughtexception;
+
+        $stack36 = new java.sql.SQLException;
+
+        specialinvoke $stack36.<java.sql.SQLException: void <init>(java.lang.Throwable)>($stack35);
+
+        throw $stack36;
+
+     label23:
+        $stack18 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(serverList) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SET CLUSTER \'\u0001\'");
+
+        interfaceinvoke statSource.<java.sql.Statement: int executeUpdate(java.lang.String)>($stack18);
+
+        $stack20 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(serverList) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("SET CLUSTER \'\u0001\'");
+
+        interfaceinvoke statTarget_2.<java.sql.Statement: int executeUpdate(java.lang.String)>($stack20);
+
+     label24:
+        if statTarget_2 == null goto label30;
+
+        interfaceinvoke statTarget_2.<java.sql.Statement: void close()>();
+
+        goto label30;
+
+     label25:
+        $stack33 := @caughtexception;
+
+        if statTarget_2 == null goto label29;
+
+     label26:
+        interfaceinvoke statTarget_2.<java.sql.Statement: void close()>();
+
+     label27:
+        goto label29;
+
+     label28:
+        $stack32 := @caughtexception;
+
+        virtualinvoke $stack33.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack32);
+
+     label29:
+        throw $stack33;
+
+     label30:
+        virtualinvoke $stack15.<org.h2.jdbc.JdbcConnection: void close()>();
+
+        goto label36;
+
+     label31:
+        $stack30 := @caughtexception;
+
+     label32:
+        virtualinvoke $stack15.<org.h2.jdbc.JdbcConnection: void close()>();
+
+     label33:
+        goto label35;
+
+     label34:
+        $stack29 := @caughtexception;
+
+        virtualinvoke $stack30.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack29);
+
+     label35:
+        throw $stack30;
+
+     label36:
+        virtualinvoke $stack14.<java.io.PipedReader: void close()>();
+
+        goto label42;
+
+     label37:
+        $stack27 := @caughtexception;
+
+     label38:
+        virtualinvoke $stack14.<java.io.PipedReader: void close()>();
+
+     label39:
+        goto label41;
+
+     label40:
+        $stack26 := @caughtexception;
+
+        virtualinvoke $stack27.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack26);
+
+     label41:
+        throw $stack27;
+
+     label42:
+        goto label44;
+
+     label43:
+        $stack24 := @caughtexception;
+
+        $stack25 = new java.sql.SQLException;
+
+        specialinvoke $stack25.<java.sql.SQLException: void <init>(java.lang.Throwable)>($stack24);
+
+        throw $stack25;
+
+     label44:
+        return;
+
+        catch java.lang.Throwable from label02 to label03 with label04;
+        catch java.lang.Throwable from label05 to label06 with label07;
+        catch java.lang.Throwable from label01 to label09 with label10;
+        catch java.lang.Throwable from label11 to label12 with label13;
+        catch java.util.concurrent.ExecutionException from label19 to label20 with label21;
+        catch java.lang.InterruptedException from label19 to label20 with label22;
+        catch java.lang.Throwable from label18 to label24 with label25;
+        catch java.lang.Throwable from label26 to label27 with label28;
+        catch java.lang.Throwable from label17 to label30 with label31;
+        catch java.lang.Throwable from label32 to label33 with label34;
+        catch java.lang.Throwable from label16 to label36 with label37;
+        catch java.lang.Throwable from label38 to label39 with label40;
+        catch java.io.IOException from label15 to label42 with label43;
+    }

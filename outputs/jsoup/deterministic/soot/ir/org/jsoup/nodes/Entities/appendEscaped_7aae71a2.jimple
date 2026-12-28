@@ -1,0 +1,142 @@
+    private static void appendEscaped(int, org.jsoup.internal.QuietAppendable, int, org.jsoup.nodes.Entities$EscapeMode, org.jsoup.nodes.Entities$CoreCharset, java.nio.charset.CharsetEncoder)
+    {
+        org.jsoup.nodes.Entities$EscapeMode escapeMode, $stack9;
+        org.jsoup.nodes.Entities$CoreCharset coreCharset;
+        int codePoint, len, options, $stack17, $i0, $i1;
+        boolean $stack10, $stack21, $stack26;
+        java.lang.ThreadLocal $stack11;
+        org.jsoup.internal.QuietAppendable accum;
+        char $stack28;
+        java.nio.charset.CharsetEncoder fallback;
+        char[] chars;
+        java.lang.Object $stack12;
+
+        codePoint := @parameter0: int;
+
+        accum := @parameter1: org.jsoup.internal.QuietAppendable;
+
+        options := @parameter2: int;
+
+        escapeMode := @parameter3: org.jsoup.nodes.Entities$EscapeMode;
+
+        coreCharset := @parameter4: org.jsoup.nodes.Entities$CoreCharset;
+
+        fallback := @parameter5: java.nio.charset.CharsetEncoder;
+
+        $stack9 = <org.jsoup.nodes.Entities$EscapeMode: org.jsoup.nodes.Entities$EscapeMode xhtml>;
+
+        if $stack9 != escapeMode goto label01;
+
+        $stack26 = staticinvoke <org.jsoup.nodes.Entities: boolean isValidXmlChar(int)>(codePoint);
+
+        if $stack26 != 0 goto label01;
+
+        return;
+
+     label01:
+        $stack28 = (char) codePoint;
+
+        if codePoint >= 65536 goto label13;
+
+        $i0 = (int) $stack28;
+
+        lookupswitch($i0)
+        {
+            case 9: goto label09;
+            case 10: goto label09;
+            case 13: goto label09;
+            case 34: goto label06;
+            case 38: goto label02;
+            case 39: goto label08;
+            case 60: goto label04;
+            case 62: goto label05;
+            case 160: goto label03;
+            default: goto label10;
+        };
+
+     label02:
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(java.lang.CharSequence)>("&amp;");
+
+        goto label15;
+
+     label03:
+        staticinvoke <org.jsoup.nodes.Entities: void appendNbsp(org.jsoup.internal.QuietAppendable,org.jsoup.nodes.Entities$EscapeMode)>(accum, escapeMode);
+
+        goto label15;
+
+     label04:
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(java.lang.CharSequence)>("&lt;");
+
+        goto label15;
+
+     label05:
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(java.lang.CharSequence)>("&gt;");
+
+        goto label15;
+
+     label06:
+        $stack17 = options & 2;
+
+        if $stack17 == false goto label07;
+
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(java.lang.CharSequence)>("&quot;");
+
+        goto label15;
+
+     label07:
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(char)>($stack28);
+
+        goto label15;
+
+     label08:
+        staticinvoke <org.jsoup.nodes.Entities: void appendApos(org.jsoup.internal.QuietAppendable,int,org.jsoup.nodes.Entities$EscapeMode)>(accum, options, escapeMode);
+
+        goto label15;
+
+     label09:
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(char)>($stack28);
+
+        goto label15;
+
+     label10:
+        $i1 = (int) $stack28;
+
+        if $i1 < 32 goto label11;
+
+        $stack21 = staticinvoke <org.jsoup.nodes.Entities: boolean canEncode(org.jsoup.nodes.Entities$CoreCharset,int,java.nio.charset.CharsetEncoder)>(coreCharset, codePoint, fallback);
+
+        if $stack21 != 0 goto label12;
+
+     label11:
+        staticinvoke <org.jsoup.nodes.Entities: void appendEncoded(org.jsoup.internal.QuietAppendable,org.jsoup.nodes.Entities$EscapeMode,int)>(accum, escapeMode, codePoint);
+
+        goto label15;
+
+     label12:
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(char)>($stack28);
+
+        goto label15;
+
+     label13:
+        $stack10 = staticinvoke <org.jsoup.nodes.Entities: boolean canEncode(org.jsoup.nodes.Entities$CoreCharset,int,java.nio.charset.CharsetEncoder)>(coreCharset, codePoint, fallback);
+
+        if $stack10 == false goto label14;
+
+        $stack11 = <org.jsoup.nodes.Entities: java.lang.ThreadLocal charBuf>;
+
+        $stack12 = virtualinvoke $stack11.<java.lang.ThreadLocal: java.lang.Object get()>();
+
+        chars = (char[]) $stack12;
+
+        len = staticinvoke <java.lang.Character: int toChars(int,char[],int)>(codePoint, chars, 0);
+
+        virtualinvoke accum.<org.jsoup.internal.QuietAppendable: org.jsoup.internal.QuietAppendable append(char[],int,int)>(chars, 0, len);
+
+        goto label15;
+
+     label14:
+        staticinvoke <org.jsoup.nodes.Entities: void appendEncoded(org.jsoup.internal.QuietAppendable,org.jsoup.nodes.Entities$EscapeMode,int)>(accum, escapeMode, codePoint);
+
+     label15:
+        return;
+    }

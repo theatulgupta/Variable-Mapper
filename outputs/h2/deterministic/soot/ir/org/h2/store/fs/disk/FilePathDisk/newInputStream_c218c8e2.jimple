@@ -1,0 +1,103 @@
+    public java.io.InputStream newInputStream() throws java.io.IOException
+    {
+        java.net.URL $stack12;
+        java.lang.String[] $stack5;
+        java.nio.file.OpenOption[] $stack7;
+        java.lang.Thread $stack22;
+        int $stack17;
+        java.lang.String $stack3, $stack6, $stack9, $stack10, $stack13, $stack15, $stack16, $stack21, $stack23, fileName;
+        java.nio.file.Path $stack8;
+        boolean $stack4, $stack11, $stack18;
+        org.h2.store.fs.disk.FilePathDisk this;
+        java.io.FileNotFoundException $stack20;
+        java.lang.Class $stack19;
+        java.lang.ClassLoader $stack24;
+        java.io.InputStream $stack14, $stack28, in, fileName#4;
+
+        this := @this: org.h2.store.fs.disk.FilePathDisk;
+
+        $stack3 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack4 = virtualinvoke $stack3.<java.lang.String: boolean matches(java.lang.String)>("[a-zA-Z]{2,19}:.*");
+
+        if $stack4 == false goto label5;
+
+        $stack10 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack11 = virtualinvoke $stack10.<java.lang.String: boolean startsWith(java.lang.String)>("classpath:");
+
+        if $stack11 == false goto label4;
+
+        $stack16 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack15 = "classpath:";
+
+        $stack17 = virtualinvoke $stack15.<java.lang.String: int length()>();
+
+        fileName = virtualinvoke $stack16.<java.lang.String: java.lang.String substring(int)>($stack17);
+
+        $stack18 = virtualinvoke fileName.<java.lang.String: boolean startsWith(java.lang.String)>("/");
+
+        if $stack18 != 0 goto label1;
+
+        fileName = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("/\u0001");
+
+     label1:
+        $stack19 = virtualinvoke this.<java.lang.Object: java.lang.Class getClass()>();
+
+        $stack28 = virtualinvoke $stack19.<java.lang.Class: java.io.InputStream getResourceAsStream(java.lang.String)>(fileName);
+
+        in = $stack28;
+
+        if $stack28 != null goto label2;
+
+        $stack22 = staticinvoke <java.lang.Thread: java.lang.Thread currentThread()>();
+
+        $stack24 = virtualinvoke $stack22.<java.lang.Thread: java.lang.ClassLoader getContextClassLoader()>();
+
+        $stack23 = virtualinvoke fileName.<java.lang.String: java.lang.String substring(int)>(1);
+
+        in = virtualinvoke $stack24.<java.lang.ClassLoader: java.io.InputStream getResourceAsStream(java.lang.String)>($stack23);
+
+     label2:
+        if in != null goto label3;
+
+        $stack20 = new java.io.FileNotFoundException;
+
+        $stack21 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>(fileName) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("resource \u0001");
+
+        specialinvoke $stack20.<java.io.FileNotFoundException: void <init>(java.lang.String)>($stack21);
+
+        throw $stack20;
+
+     label3:
+        return in;
+
+     label4:
+        $stack12 = new java.net.URL;
+
+        $stack13 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        specialinvoke $stack12.<java.net.URL: void <init>(java.lang.String)>($stack13);
+
+        $stack14 = virtualinvoke $stack12.<java.net.URL: java.io.InputStream openStream()>();
+
+        return $stack14;
+
+     label5:
+        $stack6 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        $stack5 = newarray (java.lang.String)[0];
+
+        $stack8 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>($stack6, $stack5);
+
+        $stack7 = newarray (java.nio.file.OpenOption)[0];
+
+        fileName#4 = staticinvoke <java.nio.file.Files: java.io.InputStream newInputStream(java.nio.file.Path,java.nio.file.OpenOption[])>($stack8, $stack7);
+
+        $stack9 = this.<org.h2.store.fs.disk.FilePathDisk: java.lang.String name>;
+
+        staticinvoke <org.h2.util.IOUtils: void trace(java.lang.String,java.lang.String,java.lang.Object)>("openFileInputStream", $stack9, fileName#4);
+
+        return fileName#4;
+    }

@@ -1,0 +1,117 @@
+    org.h2.mvstore.RootReference clearIt()
+    {
+        java.lang.Throwable $stack36;
+        long $stack18, $stack10, $stack28;
+        byte $stack11;
+        org.h2.mvstore.MVMap this;
+        int $stack14, $stack24, attempt;
+        boolean $stack12, $stack30, locked;
+        org.h2.mvstore.RootReference l8, $stack21, rootReference;
+        org.h2.mvstore.Page emptyRootPage, $stack26, rootPage;
+
+        this := @this: org.h2.mvstore.MVMap;
+
+        emptyRootPage = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.Page createEmptyLeaf()>();
+
+        attempt = 0;
+
+     label01:
+        $stack21 = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference flushAndGetRoot()>();
+
+        rootReference = $stack21;
+
+        $stack10 = virtualinvoke $stack21.<org.h2.mvstore.RootReference: long getTotalCount()>();
+
+        $stack11 = $stack10 cmp 0L;
+
+        if $stack11 != 0 goto label02;
+
+        return $stack21;
+
+     label02:
+        locked = virtualinvoke $stack21.<org.h2.mvstore.RootReference: boolean isLockedByCurrentThread()>();
+
+        if locked != 0 goto label05;
+
+        $stack24 = attempt;
+
+        attempt = attempt + 1;
+
+        if $stack24 != 0 goto label03;
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: void beforeWrite()>();
+
+        goto label05;
+
+     label03:
+        if attempt > 3 goto label04;
+
+        $stack30 = virtualinvoke $stack21.<org.h2.mvstore.RootReference: boolean isLocked()>();
+
+        if $stack30 == false goto label05;
+
+     label04:
+        rootReference = virtualinvoke this.<org.h2.mvstore.MVMap: org.h2.mvstore.RootReference lockRoot(org.h2.mvstore.RootReference,int)>($stack21, attempt);
+
+        locked = 1;
+
+     label05:
+        $stack26 = rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.Page root>;
+
+        rootPage = $stack26;
+
+        $stack28 = rootReference.<org.h2.mvstore.RootReference: long version>;
+
+     label06:
+        if locked != 0 goto label08;
+
+        $stack18 = (long) attempt;
+
+        rootReference = virtualinvoke rootReference.<org.h2.mvstore.RootReference: org.h2.mvstore.RootReference updateRootPage(org.h2.mvstore.Page,long)>(emptyRootPage, $stack18);
+
+        if rootReference != null goto label08;
+
+     label07:
+        if locked == false goto label01;
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: void unlockRoot(org.h2.mvstore.Page)>($stack26);
+
+        goto label01;
+
+     label08:
+        $stack12 = virtualinvoke this.<org.h2.mvstore.MVMap: boolean isPersistent()>();
+
+        if $stack12 == false goto label09;
+
+        $stack14 = virtualinvoke $stack26.<org.h2.mvstore.Page: int removeAllRecursive(long)>($stack28);
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: void registerUnsavedMemory(int)>($stack14);
+
+     label09:
+        rootPage = emptyRootPage;
+
+        l8 = rootReference;
+
+     label10:
+        if locked == false goto label11;
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: void unlockRoot(org.h2.mvstore.Page)>(emptyRootPage);
+
+     label11:
+        return l8;
+
+     label12:
+        $stack36 := @caughtexception;
+
+     label13:
+        if locked == false goto label14;
+
+        virtualinvoke this.<org.h2.mvstore.MVMap: void unlockRoot(org.h2.mvstore.Page)>(rootPage);
+
+     label14:
+        throw $stack36;
+
+        catch java.lang.Throwable from label06 to label07 with label12;
+        catch java.lang.Throwable from label08 to label10 with label12;
+        catch java.lang.Throwable from label12 to label13 with label12;
+    }

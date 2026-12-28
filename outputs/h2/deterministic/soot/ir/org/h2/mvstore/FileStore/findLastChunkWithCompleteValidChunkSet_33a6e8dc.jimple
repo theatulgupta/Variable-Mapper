@@ -1,0 +1,230 @@
+    protected final boolean findLastChunkWithCompleteValidChunkSet(java.util.Comparator, java.util.Map, boolean)
+    {
+        java.lang.Integer $stack29, $stack36, $stack68;
+        byte $stack39, $stack41;
+        java.lang.Long $stack25;
+        java.util.Map validChunksByLocation;
+        boolean $stack20, $stack32, afterFullScan, verified, $stack33;
+        org.h2.mvstore.Chunk[] array, lastChunkCandidates;
+        org.h2.mvstore.FileStore this;
+        java.util.Collection $stack16;
+        java.lang.Exception $stack72;
+        java.lang.Object[] $stack17;
+        java.util.HashMap $stack18;
+        long $stack24, $stack38, $stack40, $stack42, $stack46, $stack55, $stack59, $stack62;
+        org.h2.mvstore.Chunk c, $stack27, $stack31, $stack47, $stack56, chunk;
+        java.lang.Iterable $stack19;
+        int $stack15, $stack28, $stack35, $stack45, $stack54, $stack60, $stack61, $stack63, $stack64, $stack67, l8, l9;
+        java.util.Iterator ignored;
+        java.lang.Object $stack23, $stack26, $stack30, $stack37;
+        java.util.Comparator chunkComparator;
+
+        this := @this: org.h2.mvstore.FileStore;
+
+        chunkComparator := @parameter0: java.util.Comparator;
+
+        validChunksByLocation := @parameter1: java.util.Map;
+
+        afterFullScan := @parameter2: boolean;
+
+        $stack15 = interfaceinvoke validChunksByLocation.<java.util.Map: int size()>();
+
+        array = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk[] createChunksArray(int)>($stack15);
+
+        $stack16 = interfaceinvoke validChunksByLocation.<java.util.Map: java.util.Collection values()>();
+
+        $stack17 = interfaceinvoke $stack16.<java.util.Collection: java.lang.Object[] toArray(java.lang.Object[])>(array);
+
+        lastChunkCandidates = (org.h2.mvstore.Chunk[]) $stack17;
+
+        staticinvoke <java.util.Arrays: void sort(java.lang.Object[],java.util.Comparator)>(lastChunkCandidates, chunkComparator);
+
+        $stack18 = new java.util.HashMap;
+
+        specialinvoke $stack18.<java.util.HashMap: void <init>()>();
+
+        l8 = lengthof lastChunkCandidates;
+
+        l9 = 0;
+
+     label01:
+        if l9 >= l8 goto label02;
+
+        chunk = lastChunkCandidates[l9];
+
+        $stack67 = chunk.<org.h2.mvstore.Chunk: int id>;
+
+        $stack68 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack67);
+
+        interfaceinvoke $stack18.<java.util.Map: java.lang.Object put(java.lang.Object,java.lang.Object)>($stack68, chunk);
+
+        l9 = l9 + 1;
+
+        goto label01;
+
+     label02:
+        l8 = lengthof lastChunkCandidates;
+
+        l9 = 0;
+
+     label03:
+        if l9 >= l8 goto label17;
+
+        chunk = lastChunkCandidates[l9];
+
+        verified = 1;
+
+     label04:
+        virtualinvoke this.<org.h2.mvstore.FileStore: void setLastChunk(org.h2.mvstore.Chunk)>(chunk);
+
+        $stack19 = virtualinvoke this.<org.h2.mvstore.FileStore: java.lang.Iterable getChunksFromLayoutMap()>();
+
+        ignored = interfaceinvoke $stack19.<java.lang.Iterable: java.util.Iterator iterator()>();
+
+     label05:
+        $stack20 = interfaceinvoke ignored.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack20 == false goto label13;
+
+        $stack23 = interfaceinvoke ignored.<java.util.Iterator: java.lang.Object next()>();
+
+        c = (org.h2.mvstore.Chunk) $stack23;
+
+        $stack24 = c.<org.h2.mvstore.Chunk: long block>;
+
+        $stack25 = staticinvoke <java.lang.Long: java.lang.Long valueOf(long)>($stack24);
+
+        $stack26 = interfaceinvoke validChunksByLocation.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack25);
+
+        $stack27 = (org.h2.mvstore.Chunk) $stack26;
+
+        if $stack27 == null goto label06;
+
+        $stack64 = $stack27.<org.h2.mvstore.Chunk: int id>;
+
+        $stack63 = c.<org.h2.mvstore.Chunk: int id>;
+
+        if $stack64 == $stack63 goto label09;
+
+     label06:
+        $stack28 = c.<org.h2.mvstore.Chunk: int id>;
+
+        $stack29 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack28);
+
+        $stack30 = interfaceinvoke $stack18.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack29);
+
+        $stack31 = (org.h2.mvstore.Chunk) $stack30;
+
+        if $stack31 == null goto label07;
+
+        $stack59 = $stack31.<org.h2.mvstore.Chunk: long block>;
+
+        c.<org.h2.mvstore.Chunk: long block> = $stack59;
+
+        $stack60 = $stack31.<org.h2.mvstore.Chunk: int len>;
+
+        c.<org.h2.mvstore.Chunk: int len> = $stack60;
+
+        $stack61 = $stack31.<org.h2.mvstore.Chunk: int mapId>;
+
+        c.<org.h2.mvstore.Chunk: int mapId> = $stack61;
+
+        $stack62 = $stack31.<org.h2.mvstore.Chunk: long layoutRootPos>;
+
+        c.<org.h2.mvstore.Chunk: long layoutRootPos> = $stack62;
+
+        goto label09;
+
+     label07:
+        $stack32 = virtualinvoke c.<org.h2.mvstore.Chunk: boolean isLive()>();
+
+        if $stack32 == false goto label09;
+
+        if afterFullScan != 0 goto label08;
+
+        $stack55 = c.<org.h2.mvstore.Chunk: long block>;
+
+        $stack54 = c.<org.h2.mvstore.Chunk: int id>;
+
+        $stack56 = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeaderAndFooter(long,int)>($stack55, $stack54);
+
+        if $stack56 != null goto label09;
+
+     label08:
+        verified = 0;
+
+        goto label13;
+
+     label09:
+        $stack33 = virtualinvoke c.<org.h2.mvstore.Chunk: boolean isLive()>();
+
+        if $stack33 != 0 goto label12;
+
+        $stack35 = c.<org.h2.mvstore.Chunk: int id>;
+
+        $stack36 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack35);
+
+        $stack37 = interfaceinvoke $stack18.<java.util.Map: java.lang.Object get(java.lang.Object)>($stack36);
+
+        if $stack37 != null goto label12;
+
+        if afterFullScan != 0 goto label10;
+
+        $stack46 = c.<org.h2.mvstore.Chunk: long block>;
+
+        $stack45 = c.<org.h2.mvstore.Chunk: int id>;
+
+        $stack47 = virtualinvoke this.<org.h2.mvstore.FileStore: org.h2.mvstore.Chunk readChunkHeaderAndFooter(long,int)>($stack46, $stack45);
+
+        if $stack47 != null goto label12;
+
+     label10:
+        c.<org.h2.mvstore.Chunk: long block> = 0L;
+
+        c.<org.h2.mvstore.Chunk: int len> = 0;
+
+        $stack38 = c.<org.h2.mvstore.Chunk: long unused>;
+
+        $stack39 = $stack38 cmp 0L;
+
+        if $stack39 != 0 goto label11;
+
+        $stack42 = virtualinvoke this.<org.h2.mvstore.FileStore: long getCreationTime()>();
+
+        c.<org.h2.mvstore.Chunk: long unused> = $stack42;
+
+     label11:
+        $stack40 = c.<org.h2.mvstore.Chunk: long unusedAtVersion>;
+
+        $stack41 = $stack40 cmp 0L;
+
+        if $stack41 != 0 goto label12;
+
+        c.<org.h2.mvstore.Chunk: long unusedAtVersion> = -1L;
+
+     label12:
+        goto label05;
+
+     label13:
+        goto label15;
+
+     label14:
+        $stack72 := @caughtexception;
+
+        verified = 0;
+
+     label15:
+        if verified == false goto label16;
+
+        return 1;
+
+     label16:
+        l9 = l9 + 1;
+
+        goto label03;
+
+     label17:
+        return 0;
+
+        catch java.lang.Exception from label04 to label13 with label14;
+    }

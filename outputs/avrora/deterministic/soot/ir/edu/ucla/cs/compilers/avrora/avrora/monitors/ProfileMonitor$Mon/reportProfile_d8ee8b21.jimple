@@ -1,0 +1,211 @@
+    private void reportProfile()
+    {
+        byte $stack30, $stack86;
+        float $stack80;
+        java.lang.StringBuilder $stack15, $stack18, $stack19, $stack26, $stack28, $stack29, $stack31, $stack32, $stack33, $stack38, $stack40, $stack41, $stack42, $stack43, $stack46, $stack47, $stack48, $stack56, $stack58, $stack60, $stack61, $stack62, $stack63, $stack64;
+        long curcount, $stack85, $stack88, cumulcycles, $stack24, $stack25;
+        long[] $stack14, $stack21, $stack22, $stack71, $stack84, $stack87;
+        int imax, $stack17, start, $stack23, nextpc, $stack72, cntr, runlength;
+        edu.ucla.cs.compilers.avrora.avrora.core.Program $stack35, $stack70;
+        java.lang.String $stack20, $stack27, $stack34, $stack39, $stack44, $stack45, $stack57, $stack59, $stack67, $stack75, percent, addr;
+        edu.ucla.cs.compilers.avrora.avrora.sim.Simulator $stack16;
+        edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon this;
+
+        this := @this: edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon;
+
+        $stack14 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: long[] icount>;
+
+        imax = lengthof $stack14;
+
+        $stack15 = new java.lang.StringBuilder;
+
+        specialinvoke $stack15.<java.lang.StringBuilder: void <init>()>();
+
+        $stack18 = virtualinvoke $stack15.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("Profiling results for node ");
+
+        $stack16 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: edu.ucla.cs.compilers.avrora.avrora.sim.Simulator simulator>;
+
+        $stack17 = virtualinvoke $stack16.<edu.ucla.cs.compilers.avrora.avrora.sim.Simulator: int getID()>();
+
+        $stack19 = virtualinvoke $stack18.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>($stack17);
+
+        $stack20 = virtualinvoke $stack19.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.TermUtil: void printSeparator(java.lang.String)>($stack20);
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.Terminal: void printGreen(java.lang.String)>("       Address     Count  Run     Cycles     Cumulative");
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.Terminal: void nextln()>();
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.TermUtil: void printThinSeparator(int)>(78);
+
+        cntr = 0;
+
+     label1:
+        if cntr >= imax goto label8;
+
+        start = cntr;
+
+        runlength = 1;
+
+        $stack21 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: long[] icount>;
+
+        curcount = $stack21[cntr];
+
+        $stack22 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: long[] itime>;
+
+        cumulcycles = $stack22[cntr];
+
+     label2:
+        $stack23 = imax - 2;
+
+        if cntr >= $stack23 goto label4;
+
+        $stack70 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: edu.ucla.cs.compilers.avrora.avrora.core.Program program>;
+
+        nextpc = virtualinvoke $stack70.<edu.ucla.cs.compilers.avrora.avrora.core.Program: int getNextPC(int)>(cntr);
+
+        $stack71 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: long[] icount>;
+
+        $stack72 = lengthof $stack71;
+
+        if nextpc >= $stack72 goto label4;
+
+        $stack84 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: long[] icount>;
+
+        $stack85 = $stack84[nextpc];
+
+        $stack86 = $stack85 cmp curcount;
+
+        if $stack86 == false goto label3;
+
+        goto label4;
+
+     label3:
+        runlength = runlength + 1;
+
+        $stack87 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: long[] itime>;
+
+        $stack88 = $stack87[nextpc];
+
+        cumulcycles = cumulcycles + $stack88;
+
+        cntr = nextpc;
+
+        goto label2;
+
+     label4:
+        $stack75 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String rightJustify(long,int)>(curcount, 8);
+
+        $stack24 = (long) runlength;
+
+        $stack25 = $stack24 * curcount;
+
+        $stack80 = specialinvoke this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: float computePercent(long,long)>($stack25, cumulcycles);
+
+        percent = "";
+
+        if runlength <= 1 goto label5;
+
+        $stack56 = new java.lang.StringBuilder;
+
+        specialinvoke $stack56.<java.lang.StringBuilder: void <init>()>();
+
+        $stack57 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String addrToString(int)>(start);
+
+        $stack58 = virtualinvoke $stack56.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack57);
+
+        $stack60 = virtualinvoke $stack58.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(45);
+
+        $stack59 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String addrToString(int)>(cntr);
+
+        $stack61 = virtualinvoke $stack60.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack59);
+
+        addr = virtualinvoke $stack61.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack62 = new java.lang.StringBuilder;
+
+        specialinvoke $stack62.<java.lang.StringBuilder: void <init>()>();
+
+        $stack63 = virtualinvoke $stack62.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" x");
+
+        $stack64 = virtualinvoke $stack63.<java.lang.StringBuilder: java.lang.StringBuilder append(int)>(runlength);
+
+        percent = virtualinvoke $stack64.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        goto label6;
+
+     label5:
+        $stack26 = new java.lang.StringBuilder;
+
+        specialinvoke $stack26.<java.lang.StringBuilder: void <init>()>();
+
+        $stack28 = virtualinvoke $stack26.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("       ");
+
+        $stack27 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String addrToString(int)>(start);
+
+        $stack29 = virtualinvoke $stack28.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack27);
+
+        addr = virtualinvoke $stack29.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label6:
+        $stack67 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String leftJustify(java.lang.String,int)>(percent, 7);
+
+        percent = $stack67;
+
+        $stack30 = curcount cmp 0L;
+
+        if $stack30 == false goto label7;
+
+        $stack38 = new java.lang.StringBuilder;
+
+        specialinvoke $stack38.<java.lang.StringBuilder: void <init>()>();
+
+        $stack40 = virtualinvoke $stack38.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack67);
+
+        $stack39 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String rightJustify(long,int)>(cumulcycles, 8);
+
+        $stack41 = virtualinvoke $stack40.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack39);
+
+        percent = virtualinvoke $stack41.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        $stack42 = new java.lang.StringBuilder;
+
+        specialinvoke $stack42.<java.lang.StringBuilder: void <init>()>();
+
+        $stack43 = virtualinvoke $stack42.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(percent);
+
+        $stack46 = virtualinvoke $stack43.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" = ");
+
+        $stack44 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String toFixedFloat(float,int)>($stack80, 4);
+
+        $stack45 = staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.StringUtil: java.lang.String rightJustify(java.lang.String,int)>($stack44, 8);
+
+        $stack47 = virtualinvoke $stack46.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack45);
+
+        $stack48 = virtualinvoke $stack47.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(" %");
+
+        percent = virtualinvoke $stack48.<java.lang.StringBuilder: java.lang.String toString()>();
+
+     label7:
+        $stack31 = new java.lang.StringBuilder;
+
+        specialinvoke $stack31.<java.lang.StringBuilder: void <init>()>();
+
+        $stack32 = virtualinvoke $stack31.<java.lang.StringBuilder: java.lang.StringBuilder append(char)>(32);
+
+        $stack33 = virtualinvoke $stack32.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>(addr);
+
+        $stack34 = virtualinvoke $stack33.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        staticinvoke <edu.ucla.cs.compilers.avrora.cck.text.TermUtil: void reportQuantity(java.lang.String,java.lang.String,java.lang.String)>($stack34, $stack75, percent);
+
+        $stack35 = this.<edu.ucla.cs.compilers.avrora.avrora.monitors.ProfileMonitor$Mon: edu.ucla.cs.compilers.avrora.avrora.core.Program program>;
+
+        cntr = virtualinvoke $stack35.<edu.ucla.cs.compilers.avrora.avrora.core.Program: int getNextPC(int)>(cntr);
+
+        goto label1;
+
+     label8:
+        return;
+    }

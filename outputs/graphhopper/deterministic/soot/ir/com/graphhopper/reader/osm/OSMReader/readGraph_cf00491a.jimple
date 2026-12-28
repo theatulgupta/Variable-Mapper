@@ -1,0 +1,198 @@
+    public void readGraph() throws java.io.IOException
+    {
+        java.lang.IllegalStateException $stack49, $stack50, $stack54, $stack55;
+        com.graphhopper.reader.osm.WaySegmentParser$WayPreprocessor $stack18;
+        java.util.Date $stack31;
+        com.graphhopper.storage.Directory $stack11;
+        com.graphhopper.reader.osm.WaySegmentParser$RelationProcessor $stack22;
+        boolean $stack5, $stack7;
+        java.util.function.Predicate $stack14, $stack16;
+        com.graphhopper.reader.osm.WaySegmentParser$Builder $stack8, $stack15, $stack17, $stack19, $stack21, $stack23, $stack25, $stack28, $stack29;
+        java.util.function.ToDoubleFunction $stack13;
+        com.graphhopper.routing.OSMReaderConfig $stack26;
+        java.lang.Object[] $stack34;
+        com.graphhopper.storage.BaseGraph $stack6, $stack9, $stack10, $stack32, $stack38, $stack42;
+        long $stack40, $stack44, $stack46;
+        com.graphhopper.reader.osm.WaySegmentParser$EdgeHandler $stack24;
+        int $stack27, $stack33, $stack39, $stack43;
+        com.graphhopper.reader.osm.OSMReader this;
+        java.lang.String $stack37, $stack41, $stack45, $stack47, $stack52, $stack53;
+        org.slf4j.Logger $stack36;
+        java.lang.RuntimeException $stack48;
+        java.io.File $stack3, $stack4, $stack30, $stack35, $stack51;
+        java.util.function.Consumer $stack20;
+        com.graphhopper.storage.NodeAccess $stack12;
+        com.graphhopper.reader.osm.WaySegmentParser waySegmentParser;
+        com.graphhopper.routing.util.OSMParsers $stack2;
+
+        this := @this: com.graphhopper.reader.osm.OSMReader;
+
+        $stack2 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.util.OSMParsers osmParsers>;
+
+        if $stack2 != null goto label1;
+
+        $stack55 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack55.<java.lang.IllegalStateException: void <init>(java.lang.String)>("Tag parsers were not set.");
+
+        throw $stack55;
+
+     label1:
+        $stack3 = this.<com.graphhopper.reader.osm.OSMReader: java.io.File osmFile>;
+
+        if $stack3 != null goto label2;
+
+        $stack54 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack54.<java.lang.IllegalStateException: void <init>(java.lang.String)>("No OSM file specified");
+
+        throw $stack54;
+
+     label2:
+        $stack4 = this.<com.graphhopper.reader.osm.OSMReader: java.io.File osmFile>;
+
+        $stack5 = virtualinvoke $stack4.<java.io.File: boolean exists()>();
+
+        if $stack5 != 0 goto label3;
+
+        $stack50 = new java.lang.IllegalStateException;
+
+        $stack51 = this.<com.graphhopper.reader.osm.OSMReader: java.io.File osmFile>;
+
+        $stack52 = virtualinvoke $stack51.<java.io.File: java.lang.String getAbsolutePath()>();
+
+        $stack53 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (java.lang.String)>($stack52) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("Your specified OSM file does not exist:\u0001");
+
+        specialinvoke $stack50.<java.lang.IllegalStateException: void <init>(java.lang.String)>($stack53);
+
+        throw $stack50;
+
+     label3:
+        $stack6 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack7 = virtualinvoke $stack6.<com.graphhopper.storage.BaseGraph: boolean isInitialized()>();
+
+        if $stack7 != 0 goto label4;
+
+        $stack49 = new java.lang.IllegalStateException;
+
+        specialinvoke $stack49.<java.lang.IllegalStateException: void <init>(java.lang.String)>("BaseGraph must be initialize before we can read OSM");
+
+        throw $stack49;
+
+     label4:
+        $stack8 = new com.graphhopper.reader.osm.WaySegmentParser$Builder;
+
+        $stack9 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack12 = virtualinvoke $stack9.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.NodeAccess getNodeAccess()>();
+
+        $stack10 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack11 = virtualinvoke $stack10.<com.graphhopper.storage.BaseGraph: com.graphhopper.storage.Directory getDirectory()>();
+
+        specialinvoke $stack8.<com.graphhopper.reader.osm.WaySegmentParser$Builder: void <init>(com.graphhopper.util.PointAccess,com.graphhopper.storage.Directory)>($stack12, $stack11);
+
+        $stack13 = staticinvoke <com.graphhopper.reader.osm.OSMReader$getElevation__27: java.util.function.ToDoubleFunction bootstrap$(com.graphhopper.reader.osm.OSMReader)>(this);
+
+        $stack15 = virtualinvoke $stack8.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setElevationProvider(java.util.function.ToDoubleFunction)>($stack13);
+
+        $stack14 = staticinvoke <com.graphhopper.reader.osm.OSMReader$acceptWay__28: java.util.function.Predicate bootstrap$(com.graphhopper.reader.osm.OSMReader)>(this);
+
+        $stack17 = virtualinvoke $stack15.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setWayFilter(java.util.function.Predicate)>($stack14);
+
+        $stack16 = staticinvoke <com.graphhopper.reader.osm.OSMReader$isBarrierNode__29: java.util.function.Predicate bootstrap$(com.graphhopper.reader.osm.OSMReader)>(this);
+
+        $stack19 = virtualinvoke $stack17.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setSplitNodeFilter(java.util.function.Predicate)>($stack16);
+
+        $stack18 = staticinvoke <com.graphhopper.reader.osm.OSMReader$preprocessWay__30: com.graphhopper.reader.osm.WaySegmentParser$WayPreprocessor bootstrap$(com.graphhopper.reader.osm.OSMReader)>(this);
+
+        $stack21 = virtualinvoke $stack19.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setWayPreprocessor(com.graphhopper.reader.osm.WaySegmentParser$WayPreprocessor)>($stack18);
+
+        $stack20 = staticinvoke <com.graphhopper.reader.osm.OSMReader$preprocessRelations__31: java.util.function.Consumer bootstrap$(com.graphhopper.reader.osm.OSMReader)>(this);
+
+        $stack23 = virtualinvoke $stack21.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setRelationPreprocessor(java.util.function.Consumer)>($stack20);
+
+        $stack22 = staticinvoke <com.graphhopper.reader.osm.OSMReader$processRelation__32: com.graphhopper.reader.osm.WaySegmentParser$RelationProcessor bootstrap$(com.graphhopper.reader.osm.OSMReader)>(this);
+
+        $stack25 = virtualinvoke $stack23.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setRelationProcessor(com.graphhopper.reader.osm.WaySegmentParser$RelationProcessor)>($stack22);
+
+        $stack24 = staticinvoke <com.graphhopper.reader.osm.OSMReader$addEdge__33: com.graphhopper.reader.osm.WaySegmentParser$EdgeHandler bootstrap$(com.graphhopper.reader.osm.OSMReader)>(this);
+
+        $stack28 = virtualinvoke $stack25.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setEdgeHandler(com.graphhopper.reader.osm.WaySegmentParser$EdgeHandler)>($stack24);
+
+        $stack26 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.routing.OSMReaderConfig config>;
+
+        $stack27 = virtualinvoke $stack26.<com.graphhopper.routing.OSMReaderConfig: int getWorkerThreads()>();
+
+        $stack29 = virtualinvoke $stack28.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser$Builder setWorkerThreads(int)>($stack27);
+
+        waySegmentParser = virtualinvoke $stack29.<com.graphhopper.reader.osm.WaySegmentParser$Builder: com.graphhopper.reader.osm.WaySegmentParser build()>();
+
+        $stack30 = this.<com.graphhopper.reader.osm.OSMReader: java.io.File osmFile>;
+
+        virtualinvoke waySegmentParser.<com.graphhopper.reader.osm.WaySegmentParser: void readOSM(java.io.File)>($stack30);
+
+        $stack31 = virtualinvoke waySegmentParser.<com.graphhopper.reader.osm.WaySegmentParser: java.util.Date getTimestamp()>();
+
+        this.<com.graphhopper.reader.osm.OSMReader: java.util.Date osmDataDate> = $stack31;
+
+        $stack32 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack33 = virtualinvoke $stack32.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        if $stack33 != 0 goto label5;
+
+        $stack48 = new java.lang.RuntimeException;
+
+        specialinvoke $stack48.<java.lang.RuntimeException: void <init>(java.lang.String)>("Graph after reading OSM must not be empty");
+
+        throw $stack48;
+
+     label5:
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: void releaseEverythingExceptRestrictionData()>();
+
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: void addRestrictionsToGraph()>();
+
+        virtualinvoke this.<com.graphhopper.reader.osm.OSMReader: void releaseRestrictionData()>();
+
+        $stack36 = <com.graphhopper.reader.osm.OSMReader: org.slf4j.Logger LOGGER>;
+
+        $stack34 = newarray (java.lang.Object)[4];
+
+        $stack35 = this.<com.graphhopper.reader.osm.OSMReader: java.io.File osmFile>;
+
+        $stack37 = virtualinvoke $stack35.<java.io.File: java.lang.String getAbsolutePath()>();
+
+        $stack34[0] = $stack37;
+
+        $stack38 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack39 = virtualinvoke $stack38.<com.graphhopper.storage.BaseGraph: int getNodes()>();
+
+        $stack40 = (long) $stack39;
+
+        $stack41 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack40);
+
+        $stack34[1] = $stack41;
+
+        $stack42 = this.<com.graphhopper.reader.osm.OSMReader: com.graphhopper.storage.BaseGraph baseGraph>;
+
+        $stack43 = virtualinvoke $stack42.<com.graphhopper.storage.BaseGraph: int getEdges()>();
+
+        $stack44 = (long) $stack43;
+
+        $stack45 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack44);
+
+        $stack34[2] = $stack45;
+
+        $stack46 = this.<com.graphhopper.reader.osm.OSMReader: long zeroCounter>;
+
+        $stack47 = staticinvoke <com.graphhopper.util.Helper: java.lang.String nf(long)>($stack46);
+
+        $stack34[3] = $stack47;
+
+        interfaceinvoke $stack36.<org.slf4j.Logger: void info(java.lang.String,java.lang.Object[])>("Finished reading OSM file: {}, nodes: {}, edges: {}, zero distance edges: {}", $stack34);
+
+        return;
+    }

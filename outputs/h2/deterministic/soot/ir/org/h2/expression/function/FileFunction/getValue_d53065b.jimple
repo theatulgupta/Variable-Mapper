@@ -1,0 +1,261 @@
+    public org.h2.value.Value getValue(org.h2.engine.SessionLocal)
+    {
+        org.h2.message.DbException $stack44, $stack52;
+        org.h2.engine.Database database;
+        java.nio.file.Path $stack19;
+        org.h2.engine.SessionLocal session;
+        org.h2.store.LobStorageInterface $stack28, $stack38;
+        org.h2.value.ValueNull $stack13, $stack16, $stack25, $stack42;
+        org.h2.expression.function.FileFunction this;
+        java.lang.Throwable $stack45, $stack46, $stack48, $stack49, $stack53, $stack54;
+        java.lang.String[] $stack17;
+        long $stack20, fileLength;
+        java.nio.file.OpenOption[] $stack18;
+        int $stack14, $stack39;
+        java.lang.String $stack27, $stack40, fileName, database#19;
+        org.h2.value.ValueLob lob;
+        org.h2.value.Value v1, v2, fileName#18;
+        java.io.OutputStream fileLength#20;
+        java.io.IOException $stack43, $stack51;
+        java.lang.RuntimeException $stack41;
+        java.io.InputStreamReader $stack26;
+        org.h2.engine.User $stack11;
+        org.h2.expression.Expression $stack12, $stack15, $stack23, $stack24;
+        java.io.InputStream in_2, in_1;
+
+        this := @this: org.h2.expression.function.FileFunction;
+
+        session := @parameter0: org.h2.engine.SessionLocal;
+
+        $stack11 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.User getUser()>();
+
+        virtualinvoke $stack11.<org.h2.engine.User: void checkAdmin()>();
+
+        $stack12 = this.<org.h2.expression.function.FileFunction: org.h2.expression.Expression left>;
+
+        v1 = virtualinvoke $stack12.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack13 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v1 != $stack13 goto label01;
+
+        $stack42 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        return $stack42;
+
+     label01:
+        $stack14 = this.<org.h2.expression.function.FileFunction: int function>;
+
+        lookupswitch($stack14)
+        {
+            case 0: goto label02;
+            case 1: goto label17;
+            default: goto label37;
+        };
+
+     label02:
+        fileName = virtualinvoke v1.<org.h2.value.Value: java.lang.String getString()>();
+
+        database = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.engine.Database getDatabase()>();
+
+     label03:
+        fileLength = staticinvoke <org.h2.store.fs.FileUtils: long size(java.lang.String)>(fileName);
+
+        in_2 = staticinvoke <org.h2.store.fs.FileUtils: java.io.InputStream newInputStream(java.lang.String)>(fileName);
+
+     label04:
+        $stack23 = this.<org.h2.expression.function.FileFunction: org.h2.expression.Expression right>;
+
+        if $stack23 != null goto label05;
+
+        $stack38 = virtualinvoke database.<org.h2.engine.Database: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        lob = interfaceinvoke $stack38.<org.h2.store.LobStorageInterface: org.h2.value.ValueBlob createBlob(java.io.InputStream,long)>(in_2, fileLength);
+
+        goto label08;
+
+     label05:
+        $stack24 = this.<org.h2.expression.function.FileFunction: org.h2.expression.Expression right>;
+
+        v2 = virtualinvoke $stack24.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack25 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if v2 != $stack25 goto label06;
+
+        $stack26 = new java.io.InputStreamReader;
+
+        specialinvoke $stack26.<java.io.InputStreamReader: void <init>(java.io.InputStream)>(in_2);
+
+        goto label07;
+
+     label06:
+        $stack26 = new java.io.InputStreamReader;
+
+        $stack27 = virtualinvoke v2.<org.h2.value.Value: java.lang.String getString()>();
+
+        specialinvoke $stack26.<java.io.InputStreamReader: void <init>(java.io.InputStream,java.lang.String)>(in_2, $stack27);
+
+     label07:
+        $stack28 = virtualinvoke database.<org.h2.engine.Database: org.h2.store.LobStorageInterface getLobStorage()>();
+
+        lob = interfaceinvoke $stack28.<org.h2.store.LobStorageInterface: org.h2.value.ValueClob createClob(java.io.Reader,long)>($stack26, fileLength);
+
+     label08:
+        if in_2 == null goto label14;
+
+        virtualinvoke in_2.<java.io.InputStream: void close()>();
+
+        goto label14;
+
+     label09:
+        $stack54 := @caughtexception;
+
+        if in_2 == null goto label13;
+
+     label10:
+        virtualinvoke in_2.<java.io.InputStream: void close()>();
+
+     label11:
+        goto label13;
+
+     label12:
+        $stack53 := @caughtexception;
+
+        virtualinvoke $stack54.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack53);
+
+     label13:
+        throw $stack54;
+
+     label14:
+        v1 = virtualinvoke session.<org.h2.engine.SessionLocal: org.h2.value.ValueLob addTemporaryLob(org.h2.value.ValueLob)>(lob);
+
+     label15:
+        goto label38;
+
+     label16:
+        $stack51 := @caughtexception;
+
+        $stack52 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack51, fileName);
+
+        throw $stack52;
+
+     label17:
+        $stack15 = this.<org.h2.expression.function.FileFunction: org.h2.expression.Expression right>;
+
+        fileName#18 = virtualinvoke $stack15.<org.h2.expression.Expression: org.h2.value.Value getValue(org.h2.engine.SessionLocal)>(session);
+
+        $stack16 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        if fileName#18 != $stack16 goto label18;
+
+        v1 = <org.h2.value.ValueNull: org.h2.value.ValueNull INSTANCE>;
+
+        goto label38;
+
+     label18:
+        database#19 = virtualinvoke fileName#18.<org.h2.value.Value: java.lang.String getString()>();
+
+     label19:
+        $stack17 = newarray (java.lang.String)[0];
+
+        $stack19 = staticinvoke <java.nio.file.Paths: java.nio.file.Path get(java.lang.String,java.lang.String[])>(database#19, $stack17);
+
+        $stack18 = newarray (java.nio.file.OpenOption)[0];
+
+        fileLength#20 = staticinvoke <java.nio.file.Files: java.io.OutputStream newOutputStream(java.nio.file.Path,java.nio.file.OpenOption[])>($stack19, $stack18);
+
+     label20:
+        in_1 = virtualinvoke v1.<org.h2.value.Value: java.io.InputStream getInputStream()>();
+
+     label21:
+        $stack20 = staticinvoke <org.h2.util.IOUtils: long copy(java.io.InputStream,java.io.OutputStream)>(in_1, fileLength#20);
+
+        v1 = staticinvoke <org.h2.value.ValueBigint: org.h2.value.ValueBigint get(long)>($stack20);
+
+     label22:
+        if in_1 == null goto label28;
+
+        virtualinvoke in_1.<java.io.InputStream: void close()>();
+
+        goto label28;
+
+     label23:
+        $stack49 := @caughtexception;
+
+        if in_1 == null goto label27;
+
+     label24:
+        virtualinvoke in_1.<java.io.InputStream: void close()>();
+
+     label25:
+        goto label27;
+
+     label26:
+        $stack48 := @caughtexception;
+
+        virtualinvoke $stack49.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack48);
+
+     label27:
+        throw $stack49;
+
+     label28:
+        if fileLength#20 == null goto label34;
+
+        virtualinvoke fileLength#20.<java.io.OutputStream: void close()>();
+
+        goto label34;
+
+     label29:
+        $stack46 := @caughtexception;
+
+        if fileLength#20 == null goto label33;
+
+     label30:
+        virtualinvoke fileLength#20.<java.io.OutputStream: void close()>();
+
+     label31:
+        goto label33;
+
+     label32:
+        $stack45 := @caughtexception;
+
+        virtualinvoke $stack46.<java.lang.Throwable: void addSuppressed(java.lang.Throwable)>($stack45);
+
+     label33:
+        throw $stack46;
+
+     label34:
+        goto label36;
+
+     label35:
+        $stack43 := @caughtexception;
+
+        $stack44 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack43, database#19);
+
+        throw $stack44;
+
+     label36:
+        goto label38;
+
+     label37:
+        $stack39 = this.<org.h2.expression.function.FileFunction: int function>;
+
+        $stack40 = dynamicinvoke "makeConcatWithConstants" <java.lang.String (int)>($stack39) <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])>("function=\u0001");
+
+        $stack41 = staticinvoke <org.h2.message.DbException: java.lang.RuntimeException getInternalError(java.lang.String)>($stack40);
+
+        throw $stack41;
+
+     label38:
+        return v1;
+
+        catch java.lang.Throwable from label04 to label08 with label09;
+        catch java.lang.Throwable from label10 to label11 with label12;
+        catch java.io.IOException from label03 to label15 with label16;
+        catch java.lang.Throwable from label21 to label22 with label23;
+        catch java.lang.Throwable from label24 to label25 with label26;
+        catch java.lang.Throwable from label20 to label28 with label29;
+        catch java.lang.Throwable from label30 to label31 with label32;
+        catch java.io.IOException from label19 to label34 with label35;
+    }

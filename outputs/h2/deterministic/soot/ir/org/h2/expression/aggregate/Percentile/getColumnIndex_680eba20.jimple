@@ -1,0 +1,93 @@
+    static org.h2.index.Index getColumnIndex(org.h2.engine.Database, org.h2.expression.Expression)
+    {
+        org.h2.table.TableFilter filter;
+        org.h2.index.Index index, result;
+        org.h2.table.Column column;
+        org.h2.engine.Database database;
+        int $stack21, $stack22;
+        org.h2.table.Table $stack12;
+        org.h2.mode.DefaultNullOrdering defaultNullOrdering;
+        boolean $stack10, nullable, $stack14, $stack16, $stack18, $stack24, $stack25;
+        java.util.Iterator l8;
+        org.h2.expression.ExpressionColumn col;
+        java.util.List $stack13;
+        java.lang.Object $stack15;
+        org.h2.expression.Expression on;
+        org.h2.table.Column[] $stack19, $stack20;
+
+        database := @parameter0: org.h2.engine.Database;
+
+        on := @parameter1: org.h2.expression.Expression;
+
+        defaultNullOrdering = virtualinvoke database.<org.h2.engine.Database: org.h2.mode.DefaultNullOrdering getDefaultNullOrdering()>();
+
+        result = null;
+
+        $stack10 = on instanceof org.h2.expression.ExpressionColumn;
+
+        if $stack10 == false goto label4;
+
+        col = (org.h2.expression.ExpressionColumn) on;
+
+        column = virtualinvoke col.<org.h2.expression.ExpressionColumn: org.h2.table.Column getColumn()>();
+
+        filter = virtualinvoke col.<org.h2.expression.ExpressionColumn: org.h2.table.TableFilter getTableFilter()>();
+
+        if filter == null goto label4;
+
+        nullable = virtualinvoke column.<org.h2.table.Column: boolean isNullable()>();
+
+        $stack12 = virtualinvoke filter.<org.h2.table.TableFilter: org.h2.table.Table getTable()>();
+
+        $stack13 = virtualinvoke $stack12.<org.h2.table.Table: java.util.List getIndexes()>();
+
+        l8 = interfaceinvoke $stack13.<java.util.List: java.util.Iterator iterator()>();
+
+     label1:
+        $stack14 = interfaceinvoke l8.<java.util.Iterator: boolean hasNext()>();
+
+        if $stack14 == false goto label4;
+
+        $stack15 = interfaceinvoke l8.<java.util.Iterator: java.lang.Object next()>();
+
+        index = (org.h2.index.Index) $stack15;
+
+        $stack16 = virtualinvoke index.<org.h2.index.Index: boolean canFindNext()>();
+
+        if $stack16 == false goto label3;
+
+        $stack18 = virtualinvoke index.<org.h2.index.Index: boolean isFirstColumn(org.h2.table.Column)>(column);
+
+        if $stack18 == false goto label3;
+
+        if result == null goto label2;
+
+        $stack19 = virtualinvoke result.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+        $stack22 = lengthof $stack19;
+
+        $stack20 = virtualinvoke index.<org.h2.index.Index: org.h2.table.Column[] getColumns()>();
+
+        $stack21 = lengthof $stack20;
+
+        if $stack22 > $stack21 goto label2;
+
+        if nullable == false goto label3;
+
+        $stack24 = staticinvoke <org.h2.expression.aggregate.Percentile: boolean isNullsLast(org.h2.mode.DefaultNullOrdering,org.h2.index.Index)>(defaultNullOrdering, result);
+
+        if $stack24 == false goto label3;
+
+        $stack25 = staticinvoke <org.h2.expression.aggregate.Percentile: boolean isNullsLast(org.h2.mode.DefaultNullOrdering,org.h2.index.Index)>(defaultNullOrdering, index);
+
+        if $stack25 != 0 goto label3;
+
+     label2:
+        result = index;
+
+     label3:
+        goto label1;
+
+     label4:
+        return result;
+    }

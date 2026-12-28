@@ -1,0 +1,26 @@
+%ci0 = 0
+%ci1 = 1
+totalGCCount = 0L
+poolCount = %ci0
+<org.h2.util.Utils: long getGarbageCollectionCount()>[4@L275] %v8 = invokestatic java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()
+<org.h2.util.Utils: long getGarbageCollectionCount()>[5@L275] %v9 = invokeinterface %v8.iterator()
+<org.h2.util.Utils: long getGarbageCollectionCount()>[6@L275] %v10 = invokeinterface %v9.hasNext()
+if (%v10 == %ci0) goto 19
+<org.h2.util.Utils: long getGarbageCollectionCount()>[8@L275] %v11 = invokeinterface %v9.next()
+gcMXBean = (java.lang.management.GarbageCollectorMXBean) %v11
+<org.h2.util.Utils: long getGarbageCollectionCount()>[10@L276] collectionCount = invokeinterface gcMXBean.getCollectionTime()
+%c14 = 0L
+%v15 = collectionCount cmp %c14
+if (%v15 <= %ci0) goto 18
+totalGCCount = totalGCCount + collectionCount
+<org.h2.util.Utils: long getGarbageCollectionCount()>[15@L279] %v16 = invokeinterface gcMXBean.getMemoryPoolNames()
+%v17 = %v16.length
+poolCount = poolCount + %v17
+goto 6
+<org.h2.util.Utils: long getGarbageCollectionCount()>[19@L282] poolCount#1 = invokestatic java.lang.Math.max(poolCount, %ci1)
+%v20 = poolCount#1 >> %ci1
+%v21 = (long) %v20
+%v22 = totalGCCount + %v21
+%v23 = (long) poolCount#1
+%v24 = %v22 / %v23
+return %v24

@@ -1,0 +1,37 @@
+%ci0 = 0
+len = this.<org.h2.store.FileStore: long fileLength>
+%v5 = <org.h2.store.FileStore: boolean ASSERT>
+if (%v5 == %ci0) goto 36
+%v7 = this.<org.h2.store.FileStore: java.nio.channels.FileChannel file>
+<org.h2.store.FileStore: long length()>[5@L377] len = invokevirtual %v7.size()
+%v8 = this.<org.h2.store.FileStore: long fileLength>
+%v9 = len cmp %v8
+if (%v9 == %ci0) goto 14
+%v10 = this.<org.h2.store.FileStore: java.lang.String name>
+%v11 = this.<org.h2.store.FileStore: long fileLength>
+<org.h2.store.FileStore: long length()>[11@L379] %v12 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,long,long)>["file  length  expected "](%v10, len, %v11)
+<org.h2.store.FileStore: long length()>[12@L379] %v13 = invokestatic org.h2.message.DbException.getInternalError(%v12)
+throw %v13
+%c14 = 16L
+%v16 = len % %c14
+%c15 = 0L
+%v17 = %v16 cmp %c15
+if (%v17 == %ci0) goto 31
+%c18 = 16L
+%v20 = len + %c18
+%c19 = 16L
+%v21 = len % %c19
+newLength = %v20 - %v21
+%v23 = this.<org.h2.store.FileStore: java.nio.channels.FileChannel file>
+<org.h2.store.FileStore: long length()>[25@L384] invokevirtual %v23.truncate(newLength)
+this.<org.h2.store.FileStore: long fileLength> = newLength
+%v24 = this.<org.h2.store.FileStore: java.lang.String name>
+<org.h2.store.FileStore: long length()>[28@L386] %v25 = invokedynamic <java.lang.invoke.StringConcatFactory: java.lang.invoke.CallSite makeConcatWithConstants(java.lang.invoke.MethodHandles$Lookup,java.lang.String,java.lang.invoke.MethodType,java.lang.String,java.lang.Object[])> "makeConcatWithConstants" <MethodType: java.lang.String (java.lang.String,long)>["unaligned file length  len "](%v24, len)
+<org.h2.store.FileStore: long length()>[29@L386] %v26 = invokestatic org.h2.message.DbException.getInternalError(%v25)
+throw %v26
+goto 36
+catch e
+%v28 = this.<org.h2.store.FileStore: java.lang.String name>
+<org.h2.store.FileStore: long length()>[34@L389] %v29 = invokestatic org.h2.message.DbException.convertIOException(e, %v28)
+throw %v29
+return len

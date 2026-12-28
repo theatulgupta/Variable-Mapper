@@ -1,0 +1,175 @@
+    private org.h2.value.ValueArray convertToArray(org.h2.value.TypeInfo, org.h2.engine.CastDataProvider, int, java.lang.Object)
+    {
+        byte[] $stack16;
+        org.h2.message.DbException $stack22;
+        byte $stack20;
+        org.h2.value.ValueVarbinary $stack17;
+        org.h2.value.TypeInfo targetType, componentType, $stack26;
+        org.h2.value.ExtTypeInfo $stack14;
+        org.h2.engine.CastDataProvider provider;
+        java.lang.Object[] $stack24;
+        long $stack18, $stack19, $stack23;
+        int valueType, conversionMode, length, i, $i0;
+        java.lang.String $stack35;
+        org.h2.value.Value this, v1, v2, $stack30, $stack31, $stack36;
+        org.h2.value.ValueArray v;
+        org.h2.value.Value[] $stack15, $stack25, newValues, $stack34, $stack41, a;
+        java.lang.Object column;
+
+        this := @this: org.h2.value.Value;
+
+        targetType := @parameter0: org.h2.value.TypeInfo;
+
+        provider := @parameter1: org.h2.engine.CastDataProvider;
+
+        conversionMode := @parameter2: int;
+
+        column := @parameter3: java.lang.Object;
+
+        $stack14 = virtualinvoke targetType.<org.h2.value.TypeInfo: org.h2.value.ExtTypeInfo getExtTypeInfo()>();
+
+        componentType = (org.h2.value.TypeInfo) $stack14;
+
+        valueType = virtualinvoke this.<org.h2.value.Value: int getValueType()>();
+
+        if valueType != 40 goto label01;
+
+        v = (org.h2.value.ValueArray) this;
+
+        goto label06;
+
+     label01:
+        lookupswitch(valueType)
+        {
+            case 3: goto label03;
+            case 7: goto label02;
+            default: goto label04;
+        };
+
+     label02:
+        $stack15 = newarray (org.h2.value.Value)[1];
+
+        $stack16 = virtualinvoke this.<org.h2.value.Value: byte[] getBytesNoCopy()>();
+
+        $stack17 = staticinvoke <org.h2.value.ValueVarbinary: org.h2.value.ValueVarbinary get(byte[])>($stack16);
+
+        $stack15[0] = $stack17;
+
+        a = $stack15;
+
+        goto label05;
+
+     label03:
+        $stack34 = newarray (org.h2.value.Value)[1];
+
+        $stack35 = virtualinvoke this.<org.h2.value.Value: java.lang.String getString()>();
+
+        $stack36 = staticinvoke <org.h2.value.ValueVarchar: org.h2.value.Value get(java.lang.String)>($stack35);
+
+        $stack34[0] = $stack36;
+
+        a = $stack34;
+
+        goto label05;
+
+     label04:
+        $stack41 = newarray (org.h2.value.Value)[1];
+
+        $stack41[0] = this;
+
+        a = $stack41;
+
+     label05:
+        v = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.Value[],org.h2.engine.CastDataProvider)>(a, provider);
+
+     label06:
+        if componentType == null goto label11;
+
+        a = virtualinvoke v.<org.h2.value.ValueArray: org.h2.value.Value[] getList()>();
+
+        length = lengthof a;
+
+        i = 0;
+
+     label07:
+        if i >= length goto label11;
+
+        v1 = a[i];
+
+        v2 = virtualinvoke v1.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider,int,java.lang.Object)>(componentType, provider, conversionMode, column);
+
+        if v1 == v2 goto label10;
+
+        newValues = newarray (org.h2.value.Value)[length];
+
+        staticinvoke <java.lang.System: void arraycopy(java.lang.Object,int,java.lang.Object,int,int)>(a, 0, newValues, 0, i);
+
+        newValues[i] = v2;
+
+     label08:
+        i = i + 1;
+
+        if i >= length goto label09;
+
+        $stack30 = a[i];
+
+        $stack31 = virtualinvoke $stack30.<org.h2.value.Value: org.h2.value.Value convertTo(org.h2.value.TypeInfo,org.h2.engine.CastDataProvider,int,java.lang.Object)>(componentType, provider, conversionMode, column);
+
+        newValues[i] = $stack31;
+
+        goto label08;
+
+     label09:
+        v = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.TypeInfo,org.h2.value.Value[],org.h2.engine.CastDataProvider)>(componentType, newValues, provider);
+
+        goto label11;
+
+     label10:
+        i = i + 1;
+
+        goto label07;
+
+     label11:
+        if conversionMode == false goto label14;
+
+        a = virtualinvoke v.<org.h2.value.ValueArray: org.h2.value.Value[] getList()>();
+
+        length = lengthof a;
+
+        if conversionMode != 1 goto label13;
+
+        $stack23 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        i = staticinvoke <org.h2.util.MathUtils: int convertLongToInt(long)>($stack23);
+
+        if length <= i goto label12;
+
+        $stack26 = virtualinvoke v.<org.h2.value.ValueArray: org.h2.value.TypeInfo getComponentType()>();
+
+        $stack24 = staticinvoke <java.util.Arrays: java.lang.Object[] copyOf(java.lang.Object[],int)>(a, i);
+
+        $stack25 = (org.h2.value.Value[]) $stack24;
+
+        v = staticinvoke <org.h2.value.ValueArray: org.h2.value.ValueArray get(org.h2.value.TypeInfo,org.h2.value.Value[],org.h2.engine.CastDataProvider)>($stack26, $stack25, provider);
+
+     label12:
+        goto label14;
+
+     label13:
+        $stack19 = (long) length;
+
+        $stack18 = virtualinvoke targetType.<org.h2.value.TypeInfo: long getPrecision()>();
+
+        $stack20 = $stack19 cmp $stack18;
+
+        $i0 = (int) $stack20;
+
+        if $i0 <= 0 goto label14;
+
+        $stack22 = virtualinvoke v.<org.h2.value.ValueArray: org.h2.message.DbException getValueTooLongException(org.h2.value.TypeInfo,java.lang.Object)>(targetType, column);
+
+        throw $stack22;
+
+     label14:
+        return v;
+    }

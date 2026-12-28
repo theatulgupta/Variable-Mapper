@@ -1,0 +1,401 @@
+    private boolean addRowToDTMFromResultSet()
+    {
+        java.lang.Integer $u0;
+        java.util.Vector parameters;
+        java.sql.ResultSet $stack14, $stack53, $stack89, $stack108, $stack8, $stack51;
+        org.apache.xml.utils.SuballocatedIntVector $stack42, $stack100;
+        java.lang.Exception $stack114;
+        java.lang.StringBuilder $stack122, $stack123, $stack124, $u1;
+        org.apache.xalan.lib.sql.ObjectArray $stack15;
+        org.apache.xalan.lib.sql.XConnection $stack55, $stack116;
+        java.lang.String $stack73, $stack76, $stack83, $stack121, $stack125;
+        java.sql.Statement $stack68, $stack86, $stack88, $stack91;
+        int[] $stack23;
+        org.apache.xalan.lib.sql.QueryParameter parm;
+        java.sql.SQLWarning $stack62, $stack117;
+        boolean $stack11, $stack34, $stack39, $stack50, $stack65, $stack87, $stack101, $stack106, $stack115, $stack9, $stack52;
+        org.apache.xalan.lib.sql.SQLDocument this;
+        java.sql.CallableStatement $stack70;
+        java.sql.ResultSetMetaData $stack109;
+        int $stack7, $stack10, $stack20, $stack21, $stack22, $stack24, $stack25, $stack26, $stack27, $stack28, $stack35, $stack36, $stack37, $stack38, $stack40, $stack41, $stack57, $stack58, $stack59, $stack60, $stack69, $stack71, $stack72, $stack75, $stack79, $stack80, $stack82, $stack92, $stack96, $stack99, $stack103, $stack104, $stack105, $stack102, outParamIdx, lastColID, indx, $stack44, $stack12, parameters#33, $stack13, parm#47, $i0, $i1, $i2, $i3, $i4, $i5, $i6, $i7, $i8, $i9, $i10;
+        java.io.PrintStream $stack120;
+        org.apache.xalan.lib.sql.SQLQueryParser $stack54;
+        java.lang.Object $stack64, rawobj, indx#46;
+
+        this := @this: org.apache.xalan.lib.sql.SQLDocument;
+
+     label01:
+        $stack7 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_FirstRowIdx>;
+
+        $i0 = (int) -1;
+
+        if $stack7 != $i0 goto label04;
+
+        $stack104 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_RowSet_TypeID>;
+
+        $stack103 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_SQLIdx>;
+
+        $stack101 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_MultipleResults>;
+
+        if $stack101 == false goto label02;
+
+        $stack102 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_RowSetIdx>;
+
+        goto label03;
+
+     label02:
+        $stack102 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_MetaDataIdx>;
+
+     label03:
+        $stack105 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addElement(int,int,int,int)>(1, $stack104, $stack103, $stack102);
+
+        this.<org.apache.xalan.lib.sql.SQLDocument: int m_RowSetIdx> = $stack105;
+
+        $stack106 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_MultipleResults>;
+
+        if $stack106 == false goto label04;
+
+        $stack108 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.ResultSet m_ResultSet>;
+
+        $stack109 = interfaceinvoke $stack108.<java.sql.ResultSet: java.sql.ResultSetMetaData getMetaData()>();
+
+        specialinvoke this.<org.apache.xalan.lib.sql.SQLDocument: void extractSQLMetaData(java.sql.ResultSetMetaData)>($stack109);
+
+     label04:
+        $stack8 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.ResultSet m_ResultSet>;
+
+        $stack9 = interfaceinvoke $stack8.<java.sql.ResultSet: boolean next()>();
+
+        if $stack9 != 0 goto label15;
+
+        $stack50 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_StreamingMode>;
+
+        if $stack50 == false goto label05;
+
+        $stack96 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx>;
+
+        $i1 = (int) -1;
+
+        if $stack96 == $i1 goto label05;
+
+        $stack100 = this.<org.apache.xalan.lib.sql.SQLDocument: org.apache.xml.utils.SuballocatedIntVector m_nextsib>;
+
+        $stack99 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx>;
+
+        $i2 = (int) -1;
+
+        virtualinvoke $stack100.<org.apache.xml.utils.SuballocatedIntVector: void setElementAt(int,int)>($i2, $stack99);
+
+     label05:
+        $stack51 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.ResultSet m_ResultSet>;
+
+        interfaceinvoke $stack51.<java.sql.ResultSet: void close()>();
+
+        $stack52 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_MultipleResults>;
+
+        if $stack52 == false goto label08;
+
+     label06:
+        $stack86 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.Statement m_Statement>;
+
+        $stack87 = interfaceinvoke $stack86.<java.sql.Statement: boolean getMoreResults()>();
+
+        if $stack87 != 0 goto label07;
+
+        $stack91 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.Statement m_Statement>;
+
+        $stack92 = interfaceinvoke $stack91.<java.sql.Statement: int getUpdateCount()>();
+
+        if $stack92 < 0 goto label07;
+
+        goto label06;
+
+     label07:
+        $stack88 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.Statement m_Statement>;
+
+        $stack89 = interfaceinvoke $stack88.<java.sql.Statement: java.sql.ResultSet getResultSet()>();
+
+        this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.ResultSet m_ResultSet> = $stack89;
+
+        goto label09;
+
+     label08:
+        this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.ResultSet m_ResultSet> = null;
+
+     label09:
+        $stack53 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.ResultSet m_ResultSet>;
+
+        if $stack53 == null goto label10;
+
+        $i3 = (int) -1;
+
+        this.<org.apache.xalan.lib.sql.SQLDocument: int m_FirstRowIdx> = $i3;
+
+        specialinvoke this.<org.apache.xalan.lib.sql.SQLDocument: boolean addRowToDTMFromResultSet()>();
+
+        goto label14;
+
+     label10:
+        $stack54 = this.<org.apache.xalan.lib.sql.SQLDocument: org.apache.xalan.lib.sql.SQLQueryParser m_QueryParser>;
+
+        parameters = virtualinvoke $stack54.<org.apache.xalan.lib.sql.SQLQueryParser: java.util.Vector getParameters()>();
+
+        if parameters == null goto label13;
+
+        $stack59 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_OutParameter_TypeID>;
+
+        $stack58 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_SQLIdx>;
+
+        $stack57 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_RowSetIdx>;
+
+        outParamIdx = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addElement(int,int,int,int)>(1, $stack59, $stack58, $stack57);
+
+        $i4 = (int) -1;
+
+        lastColID = $i4;
+
+        indx = 0;
+
+     label11:
+        $stack60 = virtualinvoke parameters.<java.util.Vector: int size()>();
+
+        if indx >= $stack60 goto label13;
+
+        $stack64 = virtualinvoke parameters.<java.util.Vector: java.lang.Object elementAt(int)>(indx);
+
+        parm = (org.apache.xalan.lib.sql.QueryParameter) $stack64;
+
+        $stack65 = virtualinvoke parm.<org.apache.xalan.lib.sql.QueryParameter: boolean isOutput()>();
+
+        if $stack65 == false goto label12;
+
+        $stack68 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.Statement m_Statement>;
+
+        $stack70 = (java.sql.CallableStatement) $stack68;
+
+        $stack69 = indx + 1;
+
+        rawobj = interfaceinvoke $stack70.<java.sql.CallableStatement: java.lang.Object getObject(int)>($stack69);
+
+        $stack71 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_Col_TypeID>;
+
+        lastColID = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addElementWithData(java.lang.Object,int,int,int,int)>(rawobj, 2, $stack71, outParamIdx, lastColID);
+
+        $stack73 = virtualinvoke parm.<org.apache.xalan.lib.sql.QueryParameter: java.lang.String getName()>();
+
+        $stack72 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_ColAttrib_COLUMN_NAME_TypeID>;
+
+        virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addAttributeToNode(java.lang.Object,int,int)>($stack73, $stack72, lastColID);
+
+        $stack76 = virtualinvoke parm.<org.apache.xalan.lib.sql.QueryParameter: java.lang.String getName()>();
+
+        $stack75 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_ColAttrib_COLUMN_LABEL_TypeID>;
+
+        virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addAttributeToNode(java.lang.Object,int,int)>($stack76, $stack75, lastColID);
+
+        $u0 = new java.lang.Integer;
+
+        $stack79 = virtualinvoke parm.<org.apache.xalan.lib.sql.QueryParameter: int getType()>();
+
+        specialinvoke $u0.<java.lang.Integer: void <init>(int)>($stack79);
+
+        $stack80 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_ColAttrib_COLUMN_TYPE_TypeID>;
+
+        virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addAttributeToNode(java.lang.Object,int,int)>($u0, $stack80, lastColID);
+
+        $stack83 = virtualinvoke parm.<org.apache.xalan.lib.sql.QueryParameter: java.lang.String getTypeName()>();
+
+        $stack82 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_ColAttrib_COLUMN_TYPENAME_TypeID>;
+
+        virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addAttributeToNode(java.lang.Object,int,int)>($stack83, $stack82, lastColID);
+
+     label12:
+        indx = indx + 1;
+
+        goto label11;
+
+     label13:
+        $stack62 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.SQLWarning checkWarnings()>();
+
+        if $stack62 == null goto label14;
+
+        $stack55 = this.<org.apache.xalan.lib.sql.SQLDocument: org.apache.xalan.lib.sql.XConnection m_XConnection>;
+
+        virtualinvoke $stack55.<org.apache.xalan.lib.sql.XConnection: void setError(java.lang.Exception,org.apache.xalan.lib.sql.SQLDocument,java.sql.SQLWarning)>(null, null, $stack62);
+
+     label14:
+        return 0;
+
+     label15:
+        $stack10 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_FirstRowIdx>;
+
+        $i5 = (int) -1;
+
+        if $stack10 != $i5 goto label18;
+
+        $stack36 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_Row_TypeID>;
+
+        $stack35 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_RowSetIdx>;
+
+        $stack34 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_MultipleResults>;
+
+        if $stack34 == false goto label16;
+
+        $stack44 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_MetaDataIdx>;
+
+        goto label17;
+
+     label16:
+        $i6 = (int) -1;
+
+        $stack44 = $i6;
+
+     label17:
+        $stack37 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addElement(int,int,int,int)>(2, $stack36, $stack35, $stack44);
+
+        this.<org.apache.xalan.lib.sql.SQLDocument: int m_FirstRowIdx> = $stack37;
+
+        $stack38 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_FirstRowIdx>;
+
+        this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx> = $stack38;
+
+        $stack39 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_StreamingMode>;
+
+        if $stack39 == false goto label19;
+
+        $stack42 = this.<org.apache.xalan.lib.sql.SQLDocument: org.apache.xml.utils.SuballocatedIntVector m_nextsib>;
+
+        $stack41 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx>;
+
+        $stack40 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx>;
+
+        virtualinvoke $stack42.<org.apache.xml.utils.SuballocatedIntVector: void setElementAt(int,int)>($stack41, $stack40);
+
+        goto label19;
+
+     label18:
+        $stack11 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_StreamingMode>;
+
+        if $stack11 != 0 goto label19;
+
+        $stack27 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_Row_TypeID>;
+
+        $stack26 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_RowSetIdx>;
+
+        $stack25 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx>;
+
+        $stack28 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addElement(int,int,int,int)>(2, $stack27, $stack26, $stack25);
+
+        this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx> = $stack28;
+
+     label19:
+        $stack12 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx>;
+
+        parameters#33 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int _firstch(int)>($stack12);
+
+        $i7 = (int) -1;
+
+        outParamIdx = $i7;
+
+        lastColID = 1;
+
+     label20:
+        $stack13 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_ColCount>;
+
+        if lastColID > $stack13 goto label25;
+
+        $stack14 = this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.ResultSet m_ResultSet>;
+
+        indx#46 = interfaceinvoke $stack14.<java.sql.ResultSet: java.lang.Object getObject(int)>(lastColID);
+
+        $i8 = (int) -1;
+
+        if parameters#33 != $i8 goto label21;
+
+        $stack21 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_Col_TypeID>;
+
+        $stack20 = this.<org.apache.xalan.lib.sql.SQLDocument: int m_LastRowIdx>;
+
+        outParamIdx = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int addElementWithData(java.lang.Object,int,int,int,int)>(indx#46, 3, $stack21, $stack20, outParamIdx);
+
+        $stack23 = this.<org.apache.xalan.lib.sql.SQLDocument: int[] m_ColHeadersIdx>;
+
+        $stack22 = lastColID - 1;
+
+        $stack24 = $stack23[$stack22];
+
+        virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: void cloneAttributeFromNode(int,int)>(outParamIdx, $stack24);
+
+        goto label23;
+
+     label21:
+        parm#47 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int _firstch(int)>(parameters#33);
+
+        $i9 = (int) -1;
+
+        if parm#47 != $i9 goto label22;
+
+        virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: void error(java.lang.String)>("Streaming Mode, Data Error");
+
+        goto label23;
+
+     label22:
+        $stack15 = this.<org.apache.xalan.lib.sql.SQLDocument: org.apache.xalan.lib.sql.ObjectArray m_ObjectArray>;
+
+        virtualinvoke $stack15.<org.apache.xalan.lib.sql.ObjectArray: void setAt(int,java.lang.Object)>(parm#47, indx#46);
+
+     label23:
+        $i10 = (int) -1;
+
+        if parameters#33 == $i10 goto label24;
+
+        parameters#33 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: int _nextsib(int)>(parameters#33);
+
+     label24:
+        lastColID = lastColID + 1;
+
+        goto label20;
+
+     label25:
+        goto label28;
+
+     label26:
+        $stack114 := @caughtexception;
+
+        $stack115 = this.<org.apache.xalan.lib.sql.SQLDocument: boolean DEBUG>;
+
+        if $stack115 == false goto label27;
+
+        $stack120 = <java.lang.System: java.io.PrintStream out>;
+
+        $u1 = new java.lang.StringBuilder;
+
+        specialinvoke $u1.<java.lang.StringBuilder: void <init>()>();
+
+        $stack122 = virtualinvoke $u1.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("SQL Error Fetching next row [");
+
+        $stack121 = virtualinvoke $stack114.<java.lang.Exception: java.lang.String getLocalizedMessage()>();
+
+        $stack123 = virtualinvoke $stack122.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>($stack121);
+
+        $stack124 = virtualinvoke $stack123.<java.lang.StringBuilder: java.lang.StringBuilder append(java.lang.String)>("]");
+
+        $stack125 = virtualinvoke $stack124.<java.lang.StringBuilder: java.lang.String toString()>();
+
+        virtualinvoke $stack120.<java.io.PrintStream: void println(java.lang.String)>($stack125);
+
+     label27:
+        $stack116 = this.<org.apache.xalan.lib.sql.SQLDocument: org.apache.xalan.lib.sql.XConnection m_XConnection>;
+
+        $stack117 = virtualinvoke this.<org.apache.xalan.lib.sql.SQLDocument: java.sql.SQLWarning checkWarnings()>();
+
+        virtualinvoke $stack116.<org.apache.xalan.lib.sql.XConnection: void setError(java.lang.Exception,org.apache.xalan.lib.sql.SQLDocument,java.sql.SQLWarning)>($stack114, this, $stack117);
+
+        this.<org.apache.xalan.lib.sql.SQLDocument: boolean m_HasErrors> = 1;
+
+     label28:
+        return 1;
+
+        catch java.lang.Exception from label01 to label14 with label26;
+        catch java.lang.Exception from label15 to label25 with label26;
+    }

@@ -1,0 +1,89 @@
+%ci-1 = -1
+%ci0 = 0
+%ci1 = 1
+%ci2 = 2
+%ci4 = 4
+weight = %ci0
+groups = new java.util.ArrayList
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[7@L892] invokespecial groups.<init>()
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[8@L893] scale = invokevirtual value.scale()
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[9@L894] signum = invokevirtual value.signum()
+if (signum == %ci0) goto 57
+unscaled = newarray java.math.BigInteger[%ci1]
+unscaled[%ci0] = $null
+if (scale >= %ci0) goto 19
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[14@L898] %v16 = invokevirtual value.setScale(%ci0)
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[15@L898] %v17 = invokevirtual %v16.unscaledValue()
+unscaled[%ci0] = %v17
+scale = %ci0
+goto 21
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[19@L901] %v18 = invokevirtual value.unscaledValue()
+unscaled[%ci0] = %v18
+if (signum >= %ci0) goto 25
+%v19 = unscaled[%ci0]
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[23@L904] %v20 = invokevirtual %v19.negate()
+unscaled[%ci0] = %v20
+%v22 = -scale
+%v23 = %v22 / %ci4
+weight = %v23 - %ci1
+remainder = %ci0
+scaleChunk = scale % %ci4
+if (scaleChunk <= %ci0) goto 40
+%v25 = <org.h2.server.pg.PgServerThread: int[] POWERS10>
+%v26 = %v25[scaleChunk]
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[33@L910] %v27 = invokestatic org.h2.server.pg.PgServerThread.divide(unscaled, %v26)
+%v28 = <org.h2.server.pg.PgServerThread: int[] POWERS10>
+%v29 = %ci4 - scaleChunk
+%v30 = %v28[%v29]
+remainder = %v27 * %v30
+if (remainder == %ci0) goto 40
+weight = weight + %ci-1
+if (remainder != %ci0) goto 47
+%v32 = <org.h2.server.pg.PgServerThread: int MAX_GROUP_SIZE>
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[42@L916] %v33 = invokestatic org.h2.server.pg.PgServerThread.divide(unscaled, %v32)
+remainder = %v33
+if (%v33 != %ci0) goto 47
+weight = weight + %ci1
+goto 41
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[47@L920] %v34 = invokestatic java.lang.Integer.valueOf(remainder)
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[48@L920] invokeinterface groups.add(%v34)
+%v35 = unscaled[%ci0]
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[50@L921] %v36 = invokevirtual %v35.signum()
+if (%v36 == %ci0) goto 57
+%v37 = <org.h2.server.pg.PgServerThread: int MAX_GROUP_SIZE>
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[53@L922] %v38 = invokestatic org.h2.server.pg.PgServerThread.divide(unscaled, %v37)
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[54@L922] %v39 = invokestatic java.lang.Integer.valueOf(%v38)
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[55@L922] invokeinterface groups.add(%v39)
+goto 49
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[57@L925] groupCount = invokeinterface groups.size()
+%v42 = groupCount + weight
+%c41 = 32767
+if (%v42 > %c41) goto 63
+%c43 = 32767
+if (scale <= %c43) goto 67
+%c54 = 22003
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[64@L927] %v53 = invokevirtual value.toString()
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[65@L927] %v55 = invokestatic org.h2.message.DbException.get(%c54, %v53)
+throw %v55
+%c46 = 8
+%v45 = groupCount * %ci2
+%v47 = %c46 + %v45
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[70@L929] invokevirtual this.writeInt(%v47)
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[71@L930] invokevirtual this.writeShort(groupCount)
+%v48 = groupCount + weight
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[73@L931] invokevirtual this.writeShort(%v48)
+if (signum >= %ci0) goto 77
+%v49 = 16384
+goto 78
+%v49 = %ci0
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[78@L932] invokevirtual this.writeShort(%v49)
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[79@L933] invokevirtual this.writeShort(scale)
+i = groupCount - %ci1
+if (i < %ci0) goto 88
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[82@L935] %v50 = invokeinterface groups.get(i)
+%v51 = (java.lang.Integer) %v50
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[84@L935] %v52 = invokevirtual %v51.intValue()
+<org.h2.server.pg.PgServerThread: void writeNumericBinary(java.math.BigDecimal)>[85@L935] invokevirtual this.writeShort(%v52)
+i = i + %ci-1
+goto 81
+return

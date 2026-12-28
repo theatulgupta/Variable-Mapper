@@ -1,0 +1,222 @@
+    public static transient org.sunflow.image.Color createColor(java.lang.String, float[]) throws org.sunflow.image.ColorFactory$ColorSpecificationException
+    {
+        java.lang.Integer $stack14;
+        org.sunflow.image.RGBSpace $stack21, $stack28, $stack35;
+        org.sunflow.image.Color $stack23, $stack30, $stack36, $stack45, $u2, $u3, $u4;
+        boolean $stack6, $stack7, $stack8, $stack9, $stack10;
+        org.sunflow.image.RegularSpectralCurve $u9;
+        float lambdaMax, $stack27, $stack32, $stack33, $stack34, $stack38, $stack39, $stack40, $stack42, $stack43, $stack44, $stack47, $stack48, $stack49, lambdaMin;
+        org.sunflow.image.XYZColor $stack22, $stack29, $u5;
+        org.sunflow.image.BlackbodySpectrum $u6;
+        java.lang.Object[] $stack12;
+        float[] data;
+        java.lang.String[] tokens;
+        org.sunflow.image.ColorFactory$ColorSpecificationException $u0, $u1, $u7, $u8, $u10, $u11;
+        int required, $stack13, $stack16, $stack17, $stack50, $stack53, $i0, $i1;
+        java.lang.String colorspace, $stack15, $stack18, $stack19;
+        java.lang.NumberFormatException $stack55;
+
+        colorspace := @parameter0: java.lang.String;
+
+        data := @parameter1: float[];
+
+        required = staticinvoke <org.sunflow.image.ColorFactory: int getRequiredDataValues(java.lang.String)>(colorspace);
+
+        $i0 = (int) -2;
+
+        if required != $i0 goto label01;
+
+        $u0 = new org.sunflow.image.ColorFactory$ColorSpecificationException;
+
+        specialinvoke $u0.<org.sunflow.image.ColorFactory$ColorSpecificationException: void <init>(java.lang.String,org.sunflow.image.ColorFactory$1)>("unknown colorspace %s", null);
+
+        throw $u0;
+
+     label01:
+        $i1 = (int) -1;
+
+        if required == $i1 goto label02;
+
+        $stack50 = lengthof data;
+
+        if required == $stack50 goto label02;
+
+        $u1 = new org.sunflow.image.ColorFactory$ColorSpecificationException;
+
+        $stack53 = lengthof data;
+
+        specialinvoke $u1.<org.sunflow.image.ColorFactory$ColorSpecificationException: void <init>(int,int,org.sunflow.image.ColorFactory$1)>(required, $stack53, null);
+
+        throw $u1;
+
+     label02:
+        if colorspace != null goto label03;
+
+        $u2 = new org.sunflow.image.Color;
+
+        $stack49 = data[0];
+
+        $stack48 = data[1];
+
+        $stack47 = data[2];
+
+        specialinvoke $u2.<org.sunflow.image.Color: void <init>(float,float,float)>($stack49, $stack48, $stack47);
+
+        return $u2;
+
+     label03:
+        $stack6 = virtualinvoke colorspace.<java.lang.String: boolean equals(java.lang.Object)>("sRGB nonlinear");
+
+        if $stack6 == false goto label04;
+
+        $u3 = new org.sunflow.image.Color;
+
+        $stack44 = data[0];
+
+        $stack43 = data[1];
+
+        $stack42 = data[2];
+
+        specialinvoke $u3.<org.sunflow.image.Color: void <init>(float,float,float)>($stack44, $stack43, $stack42);
+
+        $stack45 = virtualinvoke $u3.<org.sunflow.image.Color: org.sunflow.image.Color toLinear()>();
+
+        return $stack45;
+
+     label04:
+        $stack7 = virtualinvoke colorspace.<java.lang.String: boolean equals(java.lang.Object)>("sRGB linear");
+
+        if $stack7 == false goto label05;
+
+        $u4 = new org.sunflow.image.Color;
+
+        $stack40 = data[0];
+
+        $stack39 = data[1];
+
+        $stack38 = data[2];
+
+        specialinvoke $u4.<org.sunflow.image.Color: void <init>(float,float,float)>($stack40, $stack39, $stack38);
+
+        return $u4;
+
+     label05:
+        $stack8 = virtualinvoke colorspace.<java.lang.String: boolean equals(java.lang.Object)>("XYZ");
+
+        if $stack8 == false goto label06;
+
+        $stack35 = <org.sunflow.image.RGBSpace: org.sunflow.image.RGBSpace SRGB>;
+
+        $u5 = new org.sunflow.image.XYZColor;
+
+        $stack34 = data[0];
+
+        $stack33 = data[1];
+
+        $stack32 = data[2];
+
+        specialinvoke $u5.<org.sunflow.image.XYZColor: void <init>(float,float,float)>($stack34, $stack33, $stack32);
+
+        $stack36 = virtualinvoke $stack35.<org.sunflow.image.RGBSpace: org.sunflow.image.Color convertXYZtoRGB(org.sunflow.image.XYZColor)>($u5);
+
+        return $stack36;
+
+     label06:
+        $stack9 = virtualinvoke colorspace.<java.lang.String: boolean equals(java.lang.Object)>("blackbody");
+
+        if $stack9 == false goto label07;
+
+        $stack28 = <org.sunflow.image.RGBSpace: org.sunflow.image.RGBSpace SRGB>;
+
+        $u6 = new org.sunflow.image.BlackbodySpectrum;
+
+        $stack27 = data[0];
+
+        specialinvoke $u6.<org.sunflow.image.BlackbodySpectrum: void <init>(float)>($stack27);
+
+        $stack29 = virtualinvoke $u6.<org.sunflow.image.BlackbodySpectrum: org.sunflow.image.XYZColor toXYZ()>();
+
+        $stack30 = virtualinvoke $stack28.<org.sunflow.image.RGBSpace: org.sunflow.image.Color convertXYZtoRGB(org.sunflow.image.XYZColor)>($stack29);
+
+        return $stack30;
+
+     label07:
+        $stack10 = virtualinvoke colorspace.<java.lang.String: boolean startsWith(java.lang.String)>("spectrum");
+
+        if $stack10 == false goto label12;
+
+        tokens = virtualinvoke colorspace.<java.lang.String: java.lang.String[] split(java.lang.String)>("\\s+");
+
+        $stack16 = lengthof tokens;
+
+        if $stack16 == 3 goto label08;
+
+        $u7 = new org.sunflow.image.ColorFactory$ColorSpecificationException;
+
+        specialinvoke $u7.<org.sunflow.image.ColorFactory$ColorSpecificationException: void <init>(java.lang.String,org.sunflow.image.ColorFactory$1)>("invalid spectrum specification", null);
+
+        throw $u7;
+
+     label08:
+        $stack17 = lengthof data;
+
+        if $stack17 != 0 goto label09;
+
+        $u8 = new org.sunflow.image.ColorFactory$ColorSpecificationException;
+
+        specialinvoke $u8.<org.sunflow.image.ColorFactory$ColorSpecificationException: void <init>(java.lang.String,org.sunflow.image.ColorFactory$1)>("missing spectrum data", null);
+
+        throw $u8;
+
+     label09:
+        $stack18 = tokens[1];
+
+        lambdaMin = staticinvoke <java.lang.Float: float parseFloat(java.lang.String)>($stack18);
+
+        $stack19 = tokens[2];
+
+        lambdaMax = staticinvoke <java.lang.Float: float parseFloat(java.lang.String)>($stack19);
+
+        $stack21 = <org.sunflow.image.RGBSpace: org.sunflow.image.RGBSpace SRGB>;
+
+        $u9 = new org.sunflow.image.RegularSpectralCurve;
+
+        specialinvoke $u9.<org.sunflow.image.RegularSpectralCurve: void <init>(float[],float,float)>(data, lambdaMin, lambdaMax);
+
+        $stack22 = virtualinvoke $u9.<org.sunflow.image.RegularSpectralCurve: org.sunflow.image.XYZColor toXYZ()>();
+
+        $stack23 = virtualinvoke $stack21.<org.sunflow.image.RGBSpace: org.sunflow.image.Color convertXYZtoRGB(org.sunflow.image.XYZColor)>($stack22);
+
+     label10:
+        return $stack23;
+
+     label11:
+        $stack55 := @caughtexception;
+
+        $u10 = new org.sunflow.image.ColorFactory$ColorSpecificationException;
+
+        specialinvoke $u10.<org.sunflow.image.ColorFactory$ColorSpecificationException: void <init>(java.lang.String,org.sunflow.image.ColorFactory$1)>("unable to parse spectrum wavelength range", null);
+
+        throw $u10;
+
+     label12:
+        $u11 = new org.sunflow.image.ColorFactory$ColorSpecificationException;
+
+        $stack12 = newarray (java.lang.Object)[2];
+
+        $stack12[0] = colorspace;
+
+        $stack13 = lengthof data;
+
+        $stack14 = staticinvoke <java.lang.Integer: java.lang.Integer valueOf(int)>($stack13);
+
+        $stack12[1] = $stack14;
+
+        $stack15 = staticinvoke <java.lang.String: java.lang.String format(java.lang.String,java.lang.Object[])>("Inconsistent code! Please report this error. (Input %s - %d)", $stack12);
+
+        specialinvoke $u11.<org.sunflow.image.ColorFactory$ColorSpecificationException: void <init>(java.lang.String,org.sunflow.image.ColorFactory$1)>($stack15, null);
+
+        throw $u11;
+
+        catch java.lang.NumberFormatException from label09 to label10 with label11;
+    }

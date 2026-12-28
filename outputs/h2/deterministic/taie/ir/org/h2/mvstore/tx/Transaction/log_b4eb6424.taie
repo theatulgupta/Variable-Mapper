@@ -1,0 +1,24 @@
+%ci0 = 0
+%ci1 = 1
+%v11 = this.<org.h2.mvstore.tx.Transaction: java.util.concurrent.atomic.AtomicLong statusAndLogId>
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[3@L453] currentState = invokevirtual %v11.getAndIncrement()
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[4@L454] logId = invokestatic org.h2.mvstore.tx.Transaction.getLogId(currentState)
+%c14 = 1099511627776L
+%v15 = logId cmp %c14
+if (%v15 < %ci0) goto 16
+%c22 = 104
+%c21 = "Transaction {0} has too many changes"
+%v18 = newarray java.lang.Object[%ci1]
+%v19 = this.<org.h2.mvstore.tx.Transaction: int transactionId>
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[12@L459] %v20 = invokestatic java.lang.Integer.valueOf(%v19)
+%v18[%ci0] = %v20
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[14@L456] %v23 = invokestatic org.h2.mvstore.DataUtils.newMVStoreException(%c22, %c21, %v18)
+throw %v23
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[16@L461] currentStatus = invokestatic org.h2.mvstore.tx.Transaction.getStatus(currentState)
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[17@L462] invokevirtual this.checkOpen(currentStatus)
+%v25 = this.<org.h2.mvstore.tx.Transaction: org.h2.mvstore.tx.TransactionStore store>
+%v26 = this.<org.h2.mvstore.tx.Transaction: int transactionId>
+%v27 = new org.h2.mvstore.tx.Record
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[21@L463] invokespecial %v27.<init>(mapId, key, oldValue)
+<org.h2.mvstore.tx.Transaction: long log(int,java.lang.Object,org.h2.value.VersionedValue)>[22@L463] undoKey = invokevirtual %v25.addUndoLogRecord(%v26, logId, %v27)
+return undoKey

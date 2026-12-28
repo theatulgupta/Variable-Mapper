@@ -1,0 +1,77 @@
+    public void <init>(org.h2.store.FileStore, boolean, boolean)
+    {
+        org.h2.store.FileStoreInputStream this;
+        org.h2.store.FileStore store;
+        long $stack6;
+        org.h2.tools.CompressTool $stack8;
+        java.io.IOException $stack13;
+        org.h2.message.DbException $stack15;
+        byte $stack7;
+        int $i0;
+        java.lang.String $stack14;
+        boolean alwaysClose, compression;
+        org.h2.store.Data $stack5;
+
+        this := @this: org.h2.store.FileStoreInputStream;
+
+        store := @parameter0: org.h2.store.FileStore;
+
+        compression := @parameter1: boolean;
+
+        alwaysClose := @parameter2: boolean;
+
+        specialinvoke this.<java.io.InputStream: void <init>()>();
+
+        this.<org.h2.store.FileStoreInputStream: org.h2.store.FileStore store> = store;
+
+        this.<org.h2.store.FileStoreInputStream: boolean alwaysClose> = alwaysClose;
+
+        if compression == false goto label1;
+
+        $stack8 = staticinvoke <org.h2.tools.CompressTool: org.h2.tools.CompressTool getInstance()>();
+
+        this.<org.h2.store.FileStoreInputStream: org.h2.tools.CompressTool compress> = $stack8;
+
+        goto label2;
+
+     label1:
+        this.<org.h2.store.FileStoreInputStream: org.h2.tools.CompressTool compress> = null;
+
+     label2:
+        $stack5 = staticinvoke <org.h2.store.Data: org.h2.store.Data create(int)>(16);
+
+        this.<org.h2.store.FileStoreInputStream: org.h2.store.Data page> = $stack5;
+
+     label3:
+        $stack6 = virtualinvoke store.<org.h2.store.FileStore: long length()>();
+
+        $stack7 = $stack6 cmp 48L;
+
+        $i0 = (int) $stack7;
+
+        if $i0 > 0 goto label4;
+
+        virtualinvoke this.<org.h2.store.FileStoreInputStream: void close()>();
+
+        goto label5;
+
+     label4:
+        virtualinvoke this.<org.h2.store.FileStoreInputStream: void fillBuffer()>();
+
+     label5:
+        goto label7;
+
+     label6:
+        $stack13 := @caughtexception;
+
+        $stack14 = store.<org.h2.store.FileStore: java.lang.String name>;
+
+        $stack15 = staticinvoke <org.h2.message.DbException: org.h2.message.DbException convertIOException(java.io.IOException,java.lang.String)>($stack13, $stack14);
+
+        throw $stack15;
+
+     label7:
+        return;
+
+        catch java.io.IOException from label3 to label5 with label6;
+    }

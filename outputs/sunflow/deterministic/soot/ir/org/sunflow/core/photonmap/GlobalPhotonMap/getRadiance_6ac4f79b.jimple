@@ -1,0 +1,212 @@
+    public org.sunflow.image.Color getRadiance(org.sunflow.math.Point3, org.sunflow.math.Vector3)
+    {
+        org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] $stack26, $stack36, $stack54;
+        org.sunflow.math.Point3 p;
+        org.sunflow.image.Color $stack18, $stack50, $u1;
+        byte $stack27, $stack29, $stack37, $stack44, $stack53, $stack57;
+        int[] chosen;
+        org.sunflow.core.photonmap.GlobalPhotonMap$Photon $stack55, nearest, curr;
+        boolean $stack17;
+        float px, py, pz, $stack20, $stack21, $stack28, $stack56, maxDist2, dist1d, dist2;
+        org.sunflow.core.photonmap.GlobalPhotonMap this;
+        float[] dist1d2;
+        short $stack42, $stack51;
+        int $stack19, $stack23, $stack24, cameFrom, $stack35, $stack49, $stack58, i, level, $stack25, $stack33, $stack38, $stack39, $i0, $i1, $i2, $i3, $i4, $i5, $i6;
+        org.sunflow.math.Vector3 n, $u0;
+
+        this := @this: org.sunflow.core.photonmap.GlobalPhotonMap;
+
+        p := @parameter0: org.sunflow.math.Point3;
+
+        n := @parameter1: org.sunflow.math.Vector3;
+
+        $stack17 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: boolean hasRadiance>;
+
+        if $stack17 == false goto label01;
+
+        $stack19 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int storedPhotons>;
+
+        if $stack19 != 0 goto label02;
+
+     label01:
+        $stack18 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        return $stack18;
+
+     label02:
+        px = p.<org.sunflow.math.Point3: float x>;
+
+        py = p.<org.sunflow.math.Point3: float y>;
+
+        pz = p.<org.sunflow.math.Point3: float z>;
+
+        i = 1;
+
+        level = 0;
+
+        $stack21 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius>;
+
+        $stack20 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: float gatherRadius>;
+
+        maxDist2 = $stack21 * $stack20;
+
+        nearest = null;
+
+        $u0 = new org.sunflow.math.Vector3;
+
+        specialinvoke $u0.<org.sunflow.math.Vector3: void <init>()>();
+
+        $stack23 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int log2n>;
+
+        dist1d2 = newarray (float)[$stack23];
+
+        $stack24 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int log2n>;
+
+        chosen = newarray (int)[$stack24];
+
+     label03:
+        $stack25 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: int halfStoredPhotons>;
+
+        if i >= $stack25 goto label05;
+
+        $stack54 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons>;
+
+        $stack55 = $stack54[i];
+
+        dist1d = virtualinvoke $stack55.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float getDist1(float,float,float)>(px, py, pz);
+
+        $stack56 = dist1d * dist1d;
+
+        dist1d2[level] = $stack56;
+
+        i = i + i;
+
+        $stack57 = dist1d cmpl 0.0F;
+
+        $i0 = (int) $stack57;
+
+        if $i0 <= 0 goto label04;
+
+        i = i + 1;
+
+     label04:
+        $stack58 = level;
+
+        level = level + 1;
+
+        chosen[$stack58] = i;
+
+        goto label03;
+
+     label05:
+        $stack26 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons>;
+
+        curr = $stack26[i];
+
+        dist2 = virtualinvoke curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float getDist2(float,float,float)>(px, py, pz);
+
+        $stack27 = dist2 cmpg maxDist2;
+
+        $i1 = (int) $stack27;
+
+        if $i1 >= 0 goto label06;
+
+        $stack51 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: short normal>;
+
+        staticinvoke <org.sunflow.math.Vector3: org.sunflow.math.Vector3 decode(short,org.sunflow.math.Vector3)>($stack51, $u0);
+
+        dist1d = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>($u0, n);
+
+        $stack53 = dist1d cmpl 0.9F;
+
+        $i2 = (int) $stack53;
+
+        if $i2 <= 0 goto label06;
+
+        nearest = curr;
+
+        maxDist2 = dist2;
+
+     label06:
+        cameFrom = i;
+
+        $stack33 = i >> 1;
+
+        i = $stack33;
+
+        $i3 = (int) -1;
+
+        level = level + $i3;
+
+        if $stack33 != 0 goto label09;
+
+        if nearest != null goto label07;
+
+        $stack50 = <org.sunflow.image.Color: org.sunflow.image.Color BLACK>;
+
+        goto label08;
+
+     label07:
+        $u1 = new org.sunflow.image.Color;
+
+        specialinvoke $u1.<org.sunflow.image.Color: void <init>()>();
+
+        $stack49 = nearest.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: int data>;
+
+        $stack50 = virtualinvoke $u1.<org.sunflow.image.Color: org.sunflow.image.Color setRGBE(int)>($stack49);
+
+     label08:
+        return $stack50;
+
+     label09:
+        $stack28 = dist1d2[level];
+
+        $stack29 = $stack28 cmpl maxDist2;
+
+        $i4 = (int) $stack29;
+
+        if $i4 >= 0 goto label06;
+
+        $stack35 = chosen[level];
+
+        if cameFrom != $stack35 goto label06;
+
+        $stack36 = this.<org.sunflow.core.photonmap.GlobalPhotonMap: org.sunflow.core.photonmap.GlobalPhotonMap$Photon[] photons>;
+
+        curr = $stack36[$stack33];
+
+        dist2 = virtualinvoke curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: float getDist2(float,float,float)>(px, py, pz);
+
+        $stack37 = dist2 cmpg maxDist2;
+
+        $i5 = (int) $stack37;
+
+        if $i5 >= 0 goto label10;
+
+        $stack42 = curr.<org.sunflow.core.photonmap.GlobalPhotonMap$Photon: short normal>;
+
+        staticinvoke <org.sunflow.math.Vector3: org.sunflow.math.Vector3 decode(short,org.sunflow.math.Vector3)>($stack42, $u0);
+
+        dist1d = staticinvoke <org.sunflow.math.Vector3: float dot(org.sunflow.math.Vector3,org.sunflow.math.Vector3)>($u0, n);
+
+        $stack44 = dist1d cmpl 0.9F;
+
+        $i6 = (int) $stack44;
+
+        if $i6 <= 0 goto label10;
+
+        nearest = curr;
+
+        maxDist2 = dist2;
+
+     label10:
+        $stack38 = level;
+
+        level = level + 1;
+
+        $stack39 = chosen[$stack38];
+
+        i = $stack39 ^ 1;
+
+        goto label03;
+    }
