@@ -22,9 +22,9 @@ import com.github.javaparser.ast.stmt.ReturnStmt;
 import com.github.javaparser.ast.stmt.SwitchEntry;
 import com.github.javaparser.ast.stmt.TryStmt;
 import com.mapper.core.model.LineSpan;
-import com.mapper.core.model.SourceStmt;
 import com.mapper.core.model.MethodKey;
 import com.mapper.core.model.SourceMethod;
+import com.mapper.core.model.SourceStmt;
 import com.mapper.core.model.SourceVariable;
 import com.mapper.core.model.StatementKind;
 import com.mapper.core.model.VariableKind;
@@ -43,48 +43,6 @@ final class CallableEvidenceExtractor {
     }
 
     // builds SourceMethod for one callable; paramOffset skips synthetic JVM params (this$0 = 1, enum = 2)
-    static SourceMethod extract(
-            MethodKey key,
-            CallableDeclaration<?> callable,
-            Map<String, String> fields,
-            boolean isStatic,
-            int paramOffset,
-            String pkg,
-            Map<String, String> imports
-    ) {
-        return extract(key, callable, fields, isStatic, paramOffset, pkg, imports, Map.of());
-    }
-
-    static SourceMethod extract(
-            MethodKey key,
-            CallableDeclaration<?> callable,
-            Map<String, String> fields,
-            boolean isStatic,
-            int paramOffset,
-            String pkg,
-            Map<String, String> imports,
-            Map<String, String> inheritedConstants
-    ) {
-        Map<String, String> staticImports = callable.findCompilationUnit()
-                .map(TypeResolver::collectStaticImports)
-                .orElseGet(Map::of);
-        return extract(key, callable, fields, isStatic, paramOffset, pkg, imports, inheritedConstants, staticImports);
-    }
-
-    static SourceMethod extract(
-            MethodKey key,
-            CallableDeclaration<?> callable,
-            Map<String, String> fields,
-            boolean isStatic,
-            int paramOffset,
-            String pkg,
-            Map<String, String> imports,
-            Map<String, String> inheritedConstants,
-            Map<String, String> staticImports
-    ) {
-        return extract(key, callable, fields, isStatic, paramOffset, pkg, imports, inheritedConstants, staticImports, "");
-    }
-
     static SourceMethod extract(
             MethodKey key,
             CallableDeclaration<?> callable,

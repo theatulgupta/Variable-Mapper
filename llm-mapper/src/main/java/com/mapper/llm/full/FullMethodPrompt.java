@@ -30,15 +30,6 @@ public final class FullMethodPrompt {
     public static String userPrompt(
             SourceMethod sourceMethod,
             IrMethod irMethod,
-            SourceSnippetReader snippetReader,
-            int maxIrChars
-    ) {
-        return userPrompt(sourceMethod, irMethod, irMethod.variables(), snippetReader, maxIrChars);
-    }
-
-    public static String userPrompt(
-            SourceMethod sourceMethod,
-            IrMethod irMethod,
             List<IrVariable> targetVars,
             SourceSnippetReader snippetReader,
             int maxIrChars

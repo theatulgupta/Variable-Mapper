@@ -1,134 +1,169 @@
-# variable-mapper
+# Generalized Variable Mapper
 
-This tool reads Java bytecode through **Soot**, **WALA**, or **Tai-e** and maps each framework's IR variables back to the original Java source variable names and expressions using **JavaParser**.
+Maps native IR variables from **Soot (Jimple)**, **WALA (SSA)**, and **Tai-e** back to their original Java source variable names and expressions using **JavaParser**.
 
-It runs the exact same way on **Windows, macOS, and Linux**.
+Works identically on **Windows, macOS, and Linux**.
 
 ---
 
 ## Requirements
-- **JDK 17** (or JDK 25 when analyzing a Java 25 project like `graphhopper`)
-- **Maven**
+
+- **JDK 17+** (project compiles targeting Java 17; use **JDK 21+** when analyzing Java 21 bytecode such as `complex-benchmark`)
+- **Maven 3.x**
+
+Verify your setup:
+
+```bash
+java -version
+mvn -version
+```
 
 ---
 
 ## Quick Start
 
-### 1. Build everything once
-```bash
-mvn install
-```
-
-### 2. Run on a project
-Pick the framework (`-Psoot`, `-Pwala`, or `-Ptaie`), the project name from `benchmarks.properties`, and optionally `--mode` (`deterministic`, `hybrid`, or `llm`):
+### 1. Build Once
 
 ```bash
-# Deterministic baseline (default, no API calls)
-mvn -o -pl cli -Psoot exec:java -Dexec.args="--name complex-benchmark --mode deterministic"
-
-# Hybrid (deterministic + LLM on ambiguous variables, with feedback retries)
-mvn -o -pl cli -Pwala exec:java -Dexec.args="--name complex-benchmark --mode hybrid"
-
-# Pure LLM (maps every variable from source + IR, with sanity checks)
-mvn -o -pl cli -Ptaie exec:java -Dexec.args="--name complex-benchmark --mode llm"
+mvn clean install
 ```
 
-For `hybrid` and `llm` modes, copy `.env.example` to `.env` and fill in your provider credentials (`LLM_PROVIDER`, `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_DEPLOYMENT`, `AZURE_OPENAI_API_KEY`). LLM responses are cached on disk under `cache/llm/` so re-runs reuse identical prompts.
+### 2. Run on a Project
+
+Choose a framework profile (`-Psoot`, `-Pwala`, or `-Ptaie`), a project key from `benchmarks.properties`, and a mode (`deterministic`, `hybrid`, or `llm`):
+
+```bash
+# Deterministic (default, rules only, no API calls)
+mvn -o -pl cli -Psoot exec:java "-Dexec.args=--name complex-benchmark --mode deterministic"
+
+# Hybrid (deterministic rules + LLM for ambiguous/unmapped variables with feedback retries)
+mvn -o -pl cli -Pwala exec:java "-Dexec.args=--name complex-benchmark --mode hybrid"
+
+# Full LLM (maps all variables from source + IR, gated by 6 sanity checks)
+mvn -o -pl cli -Ptaie exec:java "-Dexec.args=--name complex-benchmark --mode llm"
+
+# Dry run (validates .env and counts target methods without calling the API)
+mvn -o -pl cli -Psoot exec:java "-Dexec.args=--name complex-benchmark --mode hybrid --dry-run"
+```
+
+> **Note:** Quoting `"-Dexec.args=..."` works across Windows PowerShell, CMD, macOS, and Linux.
+
+### 3. LLM Configuration (Required Only for `hybrid` and `llm` Modes)
+
+Copy `.env.example` to `.env` in the repository root and set the three required values:
+
+```env
+AZURE_OPENAI_ENDPOINT=https://your-resource-name.openai.azure.com
+AZURE_OPENAI_DEPLOYMENT=gpt-6-luna
+AZURE_OPENAI_API_KEY=your-azure-openai-api-key
+```
+
+Responses are cached by SHA-256 hash under `cache/llm/` so repeated runs reuse identical prompts at zero cost. Token pricing is read from `llm-pricing.properties`.
 
 ---
 
-## Projects Already Configured
+## CLI Options
 
-| Name | Description |
-|---|---|
-| `sample-app` | Small demo app |
-| `complex-benchmark` | All-in-one Java test app (Java 21) |
-| `jsoup` | HTML parser |
-| `sunflow` | Ray tracer |
-| `h2` | SQL database engine |
-| `proton-j` | AMQP messaging library |
-| `xalan` | XSLT processor |
-| `avrora` | AVR microcontroller simulator |
-| `graphhopper` | Routing engine (`10.2`, JDK 17) |
+| Flag                    | Default           | Description                                                                |
+| ----------------------- | ----------------- | -------------------------------------------------------------------------- |
+| `-n`, `--name`      | _(required)_    | Project key defined in `benchmarks.properties`                           |
+| `-m`, `--mode`      | `deterministic` | Execution mode: `deterministic`, `hybrid`, or `llm`                  |
+| `-f`, `--framework` | `all`           | Framework plugin id (`soot`, `wala`, `taie`) or `all` on classpath |
+| `-o`, `--output`    | `outputs`       | Root output directory                                                      |
+| `--dry-run`           | `false`         | Validate `.env` and estimate targets without making API calls            |
+| `--compact`           | `false`         | Show only stage progress and the final summary table                       |
+| `--show-methods`      | `false`         | Print per-method status rows for all methods                               |
 
 ---
 
-## How to Add and Run a New Benchmark
+## Pre-Configured Projects
 
-### Step 1: Put your project in `benchmarks/`
-For example: `benchmarks/my-project/`.
-Make sure it is compiled (either `target/classes`, `build/classes/java/main`, `out`, or `bin`).
+| Name                  | Description                          |
+| --------------------- | ------------------------------------ |
+| `sample-app`        | Small demo application               |
+| `complex-benchmark` | All-in-one Java test suite (Java 21) |
+| `jsoup`             | HTML parser                          |
+| `sunflow`           | Ray tracer                           |
+| `h2`                | SQL database engine                  |
+| `proton-j`          | AMQP messaging library               |
+| `xalan`             | XSLT processor                       |
+| `avrora`            | AVR microcontroller simulator        |
+| `graphhopper`       | Routing engine (`10.2`, JDK 17)    |
 
-### Step 2: Add it to `benchmarks.properties`
-Open [benchmarks.properties](benchmarks.properties) at the root of the repo and add:
+---
+
+## Adding a New Benchmark
+
+1. **Place the compiled project** under `benchmarks/my-project/` (compiled classes in `target/classes`, `build/classes/java/main`, `out`, or `bin`).
+2. **Register it in `benchmarks.properties`** (always use forward slashes `/`):
 
 ```properties
 my-project.project=benchmarks/my-project
 my-project.main=com.example.Main
+
+# Optional overrides:
+# my-project.cp=benchmarks/my-project/lib/dep1.jar,benchmarks/my-project/lib/dep2.jar
+# my-project.src=benchmarks/my-project/source
+# my-project.classes=benchmarks/my-project/classes
+# my-project.allAppMethods=true
+# my-project.cg=cha          # cha (default), rta, or spark
+
 ```
 
-Optional settings (only add what you need):
-```properties
-# Extra JARs or class folders, separated by commas
-my-project.cp=benchmarks/my-project/lib/dep1.jar,benchmarks/my-project/lib/dep2.jar
+3. **Run it:**
 
-# Custom source or compiled classes folder (only if auto-detect doesn't find it)
-my-project.src=benchmarks/my-project/source
-my-project.classes=benchmarks/my-project/classes
-
-# Analyze every app method instead of only methods reachable from main
-my-project.allAppMethods=true
-
-# Call graph mode: cha (default), rta, or spark
-my-project.cg=cha
-```
-
-Always use forward slashes `/` in paths — Java handles them properly on Windows, macOS, and Linux.
-
-### Step 3: Run it
 ```bash
-mvn -o -pl cli -Psoot exec:java -Dexec.args="--name my-project"
-mvn -o -pl cli -Pwala exec:java -Dexec.args="--name my-project"
-mvn -o -pl cli -Ptaie exec:java -Dexec.args="--name my-project"
+mvn -o -pl cli -Psoot exec:java "-Dexec.args=--name my-project"
+mvn -o -pl cli -Pwala exec:java "-Dexec.args=--name my-project"
+mvn -o -pl cli -Ptaie exec:java "-Dexec.args=--name my-project"
+
 ```
 
 ---
 
-## Where to Find the Results
+## Output Layout
 
-Every mode saves symmetrically under `outputs/<project>/<mode>/<framework>/` (`deterministic`, `hybrid`, or `llm`):
+Every run writes to `outputs/<project>/<mode>/<framework>/`:
 
 ```text
-outputs/jsoup/soot/
-├── soot-variable-mapping.json       # Verified mappings only (no identity or synthetic vars)
-├── ir/                              # Raw IR files dumped for each method
+outputs/<project>/<mode>/<framework>/
+├── <framework>-variable-mapping.json   # Verified mappings (skips identity & synthetic vars)
+├── ir/                                 # Raw IR dump per reachable method (.jimple / .wala / .taie)
 └── diagnostics/
-    ├── summary.json                 # Totals: methods, published, skipped, unmapped, ambiguous
-    ├── unmapped-variables.json      # Unmapped and ambiguous variables with reasons
-    ├── synthetic-variables.json     # Compiler-generated helper variables filtered out
-    ├── synthetic-methods.json       # Compiler-generated methods filtered out
-    ├── missing-source.json          # Methods where source code was not found
-    └── errors.json                  # Written only if something failed
+    ├── summary.json                    # Method/variable counts, timings, and LLM token/cost totals
+    ├── unmapped-variables.json         # Unmapped and ambiguous variables with reasons and candidates
+    ├── synthetic-variables.json        # Compiler-generated helper variables filtered out
+    ├── synthetic-methods.json          # Compiler-generated methods filtered out
+    ├── missing-source.json             # Reachable methods without matching source code
+    ├── llm-stats.json                  # Per-method LLM usage & costs (hybrid / llm modes)
+    ├── llm-rejected.json               # Suggestions rejected by LlmSanityChecker (hybrid / llm modes)
+    ├── mapping-provenance.json         # Origin of each mapping (hybrid / llm modes)
+    └── errors.json                     # Written only if a non-fatal error occurred
+
 ```
 
 ---
 
-## Project Structure
-- `core` — data models, plugin interfaces, sanity checker, and deterministic matching rules
-- `source-parser` — extracts variables, scopes, statements, and expressions from Java source
-- `llm-mapper` — `hybrid` and `llm` mode engines, prompts, schemas, disk cache, and Azure OpenAI client
-- `soot-adapter` — Soot plugin (`jimple-variable`, `.jimple`)
-- `wala-adapter` — WALA plugin (`ssa-variable`, `.wala`)
-- `taie-adapter` — Tai-e plugin (`taie-variable`, `.taie`)
-- `publisher` — writes mapping JSONs, raw IR dumps, and diagnostics
-- `cli` — reads `benchmarks.properties` and runs the selected plugin and mode
+## Module Overview
+
+| Module            | Responsibility                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `core`          | Shared models, SPI interfaces, fixed-point matcher (6 rules), `SyntheticTempClassifier`, and `LlmSanityChecker` |
+| `source-parser` | Two-pass JavaParser analyzer extracting variables, scopes, constants, statements, and expression keys               |
+| `soot-adapter`  | Soot 4.6.0 plugin (`jimple-variable`, `.jimple`)                                                                |
+| `wala-adapter`  | WALA 1.9.0 plugin (`ssa-variable`, `.wala`)                                                                     |
+| `taie-adapter`  | Tai-e 0.5.4 plugin (`taie-variable`, `.taie`)                                                                   |
+| `llm-mapper`    | `HybridResolver`, `FullLlmMapper`, `AzureOpenAiClient`, SHA-256 `DiskPromptCache`, and cost estimator       |
+| `publisher`     | Writes mapping JSONs, raw IR dumps, and diagnostic reports                                                          |
+| `cli`           | Picocli runner, `benchmarks.properties` loader, terminal UI, and Maven profiles                                   |
 
 ---
 
 ## Adding a New Analysis Framework
-1. Create a new Maven module that depends on `core`.
-2. Implement `com.mapper.core.spi.FrameworkAnalyzer`.
-3. Register its class name in `src/main/resources/META-INF/services/com.mapper.core.spi.FrameworkAnalyzer`.
-4. Add a Maven profile in `cli/pom.xml` that puts the new module on the runtime classpath.
 
-No changes are needed in `core`, `source-parser`, `publisher`, or `cli`.
+1. Create a Maven module depending on `core`.
+2. Implement `com.mapper.core.spi.FrameworkAnalyzer`.
+3. Register the implementation in `src/main/resources/META-INF/services/com.mapper.core.spi.FrameworkAnalyzer`.
+4. Add a Maven profile in `cli/pom.xml` to include the module at runtime.
+
+No changes are required in `core`, `source-parser`, `publisher`, or `cli`.

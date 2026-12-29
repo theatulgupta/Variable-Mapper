@@ -22,6 +22,7 @@ public final class HybridPrompt {
     private HybridPrompt() {
     }
 
+    // fills the framework ID and IR guide placeholders in the hybrid system prompt
     public static String systemPrompt(String frameworkId, String irPromptGuide) {
         return SYSTEM_TEMPLATE
                 .replace("{{FRAMEWORK_ID}}", frameworkId)
@@ -29,6 +30,7 @@ public final class HybridPrompt {
                 .trim();
     }
 
+    // builds the disambiguation prompt with locked context, targets, candidates, and retry feedback
     public static String userPrompt(
             SourceMethod sourceMethod,
             IrMethod irMethod,
@@ -120,6 +122,7 @@ public final class HybridPrompt {
         return null;
     }
 
+    // annotates each ambiguous candidate with its declared source type when available
     private static String formatCandidatesWithTypes(SourceMethod sourceMethod, UnresolvedEntry u) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < u.candidates().size(); i++) {
@@ -131,7 +134,7 @@ public final class HybridPrompt {
             if (!scoped.isEmpty() && scoped.get(0).type() != null && !scoped.get(0).type().isBlank()) {
                 sb.append(cand).append(": ").append(scoped.get(0).type());
             } else {
-                sb.append(cand).append(": unknown");
+                sb.append(cand);
             }
         }
         return sb.toString();
@@ -146,6 +149,7 @@ public final class HybridPrompt {
         return atLine.size() <= 4 ? atLine : atLine.subList(0, 4);
     }
 
+    // keeps raw IR focused on target lines when a method exceeds the prompt character budget
     public static String formatIrForPrompt(IrMethod irMethod, Set<Integer> focusLines, int maxIrChars) {
         String raw = irMethod.rawIr() == null ? "" : irMethod.rawIr().trim();
         if (!raw.isEmpty() && raw.length() <= maxIrChars) {

@@ -353,30 +353,31 @@ public final class HybridResolver {
 
                 if (batch != null && batch.resolutions() != null) {
                     for (HybridSchema.ResolutionItem res : batch.resolutions()) {
-                        if (res.irVariable() != null) {
-                            String trimmedIr = res.irVariable().trim();
-                            if (!seenInAttempt.add(trimmedIr)) {
-                                continue;
-                            }
+                        if (res.irVariable() == null || res.irVariable().isBlank()) {
+                            continue;
+                        }
+                        String irName = res.irVariable().trim();
+                        if (!seenInAttempt.add(irName)) {
+                            continue;
                         }
                         String kind = res.resolutionKind() == null ? "UNRESOLVED" : res.resolutionKind().trim().toUpperCase();
                         LlmSanityChecker.ValidationResult val;
-                        if (framework.isSyntheticConstantHolder(res.irVariable())) {
-                            val = LlmSanityChecker.ValidationResult.reject("synthetic constant holder '" + res.irVariable() + "' cannot be mapped");
+                        if (framework.isSyntheticConstantHolder(irName)) {
+                            val = LlmSanityChecker.ValidationResult.reject("synthetic constant holder '" + irName + "' cannot be mapped");
                         } else if ("EXPRESSION".equals(kind)) {
                             val = LlmSanityChecker.validateHybridExpression(
                                     item.sourceMethod(), item.irMethod(), snippetTokens,
-                                    res.irVariable(), res.target(), res.confidence(),
+                                    irName, res.target(), res.confidence(),
                                     minConfidence, activeByIr, lockedMap
                             );
                         } else if ("CANDIDATE".equals(kind)) {
                             val = LlmSanityChecker.validateHybridPick(
                                     item.sourceMethod(), item.irMethod(),
-                                    res.irVariable(), res.target(), res.confidence(),
+                                    irName, res.target(), res.confidence(),
                                     minConfidence, activeByIr, lockedMap
                             );
                             if (val.valid()) {
-                                int line = activeByIr.get(res.irVariable()).line();
+                                int line = activeByIr.get(irName).line();
                                 String lineCandKey = line + "|" + val.normalizedTarget();
                                 int maxAllowed = maxCandidateClaimsByLineKey.getOrDefault(lineCandKey, 1);
                                 int alreadyClaimed = claimedCandidatesByLineKey.getOrDefault(lineCandKey, 0);
@@ -391,32 +392,32 @@ public final class HybridResolver {
 
                         if (val.valid()) {
                             if ("CANDIDATE".equals(kind)) {
-                                int line = activeByIr.get(res.irVariable()).line();
+                                int line = activeByIr.get(irName).line();
                                 claimedCandidatesByLineKey.merge(line + "|" + val.normalizedTarget(), 1, (a, b) -> (a == null ? 0 : a) + (b == null ? 0 : b));
                             }
-                            acceptedItems.put(res.irVariable(), new HybridSchema.ResolutionItem(
-                                    res.irVariable(), kind, val.normalizedTarget(), res.confidence(), res.reason()
+                            acceptedItems.put(irName, new HybridSchema.ResolutionItem(
+                                    irName, kind, val.normalizedTarget(), res.confidence(), res.reason()
                             ));
-                            listener.onLlmCheck(item.methodKey(), attempt + 1, res.irVariable(),
+                            listener.onLlmCheck(item.methodKey(), attempt + 1, irName,
                                     val.normalizedTarget(), true,
                                     String.format("%s, c=%.2f", kind, res.confidence()));
                         } else {
-                            int line = activeByIr.containsKey(res.irVariable()) ? activeByIr.get(res.irVariable()).line() : -1;
+                            int line = activeByIr.containsKey(irName) ? activeByIr.get(irName).line() : -1;
                             LlmStats.RejectedSuggestion rej = new LlmStats.RejectedSuggestion(
                                     item.methodKey().signature(),
-                                    String.valueOf(res.irVariable()),
+                                    irName,
                                     String.valueOf(res.target()),
                                     line,
                                     val.rejectionReason()
                             );
                             attemptRejections.add(rej);
                             listener.onLlmCheck(item.methodKey(), attempt + 1,
-                                    String.valueOf(res.irVariable()), String.valueOf(res.target()),
+                                    irName, String.valueOf(res.target()),
                                     false, val.rejectionReason());
                             boolean abstained = "LLM abstained (UNRESOLVED)".equals(val.rejectionReason());
-                            if (!abstained && attempt < feedbackRetries && activeByIr.containsKey(res.irVariable())) {
-                                retryTargets.add(activeByIr.get(res.irVariable()));
-                                nextFeedback.append("- `").append(res.irVariable())
+                            if (!abstained && attempt < feedbackRetries && activeByIr.containsKey(irName)) {
+                                retryTargets.add(activeByIr.get(irName));
+                                nextFeedback.append("- `").append(irName)
                                         .append("` (previous `").append(res.target()).append("`): ")
                                         .append(val.rejectionReason()).append("\n");
                             }

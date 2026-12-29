@@ -1,8 +1,8 @@
 package com.mapper.core.spi;
 
-import com.mapper.core.model.IrIndex;
 import com.mapper.core.model.AnalysisRequest;
 import com.mapper.core.model.FrameworkDescriptor;
+import com.mapper.core.model.IrIndex;
 
 // SPI implemented by every framework adapter plugin and discovered via ServiceLoader
 public interface FrameworkAnalyzer {

@@ -3,8 +3,8 @@ package com.mapper.source;
 import com.github.javaparser.StaticJavaParser;
 import com.mapper.core.model.AnalysisRequest;
 import com.mapper.core.model.MethodKey;
-import com.mapper.core.model.SourceMethod;
 import com.mapper.core.model.SourceIndex;
+import com.mapper.core.model.SourceMethod;
 import com.mapper.core.model.SourceVariable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -405,5 +405,47 @@ class JavaSourceAnalyzerTest {
         assertTrue(ev.expressions().stream().anyMatch(e -> e.key().equals("fget:this,tier") && e.text().equals("this.tier")));
         assertTrue(ev.expressions().stream().anyMatch(e -> e.key().equals("fget:this,tier") && e.text().equals("super.tier")));
         assertTrue(ev.expressions().stream().anyMatch(e -> e.key().equals("+:this.tier,super.tier") && e.text().equals("this.tier + super.tier")));
+    }
+
+    @Test
+    void extractsClassLiteralsPrimitiveWrapperTypeTypedNewArrayAndVerbatimPostfixArrayAccess(@TempDir Path tempDir) throws IOException {
+        String code = """
+                package com.example;
+                public class LiteralsAndArrays {
+                    public Object inspect(int[] values, int index) {
+                        Class<?> c1 = String.class;
+                        Class<?> c2 = int.class;
+                        byte[] raw = new byte[] {
+                            1, 2
+                        };
+                        int picked = values[index++];
+                        int prev = values[index--];
+                        return c1 != c2 ? raw : picked + prev;
+                    }
+                }
+                """;
+        Path pkgDir = tempDir.resolve("com/example");
+        Files.createDirectories(pkgDir);
+        Files.writeString(pkgDir.resolve("LiteralsAndArrays.java"), code);
+
+        AnalysisRequest req = new AnalysisRequest(
+                tempDir, tempDir, tempDir, List.of(), "com.example.LiteralsAndArrays", tempDir, "cha", false, true
+        );
+        SourceIndex map = new JavaSourceAnalyzer().analyze(req);
+        MethodKey key = MethodKey.of("com.example.LiteralsAndArrays", "java.lang.Object", "inspect", List.of("int[]", "int"));
+        SourceMethod ev = map.find(key).orElseThrow();
+
+        assertTrue(ev.expressionsAt(4).stream()
+                .anyMatch(e -> e.key().equals("class:String.class") && e.text().equals("String.class")));
+        assertTrue(ev.expressionsAt(5).stream()
+                .anyMatch(e -> e.key().equals("class:int.class") && e.text().equals("int.class")));
+        assertTrue(ev.expressionsAt(5).stream()
+                .anyMatch(e -> e.key().equals("fget:Integer,TYPE") && e.text().equals("int.class")));
+        assertTrue(ev.expressionsAt(6).stream()
+                .anyMatch(e -> e.key().equals("newarray:byte") && e.text().equals("new byte[] { 1, 2 }")));
+        assertTrue(ev.expressionsAt(9).stream()
+                .anyMatch(e -> e.key().equals("aload:values,index") && e.text().equals("values[index++]")));
+        assertTrue(ev.expressionsAt(10).stream()
+                .anyMatch(e -> e.key().equals("aload:values,index") && e.text().equals("values[index--]")));
     }
 }

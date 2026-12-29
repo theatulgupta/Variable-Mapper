@@ -6,24 +6,26 @@ import com.mapper.core.matching.rules.ExpressionRule;
 import com.mapper.core.matching.rules.FieldAccessRule;
 import com.mapper.core.matching.rules.ParamAndThisRule;
 import com.mapper.core.matching.rules.StatementOrderRule;
-import com.mapper.core.model.IrIndex;
 import com.mapper.core.model.DiagnosticError;
+import com.mapper.core.model.IrIndex;
 import com.mapper.core.model.IrMethod;
 import com.mapper.core.model.IrVariable;
 import com.mapper.core.model.MappingEntry;
 import com.mapper.core.model.MappingReport;
 import com.mapper.core.model.MethodKey;
-import com.mapper.core.model.SourceMethod;
 import com.mapper.core.model.SourceIndex;
+import com.mapper.core.model.SourceMethod;
 import com.mapper.core.model.UnresolvedEntry;
 import com.mapper.core.pipeline.ProgressListener;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 
@@ -31,6 +33,8 @@ import java.util.function.Predicate;
 public class VariableMatcher {
 
     private final List<MappingRule> rules;
+    private final List<MappingRule> primaryRules;
+    private final List<MappingRule> fallbackRules;
 
     public VariableMatcher() {
         this(List.of(
@@ -45,6 +49,8 @@ public class VariableMatcher {
 
     public VariableMatcher(List<MappingRule> rules) {
         this.rules = List.copyOf(rules);
+        this.primaryRules = this.rules.stream().filter(r -> !(r instanceof FieldAccessRule)).toList();
+        this.fallbackRules = this.rules.stream().filter(FieldAccessRule.class::isInstance).toList();
     }
 
     // runs our matching rules on every reachable method and puts failures into diagnostics
@@ -172,15 +178,11 @@ public class VariableMatcher {
         Map<String, MappingEntry> matchedEntries = new TreeMap<>();
         List<IrVariable> pending = new ArrayList<>(sortedVars);
 
-        // keep repeating passes so exact rules (params, debug names, statements, expressions, copies)
-        // finish before FieldAccessRule falls back to bare field names
-        List<MappingRule> primaryRules = rules.stream().filter(r -> !(r instanceof FieldAccessRule)).toList();
-        List<MappingRule> fallbackRules = rules.stream().filter(FieldAccessRule.class::isInstance).toList();
-
         boolean progressed = true;
         while (progressed && !pending.isEmpty()) {
             progressed = false;
             List<IrVariable> stillPending = new ArrayList<>();
+            Set<String> ambiguousVars = new HashSet<>();
             for (IrVariable irVar : pending) {
                 int line = resolveLine(source, irVar);
                 Attempt attempt = evaluateRules(source, ir, irVar, line, knownMappings, primaryRules, false);
@@ -191,6 +193,9 @@ public class VariableMatcher {
                             irVar.name().equals(attempt.matchedSource()) ? "ID" : "MATCHED");
                     progressed = true;
                 } else {
+                    if ("AMBIGUOUS".equals(attempt.status())) {
+                        ambiguousVars.add(irVar.name());
+                    }
                     stillPending.add(irVar);
                 }
             }
@@ -200,12 +205,11 @@ public class VariableMatcher {
             if (!progressed && !pending.isEmpty() && !fallbackRules.isEmpty()) {
                 List<IrVariable> afterFallback = new ArrayList<>();
                 for (IrVariable irVar : pending) {
-                    int line = resolveLine(source, irVar);
-                    Attempt primaryCheck = evaluateRules(source, ir, irVar, line, knownMappings, primaryRules, false);
-                    if ("AMBIGUOUS".equals(primaryCheck.status())) {
+                    if (ambiguousVars.contains(irVar.name())) {
                         afterFallback.add(irVar);
                         continue;
                     }
+                    int line = resolveLine(source, irVar);
                     Attempt attempt = evaluateRules(source, ir, irVar, line, knownMappings, fallbackRules, false);
                     if (attempt.matchedSource() != null) {
                         knownMappings.put(irVar.name(), attempt.matchedSource());
@@ -358,13 +362,11 @@ public class VariableMatcher {
             }
         }
 
-        List<MappingRule> primaryRules = rules.stream().filter(r -> !(r instanceof FieldAccessRule)).toList();
-        List<MappingRule> fallbackRules = rules.stream().filter(FieldAccessRule.class::isInstance).toList();
-
         boolean progressed = true;
         while (progressed && !pending.isEmpty()) {
             progressed = false;
             List<IrVariable> stillPending = new ArrayList<>();
+            Set<String> ambiguousVars = new HashSet<>();
             for (IrVariable irVar : pending) {
                 int line = resolveLine(source, irVar);
                 Attempt attempt = evaluateRules(source, ir, irVar, line, knownMappings, primaryRules, false);
@@ -373,6 +375,9 @@ public class VariableMatcher {
                     matchedEntries.put(irVar.name(), new MappingEntry(irVar.name(), attempt.matchedSource(), line));
                     progressed = true;
                 } else {
+                    if ("AMBIGUOUS".equals(attempt.status())) {
+                        ambiguousVars.add(irVar.name());
+                    }
                     stillPending.add(irVar);
                 }
             }
@@ -380,12 +385,11 @@ public class VariableMatcher {
             if (!progressed && !pending.isEmpty() && !fallbackRules.isEmpty()) {
                 List<IrVariable> afterFallback = new ArrayList<>();
                 for (IrVariable irVar : pending) {
-                    int line = resolveLine(source, irVar);
-                    Attempt primaryCheck = evaluateRules(source, ir, irVar, line, knownMappings, primaryRules, false);
-                    if ("AMBIGUOUS".equals(primaryCheck.status())) {
+                    if (ambiguousVars.contains(irVar.name())) {
                         afterFallback.add(irVar);
                         continue;
                     }
+                    int line = resolveLine(source, irVar);
                     Attempt attempt = evaluateRules(source, ir, irVar, line, knownMappings, fallbackRules, false);
                     if (attempt.matchedSource() != null) {
                         knownMappings.put(irVar.name(), attempt.matchedSource());

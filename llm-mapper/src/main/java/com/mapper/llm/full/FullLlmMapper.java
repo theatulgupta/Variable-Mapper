@@ -314,10 +314,7 @@ public final class FullLlmMapper {
                             int effectiveLine = vi.line() > 0 ? vi.line() : fallbackLine;
 
                             if ("UNMAPPED".equalsIgnoreCase(vi.status())) {
-                                // preserve explicit UNMAPPED abstention reason for diagnostics
-                                if (vi.reason() != null && !vi.reason().isBlank()) {
-                                    explicitUnmappedReasons.put(irName, vi.reason());
-                                }
+                                explicitUnmappedReasons.put(irName, "LLM abstained (UNMAPPED)");
                                 continue;
                             }
 
@@ -329,7 +326,7 @@ public final class FullLlmMapper {
                                     handledIrVars.add(irName);
                                     synthetic.add(new UnresolvedEntry(
                                             item.methodKey().signature(), irName, effectiveLine,
-                                            "SYNTHETIC", vi.reason() == null ? "LLM classified as synthetic" : vi.reason(),
+                                            "SYNTHETIC", "LLM classified as synthetic",
                                             List.of(), List.of("LLM_FULL")
                                     ));
                                     listener.onLlmCheck(item.methodKey(), attempt + 1, irName, "SYNTHETIC", true, vi.reason());

@@ -99,7 +99,7 @@ public final class TypeResolver {
         Map<String, String> copy = new LinkedHashMap<>(base);
         boolean changed = false;
         Node current = typeDecl;
-    // walks outer classes so inner classes pick up generic bounds from their enclosing class
+        // walks outer classes so inner classes pick up generic bounds from their enclosing class
         while (current instanceof ClassOrInterfaceDeclaration cls) {
             if (!cls.getTypeParameters().isEmpty()) {
                 changed = true;

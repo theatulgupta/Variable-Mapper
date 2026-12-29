@@ -42,7 +42,7 @@ final class TerminalProgressView implements ProgressListener {
     private final List<MethodRow> methodRows = new ArrayList<>();
 
     TerminalProgressView(boolean showMethods, boolean compact) {
-        boolean isTty = System.console() != null;
+        boolean isTty = System.console() != null && !"dumb".equalsIgnoreCase(System.getenv("TERM"));
         this.interactive = isTty && System.getenv("NO_COLOR") == null;
         this.color = this.interactive;
         this.showMethods = showMethods;
@@ -50,10 +50,7 @@ final class TerminalProgressView implements ProgressListener {
         this.workingDir = Path.of("").toAbsolutePath().normalize();
     }
 
-    void printStartupCard(String projectName, AnalysisRequest request, List<String> frameworkIds) {
-        printStartupCard(projectName, request, frameworkIds, MappingMode.DETERMINISTIC, false);
-    }
-
+    // renders the startup banner summarizing project paths, scope, mode, and selected frameworks
     void printStartupCard(
             String projectName,
             AnalysisRequest request,
@@ -242,6 +239,7 @@ final class TerminalProgressView implements ProgressListener {
         }
     }
 
+    // redraws the single-line ANSI progress bar when running on an interactive terminal
     private void drawSingleLineProgress(String currentMethodName) {
         int safeTotal = Math.max(totalMethods, 1);
         int done = Math.min(Math.max(completedMethods, 0), safeTotal);
@@ -257,6 +255,7 @@ final class TerminalProgressView implements ProgressListener {
         System.out.flush();
     }
 
+    // prints per-method resolution counts, showing only flagged methods in compact mode
     private void printMethodBreakdown() {
         List<MethodRow> needingReview = methodRows.stream()
                 .filter(MethodRow::needsReview)
@@ -294,6 +293,7 @@ final class TerminalProgressView implements ProgressListener {
         System.out.println();
     }
 
+    // prints the final cross-framework comparison table after all runs complete
     void printSummaryTable(List<RunSummary> summaries, Path outputRoot) {
         String rule = c(DIM, "─".repeat(WIDTH));
         System.out.println();
@@ -355,6 +355,7 @@ final class TerminalProgressView implements ProgressListener {
         System.out.println();
     }
 
+    // prints token usage, cache hits, cost, and sanity-check rejections for LLM/hybrid runs
     private void printLlmUsageTable(List<RunSummary> summaries, String rule) {
         List<RunSummary> llmRuns = summaries.stream()
                 .filter(s -> s.report().mode() != MappingMode.DETERMINISTIC

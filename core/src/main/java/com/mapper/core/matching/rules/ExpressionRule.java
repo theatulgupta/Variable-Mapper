@@ -17,9 +17,11 @@ import java.util.regex.Pattern;
 public class ExpressionRule implements MappingRule {
 
     private static final Pattern HEX_PATTERN = Pattern.compile("0[xX][0-9a-fA-F_]+[lL]?");
+    private static final Pattern BIN_PATTERN = Pattern.compile("0[bB][01_]+[lL]?");
     private static final Pattern NUM_PATTERN = Pattern.compile("(?<![A-Za-z0-9_])(-?\\d+(?:\\.\\d+)?)([fFdDlL])?(?![A-Za-z0-9_])");
     private static final Pattern SOOT_CLASS_LITERAL = Pattern.compile("class\\s+\"L([^;\"]+);\"");
     private static final Set<String> COMMUTATIVE_OPS = Set.of("+", "*", "&", "|", "^");
+    private static final Set<String> BINARY_OPS = Set.of("+", "-", "*", "/", "%", "&", "|", "^", "<<", ">>", ">>>");
 
     @Override
     public String name() {
@@ -154,10 +156,100 @@ public class ExpressionRule implements MappingRule {
             return RuleResult.matched(matches.get(0), "matched expression '" + matches.get(0) + "' at line " + context.line());
         }
         if (matches.size() > 1) {
+            // disambiguate shadowed this.field vs super.field reads using the IR field's declaring class
+            if ("fget".equals(irExpr.op()) && defStmt.ownerClass() != null) {
+                String currentClass = context.ir().methodKey().className();
+                boolean isCurrentClass = defStmt.ownerClass().equals(currentClass);
+                List<String> superMatches = matches.stream()
+                        .filter(m -> m.startsWith("super.") || m.contains(".super."))
+                        .toList();
+                List<String> thisMatches = matches.stream()
+                        .filter(m -> !m.startsWith("super.") && !m.contains(".super."))
+                        .toList();
+                if (isCurrentClass && thisMatches.size() == 1 && !superMatches.isEmpty()) {
+                    return RuleResult.matched(thisMatches.get(0),
+                            "matched current-class field '" + thisMatches.get(0) + "' at line " + context.line());
+                }
+                if (!isCurrentClass && superMatches.size() == 1 && !thisMatches.isEmpty()) {
+                    return RuleResult.matched(superMatches.get(0),
+                            "matched superclass field '" + superMatches.get(0) + "' at line " + context.line());
+                }
+            }
+            // disambiguate Interface.super.method(...) vs super.method(...) using the IR call's declaring class
+            if ("call".equals(irExpr.op()) && defStmt.ownerClass() != null) {
+                String ownerSimple = simpleClassName(defStmt.ownerClass());
+                List<String> qualifiedMatches = matches.stream()
+                        .filter(m -> m.startsWith(ownerSimple + ".super."))
+                        .toList();
+                if (qualifiedMatches.size() == 1) {
+                    return RuleResult.matched(qualifiedMatches.get(0),
+                            "matched qualified super call '" + qualifiedMatches.get(0) + "' at line " + context.line());
+                }
+                List<String> plainSuperMatches = matches.stream()
+                        .filter(m -> m.startsWith("super."))
+                        .toList();
+                List<String> otherQualified = matches.stream()
+                        .filter(m -> m.contains(".super.") && !m.startsWith(ownerSimple + ".super."))
+                        .toList();
+                if (plainSuperMatches.size() == 1 && !otherQualified.isEmpty()) {
+                    return RuleResult.matched(plainSuperMatches.get(0),
+                            "matched super call '" + plainSuperMatches.get(0) + "' at line " + context.line());
+                }
+            }
             return RuleResult.ambiguous(matches, "multiple source expressions match '" + key + "' at line " + context.line());
         }
 
+        // unique same-line binary shape fallback when an earlier temp expanded to an expression instead of a variable
+        if (matches.isEmpty() && resolved.size() == 2 && BINARY_OPS.contains(irExpr.op())) {
+            List<String> shapeMatches = findUniqueBinaryConstantMatches(
+                    context.source().expressionsAt(context.line()), irExpr.op(), resolved.get(0), resolved.get(1));
+            if (shapeMatches.size() == 1) {
+                return RuleResult.matched(shapeMatches.get(0),
+                        "matched unique '" + irExpr.op() + "' expression '" + shapeMatches.get(0) + "' at line " + context.line());
+            }
+        }
+
         return RuleResult.noMatch("no source expression matches '" + key + "' at line " + context.line());
+    }
+
+    private static List<String> findUniqueBinaryConstantMatches(List<SourceExpr> candidates, String op, String left, String right) {
+        boolean leftConst = isNumericLiteral(left);
+        boolean rightConst = isNumericLiteral(right);
+        if (leftConst == rightConst) {
+            return List.of();
+        }
+        String prefix = op + ":";
+        List<String> matched = new ArrayList<>();
+        for (SourceExpr expr : candidates) {
+            String exprKey = expr.key();
+            if (!exprKey.startsWith(prefix)) {
+                continue;
+            }
+            String rest = exprKey.substring(prefix.length());
+            int comma = rest.indexOf(',');
+            if (comma <= 0 || rest.indexOf(',', comma + 1) >= 0) {
+                continue;
+            }
+            String candLeft = rest.substring(0, comma);
+            String candRight = rest.substring(comma + 1);
+            boolean posMatch = (leftConst && left.equals(candLeft) && !isNumericLiteral(candRight))
+                    || (rightConst && right.equals(candRight) && !isNumericLiteral(candLeft));
+            if (posMatch && !matched.contains(expr.text())) {
+                matched.add(expr.text());
+            }
+        }
+        return matched;
+    }
+
+    private static String simpleClassName(String fqn) {
+        int dot = fqn.lastIndexOf('.');
+        String s = dot >= 0 ? fqn.substring(dot + 1) : fqn;
+        int dollar = s.lastIndexOf('$');
+        return dollar >= 0 ? s.substring(dollar + 1) : s;
+    }
+
+    private static boolean isNumericLiteral(String token) {
+        return token != null && NUM_PATTERN.matcher(token).matches();
     }
 
     private static String flipSignedOpKey(String op, String left, String right) {
@@ -215,6 +307,26 @@ public class ExpressionRule implements MappingRule {
                     String dec = isLong
                             ? Long.toString(Long.parseUnsignedLong(digits, 16))
                             : Integer.toString(Integer.parseUnsignedInt(digits, 16));
+                    m.appendReplacement(sb, dec);
+                } catch (NumberFormatException ignored) {
+                    m.appendReplacement(sb, m.group());
+                }
+            }
+            m.appendTail(sb);
+            s = sb.toString();
+        }
+        // convert standalone or embedded binary literals like 0b1111 to decimal
+        if (s.contains("0b") || s.contains("0B")) {
+            Matcher m = BIN_PATTERN.matcher(s);
+            StringBuilder sb = new StringBuilder();
+            while (m.find()) {
+                String tok = m.group().replace("_", "");
+                boolean isLong = tok.endsWith("l") || tok.endsWith("L");
+                String digits = isLong ? tok.substring(2, tok.length() - 1) : tok.substring(2);
+                try {
+                    String dec = isLong
+                            ? Long.toString(Long.parseUnsignedLong(digits, 2))
+                            : Integer.toString(Integer.parseUnsignedInt(digits, 2));
                     m.appendReplacement(sb, dec);
                 } catch (NumberFormatException ignored) {
                     m.appendReplacement(sb, m.group());

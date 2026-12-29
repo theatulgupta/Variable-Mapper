@@ -23,10 +23,6 @@ public final class LlmCostEstimator implements LlmPricingPolicy {
         this.outputPer1M = Math.max(0.0, outputPer1M);
     }
 
-    public static LlmCostEstimator fromEnv(EnvConfig config) {
-        return fromEnv(config, "");
-    }
-
     // resolves rates: .env overrides first, then llm-pricing.properties for the active model, else 0
     public static LlmCostEstimator fromEnv(EnvConfig config, String modelId) {
         Properties catalog = loadCatalog(config.get("LLM_PRICING_FILE", DEFAULT_PRICING_FILE));

@@ -1,9 +1,9 @@
 package com.mapper.soot;
 
-import com.mapper.core.model.IrIndex;
 import com.mapper.core.model.AnalysisRequest;
 import com.mapper.core.model.DiagnosticError;
 import com.mapper.core.model.FrameworkDescriptor;
+import com.mapper.core.model.IrIndex;
 import com.mapper.core.model.IrMethod;
 import com.mapper.core.model.MethodKey;
 import com.mapper.core.spi.FrameworkAnalyzer;

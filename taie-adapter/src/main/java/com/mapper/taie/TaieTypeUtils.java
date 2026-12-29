@@ -9,9 +9,12 @@ import pascal.taie.language.type.Type;
 
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 // Tai-e-specific signature, field, and synthetic-variable helpers
 final class TaieTypeUtils {
+
+    private static final Pattern CONST_VAR_PATTERN = Pattern.compile("%c[a-z]?-?\\d+");
 
     private TaieTypeUtils() {
     }
@@ -31,7 +34,7 @@ final class TaieTypeUtils {
     static boolean isSyntheticConstant(String varName) {
         // Tai-e 0.5.4 uses $null, %c0, %ci0, %ci-1, %cl0, %cf0, %cd0, %cs0 (older versions used %intconst0, etc.)
         return "$null".equals(varName)
-                || varName.matches("%c[a-z]?-?\\d+")
+                || CONST_VAR_PATTERN.matcher(varName).matches()
                 || varName.startsWith("%intconst")
                 || varName.startsWith("%longconst")
                 || varName.startsWith("%floatconst")

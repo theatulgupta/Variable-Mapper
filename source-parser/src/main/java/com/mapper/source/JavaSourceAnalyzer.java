@@ -15,8 +15,8 @@ import com.github.javaparser.ast.expr.FieldAccessExpr;
 import com.mapper.core.model.AnalysisRequest;
 import com.mapper.core.model.DiagnosticError;
 import com.mapper.core.model.MethodKey;
-import com.mapper.core.model.SourceMethod;
 import com.mapper.core.model.SourceIndex;
+import com.mapper.core.model.SourceMethod;
 import com.mapper.core.spi.SourceAnalyzer;
 
 import java.io.IOException;

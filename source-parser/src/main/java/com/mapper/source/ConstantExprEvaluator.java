@@ -77,10 +77,6 @@ final class ConstantExprEvaluator {
     }
 
     // collects unambiguous local 'final' variables initialized to compile-time constants (e.g. final int prime = 31)
-    static Map<String, String> collectLocalConstants(Node root) {
-        return collectLocalConstants(root, Map.of());
-    }
-
     static Map<String, String> collectLocalConstants(Node root, Map<String, String> knownConsts) {
         Map<String, String> constants = new LinkedHashMap<>();
         Map<String, Integer> declCounts = new HashMap<>();

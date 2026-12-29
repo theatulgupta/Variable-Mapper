@@ -9,13 +9,18 @@ public record IrStmt(
         String targetVar,
         List<String> readVars,
         String fieldName,
-        IrExpr expr
+        IrExpr expr,
+        String ownerClass
 ) {
     public IrStmt {
         readVars = List.copyOf(readVars);
     }
 
     public IrStmt(int line, StatementKind kind, String targetVar, List<String> readVars, String fieldName) {
-        this(line, kind, targetVar, readVars, fieldName, null);
+        this(line, kind, targetVar, readVars, fieldName, null, null);
+    }
+
+    public IrStmt(int line, StatementKind kind, String targetVar, List<String> readVars, String fieldName, IrExpr expr) {
+        this(line, kind, targetVar, readVars, fieldName, expr, null);
     }
 }

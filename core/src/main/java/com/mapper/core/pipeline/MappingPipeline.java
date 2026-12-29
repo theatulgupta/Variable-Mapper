@@ -53,7 +53,7 @@ public class MappingPipeline {
         if (activeMode != MappingMode.DETERMINISTIC) {
             llmEngine = ServiceLoader.load(LlmModeEngine.class).findFirst().orElseThrow(() ->
                     new IllegalStateException("Mode '" + activeMode.id()
-                            + "' requires the llm-mapper module on the classpath (use -Pllm-mapper)."));
+                            + "' requires the llm-mapper module on the runtime classpath."));
             llmEngine.prepare(activeMode, dryRun);
         }
 

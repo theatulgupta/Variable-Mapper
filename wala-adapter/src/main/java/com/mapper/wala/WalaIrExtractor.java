@@ -6,25 +6,30 @@ import com.ibm.wala.shrike.shrikeBT.IBinaryOpInstruction;
 import com.ibm.wala.shrike.shrikeBT.IShiftInstruction;
 import com.ibm.wala.shrike.shrikeBT.IUnaryOpInstruction;
 import com.ibm.wala.ssa.IR;
+import com.ibm.wala.ssa.ISSABasicBlock;
 import com.ibm.wala.ssa.SSAArrayLengthInstruction;
 import com.ibm.wala.ssa.SSAArrayLoadInstruction;
 import com.ibm.wala.ssa.SSAArrayStoreInstruction;
 import com.ibm.wala.ssa.SSABinaryOpInstruction;
+import com.ibm.wala.ssa.SSACFG;
 import com.ibm.wala.ssa.SSACheckCastInstruction;
 import com.ibm.wala.ssa.SSAConversionInstruction;
+import com.ibm.wala.ssa.SSAGetCaughtExceptionInstruction;
 import com.ibm.wala.ssa.SSAGetInstruction;
 import com.ibm.wala.ssa.SSAInstanceofInstruction;
 import com.ibm.wala.ssa.SSAInstruction;
 import com.ibm.wala.ssa.SSAInvokeInstruction;
+import com.ibm.wala.ssa.SSALoadMetadataInstruction;
 import com.ibm.wala.ssa.SSANewInstruction;
-import com.ibm.wala.ssa.SSAUnaryOpInstruction;
 import com.ibm.wala.ssa.SSAPhiInstruction;
 import com.ibm.wala.ssa.SSAPutInstruction;
 import com.ibm.wala.ssa.SSAReturnInstruction;
+import com.ibm.wala.ssa.SSAUnaryOpInstruction;
 import com.ibm.wala.ssa.SymbolTable;
+import com.ibm.wala.types.TypeReference;
+import com.mapper.core.model.IrExpr;
 import com.mapper.core.model.IrMethod;
 import com.mapper.core.model.IrStmt;
-import com.mapper.core.model.IrExpr;
 import com.mapper.core.model.IrVariable;
 import com.mapper.core.model.MethodKey;
 import com.mapper.core.model.StatementKind;
@@ -60,7 +65,15 @@ final class WalaIrExtractor {
         }
 
         // scan ahead once to attach constructor arguments to matching 'new' instructions
+        // and remember class literal temps (e.g. Measurable.class) emitted as load_metadata
         SSAInstruction[] instructions = ir.getInstructions();
+        Map<Integer, String> classLiterals = new LinkedHashMap<>();
+        for (SSAInstruction inst : instructions) {
+            if (inst instanceof SSALoadMetadataInstruction meta && meta.hasDef()
+                    && meta.getToken() instanceof TypeReference tr) {
+                classLiterals.put(meta.getDef(), simpleTypeName(tr.getName().toString()) + ".class");
+            }
+        }
         Map<Integer, List<String>> ctorArgsByVn = new LinkedHashMap<>();
         for (SSAInstruction inst : instructions) {
             if (inst instanceof SSAInvokeInstruction inv && inv.isSpecial()
@@ -69,7 +82,7 @@ final class WalaIrExtractor {
                 int receiverVn = inv.getUse(0);
                 List<String> args = new ArrayList<>(inv.getNumberOfUses() - 1);
                 for (int u = 1; u < inv.getNumberOfUses(); u++) {
-                    args.add(operandToken(ir.getSymbolTable(), inv.getUse(u)));
+                    args.add(operandToken(ir.getSymbolTable(), inv.getUse(u), classLiterals));
                 }
                 ctorArgsByVn.putIfAbsent(receiverVn, args);
             }
@@ -92,6 +105,26 @@ final class WalaIrExtractor {
             vars.put(def, mv);
         }
 
+        // register SSAGetCaughtExceptionInstruction definitions (omitted from ir.getInstructions())
+        Iterator<SSAInstruction> catchIter = ir.iterateCatchInstructions();
+        while (catchIter.hasNext()) {
+            if (!(catchIter.next() instanceof SSAGetCaughtExceptionInstruction caught) || !caught.hasDef()) {
+                continue;
+            }
+            int def = caught.getDef();
+            if (vars.containsKey(def)) {
+                continue;
+            }
+            String debugName = lookupPhiLocalName(ir, instructions, def);
+            MutableIrVar mv = new MutableIrVar("v" + def, "java.lang.Throwable",
+                    debugName != null ? VariableKind.LOCAL : VariableKind.TEMP, -1, debugName);
+            int catchLine = lookupCatchLine(method, ir, caught);
+            if (catchLine > 0) {
+                mv.defLines.add(catchLine);
+            }
+            vars.put(def, mv);
+        }
+
         // walk SSA instructions to record defs, uses, statement kinds, and normalized expressions
         for (int i = 0; i < instructions.length; i++) {
             SSAInstruction inst = instructions[i];
@@ -103,6 +136,7 @@ final class WalaIrExtractor {
             List<String> rhsNames = new ArrayList<>();
             StatementKind kind = StatementKind.ASSIGN;
             String fieldName = null;
+            String ownerClass = null;
 
             if (inst.hasDef()) {
                 int def = inst.getDef();
@@ -119,10 +153,21 @@ final class WalaIrExtractor {
             }
 
             for (int u = 0; u < inst.getNumberOfUses(); u++) {
-                MutableIrVar mv = vars.get(inst.getUse(u));
+                int useVn = inst.getUse(u);
+                MutableIrVar mv = vars.get(useVn);
                 if (mv != null) {
                     if (line > 0) {
                         mv.useLines.add(line);
+                    }
+                    // recover JVM LocalVariableTable names that appear at reads after the def instruction
+                    if (mv.debugName == null) {
+                        String useDebugName = lookupLocalName(ir, i, useVn);
+                        if (useDebugName != null) {
+                            mv.debugName = useDebugName;
+                            if (mv.kind == VariableKind.TEMP) {
+                                mv.kind = VariableKind.LOCAL;
+                            }
+                        }
                     }
                     rhsNames.add(mv.name);
                 }
@@ -131,11 +176,13 @@ final class WalaIrExtractor {
             if (inst instanceof SSAGetInstruction get) {
                 kind = StatementKind.FIELD_READ;
                 fieldName = get.getDeclaredField().getName().toString();
+                ownerClass = normalizeClassName(get.getDeclaredField().getDeclaringClass().getName().toString());
             } else if (inst instanceof SSAPutInstruction put) {
                 kind = StatementKind.FIELD_WRITE;
                 fieldName = put.getDeclaredField().getName().toString();
-            } else if (inst instanceof SSAInvokeInstruction) {
+            } else if (inst instanceof SSAInvokeInstruction inv) {
                 kind = StatementKind.CALL;
+                ownerClass = normalizeClassName(inv.getDeclaredTarget().getDeclaringClass().getName().toString());
             } else if (inst instanceof SSACheckCastInstruction || inst instanceof SSAConversionInstruction) {
                 kind = StatementKind.CAST;
             } else if (inst instanceof SSAPhiInstruction) {
@@ -144,8 +191,8 @@ final class WalaIrExtractor {
                 kind = StatementKind.RETURN;
             }
 
-            IrExpr irExpr = extractExpr(inst, ir.getSymbolTable(), ctorArgsByVn);
-            statements.add(new IrStmt(line, kind, lhsName, rhsNames.stream().distinct().toList(), fieldName, irExpr));
+            IrExpr irExpr = extractExpr(inst, ir.getSymbolTable(), ctorArgsByVn, classLiterals);
+            statements.add(new IrStmt(line, kind, lhsName, rhsNames.stream().distinct().toList(), fieldName, irExpr, ownerClass));
         }
 
         // emit IrStmt entries for all SSAPhiInstruction nodes now that all instruction variables exist
@@ -158,6 +205,9 @@ final class WalaIrExtractor {
             MutableIrVar defVar = vars.get(def);
             if (defVar == null) {
                 continue;
+            }
+            if (defVar.type == null || defVar.type.isBlank()) {
+                defVar.type = inferDefType(phi, vars, ir.getSymbolTable());
             }
             List<String> rhsNames = new ArrayList<>();
             List<String> exprOps = new ArrayList<>();
@@ -195,10 +245,19 @@ final class WalaIrExtractor {
     }
 
     // builds a normalized IrExpr so ExpressionRule can match WALA SSA ops against source AST
-    private static IrExpr extractExpr(SSAInstruction inst, SymbolTable sym, Map<Integer, List<String>> ctorArgsByVn) {
+    private static IrExpr extractExpr(
+            SSAInstruction inst,
+            SymbolTable sym,
+            Map<Integer, List<String>> ctorArgsByVn,
+            Map<Integer, String> classLiterals
+    ) {
+        if (inst instanceof SSALoadMetadataInstruction meta && meta.getToken() instanceof TypeReference tr) {
+            return new IrExpr("class", List.of("#" + simpleTypeName(tr.getName().toString()) + ".class"));
+        }
         if (inst instanceof SSANewInstruction neu) {
             if (neu.getConcreteType().isArrayType()) {
-                return new IrExpr("newarray", List.of());
+                String elem = WalaTypeUtils.toJavaType(neu.getConcreteType().getInnermostElementType());
+                return new IrExpr("newarray", List.of("#" + simpleTypeName(elem)));
             }
             String typeName = "#" + simpleTypeName(neu.getConcreteType().getName().toString());
             List<String> ctorArgs = ctorArgsByVn.get(neu.getDef());
@@ -216,29 +275,29 @@ final class WalaIrExtractor {
         }
         if (inst instanceof SSAInstanceofInstruction iof && iof.getNumberOfUses() >= 1) {
             String target = simpleTypeName(iof.getCheckedType().getName().toString());
-            return new IrExpr("instanceof", List.of(operandToken(sym, iof.getUse(0)), "#" + target));
+            return new IrExpr("instanceof", List.of(operandToken(sym, iof.getUse(0), classLiterals), "#" + target));
         }
         if (inst instanceof SSACheckCastInstruction cast && cast.getNumberOfUses() >= 1 && cast.getDeclaredResultTypes().length > 0) {
             String target = simpleTypeName(cast.getDeclaredResultTypes()[0].getName().toString());
-            return new IrExpr("cast", List.of(operandToken(sym, cast.getUse(0)), "#" + target));
+            return new IrExpr("cast", List.of(operandToken(sym, cast.getUse(0), classLiterals), "#" + target));
         }
         if (inst instanceof SSAConversionInstruction conv && conv.getNumberOfUses() >= 1) {
             String target = WalaTypeUtils.toJavaType(conv.getToType());
-            return new IrExpr("cast", List.of(operandToken(sym, conv.getUse(0)), "#" + target));
+            return new IrExpr("cast", List.of(operandToken(sym, conv.getUse(0), classLiterals), "#" + target));
         }
         if (inst instanceof SSAInvokeInstruction inv
                 && !"<init>".equals(inv.getDeclaredTarget().getName().toString())) {
             List<String> operands = new ArrayList<>();
             int argStart = 0;
             if (!inv.isStatic() && inv.getNumberOfUses() >= 1) {
-                operands.add(operandToken(sym, inv.getUse(0)));
+                operands.add(operandToken(sym, inv.getUse(0), classLiterals));
                 argStart = 1;
             } else {
                 operands.add("#" + simpleTypeName(inv.getDeclaredTarget().getDeclaringClass().getName().toString()));
             }
             operands.add("#" + inv.getDeclaredTarget().getName());
             for (int u = argStart; u < inv.getNumberOfUses(); u++) {
-                operands.add(operandToken(sym, inv.getUse(u)));
+                operands.add(operandToken(sym, inv.getUse(u), classLiterals));
             }
             return new IrExpr("call", operands);
         }
@@ -260,16 +319,42 @@ final class WalaIrExtractor {
             return new IrExpr("len", List.of(operandToken(sym, len.getArrayRef())));
         }
         if (inst instanceof SSAArrayLoadInstruction load) {
-            return new IrExpr("aload", List.of(operandToken(sym, load.getArrayRef()), operandToken(sym, load.getIndex())));
+            return new IrExpr("aload", List.of(
+                    operandToken(sym, load.getArrayRef(), classLiterals),
+                    operandToken(sym, load.getIndex(), classLiterals)
+            ));
         }
         if (inst instanceof SSAArrayStoreInstruction store) {
             return new IrExpr("astore", List.of(
-                    operandToken(sym, store.getArrayRef()),
-                    operandToken(sym, store.getIndex()),
-                    operandToken(sym, store.getValue())
+                    operandToken(sym, store.getArrayRef(), classLiterals),
+                    operandToken(sym, store.getIndex(), classLiterals),
+                    operandToken(sym, store.getValue(), classLiterals)
             ));
         }
         return null;
+    }
+
+    // finds the source line of a caught-exception instruction via its CFG handler block
+    private static int lookupCatchLine(IMethod method, IR ir, SSAGetCaughtExceptionInstruction caught) {
+        if (!(method instanceof IBytecodeMethod<?> bm)) {
+            return -1;
+        }
+        try {
+            for (ISSABasicBlock bb : ir.getControlFlowGraph()) {
+                if (bb instanceof SSACFG.ExceptionHandlerBasicBlock eh && caught.equals(eh.getCatchInstruction())) {
+                    int firstIdx = bb.getFirstInstructionIndex();
+                    if (firstIdx >= 0) {
+                        int bcIndex = bm.getBytecodeIndex(firstIdx);
+                        if (bcIndex >= 0) {
+                            return bm.getLineNumber(bcIndex);
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            return -1;
+        }
+        return -1;
     }
 
     // infers the result type of a WALA SSA instruction so type checks and tie-breakers work on temps
@@ -349,6 +434,17 @@ final class WalaIrExtractor {
         return "";
     }
 
+    private static String normalizeClassName(String raw) {
+        String s = raw == null ? "" : raw.trim().replace('/', '.');
+        if (s.startsWith("L")) {
+            s = s.substring(1);
+        }
+        if (s.endsWith(";")) {
+            s = s.substring(0, s.length() - 1);
+        }
+        return s;
+    }
+
     private static String simpleTypeName(String raw) {
         int slash = raw.lastIndexOf('/');
         String s = slash >= 0 ? raw.substring(slash + 1) : raw;
@@ -364,6 +460,14 @@ final class WalaIrExtractor {
             }
         }
         return s;
+    }
+
+    private static String operandToken(SymbolTable sym, int vn, Map<Integer, String> classLiterals) {
+        String cls = classLiterals.get(vn);
+        if (cls != null) {
+            return "#" + cls;
+        }
+        return operandToken(sym, vn);
     }
 
     private static String operandToken(SymbolTable sym, int vn) {
@@ -429,10 +533,10 @@ final class WalaIrExtractor {
 
     private static final class MutableIrVar {
         final String name;
-        final String type;
-        final VariableKind kind;
+        String type;
+        VariableKind kind;
         final int paramIndex;
-        final String debugName;
+        String debugName;
         final Set<Integer> defLines = new TreeSet<>();
         final Set<Integer> useLines = new TreeSet<>();
 

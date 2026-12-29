@@ -60,7 +60,7 @@ public final class LlmModeEngineImpl implements LlmModeEngine {
             return new FullLlmMapper(client, config)
                     .mapAll(dryRun, request, framework, sourceIndex, irIndex, listener);
         }
-        return deterministicMatcher.match(sourceIndex, irIndex, listener);
+        return deterministicMatcher.match(sourceIndex, irIndex, listener, framework::isSyntheticConstantHolder);
     }
 
     // finds the matching LlmClient plugin from ServiceLoader using LLM_PROVIDER from .env

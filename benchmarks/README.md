@@ -5,7 +5,7 @@ All 9 benchmark projects live under `benchmarks/` and are already built and conf
 | Project | Build Status | Classes Dir | Configured Entry Point |
 |---|---|---|---|
 | `sample-app` | Built (`javac --release 17 -g`) | `benchmarks/sample-app/bin` | `com.example.sample.App` |
-| `complex-benchmark` | Built (`javac --release 17 -g`) | `benchmarks/complex-benchmark/bin` | `com.example.complex.App` |
+| `complex-benchmark` | Built (`javac --release 21 -g`) | `benchmarks/complex-benchmark/bin` | `com.example.complex.App` |
 | `jsoup` | Built (`mvn compile`) | `benchmarks/jsoup/target/classes` | `org.jsoup.examples.ListLinks` |
 | `proton-j` | Built (`mvn compile`) | `benchmarks/proton-j/proton-j/target/classes` | `org.apache.qpid.proton.Proton` (`allAppMethods=true`) |
 | `h2` | Built (`mvn compile`) | `benchmarks/h2/h2/target/classes` | `org.h2.tools.Server` |

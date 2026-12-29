@@ -1,17 +1,17 @@
 package com.mapper.core.matching;
 
-import com.mapper.core.model.IrIndex;
-import com.mapper.core.model.IrStmt;
-import com.mapper.core.model.SourceStmt;
-import com.mapper.core.model.IrMethod;
 import com.mapper.core.model.IrExpr;
+import com.mapper.core.model.IrIndex;
+import com.mapper.core.model.IrMethod;
+import com.mapper.core.model.IrStmt;
 import com.mapper.core.model.IrVariable;
 import com.mapper.core.model.LineSpan;
 import com.mapper.core.model.MappingReport;
 import com.mapper.core.model.MethodKey;
-import com.mapper.core.model.SourceMethod;
-import com.mapper.core.model.SourceIndex;
 import com.mapper.core.model.SourceExpr;
+import com.mapper.core.model.SourceIndex;
+import com.mapper.core.model.SourceMethod;
+import com.mapper.core.model.SourceStmt;
 import com.mapper.core.model.SourceVariable;
 import com.mapper.core.model.StatementKind;
 import com.mapper.core.model.VariableKind;
@@ -820,5 +820,221 @@ class VariableMatcherTest {
                 new IrIndex(Map.of(key, ir), List.of())
         );
         assertEquals(2, report.ambiguousVariableCount());
+    }
+
+    @Test
+    void disambiguatesShadowedThisAndSuperFieldReadsUsingOwnerClass() {
+        MethodKey key = MethodKey.of("com.example.Sub", "int", "combine", List.of("int"));
+        SourceMethod source = new SourceMethod(
+                key, 10,
+                List.of(
+                        new SourceVariable("this", "com.example.Sub", VariableKind.THIS, -1, new LineSpan(10, 14)),
+                        new SourceVariable("tier", "int", VariableKind.FIELD, -1, new LineSpan(10, 14)),
+                        new SourceVariable("tier", "int", VariableKind.PARAM, 0, new LineSpan(10, 14))
+                ),
+                List.of(new SourceStmt(11, StatementKind.RETURN, null)),
+                List.of(
+                        new SourceExpr(new LineSpan(11, 11), "fget:this,tier", "this.tier"),
+                        new SourceExpr(new LineSpan(11, 11), "fget:this,tier", "super.tier"),
+                        new SourceExpr(new LineSpan(11, 11), "+:this.tier,super.tier", "this.tier + super.tier")
+                )
+        );
+        IrMethod ir = new IrMethod(
+                key, 0,
+                List.of(
+                        new IrVariable("this", "com.example.Sub", VariableKind.THIS, -1, "this", 10),
+                        new IrVariable("$t1", "int", VariableKind.TEMP, -1, null, 11),
+                        new IrVariable("$t2", "int", VariableKind.TEMP, -1, null, 11),
+                        new IrVariable("$t3", "int", VariableKind.TEMP, -1, null, 11)
+                ),
+                List.of(
+                        new IrStmt(11, StatementKind.FIELD_READ, "$t1", List.of("this"), "tier",
+                                new IrExpr("fget", List.of("this", "#tier")), "com.example.Sub"),
+                        new IrStmt(11, StatementKind.FIELD_READ, "$t2", List.of("this"), "tier",
+                                new IrExpr("fget", List.of("this", "#tier")), "com.example.Base"),
+                        new IrStmt(11, StatementKind.ASSIGN, "$t3", List.of("$t1", "$t2"), null,
+                                new IrExpr("+", List.of("$t1", "$t2")))
+                ),
+                "raw ir"
+        );
+
+        MappingReport report = new VariableMatcher().match(
+                new SourceIndex(Map.of(key, source), List.of()),
+                new IrIndex(Map.of(key, ir), List.of())
+        );
+
+        assertEquals(0, report.ambiguousVariableCount());
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("$t1") && e.srcVariable().equals("this.tier")));
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("$t2") && e.srcVariable().equals("super.tier")));
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("$t3") && e.srcVariable().equals("this.tier + super.tier")));
+    }
+
+    @Test
+    void disambiguatesQualifiedInterfaceSuperAndClassSuperCallsUsingOwnerClass() {
+        MethodKey key = MethodKey.of("com.example.Impl", "int", "both", List.of());
+        SourceMethod source = new SourceMethod(
+                key, 20,
+                List.of(new SourceVariable("this", "com.example.Impl", VariableKind.THIS, -1, new LineSpan(20, 25))),
+                List.of(new SourceStmt(21, StatementKind.RETURN, null)),
+                List.of(
+                        new SourceExpr(new LineSpan(21, 21), "call:this,work", "Worker.super.work()"),
+                        new SourceExpr(new LineSpan(21, 21), "call:this,work", "super.work()"),
+                        new SourceExpr(new LineSpan(21, 21), "+:Worker.super.work(),super.work()", "Worker.super.work() + super.work()")
+                )
+        );
+        IrMethod ir = new IrMethod(
+                key, 0,
+                List.of(
+                        new IrVariable("this", "com.example.Impl", VariableKind.THIS, -1, "this", 20),
+                        new IrVariable("$c1", "int", VariableKind.TEMP, -1, null, 21),
+                        new IrVariable("$c2", "int", VariableKind.TEMP, -1, null, 21)
+                ),
+                List.of(
+                        new IrStmt(21, StatementKind.CALL, "$c1", List.of("this"), null,
+                                new IrExpr("call", List.of("this", "#work")), "com.example.Outer$Worker"),
+                        new IrStmt(21, StatementKind.CALL, "$c2", List.of("this"), null,
+                                new IrExpr("call", List.of("this", "#work")), "com.example.Base")
+                ),
+                "raw ir"
+        );
+
+        MappingReport report = new VariableMatcher().match(
+                new SourceIndex(Map.of(key, source), List.of()),
+                new IrIndex(Map.of(key, ir), List.of())
+        );
+
+        assertEquals(0, report.ambiguousVariableCount());
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("$c1") && e.srcVariable().equals("Worker.super.work()")));
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("$c2") && e.srcVariable().equals("super.work()")));
+    }
+
+    @Test
+    void matchesUniqueSameLineBinaryConstantShapeWhenSubExpressionExpanded() {
+        MethodKey key = MethodKey.of("com.example.App", "int", "step", List.of("int"));
+        SourceMethod source = new SourceMethod(
+                key, 10,
+                List.of(
+                        new SourceVariable("x", "int", VariableKind.PARAM, 0, new LineSpan(10, 14)),
+                        new SourceVariable("idx", "int", VariableKind.LOCAL, -1, new LineSpan(11, 14))
+                ),
+                List.of(new SourceStmt(12, StatementKind.RETURN, null)),
+                List.of(
+                        new SourceExpr(new LineSpan(12, 12), "+:idx,1", "idx + 1"),
+                        new SourceExpr(new LineSpan(12, 12), "<<:idx + 1,3", "(idx + 1) << 3")
+                )
+        );
+        IrMethod ir = new IrMethod(
+                key, 0,
+                List.of(
+                        new IrVariable("v1", "int", VariableKind.PARAM, 0, "x", 10),
+                        new IrVariable("v2", "int", VariableKind.TEMP, -1, null, 11),
+                        new IrVariable("v3", "int", VariableKind.TEMP, -1, null, 12)
+                ),
+                List.of(
+                        new IrStmt(12, StatementKind.ASSIGN, "v3", List.of("v2"), null,
+                                new IrExpr("+", List.of("v2", "#1")))
+                ),
+                "raw ir"
+        );
+
+        VariableMatcher.SingleMethodResult res = new VariableMatcher().matchSingleMethodWithSeeds(
+                source, ir, Map.of("v1", "x", "v2", "x & 7")
+        );
+
+        assertTrue(res.entries().stream()
+                .anyMatch(e -> e.irVariable().equals("v3") && e.srcVariable().equals("idx + 1")));
+    }
+
+    @Test
+    void matchesTypedNewArrayExpressionsAndClassifiesCmplCmpgCmpAsSynthetic() {
+        MethodKey key = MethodKey.of("com.example.App", "boolean", "allocAndCmp", List.of("double", "long"));
+        SourceMethod source = new SourceMethod(
+                key, 10,
+                List.of(
+                        new SourceVariable("d", "double", VariableKind.PARAM, 0, new LineSpan(10, 16)),
+                        new SourceVariable("l", "long", VariableKind.PARAM, 1, new LineSpan(10, 16))
+                ),
+                List.of(new SourceStmt(12, StatementKind.RETURN, null)),
+                List.of(
+                        new SourceExpr(new LineSpan(12, 12), "newarray:byte", "new byte[] { 1 }"),
+                        new SourceExpr(new LineSpan(12, 12), "newarray:String", "new String[] { \"a\" }")
+                )
+        );
+        IrMethod ir = new IrMethod(
+                key, 0,
+                List.of(
+                        new IrVariable("d", "double", VariableKind.PARAM, 0, "d", 10),
+                        new IrVariable("l", "long", VariableKind.PARAM, 1, "l", 10),
+                        new IrVariable("$arrByte", "byte[]", VariableKind.TEMP, -1, null, 12),
+                        new IrVariable("$arrStr", "java.lang.String[]", VariableKind.TEMP, -1, null, 12),
+                        new IrVariable("$cmp1", "byte", VariableKind.TEMP, -1, null, 12),
+                        new IrVariable("$cmp2", "byte", VariableKind.TEMP, -1, null, 12)
+                ),
+                List.of(
+                        new IrStmt(12, StatementKind.ASSIGN, "$arrByte", List.of(), null,
+                                new IrExpr("newarray", List.of("#byte"))),
+                        new IrStmt(12, StatementKind.ASSIGN, "$arrStr", List.of(), null,
+                                new IrExpr("newarray", List.of("#String"))),
+                        new IrStmt(12, StatementKind.ASSIGN, "$cmp1", List.of("d"), null,
+                                new IrExpr("cmpl", List.of("d", "#0.0"))),
+                        new IrStmt(12, StatementKind.ASSIGN, "$cmp2", List.of("l"), null,
+                                new IrExpr("cmp", List.of("l", "#0")))
+                ),
+                "raw ir"
+        );
+
+        MappingReport report = new VariableMatcher().match(
+                new SourceIndex(Map.of(key, source), List.of()),
+                new IrIndex(Map.of(key, ir), List.of())
+        );
+
+        assertEquals(0, report.unmappedVariableCount());
+        assertEquals(2, report.syntheticVariableCount());
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("$arrByte") && e.srcVariable().equals("new byte[] { 1 }")));
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("$arrStr") && e.srcVariable().equals("new String[] { \"a\" }")));
+    }
+
+    @Test
+    void matchesWalaCatchAndUseSiteRecoveredDebugNames() {
+        MethodKey key = MethodKey.of("com.example.App", "int", "catchAndUseSite", List.of("int"));
+        SourceMethod source = new SourceMethod(
+                key, 10,
+                List.of(
+                        new SourceVariable("x", "int", VariableKind.PARAM, 0, new LineSpan(10, 20)),
+                        new SourceVariable("acc", "int", VariableKind.LOCAL, -1, new LineSpan(11, 20)),
+                        new SourceVariable("ex", "java.io.IOException", VariableKind.LOCAL, -1, new LineSpan(15, 19))
+                ),
+                List.of(new SourceStmt(18, StatementKind.RETURN, null)),
+                List.of()
+        );
+        IrMethod ir = new IrMethod(
+                key, 0,
+                List.of(
+                        new IrVariable("v2", "int", VariableKind.PARAM, 0, "x", 10),
+                        new IrVariable("v4", "int", VariableKind.LOCAL, -1, "acc", 14),
+                        new IrVariable("v7", "java.lang.Throwable", VariableKind.LOCAL, -1, "ex", 15)
+                ),
+                List.of(new IrStmt(18, StatementKind.RETURN, null, List.of("v4"), null)),
+                "raw ir"
+        );
+
+        MappingReport report = new VariableMatcher().match(
+                new SourceIndex(Map.of(key, source), List.of()),
+                new IrIndex(Map.of(key, ir), List.of())
+        );
+
+        assertEquals(3, report.mappedVariableCount());
+        assertEquals(0, report.unmappedVariableCount());
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("v4") && e.srcVariable().equals("acc")));
+        assertTrue(report.mappedByMethod().get(key).stream()
+                .anyMatch(e -> e.irVariable().equals("v7") && e.srcVariable().equals("ex")));
     }
 }

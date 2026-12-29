@@ -144,6 +144,10 @@ public final class SyntheticTempClassifier {
                     return Optional.of("auto-unboxing call inserted by compiler at line " + line);
                 }
             }
+            // JVM floating-point and long compare instructions (cmpl/cmpg/cmp) only feed branch tests
+            if (isTempVar && ("cmpl".equals(op) || "cmpg".equals(op) || "cmp".equals(op)) && ops.size() == 2) {
+                return Optional.of("compiler-generated floating-point/long comparison temp at line " + line);
+            }
             // catch synthetic constant-cast temps emitted as IR temporaries (e.g. (int) -1)
             if (isTempVar && "cast".equals(op) && ops.size() == 2
                     && ops.get(0).startsWith("#") && ops.get(1).startsWith("#")) {

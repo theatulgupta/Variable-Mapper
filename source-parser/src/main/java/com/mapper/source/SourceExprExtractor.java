@@ -9,6 +9,7 @@ import com.github.javaparser.ast.expr.BinaryExpr;
 import com.github.javaparser.ast.expr.BooleanLiteralExpr;
 import com.github.javaparser.ast.expr.CastExpr;
 import com.github.javaparser.ast.expr.CharLiteralExpr;
+import com.github.javaparser.ast.expr.ClassExpr;
 import com.github.javaparser.ast.expr.DoubleLiteralExpr;
 import com.github.javaparser.ast.expr.Expression;
 import com.github.javaparser.ast.expr.FieldAccessExpr;
@@ -40,16 +41,6 @@ final class SourceExprExtractor {
     }
 
     // collects unique line-scoped expressions matching the IR op keys emitted by the adapters
-    static List<SourceExpr> extract(
-            CallableDeclaration<?> callable,
-            Set<String> instanceFields,
-            boolean isStatic,
-            String ownerSimpleName,
-            Map<String, String> staticImports
-    ) {
-        return extract(callable, instanceFields, isStatic, ownerSimpleName, staticImports, Map.of());
-    }
-
     static List<SourceExpr> extract(
             CallableDeclaration<?> callable,
             Set<String> instanceFields,
@@ -183,7 +174,14 @@ final class SourceExprExtractor {
             }
             if (idx instanceof UnaryExpr un) {
                 switch (un.getOperator()) {
-                    case POSTFIX_INCREMENT, PREFIX_INCREMENT, POSTFIX_DECREMENT, PREFIX_DECREMENT -> {
+                    case POSTFIX_INCREMENT, POSTFIX_DECREMENT -> {
+                        String bareIdx = keyOperand(un.getExpression());
+                        String opSuffix = un.getOperator() == UnaryExpr.Operator.POSTFIX_INCREMENT ? "++" : "--";
+                        String verbatimText = displayOperand(aa.getName(), localOrParamNames)
+                                + "[" + displayOperand(un.getExpression(), localOrParamNames) + opSuffix + "]";
+                        add(unique, aa, IrExpr.canonicalKey("aload", List.of(arrayKey, bareIdx)), verbatimText);
+                    }
+                    case PREFIX_INCREMENT, PREFIX_DECREMENT -> {
                         String bareIdx = keyOperand(un.getExpression());
                         add(unique, aa, IrExpr.canonicalKey("aload", List.of(arrayKey, bareIdx)), text);
                     }
@@ -239,7 +237,20 @@ final class SourceExprExtractor {
         // array allocations (new byte[] { 1, 2, 3 }, new int[2][2]) for lexical grounding and newarray matching
         root.findAll(ArrayCreationExpr.class).forEach(ace -> {
             String text = ace.toString().replaceAll("\\s+", " ").trim();
+            String elemType = simpleTypeName(ace.getElementType().asString());
+            add(unique, ace, IrExpr.canonicalKey("newarray", List.of(elemType)), text);
             add(unique, ace, IrExpr.canonicalKey("newarray", List.of()), text);
+        });
+
+        // class literals (Foo.class, int.class -> Integer.TYPE in bytecode)
+        root.findAll(ClassExpr.class).forEach(ce -> {
+            String rawType = simpleTypeName(ce.getType().asString());
+            String text = rawType + ".class";
+            add(unique, ce, IrExpr.canonicalKey("class", List.of(text)), text);
+            String boxed = primitiveWrapperSimpleName(rawType);
+            if (boxed != null) {
+                add(unique, ce, IrExpr.canonicalKey("fget", List.of(boxed, "TYPE")), text);
+            }
         });
 
         // treat bare field reads as implicit this.field or Owner.FIELD (including static imports)
@@ -282,10 +293,11 @@ final class SourceExprExtractor {
                 operands.add(methodName);
                 operands.addAll(argKeys);
                 String text = scopeText + "." + methodName + "(" + argsJoined + ")";
-                // attach calls to the method name's line so multi-line fluent chains line up with the IR
-                int line = call.getName().getBegin().map(p -> p.line).orElse(call.getBegin().map(p -> p.line).orElse(-1));
-                addAtLine(unique, line, line, IrExpr.canonicalKey("call", operands), text);
-                addFoldedCall(unique, line, operands, text, constFields, paramNames);
+                // attach calls to the method name's line while preserving multi-line end span
+                int startLine = call.getName().getBegin().map(p -> p.line).orElse(call.getBegin().map(p -> p.line).orElse(-1));
+                int endLine = Math.max(startLine, call.getEnd().map(p -> p.line).orElse(startLine));
+                addAtLine(unique, startLine, endLine, IrExpr.canonicalKey("call", operands), text);
+                addFoldedCall(unique, startLine, operands, text, constFields, paramNames);
                 // also emit unfolded arg keys so mapped sub-expressions (like Math.PI / 2 * val) match by display text
                 List<String> rawArgKeys = call.getArguments().stream().map(SourceExprExtractor::rawKeyOperand).toList();
                 if (!rawArgKeys.equals(argKeys)) {
@@ -293,20 +305,20 @@ final class SourceExprExtractor {
                     rawOps.add(scopeKey);
                     rawOps.add(methodName);
                     rawOps.addAll(rawArgKeys);
-                    addAtLine(unique, line, line, IrExpr.canonicalKey("call", rawOps), text);
+                    addAtLine(unique, startLine, endLine, IrExpr.canonicalKey("call", rawOps), text);
                 }
                 // bytecode compiles super.foo(...) as invokespecial on 'this'
                 if (scopeExpr.isSuperExpr()) {
                     List<String> thisOps = new ArrayList<>(operands);
                     thisOps.set(0, "this");
-                    addAtLine(unique, line, line, IrExpr.canonicalKey("call", thisOps), text);
-                    addFoldedCall(unique, line, thisOps, text, constFields, paramNames);
+                    addAtLine(unique, startLine, endLine, IrExpr.canonicalKey("call", thisOps), text);
+                    addFoldedCall(unique, startLine, thisOps, text, constFields, paramNames);
                     if (!rawArgKeys.equals(argKeys)) {
                         List<String> rawThisOps = new ArrayList<>();
                         rawThisOps.add("this");
                         rawThisOps.add(methodName);
                         rawThisOps.addAll(rawArgKeys);
-                        addAtLine(unique, line, line, IrExpr.canonicalKey("call", rawThisOps), text);
+                        addAtLine(unique, startLine, endLine, IrExpr.canonicalKey("call", rawThisOps), text);
                     }
                 }
             } else {
@@ -541,11 +553,32 @@ final class SourceExprExtractor {
             }
             return mc.getNameAsString() + "(" + args + ")";
         }
+        if (expr instanceof ClassExpr ce) {
+            return simpleTypeName(ce.getType().asString()) + ".class";
+        }
+        if (expr instanceof ArrayCreationExpr ace) {
+            return ace.toString().replaceAll("\\s+", " ").trim();
+        }
         if (expr instanceof ObjectCreationExpr oce) {
             String args = String.join(", ", oce.getArguments().stream().map(a -> keyOperand(a, foldConstants, localOrParamNames)).toList());
             return "new " + simpleTypeName(oce.getType().asString()) + "(" + args + ")";
         }
         return expr.toString().replaceAll("\\s+", "");
+    }
+
+    private static String primitiveWrapperSimpleName(String primitive) {
+        return switch (primitive) {
+            case "boolean" -> "Boolean";
+            case "byte" -> "Byte";
+            case "short" -> "Short";
+            case "char" -> "Character";
+            case "int" -> "Integer";
+            case "long" -> "Long";
+            case "float" -> "Float";
+            case "double" -> "Double";
+            case "void" -> "Void";
+            default -> null;
+        };
     }
 
     // builds the readable source text shown in published mapping output

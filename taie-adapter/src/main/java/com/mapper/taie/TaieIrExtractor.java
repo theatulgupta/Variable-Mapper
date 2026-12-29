@@ -1,8 +1,8 @@
 package com.mapper.taie;
 
+import com.mapper.core.model.IrExpr;
 import com.mapper.core.model.IrMethod;
 import com.mapper.core.model.IrStmt;
-import com.mapper.core.model.IrExpr;
 import com.mapper.core.model.IrVariable;
 import com.mapper.core.model.MethodKey;
 import com.mapper.core.model.StatementKind;
@@ -41,9 +41,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 
 // converts a Tai-e IR into framework-agnostic IrMethod
 final class TaieIrExtractor {
+
+    private static final Pattern SPLIT_SUFFIX_PATTERN = Pattern.compile("#\\d+(?:_\\d+)*$");
 
     private TaieIrExtractor() {
     }
@@ -65,7 +68,7 @@ final class TaieIrExtractor {
             Var p = params.get(i);
             String paramType = p.getType() == null ? "" : p.getType().getName();
             String debugName = p.getName().startsWith("%") || p.getName().startsWith("temp$")
-                    ? null : p.getName().replaceFirst("#\\d+(?:_\\d+)*$", "");
+                    ? null : SPLIT_SUFFIX_PATTERN.matcher(p.getName()).replaceFirst("");
             vars.put(p.getName(), new MutableIrVar(p.getName(), paramType, VariableKind.PARAM, i, debugName));
         }
 
@@ -76,7 +79,7 @@ final class TaieIrExtractor {
                 boolean isTemp = varName.startsWith("$") || varName.startsWith("temp$") || varName.startsWith("%");
                 VariableKind kind = isTemp ? VariableKind.TEMP : VariableKind.LOCAL;
                 // Tai-e adds '#N' or '#N_M' when splitting one local variable into multiple SSA-like variables
-                String debugName = isTemp ? null : varName.replaceFirst("#\\d+(?:_\\d+)*$", "");
+                String debugName = isTemp ? null : SPLIT_SUFFIX_PATTERN.matcher(varName).replaceFirst("");
                 String varType = v.getType() == null ? "" : v.getType().getName();
                 vars.put(varName, new MutableIrVar(varName, varType, kind, -1, debugName));
             }
@@ -90,7 +93,11 @@ final class TaieIrExtractor {
             stmt.getDef().filter(Var.class::isInstance).map(d -> ((Var) d).getName())
                     .ifPresent(n -> defCounts.merge(n, 1, (a, b) -> (a == null ? 0 : a) + (b == null ? 0 : b)));
             if (stmt instanceof AssignLiteral al && TaieTypeUtils.isSyntheticConstant(al.getLValue().getName())) {
-                constants.put(al.getLValue().getName(), al.getRValue().toString().trim());
+                String raw = al.getRValue().toString().trim();
+                if (raw.endsWith(".class") && !raw.startsWith("\"")) {
+                    raw = simpleTypeName(raw.substring(0, raw.length() - 6)) + ".class";
+                }
+                constants.put(al.getLValue().getName(), raw);
             }
         }
         for (Stmt stmt : ir.getStmts()) {
@@ -129,6 +136,7 @@ final class TaieIrExtractor {
             List<String> rhsNames = new ArrayList<>();
             StatementKind kind = StatementKind.ASSIGN;
             String fieldName = null;
+            String ownerClass = null;
             IrExpr irExpr = extractExpr(stmt, constants, lhsName, ctorArgsByVar);
 
             if (lhsName != null && vars.containsKey(lhsName) && line > 0) {
@@ -151,11 +159,15 @@ final class TaieIrExtractor {
             } else if (stmt instanceof LoadField load) {
                 kind = StatementKind.FIELD_READ;
                 fieldName = TaieTypeUtils.extractFieldName(load.getFieldAccess());
+                ownerClass = load.getFieldRef().getDeclaringClass().getName();
             } else if (stmt instanceof StoreField store) {
                 kind = StatementKind.FIELD_WRITE;
                 fieldName = TaieTypeUtils.extractFieldName(store.getFieldAccess());
-            } else if (stmt instanceof Invoke) {
+            } else if (stmt instanceof Invoke inv) {
                 kind = StatementKind.CALL;
+                if (!(inv.getInvokeExp() instanceof InvokeDynamic)) {
+                    ownerClass = inv.getMethodRef().getDeclaringClass().getName();
+                }
             } else if (stmt instanceof Return ret && ret.getValue() != null) {
                 kind = StatementKind.RETURN;
                 String retVal = ret.getValue().getName();
@@ -173,7 +185,7 @@ final class TaieIrExtractor {
                 }
             }
 
-            statements.add(new IrStmt(line, kind, lhsName, rhsNames.stream().distinct().toList(), fieldName, irExpr));
+            statements.add(new IrStmt(line, kind, lhsName, rhsNames.stream().distinct().toList(), fieldName, irExpr, ownerClass));
         }
 
         List<IrVariable> irVars = vars.values().stream()
@@ -191,8 +203,11 @@ final class TaieIrExtractor {
             Map<String, List<String>> ctorArgsByVar
     ) {
         if (stmt instanceof New nw) {
-            if (nw.getRValue() instanceof NewArray || nw.getRValue() instanceof NewMultiArray) {
-                return new IrExpr("newarray", List.of());
+            if (nw.getRValue() instanceof NewArray na) {
+                return new IrExpr("newarray", List.of("#" + simpleTypeName(na.getType().toString().replace("[]", ""))));
+            }
+            if (nw.getRValue() instanceof NewMultiArray nma) {
+                return new IrExpr("newarray", List.of("#" + simpleTypeName(nma.getType().toString().replace("[]", ""))));
             }
             if (nw.getRValue() instanceof NewInstance ni) {
                 String typeName = "#" + simpleTypeName(ni.getType().getName());

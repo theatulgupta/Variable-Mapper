@@ -99,9 +99,9 @@ public final class AzureOpenAiClient implements LlmClient {
         IOException lastError = null;
 
         for (int attempt = 1; attempt <= maxRetries; attempt++) {
-            awaitCooldownGateIfActive();
-            long startNanos = System.nanoTime();
             try {
+                awaitCooldownGateIfActive();
+                long startNanos = System.nanoTime();
                 HttpRequest httpReq = HttpRequest.newBuilder(uri)
                         .timeout(Duration.ofSeconds(timeoutSec))
                         .header("Content-Type", "application/json")
@@ -139,7 +139,12 @@ public final class AzureOpenAiClient implements LlmClient {
             } catch (IOException ioEx) {
                 lastError = ioEx;
                 if (attempt < maxRetries) {
-                    sleepMillis(computeBackoffMillis(attempt, false));
+                    try {
+                        sleepMillis(computeBackoffMillis(attempt, false));
+                    } catch (InterruptedException ie) {
+                        Thread.currentThread().interrupt();
+                        throw new IllegalStateException("Interrupted during Azure OpenAI retry backoff", ie);
+                    }
                 }
             }
         }
@@ -148,7 +153,7 @@ public final class AzureOpenAiClient implements LlmClient {
     }
 
     // pauses callers briefly when another request recently hit a 429 rate-limit cooldown
-    private void awaitCooldownGateIfActive() {
+    private void awaitCooldownGateIfActive() throws InterruptedException {
         long until = rateLimitCooldownUntilMillis.get();
         long now = System.currentTimeMillis();
         if (until > now) {
@@ -265,12 +270,8 @@ public final class AzureOpenAiClient implements LlmClient {
         return Math.min(cap, exp + jitter);
     }
 
-    private static void sleepMillis(long millis) {
-        try {
-            Thread.sleep(Math.max(100L, millis));
-        } catch (InterruptedException ie) {
-            Thread.currentThread().interrupt();
-        }
+    private static void sleepMillis(long millis) throws InterruptedException {
+        Thread.sleep(Math.max(100L, millis));
     }
 
     private static String truncateError(String s) {

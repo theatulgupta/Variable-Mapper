@@ -470,15 +470,6 @@ public final class LlmSanityChecker {
         return false;
     }
 
-    // checks that every identifier in proposedSource actually appears in the method's AST or source text
-    public static boolean isLexicallyGrounded(
-            SourceMethod sourceMethod,
-            Set<String> snippetTokens,
-            String proposedSource
-    ) {
-        return isLexicallyGrounded(sourceMethod, null, snippetTokens, proposedSource);
-    }
-
     // also allows real non-synthetic member names referenced by IR call/fget ops (e.g. record pattern accessors like inner())
     public static boolean isLexicallyGrounded(
             SourceMethod sourceMethod,

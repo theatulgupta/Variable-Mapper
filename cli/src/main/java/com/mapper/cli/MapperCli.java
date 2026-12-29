@@ -8,9 +8,9 @@ import com.mapper.core.pipeline.MappingPipeline;
 import com.mapper.core.spi.FrameworkAnalyzer;
 import com.mapper.publisher.JsonResultPublisher;
 import com.mapper.source.JavaSourceAnalyzer;
-import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
+import picocli.CommandLine;
 
 import java.io.IOException;
 import java.io.InputStream;

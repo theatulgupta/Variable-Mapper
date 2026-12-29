@@ -195,6 +195,7 @@ final class SootIrExtractor {
     ) {
         String lhsName = assign.getLeftOp() instanceof Local l ? l.getName() : null;
         String fieldName = null;
+        String ownerClass = null;
         StatementKind kind = StatementKind.ASSIGN;
         List<String> rhsNames = new ArrayList<>();
         IrExpr irExpr = null;
@@ -238,8 +239,10 @@ final class SootIrExtractor {
             } else {
                 irExpr = new IrExpr("new", List.of(typeName));
             }
-        } else if (right instanceof NewArrayExpr || right instanceof NewMultiArrayExpr) {
-            irExpr = new IrExpr("newarray", List.of());
+        } else if (right instanceof NewArrayExpr nae) {
+            irExpr = new IrExpr("newarray", List.of("#" + simpleTypeName(nae.getBaseType().toString().replace("[]", ""))));
+        } else if (right instanceof NewMultiArrayExpr nmae) {
+            irExpr = new IrExpr("newarray", List.of("#" + simpleTypeName(nmae.getBaseType().toString().replace("[]", ""))));
         } else if (right instanceof BinopExpr bin) {
             String leftOp = operandToken(bin.getOp1(), rhsNames, constCasts);
             String rightOp = operandToken(bin.getOp2(), rhsNames, constCasts);
@@ -260,6 +263,7 @@ final class SootIrExtractor {
         } else if (right instanceof FieldRef fr) {
             kind = StatementKind.FIELD_READ;
             fieldName = fr.getField().getName();
+            ownerClass = fr.getFieldRef().declaringClass().getName();
             if (fr instanceof InstanceFieldRef ifr) {
                 String baseOp = operandToken(ifr.getBase(), rhsNames, constCasts);
                 if (baseOp != null) {
@@ -271,6 +275,7 @@ final class SootIrExtractor {
             }
         } else if (right instanceof InvokeExpr inv) {
             kind = StatementKind.CALL;
+            ownerClass = inv.getMethodRef().getDeclaringClass().getName();
             for (ValueBox vb : inv.getUseBoxes()) {
                 if (vb.getValue() instanceof Local useLocal && !constCasts.containsKey(useLocal.getName())) {
                     rhsNames.add(useLocal.getName());
@@ -301,7 +306,7 @@ final class SootIrExtractor {
             vars.get(lhsName).defLines.add(line);
         }
         rhsNames.forEach(rhs -> markUse(vars, rhs, line));
-        statements.add(new IrStmt(line, kind, lhsName, rhsNames.stream().distinct().toList(), fieldName, irExpr));
+        statements.add(new IrStmt(line, kind, lhsName, rhsNames.stream().distinct().toList(), fieldName, irExpr, ownerClass));
     }
 
     // builds a simple 'call' expression record for instance or static method calls

@@ -9,9 +9,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 
 // keeps parsed source methods indexed for fast exact and simple-type-name lookups
 public final class SourceIndex {
+
+    private static final Pattern MULTI_RELEASE_PREFIX = Pattern.compile("^META-INF\\.versions\\.\\d+\\.");
 
     private final Map<MethodKey, SourceMethod> methods;
     private final Map<String, List<Map.Entry<MethodKey, SourceMethod>>> byNameAndArity;
@@ -65,7 +68,7 @@ public final class SourceIndex {
     private static MethodKey stripMultiReleasePrefix(MethodKey key) {
         String cls = key.className();
         if (cls.startsWith("META-INF.versions.")) {
-            String stripped = cls.replaceFirst("^META-INF\\.versions\\.\\d+\\.", "");
+            String stripped = MULTI_RELEASE_PREFIX.matcher(cls).replaceFirst("");
             return new MethodKey(stripped, key.returnType(), key.methodName(), key.paramTypes());
         }
         return key;
