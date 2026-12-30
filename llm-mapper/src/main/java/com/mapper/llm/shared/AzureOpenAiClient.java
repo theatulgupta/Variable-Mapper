@@ -125,7 +125,7 @@ public final class AzureOpenAiClient implements LlmClient {
                             long targetUntil = System.currentTimeMillis() + waitMs;
                             rateLimitCooldownUntilMillis.accumulateAndGet(targetUntil, Math::max);
                         }
-                        System.err.printf("[llm] HTTP %d (%s) — waiting %.1fs before retry %d/%d%n",
+                        System.err.printf("[llm] HTTP %d (%s) - waiting %.1fs before retry %d/%d%n",
                                 status, status == 429 ? "rate limit" : "server error",
                                 waitMs / 1000.0, attempt + 1, maxRetries);
                         sleepMillis(waitMs);

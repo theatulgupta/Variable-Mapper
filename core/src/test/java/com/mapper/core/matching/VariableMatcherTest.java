@@ -1037,4 +1037,24 @@ class VariableMatcherTest {
         assertTrue(report.mappedByMethod().get(key).stream()
                 .anyMatch(e -> e.irVariable().equals("v7") && e.srcVariable().equals("ex")));
     }
+
+    @Test
+    void validateFullSyntheticClaimChecksDebugNameType() {
+        MethodKey key = MethodKey.of("com.example.App", "void", "slotReuse", List.of());
+        SourceMethod source = new SourceMethod(
+                key, 10,
+                List.of(new SourceVariable("v", "int", VariableKind.LOCAL, -1, new LineSpan(11, 20))),
+                List.of(),
+                List.of()
+        );
+        IrMethod ir = new IrMethod(key, 0, List.of(), List.of(), "raw ir");
+
+        // recycled slot holding an Object does not clash with in-scope int 'v'
+        IrVariable recycledObj = new IrVariable("v#2", "java.lang.Object", VariableKind.LOCAL, -1, "v", 15);
+        assertTrue(LlmSanityChecker.validateFullSyntheticClaim(source, ir, recycledObj, 15).isEmpty());
+
+        // matching int local 'v' cannot be marked SYNTHETIC
+        IrVariable realInt = new IrVariable("v#1", "int", VariableKind.LOCAL, -1, "v", 15);
+        assertTrue(LlmSanityChecker.validateFullSyntheticClaim(source, ir, realInt, 15).isPresent());
+    }
 }

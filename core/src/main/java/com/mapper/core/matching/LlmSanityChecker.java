@@ -18,7 +18,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// enforces strict deterministic soundness gates on LLM suggestions in both hybrid and full-llm modes
+// validates LLM suggestions in hybrid and full-llm modes before accepting them
 public final class LlmSanityChecker {
 
     private static final Pattern IDENTIFIER_PATTERN = Pattern.compile("[A-Za-z_$][A-Za-z0-9_$]*");
@@ -296,7 +296,9 @@ public final class LlmSanityChecker {
         if (irVar.debugName() != null && !irVar.debugName().isBlank()
                 && !irVar.debugName().startsWith("this$") && !irVar.debugName().startsWith("val$")) {
             List<SourceVariable> scoped = sourceMethod.findByNameInScope(irVar.debugName(), line);
-            if (!scoped.isEmpty()) {
+            boolean typeMatches = scoped.stream()
+                    .anyMatch(sv -> areTypesCompatible(irVar.type(), sv.type()));
+            if (typeMatches) {
                 return Optional.of("IR variable '" + irVar.name() + "' has in-scope source debug name '"
                         + irVar.debugName() + "' and must be MAPPED, not SYNTHETIC");
             }
@@ -304,7 +306,7 @@ public final class LlmSanityChecker {
         return Optional.empty();
     }
 
-    // enforces framework-blind output purity invariants (no compiler captures, no statements/declarations)
+    // blocks compiler captures, internal tokens, and full statements/declarations
     public static Optional<String> checkOutputPurity(String irVariable, String srcVariable) {
         if (irVariable.startsWith("this$") || irVariable.startsWith("val$")
                 || srcVariable.startsWith("this$") || srcVariable.startsWith("val$")) {

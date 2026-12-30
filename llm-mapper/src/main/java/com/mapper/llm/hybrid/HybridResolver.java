@@ -7,6 +7,7 @@ import com.mapper.core.model.AnalysisRequest;
 import com.mapper.core.model.DiagnosticError;
 import com.mapper.core.model.IrIndex;
 import com.mapper.core.model.IrMethod;
+import com.mapper.core.model.IrStmt;
 import com.mapper.core.model.LlmRequest;
 import com.mapper.core.model.LlmResponse;
 import com.mapper.core.model.LlmStats;
@@ -292,12 +293,24 @@ public final class HybridResolver {
             Map<String, HybridSchema.ResolutionItem> acceptedItems = new LinkedHashMap<>();
             List<LlmStats.RejectedSuggestion> rejected = new ArrayList<>();
             List<UnresolvedEntry> remainingTargets = new ArrayList<>(item.targets());
+            Map<String, List<String>> priorFailuresByIr = new LinkedHashMap<>();
             String feedbackBlock = "";
 
             // 1 initial call + up to feedbackRetries (default 2 = max 3 calls) with exact sanity-check feedback
             for (int attempt = 0; attempt <= feedbackRetries && !remainingTargets.isEmpty(); attempt++) {
+                // include accepted picks from earlier attempts so retries see the full locked context
+                List<MappingEntry> contextLocked = item.lockedMappings();
+                if (!acceptedItems.isEmpty()) {
+                    contextLocked = new ArrayList<>(item.lockedMappings());
+                    for (Map.Entry<String, HybridSchema.ResolutionItem> acc : acceptedItems.entrySet()) {
+                        int accLine = item.irMethod().defsOf(acc.getKey()).stream()
+                                .mapToInt(IrStmt::line).filter(l -> l > 0).findFirst()
+                                .orElse(item.sourceMethod().startLine());
+                        contextLocked.add(new MappingEntry(acc.getKey(), acc.getValue().target(), accLine));
+                    }
+                }
                 String usrPrompt = HybridPrompt.userPrompt(
-                        item.sourceMethod(), item.irMethod(), item.lockedMappings(),
+                        item.sourceMethod(), item.irMethod(), contextLocked,
                         remainingTargets, snippetReader, maxIrChars
                 ) + feedbackBlock;
                 LlmRequest req = new LlmRequest(
@@ -332,9 +345,12 @@ public final class HybridResolver {
 
                     batch = objectMapper.readValue(resp.rawJson(), HybridSchema.HybridBatchResponse.class);
                 } catch (Exception callOrParseEx) {
-                    if (attempt < feedbackRetries) {
+                    boolean isFatalOrInterrupted = Thread.currentThread().isInterrupted()
+                            || (callOrParseEx.getMessage() != null && callOrParseEx.getMessage().contains("non-retryable HTTP"));
+                    if (!isFatalOrInterrupted && attempt < feedbackRetries) {
                         listener.onLlmRetry(item.methodKey(), attempt + 2, feedbackRetries + 1, remainingTargets.size());
-                        feedbackBlock = "\n### Previous Attempt Failed to Parse or Truncated\n"
+                        feedbackBlock = feedbackBlock
+                                + "\n### Previous Attempt Failed to Parse or Truncated\n"
                                 + "Error: " + callOrParseEx.getMessage() + "\n"
                                 + "Return valid, concise JSON for all " + remainingTargets.size() + " target variables.\n";
                         continue;
@@ -377,13 +393,16 @@ public final class HybridResolver {
                                     minConfidence, activeByIr, lockedMap
                             );
                             if (val.valid()) {
-                                int line = activeByIr.get(irName).line();
-                                String lineCandKey = line + "|" + val.normalizedTarget();
-                                int maxAllowed = maxCandidateClaimsByLineKey.getOrDefault(lineCandKey, 1);
-                                int alreadyClaimed = claimedCandidatesByLineKey.getOrDefault(lineCandKey, 0);
-                                if (alreadyClaimed >= maxAllowed) {
-                                    val = LlmSanityChecker.ValidationResult.reject("candidate '" + val.normalizedTarget()
-                                            + "' on line " + line + " was already claimed by another IR variable; pick the other distinct candidate or EXPRESSION");
+                                UnresolvedEntry activeTarget = activeByIr.get(irName);
+                                if (activeTarget != null) {
+                                    int line = activeTarget.line();
+                                    String lineCandKey = line + "|" + val.normalizedTarget();
+                                    int maxAllowed = maxCandidateClaimsByLineKey.getOrDefault(lineCandKey, 1);
+                                    int alreadyClaimed = claimedCandidatesByLineKey.getOrDefault(lineCandKey, 0);
+                                    if (alreadyClaimed >= maxAllowed) {
+                                        val = LlmSanityChecker.ValidationResult.reject("candidate '" + val.normalizedTarget()
+                                                + "' on line " + line + " was already claimed by another IR variable; pick the other distinct candidate or EXPRESSION");
+                                    }
                                 }
                             }
                         } else {
@@ -392,8 +411,11 @@ public final class HybridResolver {
 
                         if (val.valid()) {
                             if ("CANDIDATE".equals(kind)) {
-                                int line = activeByIr.get(irName).line();
-                                claimedCandidatesByLineKey.merge(line + "|" + val.normalizedTarget(), 1, (a, b) -> (a == null ? 0 : a) + (b == null ? 0 : b));
+                                UnresolvedEntry activeTarget = activeByIr.get(irName);
+                                if (activeTarget != null) {
+                                    int line = activeTarget.line();
+                                    claimedCandidatesByLineKey.merge(line + "|" + val.normalizedTarget(), 1, (a, b) -> (a == null ? 0 : a) + (b == null ? 0 : b));
+                                }
                             }
                             acceptedItems.put(irName, new HybridSchema.ResolutionItem(
                                     irName, kind, val.normalizedTarget(), res.confidence(), res.reason()
@@ -410,28 +432,37 @@ public final class HybridResolver {
                                     line,
                                     val.rejectionReason()
                             );
-                            attemptRejections.add(rej);
                             listener.onLlmCheck(item.methodKey(), attempt + 1,
                                     irName, String.valueOf(res.target()),
                                     false, val.rejectionReason());
                             boolean abstained = "LLM abstained (UNRESOLVED)".equals(val.rejectionReason());
-                            if (!abstained && attempt < feedbackRetries && activeByIr.containsKey(irName)) {
-                                retryTargets.add(activeByIr.get(irName));
-                                nextFeedback.append("- `").append(irName)
-                                        .append("` (previous `").append(res.target()).append("`): ")
-                                        .append(val.rejectionReason()).append("\n");
+                            if (abstained) {
+                                // record non-retryable abstentions right away so retries on other vars never drop them
+                                rejected.add(rej);
+                            } else {
+                                attemptRejections.add(rej);
+                                if (attempt < feedbackRetries && activeByIr.containsKey(irName)) {
+                                    retryTargets.add(activeByIr.get(irName));
+                                    priorFailuresByIr.computeIfAbsent(irName, k -> new ArrayList<>())
+                                            .add("try " + (attempt + 1) + " (previous `" + res.target() + "`): " + val.rejectionReason());
+                                }
                             }
                         }
                     }
                 }
 
-                // if the LLM omitted any target variable from the JSON array, retry those omitted variables
-                if (attempt < feedbackRetries) {
-                    for (UnresolvedEntry target : remainingTargets) {
-                        if (!seenInAttempt.contains(target.irVariable())) {
+                // retry omitted variables before the last attempt; log final-attempt omissions as rejections
+                for (UnresolvedEntry target : remainingTargets) {
+                    if (!seenInAttempt.contains(target.irVariable())) {
+                        if (attempt < feedbackRetries) {
                             retryTargets.add(target);
-                            nextFeedback.append("- `").append(target.irVariable())
-                                    .append("`: omitted from previous JSON response; you MUST include a resolution entry for it.\n");
+                            priorFailuresByIr.computeIfAbsent(target.irVariable(), k -> new ArrayList<>())
+                                    .add("try " + (attempt + 1) + ": omitted from JSON response; you MUST include it.");
+                        } else {
+                            attemptRejections.add(new LlmStats.RejectedSuggestion(
+                                    item.methodKey().signature(), target.irVariable(), "<omitted>",
+                                    target.line(), "omitted from final JSON response"
+                            ));
                         }
                     }
                 }
@@ -440,6 +471,13 @@ public final class HybridResolver {
                 if (retryTargets.isEmpty() || attempt == feedbackRetries) {
                     rejected.addAll(attemptRejections);
                     break;
+                }
+                for (UnresolvedEntry rt : retryTargets) {
+                    List<String> history = priorFailuresByIr.get(rt.irVariable());
+                    if (history != null && !history.isEmpty()) {
+                        nextFeedback.append("- `").append(rt.irVariable()).append("`: ")
+                                .append(String.join(" | ", history)).append("\n");
+                    }
                 }
                 listener.onLlmRetry(item.methodKey(), attempt + 2, feedbackRetries + 1, retryTargets.size());
                 remainingTargets = retryTargets;
@@ -463,7 +501,7 @@ public final class HybridResolver {
                     item.sourceMethod(), item.irMethod(), seeded, framework::isSyntheticConstantHolder
             );
 
-            // Poisoning Rollback Guard: verify every originally locked deterministic mapping is still intact
+            // rollback guard: make sure every originally locked deterministic mapping stays unchanged
             Map<String, String> afterMap = new TreeMap<>();
             for (MappingEntry e : reRun.entries()) {
                 afterMap.put(e.irVariable(), e.srcVariable());

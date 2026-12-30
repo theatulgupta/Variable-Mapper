@@ -240,6 +240,7 @@ public final class FullLlmMapper {
                 List<IrVariable> remainingBatchVars = new ArrayList<>(
                         allVars.subList(start, Math.min(allVars.size(), start + varsPerBatch))
                 );
+                Map<String, List<String>> priorFailuresByIr = new LinkedHashMap<>();
                 String feedbackBlock = "";
 
                 // 1 initial call + up to feedbackRetries (default 2 = max 3 calls) querying ONLY remaining failed/omitted vars
@@ -280,9 +281,12 @@ public final class FullLlmMapper {
 
                         parsed = objectMapper.readValue(resp.rawJson(), FullMethodSchema.FullMethodResponse.class);
                     } catch (Exception callOrParseEx) {
-                        if (attempt < feedbackRetries) {
+                        boolean isFatalOrInterrupted = Thread.currentThread().isInterrupted()
+                                || (callOrParseEx.getMessage() != null && callOrParseEx.getMessage().contains("non-retryable HTTP"));
+                        if (!isFatalOrInterrupted && attempt < feedbackRetries) {
                             listener.onLlmRetry(item.methodKey(), attempt + 2, feedbackRetries + 1, remainingBatchVars.size());
-                            feedbackBlock = "\n### Previous Attempt Failed to Parse or Truncated\n"
+                            feedbackBlock = feedbackBlock
+                                    + "\n### Previous Attempt Failed to Parse or Truncated\n"
                                     + "Error: " + callOrParseEx.getMessage() + "\n"
                                     + "Return concise JSON entries for all " + remainingBatchVars.size() + " listed variables.\n";
                             continue;
@@ -305,7 +309,9 @@ public final class FullLlmMapper {
                                 continue;
                             }
                             String irName = vi.irVariable().trim();
-                            seenInAttempt.add(irName);
+                            if (!seenInAttempt.add(irName)) {
+                                continue;
+                            }
                             if (!activeBatchByIr.containsKey(irName) || handledIrVars.contains(irName)) {
                                 continue;
                             }
@@ -338,7 +344,8 @@ public final class FullLlmMapper {
                                     listener.onLlmCheck(item.methodKey(), attempt + 1, irName, "SYNTHETIC", false, synthError.get());
                                     if (attempt < feedbackRetries) {
                                         retryVars.add(irVar);
-                                        nextFeedback.append("- `").append(irName).append("`: ").append(synthError.get()).append("\n");
+                                        priorFailuresByIr.computeIfAbsent(irName, k -> new ArrayList<>())
+                                                .add("try " + (attempt + 1) + " (previous `SYNTHETIC`): " + synthError.get());
                                     }
                                 }
                                 continue;
@@ -371,22 +378,27 @@ public final class FullLlmMapper {
                                             irName, String.valueOf(vi.srcVariable()), false, val.rejectionReason());
                                     if (attempt < feedbackRetries) {
                                         retryVars.add(irVar);
-                                        nextFeedback.append("- `").append(irName)
-                                                .append("` (previous `").append(vi.srcVariable()).append("`, line ").append(effectiveLine)
-                                                .append("): ").append(val.rejectionReason()).append("\n");
+                                        priorFailuresByIr.computeIfAbsent(irName, k -> new ArrayList<>())
+                                                .add("try " + (attempt + 1) + " (previous `" + vi.srcVariable() + "`, line " + effectiveLine + "): " + val.rejectionReason());
                                     }
                                 }
                             }
                         }
                     }
 
-                    // if any variable in remainingBatchVars was completely omitted by the LLM, retry it
-                    if (attempt < feedbackRetries) {
-                        for (IrVariable bv : remainingBatchVars) {
-                            if (!seenInAttempt.contains(bv.name()) && !handledIrVars.contains(bv.name())) {
+                    // retry omitted variables before the last attempt; log final-attempt omissions as rejections
+                    for (IrVariable bv : remainingBatchVars) {
+                        if (!seenInAttempt.contains(bv.name()) && !handledIrVars.contains(bv.name())) {
+                            if (attempt < feedbackRetries) {
                                 retryVars.add(bv);
-                                nextFeedback.append("- `").append(bv.name())
-                                        .append("`: omitted from previous JSON response; you MUST classify this variable.\n");
+                                priorFailuresByIr.computeIfAbsent(bv.name(), k -> new ArrayList<>())
+                                        .add("try " + (attempt + 1) + ": omitted from JSON response; you MUST classify it.");
+                            } else {
+                                int missLine = bv.firstLine() > 0 ? bv.firstLine() : item.sourceMethod().startLine();
+                                attemptRejections.add(new LlmStats.RejectedSuggestion(
+                                        item.methodKey().signature(), bv.name(), "<omitted>",
+                                        missLine, "omitted from final JSON response"
+                                ));
                             }
                         }
                     }
@@ -394,6 +406,13 @@ public final class FullLlmMapper {
                     if (retryVars.isEmpty() || attempt == feedbackRetries) {
                         rejected.addAll(attemptRejections);
                         break;
+                    }
+                    for (IrVariable rv : retryVars) {
+                        List<String> history = priorFailuresByIr.get(rv.name());
+                        if (history != null && !history.isEmpty()) {
+                            nextFeedback.append("- `").append(rv.name()).append("`: ")
+                                    .append(String.join(" | ", history)).append("\n");
+                        }
                     }
                     listener.onLlmRetry(item.methodKey(), attempt + 2, feedbackRetries + 1, retryVars.size());
                     remainingBatchVars = retryVars;

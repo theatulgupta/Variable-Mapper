@@ -33,7 +33,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
-// orchestrates a two-pass JavaParser scan: index project types first, then extract method evidence
+// runs a two-pass JavaParser scan: index project types first, then extract method evidence
 public class JavaSourceAnalyzer implements SourceAnalyzer {
 
     private final JavaParser parser;

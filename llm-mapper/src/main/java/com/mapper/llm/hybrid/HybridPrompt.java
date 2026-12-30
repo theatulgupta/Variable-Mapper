@@ -54,7 +54,7 @@ public final class HybridPrompt {
         sb.append(snippetReader.readMethodSnippet(sourceMethod, focusLines));
         sb.append("```\n\n");
 
-        sb.append("### Nearby Locked Deterministic Mappings (Ground-Truth Context — DO NOT CHANGE)\n");
+        sb.append("### Nearby Locked Deterministic Mappings (DO NOT CHANGE)\n");
         Set<String> relevantReads = new TreeSet<>();
         for (UnresolvedEntry u : targetAmbiguous) {
             for (IrStmt st : findDefiningStatements(irMethod, u.irVariable(), u.line())) {
